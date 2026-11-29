@@ -649,7 +649,7 @@ public final class CustomBrandingPatch {
                     HEADER_RESOURCE_PREFIX + selectedIcon + "_" + headerResource + "_" + theme,
                     ResourceType.DRAWABLE,
                     context);
-            return identifier == 0 ? original : context.getResources().getDrawable(identifier);
+            return identifier == 0 ? original : context.getDrawable(identifier);
         } catch (Exception ignored) {
             return original;
         }
@@ -894,7 +894,7 @@ public final class CustomBrandingPatch {
             if (identifier == 0) return null;
 
             try {
-                delegate = context.getResources().getDrawable(identifier);
+                delegate = context.getDrawable(identifier);
                 delegate.setBounds(getBounds());
                 delegate.setState(getState());
                 delegate.setLevel(getLevel());
@@ -1020,7 +1020,7 @@ public final class CustomBrandingPatch {
                 int identifier = getSplashResourceIdentifier(activity, splashKey);
                 if (identifier == 0) return;
 
-                Drawable drawable = activity.getResources().getDrawable(identifier);
+                Drawable drawable = activity.getDrawable(identifier);
                 showSplashOverlay(activity, drawable, splashKey, useYouTubeSplashStyle);
             };
 

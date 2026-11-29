@@ -1,5 +1,5 @@
 {
-  "version": "v1.52.0",
+  "version": "v1.53.0",
   "patches": [
     {
       "name": "Add to queue",
@@ -1906,6 +1906,25 @@
       "options": []
     },
     {
+      "name": "Ghost mode",
+      "description": "Adds session and per-video controls to suppress supported YouTube watch-history signals.",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.39.525",
+          "21.45.90",
+          "21.13.164",
+          "20.05.46"
+        ]
+      },
+      "options": []
+    },
+    {
       "name": "Glass menus",
       "description": "Adds an optional frosted glass effect to menus on Android 12 and newer when the device supports window blur.",
       "use": true,
@@ -2605,7 +2624,6 @@
       "description": "Adds support to download videos with the built-in downloader or an external downloader app, and an offline library for downloaded videos.",
       "use": true,
       "dependencies": [
-        "BytecodePatch",
         "ResourcePatch",
         "ResourcePatch",
         "ResourcePatch",
@@ -2738,6 +2756,7 @@
         "ResourcePatch",
         "ResourcePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
@@ -3077,6 +3096,7 @@
       "dependencies": [
         "ResourcePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "ResourcePatch",
         "BytecodePatch",
         "BytecodePatch",
@@ -4236,7 +4256,7 @@
     },
     {
       "name": "Theme",
-      "description": "Changes the app's dark theme to the values specified in patch options.",
+      "description": "Adds an in-app appearance selector with light and dark presets. Includes dark splash color options.",
       "use": true,
       "dependencies": [
         "BytecodePatch"

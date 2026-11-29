@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-29.
  * Modified by lavinhoque33, 2026-11-25.
  *
  * ------------------------------------------------------------------------
@@ -1065,6 +1066,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_caption_scale" to "captions_key",
     "morphe_custom_branding_apply_to_rvx_settings" to "morphe_custom_branding_icon",
     "morphe_custom_branding_splash_animation_size" to "morphe_custom_dpi",
+    "morphe_custom_branding_splash_icon" to "morphe_custom_branding_icon",
     "morphe_custom_branding_use_as_system_splash" to "morphe_custom_branding_icon",
     "morphe_custom_seekbar_thumb" to "morphe_seekbar_thumbnail_preview",
     "morphe_custom_seekbar_thumb_file" to "morphe_seekbar_thumbnail_preview",

@@ -239,6 +239,9 @@ Reports are public and are reviewed before a channel is added to a list. Removal
     <string name="morphe_custom_branding_icon_title">App icon</string>
     <string name="morphe_custom_branding_splash_animation_size_summary">Sets the size of the custom splash animation</string>
     <string name="morphe_custom_branding_splash_animation_size_title">Splash animation size</string>
+    <string name="morphe_custom_branding_splash_icon_entry_same">Same as app icon</string>
+    <string name="morphe_custom_branding_splash_icon_entry_stock">Stock (YouTube splash)</string>
+    <string name="morphe_custom_branding_splash_icon_title">Splash screen icon</string>
     <string name="morphe_custom_branding_use_as_system_splash_summary">Uses the selected animation as Android's system splash</string>
     <string name="morphe_custom_branding_use_as_system_splash_title">Use as system splash</string>
     <string name="morphe_dark_theme_custom_color_summary">Used when Custom is selected</string>

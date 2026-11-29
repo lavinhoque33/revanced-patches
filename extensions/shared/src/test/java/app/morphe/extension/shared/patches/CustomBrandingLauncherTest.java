@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
+ * Modified by lavinhoque33, 2026-11-29.
  * Written by lavinhoque33, 2026-11-20.
  */
 package app.morphe.extension.shared.patches;
@@ -55,11 +56,14 @@ public class CustomBrandingLauncherTest {
     private static final String STOCK_LAUNCHER = ".StockLauncher";
     private static final int ICONS_ID = 0x7f010001;
     private static final int NAMES_ID = 0x7f010002;
+    private static final int SPLASH_VALUES_ID = 0x7f010003;
+    private static final int SPLASHLESS_ID = 0x7f010004;
 
     private Context context;
     private PackageManager manager;
     private CountingPackageManager resolver;
     private boolean customAssets;
+    private boolean splashlessLauncher;
 
     @Before
     public void setUp() {
@@ -74,6 +78,9 @@ public class CustomBrandingLauncherTest {
                 return switch (name) {
                     case "morphe_custom_branding_icon_entry_values" -> ICONS_ID;
                     case "morphe_custom_branding_name_entries" -> NAMES_ID;
+                    case "morphe_custom_branding_splash_icon_entry_values" -> SPLASH_VALUES_ID;
+                    case "morphe_custom_branding_uses_splashless_launcher" ->
+                            splashlessLauncher ? SPLASHLESS_ID : super.getIdentifier(name, type, packageName);
                     case "morphe_custom_branding_splash_preset" -> android.R.drawable.ic_media_play;
                     case "morphe_custom_branding_system_splash_preset" -> android.R.style.Theme_Material;
                     default -> super.getIdentifier(name, type, packageName);
@@ -87,8 +94,14 @@ public class CustomBrandingLauncherTest {
                             : new String[]{"original", "preset"};
                     case NAMES_ID -> customAssets ? new String[]{"Stock", "Preset", "RVX", "Alt", "Custom"}
                             : new String[]{"Stock", "Preset", "RVX", "Alt"};
+                    case SPLASH_VALUES_ID -> new String[]{"same", "original", "preset"};
                     default -> super.getStringArray(id);
                 };
+            }
+
+            @Override
+            public String getString(int id) {
+                return id == SPLASHLESS_ID ? "true" : super.getString(id);
             }
         };
         context = new ContextWrapper(application) {
@@ -101,6 +114,7 @@ public class CustomBrandingLauncherTest {
         SharedYouTubeSettings.CUSTOM_BRANDING_ICON.resetToDefault();
         SharedYouTubeSettings.CUSTOM_BRANDING_NAME.resetToDefault();
         SharedYouTubeSettings.CUSTOM_BRANDING_USE_AS_SYSTEM_SPLASH.resetToDefault();
+        SharedYouTubeSettings.CUSTOM_BRANDING_SPLASH_ICON.resetToDefault();
         install(HOST_ACTIVITY, null, true, false);
     }
 
@@ -117,6 +131,73 @@ public class CustomBrandingLauncherTest {
         }
         assertEquals(COMPONENT_ENABLED_STATE_DEFAULT, manager.getComponentEnabledSetting(component(STOCK_ALIAS)));
         assertEquals(COMPONENT_ENABLED_STATE_DEFAULT, manager.getComponentEnabledSetting(component(CUSTOM_ALIAS)));
+    }
+
+    @Test
+    public void appOwnSplashWithAPackLauncherStartsTheMainActivityDirectly() {
+        splashlessLauncher = true;
+        installPackAliases();
+        SharedYouTubeSettings.CUSTOM_BRANDING_ICON.save("preset");
+        SharedYouTubeSettings.CUSTOM_BRANDING_NAME.save(2);
+        SharedYouTubeSettings.CUSTOM_BRANDING_SPLASH_ICON.save("original");
+
+        startBranding();
+        assertSwitch(SYSTEM_ALIAS, STOCK_ALIAS);
+        assertLaunchers(SYSTEM_ALIAS);
+
+        SharedYouTubeSettings.CUSTOM_BRANDING_SPLASH_ICON.resetToDefault();
+        startBranding();
+        assertSwitch(PRESET_ALIAS, SYSTEM_ALIAS);
+        assertLaunchers(PRESET_ALIAS);
+    }
+
+    @Test
+    public void appOwnSplashNeedsNoSeparateAliasWithoutAForwardingActivity() {
+        installPackAliases();
+        SharedYouTubeSettings.CUSTOM_BRANDING_ICON.save("preset");
+        SharedYouTubeSettings.CUSTOM_BRANDING_NAME.save(2);
+        SharedYouTubeSettings.CUSTOM_BRANDING_SPLASH_ICON.save("original");
+
+        startBranding();
+        assertSwitch(PRESET_ALIAS, STOCK_ALIAS);
+        assertLaunchers(PRESET_ALIAS);
+    }
+
+    @Test
+    public void packSplashWithTheStockLauncherKeepsTheStockAlias() {
+        splashlessLauncher = true;
+        installPackAliases();
+        SharedYouTubeSettings.CUSTOM_BRANDING_SPLASH_ICON.save("preset");
+
+        startBranding();
+        assertOperations(List.of("enabled launchers"));
+        assertLaunchers(STOCK_ALIAS);
+    }
+
+    @Test
+    public void packSplashWithAnotherPackLauncherKeepsTheForwardingAlias() {
+        splashlessLauncher = true;
+        installPackAliases();
+        SharedYouTubeSettings.CUSTOM_BRANDING_ICON.save("preset");
+        SharedYouTubeSettings.CUSTOM_BRANDING_NAME.save(2);
+        SharedYouTubeSettings.CUSTOM_BRANDING_SPLASH_ICON.save("preset");
+
+        startBranding();
+        assertSwitch(PRESET_ALIAS, STOCK_ALIAS);
+        assertLaunchers(PRESET_ALIAS);
+    }
+
+    @Test
+    public void splashPackMissingFromThePatchFollowsTheLauncherIcon() {
+        splashlessLauncher = true;
+        installPackAliases();
+        SharedYouTubeSettings.CUSTOM_BRANDING_ICON.save("preset");
+        SharedYouTubeSettings.CUSTOM_BRANDING_NAME.save(2);
+        SharedYouTubeSettings.CUSTOM_BRANDING_SPLASH_ICON.save("removed_pack");
+
+        startBranding();
+        assertSwitch(PRESET_ALIAS, STOCK_ALIAS);
+        assertEquals("preset", CustomBrandingPatch.getSplashIconKey(context));
     }
 
     @Test
@@ -249,6 +330,12 @@ public class CustomBrandingLauncherTest {
         assertOperations(List.of("enabled launchers", "installed launchers", "enable " + PRESET_ALIAS,
                 "enabled launchers"));
         assertLaunchers(STOCK_ALIAS);
+    }
+
+    private void installPackAliases() {
+        install(STOCK_ALIAS, HOST_ACTIVITY, true, true);
+        install(PRESET_ALIAS, HOST_ACTIVITY, false, true);
+        install(SYSTEM_ALIAS, HOST_ACTIVITY, false, true);
     }
 
     private void startBranding() {

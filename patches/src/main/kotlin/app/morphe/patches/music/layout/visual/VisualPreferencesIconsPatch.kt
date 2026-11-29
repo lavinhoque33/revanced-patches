@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-29.
  * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-25.
  *
@@ -1729,6 +1730,7 @@ private val rvxPreferenceKey = mapOf(
         "h 40 v 40 h -40 Z m 150.38 0 v -40 h 40 v 40 h -40 Z M 760 200 v -40 q 15.9 0 27.95 12.05 Q 800 " +
         "184.1 800 200 h -40 Z m 0 560 h 40 q 0 15.9 -12.05 27.95 Q 775.9 800 760 800 v -40 Z m 0 -110.38 v " +
         "-40 h 40 v 40 h -40 Z M 760 500 v -40 h 40 v 40 h -40 Z m 0 -150.38 v -40 h 40 v 40 h -40 Z",
+    "morphe_custom_branding_splash_icon" to "morphe_custom_branding_icon",
     // Material Symbols: open_in_new.
     "morphe_custom_branding_use_as_system_splash" to 
         "M 215.38 800 q -23.05 0 -39.22 -16.16 Q 160 767.67 160 744.62 v -529.24 q 0 -23.05 16.16 -39.22 Q " +

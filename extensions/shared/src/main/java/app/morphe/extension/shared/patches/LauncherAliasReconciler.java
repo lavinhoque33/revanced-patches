@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
+ * Modified by lavinhoque33, 2026-11-29.
  * Written by lavinhoque33, 2026-11-20.
  */
 package app.morphe.extension.shared.patches;
@@ -33,10 +34,16 @@ final class LauncherAliasReconciler {
     private LauncherAliasReconciler() {
     }
 
-    static void reconcile(Context context, String icon, int nameIndex, boolean useSystemSplash) {
+    /**
+     * Enables the launcher alias of the selected icon and name and retires the others.
+     *
+     * @param launchMainActivityDirectly selects the {@code _system} alias of the icon, which starts the main
+     *                                   activity itself instead of the transparent forwarding activity.
+     */
+    static void reconcile(Context context, String icon, int nameIndex, boolean launchMainActivityDirectly) {
         String packageName = context.getPackageName();
         String prefix = packageName + ".morphe_";
-        String selectedName = prefix + icon + '_' + nameIndex + (useSystemSplash ? "_system" : "");
+        String selectedName = prefix + icon + '_' + nameIndex + (launchMainActivityDirectly ? "_system" : "");
         Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName);
         PackageManager manager = context.getPackageManager();
 

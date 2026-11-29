@@ -1,5 +1,17 @@
 ## Unreleased
 
+### Features
+
+* **YouTube & YouTube Music – Custom branding:** New **Splash screen icon**, next to **App icon**, chooses the
+  splash independently of the launcher icon. **Same as app icon** (the default) keeps today's behavior.
+  **Stock** shows the app's own splash and animation, so a custom launcher icon no longer replaces it. Every icon
+  pack kept by the patch that has its own splash art can be chosen as well. Changing it asks for a restart.
+  On Android 12 and later the system splash is fixed by the launcher entry and a theme saved for the next
+  start, so it changes after that restart. With the stock launcher icon and a custom splash, Android 11 and
+  lower briefly show the stock starting window first. ReVanced and Reseam keep the official splash and are
+  not listed separately.
+  ([#100](https://github.com/lavinhoque33/revanced-patches/issues/100))
+
 ### Bug Fixes
 
 * **YouTube – Video quality:** With a fixed default video quality, a preset picked in YouTube's own quality

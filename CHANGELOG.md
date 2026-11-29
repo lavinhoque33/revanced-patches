@@ -25,6 +25,12 @@
   smaller VP9 or AV1 file on devices that decode it in hardware. Higher qualities use much more storage, and the
   video is skipped for a song when it does not fit in the free space. Saved downloads are never changed, even
   when you change the quality: remove the download and download it again to save the video at the new quality.
+* **YouTube & YouTube Music – Dialog buttons:** The buttons in RVX's own settings prompts and dialogs, such as
+  **Restart**, **OK**, **Cancel**, **Reset**, the Settings import and export prompts and the
+  Music **Export device files** prompts, now shrink slightly while you hold them and spring back when you
+  let go, as in Morphe. It is always on and has no setting. The effect is skipped while Android's animations
+  are off (animator duration scale 0 or Battery Saver), and the tap itself is never delayed.
+  YouTube's and YouTube Music's own dialogs are unchanged. Refs #98.
 
 ### Bug Fixes
 

@@ -1,3 +1,153 @@
+## [1.53.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.52.0...v1.53.0) (2026-11-29)
+
+### Features
+
+* **YouTube – Account switcher:** Enable **Account switcher shortcut** in **RVX → General → Navigation bar**.
+  On YouTube 21.39.525 and 21.45.90, holding **You** opens YouTube's account picker. Tapping **You** opens the tab.
+* **YouTube – Ghost mode:** Watch without sending YouTube's playback history updates while staying signed in.
+  Enable it in **RVX → General → Ghost mode**. Use the toolbar or player controls for a session, the video
+  menu or playback gear for one video, or the channel toolbar to set a rule for that channel.
+  On-device history and account-header removal are opt-in. Ghost mode does not erase existing history
+  or hide all activity from YouTube.
+  Available on 21.13.164, 21.39.525, and 21.45.90. The patch is unavailable on 20.05.46.
+* **YouTube Music – Light theme:** Choose **Light** in **RVX → General → App theme**, then restart.
+  Available on supported Music versions from 8.12 onward. Now Playing uses a pale gradient based on
+  the current cover without tinting artwork or video. The default and existing dark presets are unchanged.
+* **YouTube & YouTube Music – Custom branding:** **Reseam** adds a themed launcher icon, a mark beside the
+  native header, and a media notification icon. Turn on **Use icon in RVX settings** for the matching
+  Settings glyph. Stock remains the startup default, and Reseam keeps the official splash.
+* **YouTube Music – Downloads:** New **Video download quality** in **RVX → Miscellaneous → Downloads**, next to
+  **Audio download quality** (the old **Download quality**). It sets the picture quality of the videos saved with
+  playlist and album downloads in **Stream download** mode: Low (144p), Medium (360p), Medium high (480p),
+  High (720p) or Full HD (1080p). The default stays Medium (360p), so the picture stays 360p until you pick more.
+  The quality is an upper limit: each video is saved at the highest picture it offers at or below it, in a format
+  your device can play smoothly, and in the smallest file when several fit. A video can also be saved in a
+  smaller VP9 or AV1 file on devices that decode it in hardware. Higher qualities use much more storage, and the
+  video is skipped for a song when it does not fit in the free space. Saved downloads are never changed, even
+  when you change the quality: remove the download and download it again to save the video at the new quality.
+* **YouTube & YouTube Music – Dialog buttons:** The buttons in RVX's own settings prompts and dialogs, such as
+  **Restart**, **OK**, **Cancel**, **Reset**, the Settings import and export prompts and the
+  Music **Export device files** prompts, now shrink slightly while you hold them and spring back when you
+  let go, as in Morphe. It is always on and has no setting. The effect is skipped while Android's animations
+  are off (animator duration scale 0 or Battery Saver), and the tap itself is never delayed.
+  YouTube's and YouTube Music's own dialogs are unchanged. Refs #98.
+
+### Bug Fixes
+
+* **YouTube – Glass menus:** The RVX quality shortcut now frosts in portrait and landscape, as does the main
+  Gear menu in landscape fullscreen. Opening frosted menus no longer moves the playing picture.
+  The menu uses a snapshot for its backdrop instead of redrawing the live video surface.
+* **YouTube – Feed video actions:** The Watch later clock now stays inside the thumbnail and lines up
+  with the like-count and duration badges in both Cards layouts, including after scrolling.
+* **YouTube – Home toolbar:** Restored access to the native Notifications inbox when Home omits the bell
+  and Notifications is not shown in the bottom bar. Available on supported 21.x versions; **Hide Notifications
+  button** still applies. Select **Create** or **Notifications** in **Navigation bar items** to swap the bottom slot.
+* **YouTube – Video quality:** With a fixed default video quality and **Remember video quality changes** off,
+  the first quality picked in the timestamp quality menu now plays at once, instead of only after using the
+  Gear menu. The same applies to the Shorts quality menu when it uses the RVX style. The pick counts for the
+  current video only; the next video starts at the default quality again. Refs #101.
+* **YouTube Music – Light theme:** Fixed contrast in the RVX Settings icon, Home and Now Playing menus,
+  native Share actions, Comments footer and editor, and Speed Dial titles. Solid menus use a white
+  background. The enhanced Lyrics title bar now matches the white sheet when it first opens.
+* **YouTube Music – Light theme:** Fixed contrast on expanded and collapsed playlist and album headers,
+  the offline Library chips, message and category icons, offline Now Playing rating buttons, and **Up Next**
+  track titles. The Up Next sheet retains its dark background and current-track highlight.
+* **YouTube Music – Light theme (#90):** Swiping up the player or opening **Lyrics** raises the dark artwork
+  backdrop behind the song title, artist, seekbar and times, and the Previous, Next, Shuffle and Repeat buttons.
+  They now turn white there and go back to dark on the pale page. Needs Music 9.15 or newer; 8.x keeps the
+  earlier colors. Home collection cards such as **Fresh finds, old favorites** and **Mixed for you** now show
+  readable song titles and a light **Play** button. The **Listen together** Jam row uses dark text on the pale
+  page and light text on the dark one.
+* **YouTube Music – Downloads:** With Stream downloads, the regular **Library** shows downloaded albums and
+  playlists offline alongside any cached recent activity, without selecting **Downloads**. After a restart,
+  including when Android closed the app in the background, **Library** opens unfiltered instead of on
+  **Downloads**. Known limitation: clearing the **Downloads** chip offline hides the downloaded albums and
+  playlists, or leaves Library empty on 9.40, until you reopen the app.
+* **YouTube Music – Downloads:** Opening a stream-downloaded playlist from **Library → Downloads** shows
+  the current playlist when you are connected. Offline, the saved playlist opens at once in Music's native
+  detail view, without starting playback. Tracks keep their saved order and show available local artwork.
+  Offline **Shuffle → Play** shuffles Up Next and keeps Shuffle on when you skip to the next track.
+* **YouTube Music – Downloads:** A stream-downloaded album opened from **Library → Downloads** now shows the
+  album's own page, with its header, **Play** and download state, instead of a bare list of songs. This works on
+  every supported Music version. If the page cannot be found within a few seconds, the saved album opens instead.
+  Offline, the saved album page opens at once and **Play** plays the local copies.
+* **YouTube Music – Downloads:** When a song plays from saved audio and its online response has no compatible
+  video stream, the **Video** pill stays dim. Tapping it does not interrupt playback or change the playback position.
+* **YouTube Music – Downloads:** A stream-downloaded playlist now shows the green check on its own row
+  in **Library → Downloads**, not only on its songs. Offline, **Add to queue** and **Play next** work
+  from a downloaded song's menu, and the Now Playing menu also lists **Play next**, **Add to queue**,
+  **Share** and **Remove download** for a downloaded song. Selecting a song in Up Next keeps the queue
+  you built, including a song added more than once. **Start mix**, **Go to artist**,
+  **Save to playlist**, liking and **Pin to Speed dial** still need a connection.
+* **YouTube Music – Downloads:** Downloaded playlists and albums open faster. Their saved details, track
+  order and download checks stay up to date with the online playlist. Removing an unfinished playlist download
+  cancels it and stops it from resuming; a download interrupted when the app closes still resumes by itself the
+  next time you open the app. **Delete all** also cancels pending downloads, and the **Downloads** chip
+  follows the download mode without removing any downloads.
+  Removing a device-file download leaves a separately saved audio stream of the same song playable.
+* **YouTube Music – Downloads:** A downloaded playlist starts from the playlist you tapped, even after
+  another online queue played. Up Next edits and Shuffle are kept when playback switches to the downloaded
+  copies. Even when Android reports a connection, **Play** and album **Shuffle** can start from saved
+  copies if YouTube Music stops responding. Unsaved tracks still show the normal network error, and
+  playback already using a saved copy keeps playing when the connection returns. Lyrics for the playing song
+  then load once, also if you open the player later. Downloaded albums and playlists also show in **Library**
+  while YouTube Music cannot be reached. Offline, **Added to queue** and **Play next** messages appear only
+  after the queue has changed.
+* **YouTube Music – Downloads:** A downloaded music video stays linked to its song when the same video is
+  saved in another playlist, and the downloaded audio plays if the video copy is damaged. Switching between
+  Song and Video and seeking stay on the local copy when a late network response arrives. **Video** now shows
+  the saved music video instead of a black screen, also when playback started from an album's **Play** button
+  or with the player minimized. Saved artwork shows offline without replacing online covers.
+* **YouTube Music – Downloads:** On a downloaded album, the song that is playing keeps its green check at the
+  right end of its row, and the check follows playback from song to song, instead of disappearing while Music
+  shows its playing indicator in place of the track number. A music video you added to a playlist yourself is
+  now saved with its picture when a 360p video stream is available, so **Video** plays it offline. Songs
+  whose "video" is only cover art stay audio-only, and the downloaded audio plays when a video cannot be saved.
+* **YouTube Music – Downloads:** On a playlist or album page, the Download button of a stream download that is
+  running, was interrupted or lost a song now shows a remove icon instead of the plain download arrow, because
+  tapping it removes the download. **Resume** stays under the header, and the green check is shown only for a
+  fully downloaded playlist or album.
+* **YouTube Music – Downloads:** **Delete all** under **RVX → Miscellaneous → Downloads → Stream downloads**
+  now also works while a stream download is running or waiting to resume before its first song is saved. It asks
+  **Cancel pending stream downloads?** instead of saying that nothing is saved.
+* **YouTube Music – Downloads:** **Delete all** and removing a playlist now stop a running stream download at
+  once: it makes no further request for streams, video pairing or backfill and saves nothing more after the
+  deletion, so nothing is left to resume.
+* **YouTube Music – Downloads:** Download messages say "1 video", "1 track", "1 song", "1 stream download" and
+  "1 downloaded playlist or album" instead of "1 videos", "1 tracks" and so on. This covers the **Delete all**
+  question, summary and confirmation, the "Stream downloads saved" and "Playlist ready" messages after a
+  download, the videos-not-saved note, the removal messages and the **Open stream downloads** summary.
+* **YouTube Music – Android Auto:** Fully downloaded playlists open their song lists without waiting for the
+  network, and playlists saved as device files have **Play all**.
+* **YouTube Music – Smart Shuffle:** With Smart Shuffle on, a suggested song no longer shows up a second time,
+  without its sparkle, near the end of Up Next after you add a song or more of Up Next loads.
+  A network handover no longer cancels pending suggestions just because the previous network disconnects.
+  Reconnecting also preserves suggestions whose offline removal has not run yet.
+  Available on Music 9.15.51, 9.40.51 and 9.45.51.
+* **YouTube Music – Add to queue:** A song you add to the queue while a playlist is playing now appears in
+  Up Next at once, instead of after the rest of the playlist has loaded, or not at all when the playlist
+  does not contain it. While connected, it moves once behind the next batch of songs that loads and then
+  keeps its place as more loads and when you turn Shuffle on or off, until you move, remove or play it.
+  Available on Music 8.12.54, 8.28.54, 8.30.54, 9.15.51, 9.40.51 and 9.45.51.
+* **YouTube – Get Premium button:** **Hide 'Get Premium' button** moved from **RVX → Player → Channel bar** to
+  **RVX → Feed → Channel page**, beside the other page header buttons, and now says what it does. Turn it on to
+  remove **Get Premium** from the header of the **You** tab, so **View channel** takes the full width. It is the
+  same setting as before, so a saved choice carries over, and nothing else in the header changes.
+  The filter now also recognizes the newer **You** header of YouTube 21.45 (the Accounts chip with the
+  **View channel** and **Get Premium** buttons side by side), which it did not find before
+  ([#99](https://github.com/lavinhoque33/revanced-patches/issues/99)).
+* **YouTube – Hide Shorts shelf:** In the feeds where Shorts are hidden, a feed card that stands alone is now
+  also hidden when its own thumbnail is one that only Shorts use, not only when the card is labeled a Short.
+  Ordinary videos, playlists, the cards inside other shelves and the feeds that keep their Shorts are unchanged
+  ([#95](https://github.com/lavinhoque33/revanced-patches/issues/95)).
+* **YouTube Music – Miniplayer:** When the app opens after Android closed it and cannot get the last queue from
+  the server (no connection yet at launch, a failed request, or an empty answer), the miniplayer no longer shows
+  an empty player with no title, artwork or controls, a Replay button, and Play that does nothing for the rest
+  of the session. The app now restores the last queue saved on the device, paused on the track that played last.
+  With nothing saved, it opens without a miniplayer
+  ([#104](https://github.com/lavinhoque33/revanced-patches/issues/104)).
+  Available on Music 8.28.54, 8.30.54, 9.15.51, 9.40.51 and 9.45.51; older versions have no such restore.
+
 ## [1.52.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.51.0...v1.52.0) (2026-11-25)
 
 ### Bug Fixes

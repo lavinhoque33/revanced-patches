@@ -11,6 +11,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-25
+ * Modified by lavinhoque33, 2026-11-28
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -62,7 +63,6 @@ import static app.morphe.extension.shared.utils.StringRef.str;
 import static app.morphe.extension.shared.utils.Utils.dipToPixels;
 import static app.morphe.extension.youtube.patches.video.PlaybackSpeedPatch.userSelectedPlaybackSpeed;
 import static app.morphe.extension.youtube.patches.video.VideoQualityPatch.AUTOMATIC_VIDEO_QUALITY_VALUE;
-import static app.morphe.extension.youtube.patches.video.VideoQualityPatch.setCurrentQuality;
 import static app.morphe.extension.youtube.utils.ThemeUtils.getAdjustedBackgroundColor;
 
 import android.app.AlertDialog;
@@ -597,7 +597,7 @@ public class VideoUtils extends IntentUtils {
             int firstIndex = fromOverlayButton ? (hasAutoEntry && !showAuto ? 1 : 0) : 1;
             if (firstIndex == currentQualities.length) return;
 
-            String videoId = fromOverlayButton ? VideoInformation.getVideoId() : null;
+            String videoId = VideoInformation.getVideoId();
             if (fromOverlayButton && videoId.isEmpty()) return;
             int listViewSelectedIndex = -1;
             VideoQualityInterface selectedQuality = fromOverlayButton
@@ -730,14 +730,9 @@ public class VideoUtils extends IntentUtils {
                     if (fromOverlayButton) {
                         VideoQualityPatch.applyOverlayQuality(videoId, currentQualities, menu, originalIndex);
                     } else {
-                        VideoQualityInterface timestampChoice = currentQualities[originalIndex];
-                        Logger.printDebug(() -> "User clicked on quality: " + timestampChoice);
-                        if (VideoQualityPatch.shouldRememberVideoQuality()) {
-                            VideoQualityPatch.saveDefaultQuality(timestampChoice.patch_getResolution());
-                        }
-                        VideoQualityPatch.onTimestampQualitySelected(timestampChoice.patch_getResolution());
-                        menu.patch_setQuality(timestampChoice);
-                        setCurrentQuality(timestampChoice);
+                        VideoQualityInterface customMenuChoice = currentQualities[originalIndex];
+                        Logger.printDebug(() -> "User clicked on quality: " + customMenuChoice);
+                        VideoQualityPatch.applyCustomMenuQuality(videoId, customMenuChoice, menu);
                     }
 
                     dialog.dismiss();

@@ -8,6 +8,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-11-20
  * Modified by lavinhoque33, 2026-11-23
+ * Modified by lavinhoque33, 2026-11-28
  */
 
 package app.morphe.extension.youtube.patches.video;
@@ -239,11 +240,35 @@ public class VideoQualityPatch {
         }
     }
 
-    /** The timestamp still uses its own manual picker, which supersedes an overlay choice. */
-    public static void onTimestampQualitySelected(int resolution) {
-        if (getOverlayQualityChoice() != null) {
-            setUserSelectedQuality(resolution);
+    /**
+     * Applies a quality picked in the custom quality menu, used by the timestamp and the Shorts quality menus.
+     * <p>
+     * The custom menu calls the native quality setter itself, so the hooks of the stock flyout items
+     * that mark a selection by the user never run. Without the mark, a default quality takes the place
+     * of the pick as the quality last selected, so the first pick has no effect until the stock menu is used.
+     * The pick is marked before the native call, because the native code asks for the quality last selected
+     * while it applies the pick.
+     *
+     * @param videoId Video the menu was opened for.
+     * @return If the quality was applied, false if the menu outlived its video.
+     */
+    public static boolean applyCustomMenuQuality(
+            String videoId, VideoQualityInterface selected, VideoQualityMenuInterface menu) {
+        if (!VideoInformation.getVideoId().equals(videoId)) {
+            // The qualities of the menu belong to a previous video.
+            return false;
         }
+
+        final int resolution = selected.patch_getResolution();
+        setUserSelectedQuality(resolution);
+        if (shouldRememberVideoQuality()) {
+            saveDefaultQuality(resolution);
+        }
+
+        menu.patch_setQuality(selected);
+        setCurrentQuality(selected);
+        Logger.printDebug(() -> "Custom menu video quality selected: " + resolution);
+        return true;
     }
 
     public static void setCurrentQuality(VideoQualityInterface updatedCurrentQuality) {

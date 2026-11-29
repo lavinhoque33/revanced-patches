@@ -36,6 +36,10 @@
 * **YouTube – Home toolbar:** Restored access to the native Notifications inbox when Home omits the bell
   and Notifications is not shown in the bottom bar. Available on supported 21.x versions; **Hide Notifications
   button** still applies. Select **Create** or **Notifications** in **Navigation bar items** to swap the bottom slot.
+* **YouTube – Video quality:** With a fixed default video quality and **Remember video quality changes** off,
+  the first quality picked in the timestamp quality menu now plays at once, instead of only after using the
+  Gear menu. The same applies to the Shorts quality menu when it uses the RVX style. The pick counts for the
+  current video only; the next video starts at the default quality again. Refs #101.
 * **YouTube Music – Light theme:** Fixed contrast in the RVX Settings icon, Home and Now Playing menus,
   native Share actions, Comments footer and editor, and Speed Dial titles. Solid menus use a white
   background. The enhanced Lyrics title bar now matches the white sheet when it first opens.

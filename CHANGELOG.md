@@ -139,6 +139,13 @@
   also hidden when its own thumbnail is one that only Shorts use, not only when the card is labeled a Short.
   Ordinary videos, playlists, the cards inside other shelves and the feeds that keep their Shorts are unchanged
   ([#95](https://github.com/lavinhoque33/revanced-patches/issues/95)).
+* **YouTube Music – Miniplayer:** When the app opens after Android closed it and cannot get the last queue from
+  the server (no connection yet at launch, a failed request, or an empty answer), the miniplayer no longer shows
+  an empty player with no title, artwork or controls, a Replay button, and Play that does nothing for the rest
+  of the session. The app now restores the last queue saved on the device, paused on the track that played last.
+  With nothing saved, it opens without a miniplayer
+  ([#104](https://github.com/lavinhoque33/revanced-patches/issues/104)).
+  Available on Music 8.28.54, 8.30.54, 9.15.51, 9.40.51 and 9.45.51; older versions have no such restore.
 
 ## [1.52.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.51.0...v1.52.0) (2026-11-25)
 

@@ -27,8 +27,11 @@ import app.morphe.extension.shared.utils.Utils;
  * Google moved Samples out of the bar, so the pivot list the app receives holds only Home, Explore and Library. The
  * tab is built the way the server used to send it: a pivot item with the Samples icon whose command is a seedless
  * reel watch endpoint. The endpoint carries the samples parameters and names the tab it was opened from, which makes
- * the app open the global Samples feed as the tab and not as the preview of a song, album or playlist. The item is
- * created by the stock pivot item class (see {@link PivotTabFactory}) so the app treats it like any other tab.
+ * the app open the global Samples feed as the tab and not as the preview of a song, album or playlist. Like the
+ * Samples commands the server still sends inside albums and playlists, it also names the RPC sequence provider with
+ * the sequence parameters of the global feed and marks the Samples presentation, so the app loads the track overlay
+ * and the videos to swipe to. The item is created by the stock pivot item class (see {@link PivotTabFactory}) so the
+ * app treats it like any other tab.
  */
 public final class SamplesTab {
     /** Implemented by the stock pivot-tab model at patch time: builds another tab of its own class from bytes. */
@@ -54,16 +57,26 @@ public final class SamplesTab {
     /** Extension of a command that holds a reel watch endpoint, and the fields of that endpoint. */
     static final int REEL_WATCH_ENDPOINT = 139608561;
     static final int REEL_PARAMS = 11;
+    static final int REEL_SEQUENCE_PROVIDER = 12;
+    static final int REEL_SEQUENCE_PARAMS = 13;
     static final int REEL_INPUT_TYPE = 15;
     static final int REEL_PAGE_UI_TYPE = 27;
     static final int REEL_PARENT_TAB = 30;
     static final int REEL_VIDEO_TYPE = 31;
+    static final int REEL_PRESENTATION = 39;
+    static final int PRESENTATION_TYPE = 1;
     static final int REEL_EXPERIENCE = 50;
     static final int EXPERIENCE_TYPE = 2;
     /** The reel parameters of the Samples feed, as the server sends them in its own Samples commands. */
     static final String SAMPLES_PARAMS = "KgIIAjAJ";
     /** REEL_WATCH_INPUT_TYPE_SEEDLESS: the feed starts from no video. */
     static final int INPUT_SEEDLESS = 2;
+    /** REEL_WATCH_SEQUENCE_PROVIDER_RPC: the next videos come from the reel watch sequence request. */
+    static final int SEQUENCE_PROVIDER_RPC = 2;
+    /** The sequence parameters that make the reel watch sequence request return the global Samples feed. */
+    static final String SAMPLES_SEQUENCE_PARAMS = "QgIIAg==";
+    /** REEL_WATCH_PRESENTER_TYPE_SAMPLES. */
+    static final int PRESENTER_TYPE_SAMPLES = 2;
     static final int SAMPLES_PAGE_UI_TYPE = 171502;
     /** REEL_VIDEO_TYPE_MUSIC_SAMPLES and REEL_WATCH_EXPERIENCE_TYPE_MUSIC_SAMPLES. */
     static final int VIDEO_TYPE_SAMPLES = 8;
@@ -136,10 +149,13 @@ public final class SamplesTab {
     static byte[] samplesTabBytes(String label) throws IOException {
         byte[] reelWatch = concat(
                 string(REEL_PARAMS, SAMPLES_PARAMS),
+                varint(REEL_SEQUENCE_PROVIDER, SEQUENCE_PROVIDER_RPC),
+                string(REEL_SEQUENCE_PARAMS, SAMPLES_SEQUENCE_PARAMS),
                 varint(REEL_INPUT_TYPE, INPUT_SEEDLESS),
                 varint(REEL_PAGE_UI_TYPE, SAMPLES_PAGE_UI_TYPE),
                 string(REEL_PARENT_TAB, SAMPLES_TAB_ID),
                 varint(REEL_VIDEO_TYPE, VIDEO_TYPE_SAMPLES),
+                message(REEL_PRESENTATION, varint(PRESENTATION_TYPE, PRESENTER_TYPE_SAMPLES)),
                 message(REEL_EXPERIENCE, varint(EXPERIENCE_TYPE, EXPERIENCE_TYPE_SAMPLES)));
 
         return concat(

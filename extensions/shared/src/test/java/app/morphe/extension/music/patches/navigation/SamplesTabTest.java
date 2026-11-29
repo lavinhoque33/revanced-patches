@@ -38,8 +38,9 @@ import app.morphe.extension.shared.utils.Utils;
 @Config(manifest = Config.NONE, sdk = 28)
 public class SamplesTabTest {
     /** What the stock pivot item class reads back from the serialized Samples tab. */
-    private record Parsed(String id, String title, int icon, String params, int inputType, int pageUiType,
-                          String parentTab, int videoType, int experienceType) { }
+    private record Parsed(String id, String title, int icon, String params, int sequenceProvider,
+                          String sequenceParams, int inputType, int pageUiType, String parentTab, int videoType,
+                          int presenterType, int experienceType) { }
 
     private record Tab(String rvxPivotBrowseId) implements NavigationPatch.PivotTab { }
 
@@ -114,10 +115,13 @@ public class SamplesTabTest {
                 "Samples",
                 1060, // TAB_SAMPLES
                 "KgIIAjAJ", // reel parameters of the Samples feed
+                2, // REEL_WATCH_SEQUENCE_PROVIDER_RPC: the next videos come from the sequence request
+                "QgIIAg==", // sequence parameters of the global feed, as the server accepts them
                 2, // REEL_WATCH_INPUT_TYPE_SEEDLESS: no seed video, so the feed is the global one
                 171502,
                 "FEmusic_immersive", // names the tab the command comes from: tab mode, not a preview
                 8, // REEL_VIDEO_TYPE_MUSIC_SAMPLES
+                2, // REEL_WATCH_PRESENTER_TYPE_SAMPLES
                 3 // REEL_WATCH_EXPERIENCE_TYPE_MUSIC_SAMPLES
         ), factory.built().get(0));
     }
@@ -253,16 +257,20 @@ public class SamplesTabTest {
             }
         }
 
-        return new Parsed(id, title, icon, command.params, command.inputType, command.pageUiType,
-                command.parentTab, command.videoType, command.experienceType);
+        return new Parsed(id, title, icon, command.params, command.sequenceProvider, command.sequenceParams,
+                command.inputType, command.pageUiType, command.parentTab, command.videoType, command.presenterType,
+                command.experienceType);
     }
 
     private static final class Command {
         String params;
+        int sequenceProvider = -1;
+        String sequenceParams;
         int inputType = -1;
         int pageUiType = -1;
         String parentTab;
         int videoType = -1;
+        int presenterType = -1;
         int experienceType = -1;
     }
 
@@ -279,10 +287,13 @@ public class SamplesTabTest {
             for (int field = endpoint.readTag(); field != 0; field = endpoint.readTag()) {
                 switch (field >>> 3) {
                     case 11 -> command.params = endpoint.readString();
+                    case 12 -> command.sequenceProvider = endpoint.readInt32();
+                    case 13 -> command.sequenceParams = endpoint.readString();
                     case 15 -> command.inputType = endpoint.readInt32();
                     case 27 -> command.pageUiType = endpoint.readInt32();
                     case 30 -> command.parentTab = endpoint.readString();
                     case 31 -> command.videoType = endpoint.readInt32();
+                    case 39 -> command.presenterType = firstVarint(endpoint.readByteArray(), 1);
                     case 50 -> command.experienceType = firstVarint(endpoint.readByteArray(), 2);
                     default -> throw new AssertionError("unexpected reel field " + (field >>> 3));
                 }

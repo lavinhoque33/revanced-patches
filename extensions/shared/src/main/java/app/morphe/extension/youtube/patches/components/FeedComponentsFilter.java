@@ -7,7 +7,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
- * Modified by lavinhoque33, 2026-11-25
+ * Modified by lavinhoque33, 2026-11-28
  */
 
 package app.morphe.extension.youtube.patches.components;
@@ -860,6 +860,8 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
             }
 
             boolean modified = false;
+            int removedButtons = 0;
+            int visibleTotal = 0;
             for (List<ProtoNode> buttons : findButtonLists(element)) {
                 int visibleButtons = 0;
                 boolean hasHiddenSubscribeButton = false;
@@ -879,6 +881,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                             if (isPageHeaderButtonHidden(fields)) {
                                 button.remove();
                                 modified = true;
+                                removedButtons++;
                             } else {
                                 visibleButtons++;
                             }
@@ -886,12 +889,16 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                     }
                 }
 
+                visibleTotal += visibleButtons;
                 if (hasHiddenSubscribeButton) {
                     // The spacers are only needed with 2 or more visible buttons.
                     hideChannelProfileHeaderSpacers = visibleButtons < 2;
                 }
             }
 
+            final int removed = removedButtons;
+            final int visible = visibleTotal;
+            Logger.printDebug(() -> "Page header buttons removed: " + removed + ", kept: " + visible);
             return modified ? ProtoNode.write(element) : bytes;
         } catch (Exception ex) {
             Logger.printException(() -> "hidePageHeaderButtons failure", ex);

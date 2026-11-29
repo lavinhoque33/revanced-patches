@@ -356,6 +356,8 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_explore_button_title">Hide Explore button</string>
     <string name="morphe_hide_fashion_menu_title">Hide \'Fashion &amp; Beauty\' menu</string>
     <string name="morphe_hide_gaming_menu_title">Hide Gaming menu</string>
+    <string name="morphe_hide_get_premium_button_summary_off">Get Premium button in the You tab header is shown</string>
+    <string name="morphe_hide_get_premium_button_summary_on">Get Premium button in the You tab header is hidden and View channel takes the full width</string>
     <string name="morphe_hide_get_premium_button_title">Hide \'Get Premium\' button</string>
     <string name="morphe_hide_hype_menu_title">Hide Hype menu</string>
     <string name="morphe_hide_hyped_label_title">Hide Hyped label</string>

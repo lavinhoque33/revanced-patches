@@ -117,6 +117,16 @@
   does not contain it. While connected, it moves once behind the next batch of songs that loads and then
   keeps its place as more loads and when you turn Shuffle on or off, until you move, remove or play it.
   Available on Music 8.12.54, 8.28.54, 8.30.54, 9.15.51, 9.40.51 and 9.45.51.
+* **YouTube – Get Premium button:** **Hide 'Get Premium' button** moved from **RVX → Player → Channel bar** to
+  **RVX → Feed → Channel page**, beside the other page header buttons, and now says what it does. Turn it on to
+  remove **Get Premium** from the header of the **You** tab, so **View channel** takes the full width. It is the
+  same setting as before, so a saved choice carries over, and nothing else in the header changes.
+  Applies to the headers that show both buttons side by side
+  ([#99](https://github.com/lavinhoque33/revanced-patches/issues/99)).
+* **YouTube – Hide Shorts shelf:** In the feeds where Shorts are hidden, a feed card that stands alone is now
+  also hidden when its own thumbnail is one that only Shorts use, not only when the card is labeled a Short.
+  Ordinary videos, playlists, the cards inside other shelves and the feeds that keep their Shorts are unchanged
+  ([#95](https://github.com/lavinhoque33/revanced-patches/issues/95)).
 
 ## [1.52.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.51.0...v1.52.0) (2026-11-25)
 

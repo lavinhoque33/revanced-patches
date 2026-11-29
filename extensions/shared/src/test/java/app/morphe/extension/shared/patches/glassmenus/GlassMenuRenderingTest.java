@@ -277,4 +277,25 @@ public class GlassMenuRenderingTest {
         content.setVisibility(View.GONE);
         assertFalse(GlassSurface.hasLaidOutContent(host));
     }
+
+    @Test
+    public void fillThatWasNeverDrawnIsSizedLikeItsFirstDrawSoItCanBeHiddenFromTheFirstFrame() {
+        Context context = RuntimeEnvironment.getApplication();
+        ColorDrawable leaf = new ColorDrawable(Color.BLACK);
+        View host = new View(context);
+        host.setBackground(new InsetDrawable(leaf, 5, 0, 5, 7));
+        host.layout(0, 0, 100, 50);
+        assertTrue(leaf.getBounds().isEmpty());
+
+        GlassSurface.sizeBackground(host);
+        assertEquals(new Rect(5, 0, 95, 43), leaf.getBounds());
+        assertSame(leaf, SolidColors.leafOf(host.getBackground()));
+
+        ColorDrawable unsizedLeaf = new ColorDrawable(Color.BLACK);
+        View unsized = new View(context);
+        unsized.setBackground(new InsetDrawable(unsizedLeaf, 5, 0, 5, 7));
+        GlassSurface.sizeBackground(unsized);
+        GlassSurface.sizeBackground(new View(context));
+        assertTrue(unsizedLeaf.getBounds().isEmpty());
+    }
 }

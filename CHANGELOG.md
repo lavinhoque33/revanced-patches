@@ -47,8 +47,8 @@
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
 * **YouTube & YouTube Music – Glass menus:** With **Glass menus** on, the song menu in lists, the Now Playing menu and
   the album menu in YouTube Music no longer open as an opaque black panel for a moment before the frost appears,
-  including the first time each of them opens after the app starts. The menu shows its glass tint from the first
-  frame, and the stock panel fill is hidden as soon as it is drawn.
+  including the first time each of them opens after the app starts. The glass fits the menu's panel from the very
+  first frame, and the stock panel fill is hidden before it is ever drawn.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
 
 ## [1.53.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.52.0...v1.53.0) (2026-11-29)

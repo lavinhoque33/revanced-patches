@@ -602,16 +602,27 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
                 || (fill.litho ? LithoFills.hostOf(drawable) != host
                         : SolidColors.leafOf(host.getBackground()) != drawable)) return false;
 
+        if (!fill.litho && drawable.getBounds().isEmpty()) sizeBackground(host);
+
         fillBounds.set(drawable.getBounds());
-        if (fillBounds.isEmpty() && !fill.litho && host.getBackground() == drawable) {
-            fillBounds.set(0, 0, host.getWidth(), host.getHeight());
-        }
         if (fillBounds.isEmpty()) return false;
 
         host.getLocationOnScreen(hostLocation);
         fillBounds.offset(hostLocation[0] - viewLocation[0], hostLocation[1] - viewLocation[1]);
         return fillBounds.intersect(0, 0, view.getWidth(), view.getHeight())
                 && fillBounds.width() >= (view.getWidth() + 1) / 2;
+    }
+
+    /**
+     * A view sizes its background in the draw that first paints it, so a fill that was never drawn has no bounds,
+     * and a wrapper such as an InsetDrawable has not placed its inner fill. Size it now, exactly as that draw
+     * will, so the glass fits the real fill and hides it from the first frame.
+     */
+    static void sizeBackground(View host) {
+        Drawable background = host.getBackground();
+        if (background != null && host.getWidth() > 0 && host.getHeight() > 0) {
+            background.setBounds(0, 0, host.getWidth(), host.getHeight());
+        }
     }
 
     private void collectViewFills(View parent) {
@@ -678,15 +689,33 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
 
     /** Debug aid: logs when the outcome of the pre-draw scan changes, which shows what the first frames did. */
     private void traceOutcome(String outcome) {
-        if (outcome.equals(lastOutcome) || traceLines >= TRACE_LIMIT) return;
+        String key = outcome + hidden.size();
+        if (key.equals(lastOutcome) || traceLines >= TRACE_LIMIT) return;
 
-        lastOutcome = outcome;
+        lastOutcome = key;
         traceLines++;
         Logger.printDebug(() -> "Glass first-open: " + shape + " " + outcome + ", stock="
                 + (stock == null ? "none" : stock.getClass().getSimpleName() + String.format("#%08x", stockColor))
-                + ", viewFills=" + viewFills.size() + ", lithoFills=" + lithoFills.size()
-                + ", panel=" + panel.toShortString() + ", content=" + hasLaidOutContent(view)
-                + ", guessed=" + firstFillGuessed);
+                + ", viewFills=" + describeFills(viewFills) + ", lithoFills=" + lithoFills.size()
+                + ", hidden=" + hidden.size() + ", panel=" + panel.toShortString()
+                + ", content=" + hasLaidOutContent(view) + ", guessed=" + firstFillGuessed
+                + ", nativeBlur=" + nativeBlur
+                + ", region=" + (region == null ? "none" : "v" + region.renderVersion()));
+    }
+
+    private static String describeFills(List<Fill> fills) {
+        StringBuilder text = new StringBuilder().append(fills.size());
+        for (int index = 0; index < Math.min(3, fills.size()); index++) {
+            Fill fill = fills.get(index);
+            Drawable background = fill.host.getBackground();
+            text.append(" [").append(fill.host.getClass().getSimpleName()).append(' ')
+                    .append(fill.host.getWidth()).append('x').append(fill.host.getHeight())
+                    .append(" shown=").append(fill.host.isShown())
+                    .append(" background=").append(background == null ? "none" : background.getClass().getSimpleName())
+                    .append(" leaf=").append(fill.drawable.getClass().getSimpleName())
+                    .append(fill.drawable.getBounds().toShortString()).append(']');
+        }
+        return text.toString();
     }
 
     private void updateHiddenFills() {
@@ -714,7 +743,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
 
     private void addWanted(List<Fill> fills) {
         for (Fill fill : fills) {
-            if (boundsOf(fill) && panel.contains(fillBounds)) wanted.put(fill.drawable, fill.host);
+            if (guessedPanel || (boundsOf(fill) && panel.contains(fillBounds))) wanted.put(fill.drawable, fill.host);
         }
     }
 

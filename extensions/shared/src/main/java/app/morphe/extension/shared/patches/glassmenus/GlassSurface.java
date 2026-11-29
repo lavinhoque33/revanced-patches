@@ -8,6 +8,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-25.
+ * Modified by lavinhoque33, 2026-11-29.
  */
 
 package app.morphe.extension.shared.patches.glassmenus;
@@ -349,7 +350,9 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         try {
             if (backdropDirty) {
                 backdropDirty = false;
-                dropBackdrop();
+                // A PixelCopy snapshot keeps drawing until its replacement lands; dropping it would flash the
+                // stock opaque fill. Any other backdrop is cheap to rebuild within the same traversal.
+                if (region == null || !region.refreshSnapshot()) dropBackdrop();
                 if (windowManager != null) systemBlur = windowManager.isCrossWindowBlurEnabled();
                 if (powerManager != null) powerSaver = powerManager.isPowerSaveMode();
             }
@@ -456,8 +459,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private boolean prepareRegion(int blurRadius, boolean layout) {
         if (!regionChecked) {
             regionChecked = true;
-            region = BlurRegion.create(view, foreground, owner, BaseThemeUtils.getAppBackgroundColor(),
-                    shape == Shape.LANDSCAPE_PLAYER);
+            region = BlurRegion.create(view, foreground, owner, BaseThemeUtils.getAppBackgroundColor());
         }
         return region != null && region.prepare(panel, blurRadius, layout);
     }

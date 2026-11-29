@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0 or later.
  * Modified by lavinhoque33, 2026-11-25.
  * Modified by lavinhoque33, 2026-11-28.
+ * Modified by lavinhoque33, 2026-11-29.
  * Written by lavinhoque33, 2026-11-20.
  */
 
@@ -177,7 +178,7 @@ public class OverlayVideoQualityTest {
 
     @Test
     @Config(shadows = PatchedGlassMenus.class)
-    public void onlyOverlayPickerPassesItsInnerPanelToGlassBeforeShow() {
+    public void bothQualityMenusPassTheirInnerPanelToGlassBeforeShow() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         PatchedGlassMenus.included = true;
         PatchedGlassMenus.panel = null;
@@ -195,14 +196,32 @@ public class OverlayVideoQualityTest {
         assertFalse(dialog.isShowing());
 
         PatchedGlassMenus.panel = null;
+        PatchedGlassMenus.dialog = null;
         VideoUtils.showCustomVideoQualityFlyoutMenu(activity);
-        assertNull(PatchedGlassMenus.panel);
-        ShadowDialog.getLatestDialog().dismiss();
+        Dialog timestampDialog = ShadowDialog.getLatestDialog();
+        assertSame(timestampDialog, PatchedGlassMenus.dialog);
+        assertFalse(PatchedGlassMenus.wasShowing);
+        ViewGroup timestampPanel = (ViewGroup) PatchedGlassMenus.panel;
+        assertNotNull(timestampPanel);
+        assertTrue(hasListChild(timestampPanel));
+        timestampDialog.dismiss();
 
         PatchedGlassMenus.included = false;
+        PatchedGlassMenus.panel = null;
         VideoUtils.showOverlayVideoQualityDialog(activity);
         assertNull(PatchedGlassMenus.panel);
         ShadowDialog.getLatestDialog().dismiss();
+
+        VideoUtils.showCustomVideoQualityFlyoutMenu(activity);
+        assertNull(PatchedGlassMenus.panel);
+        ShadowDialog.getLatestDialog().dismiss();
+    }
+
+    private static boolean hasListChild(ViewGroup panel) {
+        for (int index = 0; index < panel.getChildCount(); index++) {
+            if (panel.getChildAt(index) instanceof ListView) return true;
+        }
+        return false;
     }
 
     @Test
@@ -576,7 +595,7 @@ public class OverlayVideoQualityTest {
         }
 
         @Implementation
-        protected static void onOverlayVideoQualityDialog(Dialog receiver, View mainLayout, Context context) {
+        protected static void onSlideDialog(Dialog receiver, View mainLayout, Context context) {
             dialog = receiver;
             panel = mainLayout;
             wasShowing = receiver.isShowing();

@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-25.
+ * Modified by lavinhoque33, 2026-11-29.
  * Written by lavinhoque33, 2026-11-24.
  */
 
@@ -105,7 +106,7 @@ public class GlassMenuRenderingTest {
     }
 
     @Test
-    public void onlyMarkedLandscapeGearUsesTheInnerPanelAndGlassDefaultsOff() {
+    public void onlyMarkedLandscapeSheetUsesTheInnerPanelAndGlassDefaultsOff() {
         Context app = RuntimeEnvironment.getApplication();
         Utils.setContext(app);
         Context landscape = oriented(app, Configuration.ORIENTATION_LANDSCAPE);
@@ -114,20 +115,20 @@ public class GlassMenuRenderingTest {
         FrameLayout root = (FrameLayout) panel.getParent();
 
         assertFalse(SharedYouTubeSettings.GLASS_MENUS.get());
-        GlassMenusPatch.markLandscapePlayerGearView(root);
-        assertNull(GlassMenusPatch.landscapePlayerGearPanel(host));
+        GlassMenusPatch.markLandscapePlayerSheetView(root);
+        assertNull(GlassMenusPatch.landscapePlayerSheetPanel(host));
 
         SharedYouTubeSettings.GLASS_MENUS.save(true);
-        assertNull(GlassMenusPatch.landscapePlayerGearPanel(host));
-        GlassMenusPatch.markLandscapePlayerGearView(root);
-        assertSame(panel, GlassMenusPatch.landscapePlayerGearPanel(host));
+        assertNull(GlassMenusPatch.landscapePlayerSheetPanel(host));
+        GlassMenusPatch.markLandscapePlayerSheetView(root);
+        assertSame(panel, GlassMenusPatch.landscapePlayerSheetPanel(host));
         assertSame(root, panel.getParent());
 
         Context portrait = oriented(app, Configuration.ORIENTATION_PORTRAIT);
         FrameLayout portraitHost = new FrameLayout(portrait);
         LinearLayout portraitPanel = gearPanel(portrait, portraitHost);
-        GlassMenusPatch.markLandscapePlayerGearView((View) portraitPanel.getParent());
-        assertNull(GlassMenusPatch.landscapePlayerGearPanel(portraitHost));
+        GlassMenusPatch.markLandscapePlayerSheetView((View) portraitPanel.getParent());
+        assertNull(GlassMenusPatch.landscapePlayerSheetPanel(portraitHost));
 
         SharedYouTubeSettings.GLASS_MENUS.save(false);
     }
@@ -146,6 +147,25 @@ public class GlassMenuRenderingTest {
         root.addView(panel);
         host.addView(root);
         return panel;
+    }
+
+    @Test
+    public void alertDialogPanelIsTheSolidContentRootAndNothingElse() {
+        Context context = RuntimeEnvironment.getApplication();
+        Dialog dialog = new Dialog(context);
+        Window window = dialog.getWindow();
+        assertNull(GlassMenusPatch.alertDialogPanel(window));
+
+        LinearLayout panel = new LinearLayout(context);
+        panel.setBackground(new ColorDrawable(0xFF202020));
+        dialog.setContentView(panel);
+        assertSame(panel, GlassMenusPatch.alertDialogPanel(window));
+
+        panel.setBackground(new ColorDrawable(0x80202020));
+        assertNull(GlassMenusPatch.alertDialogPanel(window));
+
+        panel.setBackground(null);
+        assertNull(GlassMenusPatch.alertDialogPanel(window));
     }
 
     @Test

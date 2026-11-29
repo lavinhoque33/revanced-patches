@@ -12,6 +12,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-25
  * Modified by lavinhoque33, 2026-11-28
+ * Modified by lavinhoque33, 2026-11-29
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -413,7 +414,10 @@ public class VideoUtils extends IntentUtils {
                     mDialog.dismiss();
                 });
 
-        setAlertDialogThemeAndShow(builder);
+        AlertDialog dialog = setAlertDialogThemeAndShow(builder);
+
+        // The dialog is on screen but has not drawn yet; attach before the first frame.
+        if (GlassMenusPatch.isPatchIncluded()) GlassMenusPatch.onAlertDialog(dialog);
     }
 
     public static void showCustomLegacyPlaybackSpeedDialog(@NonNull Context context) {
@@ -835,8 +839,8 @@ public class VideoUtils extends IntentUtils {
                 }
             });
 
-            if (fromOverlayButton && GlassMenusPatch.isPatchIncluded()) {
-                GlassMenusPatch.onOverlayVideoQualityDialog(dialog, mainLayout, context);
+            if (GlassMenusPatch.isPatchIncluded()) {
+                GlassMenusPatch.onSlideDialog(dialog, mainLayout, context);
             }
 
             dialog.show();

@@ -398,6 +398,9 @@
             <SwitchPreference android:title="@string/revanced_show_toolbar_settings_button_type_title" android:key="revanced_show_toolbar_settings_button_type" android:summaryOn="@string/revanced_replace_toolbar_create_button_type_summary_on" android:summaryOff="@string/revanced_replace_toolbar_create_button_type_summary_off" />
             <SwitchPreference android:title="@string/revanced_show_toolbar_settings_button_type_in_you_tab_title" android:key="revanced_show_toolbar_settings_button_type_in_you_tab" android:summaryOn="@string/revanced_show_toolbar_settings_button_type_in_you_tab_summary_on" android:summaryOff="@string/revanced_show_toolbar_settings_button_type_in_you_tab_summary_off" />SETTINGS: SHOW_TOOLBAR_SETTINGS_BUTTON -->
 
+            <!-- SETTINGS: TOOLBAR_BUTTON_ORDER
+            <app.morphe.extension.youtube.settings.preference.ToolbarButtonOrderPreference android:title="@string/revanced_toolbar_button_order_title" android:key="revanced_toolbar_button_order" android:summary="@string/revanced_toolbar_button_order_summary" />SETTINGS: TOOLBAR_BUTTON_ORDER -->
+
             <!-- SETTINGS: HIDE_YOU_MAY_LIKE_SECTION
             <SwitchPreference android:title="@string/revanced_hide_you_may_like_section_title" android:key="revanced_hide_you_may_like_section" android:summaryOn="@string/revanced_hide_you_may_like_section_summary_on" android:summaryOff="@string/revanced_hide_you_may_like_section_summary_off" />SETTINGS: HIDE_YOU_MAY_LIKE_SECTION -->
 

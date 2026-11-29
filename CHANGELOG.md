@@ -2,6 +2,15 @@
 
 ### Features
 
+* **YouTube – Toolbar:** New **Toolbar button order** in **RVX → General → Toolbar** arranges the top toolbar buttons
+  by dragging, RVX's own included: **Ghost mode**, the **Settings** button, **Downloads** and a restored
+  **Notifications** bell, next to YouTube's Cast, Messages, Create, Notifications and Search. One saved order
+  is applied after every button is added or hidden, so it also holds after switching tabs, rotating or opening
+  and closing search. **Reset** restores the default order, which is also what you get until you save a change.
+  Hidden buttons are listed dimmed and stay hidden, and a button that is not on the current page leaves no gap.
+  A saved order replaces **Toolbar Settings button index**. The Companion button keeps its place.
+  Available on 20.05.46, 21.13.164, 21.39.525 and 21.45.90.
+  ([#107](https://github.com/lavinhoque33/revanced-patches/issues/107))
 * **YouTube & YouTube Music – Custom branding:** New **Splash screen icon**, next to **App icon**, chooses the
   splash independently of the launcher icon. **Same as app icon** (the default) keeps today's behavior.
   **Stock** shows the app's own splash and animation, so a custom launcher icon no longer replaces it. Every icon

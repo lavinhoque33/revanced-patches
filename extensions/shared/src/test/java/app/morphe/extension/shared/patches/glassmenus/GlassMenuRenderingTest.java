@@ -18,7 +18,10 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.ColorStateListDrawable;
@@ -258,5 +261,48 @@ public class GlassMenuRenderingTest {
         found.clear();
         LithoFills.visitInside(panel, (drawable, color, mountedHost) -> found.add(drawable));
         assertTrue(found.isEmpty());
+    }
+
+    @Test
+    public void appFillAwaitsItsColorUntilItReportsOneAndFrameworkFillsNeverDo() {
+        LazyFill lazy = new LazyFill(0);
+        assertTrue(SolidColors.awaitsColor(lazy));
+        assertFalse(SolidColors.awaitsColor(new LazyFill(255)));
+        assertFalse(SolidColors.awaitsColor(new ColorDrawable(Color.TRANSPARENT)));
+
+        LithoFills.onColor(lazy, Color.BLACK);
+        assertFalse(SolidColors.awaitsColor(lazy));
+    }
+
+    /** Stands in for an Elements fill, whose paint stays transparent until its bounds first change. */
+    private static final class LazyFill extends Drawable {
+        private final int alpha;
+
+        LazyFill(int alpha) {
+            this.alpha = alpha;
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+        }
+
+        @Override
+        public int getAlpha() {
+            return alpha;
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter filter) {
+        }
+
+        @Override
+        @Deprecated
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 }

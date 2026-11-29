@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-25.
+ * Modified by lavinhoque33, 2026-11-29.
  */
 
 package app.morphe.extension.shared.patches.glassmenus;
@@ -48,6 +49,15 @@ final class SolidColors {
 
     static boolean isTransparent(@Nullable Drawable drawable) {
         return drawable == null || drawable instanceof ColorDrawable color && Color.alpha(color.getColor()) == 0;
+    }
+
+    /**
+     * True for an app-defined fill that has not reported a color yet. The Elements renderer sets a fill's color
+     * when its view first sizes the background, in the draw that paints it, so no earlier traversal can read it.
+     */
+    static boolean awaitsColor(Drawable leaf) {
+        return !leaf.getClass().getName().startsWith("android.") && leaf.getAlpha() == 0
+                && Color.alpha(LithoFills.colorOf(leaf)) == 0;
     }
 
     static int leafColor(@Nullable Drawable drawable) {

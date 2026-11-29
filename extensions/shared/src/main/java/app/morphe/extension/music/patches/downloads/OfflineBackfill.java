@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-11-18.
  * Modified by lavinhoque33, 2026-11-17.
@@ -204,6 +205,9 @@ final class OfflineBackfill {
             String failure = "no client answered";
             for (ClientType client : StreamOrDetailsDataRequest.buildClientOrder(
                     SpoofVideoStreamsPatch.getAvailableClients(), Settings.SPOOF_VIDEO_STREAMS_CLIENT_TYPE.get())) {
+                // A run that was removed or timed out asks no further client; outside a run the signal never fires.
+                if (PlaylistDownloads.stopSignal().getAsBoolean()) return "stopped";
+
                 StreamOrDetailsDataRequest request = StreamOrDetailsDataRequest.fetchRequestForDownload(
                         videoId, List.of(client), client);
                 StreamOrDetailsDataRequest.StreamData stream = request.getStream();

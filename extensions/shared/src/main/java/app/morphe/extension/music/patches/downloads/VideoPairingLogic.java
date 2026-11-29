@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Written by lavinhoque33, 2026-11-09.
  */
@@ -20,9 +21,12 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
- * A playlist row that already names an official video keeps that video. Exact IDs and typed counterpart
- * relationships do not depend on queue order. Positional fallback is used only for a complete queue and an
- * otherwise unclaimed video with matching recording metadata.
+ * A playlist row that already names a video keeps that video. A row names a video when its own type says so (an
+ * official music video, a user video or a shoulder video) or, when the queue gives it no type, when the response
+ * saved with its audio copy says so; an audio track (ATV, whose video is only the cover art), a privately owned
+ * track and a row with no type anywhere stay audio-only. Exact IDs and typed counterpart relationships do not
+ * depend on queue order. Positional fallback is used only for a complete queue and an otherwise unclaimed video
+ * with matching recording metadata. Nothing is ever paired from a title alone.
  */
 final class VideoPairingLogic {
     private static final long MAX_LENGTH_DIFFERENCE_SECONDS = 30;
@@ -31,6 +35,7 @@ final class VideoPairingLogic {
     static final String BY_SAME = "same";
     static final String BY_COUNTERPART = "counterpart";
     static final String BY_OFFICIAL_VIDEO = "official-video";
+    static final String BY_VIDEO_ROW = "video-row";
     static final String BY_RECORDING = "recording";
     static final String BY_NONE = "none";
 
@@ -46,6 +51,12 @@ final class VideoPairingLogic {
             "\\s[-\u2013|]\\s*(?:official\\s+)?(?:music\\s+)?(?:video|audio|lyrics?(?:\\s+video)?)$");
     private static final Pattern NOT_ALPHANUMERIC = Pattern.compile("[^\\p{L}\\p{N}]+");
 
+    /** The queue types of a row that is a video with a picture of its own. */
+    private static final Set<String> VIDEO_ROW_TYPES = Set.of("OMV", "UGC", "SHOULDER");
+    /** The numeric forms of those types in a player response (1 is ATV, 2 OMV, 3 UGC, 4 shoulder video). */
+    private static final int TYPE_CODE_UGC = 3;
+    private static final int TYPE_CODE_SHOULDER = 4;
+
     private VideoPairingLogic() {}
 
     /** A downloaded song; {@code durationSeconds} is 0 when its length is not known, title and artist may be empty. */
@@ -58,7 +69,8 @@ final class VideoPairingLogic {
     record Decision(int index, String songId, String videoId, long songSeconds, long videoSeconds, String by,
                     @Nullable String reason) {
         boolean paired() {
-            return BY_OFFICIAL_VIDEO.equals(by) || BY_COUNTERPART.equals(by) || BY_RECORDING.equals(by);
+            return BY_OFFICIAL_VIDEO.equals(by) || BY_VIDEO_ROW.equals(by) || BY_COUNTERPART.equals(by)
+                    || BY_RECORDING.equals(by);
         }
 
         boolean differs() {
@@ -73,7 +85,25 @@ final class VideoPairingLogic {
         }
     }
 
-    static Result pair(List<Song> songs, List<WatchQueueLogic.NextItem> queue, Predicate<String> savedOfficialVideo) {
+    /**
+     * Whether the type a queue gives a row ({@link WatchQueueLogic.NextItem#type()}) is a video: an official music
+     * video, a user video or a shoulder video. An audio track (ATV, whose video is the cover art), an official source
+     * track, a privately owned track, a podcast, a live stream and a row without a type are not.
+     */
+    static boolean isVideoRowType(@Nullable String type) {
+        return type != null && VIDEO_ROW_TYPES.contains(type);
+    }
+
+    /** {@link #isVideoRowType} for the numeric type of a player response's video details. */
+    static boolean isVideoRowTypeCode(int type) {
+        return type == CommandRewrite.TYPE_OMV || type == TYPE_CODE_UGC || type == TYPE_CODE_SHOULDER;
+    }
+
+    /**
+     * @param savedVideoRow Whether the response saved with the audio copy of the id says that the id is a video: only
+     *                      asked for a row the queue gives no type.
+     */
+    static Result pair(List<Song> songs, List<WatchQueueLogic.NextItem> queue, Predicate<String> savedVideoRow) {
         Map<String, WatchQueueLogic.NextItem> exact = new HashMap<>();
         Map<String, WatchQueueLogic.NextItem> counterparts = new HashMap<>();
         Set<String> ambiguous = new HashSet<>();
@@ -83,7 +113,7 @@ final class VideoPairingLogic {
         for (WatchQueueLogic.NextItem item : queue) {
             if (!isVideoId(item.videoId())) continue;
 
-            exact.merge(item.videoId(), item, (first, other) -> other.isOfficialVideo() ? other : first);
+            exact.merge(item.videoId(), item, (first, other) -> other.isVideoRow() ? other : first);
             if (!isVideoId(item.counterpartId()) || item.videoId().equals(item.counterpartId())) continue;
 
             if (item.isOfficialVideo() && ("ATV".equals(item.counterpartType()) || item.counterpartType().isEmpty())) {
@@ -102,7 +132,7 @@ final class VideoPairingLogic {
                     : counterparts.get(song.videoId());
             WatchQueueLogic.NextItem positional = queue.size() == songs.size() ? queue.get(index) : null;
             Decision decision = decide(index, song, named, linked, positional, playlistIds, counterparts,
-                    savedOfficialVideo);
+                    savedVideoRow);
             decisions.add(decision);
             if (decision.paired()) pairs.add(new Pair(decision.songId(), decision.videoId()));
         }
@@ -125,19 +155,21 @@ final class VideoPairingLogic {
                                    @Nullable WatchQueueLogic.NextItem linked,
                                    @Nullable WatchQueueLogic.NextItem positional, Set<String> playlistIds,
                                    Map<String, WatchQueueLogic.NextItem> counterparts,
-                                   Predicate<String> savedOfficialVideo) {
-        if (named != null && named.isOfficialVideo()) {
-            return decision(index, song, named.videoId(), lengthSeconds(named.length()), BY_OFFICIAL_VIDEO, null);
+                                   Predicate<String> savedVideoRow) {
+        if (named != null && named.isVideoRow()) {
+            String by = named.isOfficialVideo() ? BY_OFFICIAL_VIDEO : BY_VIDEO_ROW;
+            return decision(index, song, named.videoId(), lengthSeconds(named.length()), by, null);
         }
-        if ((named == null || named.type().isEmpty()) && savedOfficialVideo.test(song.videoId())) {
-            return decision(index, song, song.videoId(), song.durationSeconds(), BY_OFFICIAL_VIDEO, null);
+        if ((named == null || named.type().isEmpty()) && savedVideoRow.test(song.videoId())) {
+            return decision(index, song, song.videoId(), song.durationSeconds(), BY_VIDEO_ROW, null);
         }
         if (linked != null && !playlistIds.contains(linkedVideoId(linked))) {
             String videoLength = linked.isOfficialVideo() ? linked.length() : linked.counterpartLength();
             return decision(index, song, linkedVideoId(linked), lengthSeconds(videoLength), BY_COUNTERPART, null);
         }
         if (named != null) {
-            return decision(index, song, named.videoId(), lengthSeconds(named.length()), BY_SAME, null);
+            String reason = "not a video row, type " + (named.type().isEmpty() ? "missing" : named.type());
+            return decision(index, song, named.videoId(), lengthSeconds(named.length()), BY_SAME, reason);
         }
         if (positional == null) return decision(index, song, "", -1, BY_NONE, "queue positions don't align");
 

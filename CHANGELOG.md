@@ -55,8 +55,9 @@
   you built, including a song added more than once. **Start mix**, **Go to artist**,
   **Save to playlist**, liking and **Pin to Speed dial** still need a connection.
 * **YouTube Music – Downloads:** Downloaded playlists and albums open faster. Their saved details, track
-  order and download checks stay up to date with the online playlist. An unfinished playlist download is
-  removed instead of resumed, **Delete all** also cancels pending downloads, and the **Downloads** chip
+  order and download checks stay up to date with the online playlist. Removing an unfinished playlist download
+  cancels it and stops it from resuming; a download interrupted when the app closes still resumes by itself the
+  next time you open the app. **Delete all** also cancels pending downloads, and the **Downloads** chip
   follows the download mode without removing any downloads.
   Removing a device-file download leaves a separately saved audio stream of the same song playable.
 * **YouTube Music – Downloads:** A downloaded playlist starts from the playlist you tapped, even after
@@ -72,6 +73,25 @@
   Song and Video and seeking stay on the local copy when a late network response arrives. **Video** now shows
   the saved music video instead of a black screen, also when playback started from an album's **Play** button
   or with the player minimized. Saved artwork shows offline without replacing online covers.
+* **YouTube Music – Downloads:** On a downloaded album, the song that is playing keeps its green check at the
+  right end of its row, and the check follows playback from song to song, instead of disappearing while Music
+  shows its playing indicator in place of the track number. A music video you added to a playlist yourself is
+  now saved with its picture when a 360p video stream is available, so **Video** plays it offline. Songs
+  whose "video" is only cover art stay audio-only, and the downloaded audio plays when a video cannot be saved.
+* **YouTube Music – Downloads:** On a playlist or album page, the Download button of a stream download that is
+  running, was interrupted or lost a song now shows a remove icon instead of the plain download arrow, because
+  tapping it removes the download. **Resume** stays under the header, and the green check is shown only for a
+  fully downloaded playlist or album.
+* **YouTube Music – Downloads:** **Delete all** under **RVX → Miscellaneous → Downloads → Stream downloads**
+  now also works while a stream download is running or waiting to resume before its first song is saved. It asks
+  **Cancel pending stream downloads?** instead of saying that nothing is saved.
+* **YouTube Music – Downloads:** **Delete all** and removing a playlist now stop a running stream download at
+  once: it makes no further request for streams, video pairing or backfill and saves nothing more after the
+  deletion, so nothing is left to resume.
+* **YouTube Music – Downloads:** Download messages say "1 video", "1 track", "1 song", "1 stream download" and
+  "1 downloaded playlist or album" instead of "1 videos", "1 tracks" and so on. This covers the **Delete all**
+  question, summary and confirmation, the "Stream downloads saved" and "Playlist ready" messages after a
+  download, the videos-not-saved note, the removal messages and the **Open stream downloads** summary.
 * **YouTube Music – Android Auto:** Fully downloaded playlists open their song lists without waiting for the
   network, and playlists saved as device files have **Play all**.
 * **YouTube Music – Smart Shuffle:** With Smart Shuffle on, a suggested song no longer shows up a second time,

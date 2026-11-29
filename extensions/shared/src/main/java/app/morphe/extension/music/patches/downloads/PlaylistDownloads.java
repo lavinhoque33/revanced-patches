@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-11-20.
  * Modified by lavinhoque33, 2026-11-19.
@@ -33,6 +34,7 @@ import java.util.function.UnaryOperator;
 import app.morphe.extension.music.patches.misc.requests.MusicBrowseRequest;
 import app.morphe.extension.music.settings.Settings;
 import app.morphe.extension.shared.utils.Logger;
+import app.morphe.extension.shared.utils.StringRef;
 import app.morphe.extension.shared.utils.Utils;
 
 /** Downloads a playlist or album, keeping interrupted Stream downloads available to resume. */
@@ -71,25 +73,23 @@ public final class PlaylistDownloads {
 
     private PlaylistDownloads() {}
 
-    /** A saved or in-progress Stream source can be discarded; the progress row independently offers Resume. */
+    /** A saved, incomplete or in-progress Stream source is discarded; the progress row independently offers Resume. */
     static void onDownloadButton(String playlistId) {
-        Run run = active.get(playlistId);
-        boolean streamCopy = LocalDownloadManager.downloadMode().streamCopy();
-        if ((run != null && run.mode.streamCopy() && !run.removed)
-                || (streamCopy && DownloadedMarkers.isStreamSourceRetained(playlistId))) {
-            DownloadRemoval.confirmSource(playlistId);
-            return;
-        }
-
-        boolean running = run != null;
-        HeaderDownloadState.Tap tap = HeaderDownloadState.tapOf(streamCopy,
-                streamCopy && DownloadedMarkers.isSourceDownloaded(playlistId), running);
+        HeaderDownloadState.Tap tap = tapOf(playlistId, LocalDownloadManager.downloadMode().streamCopy());
         Logger.printDebug(() -> "PlaylistDownloads: header Download of " + playlistId + ", tap=" + tap);
         switch (tap) {
             case REMOVE -> DownloadRemoval.confirmSource(playlistId);
             case IN_PROGRESS -> Utils.showToastShort(str("morphe_music_downloads_already_running"));
             case DOWNLOAD -> enqueue(playlistId);
         }
+    }
+
+    /** What a tap on the Download button of the list does; the header shows the same state. */
+    static HeaderDownloadState.Tap tapOf(String playlistId, boolean streamCopy) {
+        boolean saved = DownloadedMarkers.isSourceDownloaded(playlistId);
+        boolean retained = streamCopy && !saved && DownloadedMarkers.isStreamSourceRetained(playlistId);
+        return HeaderDownloadState.tapOf(streamCopy, saved, isStreamRunning(playlistId), retained,
+                isRunning(playlistId));
     }
 
     /** Whether any list is being downloaded. */
@@ -100,6 +100,20 @@ public final class PlaylistDownloads {
     /** Whether a download of the list is running. */
     static boolean isRunning(@Nullable String playlistId) {
         return playlistId != null && active.containsKey(playlistId);
+    }
+
+    /** Whether a Stream download of the list is running and was not removed. */
+    static boolean isStreamRunning(@Nullable String playlistId) {
+        Run run = playlistId == null ? null : active.get(playlistId);
+        return run != null && run.mode.streamCopy() && !run.removed;
+    }
+
+    /** Whether any Stream download of a list is running and was not removed. */
+    static boolean anyStreamRunning() {
+        for (Run run : active.values()) {
+            if (run.mode.streamCopy() && !run.removed) return true;
+        }
+        return false;
     }
 
     /** The mode of an active run takes priority over a setting changed since it started. */
@@ -268,7 +282,8 @@ public final class PlaylistDownloads {
             if (run.mode.streamCopy()) DownloadedMarkers.onPlaylistFinished();
             if (run.mode.localFiles()) NativePlaylistStore.refreshUnsortedLater();
             if (run.automatic) {
-                PlaylistSync.resumeFinished(playlistId, run.startedAt, run.madeProgress, run.interrupted);
+                PlaylistSync.resumeFinished(
+                        playlistId, run.startedAt, run.madeProgress, run.interrupted, run.removed);
             } else if (run.mode.streamCopy() && !run.removed && DownloadedMarkers.hasPendingDownload(playlistId)) {
                 PlaylistSync.manualTransferPending();
             }
@@ -463,24 +478,10 @@ public final class PlaylistDownloads {
         if (!run.automatic) Utils.showToastLong(text);
     }
 
-    /**
-     * The text of a finished playlist download: {@code total} tracks were available and {@code skipped} were not. A
-     * stream-only download that found every copy already saved, audio and videos, says so, because nothing was
-     * downloaded. The videos the list has are counted; videos that failed are said last.
-     */
+    /** The text of a finished playlist download, in the app's language ({@link PlaylistText#completion}). */
     static String completionText(DownloadMode mode, int downloaded, int total, int skipped,
                                  VideoCopyDownloader.Outcome videos) {
-        String done;
-        if (mode.localFiles()) {
-            done = str("morphe_music_playlist_download_complete", total);
-        } else {
-            String key = VideoCopyLogic.completionKey(downloaded, videos.saved(), videos.videos());
-            done = videos.videos() > 0 ? str(key, total, videos.videos()) : str(key, total);
-        }
-        if (mode.streamCopy() && videos.failed() > 0) {
-            done += " (" + str("morphe_music_playlist_videos_failed", videos.failed()) + ")";
-        }
-        return skipped == 0 ? done : done + " (" + str("morphe_music_playlist_unavailable_skipped", skipped) + ")";
+        return PlaylistText.completion(mode, downloaded, total, skipped, videos, StringRef::str);
     }
 
     /** The header of a playlist or album, read off the network. For use on a worker thread. */

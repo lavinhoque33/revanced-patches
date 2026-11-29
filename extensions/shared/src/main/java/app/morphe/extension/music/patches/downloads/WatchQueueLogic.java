@@ -1,16 +1,23 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Written by lavinhoque33, 2026-11-09.
  */
 package app.morphe.extension.music.patches.downloads;
 
+import androidx.annotation.Nullable;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /**
  * Reads the queue a {@code /next} (watch-next) response lists: the id and length of every item, and the counterpart
@@ -30,6 +37,11 @@ final class WatchQueueLogic {
 
         boolean isOfficialVideo() {
             return "OMV".equals(type);
+        }
+
+        /** Whether the row itself is a video with a picture of its own ({@link VideoPairingLogic#isVideoRowType}). */
+        boolean isVideoRow() {
+            return VideoPairingLogic.isVideoRowType(type);
         }
 
         boolean counterpartIsOfficialVideo() {
@@ -68,6 +80,35 @@ final class WatchQueueLogic {
             }
         }
         return new NextPage(items, continuationOf(response), automix, otherKinds);
+    }
+
+    /** Fetches and reads one page of a queue: the first page when {@code continuation} is null. */
+    interface PageReader {
+        NextPage read(@Nullable String continuation, int firstIndex) throws Exception;
+    }
+
+    /**
+     * The items of a queue, page by page until {@code expected} items were read, the queue ends, or a token repeats.
+     * The stop signal is asked before every page, so a stopped download makes no further request.
+     *
+     * @throws IOException when {@code stopped} is true before a page is fetched
+     */
+    static List<NextItem> collect(int expected, int maxPages, BooleanSupplier stopped, PageReader reader)
+            throws Exception {
+        List<NextItem> items = new ArrayList<>();
+        Set<String> continuations = new HashSet<>();
+        String continuation = null;
+        for (int page = 0; page < maxPages; page++) {
+            if (stopped.getAsBoolean()) throw new IOException("Playlist download stopped");
+
+            NextPage read = reader.read(continuation, items.size());
+            items.addAll(read.items());
+            if (items.size() >= expected || read.continuation().isEmpty()
+                    || !continuations.add(read.continuation())) break;
+
+            continuation = read.continuation();
+        }
+        return items;
     }
 
     private static NextItem readWrapper(JSONObject wrapper, int index) {

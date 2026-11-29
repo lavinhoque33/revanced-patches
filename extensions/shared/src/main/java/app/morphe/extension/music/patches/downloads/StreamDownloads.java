@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-11-19.
  * Modified by lavinhoque33, 2026-11-17.
@@ -39,6 +40,16 @@ public final class StreamDownloads {
     /** How many of the stream copies have stored data, so can play with no network, out of all of them. */
     public record Readiness(int ready, int total) {}
 
+    /** What the Delete all row offers, by what is saved and what Stream work still runs or waits to resume. */
+    public enum DeleteAll {
+        /** Nothing is saved and no Stream download runs or waits. */
+        NOTHING,
+        /** Delete the saved copies. Stream downloads that run or wait are canceled with them. */
+        DELETE,
+        /** Nothing is saved yet, but a Stream download runs or waits to resume: cancel it. */
+        CANCEL
+    }
+
     private StreamDownloads() {}
 
     /** Whether playback has a private audio/alias or playlist video copy. A worker thread only. */
@@ -52,17 +63,124 @@ public final class StreamDownloads {
         return new Summary(stats.count(), stats.bytes(), videos.count(), videos.bytes());
     }
 
-    /** The string that sums the stream downloads up: the videos are named only when there are some. */
-    public static String summaryKey(Summary summary) {
-        if (summary.count() == 0) return "morphe_music_stream_downloads_none";
-        return summary.videos() > 0 ? "morphe_music_stream_downloads_summary_videos"
-                : "morphe_music_stream_downloads_summary";
+    /**
+     * Whether Stream downloads run or wait to resume: a playlist download that runs or was interrupted and is
+     * pending, or a song being saved. It may have saved no copy yet. Reads preferences: off the main thread.
+     */
+    public static boolean hasStreamWork() {
+        return PlaylistDownloads.anyStreamRunning() || LocalDownloadManager.hasActiveStreamDownload()
+                || !DownloadedMarkers.pendingPlaylistIds().isEmpty();
     }
 
-    /** The string that asks whether to delete them. */
-    public static String deleteMessageKey(Summary summary) {
-        return summary.videos() > 0 ? "morphe_music_stream_downloads_delete_message_videos"
+    /** What Delete all offers: the saved copies, or else the Stream work that has saved none yet. */
+    public static DeleteAll deleteAllOf(Summary summary, boolean streamWork) {
+        if (summary.count() > 0) return DeleteAll.DELETE;
+
+        return streamWork ? DeleteAll.CANCEL : DeleteAll.NOTHING;
+    }
+
+    /** Turns a string key and its format arguments into text: {@code StringRef::str} in the app. */
+    public interface Words {
+        String text(String key, Object... args);
+    }
+
+    /** The string that sums the stream downloads up. Its first argument is {@link #savedText}. */
+    static String summaryKey(Summary summary, DeleteAll offer) {
+        if (offer == DeleteAll.CANCEL) return "morphe_music_stream_downloads_pending_summary";
+        if (summary.count() == 0) return "morphe_music_stream_downloads_none";
+        return "morphe_music_stream_downloads_summary";
+    }
+
+    /** The title of the question that asks whether to delete the copies or to cancel the pending work. */
+    public static String confirmTitleKey(DeleteAll offer) {
+        return offer == DeleteAll.CANCEL ? "morphe_music_stream_downloads_cancel_title"
+                : "morphe_music_stream_downloads_delete_title";
+    }
+
+    /** The string that asks whether to delete the copies or to cancel the pending work. */
+    static String confirmMessageKey(DeleteAll offer) {
+        return offer == DeleteAll.CANCEL ? "morphe_music_stream_downloads_cancel_message"
                 : "morphe_music_stream_downloads_delete_message";
+    }
+
+    /** The message that says it is done. Its first argument is {@link #copiesText}. */
+    static String doneKey(DeleteAll offer) {
+        return offer == DeleteAll.CANCEL ? "morphe_music_stream_downloads_canceled"
+                : "morphe_music_stream_downloads_deleted";
+    }
+
+    /** How many songs, as words: exactly one is singular. */
+    static String songsKey(int count) {
+        return count == 1 ? "morphe_music_stream_downloads_count_song_one"
+                : "morphe_music_stream_downloads_count_songs";
+    }
+
+    /** How many stream downloads, as words: exactly one is singular. */
+    static String copiesKey(int count) {
+        return count == 1 ? "morphe_music_stream_downloads_count_copy_one"
+                : "morphe_music_stream_downloads_count_copies";
+    }
+
+    /** How many videos, as words: exactly one is singular. */
+    static String videosKey(int count) {
+        return count == 1 ? "morphe_music_stream_downloads_count_video_one"
+                : "morphe_music_stream_downloads_count_videos";
+    }
+
+    /** The number of stream downloads as words, such as "1 stream download" or "12 stream downloads". */
+    static String copiesText(int count, Words words) {
+        return words.text(copiesKey(count), count);
+    }
+
+    /** The number of songs as words, such as "1 song" or "12 songs". */
+    static String songsText(int count, Words words) {
+        return words.text(songsKey(count), count);
+    }
+
+    /** The number of videos as words, such as "1 video" or "12 videos". */
+    static String videosText(int count, Words words) {
+        return words.text(videosKey(count), count);
+    }
+
+    /**
+     * What is saved as words: the songs, and the videos as well when there are some, such as "10 songs and
+     * 1 video". {@code asCopies} names the first count "stream downloads" instead of "songs".
+     */
+    static String savedText(Summary summary, boolean asCopies, Words words) {
+        String first = asCopies ? copiesText(summary.count(), words) : songsText(summary.count(), words);
+        if (summary.videos() == 0) return first;
+
+        return words.text("morphe_music_stream_downloads_count_and", first, videosText(summary.videos(), words));
+    }
+
+    /** How many songs can play with no network, such as "Offline ready: 3 of 12 songs" ({@code total} above 0). */
+    public static String readinessText(Readiness readiness, Words words) {
+        return words.text("morphe_music_open_downloads_ready", readiness.ready(),
+                songsText(readiness.total(), words));
+    }
+
+    /** The summary row: what is saved and what it takes, or what is pending. */
+    public static String summaryText(Summary summary, DeleteAll offer, Words words, Locale locale) {
+        String key = summaryKey(summary, offer);
+        if (summary.count() == 0) return words.text(key);
+
+        return words.text(key, savedText(summary, false, words), megabytes(summary.totalBytes(), locale));
+    }
+
+    /** The question that asks whether to delete the copies or to cancel the pending work. */
+    public static String confirmMessage(Summary summary, DeleteAll offer, Words words, Locale locale) {
+        String key = confirmMessageKey(offer);
+        if (offer == DeleteAll.CANCEL) return words.text(key);
+
+        return words.text(key, savedText(summary, true, words), megabytes(summary.totalBytes(), locale));
+    }
+
+    /** The toast that says the copies were deleted or the pending work canceled. */
+    public static String doneText(DeleteAll offer, int deleted, Words words) {
+        String key = doneKey(offer);
+        if (offer == DeleteAll.CANCEL) return words.text(key);
+
+        return words.text(key, copiesText(deleted, words));
     }
 
     /** Megabytes with one decimal, as the summary and the delete question show them. */

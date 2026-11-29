@@ -1,13 +1,12 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Written by lavinhoque33, 2026-11-08.
  */
 
 package app.morphe.extension.music.settings.preference;
-
-import static app.morphe.extension.shared.utils.StringRef.str;
 
 import android.content.Context;
 import android.preference.Preference;
@@ -15,6 +14,7 @@ import android.util.AttributeSet;
 
 import app.morphe.extension.music.patches.downloads.OfflineReplayHooks;
 import app.morphe.extension.music.patches.downloads.StreamDownloads;
+import app.morphe.extension.shared.utils.StringRef;
 import app.morphe.extension.shared.utils.Utils;
 
 /**
@@ -62,7 +62,7 @@ public class OpenDownloadsPreference extends Preference {
         Utils.runOnBackgroundThread(() -> {
             final StreamDownloads.Readiness readiness = StreamDownloads.readiness();
             CharSequence summary = readiness.total() == 0 ? emptySummary
-                    : str("morphe_music_open_downloads_ready", readiness.ready(), readiness.total());
+                    : StreamDownloads.readinessText(readiness, StringRef::str);
             Utils.runOnMainThread(() -> {
                 if (revision == summaryRevision) setSummary(summary);
             });

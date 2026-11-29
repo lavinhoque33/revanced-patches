@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-11-19.
  * Modified by lavinhoque33, 2026-11-18.
@@ -76,7 +77,7 @@ final class VideoCopyDownloader {
             Utils.verifyOffMainThread();
             if (!StreamSwap.supported() || songIds.isEmpty()) return Outcome.NONE;
 
-            VideoPairingLogic.Result pairing = network.transfer(() -> pairing(sourceId, songIds));
+            VideoPairingLogic.Result pairing = network.transfer(() -> pairing(sourceId, songIds, network::stopped));
             if (pairing.skipReason() != null) {
                 Logger.printWarn(() -> "VideoCopy: video pairing skipped: " + pairing.skipReason() + " list="
                         + sourceId);
@@ -101,7 +102,7 @@ final class VideoCopyDownloader {
                               Function<String, String> copyId, DownloadQuality quality, DownloadNetwork network,
                               DownloadKeepAlive.Hold hold) throws Exception {
         VideoPairingLogic.Result pairing = network.transfer(() -> {
-            VideoPairingLogic.Result result = pairing(sourceId, songIds);
+            VideoPairingLogic.Result result = pairing(sourceId, songIds, network::stopped);
             if (result.skipReason() != null) throw new IOException(result.skipReason());
             return result;
         });
@@ -119,19 +120,23 @@ final class VideoCopyDownloader {
         }
     }
 
-    private static VideoPairingLogic.Result pairing(String sourceId, List<String> songIds) throws Exception {
-        return VideoPairingLogic.pair(songsOf(songIds), queueOf(sourceId, songIds.get(0), songIds.size()),
-                VideoCopyDownloader::savedOfficialVideo);
+    private static VideoPairingLogic.Result pairing(String sourceId, List<String> songIds, BooleanSupplier stopped)
+            throws Exception {
+        return VideoPairingLogic.pair(songsOf(songIds),
+                queueOf(sourceId, songIds.get(0), songIds.size(), stopped), VideoCopyDownloader::savedVideoRow);
     }
 
-    /** The exact saved response can identify an official video when the playlist queue omits its type or row. */
-    private static boolean savedOfficialVideo(String id) {
+    /**
+     * The exact saved response can identify a video row (official music video, user video or shoulder video) when the
+     * playlist queue omits its type or row. A response without a type, or an audio track's, does not.
+     */
+    private static boolean savedVideoRow(String id) {
         byte[] response = OfflineCopyStore.response(id);
         if (response == null) return false;
 
         try {
             var details = PlayerResponse.parseFrom(response).getVideoDetails();
-            return id.equals(details.getVideoId()) && details.getMusicVideoType() == CommandRewrite.TYPE_OMV;
+            return id.equals(details.getVideoId()) && VideoPairingLogic.isVideoRowTypeCode(details.getMusicVideoType());
         } catch (IOException ex) {
             return false;
         }
@@ -153,7 +158,8 @@ final class VideoCopyDownloader {
         for (VideoPairingLogic.Decision decision : pairing.decisions()) {
             Logger.printInfo(() -> "VideoCopy: video pairing: item " + decision.index() + " song="
                     + decision.songId() + " video=" + decision.videoId() + " songSeconds=" + decision.songSeconds()
-                    + " videoSeconds=" + decision.videoSeconds() + " by=" + decision.by());
+                    + " videoSeconds=" + decision.videoSeconds() + " by=" + decision.by()
+                    + (decision.differs() || decision.reason() == null ? "" : " (" + decision.reason() + ")"));
             if (decision.differs() && !decision.paired()) {
                 Logger.printWarn(() -> "VideoCopy: video pairing: item " + decision.index() + " "
                         + decision.videoId() + " not paired (" + decision.reason() + ")");
@@ -163,22 +169,18 @@ final class VideoCopyDownloader {
                 + pairing.decisions().size() + " tracks with a video list=" + sourceId);
     }
 
-    /** The items of the list's queue, as many as {@code expected} when the server pages it. */
-    private static List<WatchQueueLogic.NextItem> queueOf(String sourceId, String firstSongId, int expected)
-            throws Exception {
-        List<WatchQueueLogic.NextItem> items = new ArrayList<>();
-        Set<String> continuations = new HashSet<>();
-        JSONObject request = new JSONObject().put("videoId", firstSongId).put("playlistId", sourceId);
-        for (int page = 0; page < MAX_QUEUE_PAGES; page++) {
-            WatchQueueLogic.NextPage read = WatchQueueLogic.readNext(
-                    MusicBrowseRequest.nextWith(Utils.getContext(), request), items.size());
-            items.addAll(read.items());
-            if (items.size() >= expected || read.continuation().isEmpty()
-                    || !continuations.add(read.continuation())) break;
-
-            request = new JSONObject().put("continuation", read.continuation());
-        }
-        return items;
+    /**
+     * The items of the list's queue, as many as {@code expected} when the server pages it. The stop signal is asked
+     * before every page request.
+     */
+    private static List<WatchQueueLogic.NextItem> queueOf(String sourceId, String firstSongId, int expected,
+                                                          BooleanSupplier stopped) throws Exception {
+        return WatchQueueLogic.collect(expected, MAX_QUEUE_PAGES, stopped, (continuation, firstIndex) -> {
+            JSONObject request = continuation == null
+                    ? new JSONObject().put("videoId", firstSongId).put("playlistId", sourceId)
+                    : new JSONObject().put("continuation", continuation);
+            return WatchQueueLogic.readNext(MusicBrowseRequest.nextWith(Utils.getContext(), request), firstIndex);
+        });
     }
 
     private static Outcome download(String sourceId, String title, java.util.Collection<VideoPairingLogic.Pair> pairs,
@@ -228,7 +230,7 @@ final class VideoCopyDownloader {
 
     private static boolean saveOne(VideoPairingLogic.Pair pair, String sourceId, String title, DownloadQuality quality,
                                    BooleanSupplier canTransfer) {
-        DownloadCandidates<Candidate> candidates = videoCandidates(pair.videoId(), quality);
+        DownloadCandidates<Candidate> candidates = videoCandidates(pair.videoId(), quality, canTransfer);
         while (canTransfer.getAsBoolean()) {
             Candidate candidate = candidates.next();
             if (candidate == null) break;
@@ -246,7 +248,9 @@ final class VideoCopyDownloader {
         return false;
     }
 
-    private static DownloadCandidates<Candidate> videoCandidates(String videoId, DownloadQuality quality) {
+    /** The clients are asked one at a time, and no further one once {@code canTransfer} turns false. */
+    private static DownloadCandidates<Candidate> videoCandidates(String videoId, DownloadQuality quality,
+                                                                BooleanSupplier canTransfer) {
         Iterator<ClientType> clients = clients().iterator();
         return new DownloadCandidates<>(new Iterator<>() {
             @Override
@@ -264,7 +268,7 @@ final class VideoCopyDownloader {
                     return List.of();
                 }
             }
-        }, candidate -> candidate.selection().audio(), quality);
+        }, candidate -> candidate.selection().audio(), quality, () -> !canTransfer.getAsBoolean());
     }
 
     private static List<ClientType> clients() {

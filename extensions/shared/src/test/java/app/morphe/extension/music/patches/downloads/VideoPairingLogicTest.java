@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Written by lavinhoque33, 2026-11-09.
  */
@@ -59,6 +60,79 @@ public class VideoPairingLogicTest {
                 List.of(item(0, "aaaaaaaaaaa", "ATV", "3:20", "Homesick")));
 
         assertTrue(result.pairs().isEmpty());
+    }
+
+    @Test public void aVideoAddedDirectlyToAPlaylistIsAnExactIdCandidateEvenWhenItIsNotAnOfficialVideo() {
+        for (String type : List.of("UGC", "SHOULDER")) {
+            VideoPairingLogic.Result result = pair(
+                    List.of(song("tE_ZUGPGAFM", 245, "Peel Session")),
+                    List.of(item(0, "tE_ZUGPGAFM", type, "4:05", "Peel Session")));
+
+            assertEquals(List.of(new VideoPairingLogic.Pair("tE_ZUGPGAFM", "tE_ZUGPGAFM")), result.pairs());
+            assertEquals(VideoPairingLogic.BY_VIDEO_ROW, result.decisions().get(0).by());
+            assertEquals(245, result.decisions().get(0).videoSeconds());
+        }
+    }
+
+    @Test public void aMixedPlaylistPairsTheVideoRowAndTheLinkedOmvAndKeepsEveryAudioTrackAudioOnly() {
+        WatchQueueLogic.NextItem linked = new WatchQueueLogic.NextItem(1, "wrapper", "bbbbbbbbbbb", "ATV", "Second",
+                "Artist", "3:20", "vvvvvvvvvvv", "OMV", "3:21", "bbbbbbbbbbb");
+        VideoPairingLogic.Result result = pair(
+                List.of(song("aaaaaaaaaaa", 200, "First"), song("bbbbbbbbbbb", 200, "Second"),
+                        song("tE_ZUGPGAFM", 245, "Third"), song("dddddddddd_", 200, "Fourth")),
+                List.of(item(0, "aaaaaaaaaaa", "ATV", "3:20", "First"), linked,
+                        item(2, "tE_ZUGPGAFM", "UGC", "4:05", "Third"),
+                        item(3, "dddddddddd_", "ATV", "3:20", "Fourth")));
+
+        assertEquals(List.of(new VideoPairingLogic.Pair("bbbbbbbbbbb", "vvvvvvvvvvv"),
+                new VideoPairingLogic.Pair("tE_ZUGPGAFM", "tE_ZUGPGAFM")), result.pairs());
+        assertEquals(VideoPairingLogic.BY_SAME, result.decisions().get(0).by());
+        assertEquals(VideoPairingLogic.BY_COUNTERPART, result.decisions().get(1).by());
+        assertEquals(VideoPairingLogic.BY_VIDEO_ROW, result.decisions().get(2).by());
+        assertEquals(VideoPairingLogic.BY_SAME, result.decisions().get(3).by());
+    }
+
+    @Test public void anAudioTrackStaysAudioOnlyWhateverTheSavedResponseSays() {
+        VideoPairingLogic.Result result = VideoPairingLogic.pair(
+                List.of(song("aaaaaaaaaaa", 200, "Art track")),
+                List.of(item(0, "aaaaaaaaaaa", "ATV", "3:20", "Art track")),
+                ignored -> {
+                    throw new AssertionError("a row the queue types is never decided by its saved response");
+                });
+
+        assertTrue(result.pairs().isEmpty());
+        assertEquals(VideoPairingLogic.BY_SAME, result.decisions().get(0).by());
+        assertEquals("not a video row, type ATV", result.decisions().get(0).reason());
+    }
+
+    @Test public void aRowTheQueueGivesNoTypeIsAVideoOnlyWhenItsSavedResponseSaysSo() {
+        VideoPairingLogic.Song video = song("tE_ZUGPGAFM", 245, "Peel Session");
+        List<WatchQueueLogic.NextItem> untyped = List.of(item(0, "tE_ZUGPGAFM", "", "4:05", "Peel Session"));
+
+        VideoPairingLogic.Result saidVideo = VideoPairingLogic.pair(List.of(video), untyped, video.videoId()::equals);
+        VideoPairingLogic.Result saidNothing = VideoPairingLogic.pair(List.of(video), untyped, ignored -> false);
+
+        assertEquals(List.of(new VideoPairingLogic.Pair("tE_ZUGPGAFM", "tE_ZUGPGAFM")), saidVideo.pairs());
+        assertEquals(VideoPairingLogic.BY_VIDEO_ROW, saidVideo.decisions().get(0).by());
+        assertTrue(saidNothing.pairs().isEmpty());
+        assertEquals("not a video row, type missing", saidNothing.decisions().get(0).reason());
+    }
+
+    @Test public void onlyTheTypesThatAreVideosCountAsVideoRows() {
+        for (String type : List.of("OMV", "UGC", "SHOULDER")) assertTrue(type, VideoPairingLogic.isVideoRowType(type));
+        for (String type : List.of("ATV", "OFFICIAL_SOURCE_MUSIC", "PRIVATELY_OWNED_TRACK", "LIVE_STREAM",
+                "PODCAST_EPISODE", "")) {
+            assertFalse(type, VideoPairingLogic.isVideoRowType(type));
+        }
+        assertFalse(VideoPairingLogic.isVideoRowType(null));
+
+        // The numeric types of a player response: 1 ATV, 2 OMV, 3 UGC, 4 shoulder video, then audio-like ones.
+        for (int type : new int[]{2, 3, 4}) {
+            assertTrue(String.valueOf(type), VideoPairingLogic.isVideoRowTypeCode(type));
+        }
+        for (int type : new int[]{0, 1, 5, 6, 7, 8, 9}) {
+            assertFalse(String.valueOf(type), VideoPairingLogic.isVideoRowTypeCode(type));
+        }
     }
 
     @Test public void positionalFallbackRequiresMatchingTitleArtistAndDuration() {

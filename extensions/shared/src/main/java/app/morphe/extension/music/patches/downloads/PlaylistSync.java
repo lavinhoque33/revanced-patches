@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-11-19.
  * Written by lavinhoque33, 2026-11-17.
@@ -255,20 +256,32 @@ public final class PlaylistSync {
         if (delay != Long.MAX_VALUE) scheduleResumeScan(delay);
     }
 
-    static void resumeFinished(String sourceId, long startedAt, boolean madeProgress, boolean interrupted) {
+    /**
+     * An automatic resume ended. A removed list (Delete all, or its own removal) leaves nothing to retry, so its
+     * attempt is forgotten instead of counted: a later download of the same list starts with a clean record.
+     */
+    static void resumeFinished(String sourceId, long startedAt, boolean madeProgress, boolean interrupted,
+                               boolean removed) {
         main.post(() -> {
-            DownloadRetryPlan.Attempt attempt;
+            DownloadRetryPlan.Attempt attempt = null;
             synchronized (PlaylistSync.class) {
-                attempt = DownloadRetryPlan.finish(resumes.get(sourceId), startedAt, madeProgress, interrupted);
-                resumes.put(sourceId, attempt);
+                if (removed) {
+                    resumes.remove(sourceId);
+                } else {
+                    attempt = DownloadRetryPlan.finish(resumes.get(sourceId), startedAt, madeProgress, interrupted);
+                    resumes.put(sourceId, attempt);
+                }
                 resuming = null;
                 scheduleResumeScan(0);
             }
+            if (attempt == null) return;
+
+            DownloadRetryPlan.Attempt finished = attempt;
             if (!madeProgress && !interrupted) {
-                Logger.printInfo(() -> "PlaylistDownloads: auto-resume idle " + attempt.idleAttempts()
+                Logger.printInfo(() -> "PlaylistDownloads: auto-resume idle " + finished.idleAttempts()
                         + "/" + DownloadRetryPlan.IDLE_LIMIT + " for " + sourceId);
             }
-            if (attempt.held()) Logger.printInfo(() -> "PlaylistDownloads: auto-resume held for " + sourceId);
+            if (finished.held()) Logger.printInfo(() -> "PlaylistDownloads: auto-resume held for " + sourceId);
         });
     }
 

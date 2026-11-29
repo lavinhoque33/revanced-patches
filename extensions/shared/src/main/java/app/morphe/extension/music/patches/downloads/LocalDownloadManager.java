@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2528
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-11-20.
  * Modified by lavinhoque33, 2026-11-19.
@@ -48,6 +49,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
@@ -100,6 +102,7 @@ public final class LocalDownloadManager {
     // song and playlist requests share one result for each active media download.
     private static final ConcurrentHashMap<String, FutureTask<Saved>> ACTIVE_DOWNLOADS = new ConcurrentHashMap<>();
     private static volatile long streamEpoch;
+    private static final AtomicInteger activeStreamSingles = new AtomicInteger();
     private static final ThreadLocal<Long> singleStreamEpoch = new ThreadLocal<>();
 
     private static volatile String currentTitle;
@@ -183,6 +186,11 @@ public final class LocalDownloadManager {
         DownloadNetwork.wakeWaiters();
     }
 
+    /** Whether a song is being downloaded as a stream copy: not yet saved, so not among the saved copies. */
+    static boolean hasActiveStreamDownload() {
+        return activeStreamSingles.get() > 0;
+    }
+
     /** Must be called from the main thread. Resolution and downloading happen in background. */
     public static void enqueue(String videoId) {
         DownloadMode mode = downloadMode();
@@ -201,6 +209,8 @@ public final class LocalDownloadManager {
         DownloadKeepAlive.Hold hold = DownloadKeepAlive.acquire(videoId, title);
         long requestedEpoch = streamEpoch;
         Utils.submitOnBackgroundThread(() -> {
+            boolean streamSingle = mode.streamCopy();
+            if (streamSingle) activeStreamSingles.incrementAndGet();
             try (hold) {
                 if (mode.streamCopy()) {
                     singleStreamEpoch.set(requestedEpoch);
@@ -241,6 +251,7 @@ public final class LocalDownloadManager {
                 Utils.showToastShort(str("morphe_music_downloads_failed_reason", PlaylistText.failureReason(ex)));
             } finally {
                 singleStreamEpoch.remove();
+                if (streamSingle) activeStreamSingles.decrementAndGet();
             }
             return null;
         });
@@ -404,8 +415,10 @@ public final class LocalDownloadManager {
             if (work == DownloadMode.Work.SKIP) return saved(videoId, mode, false);
 
             checkStopped(stopped);
-            DownloadCandidates<ResolvedStream> candidates = streamsFor(videoId, !work.writesLocalFile(), quality);
+            DownloadCandidates<ResolvedStream> candidates = streamsFor(
+                    videoId, !work.writesLocalFile(), quality, stopped);
             ResolvedStream resolved = candidates.next();
+            checkStopped(stopped);
             if (resolved == null) throw new IOException("Audio stream unavailable");
             if (request.mayRedirect() && work.keepsStreamCopy()) {
                 String songId = songOfVideo(videoId, resolved.details());
@@ -437,6 +450,7 @@ public final class LocalDownloadManager {
                     temporary.delete();
                     temporary = null;
                     resolved = candidates.next();
+                    checkStopped(stopped);
                     if (resolved == null) throw ex;
                 }
             }
@@ -523,9 +537,9 @@ public final class LocalDownloadManager {
         }
     }
 
-    /** A client's other formats remain candidates after its first URL is rejected. */
+    /** A client's other formats remain candidates after its first URL is rejected; no client is asked once stopped. */
     private static DownloadCandidates<ResolvedStream> streamsFor(
-            String videoId, boolean playableCopyOnly, DownloadQuality quality) {
+            String videoId, boolean playableCopyOnly, DownloadQuality quality, BooleanSupplier stopped) {
         Iterator<ClientType> clients = StreamOrDetailsDataRequest.buildClientOrder(
                 SpoofVideoStreamsPatch.getAvailableClients(),
                 Settings.SPOOF_VIDEO_STREAMS_CLIENT_TYPE.get()).iterator();
@@ -542,7 +556,7 @@ public final class LocalDownloadManager {
                         videoId, List.of(client), client);
                 return parseStreams(videoId, request, playableCopyOnly);
             }
-        }, ResolvedStream::format, quality);
+        }, ResolvedStream::format, quality, stopped);
     }
 
     /** @return Whether a progress update may be posted without the system dropping it. */

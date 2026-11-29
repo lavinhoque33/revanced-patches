@@ -213,12 +213,19 @@ YouTube Music older than 9.00"</string>
         which normally needs Premium. The external overrides below can send single songs to your downloader app instead;
         they do not send albums or playlists. This patch saves no new copies or files.
         Changing this never deletes saved downloads</string>
-    <string name="morphe_music_download_quality_title">Download quality</string>
-    <string name="morphe_music_download_quality_summary">Audio quality for new song, album and playlist downloads with Stream download or Device files. Highest takes the best source offered to your account by the available clients, including 256 kbps when offered; it does not unlock Premium. High targets standard high Opus, Normal targets 128 kbps AAC, and Low targets 48 kbps AAC or about 50 kbps Opus. Missing tiers use an available lower tier first, then the nearest higher tier. Existing downloads stay unchanged; remove a copy before downloading it at another quality. Playlist video stays at 360p with the selected audio quality. YouTube Music and external apps use their own settings</string>
+    <string name="morphe_music_download_quality_title">Audio download quality</string>
+    <string name="morphe_music_download_quality_summary">Audio quality for new song, album and playlist downloads with Stream download or Device files, and for the audio of playlist and album videos. Highest takes the best source offered to your account by the available clients, including 256 kbps when offered; it does not unlock Premium. High targets standard high Opus, Normal targets 128 kbps AAC, and Low targets 48 kbps AAC or about 50 kbps Opus. Missing tiers use an available lower tier first, then the nearest higher tier. Existing downloads stay unchanged; remove a copy before downloading it at another quality. YouTube Music and external apps use their own settings</string>
     <string name="morphe_music_download_quality_highest">Highest</string>
     <string name="morphe_music_download_quality_high">High</string>
     <string name="morphe_music_download_quality_normal">Normal</string>
     <string name="morphe_music_download_quality_low">Low</string>
+    <string name="morphe_music_download_video_quality_title">Video download quality</string>
+    <string name="morphe_music_download_video_quality_summary">Picture quality of the videos saved with new playlist and album downloads in Stream download mode. The quality is an upper limit: each video is saved at the highest picture it offers at or below it, in a format this device can play smoothly, and in the smallest file when several fit. The default is Medium (360p). Higher qualities use much more storage, tens of megabytes for a single song at Full HD. Existing downloads stay unchanged; remove a download and download it again to save it at another quality. Device files and YouTube Music or external downloads do not save videos</string>
+    <string name="morphe_music_download_video_quality_low">Low (144p)</string>
+    <string name="morphe_music_download_video_quality_medium">Medium (360p)</string>
+    <string name="morphe_music_download_video_quality_medium_high">Medium high (480p)</string>
+    <string name="morphe_music_download_video_quality_high">High (720p)</string>
+    <string name="morphe_music_download_video_quality_full_hd">Full HD (1080p)</string>
     <string name="morphe_music_downloaded_checkmarks_title">Downloaded checkmarks</string>
     <string name="morphe_music_downloaded_checkmarks_summary">Shows a green check at the right end of songs, albums and playlists that have a stream download, including copies saved before changing Download method</string>
     <string name="morphe_music_start_downloaded_in_audio_title">Start downloaded songs in audio mode</string>

@@ -227,11 +227,13 @@ public final class PlaylistDownloads {
         }
 
         DownloadQuality quality = Settings.DOWNLOAD_QUALITY.get();
-        Utils.runOnBackgroundThread(() -> downloadPlaylist(playlistId, run, quality));
+        VideoDownloadQuality videoQuality = Settings.VIDEO_DOWNLOAD_QUALITY.get();
+        Utils.runOnBackgroundThread(() -> downloadPlaylist(playlistId, run, quality, videoQuality));
         return ResumeStart.STARTED;
     }
 
-    private static void downloadPlaylist(String playlistId, Run run, DownloadQuality quality) {
+    private static void downloadPlaylist(String playlistId, Run run, DownloadQuality quality,
+                                         VideoDownloadQuality videoQuality) {
         worker.set(run);
         try (DownloadKeepAlive.Hold hold = run.hold) {
             if (run.cancelled()) {
@@ -257,7 +259,7 @@ public final class PlaylistDownloads {
                     + " unavailable of " + tracks.size() + " tracks");
 
             if (run.mode.streamCopy()) {
-                downloadStream(playlistId, resolved, tracks, available, skipped, quality, run);
+                downloadStream(playlistId, resolved, tracks, available, skipped, quality, videoQuality, run);
             } else {
                 downloadDeviceFiles(playlistId, header.title(), available, skipped, quality, run,
                         AlbumFileTracks.batch(browseId, first));
@@ -321,7 +323,8 @@ public final class PlaylistDownloads {
     }
 
     private static void downloadStream(String playlistId, DownloadHeader resolved, List<String> tracks,
-                                       List<String> available, int skipped, DownloadQuality quality, Run run)
+                                       List<String> available, int skipped, DownloadQuality quality,
+                                       VideoDownloadQuality videoQuality, Run run)
             throws Exception {
         SourceHeader header = resolved.header();
         OfflineSourceStore.Source source;
@@ -360,7 +363,8 @@ public final class PlaylistDownloads {
         if (run.removed) return;
 
         VideoCopyDownloader.Outcome videos = transfer.allReady() && !run.network.stopped()
-                ? VideoCopyDownloader.ensure(playlistId, title, available, quality, canonical, run.network, run.hold)
+                ? VideoCopyDownloader.ensure(playlistId, title, available, quality, videoQuality, canonical,
+                        run.network, run.hold)
                 : VideoCopyDownloader.Outcome.NONE;
         boolean connected = transfer.allReady() && !run.network.stopped() && run.network.awaitTransferConnection();
 

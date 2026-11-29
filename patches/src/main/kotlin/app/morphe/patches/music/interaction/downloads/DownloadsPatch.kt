@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/1881
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-20.
  * Modified by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-11-19.
@@ -109,6 +110,7 @@ private val downloadsResourcePatch = resourcePatch {
 private val DOWNLOAD_PREFERENCE_KEYS = listOf(
     "morphe_music_download_method",
     "morphe_music_download_quality",
+    "morphe_music_download_video_quality",
     "revanced_external_downloader_action",
     "revanced_external_downloader_flyout_menu",
     "revanced_external_downloader_package_name",
@@ -193,6 +195,8 @@ val downloadsPatch = bytecodePatch(
         protectLocalStreamFromSpoof = null
 
         if (is_7_25_or_greater) {
+            // Next to the audio quality: the cap of the playlist and album video copies, saved by these versions.
+            addListPreference(CategoryType.MISC, "morphe_music_download_video_quality")
             addCustomPreference(
                 CategoryType.MISC,
                 "morphe_music_export_device_files",

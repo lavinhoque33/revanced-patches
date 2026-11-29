@@ -16,6 +16,15 @@
 * **YouTube & YouTube Music – Custom branding:** **Reseam** adds a themed launcher icon, a mark beside the
   native header, and a media notification icon. Turn on **Use icon in RVX settings** for the matching
   Settings glyph. Stock remains the startup default, and Reseam keeps the official splash.
+* **YouTube Music – Downloads:** New **Video download quality** in **RVX → Miscellaneous → Downloads**, next to
+  **Audio download quality** (the old **Download quality**). It sets the picture quality of the videos saved with
+  playlist and album downloads in **Stream download** mode: Low (144p), Medium (360p), Medium high (480p),
+  High (720p) or Full HD (1080p). The default stays Medium (360p), so the picture stays 360p until you pick more.
+  The quality is an upper limit: each video is saved at the highest picture it offers at or below it, in a format
+  your device can play smoothly, and in the smallest file when several fit. A video can also be saved in a
+  smaller VP9 or AV1 file on devices that decode it in hardware. Higher qualities use much more storage, and the
+  video is skipped for a song when it does not fit in the free space. Saved downloads are never changed, even
+  when you change the quality: remove the download and download it again to save the video at the new quality.
 
 ### Bug Fixes
 

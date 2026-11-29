@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
  * Written by lavinhoque33, 2026-11-09.
  * Modified by lavinhoque33, 2026-11-09.
@@ -26,13 +27,18 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The video copies of songs, in a directory of their own beside the raw audio copies: the adaptive pair of the song's
- * music video (a 360p video-only stream and the video's selected-quality audio), filed under the music video's id and
- * tied to the song (the downloaded audio copy) it belongs to. A copy is {@code <video>.video}, {@code <video>.audio},
- * {@code <video>.resp} (the stored player response of the video) and {@code <video>.json}, the commit record, which
- * names the song, the itag, mime, length and checksum of each stream and the length of the response, and is
- * published last. The pairs (video to song) are the commit records, read into memory once by {@link #ensureLoaded},
- * so that {@link #has} never touches the disk. All other disk access belongs to a worker thread. A record of an
- * earlier format ({@link VideoCopyLogic#COPY_FORMAT}) is no copy.
+ * music video (a video-only stream of any supported kind, whatever rung the user's cap chose, and the video's
+ * selected-quality audio), filed under the music video's id and tied to the song (the downloaded audio copy) it
+ * belongs to. A copy is {@code <video>.video}, {@code <video>.audio}, {@code <video>.resp} (the stored player
+ * response of the video) and {@code <video>.json}, the commit record, which names the song, the itag, mime, length
+ * and checksum of each stream and the length of the response, and is published last. The pairs (video to song) are
+ * the commit records, read into memory once by {@link #ensureLoaded}, so that {@link #has} never touches the disk.
+ * All other disk access belongs to a worker thread. A record of an earlier format
+ * ({@link VideoCopyLogic#COPY_FORMAT}) is no copy.
+ * <p>
+ * A copy of high rungs is tens of megabytes, so its files are hashed once: the hash that publishing took is
+ * remembered beside the copy ({@code <video>.ok}, with the length and modification time of both files), and a later
+ * open of unchanged files trusts it instead of reading the files again.
  */
 final class VideoCopyFiles {
     /** One stream file of a copy, as its commit records it. */
@@ -59,6 +65,8 @@ final class VideoCopyFiles {
     private static final String COMMIT = ".json";
     private static final String PENDING = ".part";
     private static final long MAX_COMMIT_BYTES = 8192;
+    private static final String VERIFIED = ".ok";
+    private static final long MAX_VERIFIED_BYTES = 1024;
 
     private final File directory;
     private final Map<String, Candidate> verified = new HashMap<>();
@@ -184,6 +192,7 @@ final class VideoCopyFiles {
 
             publish(videoId, videoTemporary, audioTemporary, response, commit);
             songOf.put(videoId, owner == null ? songId : owner);
+            rememberVerified(videoId);
         }
         return true;
     }
@@ -241,7 +250,8 @@ final class VideoCopyFiles {
 
     /**
      * The committed copy that may be played, or null. The SHA-256 is computed outside the monitor (it reads the
-     * whole file) and re-checked under it; an unchanged file (path, length, mtime) is hashed only once.
+     * whole file) and re-checked under it; files that were hashed before with the same path, length and mtime, in
+     * this run or recorded beside the copy by an earlier one, are not hashed again.
      */
     @Nullable
     Entry find(String videoId) {
@@ -254,19 +264,79 @@ final class VideoCopyFiles {
             }
 
             Entry hashed = candidate.entry();
-            String videoActual = digest(hashed.video().file());
-            String audioActual = digest(hashed.audio().file());
+            boolean recorded = recordedVerified(videoId, candidate);
+            String videoActual = recorded ? hashed.video().digest() : digest(hashed.video().file());
+            String audioActual = recorded ? hashed.audio().digest() : digest(hashed.audio().file());
             synchronized (this) {
                 // A concurrent retain, delete or replacement while hashing makes this result stale.
                 if (!candidate.equals(candidate(videoId)) || !hashed.video().digest().equals(videoActual)
                         || !hashed.audio().digest().equals(audioActual)) return null;
 
                 verified.put(videoId, candidate);
+                if (!recorded) recordVerified(videoId, candidate);
                 return candidate.entry();
             }
         } catch (Exception ignored) {
             return null;
         }
+    }
+
+    /** The files of the commit just published were hashed by {@link #retain}: they are verified as published. */
+    private void rememberVerified(String videoId) {
+        try {
+            Candidate candidate = candidate(videoId);
+            if (candidate == null) return;
+
+            verified.put(videoId, candidate);
+            recordVerified(videoId, candidate);
+        } catch (Exception ignored) {
+            // Only an optimisation: the next open hashes the files.
+        }
+    }
+
+    /** Whether an earlier hash of exactly these files, with the digests the commit names, was recorded. */
+    private boolean recordedVerified(String videoId, Candidate candidate) {
+        try {
+            File record = file(videoId, VERIFIED);
+            if (!record.isFile() || record.length() > MAX_VERIFIED_BYTES) return false;
+
+            JSONObject json = new JSONObject(new String(Files.readAllBytes(record.toPath()), StandardCharsets.UTF_8));
+            Entry entry = candidate.entry();
+            return recordedPart(json.getJSONObject("video"), candidate.videoFileLength(),
+                    candidate.videoFileModified(), entry.video().digest())
+                    && recordedPart(json.getJSONObject("audio"), candidate.audioFileLength(),
+                    candidate.audioFileModified(), entry.audio().digest());
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static boolean recordedPart(JSONObject part, long length, long modified, String digest) {
+        return part.optLong("length", -1) == length && part.optLong("modified", -1) == modified
+                && digest.equals(part.optString("sha256"));
+    }
+
+    /** Records that the files of the candidate were hashed and matched the commit; a failure only costs a re-hash. */
+    private void recordVerified(String videoId, Candidate candidate) {
+        File pending = file(videoId, VERIFIED + PENDING);
+        try {
+            Entry entry = candidate.entry();
+            JSONObject json = new JSONObject()
+                    .put("video", verifiedPart(candidate.videoFileLength(), candidate.videoFileModified(),
+                            entry.video().digest()))
+                    .put("audio", verifiedPart(candidate.audioFileLength(), candidate.audioFileModified(),
+                            entry.audio().digest()));
+            Files.write(pending.toPath(), json.toString().getBytes(StandardCharsets.UTF_8));
+            Files.move(pending.toPath(), file(videoId, VERIFIED).toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception ignored) {
+            // Only an optimisation.
+        } finally {
+            pending.delete();
+        }
+    }
+
+    private static JSONObject verifiedPart(long length, long modified, String digest) throws Exception {
+        return new JSONObject().put("length", length).put("modified", modified).put("sha256", digest);
     }
 
     /** The stored response of a committed copy, or null. */
@@ -451,7 +521,7 @@ final class VideoCopyFiles {
 
     private static boolean isCopyFile(String name) {
         return name.endsWith(VIDEO) || name.endsWith(AUDIO) || name.endsWith(RESPONSE) || name.endsWith(LIVE)
-                || name.endsWith(COMMIT);
+                || name.endsWith(COMMIT) || name.endsWith(VERIFIED);
     }
 
     private static String idOf(String fileName) {

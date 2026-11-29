@@ -585,6 +585,7 @@ public final class PlaylistSync {
                                                          DownloadNetwork network, Set<String> stagedAudio)
             throws Exception {
         DownloadQuality quality = Settings.DOWNLOAD_QUALITY.get();
+        VideoDownloadQuality videoQuality = Settings.VIDEO_DOWNLOAD_QUALITY.get();
         Set<String> own = RawAudioStore.copyIds();
         Map<String, String> aliases = RawAudioStore.aliases();
         Map<String, String> ready = new HashMap<>();
@@ -602,7 +603,7 @@ public final class PlaylistSync {
         }
         try {
             VideoCopyDownloader.ensureForSync(source.id(), source.title(), PlaylistPage.available(tracks), additions,
-                    ready::get, quality, network, run.hold);
+                    ready::get, quality, videoQuality, network, run.hold);
         } catch (InterruptedException failure) {
             Thread.currentThread().interrupt();
             throw failure;

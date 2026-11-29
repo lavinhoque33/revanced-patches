@@ -101,6 +101,7 @@ import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.settings.preference.IconListPreference;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
+import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
@@ -279,15 +280,23 @@ public final class CustomBrandingPatch {
             if (!label.isEmpty()) context.getApplicationInfo().nonLocalizedLabel = label;
             IconListPreference.setOriginalLauncherIconName(getString(context, ORIGINAL_LAUNCHER_RESOURCE, ""));
 
+            // The launcher is switched first: it must never depend on the starting-window theme below.
             boolean useSystemSplash = isSystemSplashEnabled(context);
-            applySystemSplashTheme(activity, useSystemSplash, starting, false);
+            String splashKey = getSplashIconKey(context);
             boolean launchDirectly = CustomBrandingSplashSelection.launchesMainActivityDirectly(
-                    selectedIcon, getSplashIconKey(context), useSystemSplash, usesSplashlessLauncher(context));
+                    selectedIcon, splashKey, useSystemSplash, usesSplashlessLauncher(context));
             String aliasKeyPrefix = getString(context, ALIAS_KEY_PREFIX_RESOURCE, "");
             String aliasIconKey = aliasKeyPrefix.isEmpty() ? selectedIcon : aliasKeyPrefix + selectedIcon;
+            String loggedIcon = selectedIcon;
+            Logger.printDebug(() -> "Applying branding, launcher icon " + loggedIcon + ", splash " + splashKey
+                    + ", system splash " + useSystemSplash + ", main activity launch " + launchDirectly
+                    + ", app start " + starting + ", activity " + (activity != null));
             LauncherAliasReconciler.reconcile(context, aliasIconKey, selectedNameIndex, launchDirectly);
-        } catch (Exception ignored) {
+
+            applySystemSplashTheme(activity, useSystemSplash, starting, false);
+        } catch (Exception exception) {
             // Branding resources can be missing on a root-mounted installation.
+            Logger.printDebug(() -> "Could not apply custom branding", exception);
         }
     }
 
@@ -321,6 +330,8 @@ public final class CustomBrandingPatch {
             String appliedStamp = state.getString(SYSTEM_SPLASH_STAMP, null);
             boolean hasLegacyTheme = Setting.preferences.preferences.contains(LEGACY_SYSTEM_SPLASH_THEME_KEY);
             String themeName = getPersistedSplashThemeName(activity, enabled);
+            Logger.printDebug(() -> "Starting-window theme " + themeName + ", system splash " + enabled
+                    + ", forced reset " + forceReset + ", applied stamp " + (appliedStamp != null));
             if (themeName == null) {
                 if (forceReset || appliedStamp != null || hasLegacyTheme) {
                     if (usesMusicLightSplash(activity)) {
@@ -335,7 +346,10 @@ public final class CustomBrandingPatch {
             }
 
             int themeId = ResourceUtils.getIdentifier(themeName, ResourceType.STYLE, activity);
-            if (themeId == 0) return;
+            if (themeId == 0) {
+                Logger.printDebug(() -> "Starting-window theme " + themeName + " is missing from the resources");
+                return;
+            }
 
             // A patch/reinstall can replace the APK without changing its version or even its path
             // (for example with a bind mount). A previously applied style name is not proof that
@@ -349,8 +363,9 @@ public final class CustomBrandingPatch {
             SplashScreenBridge.setTheme(activity, themeId);
             if (!stamp.equals(appliedStamp)) state.edit().putString(SYSTEM_SPLASH_STAMP, stamp).commit();
             if (hasLegacyTheme) Setting.preferences.removeKey(LEGACY_SYSTEM_SPLASH_THEME_KEY);
-        } catch (Exception ignored) {
+        } catch (Exception exception) {
             // Leave the host splash theme unchanged when generated resources are unavailable.
+            Logger.printDebug(() -> "Could not persist the starting-window theme", exception);
         }
     }
 
@@ -487,7 +502,8 @@ public final class CustomBrandingPatch {
             if (!CustomBrandingSplashSelection.isStock(splashKey) || !styleExists) return null;
 
             return getSystemSplashThemeName(context, splashKey);
-        } catch (Exception ignored) {
+        } catch (Exception exception) {
+            Logger.printDebug(() -> "Could not resolve the stock starting-window theme", exception);
             return null;
         }
     }

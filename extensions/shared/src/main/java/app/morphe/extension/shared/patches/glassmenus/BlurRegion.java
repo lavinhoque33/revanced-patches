@@ -26,6 +26,7 @@ import android.graphics.Shader;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.PixelCopy;
 import android.view.SurfaceView;
 import android.view.View;
@@ -55,6 +56,8 @@ import app.morphe.extension.shared.utils.Utils;
 final class BlurRegion {
     private static final int MAX_COPY_EDGE = 768;
     private static final int MAX_LOCAL_EDGE = 4096;
+    /** A copy that has not landed by then is treated as lost and the stock fill returns. */
+    private static final long MAX_SNAPSHOT_WAIT_MS = 1500;
 
     private final View target;
     private final View foreground;
@@ -77,6 +80,7 @@ final class BlurRegion {
     private int radius;
     private int generation;
     private boolean pending;
+    private long requestedAt;
     private int renderVersion;
     private boolean refreshRequested;
     private int offsetX;
@@ -228,6 +232,18 @@ final class BlurRegion {
         return true;
     }
 
+    /**
+     * True while the first PixelCopy snapshot is in flight. The caller may draw its unblurred glass tint
+     * meanwhile instead of the stock opaque fill, which would otherwise show for the whole copy.
+     */
+    boolean awaitsSnapshot() {
+        return isAwaitingSnapshot(pending, requestedAt, SystemClock.uptimeMillis());
+    }
+
+    static boolean isAwaitingSnapshot(boolean pending, long requestedAt, long now) {
+        return pending && now - requestedAt <= MAX_SNAPSHOT_WAIT_MS;
+    }
+
     boolean hasFailedCopy() {
         return useWindowSnapshot && !pending
                 && !requestedPanel.isEmpty() && attemptedPanel.equals(requestedPanel)
@@ -295,6 +311,7 @@ final class BlurRegion {
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Snapshot snapshot = new Snapshot(bitmap, sample, generation);
         pending = true;
+        requestedAt = SystemClock.uptimeMillis();
         Handler handler = new Handler(Looper.getMainLooper());
         try {
             // The Window overload offsets its Rect by the window's surface insets in place.

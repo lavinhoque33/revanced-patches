@@ -423,7 +423,9 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         boolean roundBottom = hasRoundBottom();
         boolean platform = canUseWindowBlur(roundBottom);
         boolean boundsChanged = !previousPanel.equals(panel);
-        if (!platform && !prepareRegion(blurRadius, layout || boundsChanged)) {
+        boolean backdropReady = platform || prepareRegion(blurRadius, layout || boundsChanged);
+        // While the first snapshot is in flight, the unblurred glass tint stands in for the stock opaque fill.
+        if (!backdropReady && !(region != null && region.awaitsSnapshot())) {
             restore();
             if (windowDim != null && (region == null || region.hasFailedCopy())) windowDim.restore();
             return;
@@ -440,7 +442,8 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             }
         }
 
-        boolean outlineChanged = tint.configure(panel, cornerRadius, roundBottom, opacity, platform ? null : region);
+        BlurRegion backdrop = backdropReady && !platform ? region : null;
+        boolean outlineChanged = tint.configure(panel, cornerRadius, roundBottom, opacity, backdrop);
         if (changeRenderer) {
             install(platform);
             updateHiddenFills();

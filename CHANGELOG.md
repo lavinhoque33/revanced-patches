@@ -39,9 +39,10 @@
 * **YouTube – Glass menus:** With **Glass menus** on, the player's submenus now frost the video behind them in
   fullscreen: the **Quality**, **Playback speed** and **Captions** lists opened from the playback gear, the video
   quality menu opened from a timestamp or the quality button, and the custom playback speed menus, including the
-  one without a theme. They were left as opaque black panels, unlike the gear menu. When a menu's window regains
-  focus, it keeps the previous frosted frame until the new one is ready instead of briefly showing an opaque
-  panel. Turned off, or where blur is unavailable, the menus stay stock.
+  one without a theme. They were left as opaque black panels, unlike the gear menu. While the backdrop is still
+  being captured, a menu now shows its translucent glass tint instead of an opaque black panel. When a menu's
+  window regains focus, it keeps the previous frosted frame until the new one is ready. Turned off, or where blur
+  is unavailable, the menus stay stock.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
 
 ## [1.53.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.52.0...v1.53.0) (2026-11-29)

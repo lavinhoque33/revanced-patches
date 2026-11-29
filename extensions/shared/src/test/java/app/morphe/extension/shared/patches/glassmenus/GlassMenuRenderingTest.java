@@ -106,6 +106,14 @@ public class GlassMenuRenderingTest {
     }
 
     @Test
+    public void glassTintStandsInForTheStockFillOnlyWhileACopyIsInFlightAndNotLost() {
+        assertTrue(BlurRegion.isAwaitingSnapshot(true, 1_000, 1_000));
+        assertTrue(BlurRegion.isAwaitingSnapshot(true, 1_000, 2_500));
+        assertFalse(BlurRegion.isAwaitingSnapshot(true, 1_000, 2_501));
+        assertFalse(BlurRegion.isAwaitingSnapshot(false, 1_000, 1_001));
+    }
+
+    @Test
     public void onlyMarkedLandscapeSheetUsesTheInnerPanelAndGlassDefaultsOff() {
         Context app = RuntimeEnvironment.getApplication();
         Utils.setContext(app);

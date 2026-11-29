@@ -20,6 +20,12 @@
   lower briefly show the stock starting window first. ReVanced and Reseam keep the official splash and are
   not listed separately.
   ([#100](https://github.com/lavinhoque33/revanced-patches/issues/100))
+* **YouTube Music – Navigation bar:** New **Restore Samples tab** setting in **RVX → Navigation bar** adds the
+  Samples tab back between Home and Explore after YouTube Music removed it from the bar. Tapping it opens the
+  global Samples feed, not the preview of a song, album or playlist. It is not added twice when the app still shows
+  the tab, and it stays off while **Hide Samples button** is on or the device is offline. Available on
+  YouTube Music 9.15 and newer; older versions skip it.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
 
 ### Bug Fixes
 

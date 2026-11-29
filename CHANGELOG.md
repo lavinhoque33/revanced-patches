@@ -52,6 +52,12 @@
 * **YouTube Music – Light theme:** Fixed contrast on expanded and collapsed playlist and album headers,
   the offline Library chips, message and category icons, offline Now Playing rating buttons, and **Up Next**
   track titles. The Up Next sheet retains its dark background and current-track highlight.
+* **YouTube Music – Light theme (#90):** Swiping up the player or opening **Lyrics** raises the dark artwork
+  backdrop behind the song title, artist, seekbar and times, and the Previous, Next, Shuffle and Repeat buttons.
+  They now turn white there and go back to dark on the pale page. Needs Music 9.15 or newer; 8.x keeps the
+  earlier colors. Home collection cards such as **Fresh finds, old favorites** and **Mixed for you** now show
+  readable song titles and a light **Play** button. The **Listen together** Jam row uses dark text on the pale
+  page and light text on the dark one.
 * **YouTube Music – Downloads:** With Stream downloads, the regular **Library** shows downloaded albums and
   playlists offline alongside any cached recent activity, without selecting **Downloads**. After a restart,
   including when Android closed the app in the background, **Library** opens unfiltered instead of on

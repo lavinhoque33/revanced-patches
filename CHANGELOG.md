@@ -1,3 +1,15 @@
+## Unreleased
+
+### Bug Fixes
+
+* **YouTube – Video quality:** With a fixed default video quality, a preset picked in YouTube's own quality
+  menu (**Auto**, **Higher picture quality** or **Data saver**) now plays at once. Before, the default quality
+  overrode it. The pick counts for the current video only; the next video starts at the default quality again.
+  With **Remember video quality changes** on, **Auto** becomes the saved default like it does in the quality
+  list; **Higher picture quality** and **Data saver** have no resolution to save and keep your saved default.
+  Resolutions picked in **Advanced** and in the timestamp quality menu are unchanged.
+  ([#101](https://github.com/lavinhoque33/revanced-patches/issues/101))
+
 ## [1.53.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.52.0...v1.53.0) (2026-11-29)
 
 ### Features

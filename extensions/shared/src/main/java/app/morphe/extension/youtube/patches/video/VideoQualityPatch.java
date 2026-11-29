@@ -9,6 +9,7 @@
  * Modified by lavinhoque33, 2026-11-20
  * Modified by lavinhoque33, 2026-11-23
  * Modified by lavinhoque33, 2026-11-28
+ * Modified by lavinhoque33, 2026-11-29
  */
 
 package app.morphe.extension.youtube.patches.video;
@@ -83,11 +84,22 @@ public class VideoQualityPatch {
     private static final int VIDEO_QUALITY_SETTING_ADVANCED_MENU = 3;
 
     /**
+     * Names of the stock video quality settings that the quality menu presets are. 'Auto' is the unknown setting.
+     */
+    private static final String PRESET_NAME_AUTOMATIC = "VIDEO_QUALITY_SETTING_UNKNOWN";
+    private static final String PRESET_NAME_ADVANCED_MENU = "VIDEO_QUALITY_SETTING_ADVANCED_MENU";
+
+    /**
      * ID of the video whose quality was selected by the user, and the resolution selected.
      * The video ID is used, because a player reload starts the same video again.
      */
     private static volatile String userSelectedQualityVideoId = "";
     private static volatile int userSelectedQualityResolution = AUTOMATIC_VIDEO_QUALITY_VALUE;
+    /**
+     * If the quality selected by the user is one of the stock presets ('Auto', 'Higher picture quality'
+     * or 'Data saver') instead of a resolution, so YouTube must keep choosing the quality by the preset.
+     */
+    private static volatile boolean userSelectedQualityPreset;
     @Nullable
     private static volatile VideoQualityInterface overlayQualityChoice;
 
@@ -104,6 +116,7 @@ public class VideoQualityPatch {
 
     private static void setUserSelectedQuality(int resolution) {
         overlayQualityChoice = null;
+        userSelectedQualityPreset = false;
         userSelectedQualityResolution = resolution;
         userSelectedQualityVideoId = VideoInformation.getVideoId();
         // Clearing a live stream's short buffer forces it to catch up with the live edge.
@@ -210,12 +223,14 @@ public class VideoQualityPatch {
 
         String previousVideoId = userSelectedQualityVideoId;
         int previousResolution = userSelectedQualityResolution;
+        boolean previousPreset = userSelectedQualityPreset;
         String previousBufferVideoId = clearVideoBufferVideoId;
         VideoQualityInterface previousChoice = overlayQualityChoice;
 
         // Native code can query RVX policy during dispatch. Do not reapply the manual
         // default there, and restore the previous selection if no preset was dispatched.
         setUserSelectedQuality(AUTOMATIC_VIDEO_QUALITY_VALUE);
+        userSelectedQualityPreset = true;
         overlayQualityChoice = auto;
         overlayAutoDispatched = false;
         overlayAutoDispatchThread = Thread.currentThread();
@@ -227,6 +242,7 @@ public class VideoQualityPatch {
             if (!overlayAutoDispatched && overlayQualityChoice == auto) {
                 userSelectedQualityVideoId = previousVideoId;
                 userSelectedQualityResolution = previousResolution;
+                userSelectedQualityPreset = previousPreset;
                 clearVideoBufferVideoId = previousBufferVideoId;
                 overlayQualityChoice = previousChoice;
             }
@@ -237,6 +253,50 @@ public class VideoQualityPatch {
     public static void onAutomaticQualityDispatched() {
         if (overlayAutoDispatchThread == Thread.currentThread()) {
             overlayAutoDispatched = true;
+        }
+    }
+
+    /**
+     * Injection point, when the player is asked to apply a quality preset of the stock quality menus:
+     * 'Auto', 'Higher picture quality' or 'Data saver'. The stock menus select presets with a stock
+     * command, so the hooks of the explicit resolutions never run for them.
+     * <p>
+     * Without a mark, the default quality takes the place of the preset as the quality last selected,
+     * and the 'Advanced' setting replaces the preset in the requests, so the default quality overrides the pick.
+     * The preset is the choice of the user for the current video only: the next video starts with
+     * the default quality again.
+     * <p>
+     * With 'Remember video quality changes' on, 'Auto' is saved as the default quality like it is
+     * when selected in the quality list. 'Higher picture quality' and 'Data saver' have no resolution
+     * to save, so they leave the saved default quality unchanged.
+     * <p>
+     * The preset is marked before the native code applies it, because the native code
+     * asks for the quality last selected while it applies the preset.
+     *
+     * @param preset Stock video quality setting the player applies.
+     */
+    public static void onPresetQualitySelected(Enum<?> preset) {
+        try {
+            if (overlayAutoDispatchThread == Thread.currentThread()) {
+                // The overlay dispatches 'Auto' itself and has marked it already.
+                return;
+            }
+
+            final String presetName = preset.name();
+            if (PRESET_NAME_ADVANCED_MENU.equals(presetName)) {
+                // 'Advanced' opens the quality list, the quality is selected there.
+                return;
+            }
+
+            setUserSelectedQuality(AUTOMATIC_VIDEO_QUALITY_VALUE);
+            userSelectedQualityPreset = true;
+            if (PRESET_NAME_AUTOMATIC.equals(presetName) && shouldRememberVideoQuality()) {
+                saveDefaultQuality(AUTOMATIC_VIDEO_QUALITY_VALUE);
+            }
+
+            Logger.printDebug(() -> "Quality preset selected: " + presetName);
+        } catch (Exception ex) {
+            Logger.printException(() -> "onPresetQualitySelected failure", ex);
         }
     }
 
@@ -355,6 +415,7 @@ public class VideoQualityPatch {
             // the video starts, so the quality selected for the current video
             // would otherwise be used when the other video starts.
             userSelectedQualityVideoId = "";
+            userSelectedQualityPreset = false;
             overlayQualityChoice = null;
         }
         return false;
@@ -381,7 +442,7 @@ public class VideoQualityPatch {
                 .equals(VideoInformation.getVideoId())) {
             final int selectedResolution = userSelectedQualityResolution;
             Logger.printDebug(() -> "initialVideoQuality selected by the user: " + selectedResolution);
-            // With 'Auto' selected, YouTube chooses the quality.
+            // With 'Auto' or another quality preset selected, YouTube chooses the quality.
             return selectedResolution > 0
                     ? Optional.of(selectedResolution)
                     : Optional.empty();
@@ -732,18 +793,26 @@ public class VideoQualityPatch {
     }
 
     /**
+     * @return If the user selected a quality preset for the video, so the preset is applied.
+     */
+    private static boolean isPresetSelectedByUser(@Nullable String videoId) {
+        return userSelectedQualityPreset && videoId != null && !videoId.isEmpty()
+                && videoId.equals(userSelectedQualityVideoId);
+    }
+
+    /**
      * Injection point.
      * <p>
      * Overrides the 'Video quality preferences' in YouTube settings with the setting
      * used when the user selects a quality from the quality menu, so neither the device
      * nor the SABR server choose the quality automatically (such as with 'Data saver').
+     * <p>
+     * Not overridden for a video whose quality the user set to a preset of the quality menu.
      *
      * @return If the 'Advanced' video quality setting is used.
      */
     public static boolean useAdvancedVideoQualitySetting(@Nullable String videoId) {
-        var choice = getOverlayQualityChoice();
-        return (choice == null || !userSelectedQualityVideoId.equals(videoId)
-                || choice.patch_getResolution() != AUTOMATIC_VIDEO_QUALITY_VALUE) && isDefaultQualitySet();
+        return !isPresetSelectedByUser(videoId) && isDefaultQualitySet();
     }
 
     /**

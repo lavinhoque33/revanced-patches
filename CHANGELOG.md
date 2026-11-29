@@ -45,9 +45,10 @@
   window regains focus, it keeps the previous frosted frame until the new one is ready. Turned off, or where blur
   is unavailable, the menus stay stock.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
-* **YouTube & YouTube Music – Glass menus:** With **Glass menus** on, the song menu in lists and the Now Playing
-  menu in YouTube Music no longer open as an opaque black panel for a moment before the frost appears. The menu
-  shows its glass tint from the first frame, and the stock panel fill is hidden as soon as it is drawn.
+* **YouTube & YouTube Music – Glass menus:** With **Glass menus** on, the song menu in lists, the Now Playing menu and
+  the album menu in YouTube Music no longer open as an opaque black panel for a moment before the frost appears,
+  including the first time each of them opens after the app starts. The menu shows its glass tint from the first
+  frame, and the stock panel fill is hidden as soon as it is drawn.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
 
 ## [1.53.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.52.0...v1.53.0) (2026-11-29)

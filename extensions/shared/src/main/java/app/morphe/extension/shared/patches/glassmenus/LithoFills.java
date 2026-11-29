@@ -48,10 +48,13 @@ final class LithoFills {
         View host = Looper.myLooper() == Looper.getMainLooper() ? hostOf(drawable) : null;
         if (host != null) {
             GlassSurface.onLithoFillChanged(drawable, color, host);
-        } else if (changed) {
-            // A new fill can receive its bounds before it has a mounted callback.
-            synchronized (colors) {
-                changes++;
+        } else {
+            GlassSurface.traceUnhostedFill(color);
+            if (changed) {
+                // A new fill can receive its bounds before it has a mounted callback.
+                synchronized (colors) {
+                    changes++;
+                }
             }
         }
     }

@@ -165,6 +165,37 @@ public class ShortsShelfFilterTest {
                 cardGroup, FilterContentType.PATH, 0));
     }
 
+    @Test
+    public void hidesShortsShelfCellsOnHomeOnlyWhileTheMasterSwitchIsOn() throws Exception {
+        // A fresh install has the master switch off and the Home switch on. The 21.45.90 emulator run kept its
+        // Home Shorts shelf (shorts_video_cell) with exactly those values.
+        String cell = "shorts_video_cell.eml-fe|854bb92f65b732b6";
+        StringFilterGroup shelfCells = identifierGroup("shorts_video_cell");
+        assertTrue(filterIdentifier(shelfCells, cell));
+
+        Settings.HIDE_SHORTS_SHELF.save(false);
+        assertFalse(filterIdentifier(shelfCells, cell));
+
+        Settings.HIDE_SHORTS_SHELF.save(true);
+        Settings.HIDE_SHORTS_SHELF_HOME_RELATED_VIDEOS.save(false);
+        assertFalse(filterIdentifier(shelfCells, cell));
+    }
+
+    private StringFilterGroup identifierGroup(String identifier) throws ReflectiveOperationException {
+        Field identifiers = Filter.class.getDeclaredField("identifierCallbacks");
+        identifiers.setAccessible(true);
+        return ((List<?>) identifiers.get(filter)).stream()
+                .map(StringFilterGroup.class::cast)
+                .filter(group -> Arrays.asList(group.filters).contains(identifier))
+                .findFirst().orElseThrow();
+    }
+
+    private boolean filterIdentifier(StringFilterGroup group, String identifier) {
+        var match = group.check(identifier);
+        return match.isFiltered() && filter.isFilteredLazy(null, identifier, "", identifier + "|CellType|",
+                UNEXPECTED_BUFFER, group, FilterContentType.IDENTIFIER, match.getMatchedIndex());
+    }
+
     private boolean filterCard(String path, Buffer buffer) {
         var match = cardGroup.check(path);
         return match.isFiltered() && filter.isFilteredLazy(null, CARD_ID, "", path, buffer,

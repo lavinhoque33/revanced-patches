@@ -133,7 +133,8 @@
   **RVX → Feed → Channel page**, beside the other page header buttons, and now says what it does. Turn it on to
   remove **Get Premium** from the header of the **You** tab, so **View channel** takes the full width. It is the
   same setting as before, so a saved choice carries over, and nothing else in the header changes.
-  Applies to the headers that show both buttons side by side
+  The filter now also recognizes the newer **You** header of YouTube 21.45 (the Accounts chip with the
+  **View channel** and **Get Premium** buttons side by side), which it did not find before
   ([#99](https://github.com/lavinhoque33/revanced-patches/issues/99)).
 * **YouTube – Hide Shorts shelf:** In the feeds where Shorts are hidden, a feed card that stands alone is now
   also hidden when its own thumbnail is one that only Shorts use, not only when the card is labeled a Short.

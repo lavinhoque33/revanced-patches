@@ -42,6 +42,8 @@ public class PageHeaderButtonsFilterTest {
     /** Field of the button view model, the same value as in the filter. */
     private static final int BUTTON_VIEW_MODEL_FIELD = 461054335;
     private static final String PAGE_HEADER = "page_header.eml-fe|8f2c1d0a";
+    /** Template of the You tab header in the 21.45.90 emulator log. The bytes around the name are synthetic. */
+    private static final String PAGE_HEADER_SLIM = "page_header_slim.eml-js|1de0c3b0d63c21ab";
     private static final String VIEW_CHANNEL = "View channel";
     private static final String VIEW_CHANNEL_BROWSE_ID = "UCsyntheticChannelId0000";
     private static final String GET_PREMIUM = "Get Premium";
@@ -120,6 +122,25 @@ public class PageHeaderButtonsFilterTest {
                 button(VIEW_CHANNEL, VIEW_CHANNEL_BROWSE_ID), button(GET_PREMIUM, GET_PREMIUM_BROWSE_ID));
 
         assertSame(otherElement, FeedComponentsFilter.hidePageHeaderButtons(otherElement));
+
+        // Other templates that only start with the same words are not page headers either.
+        byte[] headerTitle = pageHeader("page_header_title.eml-fe|8f2c1d0a",
+                button(VIEW_CHANNEL, VIEW_CHANNEL_BROWSE_ID), button(GET_PREMIUM, GET_PREMIUM_BROWSE_ID));
+        assertSame(headerTitle, FeedComponentsFilter.hidePageHeaderButtons(headerTitle));
+    }
+
+    @Test
+    public void removesGetPremiumFromTheSlimHeaderOfTheYouTab() throws IOException {
+        byte[] header = pageHeader(PAGE_HEADER_SLIM,
+                button(VIEW_CHANNEL, VIEW_CHANNEL_BROWSE_ID), button(GET_PREMIUM, GET_PREMIUM_BROWSE_ID));
+        assertSame(header, FeedComponentsFilter.hidePageHeaderButtons(header));
+
+        Settings.HIDE_GET_PREMIUM_BUTTON.save(true);
+        byte[] filtered = FeedComponentsFilter.hidePageHeaderButtons(header);
+
+        assertNotSame(header, filtered);
+        assertEquals(List.of(PAGE_HEADER_SLIM, VIEW_CHANNEL, VIEW_CHANNEL_BROWSE_ID), textsOf(filtered));
+        assertEquals(1, buttonCount(filtered));
     }
 
     @Test

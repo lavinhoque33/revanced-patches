@@ -63,7 +63,7 @@ final class BlurRegion {
     private static final int MAX_COPY_EDGE = 768;
     private static final int MAX_LOCAL_EDGE = 4096;
     /** A copy that has not landed by then is treated as lost and the stock fill returns. */
-    private static final long MAX_SNAPSHOT_WAIT_MS = 1500;
+    static final long MAX_SNAPSHOT_WAIT_MS = 1500;
     /** How often a menu over a playing video takes a fresh snapshot of it, and how long one fades into the next. */
     static final long LIVE_VIDEO_REFRESH_MS = 800;
     private static final long CROSSFADE_MS = 400;

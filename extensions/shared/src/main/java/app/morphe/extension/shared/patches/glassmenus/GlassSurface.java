@@ -30,7 +30,6 @@ import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -581,15 +580,16 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     }
 
     /**
-     * A floating menu appears together with its blur: it stays hidden while the first copy of the window behind it
-     * is in flight, instead of showing its unblurred tint for those frames. Sheets and dialogs slide in over the
-     * dim and keep showing the tint.
+     * A floating menu appears together with its blur: it stays hidden for as long as the first copy of the window
+     * behind it is in flight, however long that takes, instead of showing its unblurred tint with the feed sharp
+     * behind it. A copy that never lands is given up after its wait limit, and the stock fill returns. Sheets and
+     * dialogs slide in over the dim and keep showing the tint.
      */
     private boolean updateSnapshotHold(boolean backdropReady) {
         if (shape != Shape.POPUP) return false;
 
         boolean copyInFlight = region != null && region.awaitsSnapshot();
-        return snapshotHold.update(copyInFlight, backdropReady, SystemClock.uptimeMillis());
+        return snapshotHold.update(copyInFlight, backdropReady);
     }
 
     private boolean prepareRegion(int blurRadius, boolean layout) {

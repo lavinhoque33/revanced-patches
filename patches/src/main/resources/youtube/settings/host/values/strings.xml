@@ -664,12 +664,18 @@ Not used while Unlock queue or Premium-style queue is on"</string>
     <string name="morphe_settings_name_entry_3" translatable="false">Tweaks</string>
     <string name="morphe_settings_name_entry_4" translatable="false">Premium</string>
     <string name="morphe_settings_name_title">RVX settings name</string>
+    <string name="morphe_shorts_icon_style_entry_cairo" translatable="false">Cairo</string>
     <string name="morphe_shorts_icon_style_entry_fluent" translatable="false">Fluent</string>
     <string name="morphe_shorts_icon_style_entry_ionicons" translatable="false">Ionicons</string>
+    <string name="morphe_shorts_icon_style_entry_original" translatable="false">YouTube</string>
+    <string name="morphe_shorts_icon_style_entry_outline" translatable="false">Outline</string>
+    <string name="morphe_shorts_icon_style_entry_outline_circle" translatable="false">Outline circle</string>
     <string name="morphe_shorts_icon_style_entry_phosphor" translatable="false">Phosphor</string>
     <string name="morphe_shorts_icon_style_entry_phosphor_duotone" translatable="false">Phosphor Duotone</string>
     <string name="morphe_shorts_icon_style_entry_phosphor_light" translatable="false">Phosphor Light</string>
+    <string name="morphe_shorts_icon_style_entry_round" translatable="false">Round</string>
     <string name="morphe_shorts_icon_style_entry_sharp" translatable="false">Sharp</string>
+    <string name="morphe_shorts_icon_style_entry_youtube_outline" translatable="false">YouTube outline</string>
     <string name="morphe_shorts_icon_style_title">Shorts icon style</string>
     <string name="morphe_skip_live_shorts_summary">Skips live streams that appear in the Shorts feed</string>
     <string name="morphe_skip_live_shorts_title">Skip live Shorts</string>
@@ -2476,10 +2482,24 @@ Tap and hold to reset playback speed to 1.0x. Tap and hold again to reset back t
     <string name="revanced_overlay_button_whitelist_summary">"Tap to open whitelist dialog
 Tap and hold to open whitelist setting dialog</string>
     <string name="revanced_overlay_button_whitelist_title">Show whitelist button</string>
+    <string name="revanced_overlay_buttons_change_top_summary">Changes the settings, collapse and captions icons at the top of the player to the selected icon type</string>
+    <string name="revanced_overlay_buttons_change_top_title">Change top buttons</string>
+    <string name="revanced_overlay_buttons_icon_type_entry_bold">Bold</string>
+    <string name="revanced_overlay_buttons_icon_type_entry_rounded">Rounded</string>
+    <string name="revanced_overlay_buttons_icon_type_entry_thin">Thin</string>
+    <string name="revanced_overlay_buttons_icon_type_summary">Changes the design of the overlay button icons, and of the fullscreen, repeat and shuffle icons of the player</string>
+    <string name="revanced_overlay_buttons_icon_type_title">Overlay button icon type</string>
+    <string name="revanced_overlay_buttons_margin_entry_default">Default</string>
+    <string name="revanced_overlay_buttons_margin_entry_minimum">Minimum</string>
+    <string name="revanced_overlay_buttons_margin_entry_wider">Wider</string>
+    <string name="revanced_overlay_buttons_margin_summary">The space below the overlay buttons and the timestamp</string>
+    <string name="revanced_overlay_buttons_margin_title">Bottom margin</string>
     <string name="revanced_overlay_buttons_max_landscape_summary">Maximum number of overlay buttons to show in landscape mode (excluding Fullscreen button). Enter 0 to hide all\n\nSwipe horizontally to reveal any buttons exceeding this limit</string>
     <string name="revanced_overlay_buttons_max_landscape_title">Max buttons in landscape</string>
     <string name="revanced_overlay_buttons_max_portrait_summary">Maximum number of overlay buttons to show in portrait mode (excluding Fullscreen button). Enter 0 to hide all\n\nSwipe horizontally to reveal any buttons exceeding this limit</string>
     <string name="revanced_overlay_buttons_max_portrait_title">Max buttons in portrait</string>
+    <string name="revanced_overlay_buttons_wider_space_summary">Adds more space between the overlay buttons, to prevent pressing the wrong one</string>
+    <string name="revanced_overlay_buttons_wider_space_title">Wider between-buttons space</string>
     <string name="revanced_override_play_next_in_queue_summary_off">Play next in queue uses YouTube's native queue</string>
     <string name="revanced_override_play_next_in_queue_summary_on">Play next in queue opens the RVX queue manager</string>
     <string name="revanced_override_play_next_in_queue_title">Override Play next in queue</string>
@@ -3253,6 +3273,23 @@ This may not work if:
 • Cookies have expired
 • Invalid Cookies are being used
 • YouTube Transcript API no longer validates Cookies"</string>
+    <string name="revanced_settings_icon_apply_to_all_summary">Shows an icon on every setting. When off, only the settings that open a screen have one</string>
+    <string name="revanced_settings_icon_apply_to_all_title">Apply to all settings</string>
+    <string name="revanced_settings_icon_style_entry_bold">Bold</string>
+    <string name="revanced_settings_icon_style_entry_bold_stock">Bold (stock size)</string>
+    <string name="revanced_settings_icon_style_entry_regular">Regular</string>
+    <string name="revanced_settings_icon_style_entry_youtube">YouTube</string>
+    <string name="revanced_settings_icon_style_summary">The weight and size of the icons in the settings. YouTube uses the icons of the app where it has them</string>
+    <string name="revanced_settings_icon_style_title">Settings icon style</string>
+    <string name="revanced_settings_menu_icon_entry_extension">Extension</string>
+    <string name="revanced_settings_menu_icon_entry_gear">Gear</string>
+    <string name="revanced_settings_menu_icon_entry_revanced">ReVanced</string>
+    <string name="revanced_settings_menu_icon_entry_revanced_colored">ReVanced colored</string>
+    <string name="revanced_settings_menu_icon_entry_rvx_letters">RVX letters</string>
+    <string name="revanced_settings_menu_icon_entry_rvx_letters_bold">RVX letters bold</string>
+    <string name="revanced_settings_menu_icon_entry_yt_alt">YT alt</string>
+    <string name="revanced_settings_menu_icon_summary">The icon of the RVX entry in the settings of the app</string>
+    <string name="revanced_settings_menu_icon_title">RVX settings menu icon</string>
     <string name="revanced_settings_color_history">Recent colors</string>
     <string name="revanced_settings_color_history_clear">Clear history</string>
     <string name="revanced_settings_color_history_select">Select recent color %s</string>

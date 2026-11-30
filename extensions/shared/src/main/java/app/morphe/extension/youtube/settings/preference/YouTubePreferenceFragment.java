@@ -2,7 +2,7 @@
  * Original author(s):
  * - anddea (https://github.com/anddea)
  * - COOLak (https://github.com/COOLak)
- * Modified by lavinhoque33, 2026-11-29.
+ * Modified by lavinhoque33, 2026-11-30.
  */
 
 package app.morphe.extension.youtube.settings.preference;
@@ -37,6 +37,7 @@ import app.morphe.extension.youtube.patches.voiceovertranslation.VotApiClient;
 import app.morphe.extension.youtube.patches.voiceovertranslation.TranslationPlaybackController;
 import app.morphe.extension.youtube.returnyoutubedislike.ReturnYouTubeDislike;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.settings.icons.SettingsIcons;
 import app.morphe.extension.youtube.settings.YouTubeActivityHook;
 import app.morphe.extension.youtube.utils.ExtendedUtils;
 
@@ -97,6 +98,7 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
 
         try {
             preferenceScreen = getPreferenceScreen();
+            SettingsIcons.apply(preferenceScreen);
             glassMiniplayerPreference = findPreference(Settings.MINIPLAYER_GLASS.key);
             if (glassMiniplayerPreference != null) {
                 glassMiniplayerParent = glassMiniplayerPreference.getParent();

@@ -8,7 +8,6 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-11-29.
  * Modified by lavinhoque33, 2026-11-30.
  *
  * ------------------------------------------------------------------------
@@ -43,27 +42,48 @@
 package app.morphe.patches.youtube.layout.visual
 
 import app.morphe.patcher.patch.ResourcePatchContext
-import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.resourcePatch
-import app.morphe.patcher.patch.stringOption
 import app.morphe.patches.shared.layout.branding.installYouTubeRvxSettingsIconLayout
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.patch.PatchList.VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE
+import app.morphe.patches.youtube.utils.resource.copyBundledFileAs
 import app.morphe.patches.youtube.utils.settings.ResourceUtils.addPreference
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.util.*
-import app.morphe.util.Utils.trimIndentMultiline
+import app.morphe.util.Utils.printWarn
 import org.w3c.dom.Element
 
-private const val DEFAULT_ICON = "extension"
+private const val ICONS_DIRECTORY = "youtube/visual/icons"
 
-private const val REGULAR_ICON_STYLE = "regular"
-private const val BOLD_ICON_STYLE = "bold"
-private const val BOLD_STOCK_ICON_STYLE = "bold_stock"
-private const val YOUTUBE_ICON_STYLE = "youtube"
+private const val ICON_PACKAGE = "app.morphe.extension.youtube.settings.icons.SettingsIconDrawable"
+private const val PREFERENCE_ICON_CLASS = "$ICON_PACKAGE\$PreferenceIcon"
+private const val RVX_SETTINGS_MENU_ICON_CLASS = "$ICON_PACKAGE\$RvxSettingsMenuIcon"
+private const val TOOLBAR_ICON_CLASS = "$ICON_PACKAGE\$ToolbarIcon"
+
+private const val REGULAR_STYLE = "regular"
+private const val BOLD_STYLE = "bold"
+private const val BOLD_STOCK_STYLE = "bold_stock"
+
+/** The icons of the RVX settings menu entry, by the name of their folder. */
+private val RVX_SETTINGS_ICONS = listOf(
+    "extension",
+    "gear",
+    "yt_alt",
+    "revanced",
+    "revanced_colored",
+    "rvx_letters",
+    "rvx_letters_bold",
+)
 
 /** RVX settings menu icons that cannot be thickened with an outline. */
 private val FIXED_WEIGHT_RVX_ICONS = setOf("rvx_letters_bold", "revanced_colored")
+
+private val SETTINGS_TOOLBAR_ICONS = listOf("revanced_settings_toolbar_arrow_left", "revanced_settings_search_icon")
+
+private const val RVX_SETTINGS_ICON = "revanced_settings_key_icon"
+private const val RVX_SETTINGS_CAIRO_ICON = "revanced_settings_cairo_key_icon"
+
+private const val PARENT_KEYS_ARRAY = "revanced_settings_icon_parent_keys"
 
 @Suppress("unused")
 val visualPreferencesIconsPatch = resourcePatch(
@@ -72,152 +92,36 @@ val visualPreferencesIconsPatch = resourcePatch(
 ) {
     compatibleWith(COMPATIBILITY_YOUTUBE)
 
-    dependsOn(settingsPatch, youtubeScreenIconsBytecodePatch)
+    dependsOn(settingsPatch)
 
-    val settingsMenuIconOption = stringOption(
-        key = "settingsMenuIcon",
-        default = DEFAULT_ICON,
-        values = mapOf(
-            "Extension" to DEFAULT_ICON,
-            "Gear" to "gear",
-            "YT alt" to "yt_alt",
-            "ReVanced" to "revanced",
-            "ReVanced Colored" to "revanced_colored",
-            "RVX Letters" to "rvx_letters",
-            "RVX Letters Bold" to "rvx_letters_bold",
-        ),
-        title = "RVX settings menu icon",
-        description = "The icon for the RVX settings menu.",
-        required = true,
-    )
-
-    val applyToAll by booleanOption(
-        key = "applyToAll",
-        default = true,
-        title = "Apply to all settings menu",
-        description = """
-            Add icons to the native settings entry and the RVX settings screens.
-
-            True (default): also add icons to individual settings inside RVX sub-screens.
-
-            False: icons only on parent screens and About rows for Regular and Bold styles.
-
-            YouTube style shows icons on rows that open a settings screen and on About rows.
-            True also adds icons to SponsorBlock's duration and segment step rows in this style.
-            """.trimIndentMultiline(),
-        required = true
-    )
-
-    val iconStyleOption = stringOption(
-        key = "iconStyle",
-        default = REGULAR_ICON_STYLE,
-        values = mapOf(
-            "Regular" to REGULAR_ICON_STYLE,
-            "Bold" to BOLD_ICON_STYLE,
-            "Bold (stock size)" to BOLD_STOCK_ICON_STYLE,
-            "YouTube" to YOUTUBE_ICON_STYLE,
-        ),
-        title = "Icon style",
-        description = """
-            The icon design, weight and size. YouTube uses the app's rounded settings icons at stock size,
-            with rounded RVX fallbacks where unavailable.
-            Its RVX entry uses YouTube's magic wand when available.
-
-            Individual setting icons require Apply to all settings menu = true.
-            """.trimIndentMultiline(),
-        required = true,
-    )
-
+    // The icon of the RVX settings menu entry, the style of the icons and which settings have an icon
+    // are settings of the app. Every icon is added in every style, and the app picks the one it shows.
     execute {
-        // Check patch options first.
-        val selectedIconType = settingsMenuIconOption
-            .underBarOrThrow()
-        val iconStyle = iconStyleOption
-            .lowerCaseOrThrow()
-            .let { style -> if (style.startsWith("bold (stock")) BOLD_STOCK_ICON_STYLE else style }
-        val useYouTubeIcons = iconStyle == YOUTUBE_ICON_STYLE
-        val useStockIconSize = iconStyle == BOLD_STOCK_ICON_STYLE || useYouTubeIcons
-        val useBoldIcons = iconStyle == BOLD_ICON_STYLE || useStockIconSize
+        copyPreferenceIconStyles(allPreferenceIcons)
+        copyRvxSettingsIconStyles()
+        writeParentKeys()
 
-        if (useYouTubeIcons) {
-            applyYouTubeRuntimeIconPolicy()
-        }
+        // The layout of the Cairo entry, which has the size of the regular icons. The stock size is set by the app.
+        installRvxSettingsIconLayout()
 
-        if (useBoldIcons) {
-            makeSettingsToolbarIconsBold()
-        }
+        // The row with the size of the icons the app has in its own settings, for the styles that have them.
+        installStockPreferenceIconLayout(paddingStartDp = 18, titleInsetDp = 60)
 
-        // region copy shared resources
-
-        if (!useYouTubeIcons) {
-            val icons = if (applyToAll == true) allPreferenceIcons else preferenceKey
-            copyResourcesWithRename("youtube/visual/icons", icons)
-
-            icons.forEach { (title, path) ->
-                if (path in icons) return@forEach
-
-                val drawable = "res/drawable/${title}_icon.xml"
-                if (useBoldIcons) makeBold(drawable)
-                if (useStockIconSize) setStockPreferenceIconGeometry(drawable)
-            }
-        }
-
-        // endregion
-
-        // region copy RVX settings menu icon
-
-        val fallbackIconPath = "youtube/visual/icons/extension"
-        val iconPath = "youtube/visual/icons/$selectedIconType"
-        val resourceGroup = ResourceGroup(
-            "drawable",
-            "revanced_settings_key_icon.xml"
+        addPreference(
+            arrayOf(
+                "SETTINGS: THEME_SETTINGS",
+                "SETTINGS: VISUAL_PREFERENCES_ICONS",
+            ),
+            VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE,
         )
-
-        try {
-            copyResources(iconPath, resourceGroup)
-        } catch (_: Exception) {
-            // Ignore if resource copy fails
-
-            // Add a fallback extended icon
-            // It's needed if someone provides custom path to icon(s) folder
-            // but custom branding icons for Extended setting are predefined,
-            // so it won't copy custom branding icon
-            // and will raise an error without fallback icon
-            copyResources(fallbackIconPath, resourceGroup)
-        }
-
-        val iconSizeDp = if (useStockIconSize) {
-            STOCK_PREFERENCE_ICON_SIZE_DP
-        } else {
-            DEFAULT_PREFERENCE_ICON_SIZE_DP
-        }
-        installYouTubeRvxSettingsIconLayout(iconSizeDp)
-
-        if (useStockIconSize) {
-            installStockPreferenceIconLayout(paddingStartDp = 18, titleInsetDp = 60)
-        }
-
-        // Fixed-weight letter icons and the colored logo retain their authored strokes.
-        arrayOf("revanced_settings_key_icon", "revanced_settings_cairo_key_icon").forEach { iconName ->
-            val drawable = "res/drawable/$iconName.xml"
-            if (useBoldIcons && selectedIconType !in FIXED_WEIGHT_RVX_ICONS) makeBold(drawable)
-            if (useStockIconSize) setStockPreferenceIconGeometry(drawable)
-        }
-
-        // endregion
-
-        addPreference(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE)
-
     }
 
     finalize {
-        if (iconStyleOption.lowerCaseOrThrow() == YOUTUBE_ICON_STYLE) {
-            val runtimeIconKeys = if (applyToAll == true) sponsorBlockDetailIconSources.keys else emptySet()
-            applyYouTubeScreenIcons(allPreferenceIcons, runtimeIconKeys)
-            return@finalize
-        }
+        addYouTubeScreenIcons(allPreferenceIcons, sponsorBlockDetailIconSources.keys)
 
-        val icons = if (applyToAll == true) allPreferenceIcons else preferenceKey
+        wrapPreferenceIcons(allPreferenceIcons)
+        wrapRvxSettingsIcons()
+        wrapSettingsToolbarIcons()
 
         // region set visual preferences icon
 
@@ -250,15 +154,7 @@ val visualPreferencesIconsPatch = resourcePatch(
                             null
                         } else {
                             when (title) {
-                                in icons -> {
-                                    val iconKey = icons[title]?.takeIf { it in icons } ?: title
-
-                                    check(get("res/drawable/${iconKey}_icon.xml").exists()) {
-                                        "Missing icon or cyclic preference mapping for $title"
-                                    }
-
-                                    "${iconKey}_icon"
-                                }
+                                in allPreferenceIcons -> "${title}_icon"
 
                                 // Add custom RVX settings menu icon
                                 in intentKey -> intentIcon[title]
@@ -268,9 +164,13 @@ val visualPreferencesIconsPatch = resourcePatch(
 
                         drawableName?.let {
                             val iconName = if (isCairoSettingsMenu) {
-                                "revanced_settings_cairo_key_icon"
+                                RVX_SETTINGS_CAIRO_ICON
                             } else {
                                 it
+                            }
+
+                            check(get("res/drawable/$iconName.xml").exists()) {
+                                "Missing icon for $title"
                             }
 
                             if (isCairoSettingsMenu) {
@@ -284,10 +184,6 @@ val visualPreferencesIconsPatch = resourcePatch(
                                 node.setAttribute("android:icon", "@drawable/$iconName")
                             }
                         }
-
-                        if (xmlFile == "res/xml/revanced_prefs.xml") {
-                            setStockPreferenceIconLayout(node)
-                        }
                     }
                 }
             }
@@ -297,6 +193,153 @@ val visualPreferencesIconsPatch = resourcePatch(
 
         // endregion
     }
+}
+
+/** The preference icon whose drawable a preference icon has, which is the icon itself unless it is an alias. */
+private fun resolveIconKey(key: String, icons: Map<String, String>): String {
+    var iconKey = key
+    val visited = mutableSetOf(key)
+
+    while (icons.getValue(iconKey) in icons) {
+        iconKey = icons.getValue(iconKey)
+        check(visited.add(iconKey)) { "Cyclic preference icon mapping for $key" }
+    }
+
+    return iconKey
+}
+
+/**
+ * Adds the regular, bold and bold (stock size) icon of every preference that has its own drawing.
+ * A preference that is an alias of another one has the icons of that one.
+ */
+private fun ResourcePatchContext.copyPreferenceIconStyles(icons: Map<String, String>) {
+    icons.forEach { (key, pathData) ->
+        if (pathData in icons) return@forEach
+
+        val regular = "res/drawable/${key}_icon_$REGULAR_STYLE.xml"
+        val bold = "res/drawable/${key}_icon_$BOLD_STYLE.xml"
+        val boldStock = "res/drawable/${key}_icon_$BOLD_STOCK_STYLE.xml"
+
+        copyBundledFileAs(ICONS_DIRECTORY, "drawable/icon.xml", regular)
+        document(regular).use { updatePathData(it, pathData) }
+
+        get(regular).copyTo(get(bold), overwrite = true)
+        makeBold(bold)
+
+        get(bold).copyTo(get(boldStock), overwrite = true)
+        setStockPreferenceIconGeometry(boldStock)
+    }
+}
+
+/**
+ * Adds every icon of the RVX settings menu entry in the regular, bold and bold (stock size) style,
+ * and the same icons for the Cairo layout of the entry, which are smaller.
+ */
+private fun ResourcePatchContext.copyRvxSettingsIconStyles() {
+    RVX_SETTINGS_ICONS.forEach { icon ->
+        val canBeBold = icon !in FIXED_WEIGHT_RVX_ICONS
+
+        listOf(REGULAR_STYLE, BOLD_STYLE, BOLD_STOCK_STYLE).forEach { style ->
+            val entryIcon = "res/drawable/${RVX_SETTINGS_ICON}_${icon}_$style.xml"
+            val cairoIcon = "res/drawable/${RVX_SETTINGS_CAIRO_ICON}_${icon}_$style.xml"
+
+            copyBundledFileAs("$ICONS_DIRECTORY/$icon", "drawable/$RVX_SETTINGS_ICON.xml", entryIcon)
+            get(entryIcon).copyTo(get(cairoIcon), overwrite = true)
+            shrinkCairoIcon(cairoIcon)
+
+            listOf(entryIcon, cairoIcon).forEach { drawable ->
+                if (style != REGULAR_STYLE && canBeBold) makeBold(drawable)
+                if (style == BOLD_STOCK_STYLE) setStockPreferenceIconGeometry(drawable)
+            }
+        }
+    }
+}
+
+/** The Cairo entry has a smaller icon, like the one the branding patch adds. */
+private fun ResourcePatchContext.shrinkCairoIcon(drawable: String) {
+    document(drawable).use { document ->
+        document.doRecursively loop@{ node ->
+            if (node !is Element || node.tagName != "group") return@loop
+            node.setAttribute("android:scaleX", "0.6")
+            node.setAttribute("android:scaleY", "0.6")
+        }
+    }
+}
+
+/**
+ * Installs the Cairo layout of the RVX entry, which needs an icon of the entry to make its own from.
+ * The icons of the entry are replaced by wrappers afterwards.
+ */
+private fun ResourcePatchContext.installRvxSettingsIconLayout() {
+    copyBundledFileAs(
+        "$ICONS_DIRECTORY/${RVX_SETTINGS_ICONS.first()}",
+        "drawable/$RVX_SETTINGS_ICON.xml",
+        "res/drawable/$RVX_SETTINGS_ICON.xml",
+    )
+
+    installYouTubeRvxSettingsIconLayout()
+}
+
+/** The keys of the preferences that open a screen of the RVX settings, which have an icon without the full set. */
+private fun ResourcePatchContext.writeParentKeys() {
+    // Use the existing values document so the resource encoder registers the array entry.
+    document("res/values/arrays.xml").use { document ->
+        val array = document.createElement("string-array").apply {
+            setAttribute("name", PARENT_KEYS_ARRAY)
+
+            preferenceKey.keys.forEach { key ->
+                appendChild(document.createElement("item").apply { textContent = key })
+            }
+        }
+
+        document.documentElement.appendChild(array)
+    }
+}
+
+/** Replaces the icon of every preference with a wrapper that shows the icon of the selected style. */
+private fun ResourcePatchContext.wrapPreferenceIcons(icons: Map<String, String>) {
+    icons.keys.forEach { key ->
+        get("res/drawable/${key}_icon.xml").writeText(
+            iconWrapper(PREFERENCE_ICON_CLASS, key, resolveIconKey(key, icons)),
+        )
+    }
+}
+
+private fun ResourcePatchContext.wrapRvxSettingsIcons() {
+    arrayOf(RVX_SETTINGS_ICON, RVX_SETTINGS_CAIRO_ICON).forEach { icon ->
+        get("res/drawable/$icon.xml").writeText(iconWrapper(RVX_SETTINGS_MENU_ICON_CLASS, icon))
+    }
+}
+
+/** The toolbar of the settings has the icons of the extension, which are bold for every style but the regular one. */
+private fun ResourcePatchContext.wrapSettingsToolbarIcons() {
+    SETTINGS_TOOLBAR_ICONS.forEach { icon ->
+        val drawable = "res/drawable/$icon.xml"
+        if (!get(drawable).exists()) {
+            printWarn("Settings toolbar icons: $icon not found; keeping the regular icon.")
+            return@forEach
+        }
+
+        val regular = "res/drawable/${icon}_$REGULAR_STYLE.xml"
+        val bold = "res/drawable/${icon}_$BOLD_STYLE.xml"
+
+        get(drawable).copyTo(get(regular), overwrite = true)
+        get(drawable).copyTo(get(bold), overwrite = true)
+        makeSettingsToolbarIconBold(bold)
+
+        get(drawable).writeText(iconWrapper(TOOLBAR_ICON_CLASS, icon))
+    }
+}
+
+private fun iconWrapper(wrapperClass: String, name: String, tag: String? = null): String {
+    val tagAttribute = tag?.let { "\n        android:tag=\"$it\"" }.orEmpty()
+
+    return """
+        <?xml version="1.0" encoding="utf-8"?>
+        <drawable xmlns:android="http://schemas.android.com/apk/res/android"
+            class="$wrapperClass"
+            android:name="$name"$tagAttribute />
+    """.trimIndent()
 }
 
 private val preferenceKey = mapOf(
@@ -1146,6 +1189,9 @@ private val rvxPreferenceKey = mapOf(
     "morphe_playlist_long_press_drag" to "morphe_save_to_watch_later_button",
     "morphe_secondary_caption_language" to "captions_key",
     "morphe_settings_name" to "morphe_custom_branding_name",
+    "revanced_settings_icon_apply_to_all" to "morphe_custom_branding_name",
+    "revanced_settings_icon_style" to "morphe_custom_branding_icon",
+    "revanced_settings_menu_icon" to "morphe_custom_branding_icon",
     "morphe_skip_silence_minimum_pause" to "morphe_skip_silence",
     "morphe_spoof_video_streams_client_type" to "morphe_spoof_video_streams",
     "morphe_spoof_video_streams_player_js_variant" to "revanced_debug",
@@ -1234,6 +1280,10 @@ private val rvxPreferenceKey = mapOf(
     "revanced_overlay_button_speed_dialog_type" to "revanced_overlay_button_speed_dialog",
     "revanced_overlay_button_video_quality" to "video_quality_settings_key",
     "revanced_overlay_button_video_quality_resolution" to "video_quality_settings_key",
+    "revanced_overlay_buttons_change_top" to "morphe_player_icon_style",
+    "revanced_overlay_buttons_icon_type" to "morphe_player_icon_style",
+    "revanced_overlay_buttons_margin" to "revanced_overlay_buttons_max_portrait",
+    "revanced_overlay_buttons_wider_space" to "revanced_overlay_buttons_max_landscape",
     "revanced_override_video_download_button_queue_manager" to "morphe_local_queue",
     "revanced_playback_audio_time_stretching" to "revanced_default_playback_audio_pitch",
     "revanced_remember_playback_speed_last_selected" to "revanced_overlay_button_speed_dialog",

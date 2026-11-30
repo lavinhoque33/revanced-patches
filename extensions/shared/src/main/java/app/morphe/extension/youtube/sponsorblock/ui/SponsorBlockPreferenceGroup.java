@@ -25,6 +25,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import app.morphe.extension.shared.settings.BooleanSetting;
@@ -36,6 +37,7 @@ import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.settings.icons.SettingsIconStyle;
 import app.morphe.extension.youtube.sponsorblock.SegmentPlaybackController;
 import app.morphe.extension.youtube.sponsorblock.SegmentPlaybackController.SponsorBlockDuration;
 import app.morphe.extension.youtube.sponsorblock.SponsorBlockSettings;
@@ -134,33 +136,43 @@ public class SponsorBlockPreferenceGroup extends PreferenceGroup {
     private static final String ICON_NAME_EMPTY = "empty_icon";
 
     /**
-     * Applies the generated icons. Only the full icon set uses blank icons to align other rows.
+     * The only rows that have an icon in the YouTube style.
+     */
+    private static final List<String> YOUTUBE_STYLE_ICON_KEYS = Arrays.asList(
+            "sb_auto_hide_skip_button_duration",
+            "sb_toast_on_skip_duration",
+            "sb_create_new_segment_step"
+    );
+
+    /**
+     * Applies the icons of the selected style. Only the full icon set of the other styles
+     * uses blank icons to align other rows.
      */
     private void setPreferenceIcons() {
-        int emptyIcon = 0;
-        if (ResourceUtils.getDrawableIdentifier(Settings.SB_ENABLED.key + ICON_SUFFIX) != 0) {
-            emptyIcon = ResourceUtils.getDrawableIdentifier(ICON_NAME_EMPTY);
-        } else if (ResourceUtils.getDrawableIdentifier(Settings.SB_AUTO_HIDE_SKIP_BUTTON_DURATION.key + ICON_SUFFIX)
-                == 0) {
-            // The YouTube style generates the duration and step icons without the full set.
-            return;
-        }
+        if (!Settings.SETTINGS_ICON_APPLY_TO_ALL.get()) return;
 
-        // Bold (stock size) and YouTube install this row; other styles retain the framework layout.
-        int stockIconLayout = ResourceUtils.getLayoutIdentifier("revanced_preference_stock_icon");
-        setPreferenceIcons(this, stockIconLayout, emptyIcon);
+        SettingsIconStyle style = Settings.SETTINGS_ICON_STYLE.get();
+        boolean youTubeStyle = style == SettingsIconStyle.YOUTUBE;
+        int emptyIcon = youTubeStyle ? 0 : ResourceUtils.getDrawableIdentifier(ICON_NAME_EMPTY);
+
+        // Bold (stock size) and YouTube have this row, other styles retain the framework layout.
+        int stockIconLayout = style.stockSize ? ResourceUtils.getLayoutIdentifier("revanced_preference_stock_icon") : 0;
+        setPreferenceIcons(this, youTubeStyle, stockIconLayout, emptyIcon);
     }
 
-    private void setPreferenceIcons(PreferenceGroup group, int stockIconLayout, int emptyIcon) {
+    private void setPreferenceIcons(PreferenceGroup group, boolean youTubeStyle, int stockIconLayout, int emptyIcon) {
         for (int i = 0, count = group.getPreferenceCount(); i < count; i++) {
             Preference preference = group.getPreference(i);
 
             if (preference instanceof PreferenceGroup childGroup) {
-                setPreferenceIcons(childGroup, stockIconLayout, emptyIcon);
+                setPreferenceIcons(childGroup, youTubeStyle, stockIconLayout, emptyIcon);
                 continue;
             }
 
-            int icon = ResourceUtils.getDrawableIdentifier(getIconName(preference));
+            int icon = 0;
+            if (!youTubeStyle || YOUTUBE_STYLE_ICON_KEYS.contains(preference.getKey())) {
+                icon = ResourceUtils.getDrawableIdentifier(getIconName(preference));
+            }
             if (icon == 0) {
                 icon = emptyIcon;
             }

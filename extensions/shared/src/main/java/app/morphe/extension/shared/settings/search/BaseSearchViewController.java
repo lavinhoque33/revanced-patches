@@ -23,6 +23,7 @@
  * This file is the product of multiple backports between ReVanced and RVX.
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -681,9 +682,18 @@ public abstract class BaseSearchViewController {
         statusPreference.setTitle(title);
         statusPreference.setSummary(summary);
         statusPreference.setSelectable(false);
-        statusPreference.setIcon(DRAWABLE_REVANCED_SETTINGS_SEARCH_ICON);
+        if (shouldShowStatusIcon()) {
+            statusPreference.setIcon(DRAWABLE_REVANCED_SETTINGS_SEARCH_ICON);
+        }
         filteredSearchItems.add(new BaseSearchResultItem.PreferenceSearchItem(
                 statusPreference, "", Collections.emptyList()));
+    }
+
+    /**
+     * Whether the row that shows there are no results has the search icon.
+     */
+    protected boolean shouldShowStatusIcon() {
+        return true;
     }
 
     /** Restores the results list and releases the loading animation when it is no longer visible. */

@@ -7,7 +7,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
- * Modified by lavinhoque33, 2026-11-25
+ * Modified by lavinhoque33, 2026-11-30
  */
 
 package app.morphe.extension.youtube.patches.general;
@@ -18,14 +18,18 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
+import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 import java.util.HashMap;
 import java.util.Map;
 
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
+import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.settings.icons.SettingsIconStyle;
 
 @SuppressWarnings({"deprecation", "unused"})
 public class FixPreferenceIconPatch {
@@ -57,6 +61,9 @@ public class FixPreferenceIconPatch {
             {"about_key", "about_key_icon"},
     };
 
+    private static final int STOCK_ICON_SIZE_DIP = 24;
+    private static final int STOCK_ICON_INSET_DIP = 18;
+
     private static Map<String, String> preferenceIconMap;
 
     /**
@@ -69,6 +76,11 @@ public class FixPreferenceIconPatch {
     /** Returns the selected branding icon for the RVX settings entry. */
     public static int getRvxSettingsIconResourceIdentifier() {
         if (!SharedYouTubeSettings.CUSTOM_BRANDING_APPLY_TO_RVX_SETTINGS.get()) {
+            return 0;
+        }
+
+        // The YouTube icon style owns the icon of the entry, branding must not replace the magic wand.
+        if (Settings.SETTINGS_ICON_STYLE.get() == SettingsIconStyle.YOUTUBE) {
             return 0;
         }
 
@@ -96,6 +108,44 @@ public class FixPreferenceIconPatch {
 
         public RvxSettingsIconView(Context context, AttributeSet attrs, int defStyleAttr) {
             super(context, attrs, defStyleAttr);
+        }
+
+        // The layout has the size of the regular icons, the stock size has the icon of the app's own settings.
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+
+            try {
+                applyStockSize();
+            } catch (Exception ex) {
+                Logger.printException(() -> "applyStockSize failure", ex);
+            }
+        }
+
+        private void applyStockSize() {
+            if (!Settings.SETTINGS_ICON_STYLE.get().stockSize) return;
+
+            if (!(getLayoutParams() instanceof LinearLayout.LayoutParams params)
+                    || !(getParent() instanceof View row)) {
+                return;
+            }
+
+            int size = dimensionPixelSize(STOCK_ICON_SIZE_DIP);
+            int inset = dimensionPixelSize(STOCK_ICON_INSET_DIP);
+
+            params.width = size;
+            params.height = size;
+            params.leftMargin = 0;
+            params.rightMargin = inset;
+            setLayoutParams(params);
+            setClipToOutline(false);
+
+            row.setPadding(inset, row.getPaddingTop(), row.getPaddingRight(), row.getPaddingBottom());
+        }
+
+        // The size a layout gets for a dimension.
+        private int dimensionPixelSize(int dip) {
+            return Math.round(dip * getResources().getDisplayMetrics().density);
         }
 
         @Override

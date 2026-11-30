@@ -6,9 +6,14 @@
 
         <!-- SETTINGS: THEME_SETTINGS
         <PreferenceScreen android:title="@string/morphe_theme_settings_title" android:key="morphe_preference_screen_theme_settings" android:summary="@string/morphe_theme_settings_summary">SETTINGS: THEME_SETTINGS -->
+            <!-- SETTINGS: SETTINGS_NAME
+            <app.morphe.extension.shared.settings.preference.SettingsNamePreference android:entries="@array/morphe_settings_name_entries" android:title="@string/morphe_settings_name_title" android:key="morphe_settings_name" android:entryValues="@array/morphe_settings_name_entry_values" />SETTINGS: SETTINGS_NAME -->
+            <!-- SETTINGS: VISUAL_PREFERENCES_ICONS
+            <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/revanced_settings_menu_icon_entries" android:title="@string/revanced_settings_menu_icon_title" android:key="revanced_settings_menu_icon" android:summary="@string/revanced_settings_menu_icon_summary" android:entryValues="@array/revanced_settings_menu_icon_entry_values" />
+            <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/revanced_settings_icon_style_entries" android:title="@string/revanced_settings_icon_style_title" android:key="revanced_settings_icon_style" android:summary="@string/revanced_settings_icon_style_summary" android:entryValues="@array/revanced_settings_icon_style_entry_values" />
+            <SwitchPreference android:title="@string/revanced_settings_icon_apply_to_all_title" android:key="revanced_settings_icon_apply_to_all" android:summary="@string/revanced_settings_icon_apply_to_all_summary" />SETTINGS: VISUAL_PREFERENCES_ICONS -->
             <!-- SETTINGS: CUSTOM_BRANDING
             <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:title="@string/revanced_app_name_title" android:key="morphe_custom_branding_name" android:entries="@array/morphe_custom_branding_name_entries" android:entryValues="@array/morphe_custom_branding_name_entry_values" />
-            <app.morphe.extension.shared.settings.preference.SettingsNamePreference android:entries="@array/morphe_settings_name_entries" android:title="@string/morphe_settings_name_title" android:key="morphe_settings_name" android:entryValues="@array/morphe_settings_name_entry_values" />
             <app.morphe.extension.shared.settings.preference.IconListPreference android:title="@string/morphe_custom_branding_icon_title" android:key="morphe_custom_branding_icon" android:entries="@array/morphe_custom_branding_icon_entries" android:entryValues="@array/morphe_custom_branding_icon_entry_values" />
             <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:title="@string/morphe_custom_branding_splash_icon_title" android:key="morphe_custom_branding_splash_icon" android:entries="@array/morphe_custom_branding_splash_icon_entries" android:entryValues="@array/morphe_custom_branding_splash_icon_entry_values" />
             <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/morphe_custom_branding_splash_animation_size_title" android:key="morphe_custom_branding_splash_animation_size" android:summary="@string/morphe_custom_branding_splash_animation_size_summary" android:inputType="number" />
@@ -846,7 +851,11 @@
 
             <!-- SETTINGS: OVERLAY_BUTTONS
             <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/revanced_overlay_buttons_max_portrait_title" android:key="revanced_overlay_buttons_max_portrait" android:summary="@string/revanced_overlay_buttons_max_portrait_summary" android:inputType="number" />
-            <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/revanced_overlay_buttons_max_landscape_title" android:key="revanced_overlay_buttons_max_landscape" android:summary="@string/revanced_overlay_buttons_max_landscape_summary" android:inputType="number" />SETTINGS: OVERLAY_BUTTONS -->
+            <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/revanced_overlay_buttons_max_landscape_title" android:key="revanced_overlay_buttons_max_landscape" android:summary="@string/revanced_overlay_buttons_max_landscape_summary" android:inputType="number" />
+            <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/revanced_overlay_buttons_icon_type_entries" android:title="@string/revanced_overlay_buttons_icon_type_title" android:key="revanced_overlay_buttons_icon_type" android:summary="@string/revanced_overlay_buttons_icon_type_summary" android:entryValues="@array/revanced_overlay_buttons_icon_type_entry_values" />
+            <SwitchPreference android:title="@string/revanced_overlay_buttons_change_top_title" android:key="revanced_overlay_buttons_change_top" android:summary="@string/revanced_overlay_buttons_change_top_summary" />
+            <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/revanced_overlay_buttons_margin_entries" android:title="@string/revanced_overlay_buttons_margin_title" android:key="revanced_overlay_buttons_margin" android:summary="@string/revanced_overlay_buttons_margin_summary" android:entryValues="@array/revanced_overlay_buttons_margin_entry_values" />
+            <SwitchPreference android:title="@string/revanced_overlay_buttons_wider_space_title" android:key="revanced_overlay_buttons_wider_space" android:summary="@string/revanced_overlay_buttons_wider_space_summary" />SETTINGS: OVERLAY_BUTTONS -->
 
         <!-- PREFERENCE_SCREENS: PLAYER_BUTTONS
         </PreferenceScreen>PREFERENCE_SCREENS: PLAYER_BUTTONS -->

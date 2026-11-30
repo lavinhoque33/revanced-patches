@@ -2,6 +2,10 @@ package app.morphe.extension.youtube.settings;
 
 import app.morphe.extension.youtube.patches.components.LayoutComponentsFilter.PostButtonsLayout;
 import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
+import app.morphe.extension.youtube.patches.overlaybutton.OverlayButtonsLayout.BottomMargin;
+import app.morphe.extension.youtube.patches.overlaybutton.OverlayIconDrawable.IconType;
+import app.morphe.extension.youtube.settings.icons.RvxSettingsIcon;
+import app.morphe.extension.youtube.settings.icons.SettingsIconStyle;
 
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
@@ -457,6 +461,9 @@ public class Settings extends SharedYouTubeSettings {
     public static final EnumSetting<StatusBarTranslucency> STATUS_BAR_TRANSLUCENCY = new EnumSetting<>("revanced_status_bar_translucency", StatusBarTranslucency.DEFAULT, true);
     public static final BooleanSetting FIX_HYPE_BUTTON_ICON = new BooleanSetting("revanced_fix_hype_button_icon", TRUE, true, "revanced_fix_hype_button_icon_user_dialog_message");
     public static final BooleanSetting RESTORE_OLD_SETTINGS_MENUS = new BooleanSetting("revanced_restore_old_settings_menus", FALSE, true);
+    public static final EnumSetting<RvxSettingsIcon> SETTINGS_MENU_ICON = new EnumSetting<>("revanced_settings_menu_icon", RvxSettingsIcon.EXTENSION, true);
+    public static final EnumSetting<SettingsIconStyle> SETTINGS_ICON_STYLE = new EnumSetting<>("revanced_settings_icon_style", SettingsIconStyle.REGULAR, true);
+    public static final BooleanSetting SETTINGS_ICON_APPLY_TO_ALL = new BooleanSetting("revanced_settings_icon_apply_to_all", TRUE, true);
     public static final BooleanSetting SPOOF_APP_VERSION = new BooleanSetting("revanced_spoof_app_version", PatchStatus.SpoofAppVersionDefaultBoolean(), true, "revanced_spoof_app_version_user_dialog_message");
     public static final StringSetting SPOOF_APP_VERSION_TARGET = new StringSetting("revanced_spoof_app_version_target", PatchStatus.SpoofAppVersionDefaultString(), true, parent(SPOOF_APP_VERSION));
 
@@ -1000,6 +1007,10 @@ public class Settings extends SharedYouTubeSettings {
             new SliderConfig(0, 10, 1, ""));
     public static final IntegerSetting OVERLAY_BUTTONS_MAX_LANDSCAPE = new IntegerSetting("revanced_overlay_buttons_max_landscape", 5,
             new SliderConfig(0, 10, 1, ""));
+    public static final EnumSetting<IconType> OVERLAY_BUTTONS_ICON_TYPE = new EnumSetting<>("revanced_overlay_buttons_icon_type", IconType.ROUNDED, true);
+    public static final EnumSetting<BottomMargin> OVERLAY_BUTTONS_BOTTOM_MARGIN = new EnumSetting<>("revanced_overlay_buttons_margin", BottomMargin.DEFAULT, true);
+    public static final BooleanSetting OVERLAY_BUTTONS_WIDER_SPACE = new BooleanSetting("revanced_overlay_buttons_wider_space", FALSE, true);
+    public static final BooleanSetting OVERLAY_BUTTONS_CHANGE_TOP = new BooleanSetting("revanced_overlay_buttons_change_top", TRUE, true);
 
     public static final StringSetting OVERLAY_BUTTON_WHITELIST_SPONSORBLOCK = new StringSetting("revanced_overlay_button_whitelist_sponsorblock", "", true);
     public static final StringSetting OVERLAY_BUTTON_WHITELIST_PLAYBACK_SPEED = new StringSetting("revanced_overlay_button_whitelist_playback_speed", "", true);

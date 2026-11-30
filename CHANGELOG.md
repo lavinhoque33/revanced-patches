@@ -24,6 +24,21 @@
   **[videoId]** out of video, audio, thumbnail and subtitle names; a number is added when a name is already taken.
   **Include subtitles** uses YouTube's closed captions icon.
   ([#103](https://github.com/lavinhoque33/revanced-patches/issues/103))
+* **YouTube – Shorts icon style:** **Shorts icon style** in the app settings now also offers the styles of the
+  removed **Custom Shorts action buttons** patch: Original, Cairo, Outline, Outline circle, Round and YouTube outline.
+  The patch needs no option for them any more, and changing the style needs an app restart.
+  ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
+* **YouTube – Overlay buttons:** The overlay button **icon type** (Bold, Rounded, Thin), the **bottom margin**, the
+  **wider between-buttons space** and **change top buttons** are now settings of the app in the **Overlay buttons**
+  section, and no longer options of the patch. The defaults are unchanged.
+  ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
+* **YouTube – Visual preferences icons:** The **RVX settings menu icon**, **Apply to all settings** and the
+  **Settings icon style** (Regular, Bold, Bold stock size, YouTube) are now settings of the app, in the theme
+  settings next to the app name, and no longer options of the patch. The defaults are unchanged.
+  ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
+* **YouTube – Settings:** The name of the RVX entry in the settings of the app is changed only in the app settings,
+  in the theme settings. The patch option for the name was removed.
+  ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
 
 ### Bug Fixes
 

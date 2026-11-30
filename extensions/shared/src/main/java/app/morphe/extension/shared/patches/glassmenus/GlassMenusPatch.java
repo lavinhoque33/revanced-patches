@@ -96,10 +96,16 @@ public final class GlassMenusPatch {
      * panel is open. The panel is frosted in fullscreen, over the video; below the player it keeps its stock look.
      */
     public static void onPremiumControlsTitle(@Nullable View stub) {
+        Logger.printDebug(() -> "Premium controls title hook: stub=" + (stub == null ? "null" : GlassTrace.chain(stub))
+                + ", sdk=" + Build.VERSION.SDK_INT + ", glass=" + isEnabled());
         if (stub == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
 
         try {
-            if (stub.getParent() instanceof View header) PlayerPanelGlass.watch(header);
+            if (stub.getParent() instanceof View header) {
+                PlayerPanelGlass.watch(header);
+            } else {
+                Logger.printDebug(() -> "Premium controls title hook: the stub has no parent view yet");
+            }
         } catch (RuntimeException ex) {
             Logger.printException(() -> "Could not watch the Premium controls panel", ex);
         }
@@ -122,6 +128,15 @@ public final class GlassMenusPatch {
         // Material host is a touch/layout container and must retain its own background.
         View panel = frame.getChildAt(0);
         return panel instanceof LinearLayout && panel.getClipToOutline() ? panel : null;
+    }
+
+    /**
+     * True for the rounded inner column of a landscape player sheet: the stock fragment builds one, and an Elements
+     * sheet builds a new one each time its content is replaced.
+     */
+    static boolean isLandscapePlayerSheetColumn(View view) {
+        return isLandscape(view) && view instanceof LinearLayout && view.getClipToOutline()
+                && Color.alpha(SolidColors.colorOf(view.getBackground())) >= 0xF0;
     }
 
     private static boolean isLandscape(View view) {

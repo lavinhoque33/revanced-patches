@@ -71,6 +71,10 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private static final Map<View, WeakReference<GlassSurface>> tracked = new WeakHashMap<>();
     private static volatile int visibleSurfaces;
     private static volatile int unhostedTraceLines;
+    /** A sheet logs its view tree this many times: while it loads, and after its content has mounted. */
+    private static final int TREE_DUMP_LIMIT = 3;
+    private static final int TREE_NODE_LIMIT = 90;
+    private static final long TREE_DUMP_DELAY_MS = 700;
 
     private final View view;
     private final View foreground;
@@ -124,6 +128,9 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private boolean guessedPanel;
     private int traceLines;
     private String lastOutcome = "";
+    private int treeDumps;
+    private int dumpedHeight = -1;
+    private boolean inactiveTraced;
     @Nullable private WindowDim windowDim;
     private int appliedRadius;
     private int windowBottom;
@@ -304,6 +311,8 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
 
     @Override
     public void onViewDetachedFromWindow(View view) {
+        if (shape == Shape.LANDSCAPE_PLAYER) handOffToReplacement(view);
+
         stopObserving();
         deactivate();
         failed = false;
@@ -318,6 +327,55 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         guessedPanel = false;
         traceLines = 0;
         lastOutcome = "";
+        inactiveTraced = false;
+        treeDumps = 0;
+        dumpedHeight = -1;
+    }
+
+    /**
+     * An Elements sheet first shows a loading column, then removes the whole column and adds a new one when its
+     * content arrives. The glass belongs to the column, so it moves to the new one before the next frame draws.
+     */
+    private void handOffToReplacement(View column) {
+        if (!(column.getParent() instanceof ViewGroup root) || !root.isAttachedToWindow()) return;
+
+        WindowDim dim = windowDim;
+        ViewTreeObserver.OnPreDrawListener adopt = new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                ViewTreeObserver current = root.getViewTreeObserver();
+                if (current.isAlive()) current.removeOnPreDrawListener(this);
+
+                try {
+                    adoptReplacement(root, column, dim);
+                } catch (RuntimeException ex) {
+                    Logger.printException(() -> "Could not move glass to the replaced sheet column", ex);
+                }
+                return true;
+            }
+        };
+        root.getViewTreeObserver().addOnPreDrawListener(adopt);
+        Logger.printDebug(() -> "Glass handoff: " + GlassTrace.view(column) + " left " + GlassTrace.view(root));
+    }
+
+    private void adoptReplacement(ViewGroup root, View removed, @Nullable WindowDim dim) {
+        if (!root.isAttachedToWindow() || !GlassMenusPatch.isEnabled()) return;
+
+        View column = root.getChildCount() == 1 ? root.getChildAt(0) : null;
+        boolean adoptable = column != null && column != removed
+                && GlassMenusPatch.isLandscapePlayerSheetColumn(column);
+        Logger.printDebug(() -> "Glass handoff: " + (adoptable ? "adopting " : "not adopting ")
+                + (column == null ? root.getChildCount() + " children" : GlassTrace.view(column)));
+        if (!adoptable) return;
+
+        apply(column, column, window, owner, Shape.LANDSCAPE_PLAYER, false);
+        WeakReference<GlassSurface> reference = tracked.get(column);
+        GlassSurface surface = reference == null ? null : reference.get();
+        if (surface == null) return;
+
+        // The old surface restored the window dim as it detached; the new one takes it over again.
+        if (surface.windowDim == null) surface.windowDim = dim;
+        surface.onPreDraw();
     }
 
     private void stopObserving() {
@@ -386,6 +444,8 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     public boolean onPreDraw() {
         if (failed || observer == null || view.getWindowVisibility() != View.VISIBLE) return true;
 
+        scheduleTreeDump();
+
         try {
             if (backdropDirty) {
                 backdropDirty = false;
@@ -399,6 +459,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             if (systemBlur && !powerSaver && GlassMenusPatch.isEnabled()) {
                 update();
             } else {
+                traceInactive();
                 deactivate();
             }
         } catch (RuntimeException ex) {
@@ -421,6 +482,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
                 || window.getAttributes().height != WindowManager.LayoutParams.WRAP_CONTENT
                 || !isKnownSolidPanel(stockColor))) {
             // The subclass has completed its synchronous show setup and this is not a known panel.
+            traceOutcome("is not a known window panel");
             deactivate();
             stopObserving();
             return;
@@ -728,6 +790,50 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
                     .append(fill.drawable.getBounds().toShortString()).append(']');
         }
         return text.toString();
+    }
+
+    /** Debug aid: logs when the glass is off because of the system state, not because of a scan outcome. */
+    private void traceInactive() {
+        if (inactiveTraced || traceLines >= TRACE_LIMIT) return;
+
+        inactiveTraced = true;
+        traceLines++;
+        Logger.printDebug(() -> "Glass first-open: " + shape + " inactive, systemBlur=" + systemBlur
+                + ", powerSaver=" + powerSaver + ", enabled=" + GlassMenusPatch.isEnabled()
+                + ", installed=" + installed);
+    }
+
+    /** Debug aid: logs the view tree of a landscape player sheet while it loads and once its content mounted. */
+    private void scheduleTreeDump() {
+        int height = view.getHeight();
+        if (shape != Shape.LANDSCAPE_PLAYER || treeDumps >= TREE_DUMP_LIMIT || height <= 0 || height == dumpedHeight) {
+            return;
+        }
+
+        dumpedHeight = height;
+        treeDumps++;
+        String reason = "host " + view.getWidth() + "x" + height;
+        // Litho mounts a sheet's content a frame or two after the host has its final size.
+        view.postDelayed(() -> dumpTree(reason), TREE_DUMP_DELAY_MS);
+    }
+
+    private void dumpTree(String reason) {
+        if (!view.isAttachedToWindow()) return;
+
+        Logger.printDebug(() -> "Glass tree " + shape + " (" + reason + "): installed=" + installed
+                + ", systemBlur=" + systemBlur + ", powerSaver=" + powerSaver + ", failed=" + failed
+                + ", hidden=" + hidden.size() + ", viewFills=" + describeFills(viewFills)
+                + ", lithoFills=" + lithoFills.size() + ", panel=" + panel.toShortString()
+                + ", background=" + GlassTrace.drawable(view.getBackground())
+                + ", region=" + describeRegion() + ", windowVisibility=" + view.getWindowVisibility());
+        GlassTrace.tree(view, TREE_NODE_LIMIT);
+    }
+
+    private String describeRegion() {
+        if (region == null) return "none";
+
+        return "v" + region.renderVersion() + (region.awaitsSnapshot() ? " awaiting" : "")
+                + (region.hasFailedCopy() ? " failed" : "");
     }
 
     private void updateHiddenFills() {

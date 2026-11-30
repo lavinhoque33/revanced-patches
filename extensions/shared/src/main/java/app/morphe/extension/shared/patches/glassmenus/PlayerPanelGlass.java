@@ -37,12 +37,22 @@ final class PlayerPanelGlass implements View.OnAttachStateChangeListener {
     static void watch(View header) {
         PlayerPanelGlass watcher = new PlayerPanelGlass();
         header.addOnAttachStateChangeListener(watcher);
+        Logger.printDebug(() -> "Glass player panel: watching a header, attached=" + header.isAttachedToWindow()
+                + ", chain=" + GlassTrace.chain(header));
         if (header.isAttachedToWindow()) watcher.onViewAttachedToWindow(header);
     }
 
     @Override
     public void onViewAttachedToWindow(View header) {
-        if (frostedPanel != null || !GlassMenusPatch.isEnabled()) return;
+        Logger.printDebug(() -> "Glass player panel: header attached, chain=" + GlassTrace.chain(header));
+        if (frostedPanel != null) {
+            Logger.printDebug(() -> "Glass player panel: already frosting a panel for this header");
+            return;
+        }
+        if (!GlassMenusPatch.isEnabled()) {
+            Logger.printDebug(() -> "Glass player panel: Glass menus is off");
+            return;
+        }
 
         try {
             View panel = fullscreenPanel(header);
@@ -50,6 +60,7 @@ final class PlayerPanelGlass implements View.OnAttachStateChangeListener {
 
             frostedPanel = new WeakReference<>(panel);
             headersInPanel.merge(panel, 1, Integer::sum);
+            Logger.printDebug(() -> "Glass player panel: frosting " + GlassTrace.view(panel));
             GlassSurface.apply(panel, panel, null, null, GlassSurface.Shape.PLAYER_PANEL, false);
         } catch (RuntimeException ex) {
             Logger.printException(() -> "Could not attach glass player panel", ex);
@@ -80,7 +91,10 @@ final class PlayerPanelGlass implements View.OnAttachStateChangeListener {
     @Nullable
     private static View fullscreenPanel(View header) {
         int holderId = Utils.getResourceIdentifier(header.getContext(), FULLSCREEN_HOLDER_ID, "id");
-        if (holderId == 0) return null;
+        if (holderId == 0) {
+            Logger.printDebug(() -> "Glass player panel: no " + FULLSCREEN_HOLDER_ID + " id in this app");
+            return null;
+        }
 
         View child = header;
         while (child.getParent() instanceof View parent) {
@@ -88,6 +102,8 @@ final class PlayerPanelGlass implements View.OnAttachStateChangeListener {
 
             child = parent;
         }
+        Logger.printDebug(() -> "Glass player panel: no fullscreen panel holder above the header, chain="
+                + GlassTrace.chain(header));
         return null;
     }
 }

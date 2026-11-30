@@ -2,10 +2,10 @@
 
 ### Bug Fixes
 
-* **YouTube – Glass menus:** With **Glass menus** on, the **Listen while on-the-go with Premium** panel now frosts
-  the video behind it in fullscreen, like the player's other menus, instead of staying an opaque black panel. While
-  the backdrop is still being captured, the panel shows its translucent glass tint. Turned off, or where blur is
-  unavailable, the panel stays stock, and so does a panel opened below the player in portrait.
+* **YouTube – Glass menus:** With **Glass menus** on, the **Listen while on-the-go with Premium** card that the
+  player's gear menu opens in fullscreen now stays frosted over the video, like the player's other menus. It used to
+  frost while loading and then turn into an opaque black card when its content arrived. Turned off, or where blur is
+  unavailable, the card stays stock.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
 
 ## [1.54.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.53.0...v1.54.0) (2026-11-29)

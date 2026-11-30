@@ -1,3 +1,78 @@
+## [1.55.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.54.0...v1.55.0) (2026-11-30)
+
+### Features
+
+* **YouTube – Offline player:** The swipe controls for brightness and volume (and the other assigned swipe zones)
+  now also work in portrait, not only in landscape, so downloaded vertical videos and Shorts can use them too.
+  A long press on the speed button resets the playback speed, like the speed button of the player: to the
+  remembered speed when **Remember playback speed changes** is on and another speed is playing, otherwise to
+  normal speed. A long press on the aspect ratio button switches back to **Fit**. A tap on the time to the left of
+  the seekbar shows the time left with a minus sign, such as -1:23; a second tap shows the elapsed time again.
+  ([#103](https://github.com/lavinhoque33/revanced-patches/issues/103))
+* **YouTube – Glass menus:** With **Glass menus** on, the menus that open over a Short or any other video now frost
+  the video itself and tint the glass with the video's colors, instead of showing a mostly black panel. The
+  frosted picture and the tint follow the video while the menu is open and change smoothly, the tint stays dark
+  and the menu's text stays readable over bright scenes. The new **Video color tint** switch in
+  **RVX → General → Glass menus** (on by default) turns the colors off and keeps the plain dark glass over the
+  frosted video. Turned off, or where blur is unavailable, the menus stay stock.
+  ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
+* **YouTube – Downloads:** The built-in downloader's picker now has an **Audio language** row for videos with
+  several audio languages: the chosen language is saved with the video, or as the audio-only file. The picker names
+  the container and audio of every quality (for example **H.264 · MP4 with AAC audio**). **Include voice-over
+  translation** also saves the Yandex translation as an MP3 next to the audio files, while **Voice-over translation**
+  is on. Turning off the new **Include video ID in file names** setting in **Download options** leaves
+  **[videoId]** out of video, audio, thumbnail and subtitle names; a number is added when a name is already taken.
+  **Include subtitles** uses YouTube's closed captions icon.
+  ([#103](https://github.com/lavinhoque33/revanced-patches/issues/103))
+* **YouTube – Shorts icon style:** **Shorts icon style** in the app settings now also offers the styles of the
+  removed **Custom Shorts action buttons** patch: Original, Cairo, Outline, Outline circle, Round and YouTube outline.
+  The patch needs no option for them any more, and changing the style needs an app restart.
+  ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
+* **YouTube – Overlay buttons:** The overlay button **icon type** (Bold, Rounded, Thin), the **bottom margin**, the
+  **wider between-buttons space** and **change top buttons** are now settings of the app in the **Overlay buttons**
+  section, and no longer options of the patch. The defaults are unchanged. **Change top buttons** and **Bottom
+  margin** only show with the old player button style: the new player draws its own top icons and has no space
+  to change, so they did nothing there.
+  ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
+* **YouTube – Visual preferences icons:** The **RVX settings menu icon**, **Apply to all settings** and the
+  **Settings icon style** (Regular, Bold, Bold stock size, YouTube) are now settings of the app, in the theme
+  settings next to the app name, and no longer options of the patch. The defaults are unchanged.
+  ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
+* **YouTube – Settings:** The name of the RVX entry in the settings of the app is changed only in the app settings,
+  in the theme settings. The patch option for the name was removed.
+  ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
+* **YouTube & YouTube Music – Downloads:** **YTindir**, a YTDLnis fork, is now in the list of external downloaders
+  next to YTDLnis. In YouTube it can be picked for videos, for long presses on the download button and for
+  playlists; if it is not installed, the prompt opens its download page.
+  ([#103](https://github.com/lavinhoque33/revanced-patches/issues/103))
+* **YouTube Music – Navigation bar:** **Restore Samples tab** in **RVX → Navigation bar** now also works on
+  YouTube Music 8.12, 8.28 and 8.30. As on 9.15 and newer, it adds the Samples tab back between Home and Explore
+  and opens the global Samples feed. YouTube Music 6.20 has no Samples feed and still skips it.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
+
+### Bug Fixes
+
+* **YouTube Music – Settings shortcut:** The gear of **Show settings shortcut** now has the same weight as the
+  bell and Search icons next to it. On YouTube Music 9.15 it was drawn thinner than the other toolbar icons. It
+  follows the icon style the app uses, so it stays in step when YouTube changes that style. The **Bold** icon
+  style of the patch still draws the thick gear.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
+* **YouTube – Glass menus:** With **Glass menus** on, the **Listen while on-the-go with Premium** card that the
+  player's gear menu opens in fullscreen now stays frosted over the video, like the player's other menus. It used to
+  frost while loading and then turn into an opaque black card when its content arrived. Turned off, or where blur is
+  unavailable, the card stays stock.
+  ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+* **YouTube – Glass menus:** With **Glass menus** on, the menu of a video in the Home feed (and the other menus
+  that pop up next to a button) no longer flickers when it opens. It used to show a clear, unblurred panel for a few
+  frames before the blur came in, and when the menu gained a row while it opened, such as **Play in Ghost mode**,
+  the blur dropped out and came in a second time. The menu now appears together with its blur, and the blur stays
+  while the menu changes size. Turned off, or where blur is unavailable, the menus stay stock.
+  ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+* **YouTube Music – Navigation bar:** **Replace Samples button** and **Replace Upgrade button** change only the
+  tab of the navigation bar to Search and Settings. Artist pages no longer show two Search icons: the Samples
+  button there keeps its own Samples icon, and every other place that shows a Samples or Upgrade icon is stock.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
+
 ## [1.54.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.53.0...v1.54.0) (2026-11-29)
 
 ### Features

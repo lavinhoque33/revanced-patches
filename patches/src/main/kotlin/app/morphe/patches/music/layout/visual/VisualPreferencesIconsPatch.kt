@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-29.
  * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-25.
@@ -135,7 +136,7 @@ val visualPreferencesIconsPatch = resourcePatch(
             makeSettingsToolbarIconsBold()
             copyResources(
                 "music/visual/icons/bold",
-                ResourceGroup("drawable", "revanced_toolbar_settings_shortcut_icon.xml"),
+                ResourceGroup("drawable", "revanced_toolbar_settings_shortcut_icon_bold.xml"),
             )
         }
 

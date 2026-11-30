@@ -68,6 +68,10 @@
   the blur dropped out and came in a second time. The menu now appears together with its blur, and the blur stays
   while the menu changes size. Turned off, or where blur is unavailable, the menus stay stock.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+* **YouTube Music – Navigation bar:** **Replace Samples button** and **Replace Upgrade button** change only the
+  tab of the navigation bar to Search and Settings. Artist pages no longer show two Search icons: the Samples
+  button there keeps its own Samples icon, and every other place that shows a Samples or Upgrade icon is stock.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
 
 ## [1.54.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.53.0...v1.54.0) (2026-11-29)
 

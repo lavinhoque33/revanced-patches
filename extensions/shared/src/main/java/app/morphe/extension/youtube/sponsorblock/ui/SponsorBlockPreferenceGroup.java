@@ -38,6 +38,7 @@ import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.settings.icons.SettingsIconStyle;
+import app.morphe.extension.youtube.settings.icons.SettingsIcons;
 import app.morphe.extension.youtube.sponsorblock.SegmentPlaybackController;
 import app.morphe.extension.youtube.sponsorblock.SegmentPlaybackController.SponsorBlockDuration;
 import app.morphe.extension.youtube.sponsorblock.SponsorBlockSettings;
@@ -123,12 +124,11 @@ public class SponsorBlockPreferenceGroup extends PreferenceGroup {
     }
 
     /**
-     * Drawable names are the preference key plus this suffix, see the 'Visual preferences icons' patch.
+     * Keys that give the icon of the preferences of this group that have none, see the
+     * 'Visual preferences icons' patch.
      */
-    private static final String ICON_SUFFIX = "_icon";
-
-    private static final String ICON_NAME_GUIDELINES = "sb_guidelines" + ICON_SUFFIX;
-    private static final String ICON_NAME_IMPORT_EXPORT = "sb_import_export" + ICON_SUFFIX;
+    private static final String ICON_KEY_GUIDELINES = "sb_guidelines";
+    private static final String ICON_KEY_IMPORT_EXPORT = "sb_import_export";
 
     /**
      * Blank icon that keeps the text of dependent preferences aligned with the rows that have an icon.
@@ -171,7 +171,10 @@ public class SponsorBlockPreferenceGroup extends PreferenceGroup {
 
             int icon = 0;
             if (!youTubeStyle || YOUTUBE_STYLE_ICON_KEYS.contains(preference.getKey())) {
-                icon = ResourceUtils.getDrawableIdentifier(getIconName(preference));
+                String iconKey = getIconKey(preference);
+                if (iconKey != null) {
+                    icon = SettingsIcons.getIconIdentifier(iconKey);
+                }
             }
             if (icon == 0) {
                 icon = emptyIcon;
@@ -186,15 +189,15 @@ public class SponsorBlockPreferenceGroup extends PreferenceGroup {
         }
     }
 
-    private String getIconName(Preference preference) {
+    private String getIconKey(Preference preference) {
         if (preference == guidelines) {
-            return ICON_NAME_GUIDELINES;
+            return ICON_KEY_GUIDELINES;
         }
         if (preference == importExport) {
-            return ICON_NAME_IMPORT_EXPORT;
+            return ICON_KEY_IMPORT_EXPORT;
         }
 
-        return preference.getKey() + ICON_SUFFIX;
+        return preference.getKey();
     }
 
     private void initializePreference(Preference preference, Setting<?> setting, String key) {

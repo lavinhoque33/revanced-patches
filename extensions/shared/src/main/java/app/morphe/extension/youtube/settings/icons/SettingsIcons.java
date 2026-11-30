@@ -39,6 +39,8 @@
 package app.morphe.extension.youtube.settings.icons;
 
 import android.content.Context;
+import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceCategory;
@@ -49,8 +51,10 @@ import android.preference.SwitchPreference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import app.morphe.extension.shared.utils.ResourceUtils;
@@ -60,7 +64,9 @@ import app.morphe.extension.youtube.settings.Settings;
  * Gives the preferences of the RVX settings the icons and the rows of the selected style.
  * <p>
  * The preferences of the patch have the regular icons, and with every icon on, which is the default.
- * This changes them for the other styles and for fewer icons, see the 'Visual preferences icons' patch.
+ * This sets the icons of the other styles and takes them off for fewer icons, see the
+ * 'Visual preferences icons' patch. The icons are plain drawables, so they are set as a resource of the
+ * preference, and a preference that has the icon of another one is found in {@link #ALIASES_ARRAY}.
  */
 @SuppressWarnings("deprecation")
 public final class SettingsIcons {
@@ -72,7 +78,16 @@ public final class SettingsIcons {
      */
     private static final String PARENT_KEYS_ARRAY = "revanced_settings_icon_parent_keys";
 
+    /**
+     * Preferences that have the icon of another preference, as {@code key=key of the icon}.
+     */
+    private static final String ALIASES_ARRAY = "revanced_settings_icon_aliases";
+
     private static final String ABOUT_KEY_PREFIX = "revanced_about_";
+
+    private static final String RVX_ENTRY_ICON = "revanced_settings_key_icon";
+
+    private static final String RVX_ENTRY_CAIRO_ICON = "revanced_settings_cairo_key_icon";
 
     private static final String ROW_WITH_ICON = "revanced_preference_stock_icon";
 
@@ -80,6 +95,8 @@ public final class SettingsIcons {
     private static final String ROW_RESERVED_ICON = "revanced_preference_reserved_icon";
 
     private static final String ROW_WITHOUT_ICON = "revanced_preference_no_icon";
+
+    private static Map<String, String> aliases;
 
     private SettingsIcons() {
     }
@@ -93,13 +110,12 @@ public final class SettingsIcons {
         boolean applyToAll = Settings.SETTINGS_ICON_APPLY_TO_ALL.get();
 
         if (style == SettingsIconStyle.YOUTUBE) {
-            applyYouTubeStyle(root);
+            applyYouTubeStyle(root, applyToAll);
             return;
         }
 
         // The preferences have every regular icon already.
         if (style == SettingsIconStyle.REGULAR && applyToAll) return;
-        if (style == SettingsIconStyle.BOLD && applyToAll) return;
 
         Set<String> parentKeys = applyToAll ? null : new HashSet<>(Arrays.asList(getParentKeys()));
         int iconRow = style == SettingsIconStyle.BOLD_STOCK ? ResourceUtils.getLayoutIdentifier(ROW_WITH_ICON) : 0;
@@ -107,11 +123,18 @@ public final class SettingsIcons {
 
         for (Preference row : getRows(root)) {
             String key = row.getKey();
-            if (key == null || !hasIcon(key)) continue;
+            if (key == null) continue;
+
+            int icon = getIconIdentifier(key);
+            if (icon == 0) continue;
 
             if (parentKeys != null && !parentKeys.contains(key)) {
-                row.setIcon(null);
+                clearIcon(row);
                 continue;
+            }
+
+            if (style != SettingsIconStyle.REGULAR) {
+                row.setIcon(icon);
             }
 
             if (iconRow != 0 && defaultLayouts.contains(row.getLayoutResource())) {
@@ -122,9 +145,10 @@ public final class SettingsIcons {
 
     /**
      * The YouTube style has icons on the preferences that open a screen and on the about rows, and
-     * keeps the space of the icons on the other rows of a screen that has any.
+     * keeps the space of the icons on the other rows of a screen that has any. Without every icon,
+     * only the preferences that open a screen have one.
      */
-    private static void applyYouTubeStyle(PreferenceScreen root) {
+    private static void applyYouTubeStyle(PreferenceScreen root, boolean applyToAll) {
         int iconRow = ResourceUtils.getLayoutIdentifier(ROW_WITH_ICON);
         int reservedRow = ResourceUtils.getLayoutIdentifier(ROW_RESERVED_ICON);
         int rowWithoutIcon = ResourceUtils.getLayoutIdentifier(ROW_WITHOUT_ICON);
@@ -135,16 +159,15 @@ public final class SettingsIcons {
 
             boolean hasIcons = false;
             for (Preference row : rows) {
-                hasIcons |= isIconRow(row);
+                hasIcons |= isIconRow(row, applyToAll);
             }
 
             for (Preference row : rows) {
-                row.setIcon(null);
+                clearIcon(row);
 
-                boolean iconRowOfScreen = isIconRow(row);
+                boolean iconRowOfScreen = isIconRow(row, applyToAll);
                 if (iconRowOfScreen) {
-                    int icon = ResourceUtils.getDrawableIdentifier(
-                            row.getKey() + ICON_SUFFIX + SettingsIconStyle.YOUTUBE.suffix);
+                    int icon = getIconIdentifier(row.getKey());
                     if (icon != 0) row.setIcon(icon);
                 }
 
@@ -159,13 +182,112 @@ public final class SettingsIcons {
     /**
      * About is informational, so its rows keep their icons like the rows that open a screen.
      */
-    private static boolean isIconRow(Preference row) {
+    private static boolean isIconRow(Preference row, boolean applyToAll) {
         String key = row.getKey();
-        return row instanceof PreferenceScreen || (key != null && key.startsWith(ABOUT_KEY_PREFIX));
+        return row instanceof PreferenceScreen
+                || (applyToAll && key != null && key.startsWith(ABOUT_KEY_PREFIX));
     }
 
-    private static boolean hasIcon(String key) {
-        return ResourceUtils.getDrawableIdentifier(key + ICON_SUFFIX) != 0;
+    /**
+     * Takes the icon off a preference. {@code setIcon(null)} alone keeps the icon the XML of the preference has,
+     * as that one is a resource, and a resource is only set to none by {@code setIcon(0)}.
+     */
+    private static void clearIcon(Preference row) {
+        try {
+            row.setIcon(0);
+        } catch (Resources.NotFoundException ex) {
+            // The preference has no icon resource by now, it is the drawable of it that does not exist.
+        }
+
+        row.setIcon((Drawable) null);
+    }
+
+    /**
+     * The icon of a preference in the selected style.
+     *
+     * @return The drawable, or 0 if the preference has no icon.
+     */
+    public static int getIconIdentifier(String key) {
+        SettingsIconStyle style = Settings.SETTINGS_ICON_STYLE.get();
+        String regular = getIconKey(key) + ICON_SUFFIX;
+
+        if (style == SettingsIconStyle.YOUTUBE) {
+            // The icons of the app are for one preference each, the rounded icons are the ones for all.
+            return firstIdentifier(
+                    key + ICON_SUFFIX + SettingsIconStyle.YOUTUBE.suffix,
+                    regular + SettingsIconStyle.BOLD_STOCK.suffix,
+                    regular
+            );
+        }
+
+        // The regular icon is the one that has no suffix.
+        if (style == SettingsIconStyle.REGULAR) return ResourceUtils.getDrawableIdentifier(regular);
+
+        return firstIdentifier(regular + style.suffix, regular);
+    }
+
+    /**
+     * The icon of the RVX settings entry in the selected style.
+     *
+     * @param cairo Whether it is the icon of the Cairo layout of the entry, which is smaller.
+     * @return The drawable, or 0 if the plain icon of the entry is the one to show.
+     */
+    public static int getRvxEntryIconIdentifier(boolean cairo) {
+        SettingsIconStyle style = Settings.SETTINGS_ICON_STYLE.get();
+        RvxSettingsIcon menuIcon = Settings.SETTINGS_MENU_ICON.get();
+
+        if (style == SettingsIconStyle.REGULAR && menuIcon == RvxSettingsIcon.EXTENSION) return 0;
+
+        String entry = cairo ? RVX_ENTRY_CAIRO_ICON : RVX_ENTRY_ICON;
+        String icon = entry + "_" + menuIcon.drawableName;
+        String defaultIcon = entry + "_" + RvxSettingsIcon.EXTENSION.drawableName;
+
+        if (style == SettingsIconStyle.YOUTUBE) {
+            // The app's own icon of the entry, where the app has one.
+            return firstIdentifier(
+                    entry + SettingsIconStyle.YOUTUBE.suffix,
+                    icon + SettingsIconStyle.BOLD_STOCK.suffix,
+                    defaultIcon + SettingsIconStyle.BOLD_STOCK.suffix
+            );
+        }
+
+        return firstIdentifier(
+                icon + style.suffix,
+                icon + SettingsIconStyle.REGULAR.suffix,
+                defaultIcon + SettingsIconStyle.REGULAR.suffix
+        );
+    }
+
+    private static int firstIdentifier(String... drawableNames) {
+        for (String drawableName : drawableNames) {
+            int identifier = ResourceUtils.getDrawableIdentifier(drawableName);
+            if (identifier != 0) return identifier;
+        }
+
+        return 0;
+    }
+
+    /**
+     * The key of the preference that has the drawable of the icon, which is the preference itself
+     * unless it has the icon of another one.
+     */
+    private static String getIconKey(String key) {
+        if (aliases == null) {
+            Map<String, String> loaded = new HashMap<>();
+
+            String[] entries = ResourceUtils.getStringArray(ALIASES_ARRAY);
+            if (entries != null) {
+                for (String entry : entries) {
+                    int separator = entry.indexOf('=');
+                    if (separator > 0) loaded.put(entry.substring(0, separator), entry.substring(separator + 1));
+                }
+            }
+
+            aliases = loaded;
+        }
+
+        String iconKey = aliases.get(key);
+        return iconKey == null ? key : iconKey;
     }
 
     private static String[] getParentKeys() {

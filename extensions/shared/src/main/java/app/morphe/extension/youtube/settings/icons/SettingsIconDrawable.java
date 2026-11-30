@@ -57,93 +57,23 @@ import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.youtube.settings.Settings;
 
 /**
- * An icon of the settings in the selected {@link SettingsIconStyle}.
+ * An icon of the toolbar of the settings, which is thicker for every style except the regular one.
  * <p>
- * The 'Visual preferences icons' patch puts a {@code <drawable class>} of one of these classes where an icon
- * is, and keeps the icon of every style beside it. The wrapper loads the one of the selected style when
- * it is inflated, so a layout or a preference that names the icon gets it without knowing about the style.
+ * The 'Visual preferences icons' patch puts a {@code <drawable class>} of this class where a toolbar icon is,
+ * and keeps the regular and the bold icon beside it, named after {@code android:name} and {@code _regular} or
+ * {@code _bold}. The wrapper loads the one of the selected style when it is inflated.
+ * <p>
+ * The icons of the preferences are no wrappers, the app sets the drawable of the selected style, see
+ * {@link SettingsIcons}.
  */
 @SuppressWarnings("unused")
-public abstract class SettingsIconDrawable extends DrawableWrapper {
+public final class SettingsIconDrawable extends DrawableWrapper {
 
     private static final String ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android";
 
-    /**
-     * The icon of a preference. {@code android:name} is the key of the preference, and {@code android:tag} the key
-     * of the preference that has the drawable, when it is shared with other preferences.
-     */
-    public static final class PreferenceIcon extends SettingsIconDrawable {
-        @Override
-        String[] getCandidates(String name, @Nullable String tag) {
-            String shared = (tag == null ? name : tag) + "_icon";
-            SettingsIconStyle style = Settings.SETTINGS_ICON_STYLE.get();
-
-            if (style == SettingsIconStyle.YOUTUBE) {
-                // The icons of the app are for one preference each, the rounded icons are the ones for all.
-                return new String[]{
-                        name + "_icon" + SettingsIconStyle.YOUTUBE.suffix,
-                        shared + SettingsIconStyle.BOLD_STOCK.suffix,
-                        shared + SettingsIconStyle.REGULAR.suffix
-                };
-            }
-
-            return new String[]{shared + style.suffix, shared + SettingsIconStyle.REGULAR.suffix};
-        }
-    }
-
-    /**
-     * The icon of the RVX settings entry. {@code android:name} is the drawable of the entry, and the drawable
-     * of each icon and style has the name of the icon and the style after it, such as
-     * {@code revanced_settings_key_icon_gear_bold}.
-     */
-    public static final class RvxSettingsMenuIcon extends SettingsIconDrawable {
-        @Override
-        String[] getCandidates(String name, @Nullable String tag) {
-            SettingsIconStyle style = Settings.SETTINGS_ICON_STYLE.get();
-            String icon = name + "_" + Settings.SETTINGS_MENU_ICON.get().drawableName;
-            String defaultIcon = name + "_" + RvxSettingsIcon.EXTENSION.drawableName;
-
-            if (style == SettingsIconStyle.YOUTUBE) {
-                // The app's own icon of the entry, where the app has one.
-                return new String[]{
-                        name + SettingsIconStyle.YOUTUBE.suffix,
-                        icon + SettingsIconStyle.BOLD_STOCK.suffix,
-                        defaultIcon + SettingsIconStyle.BOLD_STOCK.suffix
-                };
-            }
-
-            return new String[]{
-                    icon + style.suffix,
-                    icon + SettingsIconStyle.REGULAR.suffix,
-                    defaultIcon + SettingsIconStyle.REGULAR.suffix
-            };
-        }
-    }
-
-    /**
-     * An icon of the toolbar of the settings, which is thicker for every style except the regular one.
-     */
-    public static final class ToolbarIcon extends SettingsIconDrawable {
-        @Override
-        String[] getCandidates(String name, @Nullable String tag) {
-            SettingsIconStyle style = Settings.SETTINGS_ICON_STYLE.get();
-            return new String[]{
-                    name + (style.isBold() ? SettingsIconStyle.BOLD.suffix : SettingsIconStyle.REGULAR.suffix),
-                    name + SettingsIconStyle.REGULAR.suffix
-            };
-        }
-    }
-
-    SettingsIconDrawable() {
+    public SettingsIconDrawable() {
         super(null);
     }
-
-    /**
-     * @param name The {@code android:name} of the wrapper.
-     * @param tag  The {@code android:tag} of the wrapper, if it has one.
-     * @return Drawable names, the first one that exists is the icon.
-     */
-    abstract String[] getCandidates(String name, @Nullable String tag);
 
     // The icons are filled with theme attributes, so they are loaded with the theme of the caller.
     @Override
@@ -156,10 +86,15 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
         if (name == null) return;
 
         try {
-            for (String candidate : getCandidates(name, attrs.getAttributeValue(ANDROID_NAMESPACE, "tag"))) {
+            SettingsIconStyle style = Settings.SETTINGS_ICON_STYLE.get();
+            String[] candidates = {
+                    name + (style.isBold() ? SettingsIconStyle.BOLD.suffix : SettingsIconStyle.REGULAR.suffix),
+                    name + SettingsIconStyle.REGULAR.suffix
+            };
+
+            for (String candidate : candidates) {
                 int id = ResourceUtils.getIdentifier(candidate, ResourceType.DRAWABLE);
                 if (id != 0) {
-                    Logger.printDebug(() -> "Settings icon of " + name + ": " + candidate);
                     setDrawable(r.getDrawable(id, theme));
                     return;
                 }

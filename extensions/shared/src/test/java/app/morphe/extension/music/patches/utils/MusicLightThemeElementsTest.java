@@ -323,6 +323,62 @@ public class MusicLightThemeElementsTest {
     }
 
     @Test
+    public void dailyDiscoverCardTextTurnsPaleButHeadingCaptionTeaserAndOtherShelvesStay() {
+        String card = "music_horizontal_shelf.eml-fe|2d51232d0f6fc603|CellType|CollectionType|"
+                + "music_list_item_card.eml-fe|906bffcf533d4b35|CellType|ContainerType|";
+        String item = card + "music_list_item.eml-fe|f396c6c35f61ad9|CellType|";
+        String title = item + "ContainerType|ContainerType|ContainerType|ContainerType|TextType|";
+        String subtitle = item + "ContainerType|ContainerType|ContainerType|ContainerType|ContainerType|"
+                + "badged_text.eml-fe|7ad1|TextType|";
+        SpannableString name = new SpannableString("Sweet but Psycho");
+        name.setSpan(new ForegroundColorSpan(MusicLightTheme.FOREGROUND), 0, name.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        SpannableString byline = new SpannableString("Ava Max \u2022 2.2B plays");
+        byline.setSpan(new ForegroundColorSpan(0xFF606060), 0, byline.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        Spanned styledName = (Spanned) style(title, name);
+        assertEquals(name.toString(), styledName.toString());
+        assertEquals(0xFFF1F1F1,
+                styledName.getSpans(0, name.length(), ForegroundColorSpan.class)[0].getForegroundColor());
+        Spanned styledByline = (Spanned) style(subtitle, byline);
+        assertEquals(0xFFAAAAAA,
+                styledByline.getSpans(0, byline.length(), ForegroundColorSpan.class)[0].getForegroundColor());
+
+        SpannableString orange = new SpannableString("Match your taste");
+        orange.setSpan(new ForegroundColorSpan(0xFFFF8A3D), 0, orange.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        assertSame(orange, style(title, orange));
+        String plain = "No spans";
+        assertSame(plain, style(title, plain));
+        assertSame(name, style(card + "ContainerType|TextType|", name));
+        assertSame(name, style(item + "ContainerType|ImageType|", name));
+        assertSame(name, style(card + "ContainerType|music_comment_teaser_card.eml-fe|b1|ContainerType|"
+                + "music_list_item.eml-fe|c2|CellType|ContainerType|TextType|", name));
+        assertSame(name, style("music_horizontal_shelf.eml-fe|2d51232d0f6fc603|CellType|"
+                + "music_shelf_header.eml-fe|ea5638087b264c17|ContainerType|TextType|", name));
+        assertSame(name, style("music_list_item_shelf.eml-fe|e1|CellType|CollectionType|"
+                + "music_list_item.eml-fe|f396c6c35f61ad9|CellType|ContainerType|TextType|", name));
+
+        setStartupTheme("dark");
+        assertSame(name, style(title, name));
+    }
+
+    @Test
+    public void sortFilterPillTitleAndChevronTurnDarkOnlyInLight() {
+        TextView title = new TextView(RuntimeEnvironment.getApplication());
+        title.setTextColor(0xFFFFFFFF);
+
+        MusicLightTheme.styleSortFilterTitle(title);
+        assertEquals(MusicLightTheme.FOREGROUND, title.getCurrentTextColor());
+        assertEquals(MusicLightTheme.FOREGROUND, MusicLightTheme.sortFilterColor(0xFFFFFFFF));
+
+        setStartupTheme("dark");
+        title.setTextColor(0xFFFFFFFF);
+        MusicLightTheme.styleSortFilterTitle(title);
+        assertEquals(0xFFFFFFFF, title.getCurrentTextColor());
+        assertEquals(0xFFFFFFFF, MusicLightTheme.sortFilterColor(0xFFFFFFFF));
+    }
+
+    @Test
     public void newFromCardPlayGlyphTurnsPaleButArtworkAndFriendsCardButtonStay() {
         String shelf = "music_action_card_shelf.eml-fe|506fd1573317eed2|CellType|"
                 + "music_horizontal_action_card.eml-fe|21f460b1a61c3e3f|ContainerType|ContainerType|"

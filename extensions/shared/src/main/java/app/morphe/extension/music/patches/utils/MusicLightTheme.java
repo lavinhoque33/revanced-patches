@@ -39,6 +39,7 @@ public final class MusicLightTheme {
     private static final int CARD_GLYPH = 3;
     private static final String CARD_SHELF = "music_container_card_shelf.";
     private static final String ACTION_CARD_SHELF = "music_action_card_shelf.";
+    private static final String HORIZONTAL_SHELF = "music_horizontal_shelf.";
     private static final String LIBRARY_CHIP_HEADER_TAG = "morphe_light_library_chip_header";
     static final String DETAIL_CHIP_HEADER_TAG = "morphe_light_detail_chip_header";
     public static final String THEME_PREFERENCE_KEY = "morphe_dark_theme";
@@ -100,6 +101,16 @@ public final class MusicLightTheme {
         return isEnabled() && NativeColors.HEADER_SURFACE != 0 ? NativeColors.HEADER_SURFACE : stock;
     }
 
+    /** The sort/filter pill (Charts country, Library sort) binds a stock white chevron in code. */
+    public static int sortFilterColor(int stock) {
+        return isEnabled() ? FOREGROUND : stock;
+    }
+
+    /** The pill's title appearance is reapplied on each bind and carries a stock white. */
+    public static void styleSortFilterTitle(TextView title) {
+        if (isEnabled()) title.setTextColor(FOREGROUND);
+    }
+
     /** Preserve the stock idle state while adapting the active monochrome glyph. */
     public static int flyoutIconResource(int stock) {
         return isEnabled() && stock == NativeColors.FLYOUT_ACTIVE ? NativeColors.PRIMARY : stock;
@@ -136,6 +147,8 @@ public final class MusicLightTheme {
             color = ElementTextColors.CARD_ROW_TITLE;
         } else if (path != null && isActionCardText(path)) {
             return styleActionCardText(original);
+        } else if (path != null && isPhotoCardText(path)) {
+            return MusicLightDetailHeader.styleScrimText(original);
         } else if (path != null && isSpeedDialTitle(path)) {
             color = ElementTextColors.SPEED_DIAL_TITLE;
         } else {
@@ -194,6 +207,18 @@ public final class MusicLightTheme {
                     spanned.getSpanStart(span), spanned.getSpanEnd(span), spanned.getSpanFlags(span));
         }
         return text == null ? original : text;
+    }
+
+    /**
+     * The title and subtitle of a Home photo card ("Your daily discover"), drawn over a dark artwork scrim. Only
+     * the card's own list item: never the shelf heading, the comment teaser or the caption under the artwork.
+     */
+    private static boolean isPhotoCardText(StringBuilder path) {
+        if (path.indexOf(HORIZONTAL_SHELF) != 0 || !endsWith(path, "|TextType|")) return false;
+
+        final int card = path.indexOf("|music_list_item_card.");
+        return card > 0 && path.indexOf("|music_list_item.", card) > card
+                && path.indexOf("music_comment_teaser_card") < 0;
     }
 
     /** The card, not the shelf heading above it. */

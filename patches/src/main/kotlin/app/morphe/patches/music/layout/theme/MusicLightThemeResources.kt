@@ -397,6 +397,13 @@ private fun ResourcePatchContext.addLightDrawables() {
     lightFill("action_button_background", "@color/ytm_color_white_at_10pct", CONTROL_SURFACE)
     lightFill("chip_cloud_chip_translucent_background", "@color/yt_white1_opacity10", CONTROL_SURFACE)
     lightFill("clear_search_chip_background_rectangular", "@color/ytm_color_white", CONTROL_SURFACE)
+    // The sort/filter pill (Charts country, Library sort) is only inflated by that one native presenter.
+    lightXml("drawable", "rounded_large_corner_grey_button_shape") { element ->
+        when (element.tagName) {
+            "solid" -> element.replaceAttribute("android:color", "@color/ytm_color_white_at_10pct", CONTROL_SURFACE)
+            "stroke" -> element.replaceAttribute("android:color", "@color/ytm_color_white_at_10pct", DIVIDER)
+        }
+    }
     listOf("dialog_background", "popup_window_background").forEach { name ->
         lightXml("drawable", name) { element ->
             when (element.tagName) {

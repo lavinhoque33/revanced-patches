@@ -67,6 +67,14 @@ public final class MusicLightDetailHeader {
         return text == null ? original : text;
     }
 
+    /** Text on a dark artwork scrim elsewhere (Home photo cards): only the stock dark spans change role. */
+    static CharSequence styleScrimText(CharSequence original) {
+        if (!(original instanceof Spanned spanned)) return original;
+
+        ForegroundColorSpan[] colors = spanned.getSpans(0, spanned.length(), ForegroundColorSpan.class);
+        return colors.length == 0 ? original : restoreTextColors(spanned, colors);
+    }
+
     /** Only named action glyphs, never a cover, an avatar, a gradient, or the primary Play button. */
     public static Drawable styleGlyph(String asset, Drawable drawable) {
         if (drawable == null || asset == null || !asset.contains("_vd_theme_")

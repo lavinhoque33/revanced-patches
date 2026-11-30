@@ -1,5 +1,5 @@
 {
-  "version": "v1.53.0",
+  "version": "v1.54.0",
   "patches": [
     {
       "name": "Add to queue",
@@ -552,7 +552,7 @@
         {
           "key": "appIcon",
           "title": "App icon",
-          "description": "Icon used by Android and selected by default in the app. Choose Custom to use the Custom icon folder, or enter a resource folder path. Mounted (root) installs require patching again to change the launcher icon. Turn off unused icon packs below; the selected startup icon is always kept.",
+          "description": "Icon used by Android and selected by default in the app. Choose Custom to use the Custom icon folder, or enter a resource folder path. Mounted (root) installs require patching again to change the launcher icon. Turn off unused icon packs below; the selected startup icon is always kept. The splash screen icon can be chosen separately in the app's settings, among the stock splash and the icon packs kept here.",
           "required": true,
           "type": "kotlin.String",
           "default": "original",
@@ -854,7 +854,7 @@
         {
           "key": "appIcon",
           "title": "App icon",
-          "description": "Icon used by Android and selected by default in the app. Choose Custom to use the Custom icon folder, or enter a resource folder path. Mounted (root) installs require patching again to change the launcher icon. Turn off unused icon packs below; the selected startup icon is always kept.",
+          "description": "Icon used by Android and selected by default in the app. Choose Custom to use the Custom icon folder, or enter a resource folder path. Mounted (root) installs require patching again to change the launcher icon. Turn off unused icon packs below; the selected startup icon is always kept. The splash screen icon can be chosen separately in the app's settings, among the stock splash and the icon packs kept here.",
           "required": true,
           "type": "kotlin.String",
           "default": "original",
@@ -2730,6 +2730,7 @@
       "description": "Adds options to hide or change components related to the navigation bar.",
       "use": true,
       "dependencies": [
+        "BytecodePatch",
         "BytecodePatch",
         "ResourcePatch",
         "ResourcePatch",

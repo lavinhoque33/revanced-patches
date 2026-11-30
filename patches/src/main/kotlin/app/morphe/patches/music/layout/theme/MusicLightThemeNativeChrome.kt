@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-26.
  * Written by lavinhoque33, 2026-11-25
  */
@@ -75,6 +76,37 @@ internal fun BytecodePatchContext.installMusicLightNativeChromeHooks() {
     installMusicLightFlyoutIcons()
     installMusicLightShareGlyphs()
     installMusicLightQueueTitles()
+    runCatching { installMusicLightExploreHeader() }.onFailure {
+        printWarn("Music light theme: the Explore header color is unavailable (${it.message}).")
+    }
+}
+
+/** The Explore sub-pages paint the title holder with a stock black that no Light resource override reaches. */
+private fun BytecodePatchContext.installMusicLightExploreHeader() {
+    val holders = Fingerprint(
+        name = "<init>",
+        filters = listOf(
+            resourceLiteral(ResourceType.LAYOUT, "music_two_line_header"),
+            resourceLiteral(ResourceType.COLOR, "ytm_color_black"),
+        ),
+    ).matchAllOrNull().orEmpty()
+    if (holders.isEmpty()) {
+        printWarn("Music light theme: the Explore header presenter is unavailable.")
+        return
+    }
+
+    val exploreColor = "$MUSIC_LIGHT_THEME_CLASS_DESCRIPTOR->exploreHeaderColorResource(I)I"
+    for (holder in holders) {
+        val color = holder.instructionMatches.last()
+        val register = (color.instruction as OneRegisterInstruction).registerA
+        holder.method.addInstructions(
+            color.index + 1,
+            """
+                invoke-static/range {v$register .. v$register}, $exploreColor
+                move-result v$register
+            """,
+        )
+    }
 }
 
 private fun BytecodePatchContext.installMusicLightQueueTitles() {

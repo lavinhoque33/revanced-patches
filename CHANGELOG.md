@@ -20,6 +20,17 @@
   icon: its mark was drawn across the whole icon and was cut off at the edges by the launcher's icon shape. It now
   sits inside the shape, in the colored and the themed (monochrome) icon alike.
   ([#77](https://github.com/lavinhoque33/revanced-patches/issues/77))
+* **YouTube Music – Light theme:** The Explore pages **New releases**, **Charts** and **Moods & genres** now have a
+  light header with a dark title, instead of a black header with a title you could not read.
+  ([#109](https://github.com/lavinhoque33/revanced-patches/issues/109))
+* **YouTube Music – Light theme:** The chip row of **Liked music**, **Mixed for you** and other playlists (Party,
+  Pump-up and so on) now sits on the light page color with readable chips, instead of on a black band. The row stays
+  light when it is pinned under the toolbar after you scroll, and it fades out of the dark header instead of ending
+  in a hard black edge.
+  ([#109](https://github.com/lavinhoque33/revanced-patches/issues/109))
+* **YouTube Music – Light theme:** On the dark **New from** cards of the Home feed, the title and the play button are
+  now white instead of dark gray on dark gray.
+  ([#109](https://github.com/lavinhoque33/revanced-patches/issues/109))
 
 ## [1.55.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.54.0...v1.55.0) (2026-11-30)
 

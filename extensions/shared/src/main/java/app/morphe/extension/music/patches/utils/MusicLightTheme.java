@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-28.
  * Written by lavinhoque33, 2026-11-25
  */
@@ -37,6 +38,9 @@ public final class MusicLightTheme {
     private static final int RATING_GLYPH = 2;
     private static final int CARD_GLYPH = 3;
     private static final String CARD_SHELF = "music_container_card_shelf.";
+    private static final String ACTION_CARD_SHELF = "music_action_card_shelf.";
+    private static final String LIBRARY_CHIP_HEADER_TAG = "morphe_light_library_chip_header";
+    static final String DETAIL_CHIP_HEADER_TAG = "morphe_light_detail_chip_header";
     public static final String THEME_PREFERENCE_KEY = "morphe_dark_theme";
 
     static final String VALUE = "light";
@@ -91,6 +95,11 @@ public final class MusicLightTheme {
         return isEnabled() ? NativeColors.SECONDARY : stock;
     }
 
+    /** The Explore sub-page header paints a stock black behind its title. Use the Light header surface instead. */
+    public static int exploreHeaderColorResource(int stock) {
+        return isEnabled() && NativeColors.HEADER_SURFACE != 0 ? NativeColors.HEADER_SURFACE : stock;
+    }
+
     /** Preserve the stock idle state while adapting the active monochrome glyph. */
     public static int flyoutIconResource(int stock) {
         return isEnabled() && stock == NativeColors.FLYOUT_ACTIVE ? NativeColors.PRIMARY : stock;
@@ -105,6 +114,7 @@ public final class MusicLightTheme {
         private static final int FLYOUT_ACTIVE = ResourceUtils.getColorIdentifier("ytm_icon_color_active");
         private static final int PRIMARY = ResourceUtils.getColorIdentifier("ytm_text_color_primary");
         private static final int SECONDARY = ResourceUtils.getColorIdentifier("ytm_text_color_secondary");
+        private static final int HEADER_SURFACE = ResourceUtils.getColorIdentifier("black_header_color");
     }
 
     /** Adapt only the text leaves that bypass the selected Elements palette. */
@@ -120,10 +130,12 @@ public final class MusicLightTheme {
             color = ElementTextColors.COMMENT_COMPOSER;
         } else if (MusicLightDetailHeader.isCoverHeader(path)) {
             return MusicLightDetailHeader.styleText(original);
-        } else if (isLibraryChipHost(presenter)) {
+        } else if (isChipHeaderHost(presenter)) {
             return styleLibraryChipLabel(original);
         } else if (path != null && isCardRowTitle(path)) {
             color = ElementTextColors.CARD_ROW_TITLE;
+        } else if (path != null && isActionCardText(path)) {
+            return styleActionCardText(original);
         } else if (path != null && isSpeedDialTitle(path)) {
             color = ElementTextColors.SPEED_DIAL_TITLE;
         } else {
@@ -154,11 +166,49 @@ public final class MusicLightTheme {
         return text == null ? original : text;
     }
 
-    static boolean isLibraryChipHost(View presenter) {
+    /** The chip strip of the Library and of playlist and album pages, which sits on the page surface in Light. */
+    static boolean isChipHeaderHost(View presenter) {
         for (Object host = presenter; host instanceof View view; host = view.getParent()) {
-            if ("morphe_light_library_chip_header".equals(view.getTag())) return true;
+            Object tag = view.getTag();
+            if (LIBRARY_CHIP_HEADER_TAG.equals(tag) || DETAIL_CHIP_HEADER_TAG.equals(tag)) return true;
         }
         return false;
+    }
+
+    /** The title and subtitle on the dark Home "New from" card, never the shelf's own heading. */
+    private static boolean isActionCardText(StringBuilder path) {
+        return isActionCard(path) && endsWith(path, "|TextType|");
+    }
+
+    /** Only the primary dark text leaves the light palette on the card's dark fill. Other spans stay as they are. */
+    private static CharSequence styleActionCardText(CharSequence original) {
+        if (!(original instanceof Spanned spanned)) return original;
+
+        SpannableString text = null;
+        for (ForegroundColorSpan span : spanned.getSpans(0, spanned.length(), ForegroundColorSpan.class)) {
+            if (span.getForegroundColor() != FOREGROUND) continue;
+
+            if (text == null) text = new SpannableString(original);
+            text.removeSpan(span);
+            text.setSpan(new ForegroundColorSpan(MusicLightDetailHeader.PRIMARY),
+                    spanned.getSpanStart(span), spanned.getSpanEnd(span), spanned.getSpanFlags(span));
+        }
+        return text == null ? original : text;
+    }
+
+    /** The card, not the shelf heading above it. */
+    private static boolean isActionCard(StringBuilder path) {
+        return path.indexOf(ACTION_CARD_SHELF) == 0 && path.indexOf("|music_horizontal_action_card.") > 0;
+    }
+
+    /** The play button of the "New from" card. Its artwork and the lavender friends card keep their own glyphs. */
+    private static boolean isActionCardButton(StringBuilder path) {
+        return path != null && isActionCard(path) && path.indexOf("|music_circle_icon_button.") > 0
+                && endsWith(path, "|ImageType|");
+    }
+
+    private static boolean endsWith(StringBuilder path, String suffix) {
+        return path.length() >= suffix.length() && path.lastIndexOf(suffix) == path.length() - suffix.length();
     }
 
     private static CharSequence styleLibraryChipLabel(CharSequence original) {
@@ -180,7 +230,7 @@ public final class MusicLightTheme {
 
     public static int elementsGlyphRole(StringBuilder path) {
         if (MusicLightDetailHeader.isCoverHeader(path)) return COVER_GLYPH;
-        if (isCardAction(path)) return CARD_GLYPH;
+        if (isCardAction(path) || isActionCardButton(path)) return CARD_GLYPH;
         if (path == null || path.indexOf("video_action_bar.") < 0) return 0;
 
         return path.indexOf("segmented_like_dislike_button.") >= 0

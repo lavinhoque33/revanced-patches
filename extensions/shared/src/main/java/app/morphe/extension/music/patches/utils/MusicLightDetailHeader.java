@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-28.
  * Written by lavinhoque33, 2026-11-26.
  */
@@ -11,6 +12,7 @@ import android.content.res.ColorStateList;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -81,10 +83,15 @@ public final class MusicLightDetailHeader {
         return drawable;
     }
 
-    static void bindToolbar(ViewGroup elements) {
+    static void bindHeader(ViewGroup elements) {
         ToolbarTint tint = new ToolbarTint();
+        ChipStripBlend blend = new ChipStripBlend();
         elements.addOnAttachStateChangeListener(tint);
-        if (elements.isAttachedToWindow()) tint.onViewAttachedToWindow(elements);
+        elements.addOnAttachStateChangeListener(blend);
+        if (elements.isAttachedToWindow()) {
+            tint.onViewAttachedToWindow(elements);
+            blend.onViewAttachedToWindow(elements);
+        }
     }
 
     private static final class GlyphTints {
@@ -163,6 +170,82 @@ public final class MusicLightDetailHeader {
                     icon.setImageTintList(tint);
                 }
             }
+        }
+    }
+
+    /**
+     * The header ends in a dark scrim and the chip strip below it sits on the page surface. While the header is
+     * expanded, fade the strip's top edge out of the scrim. A strip pinned under the toolbar stays flat.
+     */
+    private static final class ChipStripBlend implements View.OnAttachStateChangeListener,
+            ViewTreeObserver.OnPreDrawListener {
+        private static final int SCRIM = 0xFF030303;
+        private static final int CLEAR = 0x00030303;
+        private static final int PINNED_TOLERANCE_PX = 2;
+
+        private final int[] stripPosition = new int[2];
+        private final int[] toolbarPosition = new int[2];
+        private View strip;
+        private View toolbar;
+        private Drawable blend;
+        private boolean blended;
+
+        @Override
+        public void onViewAttachedToWindow(View elements) {
+            if (!(elements.getParent() instanceof View header) || !(header.getParent() instanceof View collapsing)
+                    || collapsing.getId() != ToolbarTint.COLLAPSING_TOOLBAR) return;
+
+            View bar = collapsing.findViewById(ToolbarTint.TOOLBAR);
+            View chips = findChipStrip(collapsing);
+            if (bar == null || chips == null) return;
+
+            toolbar = bar;
+            strip = chips;
+            // Four stops fade only the top third of the strip, above the chips.
+            blend = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{SCRIM, CLEAR, CLEAR, CLEAR});
+            strip.getViewTreeObserver().addOnPreDrawListener(this);
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View elements) {
+            if (strip == null) return;
+
+            ViewTreeObserver observer = strip.getViewTreeObserver();
+            if (observer.isAlive()) observer.removeOnPreDrawListener(this);
+            if (blended) strip.setForeground(null);
+            strip = null;
+            toolbar = null;
+            blend = null;
+            blended = false;
+        }
+
+        @Override
+        public boolean onPreDraw() {
+            if (strip == null) return true;
+
+            boolean expanded = strip.getHeight() > 0 && strip.isShown() && isBelowToolbar();
+            if (expanded != blended) {
+                strip.setForeground(expanded ? blend : null);
+                blended = expanded;
+            }
+            return true;
+        }
+
+        private boolean isBelowToolbar() {
+            strip.getLocationInWindow(stripPosition);
+            toolbar.getLocationInWindow(toolbarPosition);
+            return stripPosition[1] > toolbarPosition[1] + toolbar.getHeight() + PINNED_TOLERANCE_PX;
+        }
+
+        private static View findChipStrip(View collapsing) {
+            if (!(collapsing.getParent() instanceof ViewGroup appBar)) return null;
+
+            for (int index = 0, count = appBar.getChildCount(); index < count; index++) {
+                View child = appBar.getChildAt(index);
+                if (MusicLightTheme.DETAIL_CHIP_HEADER_TAG.equals(child.getTag())) return child;
+            }
+            return null;
         }
     }
 }

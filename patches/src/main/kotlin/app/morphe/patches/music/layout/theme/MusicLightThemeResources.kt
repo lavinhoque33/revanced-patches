@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-26.
  * Written by lavinhoque33, 2026-11-25.
  */
@@ -281,9 +282,16 @@ private fun ResourcePatchContext.addLightBrowseChrome() {
             view.setAttribute("android:tag", "morphe_light_library_chip_header")
         }
     }
-    lightXml("layout", "detail_page_tabbed_fragment") { view ->
-        // The native title placeholder is separate from the Elements cover title.
-        if (view.resourceId() == "@id/title_place_holder") view.setAttribute("android:textColor", FOREGROUND)
+    // The playlist and album chip strip mounts in the same header container as the Library's.
+    for (layout in listOf("detail_page_tabbed_fragment", "detail_page_fragment")) {
+        lightXml("layout", layout) { view ->
+            when (view.resourceId()) {
+                // The native title placeholder is separate from the Elements cover title.
+                "@id/title_place_holder" ->
+                    if (layout == "detail_page_tabbed_fragment") view.setAttribute("android:textColor", FOREGROUND)
+                "@id/header_container" -> view.setAttribute("android:tag", "morphe_light_detail_chip_header")
+            }
+        }
     }
     lightXml("layout", "music_shelf_header") { view ->
         // The native presenter attaches the leading icon as a compound drawable on the title.

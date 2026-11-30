@@ -231,15 +231,15 @@ public class DrawableColorPatch {
 
     public static int getLithoColor(Drawable fill, int colorValue) {
         if (!MusicLightTheme.isEnabled()) return getLithoColor(colorValue);
-        // The Library's Elements chip strip supplies the stock black4 fill despite the Light key.
-        // Keep the same swatch on album headers, artwork scrims, and other Elements hosts.
+        // The Elements chip strips of the Library and of playlist and album pages supply the stock black4
+        // fill despite the Light key. Keep the same swatch on album headers, artwork scrims, and other hosts.
         if (colorValue != 0xFF030303) return colorValue;
 
         Drawable.Callback callback = fill.getCallback();
         for (int depth = 0; depth < 8 && callback instanceof Drawable wrapper; depth++) {
             callback = wrapper.getCallback();
         }
-        return callback instanceof View view && MusicLightTheme.isLibraryChipHost(view)
+        return callback instanceof View view && MusicLightTheme.isChipHeaderHost(view)
                 ? MusicLightTheme.SURFACE : colorValue;
     }
 
@@ -354,7 +354,7 @@ public class DrawableColorPatch {
 
     public static void setHeaderGradient(ViewGroup viewGroup) {
         if (MusicLightTheme.isEnabled()) {
-            MusicLightDetailHeader.bindToolbar(viewGroup);
+            MusicLightDetailHeader.bindHeader(viewGroup);
             return;
         }
 

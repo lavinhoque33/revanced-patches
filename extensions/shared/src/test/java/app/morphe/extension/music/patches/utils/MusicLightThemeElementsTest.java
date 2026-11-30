@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-28.
  * Written by lavinhoque33, 2026-11-25
  */
@@ -32,8 +33,10 @@ import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE)
@@ -254,6 +257,100 @@ public class MusicLightThemeElementsTest {
 
         setStartupTheme("modern_youtube");
         assertSame(label, MusicLightTheme.styleElementsText(path, chip, label));
+    }
+
+    @Test
+    public void playlistAndAlbumChipStripsUseTheSameChipHostAsTheLibrary() {
+        FrameLayout header = new FrameLayout(RuntimeEnvironment.getApplication());
+        header.setTag("morphe_light_detail_chip_header");
+        View chip = new View(header.getContext());
+        header.addView(chip);
+        StringBuilder path = new StringBuilder("chip_bar.eml-js-fe|chip.eml-fe|TextType|");
+        SpannableString label = new SpannableString("Party");
+        label.setSpan(new ForegroundColorSpan(0xFFF1F1F1), 0, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        assertTrue(MusicLightTheme.isChipHeaderHost(chip));
+        Spanned styled = (Spanned) MusicLightTheme.styleElementsText(path, chip, label);
+        assertEquals(MusicLightTheme.FOREGROUND,
+                styled.getSpans(0, label.length(), ForegroundColorSpan.class)[0].getForegroundColor());
+
+        header.setTag("morphe_light_other_header");
+        assertFalse(MusicLightTheme.isChipHeaderHost(chip));
+        assertSame(label, MusicLightTheme.styleElementsText(path, chip, label));
+    }
+
+    @Test
+    public void newFromCardTextTurnsPaleWhileTheSubtitleHeadingAndOtherCardsStay() {
+        String card = "music_action_card_shelf.eml-fe|506fd1573317eed2|CellType|"
+                + "music_horizontal_action_card.eml-fe|21f460b1a61c3e3f|ContainerType|ContainerType|"
+                + "ContainerType|ContainerType|TextType|";
+        SpannableString title = new SpannableString("FUNK MAGNO");
+        title.setSpan(new ForegroundColorSpan(MusicLightTheme.FOREGROUND), 0, title.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        SpannableString mixed = new SpannableString("FUNK MAGNO EP");
+        int flags = Spanned.SPAN_EXCLUSIVE_INCLUSIVE;
+        mixed.setSpan(new ForegroundColorSpan(MusicLightTheme.FOREGROUND), 0, 10, flags);
+        mixed.setSpan(new ForegroundColorSpan(0xFFADADAD), 10, mixed.length(), flags);
+        mixed.setSpan(new StyleSpan(Typeface.BOLD), 0, 10, flags);
+
+        Spanned styledTitle = (Spanned) style(card, title);
+        assertEquals(title.toString(), styledTitle.toString());
+        assertEquals(0xFFF1F1F1,
+                styledTitle.getSpans(0, title.length(), ForegroundColorSpan.class)[0].getForegroundColor());
+
+        Spanned styledMixed = (Spanned) style(card, mixed);
+        ForegroundColorSpan[] colors = styledMixed.getSpans(0, mixed.length(), ForegroundColorSpan.class);
+        assertEquals(2, colors.length);
+        assertEquals(0xFFF1F1F1, styledMixed.getSpans(0, 10, ForegroundColorSpan.class)[0].getForegroundColor());
+        assertEquals(0xFFADADAD, styledMixed.getSpans(10, mixed.length(), ForegroundColorSpan.class)[0]
+                .getForegroundColor());
+        assertEquals(flags, styledMixed.getSpanFlags(styledMixed.getSpans(0, 10, ForegroundColorSpan.class)[0]));
+        assertEquals(Typeface.BOLD, styledMixed.getSpans(0, 10, StyleSpan.class)[0].getStyle());
+
+        SpannableString orange = new SpannableString("Match your taste");
+        orange.setSpan(new ForegroundColorSpan(0xFFFF8A3D), 0, orange.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        assertSame(orange, style(card, orange));
+        String plain = "No spans";
+        assertSame(plain, style(card, plain));
+        assertSame(title, style("music_action_card_shelf.eml-fe|506fd1573317eed2|CellType|"
+                + "music_shelf_header.eml-fe|abc|ContainerType|TextType|", title));
+        assertSame(title, style(card + "ImageType|", title));
+        assertSame(title, style("music_welcome_card_carousel.eml-fe|d626|CellType|CollectionType|CellType|"
+                + "music_horizontal_action_card.eml-fe|a244|ContainerType|ContainerType|TextType|", title));
+
+        setStartupTheme("dark");
+        assertSame(title, style(card, title));
+    }
+
+    @Test
+    public void newFromCardPlayGlyphTurnsPaleButArtworkAndFriendsCardButtonStay() {
+        String shelf = "music_action_card_shelf.eml-fe|506fd1573317eed2|CellType|"
+                + "music_horizontal_action_card.eml-fe|21f460b1a61c3e3f|ContainerType|ContainerType|"
+                + "ContainerType|ContainerType|";
+        String play = shelf + "music_circle_icon_button.eml-fe|70c547b9279d787c|button.eml-fe|bd2e5ce0410ca826|"
+                + "button_inner.eml-fe|7ce0c6ee8df07bed|ContainerType|ImageType|";
+        String friends = "music_action_card_shelf.eml-fe|2866abd248760419|CellType|"
+                + "music_horizontal_action_card.eml-fe|723c26830b5acee5|ContainerType|ContainerType|ContainerType|"
+                + "ContainerType|button.eml-fe|d9973e6a8af54f9e|button_inner.eml-fe|8be5e869fe890e20|"
+                + "ContainerType|ContainerType|ImageType|";
+        PaintedGlyph glyph = new PaintedGlyph();
+        glyph.setColorFilter(new PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN));
+
+        int role = MusicLightTheme.elementsGlyphRole(new StringBuilder(play));
+        assertSame(glyph, MusicLightTheme.styleElementsGlyph(role, "yt_fill_play_vd_theme_24", glyph));
+        assertEquals(new PorterDuffColorFilter(0xFFF1F1F1, PorterDuff.Mode.SRC_IN), glyph.getColorFilter());
+
+        assertEquals(0, MusicLightTheme.elementsGlyphRole(new StringBuilder(friends)));
+        assertEquals(0, MusicLightTheme.elementsGlyphRole(new StringBuilder(shelf + "ImageType|")));
+        assertEquals(0, MusicLightTheme.elementsGlyphRole(new StringBuilder(
+                "music_action_card_shelf.eml-fe|506fd1573317eed2|CellType|music_shelf_header.eml-fe|abc|"
+                        + "music_circle_icon_button.eml-fe|abc|button.eml-fe|abc|ImageType|")));
+    }
+
+    @Test
+    public void exploreHeaderKeepsTheStockColorOutsideTheLightTheme() {
+        setStartupTheme("dark");
+        assertEquals(0x7f060fa8, MusicLightTheme.exploreHeaderColorResource(0x7f060fa8));
     }
 
     @Test

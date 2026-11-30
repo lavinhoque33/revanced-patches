@@ -201,6 +201,12 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_CATEGORY_BAR = new BooleanSetting("revanced_hide_category_bar", FALSE, true);
     public static final BooleanSetting HIDE_FLOATING_BUTTON = new BooleanSetting("revanced_hide_floating_button", FALSE, true);
     public static final BooleanSetting HIDE_HISTORY_BUTTON = new BooleanSetting("revanced_hide_history_button", FALSE);
+    public static final BooleanSetting HIDE_HORIZONTAL_SHELVES = new BooleanSetting(
+            "morphe_music_hide_horizontal_shelves", FALSE, true);
+    public static final BooleanSetting HIDE_LIST_SHELVES = new BooleanSetting(
+            "morphe_music_hide_list_shelves", FALSE, true);
+    public static final BooleanSetting HIDE_NEW_FROM_SHELF = new BooleanSetting(
+            "morphe_music_hide_new_from_shelf", FALSE, true);
     public static final BooleanSetting HIDE_NOTIFICATION_BUTTON = new BooleanSetting("revanced_hide_notification_button", FALSE, true);
     public static final BooleanSetting HIDE_PODCAST_EPISODE_DOWNLOAD_BUTTON = new BooleanSetting("revanced_hide_podcast_episode_download_button", FALSE, true);
     public static final BooleanSetting HIDE_PLAYLIST_CARD_SHELF = new BooleanSetting("revanced_hide_playlist_card_shelf", FALSE, true);

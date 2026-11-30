@@ -7,6 +7,12 @@
   app before you pick it. The picker's row also shows the color of the selected theme at its end. The swatches of
   the Material You themes follow your system colors, and the swatch of **Custom** follows your custom color.
   ([#108](https://github.com/lavinhoque33/revanced-patches/issues/108))
+* **YouTube Music – Feed:** New **RVX → Feed** screen collects the feed hiding switches: Download button, Explore
+  shelf, filter bar, grid shelves, horizontal shelves, list shelves, New button, 'New from' shelf, playlist shelves,
+  Samples shelf, 'Speed dial' shelf, 'You may also like' section and 'Your downloads' shelf. Horizontal shelves,
+  list shelves and the 'New from' shelf are new switches, off by default. The other switches moved from General
+  and keep their saved values. 'Speed dial' needs Music 8.12 or newer and 'You may also like' needs 9.00 or newer.
+  ([#110](https://github.com/lavinhoque33/revanced-patches/issues/110))
 
 ### Bug Fixes
 

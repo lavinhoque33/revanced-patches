@@ -1096,6 +1096,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_glass_menus_opacity" to "revanced_swipe_overlay_background_opacity",
     "morphe_glass_menus_blur" to "revanced_swipe_overlay_background_opacity",
     "morphe_glass_menus_dim" to "revanced_swipe_overlay_background_opacity",
+    "morphe_glass_menus_video_tint" to "revanced_preference_screen_ambient_mode",
     "morphe_ghost_play_enabled" to "morphe_ghost_play_screen",
     "morphe_ghost_play_mode_active" to "morphe_ghost_play_screen",
     "morphe_ghost_play_persist_mode" to "time_management_key",

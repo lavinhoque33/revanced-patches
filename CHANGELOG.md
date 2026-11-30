@@ -9,6 +9,13 @@
   normal speed. A long press on the aspect ratio button switches back to **Fit**. A tap on the time to the left of
   the seekbar shows the time left with a minus sign, such as -1:23; a second tap shows the elapsed time again.
   ([#103](https://github.com/lavinhoque33/revanced-patches/issues/103))
+* **YouTube – Glass menus:** With **Glass menus** on, the menus that open over a Short or any other video now frost
+  the video itself and tint the glass with the video's colors, instead of showing a mostly black panel. The
+  frosted picture and the tint follow the video while the menu is open and change smoothly, the tint stays dark
+  and the menu's text stays readable over bright scenes. The new **Video color tint** switch in
+  **RVX → General → Glass menus** (on by default) turns the colors off and keeps the plain dark glass over the
+  frosted video. Turned off, or where blur is unavailable, the menus stay stock.
+  ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
 
 ### Bug Fixes
 

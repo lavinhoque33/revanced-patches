@@ -9,6 +9,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-25.
  * Modified by lavinhoque33, 2026-11-29.
+ * Modified by lavinhoque33, 2026-11-30.
  */
 
 package app.morphe.extension.shared.patches.glassmenus;
@@ -92,6 +93,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private final Consumer<Boolean> blurListener = this::onSystemBlur;
     private final ViewTreeObserver.OnGlobalLayoutListener layoutListener = () -> layoutChanged = true;
     private final ViewTreeObserver.OnWindowFocusChangeListener focusListener = this::onWindowFocusChanged;
+    private final Runnable liveVideoRefresh = this::refreshLiveVideo;
     private final BroadcastReceiver powerReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -119,6 +121,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private boolean failed;
     private boolean focusLost;
     private boolean backdropDirty;
+    private boolean liveVideoRefreshQueued;
     private boolean firstFillGuessed;
     private boolean guessedPanel;
     private int traceLines;
@@ -366,6 +369,8 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     }
 
     private void stopObserving() {
+        view.removeCallbacks(liveVideoRefresh);
+        liveVideoRefreshQueued = false;
         if (observer != null && observer.isAlive()) {
             observer.removeOnPreDrawListener(this);
             observer.removeOnGlobalLayoutListener(layoutListener);
@@ -425,6 +430,22 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private void refreshBackdrop() {
         backdropDirty = true;
         view.invalidate();
+    }
+
+    /** Over a playing video, takes a fresh snapshot now and then so the frosted picture and its tint follow it. */
+    private void scheduleLiveVideoRefresh() {
+        if (liveVideoRefreshQueued || region == null || !region.hasLiveVideo()) return;
+
+        liveVideoRefreshQueued = true;
+        view.postDelayed(liveVideoRefresh, BlurRegion.LIVE_VIDEO_REFRESH_MS);
+    }
+
+    private void refreshLiveVideo() {
+        liveVideoRefreshQueued = false;
+        if (observer == null || region == null || !region.hasLiveVideo()) return;
+
+        if (view.getWindowVisibility() == View.VISIBLE && !focusLost && region.refreshSnapshot()) view.invalidate();
+        scheduleLiveVideoRefresh();
     }
 
     @Override
@@ -533,7 +554,8 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         }
 
         BlurRegion backdrop = backdropReady && !platform ? region : null;
-        boolean outlineChanged = tint.configure(panel, cornerRadius, roundBottom, opacity, backdrop);
+        boolean videoTint = SharedYouTubeSettings.GLASS_MENUS_VIDEO_TINT.get();
+        boolean outlineChanged = tint.configure(panel, cornerRadius, roundBottom, opacity, backdrop, videoTint);
         if (changeRenderer) {
             install(platform);
             updateHiddenFills();
@@ -541,6 +563,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             updateHiddenFills();
         }
         traceOutcome(guessedPanel ? "installed on a provisional whole-sheet panel" : "installed");
+        scheduleLiveVideoRefresh();
         if (outlineChanged) {
             view.invalidateOutline();
         }

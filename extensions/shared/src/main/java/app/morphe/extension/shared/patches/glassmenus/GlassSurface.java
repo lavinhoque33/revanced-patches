@@ -56,7 +56,8 @@ import app.morphe.extension.shared.utils.Logger;
 
 @RequiresApi(Build.VERSION_CODES.S)
 final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
-    enum Shape { BOTTOM_SHEET, WINDOW_PANEL, ROUNDED, LANDSCAPE_PLAYER, POPUP, PLAYLIST_LIST, FLAT }
+    /** PLAYER_PANEL is a panel inside the activity, over the player video, which no dialog window hosts. */
+    enum Shape { BOTTOM_SHEET, WINDOW_PANEL, ROUNDED, LANDSCAPE_PLAYER, POPUP, PLAYLIST_LIST, FLAT, PLAYER_PANEL }
 
     private record Fill(View host, Drawable drawable, boolean litho) { }
 
@@ -145,6 +146,16 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         if (beforeShow) surface.prepareDimBeforeShow();
         view.addOnAttachStateChangeListener(surface);
         if (view.isAttachedToWindow()) surface.onViewAttachedToWindow(view);
+    }
+
+    /** Stops frosting a host that outlives its panel. The stock background and every hidden fill return. */
+    static void release(View view) {
+        WeakReference<GlassSurface> reference = tracked.remove(view);
+        GlassSurface surface = reference == null ? null : reference.get();
+        if (surface == null) return;
+
+        view.removeOnAttachStateChangeListener(surface);
+        surface.onViewDetachedFromWindow(view);
     }
 
     @Nullable
@@ -496,7 +507,8 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private boolean prepareRegion(int blurRadius, boolean layout) {
         if (!regionChecked) {
             regionChecked = true;
-            region = BlurRegion.create(view, foreground, owner, BaseThemeUtils.getAppBackgroundColor());
+            region = BlurRegion.create(view, foreground, owner, BaseThemeUtils.getAppBackgroundColor(),
+                    shape == Shape.PLAYER_PANEL);
         }
         return region != null && region.prepare(panel, blurRadius, layout);
     }
@@ -524,7 +536,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         Drawable basis = null;
         boolean knownStock = isKnownSolidPanel(stockColor);
 
-        if (shape == Shape.BOTTOM_SHEET || (shape == Shape.POPUP && !knownStock)) {
+        if (shape == Shape.BOTTOM_SHEET || shape == Shape.PLAYER_PANEL || (shape == Shape.POPUP && !knownStock)) {
             // Use the mounted panel, not its host's transparent margins or disjoint decorations.
             basis = largestFill(viewFills, null);
             basis = largestFill(lithoFills, basis);

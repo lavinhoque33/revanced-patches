@@ -90,6 +90,21 @@ public final class GlassMenusPatch {
         landscapePlayerSheetRoots.put(root, Boolean.TRUE);
     }
 
+    /**
+     * Receives the ViewStub that the Premium controls panel ("Listen while on-the-go with Premium") inflates its
+     * title into, as its header is built. The stub's parent is inside that header, so it stays attached while the
+     * panel is open. The panel is frosted in fullscreen, over the video; below the player it keeps its stock look.
+     */
+    public static void onPremiumControlsTitle(@Nullable View stub) {
+        if (stub == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+
+        try {
+            if (stub.getParent() instanceof View header) PlayerPanelGlass.watch(header);
+        } catch (RuntimeException ex) {
+            Logger.printException(() -> "Could not watch the Premium controls panel", ex);
+        }
+    }
+
     @Nullable
     static View landscapePlayerSheetPanel(View sheetHost) {
         if (landscapePlayerSheetRoots == null || !(sheetHost instanceof ViewGroup host)

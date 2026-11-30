@@ -1,3 +1,56 @@
+## [1.54.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.53.0...v1.54.0) (2026-11-29)
+
+### Features
+
+* **YouTube – Toolbar:** New **Toolbar button order** in **RVX → General → Toolbar** arranges the top toolbar buttons
+  by dragging, RVX's own included: **Ghost mode**, the **Settings** button, **Downloads** and a restored
+  **Notifications** bell, next to YouTube's Cast, Messages, Create, Notifications and Search. One saved order
+  is applied after every button is added or hidden, so it also holds after switching tabs, rotating or opening
+  and closing search. **Reset** restores the default order, which is also what you get until you save a change.
+  Hidden buttons are listed dimmed and stay hidden, and a button that is not on the current page leaves no gap.
+  A saved order replaces **Toolbar Settings button index**. The Companion button keeps its place.
+  Available on 20.05.46, 21.13.164, 21.39.525 and 21.45.90.
+  ([#107](https://github.com/lavinhoque33/revanced-patches/issues/107))
+* **YouTube & YouTube Music – Custom branding:** New **Splash screen icon**, next to **App icon**, chooses the
+  splash independently of the launcher icon. **Same as app icon** (the default) keeps today's behavior.
+  **Stock** shows the app's own splash and animation, so a custom launcher icon no longer replaces it. Every icon
+  pack kept by the patch that has its own splash art can be chosen as well. Changing it asks for a restart.
+  On Android 12 and later the system splash is fixed by the launcher entry and a theme saved for the next
+  start, so it changes after that restart. With the stock launcher icon and a custom splash, Android 11 and
+  lower briefly show the stock starting window first. ReVanced and Reseam keep the official splash and are
+  not listed separately.
+  ([#100](https://github.com/lavinhoque33/revanced-patches/issues/100))
+* **YouTube Music – Navigation bar:** New **Restore Samples tab** setting in **RVX → Navigation bar** adds the
+  Samples tab back between Home and Explore after YouTube Music removed it from the bar. Tapping it opens the
+  global Samples feed, not the preview of a song, album or playlist. It is not added twice when the app still shows
+  the tab, and it stays off while **Hide Samples button** is on or the device is offline. Available on
+  YouTube Music 9.15 and newer; older versions skip it.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
+
+### Bug Fixes
+
+* **YouTube – Video quality:** With a fixed default video quality, a preset picked in YouTube's own quality
+  menu (**Auto**, **Higher picture quality** or **Data saver**) is no longer replaced by the default quality.
+  YouTube chooses the resolution for the preset, as it does without RVX, so **Data saver** may keep a high
+  resolution on a fast connection. The pick counts for the current video only; the next video starts at the
+  default quality again. With **Remember video quality changes** on, **Auto** becomes the saved default like it
+  does in the quality list; **Higher picture quality** and **Data saver** have no resolution to save and keep your
+  saved default. Resolutions picked in **Advanced** and in the timestamp quality menu are unchanged.
+  ([#101](https://github.com/lavinhoque33/revanced-patches/issues/101))
+* **YouTube – Glass menus:** With **Glass menus** on, the player's submenus now frost the video behind them in
+  fullscreen: the **Quality**, **Playback speed** and **Captions** lists opened from the playback gear, the video
+  quality menu opened from a timestamp or the quality button, and the custom playback speed menus, including the
+  one without a theme. They were left as opaque black panels, unlike the gear menu. While the backdrop is still
+  being captured, a menu now shows its translucent glass tint instead of an opaque black panel. When a menu's
+  window regains focus, it keeps the previous frosted frame until the new one is ready. Turned off, or where blur
+  is unavailable, the menus stay stock.
+  ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+* **YouTube & YouTube Music – Glass menus:** With **Glass menus** on, the song menu in lists, the Now Playing menu and
+  the album menu in YouTube Music no longer open as an opaque black panel for a moment before the frost appears,
+  including the first time each of them opens after the app starts. The glass fits the menu's panel from the very
+  first frame, and the stock panel fill is hidden before it is ever drawn.
+  ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+
 ## [1.53.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.52.0...v1.53.0) (2026-11-29)
 
 ### Features

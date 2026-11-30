@@ -550,6 +550,7 @@ val settingsPatch = resourcePatch(
             ),
             ResourceGroup(
                 "layout",
+                "morphe_icon_list_item.xml",
                 "revanced_color_dot_widget.xml",
                 "revanced_color_picker.xml",
                 "revanced_custom_list_item_checked.xml",

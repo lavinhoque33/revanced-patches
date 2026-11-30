@@ -65,9 +65,7 @@ import app.morphe.patches.shared.mapping.hasResourceId
 import app.morphe.util.DEFAULT_PREFERENCE_ICON_SIZE_DP
 import app.morphe.util.STOCK_PREFERENCE_ICON_SIZE_DP
 import app.morphe.util.FilesCompat
-import app.morphe.util.ResourceGroup
 import app.morphe.util.Utils.printWarn
-import app.morphe.util.copyResources
 import app.morphe.util.doRecursively
 import app.morphe.util.findElementByAttributeValueOrThrow
 import app.morphe.util.inputStreamFromBundledResource
@@ -319,11 +317,6 @@ internal fun ResourcePatchContext.applyCustomBranding(
     require(config.namePresetLabels.size == 4) {
         "Custom branding expects four preset app names."
     }
-
-    copyResources(
-        "shared/custombranding",
-        ResourceGroup("layout", "morphe_icon_list_item.xml"),
-    )
 
     val keptPresets = config.icons.filter { it.key == appIcon || it.key in includedIconKeys }
     keptPresets.forEach { icon ->

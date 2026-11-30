@@ -1,5 +1,13 @@
 ## Unreleased
 
+### Features
+
+* **YouTube & YouTube Music – Theme:** The theme pickers (**Dark theme** and **Light theme** in YouTube, **App theme**
+  in YouTube Music) now show a color swatch beside every choice, so you can see the background a theme gives the
+  app before you pick it. The picker's row also shows the color of the selected theme at its end. The swatches of
+  the Material You themes follow your system colors, and the swatch of **Custom** follows your custom color.
+  ([#108](https://github.com/lavinhoque33/revanced-patches/issues/108))
+
 ### Bug Fixes
 
 * **YouTube & YouTube Music – Custom branding:** The **Reseam** launcher icon is smaller, like the original Reseam

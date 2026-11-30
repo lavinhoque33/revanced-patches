@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30
  * Modified by lavinhoque33, 2026-11-29
  * Modified by lavinhoque33, 2026-11-20
  *
@@ -325,6 +326,18 @@ public final class ThemePatch {
         return "stock".equals(Settings.DARK_THEME.get());
     }
 
+    /**
+     * Returns the color a theme choice paints the app with, for the previews in the settings.
+     *
+     * @param dark     If the choice belongs to the dark theme setting, otherwise to the light one.
+     * @param themeKey A value of the dark or light theme setting.
+     */
+    public static int getThemeColor(Context context, boolean dark, String themeKey) {
+        return dark
+                ? getDarkThemeColor(context, themeKey)
+                : getLightThemeColor(context, themeKey);
+    }
+
     private static int[] getSelectedDarkColors(Context context) {
         if (isStockDarkTheme()) {
             int[] colors = STOCK_DARK_THEME_COLORS.clone();
@@ -369,8 +382,12 @@ public final class ThemePatch {
     }
 
     private static int getSelectedDarkColor(Context context) {
+        return getDarkThemeColor(context, Settings.DARK_THEME.get());
+    }
+
+    private static int getDarkThemeColor(Context context, String themeKey) {
         final int patchedColor = STOCK_DARK_THEME_COLORS[STOCK_DARK_THEME_MAIN_COLOR_INDEX];
-        return switch (Settings.DARK_THEME.get()) {
+        return switch (themeKey) {
             case "amoled_black" -> Color.BLACK;
             case "material_you_neutral" -> getSystemColor(context, "system_neutral1_900", patchedColor);
             case "material_you_primary" -> getSystemColor(context, "system_accent1_800", patchedColor);
@@ -399,8 +416,12 @@ public final class ThemePatch {
     }
 
     private static int getSelectedLightColor(Context context) {
+        return getLightThemeColor(context, Settings.LIGHT_THEME.get());
+    }
+
+    private static int getLightThemeColor(Context context, String themeKey) {
         final int patchedColor = ResourceUtils.getColor(RUNTIME_LIGHT_THEME_COLOR);
-        return switch (Settings.LIGHT_THEME.get()) {
+        return switch (themeKey) {
             case "white" -> Color.WHITE;
             case "material_you_neutral" -> getSystemColor(context, "system_neutral1_100", patchedColor);
             case "material_you_primary" -> getSystemColor(context, "system_accent1_200", patchedColor);

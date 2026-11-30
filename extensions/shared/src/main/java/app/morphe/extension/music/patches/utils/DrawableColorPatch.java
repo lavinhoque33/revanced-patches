@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-29.
  * Modified by lavinhoque33, 2026-11-26.
  *
@@ -418,9 +419,26 @@ public class DrawableColorPatch {
         return colors;
     }
 
+    /**
+     * Returns the color a theme choice paints the app with, for the previews in the settings.
+     *
+     * @param themeKey A value of the dark theme setting, including the Light theme.
+     */
+    public static int getThemeColor(Context context, String themeKey) {
+        if (MusicLightTheme.VALUE.equals(themeKey)) {
+            return MusicLightTheme.SURFACE;
+        }
+
+        return getDarkThemeColor(context, themeKey);
+    }
+
     private static int getSelectedColor(Context context) {
+        return getDarkThemeColor(context, getSelectedDarkTheme());
+    }
+
+    private static int getDarkThemeColor(Context context, String themeKey) {
         final int patchedColor = STOCK_DARK_THEME_COLORS[STOCK_DARK_THEME_MAIN_COLOR_INDEX];
-        return switch (getSelectedDarkTheme()) {
+        return switch (themeKey) {
             case "amoled_black" -> Color.BLACK;
             case "material_you_neutral" -> getSystemColor(context, "system_neutral1_900", patchedColor);
             case "material_you_primary" -> getSystemColor(context, "system_accent1_800", patchedColor);

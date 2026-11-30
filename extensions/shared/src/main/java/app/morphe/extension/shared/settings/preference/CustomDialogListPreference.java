@@ -336,15 +336,8 @@ public class CustomDialogListPreference extends ListPreference {
     protected void showDialog(Bundle state) {
         Context context = getContext();
 
-        CharSequence[] allEntries = getEntriesForDialog();
-        CharSequence[] allEntryValues = getEntryValues();
-        boolean hideCustomTheme = shouldHideCustomThemeEntry(allEntryValues);
-        final CharSequence[] entriesToShow = hideCustomTheme
-                ? Arrays.copyOf(allEntries, allEntries.length - 1)
-                : allEntries;
-        final CharSequence[] entryValues = hideCustomTheme
-                ? Arrays.copyOf(allEntryValues, allEntryValues.length - 1)
-                : allEntryValues;
+        final CharSequence[] entriesToShow = withoutHiddenEntries(getEntriesForDialog());
+        final CharSequence[] entryValues = withoutHiddenEntries(getEntryValues());
 
         // Create ListView.
         ListView listView = new ListView(context);
@@ -429,11 +422,28 @@ public class CustomDialogListPreference extends ListPreference {
     }
 
     /**
+     * Drops the entries the dialog must not offer. Entries and entry values stay aligned because
+     * both are trimmed the same way.
+     */
+    protected final CharSequence[] withoutHiddenEntries(CharSequence[] items) {
+        if (items == null || items.length == 0 || !hidesCustomThemeEntry()) {
+            return items;
+        }
+
+        return Arrays.copyOf(items, items.length - 1);
+    }
+
+    /**
      * Android 8–10 support only the precompiled theme presets. Keep the trailing Custom row out
      * of both theme selectors because arbitrary runtime colors require ResourcesLoader (API 30).
      */
-    private boolean shouldHideCustomThemeEntry(CharSequence[] entryValues) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || entryValues.length == 0) {
+    private boolean hidesCustomThemeEntry() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return false;
+        }
+
+        CharSequence[] entryValues = getEntryValues();
+        if (entryValues == null || entryValues.length == 0) {
             return false;
         }
 

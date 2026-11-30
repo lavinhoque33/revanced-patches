@@ -9,6 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30
  * Modified by lavinhoque33, 2026-11-25
  *
  * ------------------------------------------------------------------------
@@ -382,6 +383,7 @@ val settingsPatch = resourcePatch(
             ),
             ResourceGroup(
                 "layout",
+                "morphe_icon_list_item.xml",
                 "revanced_color_dot_widget.xml",
                 "revanced_color_picker.xml",
                 "revanced_custom_list_item_checked.xml",
@@ -640,10 +642,19 @@ internal fun addListPreference(
     setSummary: Boolean = true,
     entriesKey: String = "${key}_entries",
     entryValuesKey: String = "${key}_entry_values",
+    tag: String = ResourceUtils.LIST_PREFERENCE_TAG_NAME,
 ) {
     val categoryValue = category.value
     ResourceUtils.addPreferenceCategory(categoryValue)
-    ResourceUtils.addListPreference(categoryValue, key, dependencyKey, setSummary, entriesKey, entryValuesKey)
+    ResourceUtils.addListPreference(
+        categoryValue,
+        key,
+        dependencyKey,
+        setSummary,
+        entriesKey,
+        entryValuesKey,
+        tag,
+    )
 }
 
 /** Adds a text preference that is handled by the current settings fragment. */

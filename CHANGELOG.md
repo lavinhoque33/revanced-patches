@@ -1,3 +1,12 @@
+## Unreleased
+
+### Bug Fixes
+
+* **YouTube & YouTube Music – Custom branding:** The **Reseam** launcher icon is smaller, like the original Reseam
+  icon: its mark was drawn across the whole icon and was cut off at the edges by the launcher's icon shape. It now
+  sits inside the shape, in the colored and the themed (monochrome) icon alike.
+  ([#77](https://github.com/lavinhoque33/revanced-patches/issues/77))
+
 ## [1.55.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.54.0...v1.55.0) (2026-11-30)
 
 ### Features

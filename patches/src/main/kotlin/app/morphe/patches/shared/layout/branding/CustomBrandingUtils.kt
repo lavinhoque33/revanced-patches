@@ -9,6 +9,7 @@
  * - COOLak (https://github.com/COOLak)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30
  * Modified by lavinhoque33, 2026-11-29
  * Modified by lavinhoque33, 2026-11-25
  *
@@ -94,6 +95,13 @@ private const val ORIGINAL_ICON_KEY = "original"
 private const val CUSTOM_ICON_KEY = "custom"
 private const val RESEAM_ICON_KEY = "reseam"
 private const val RESEAM_RESOURCE_ROOT = "shared/custombranding/$RESEAM_ICON_KEY"
+
+/**
+ * Reseam draws its mark across the whole 108dp adaptive canvas. Its own launcher XML insets the foreground and
+ * monochrome layers by this share of every side so the mark stays clear of the launcher mask.
+ */
+private const val RESEAM_LAYER_INSET = "10.857%"
+
 private const val CUSTOM_ICON_LABEL = "Custom"
 private const val SYSTEM_SPLASH_ALIAS_SUFFIX = "_system"
 private const val SYSTEM_SPLASH_THEME_SEPARATOR = "__"
@@ -1039,19 +1047,27 @@ private fun ResourcePatchContext.copyReseamAdaptiveLayers() {
             "mipmap-$density/$launcherName.png",
         )
     }
-    writeAdaptiveLauncher(reseamBrandingIcon, "drawable", "mipmap-anydpi-v26")
+    writeAdaptiveLauncher(reseamBrandingIcon, "drawable", "mipmap-anydpi-v26", RESEAM_LAYER_INSET)
 }
 
 private fun ResourcePatchContext.writeAdaptiveLauncher(
     icon: BrandingIcon,
     layerType: String,
     resourceDirectory: String,
+    layerInset: String? = null,
 ) {
     val adaptiveIconDirectory = get("res/$resourceDirectory").also(File::mkdirs)
+    val foregroundLayer = adaptiveLayerElement(
+        "foreground",
+        "@$layerType/${IconResource.ADAPTIVE_FOREGROUND.named(icon.key)}",
+        layerInset,
+    )
     val monochromeLayer = if (icon.hasMonochromeLayers) {
-        "                <monochrome android:drawable=\"@drawable/${
-            IconResource.ADAPTIVE_MONOCHROME.named(icon.key)
-        }\" />\n"
+        adaptiveLayerElement(
+            "monochrome",
+            "@drawable/${IconResource.ADAPTIVE_MONOCHROME.named(icon.key)}",
+            layerInset,
+        )
     } else {
         ""
     }
@@ -1060,10 +1076,20 @@ private fun ResourcePatchContext.writeAdaptiveLauncher(
         """<?xml version="1.0" encoding="utf-8"?>
             <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
                 <background android:drawable="@$layerType/${IconResource.ADAPTIVE_BACKGROUND.named(icon.key)}" />
-                <foreground android:drawable="@$layerType/${IconResource.ADAPTIVE_FOREGROUND.named(icon.key)}" />
-$monochromeLayer            </adaptive-icon>
+$foregroundLayer$monochromeLayer            </adaptive-icon>
         """.trimIndent(),
     )
+}
+
+/** One indented adaptive-icon layer line, wrapped in an `<inset>` when [inset] is set. */
+private fun adaptiveLayerElement(tag: String, drawable: String, inset: String?): String {
+    if (inset == null) {
+        return "                <$tag android:drawable=\"$drawable\" />\n"
+    }
+
+    return "                <$tag>\n" +
+        "                    <inset android:drawable=\"$drawable\" android:inset=\"$inset\" />\n" +
+        "                </$tag>\n"
 }
 
 private fun ResourcePatchContext.copyReseamHeaders(config: CustomBrandingConfig) {

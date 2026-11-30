@@ -585,6 +585,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final StringSetting OFFLINE_LIBRARY_SORT = new StringSetting("revanced_offline_library_sort", "NEWEST", false, false);
     public static final StringSetting OFFLINE_ASPECT_MODE =
             new StringSetting("revanced_offline_aspect_mode", "FIT", false, false);
+    public static final BooleanSetting OFFLINE_REMAINING_TIME =
+            new BooleanSetting("revanced_offline_remaining_time", FALSE, false, false);
     public static final BooleanSetting OFFLINE_SUBTITLES_INCLUDE =
             new BooleanSetting("revanced_offline_subtitles_include", FALSE, false, false);
     public static final BooleanSetting OFFLINE_SPONSORBLOCK_INCLUDE =

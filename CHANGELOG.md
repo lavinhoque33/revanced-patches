@@ -1,5 +1,15 @@
 ## Unreleased
 
+### Features
+
+* **YouTube – Offline player:** The swipe controls for brightness and volume (and the other assigned swipe zones)
+  now also work in portrait, not only in landscape, so downloaded vertical videos and Shorts can use them too.
+  A long press on the speed button resets the playback speed, like the speed button of the player: to the
+  remembered speed when **Remember playback speed changes** is on and another speed is playing, otherwise to
+  normal speed. A long press on the aspect ratio button switches back to **Fit**. A tap on the time to the left of
+  the seekbar shows the time left with a minus sign, such as -1:23; a second tap shows the elapsed time again.
+  ([#103](https://github.com/lavinhoque33/revanced-patches/issues/103))
+
 ### Bug Fixes
 
 * **YouTube – Glass menus:** With **Glass menus** on, the **Listen while on-the-go with Premium** card that the

@@ -219,6 +219,9 @@
                     <app.morphe.extension.shared.settings.preference.ResettableEditTextPreference android:title="@string/revanced_offline_audio_folder_title" android:key="revanced_offline_audio_folder" android:summary="@string/revanced_offline_audio_folder_summary" />
                     <app.morphe.extension.shared.settings.preference.ResettableEditTextPreference android:title="@string/revanced_offline_thumbnail_folder_title" android:key="revanced_offline_thumbnail_folder" android:summary="@string/revanced_offline_thumbnail_folder_summary" />
                 </PreferenceCategory>
+                <PreferenceCategory android:title="@string/revanced_offline_category_file_names" android:layout="@layout/revanced_settings_preferences_category">
+                    <SwitchPreference android:title="@string/revanced_offline_file_name_video_id_title" android:key="revanced_offline_file_name_video_id" android:summaryOn="@string/revanced_offline_file_name_video_id_summary_on" android:summaryOff="@string/revanced_offline_file_name_video_id_summary_off" />
+                </PreferenceCategory>
                 <PreferenceCategory android:title="@string/revanced_offline_category_thumbnails" android:layout="@layout/revanced_settings_preferences_category">
                     <SwitchPreference android:title="@string/revanced_offline_save_thumbnail_title" android:key="revanced_offline_save_thumbnail" android:summaryOn="@string/revanced_offline_save_thumbnail_summary_on" android:summaryOff="@string/revanced_offline_save_thumbnail_summary_off" />
                 </PreferenceCategory>

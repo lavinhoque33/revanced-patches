@@ -14,6 +14,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-25.
+ * Modified by lavinhoque33, 2026-11-30.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -550,6 +551,7 @@ val settingsPatch = resourcePatch(
                 "revanced_settings_cursor.xml",
                 "revanced_settings_custom_checkmark.xml",
                 "revanced_offline_aspect.xml",
+                "revanced_offline_audio_track.xml",
                 "revanced_offline_back.xml",
                 "revanced_offline_check.xml",
                 "revanced_offline_close.xml",
@@ -564,6 +566,7 @@ val settingsPatch = resourcePatch(
                 "revanced_offline_sort.xml",
                 "revanced_offline_speed.xml",
                 "revanced_offline_sponsorblock.xml",
+                "revanced_offline_voice_over.xml",
                 "revanced_settings_icon.xml",
                 "revanced_settings_rounded_corners_background.xml",
                 "revanced_settings_search_icon.xml",

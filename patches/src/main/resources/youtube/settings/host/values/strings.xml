@@ -2521,10 +2521,14 @@ Works with YTDLnis and YTindir as the video downloader</string>
     <string name="revanced_offline_use_youtube_player_summary_on">"Downloads open on the video page of YouTube, with comments, SponsorBlock and player buttons. Needs an internet connection, otherwise the built-in player opens"</string>
     <string name="revanced_offline_use_youtube_player_summary_off">Downloads open in the built-in player</string>
     <string name="revanced_offline_download_options_title">Download options</string>
-    <string name="revanced_offline_download_options_summary">Codecs, quality range, folders and thumbnails of the built-in downloader</string>
+    <string name="revanced_offline_download_options_summary">Codecs, quality range, folders, file names and thumbnails of the built-in downloader</string>
     <string name="revanced_offline_category_formats">Formats</string>
     <string name="revanced_offline_category_quality">Quality range</string>
     <string name="revanced_offline_category_folders">Folders</string>
+    <string name="revanced_offline_category_file_names">File names</string>
+    <string name="revanced_offline_file_name_video_id_title">Include video ID in file names</string>
+    <string name="revanced_offline_file_name_video_id_summary_on">"Files are named like Title [videoId]"</string>
+    <string name="revanced_offline_file_name_video_id_summary_off">"Files are named like Title. A number is added when that name is taken"</string>
     <string name="revanced_offline_category_thumbnails">Thumbnails</string>
     <string name="revanced_offline_codec_h264_title">H.264 video</string>
     <string name="revanced_offline_codec_h264_summary_on">H.264 (MP4) qualities are offered</string>
@@ -2546,7 +2550,7 @@ Works with YTDLnis and YTindir as the video downloader</string>
     <string name="revanced_offline_show_format_ids_summary_off">Format IDs are hidden</string>
     <string name="revanced_offline_show_option_icons_title">Show download option icons</string>
     <string name="revanced_offline_show_option_icons_summary"
-        >Show icons beside Include subtitles and Include SponsorBlock in the built-in downloader</string>
+        >Show icons beside the options of the built-in downloader: subtitles, SponsorBlock, audio language and voice-over</string>
     <string name="revanced_offline_min_height_title">Lowest quality</string>
     <string name="revanced_offline_max_height_title">Highest quality</string>
     <string name="revanced_offline_video_folder_title">Video folder</string>
@@ -2621,7 +2625,7 @@ Audio is saved to %2$s"</string>
     <string name="revanced_offline_picker_audio_opus">Opus</string>
     <string name="revanced_offline_picker_audio_m4a">M4A</string>
     <string name="revanced_offline_picker_opus_hint">Ogg file</string>
-    <string name="revanced_offline_picker_m4a_hint">Plays everywhere</string>
+    <string name="revanced_offline_picker_m4a_file_hint">M4A file</string>
     <string name="revanced_offline_picker_thumbnail_section">Thumbnail</string>
     <string name="revanced_offline_picker_thumbnail">Thumbnail image</string>
     <string name="revanced_offline_picker_thumbnail_hint">Original size, saved to %s</string>
@@ -2632,9 +2636,18 @@ Audio is saved to %2$s"</string>
     <string name="revanced_offline_audio_label">%s audio</string>
     <string name="revanced_offline_thumbnail_saved">Thumbnail saved to %s</string>
     <string name="revanced_offline_thumbnail_failed">The thumbnail could not be saved</string>
-    <string name="revanced_offline_picker_h264_hint">Plays everywhere</string>
-    <string name="revanced_offline_picker_av1_hint">Smaller file</string>
+    <string name="revanced_offline_picker_mp4_hint">MP4 with AAC audio</string>
     <string name="revanced_offline_picker_vp9_hint">WebM with Opus audio</string>
+    <string name="revanced_offline_audio_track">Audio language</string>
+    <string name="revanced_offline_voice_over_include">Include voice-over translation</string>
+    <string name="revanced_offline_voice_over_summary">Also saves the Yandex translation as an MP3 in the audio folder</string>
+    <string name="revanced_offline_voice_over_preparing">Preparing the voice-over translation…</string>
+    <string name="revanced_offline_voice_over_waiting">Waiting for the voice-over translation…</string>
+    <string name="revanced_offline_voice_over_saving">Saving the voice-over translation…</string>
+    <string name="revanced_offline_voice_over_saved">Voice-over saved to %s</string>
+    <string name="revanced_offline_voice_over_failed">The voice-over was not saved: %s</string>
+    <string name="revanced_offline_voice_over_same_language">The video is already in the translation language</string>
+    <string name="revanced_offline_voice_over_too_long">The video is too long to translate</string>
     <string name="revanced_offline_picker_av1_unplayable">can\'t play on this device</string>
     <string name="revanced_offline_av1_unplayable_toast">This device may not be able to play this AV1 video. The picture may stay blank.</string>
     <string name="revanced_offline_no_formats">No downloadable quality found for this video</string>

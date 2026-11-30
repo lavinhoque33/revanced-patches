@@ -129,6 +129,8 @@ message Format {
 }
 
 message DownloadAudioTrack {
+  // The language name the app shows, such as "English (United States) original".
+  optional string displayName = 4;
   optional string id = 5;
   optional bool audioIsDefault = 6;
 }

@@ -16,6 +16,14 @@
   **RVX → General → Glass menus** (on by default) turns the colors off and keeps the plain dark glass over the
   frosted video. Turned off, or where blur is unavailable, the menus stay stock.
   ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
+* **YouTube – Downloads:** The built-in downloader's picker now has an **Audio language** row for videos with
+  several audio languages: the chosen language is saved with the video, or as the audio-only file. The picker names
+  the container and audio of every quality (for example **H.264 · MP4 with AAC audio**). **Include voice-over
+  translation** also saves the Yandex translation as an MP3 next to the audio files, while **Voice-over translation**
+  is on. Turning off the new **Include video ID in file names** setting in **Download options** leaves
+  **[videoId]** out of video, audio, thumbnail and subtitle names; a number is added when a name is already taken.
+  **Include subtitles** uses YouTube's closed captions icon.
+  ([#103](https://github.com/lavinhoque33/revanced-patches/issues/103))
 
 ### Bug Fixes
 

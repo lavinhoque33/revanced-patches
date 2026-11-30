@@ -591,6 +591,8 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("revanced_offline_subtitles_include", FALSE, false, false);
     public static final BooleanSetting OFFLINE_SPONSORBLOCK_INCLUDE =
             new BooleanSetting("revanced_offline_sponsorblock_include", FALSE, false, false);
+    public static final BooleanSetting OFFLINE_VOICE_OVER_INCLUDE =
+            new BooleanSetting("revanced_offline_voice_over_include", FALSE, false, false);
     public static final StringSetting OFFLINE_SUBTITLES_LANGUAGES =
             new StringSetting("revanced_offline_subtitles_languages", "", false, false);
     public static final StringSetting OFFLINE_SUBTITLES_FORMAT =
@@ -623,6 +625,8 @@ public class Settings extends SharedYouTubeSettings {
             "revanced_offline_thumbnail_folder", "RVX/Thumbnails", parent(IN_APP_DOWNLOADER));
     public static final BooleanSetting OFFLINE_SAVE_THUMBNAIL = new BooleanSetting(
             "revanced_offline_save_thumbnail", FALSE, parent(IN_APP_DOWNLOADER));
+    public static final BooleanSetting OFFLINE_FILE_NAME_VIDEO_ID = new BooleanSetting(
+            "revanced_offline_file_name_video_id", TRUE, parent(IN_APP_DOWNLOADER));
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_PLAYLIST = new StringSetting("revanced_external_downloader_package_name_playlist", "com.deniscerri.ytdl");
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_VIDEO = new StringSetting("revanced_external_downloader_package_name_video", "com.deniscerri.ytdl", false, parentInverted(IN_APP_DOWNLOADER));
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_VIDEO_LONG_PRESS = new StringSetting("revanced_external_downloader_package_name_video_long_press", "com.maheshtechnicals.sealplus");

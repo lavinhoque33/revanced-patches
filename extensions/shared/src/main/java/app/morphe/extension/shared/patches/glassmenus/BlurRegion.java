@@ -51,6 +51,9 @@ import app.morphe.extension.shared.utils.Utils;
  * Renders a bounded backdrop inside a panel that cannot use Android's whole-window blur. On Android
  * 14+ ordinary view hierarchies can be recorded on the menu's first traversal. Separate windows
  * can also sample the activity buffer with PixelCopy, which excludes pixels in a SurfaceView layer.
+ * That copy takes the whole activity window, so a panel that grows or moves afterwards (a menu that gains rows
+ * while it opens) still lies inside it, and the previous snapshot keeps drawing until a fresh one lands: the
+ * panel is never left without its blur.
  * On YouTube the player's video is copied as well, so a menu over the video, a Short included, frosts the picture.
  * Over a playing video the snapshot is taken again at an interval, fading from one to the next, and its colors
  * are sampled so the glass can follow them.
@@ -99,7 +102,8 @@ final class BlurRegion {
     @Nullable private GlassBackdrop localBackdrop;
     @Nullable private RenderNode fadingOut;
     private long fadeStartedAt;
-    private boolean liveVideo;
+    /** Where the player's video shows in the window, when the snapshot includes its picture. */
+    @Nullable private Rect playerArea;
     @Nullable private GlassVideoTone.VideoSample videoSample;
     private int videoTraceLines;
 
@@ -212,7 +216,7 @@ final class BlurRegion {
                 recordWindow();
             }
         }
-        if (hasBackdrop() && copiedArea.contains(requestedPanel)) {
+        if (hasBackdrop()) {
             int left = relativeX + copiedArea.left;
             int top = relativeY + copiedArea.top;
             if (visiblePanelChanged || offsetX != left || offsetY != top) {
@@ -220,9 +224,11 @@ final class BlurRegion {
                 offsetY = top;
                 renderVersion++;
             }
-            // The old snapshot stays on screen until the fresh copy replaces it.
-            if (refreshRequested && !pending) requestCopy();
-            return true;
+            if (copiedArea.contains(requestedPanel)) {
+                // The old snapshot stays on screen until the fresh copy replaces it.
+                if (refreshRequested && !pending) requestCopy();
+                return true;
+            }
         }
 
         if (useWindowSnapshot && !pending) {
@@ -232,7 +238,15 @@ final class BlurRegion {
             }
             if (!attemptedPanel.equals(requestedPanel)) requestCopy();
         }
-        return false;
+        return keepsPreviousSnapshot(useWindowSnapshot, pending, hasBackdrop());
+    }
+
+    /**
+     * A snapshot that no longer covers the whole panel (the window changed size) keeps drawing, as far as it
+     * reaches, while the copy that replaces it is in flight; dropping it would show the unblurred tint meanwhile.
+     */
+    static boolean keepsPreviousSnapshot(boolean windowSnapshot, boolean replacementInFlight, boolean hasSnapshot) {
+        return windowSnapshot && replacementInFlight && hasSnapshot;
     }
 
     /**
@@ -318,7 +332,7 @@ final class BlurRegion {
         attemptedPanel.set(requestedPanel);
         refreshRequested = false;
         Rect sample = new Rect();
-        if (!copyArea(requestedPanel, sourceDecor.getWidth(), sourceDecor.getHeight(), radius * 2, sample)) return;
+        if (!windowArea(sourceDecor.getWidth(), sourceDecor.getHeight(), sample)) return;
 
         float scale = copyScale(sample);
         int width = Math.max(1, Math.round(sample.width() * scale));
@@ -347,18 +361,19 @@ final class BlurRegion {
                 && !requestedPanel.isEmpty() && sample.contains(requestedPanel);
     }
 
-    private void finishCopy(int result, Bitmap bitmap, Rect sample, int requestGeneration,
-                            @Nullable Bitmap video, @Nullable Rect videoDestination, boolean videoInWindow) {
-        if (generation != requestGeneration) {
+    private void finishCopy(int result, Snapshot copy) {
+        Bitmap bitmap = copy.bitmap;
+        Bitmap video = copy.video;
+        if (generation != copy.requestGeneration) {
             bitmap.recycle();
             if (video != null) video.recycle();
             return;
         }
 
         pending = false;
-        if (result == PixelCopy.SUCCESS && copyIsCurrent(sample, requestGeneration)) {
+        if (result == PixelCopy.SUCCESS && copyIsCurrent(copy.sample, copy.requestGeneration)) {
             try {
-                recordCopy(bitmap, sample, video, videoDestination, videoInWindow);
+                recordCopy(copy);
             } catch (RuntimeException ex) {
                 bitmap.recycle();
                 if (video != null) video.recycle();
@@ -378,9 +393,11 @@ final class BlurRegion {
         int[] playerIds = PlayerVideo.playerViewIds(sourceDecor.getContext());
         PlayerVideo playing = PlayerVideo.find(sourceDecor, playerIds, snapshot.sample);
         if (playing == null) {
-            traceVideo(() -> "no shown player video under " + snapshot.sample.toShortString());
+            traceVideo(() -> "no shown player video in " + snapshot.sample.toShortString());
             return;
         }
+
+        snapshot.videoArea = new Rect(playing.visible);
 
         // A TextureView is part of the window, so the window copy already has its pixels.
         if (playing.surface == null) {
@@ -447,6 +464,12 @@ final class BlurRegion {
         return true;
     }
 
+    /** The snapshot covers the whole activity window, so the panel can grow or move inside it without a new copy. */
+    static boolean windowArea(int sourceWidth, int sourceHeight, Rect result) {
+        result.set(0, 0, sourceWidth, sourceHeight);
+        return !result.isEmpty();
+    }
+
     private RenderNode newSampleNode(String name, Rect sample, int width, int height) {
         // Downsample the RenderEffect and its working surface as well as the source.
         RenderNode node = new RenderNode(name);
@@ -457,8 +480,11 @@ final class BlurRegion {
         return node;
     }
 
-    private void recordCopy(Bitmap bitmap, Rect sample, @Nullable Bitmap video, @Nullable Rect videoDestination,
-                            boolean videoInWindow) {
+    private void recordCopy(Snapshot copy) {
+        Bitmap bitmap = copy.bitmap;
+        Rect sample = copy.sample;
+        Bitmap video = copy.video;
+        Rect videoDestination = copy.videoDestination;
         RenderNode node = newSampleNode("Glass menu snapshot", sample, bitmap.getWidth(), bitmap.getHeight());
         RecordingCanvas canvas = node.beginRecording();
         try {
@@ -470,11 +496,12 @@ final class BlurRegion {
             node.endRecording();
         }
 
-        boolean live = samplePlayerVideo && (video != null || videoInWindow);
+        boolean hasVideo = video != null || copy.videoInWindow;
+        playerArea = samplePlayerVideo && hasVideo ? copy.videoArea : null;
+        boolean live = hasLiveVideo();
         startCrossfade(node, sample, live);
         recorded = node;
         copiedArea.set(sample);
-        liveVideo = live;
         videoSample = live ? sampleVideo(bitmap, sample, video, videoDestination) : null;
         renderVersion++;
     }
@@ -617,9 +644,15 @@ final class BlurRegion {
         return true;
     }
 
-    /** True once a snapshot included the video that plays behind the panel. */
+    /** True while the snapshot includes the video that plays behind the panel, or within the blur's reach of it. */
     boolean hasLiveVideo() {
-        return liveVideo;
+        return playerArea != null && isVideoNearPanel(playerArea, requestedPanel, radius * 2);
+    }
+
+    static boolean isVideoNearPanel(Rect video, Rect panel, int reach) {
+        return !panel.isEmpty()
+                && video.left < panel.right + reach && panel.left - reach < video.right
+                && video.top < panel.bottom + reach && panel.top - reach < video.bottom;
     }
 
     /** The colors of that video, or null while there is none. */
@@ -644,7 +677,7 @@ final class BlurRegion {
         localBackdrop = null;
         recorded = null;
         fadingOut = null;
-        liveVideo = false;
+        playerArea = null;
         videoSample = null;
     }
 
@@ -656,6 +689,7 @@ final class BlurRegion {
         @Nullable private Bitmap video;
         @Nullable private Rect videoDestination;
         private boolean videoInWindow;
+        @Nullable private Rect videoArea;
         private int windowResult = PixelCopy.ERROR_UNKNOWN;
         private int outstanding = 1;
 
@@ -689,7 +723,7 @@ final class BlurRegion {
         private void complete() {
             if (--outstanding > 0) return;
 
-            finishCopy(windowResult, bitmap, sample, requestGeneration, video, videoDestination, videoInWindow);
+            finishCopy(windowResult, this);
         }
     }
 }

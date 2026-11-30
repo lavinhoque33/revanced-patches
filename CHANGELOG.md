@@ -53,6 +53,12 @@
   frost while loading and then turn into an opaque black card when its content arrived. Turned off, or where blur is
   unavailable, the card stays stock.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+* **YouTube – Glass menus:** With **Glass menus** on, the menu of a video in the Home feed (and the other menus
+  that pop up next to a button) no longer flickers when it opens. It used to show a clear, unblurred panel for a few
+  frames before the blur came in, and when the menu gained a row while it opened, such as **Play in Ghost mode**,
+  the blur dropped out and came in a second time. The menu now appears together with its blur, and the blur stays
+  while the menu changes size. Turned off, or where blur is unavailable, the menus stay stock.
+  ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
 
 ## [1.54.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.53.0...v1.54.0) (2026-11-29)
 

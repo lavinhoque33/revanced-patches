@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-25.
  * Modified by lavinhoque33, 2026-11-29.
+ * Modified by lavinhoque33, 2026-11-30.
  * Written by lavinhoque33, 2026-11-24.
  */
 
@@ -111,6 +112,45 @@ public class GlassMenuRenderingTest {
         assertTrue(BlurRegion.isAwaitingSnapshot(true, 1_000, 2_500));
         assertFalse(BlurRegion.isAwaitingSnapshot(true, 1_000, 2_501));
         assertFalse(BlurRegion.isAwaitingSnapshot(false, 1_000, 1_001));
+    }
+
+    @Test
+    public void windowCopyCoversTheWholeWindowSoALaterPanelGrowthNeedsNoNewCopy() {
+        Rect window = new Rect();
+        assertTrue(BlurRegion.windowArea(1080, 2400, window));
+        assertEquals(new Rect(0, 0, 1080, 2400), window);
+
+        // A feed menu gains a row after it opens and outgrows the padding of a copy taken around its first size.
+        Rect firstPanel = new Rect(300, 560, 1020, 1380);
+        Rect paddedCopy = new Rect();
+        assertTrue(BlurRegion.copyArea(firstPanel, 1080, 2400, 126, paddedCopy));
+        Rect grownPanel = new Rect(300, 560, 1020, 1510);
+        assertFalse(paddedCopy.contains(grownPanel));
+        assertTrue(window.contains(grownPanel));
+
+        assertFalse(BlurRegion.windowArea(0, 2400, window));
+    }
+
+    @Test
+    public void previousSnapshotKeepsDrawingOnlyWhileItsReplacementIsInFlight() {
+        assertTrue(BlurRegion.keepsPreviousSnapshot(true, true, true));
+        // A copy that failed or was lost returns the stock fill; the first copy has nothing to keep.
+        assertFalse(BlurRegion.keepsPreviousSnapshot(true, false, true));
+        assertFalse(BlurRegion.keepsPreviousSnapshot(true, true, false));
+        assertFalse(BlurRegion.keepsPreviousSnapshot(false, true, true));
+    }
+
+    @Test
+    public void videoCountsAsLiveBehindThePanelOrWithinTheBlurReachOfItOnly() {
+        Rect video = new Rect(0, 0, 1080, 608);
+        Rect overVideo = new Rect(0, 400, 1080, 1200);
+        Rect justBelow = new Rect(0, 650, 1080, 2400);
+        Rect farBelow = new Rect(0, 900, 1080, 2400);
+
+        assertTrue(BlurRegion.isVideoNearPanel(video, overVideo, 126));
+        assertTrue(BlurRegion.isVideoNearPanel(video, justBelow, 126));
+        assertFalse(BlurRegion.isVideoNearPanel(video, farBelow, 126));
+        assertFalse(BlurRegion.isVideoNearPanel(video, new Rect(), 126));
     }
 
     @Test

@@ -30,6 +30,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -94,6 +95,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private final ViewTreeObserver.OnGlobalLayoutListener layoutListener = () -> layoutChanged = true;
     private final ViewTreeObserver.OnWindowFocusChangeListener focusListener = this::onWindowFocusChanged;
     private final Runnable liveVideoRefresh = this::refreshLiveVideo;
+    private final SnapshotHold snapshotHold;
     private final BroadcastReceiver powerReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -224,6 +226,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
                 && window.getContext().getTheme().resolveAttribute(android.R.attr.windowIsTranslucent, value, true)
                 && value.data != 0;
         menuColors = themeColors(view.getContext());
+        snapshotHold = new SnapshotHold(view);
     }
 
     private void prepareDimBeforeShow() {
@@ -299,6 +302,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     public void onViewDetachedFromWindow(View view) {
         if (shape == Shape.LANDSCAPE_PLAYER) handOffToReplacement(view);
 
+        snapshotHold.reset();
         stopObserving();
         deactivate();
         failed = false;
@@ -535,6 +539,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         // While the first snapshot is in flight, the unblurred glass tint stands in for the stock opaque fill.
         if (!backdropReady && !(region != null && region.awaitsSnapshot())) {
             traceOutcome("has no backdrop yet");
+            snapshotHold.giveUp();
             restore();
             if (windowDim != null && (region == null || region.hasFailedCopy())) windowDim.restore();
             return;
@@ -562,7 +567,9 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         } else if (newLitho || boundsChanged) {
             updateHiddenFills();
         }
-        traceOutcome(guessedPanel ? "installed on a provisional whole-sheet panel" : "installed");
+        boolean held = updateSnapshotHold(backdropReady);
+        traceOutcome((guessedPanel ? "installed on a provisional whole-sheet panel" : "installed")
+                + (held ? ", held for the first snapshot" : ""));
         scheduleLiveVideoRefresh();
         if (outlineChanged) {
             view.invalidateOutline();
@@ -571,6 +578,18 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             window.setBackgroundBlurRadius(blurRadius);
             appliedRadius = blurRadius;
         }
+    }
+
+    /**
+     * A floating menu appears together with its blur: it stays hidden while the first copy of the window behind it
+     * is in flight, instead of showing its unblurred tint for those frames. Sheets and dialogs slide in over the
+     * dim and keep showing the tint.
+     */
+    private boolean updateSnapshotHold(boolean backdropReady) {
+        if (shape != Shape.POPUP) return false;
+
+        boolean copyInFlight = region != null && region.awaitsSnapshot();
+        return snapshotHold.update(copyInFlight, backdropReady, SystemClock.uptimeMillis());
     }
 
     private boolean prepareRegion(int blurRadius, boolean layout) {
@@ -867,6 +886,8 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     }
 
     private void restore() {
+        snapshotHold.release();
+
         if (!installed) return;
 
         installed = false;

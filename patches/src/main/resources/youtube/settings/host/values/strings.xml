@@ -2482,7 +2482,9 @@ Tap and hold to reset playback speed to 1.0x. Tap and hold again to reset back t
     <string name="revanced_overlay_button_whitelist_summary">"Tap to open whitelist dialog
 Tap and hold to open whitelist setting dialog</string>
     <string name="revanced_overlay_button_whitelist_title">Show whitelist button</string>
-    <string name="revanced_overlay_buttons_change_top_summary">Changes the settings, collapse and captions icons at the top of the player to the selected icon type</string>
+    <string name="revanced_overlay_buttons_change_top_summary">Changes the settings, collapse and captions icons at the top of the player to the selected icon type
+
+Only for the old player button style, the new player keeps its own icons</string>
     <string name="revanced_overlay_buttons_change_top_title">Change top buttons</string>
     <string name="revanced_overlay_buttons_icon_type_entry_bold">Bold</string>
     <string name="revanced_overlay_buttons_icon_type_entry_rounded">Rounded</string>
@@ -2492,7 +2494,9 @@ Tap and hold to open whitelist setting dialog</string>
     <string name="revanced_overlay_buttons_margin_entry_default">Default</string>
     <string name="revanced_overlay_buttons_margin_entry_minimum">Minimum</string>
     <string name="revanced_overlay_buttons_margin_entry_wider">Wider</string>
-    <string name="revanced_overlay_buttons_margin_summary">The space below the overlay buttons and the timestamp</string>
+    <string name="revanced_overlay_buttons_margin_summary">The space below the overlay buttons and the timestamp
+
+Only for the old player button style, the new player has no space to change</string>
     <string name="revanced_overlay_buttons_margin_title">Bottom margin</string>
     <string name="revanced_overlay_buttons_max_landscape_summary">Maximum number of overlay buttons to show in landscape mode (excluding Fullscreen button). Enter 0 to hide all\n\nSwipe horizontally to reveal any buttons exceeding this limit</string>
     <string name="revanced_overlay_buttons_max_landscape_title">Max buttons in landscape</string>

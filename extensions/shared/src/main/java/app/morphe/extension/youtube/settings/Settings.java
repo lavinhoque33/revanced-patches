@@ -99,6 +99,7 @@ import app.morphe.extension.youtube.patches.swipe.SwipeControlsPatch.SwipeOverla
 import app.morphe.extension.youtube.patches.theme.ThemePatch;
 import app.morphe.extension.youtube.patches.theme.ThemePatch.StatusBarTranslucency;
 import app.morphe.extension.shared.settings.preference.SeekBarPreference;
+import app.morphe.extension.youtube.patches.utils.PlayerControlsPatch;
 import app.morphe.extension.youtube.patches.voiceovertranslation.GoogleVoiceOverTranslationPatch;
 import app.morphe.extension.youtube.patches.theme.ThemePatch.SplashScreenAnimationStyle;
 import app.morphe.extension.youtube.patches.utils.PatchStatus;
@@ -1008,9 +1009,9 @@ public class Settings extends SharedYouTubeSettings {
     public static final IntegerSetting OVERLAY_BUTTONS_MAX_LANDSCAPE = new IntegerSetting("revanced_overlay_buttons_max_landscape", 5,
             new SliderConfig(0, 10, 1, ""));
     public static final EnumSetting<IconType> OVERLAY_BUTTONS_ICON_TYPE = new EnumSetting<>("revanced_overlay_buttons_icon_type", IconType.ROUNDED, true);
-    public static final EnumSetting<BottomMargin> OVERLAY_BUTTONS_BOTTOM_MARGIN = new EnumSetting<>("revanced_overlay_buttons_margin", BottomMargin.DEFAULT, true);
+    public static final EnumSetting<BottomMargin> OVERLAY_BUTTONS_BOTTOM_MARGIN = new EnumSetting<>("revanced_overlay_buttons_margin", BottomMargin.DEFAULT, true, new PlayerControlsPatch.OldPlayerButtonsAvailability());
     public static final BooleanSetting OVERLAY_BUTTONS_WIDER_SPACE = new BooleanSetting("revanced_overlay_buttons_wider_space", FALSE, true);
-    public static final BooleanSetting OVERLAY_BUTTONS_CHANGE_TOP = new BooleanSetting("revanced_overlay_buttons_change_top", TRUE, true);
+    public static final BooleanSetting OVERLAY_BUTTONS_CHANGE_TOP = new BooleanSetting("revanced_overlay_buttons_change_top", TRUE, true, new PlayerControlsPatch.OldPlayerButtonsAvailability());
 
     public static final StringSetting OVERLAY_BUTTON_WHITELIST_SPONSORBLOCK = new StringSetting("revanced_overlay_button_whitelist_sponsorblock", "", true);
     public static final StringSetting OVERLAY_BUTTON_WHITELIST_PLAYBACK_SPEED = new StringSetting("revanced_overlay_button_whitelist_playback_speed", "", true);

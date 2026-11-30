@@ -122,28 +122,26 @@ public final class OverlayButtonsLayout {
     }
 
     private static void applyLayout(View controlsView) {
-        float bottomMarginDip = Settings.OVERLAY_BUTTONS_BOTTOM_MARGIN.get().dip;
         boolean widerSpace = Settings.OVERLAY_BUTTONS_WIDER_SPACE.get();
-
-        // The margin view is next to the buttons, which is not always inside the view that was inflated.
-        View bottomMargin = findView(controlsView, BOTTOM_MARGIN_ID);
-        if (bottomMargin == null) {
-            bottomMargin = findView(controlsView.getRootView(), BOTTOM_MARGIN_ID);
-        }
-        if (bottomMargin != null) {
-            setHeight(bottomMargin, bottomMarginDip);
-        } else {
-            Logger.printDebug(() -> "Overlay buttons bottom margin view not found");
-        }
 
         View row = findView(controlsView, ROW_ID);
         boolean legacyControls = row != null && LEGACY_ROW_TAG.equals(row.getTag());
         if (legacyControls) {
+            applyBottomMargin(controlsView);
             applyLegacyControls(controlsView, row, widerSpace);
         }
 
         if (widerSpace && controlsView instanceof ViewGroup controls) {
             widenButtons(controls, legacyControls);
+        }
+    }
+
+    // The buttons of the modern controls are beside the fullscreen button, and the space below the legacy ones
+    // is the view that this sizes, so the modern controls keep the default one.
+    private static void applyBottomMargin(View controlsView) {
+        View bottomMargin = findView(controlsView, BOTTOM_MARGIN_ID);
+        if (bottomMargin != null) {
+            setHeight(bottomMargin, Settings.OVERLAY_BUTTONS_BOTTOM_MARGIN.get().dip);
         }
     }
 

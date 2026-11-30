@@ -134,11 +134,6 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
         }
     }
 
-    /**
-     * The drawable of the icon, which is loaded again with the theme of the caller when there is one.
-     */
-    private int iconId;
-
     SettingsIconDrawable() {
         super(null);
     }
@@ -150,6 +145,7 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
      */
     abstract String[] getCandidates(String name, @Nullable String tag);
 
+    // The icons are filled with theme attributes, so they are loaded with the theme of the caller.
     @Override
     public void inflate(@NonNull Resources r, @NonNull XmlPullParser parser,
                         @NonNull AttributeSet attrs, @Nullable Resources.Theme theme)
@@ -163,7 +159,7 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
             for (String candidate : getCandidates(name, attrs.getAttributeValue(ANDROID_NAMESPACE, "tag"))) {
                 int id = ResourceUtils.getIdentifier(candidate, ResourceType.DRAWABLE);
                 if (id != 0) {
-                    iconId = id;
+                    Logger.printDebug(() -> "Settings icon of " + name + ": " + candidate);
                     setDrawable(r.getDrawable(id, theme));
                     return;
                 }
@@ -175,27 +171,8 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
         }
     }
 
-    // The icons are filled with theme attributes, and a drawable that is inflated has no theme. The framework
-    // gives the theme afterwards, which the icon needs to be loaded with: an icon that was loaded without one
-    // has fill colors that never resolve, and nothing is drawn.
-    @Override
-    public boolean canApplyTheme() {
-        return iconId != 0 || super.canApplyTheme();
-    }
-
-    @Override
-    public void applyTheme(@NonNull Resources.Theme theme) {
-        super.applyTheme(theme);
-        if (iconId == 0) return;
-
-        try {
-            setDrawable(theme.getResources().getDrawable(iconId, theme));
-        } catch (Exception ex) {
-            Logger.printException(() -> "Could not theme settings icon", ex);
-        }
-    }
-
-    // Resources caches drawables by their constant state, and a copy made from it would be empty.
+    // Resources caches drawables by their constant state, and a copy made from it would be empty or lose the theme
+    // of the caller, which the icons are filled with. Without one every load inflates the wrapper again.
     @Nullable
     @Override
     public ConstantState getConstantState() {

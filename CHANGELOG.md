@@ -30,7 +30,9 @@
   ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
 * **YouTube – Overlay buttons:** The overlay button **icon type** (Bold, Rounded, Thin), the **bottom margin**, the
   **wider between-buttons space** and **change top buttons** are now settings of the app in the **Overlay buttons**
-  section, and no longer options of the patch. The defaults are unchanged.
+  section, and no longer options of the patch. The defaults are unchanged. **Change top buttons** and **Bottom
+  margin** only show with the old player button style: the new player draws its own top icons and has no space
+  to change, so they did nothing there.
   ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
 * **YouTube – Visual preferences icons:** The **RVX settings menu icon**, **Apply to all settings** and the
   **Settings icon style** (Regular, Bold, Bold stock size, YouTube) are now settings of the app, in the theme

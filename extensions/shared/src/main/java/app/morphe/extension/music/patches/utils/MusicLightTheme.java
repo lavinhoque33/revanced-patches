@@ -42,6 +42,10 @@ public final class MusicLightTheme {
     private static final String HORIZONTAL_SHELF = "music_horizontal_shelf.";
     private static final String LIBRARY_CHIP_HEADER_TAG = "morphe_light_library_chip_header";
     static final String DETAIL_CHIP_HEADER_TAG = "morphe_light_detail_chip_header";
+    static final String DETAIL_BODY_TAG = "morphe_light_detail_body";
+    private static final String ROW_OVERLAY = "|music_overlay.";
+    private static final int STOCK_BLACK = 0xFF000000;
+    private static final int STOCK_BLACK4 = 0xFF030303;
     public static final String THEME_PREFERENCE_KEY = "morphe_dark_theme";
 
     static final String VALUE = "light";
@@ -149,6 +153,8 @@ public final class MusicLightTheme {
             return styleActionCardText(original);
         } else if (path != null && isPhotoCardText(path)) {
             return MusicLightDetailHeader.styleScrimText(original);
+        } else if (path != null && isRowOrdinal(path, presenter, original)) {
+            color = ElementTextColors.ROW_ORDINAL;
         } else if (path != null && isSpeedDialTitle(path)) {
             color = ElementTextColors.SPEED_DIAL_TITLE;
         } else {
@@ -186,6 +192,44 @@ public final class MusicLightTheme {
             if (LIBRARY_CHIP_HEADER_TAG.equals(tag) || DETAIL_CHIP_HEADER_TAG.equals(tag)) return true;
         }
         return false;
+    }
+
+    /** The track list under an album or playlist header, which sits on the page surface in Light. */
+    static boolean isDetailBodyHost(View presenter) {
+        for (Object host = presenter; host instanceof View view; host = view.getParent()) {
+            if (DETAIL_BODY_TAG.equals(view.getTag())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * The stock dark swatches of Elements fills. The chip strip supplies black4 despite the Light key. An album's
+     * swipeable track rows cover the page with opaque black, so under the track list both blacks become the page
+     * surface. The header keeps its black: it sits on artwork, and its pale text and glyphs expect it.
+     */
+    static int lithoFillColor(Drawable fill, int color) {
+        if (color != STOCK_BLACK4 && color != STOCK_BLACK) return color;
+
+        Drawable.Callback callback = fill.getCallback();
+        for (int depth = 0; depth < 8 && callback instanceof Drawable wrapper; depth++) {
+            callback = wrapper.getCallback();
+        }
+        if (!(callback instanceof View host)) return color;
+
+        boolean surface = color == STOCK_BLACK4 && isChipHeaderHost(host) || isDetailBodyHost(host);
+        return surface ? SURFACE : color;
+    }
+
+    /** The track number an album row draws over its missing artwork: pale in stock, unreadable on the surface. */
+    private static boolean isRowOrdinal(StringBuilder path, View presenter, CharSequence original) {
+        if (path.indexOf(ROW_OVERLAY) < 0 || !endsWith(path, "|TextType|") || !isDetailBodyHost(presenter)) {
+            return false;
+        }
+
+        for (int index = 0, length = original.length(); index < length; index++) {
+            if (!Character.isDigit(original.charAt(index))) return false;
+        }
+        return true;
     }
 
     /** The title and subtitle on the dark Home "New from" card, never the shelf's own heading. */
@@ -403,6 +447,7 @@ public final class MusicLightTheme {
         private static final ForegroundColorSpan SPEED_DIAL_TITLE = new ForegroundColorSpan(FOREGROUND);
         private static final ForegroundColorSpan CARD_ROW_TITLE =
                 new ForegroundColorSpan(MusicLightDetailHeader.PRIMARY);
+        private static final ForegroundColorSpan ROW_ORDINAL = new ForegroundColorSpan(FOREGROUND);
         private static final ForegroundColorSpan COMMENT_COMPOSER = new ForegroundColorSpan(0xFF41464C);
     }
 

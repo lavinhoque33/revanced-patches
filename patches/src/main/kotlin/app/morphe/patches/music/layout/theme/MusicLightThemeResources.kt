@@ -235,6 +235,8 @@ private fun ResourcePatchContext.addLightStyles() {
             )
             style("PositiveButtonStyle", listOf("android:textColor" to ACCENT))
             style("NegativeButtonStyle", listOf("android:textColor" to ACCENT))
+            // Dialog sheets without their own fill (the Charts country menu) take this style's background.
+            style("RemixBottomSheetDialogStyle", listOf("android:background" to RAISED))
         }
     }
 }
@@ -290,6 +292,8 @@ private fun ResourcePatchContext.addLightBrowseChrome() {
                 "@id/title_place_holder" ->
                     if (layout == "detail_page_tabbed_fragment") view.setAttribute("android:textColor", FOREGROUND)
                 "@id/header_container" -> view.setAttribute("android:tag", "morphe_light_detail_chip_header")
+                // The track list sits under the header; its Elements rows paint opaque black in stock.
+                "@id/content_container" -> view.setAttribute("android:tag", "morphe_light_detail_body")
             }
         }
     }
@@ -370,6 +374,13 @@ private fun ResourcePatchContext.addLightSearch() {
 
 private fun ResourcePatchContext.addLightSheets() {
     lightFill("context_menu_background", "@color/ytm_theme_main_color_primary", RAISED)
+    // The title's close button is tinted white in code, then given this ImageView, which applies its own tint last.
+    lightXml("layout", "generic_button_image_item") { view ->
+        if (view.resourceId() == "@id/generic_button_image_item") view.setAttribute("android:tint", FOREGROUND)
+    }
+    lightXml("layout", "music_menu_item_divider") { view ->
+        view.replaceAttribute("android:background", "@color/music_shelf_divider_white_15", DIVIDER)
+    }
     lightXml("layout", "music_menu_item") { view ->
         // Tint the row glyph, not its media thumbnail.
         if (view.resourceId() == "@id/icon") view.setAttribute("android:tint", FOREGROUND)

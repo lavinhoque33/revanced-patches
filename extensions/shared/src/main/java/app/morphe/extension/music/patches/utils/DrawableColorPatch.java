@@ -230,17 +230,9 @@ public class DrawableColorPatch {
     }
 
     public static int getLithoColor(Drawable fill, int colorValue) {
-        if (!MusicLightTheme.isEnabled()) return getLithoColor(colorValue);
-        // The Elements chip strips of the Library and of playlist and album pages supply the stock black4
-        // fill despite the Light key. Keep the same swatch on album headers, artwork scrims, and other hosts.
-        if (colorValue != 0xFF030303) return colorValue;
-
-        Drawable.Callback callback = fill.getCallback();
-        for (int depth = 0; depth < 8 && callback instanceof Drawable wrapper; depth++) {
-            callback = wrapper.getCallback();
-        }
-        return callback instanceof View view && MusicLightTheme.isChipHeaderHost(view)
-                ? MusicLightTheme.SURFACE : colorValue;
+        return MusicLightTheme.isEnabled()
+                ? MusicLightTheme.lithoFillColor(fill, colorValue)
+                : getLithoColor(colorValue);
     }
 
     /**

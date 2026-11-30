@@ -9,10 +9,16 @@
 package app.morphe.extension.music.patches.utils;
 
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
+import android.graphics.Rect;
+import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -93,12 +99,12 @@ public final class MusicLightDetailHeader {
 
     static void bindHeader(ViewGroup elements) {
         ToolbarTint tint = new ToolbarTint();
-        ChipStripBlend blend = new ChipStripBlend();
+        HeaderFade fade = new HeaderFade();
         elements.addOnAttachStateChangeListener(tint);
-        elements.addOnAttachStateChangeListener(blend);
+        elements.addOnAttachStateChangeListener(fade);
         if (elements.isAttachedToWindow()) {
             tint.onViewAttachedToWindow(elements);
-            blend.onViewAttachedToWindow(elements);
+            fade.onViewAttachedToWindow(elements);
         }
     }
 
@@ -182,78 +188,123 @@ public final class MusicLightDetailHeader {
     }
 
     /**
-     * The header ends in a dark scrim and the chip strip below it sits on the page surface. While the header is
-     * expanded, fade the strip's top edge out of the scrim. A strip pinned under the toolbar stays flat.
+     * The artwork behind a cover header carries its own dark scrim, and the track list below it sits on the page
+     * surface. Fade the bottom of that artwork into the surface instead of ending the scrim in a hard edge. The
+     * title and the action row are drawn above the artwork and keep their pale roles.
      */
-    private static final class ChipStripBlend implements View.OnAttachStateChangeListener,
-            ViewTreeObserver.OnPreDrawListener {
-        private static final int SCRIM = 0xFF030303;
-        private static final int CLEAR = 0x00030303;
-        private static final int PINNED_TOLERANCE_PX = 2;
-
-        private final int[] stripPosition = new int[2];
-        private final int[] toolbarPosition = new int[2];
-        private View strip;
-        private View toolbar;
-        private Drawable blend;
-        private boolean blended;
+    private static final class HeaderFade implements View.OnAttachStateChangeListener,
+            ViewTreeObserver.OnGlobalLayoutListener {
+        private ViewGroup elements;
+        private ImageView backdrop;
+        private Drawable fade;
 
         @Override
-        public void onViewAttachedToWindow(View elements) {
-            if (!(elements.getParent() instanceof View header) || !(header.getParent() instanceof View collapsing)
-                    || collapsing.getId() != ToolbarTint.COLLAPSING_TOOLBAR) return;
+        public void onViewAttachedToWindow(View view) {
+            if (!(view instanceof ViewGroup group) || !(group.getParent() instanceof View header)
+                    || !(header.getParent() instanceof View parent)
+                    || parent.getId() != ToolbarTint.COLLAPSING_TOOLBAR) return;
 
-            View bar = collapsing.findViewById(ToolbarTint.TOOLBAR);
-            View chips = findChipStrip(collapsing);
-            if (bar == null || chips == null) return;
-
-            toolbar = bar;
-            strip = chips;
-            // Four stops fade only the top third of the strip, above the chips.
-            blend = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{SCRIM, CLEAR, CLEAR, CLEAR});
-            strip.getViewTreeObserver().addOnPreDrawListener(this);
+            elements = group;
+            fade = new SurfaceFade(group.getResources().getDisplayMetrics().density);
+            group.getViewTreeObserver().addOnGlobalLayoutListener(this);
         }
 
         @Override
-        public void onViewDetachedFromWindow(View elements) {
-            if (strip == null) return;
+        public void onViewDetachedFromWindow(View view) {
+            if (elements == null) return;
 
-            ViewTreeObserver observer = strip.getViewTreeObserver();
-            if (observer.isAlive()) observer.removeOnPreDrawListener(this);
-            if (blended) strip.setForeground(null);
-            strip = null;
-            toolbar = null;
-            blend = null;
-            blended = false;
+            ViewTreeObserver observer = elements.getViewTreeObserver();
+            if (observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
+            release();
+            elements = null;
+            fade = null;
         }
 
         @Override
-        public boolean onPreDraw() {
-            if (strip == null) return true;
-
-            boolean expanded = strip.getHeight() > 0 && strip.isShown() && isBelowToolbar();
-            if (expanded != blended) {
-                strip.setForeground(expanded ? blend : null);
-                blended = expanded;
+        public void onGlobalLayout() {
+            ImageView current = findBackdrop(elements);
+            if (current != backdrop) {
+                release();
+                backdrop = current;
             }
-            return true;
+            if (backdrop != null && backdrop.getForeground() == null) backdrop.setForeground(fade);
         }
 
-        private boolean isBelowToolbar() {
-            strip.getLocationInWindow(stripPosition);
-            toolbar.getLocationInWindow(toolbarPosition);
-            return stripPosition[1] > toolbarPosition[1] + toolbar.getHeight() + PINNED_TOLERANCE_PX;
+        private void release() {
+            if (backdrop != null && backdrop.getForeground() == fade) backdrop.setForeground(null);
+            backdrop = null;
         }
 
-        private static View findChipStrip(View collapsing) {
-            if (!(collapsing.getParent() instanceof ViewGroup appBar)) return null;
+        /** The same two shapes the dark theme finds: an album's artwork, and a playlist's inside its holder. */
+        private static ImageView findBackdrop(ViewGroup elements) {
+            if (!(elements.getChildAt(0) instanceof ViewGroup first)) return null;
 
-            for (int index = 0, count = appBar.getChildCount(); index < count; index++) {
-                View child = appBar.getChildAt(index);
-                if (MusicLightTheme.DETAIL_CHIP_HEADER_TAG.equals(child.getTag())) return child;
+            View second = first.getChildAt(0);
+            final ImageView image;
+            if (second instanceof ImageView album) {
+                image = album;
+            } else if (second instanceof ViewGroup holder && holder.getChildCount() == 1
+                    && holder.getChildAt(0) instanceof ImageView playlist) {
+                image = playlist;
+            } else {
+                return null;
             }
-            return null;
+
+            // The Elements layout reuses this view for buttons. Only the artwork sits in a plain, unlabeled parent.
+            return image.getParent() instanceof View parent && parent.getContentDescription() != null ? null : image;
+        }
+    }
+
+    /** Transparent at the top of a short band along the bottom edge, ending in the page surface. */
+    private static final class SurfaceFade extends Drawable {
+        private static final float BAND_DP = 72f;
+        private static final int STEPS = 8;
+        private static final int SURFACE_RGB = MusicLightTheme.SURFACE & 0x00FFFFFF;
+
+        private final float bandPixels;
+        private final Paint paint = new Paint();
+
+        SurfaceFade(float density) {
+            bandPixels = BAND_DP * density;
+        }
+
+        @Override
+        protected void onBoundsChange(Rect bounds) {
+            float top = bandTop(bounds);
+            int[] colors = new int[STEPS + 1];
+            float[] stops = new float[STEPS + 1];
+            for (int step = 0; step <= STEPS; step++) {
+                float position = step / (float) STEPS;
+                // Ease in, so the artwork stays clear behind the action row.
+                colors[step] = (Math.round(255 * position * position) << 24) | SURFACE_RGB;
+                stops[step] = position;
+            }
+            paint.setShader(new LinearGradient(0, top, 0, bounds.bottom, colors, stops, Shader.TileMode.CLAMP));
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            Rect bounds = getBounds();
+            canvas.drawRect(bounds.left, bandTop(bounds), bounds.right, bounds.bottom, paint);
+        }
+
+        private float bandTop(Rect bounds) {
+            return bounds.bottom - Math.min(bandPixels, bounds.height());
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter filter) {
+            paint.setColorFilter(filter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
         }
     }
 }

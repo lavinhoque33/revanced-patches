@@ -14,6 +14,7 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -280,6 +281,72 @@ public class MusicLightThemeElementsTest {
     }
 
     @Test
+    public void albumBodyHostIsTheTaggedAncestorOnly() {
+        FrameLayout body = new FrameLayout(RuntimeEnvironment.getApplication());
+        View row = new View(body.getContext());
+        body.addView(row);
+
+        assertFalse(MusicLightTheme.isDetailBodyHost(row));
+        body.setTag(MusicLightTheme.DETAIL_BODY_TAG);
+        assertTrue(MusicLightTheme.isDetailBodyHost(row));
+        assertFalse(MusicLightTheme.isDetailBodyHost(new View(body.getContext())));
+        assertFalse(MusicLightTheme.isDetailBodyHost(null));
+    }
+
+    @Test
+    public void albumBodyFillsTurnSurfaceWhileTheHeaderAndOtherPagesKeepTheirBlack() {
+        FrameLayout body = new FrameLayout(RuntimeEnvironment.getApplication());
+        body.setTag(MusicLightTheme.DETAIL_BODY_TAG);
+        View row = new View(body.getContext());
+        body.addView(row);
+        FrameLayout chips = new FrameLayout(body.getContext());
+        chips.setTag(MusicLightTheme.DETAIL_CHIP_HEADER_TAG);
+        View chip = new View(body.getContext());
+        chips.addView(chip);
+        View header = new View(body.getContext());
+        ColorDrawable inner = new ColorDrawable();
+        InsetDrawable wrapper = new InsetDrawable(inner, 0);
+        wrapper.setCallback(row);
+
+        assertEquals(MusicLightTheme.SURFACE, MusicLightTheme.lithoFillColor(fillOf(row), 0xFF000000));
+        assertEquals(MusicLightTheme.SURFACE, MusicLightTheme.lithoFillColor(fillOf(row), 0xFF030303));
+        assertEquals(MusicLightTheme.SURFACE, MusicLightTheme.lithoFillColor(inner, 0xFF000000));
+        assertSame(wrapper, inner.getCallback());
+        assertEquals(0xFF212121, MusicLightTheme.lithoFillColor(fillOf(row), 0xFF212121));
+        // The chip strip keeps converting only the 030303 swatch, as before.
+        assertEquals(MusicLightTheme.SURFACE, MusicLightTheme.lithoFillColor(fillOf(chip), 0xFF030303));
+        assertEquals(0xFF000000, MusicLightTheme.lithoFillColor(fillOf(chip), 0xFF000000));
+        assertEquals(0xFF000000, MusicLightTheme.lithoFillColor(fillOf(header), 0xFF000000));
+        assertEquals(0xFF030303, MusicLightTheme.lithoFillColor(new ColorDrawable(), 0xFF030303));
+    }
+
+    @Test
+    public void albumTrackNumbersTurnDarkOnlyInTheLightBodyAndOnlyWhenTheyAreDigits() {
+        FrameLayout body = new FrameLayout(RuntimeEnvironment.getApplication());
+        body.setTag(MusicLightTheme.DETAIL_BODY_TAG);
+        View row = new View(body.getContext());
+        body.addView(row);
+        View elsewhere = new View(body.getContext());
+        StringBuilder overlay = new StringBuilder("music_list_item.eml-fe|f396c6c35f61ad9|CellType|"
+                + "ContainerType|ContainerType|ContainerType|ContainerType|music_overlay.eml-fe|1b05e6fa09194b20|"
+                + "ContainerType|ContainerType|TextType|");
+
+        Spanned styled = (Spanned) MusicLightTheme.styleElementsText(overlay, row, "12");
+        assertEquals(MusicLightTheme.FOREGROUND,
+                styled.getSpans(0, 2, ForegroundColorSpan.class)[0].getForegroundColor());
+
+        CharSequence duration = "3:45";
+        assertSame(duration, MusicLightTheme.styleElementsText(overlay, row, duration));
+        CharSequence number = "12";
+        assertSame(number, MusicLightTheme.styleElementsText(overlay, elsewhere, number));
+        assertSame(number, MusicLightTheme.styleElementsText(new StringBuilder("music_list_item.eml-fe|TextType|"),
+                row, number));
+
+        setStartupTheme("dark");
+        assertSame(number, MusicLightTheme.styleElementsText(overlay, row, number));
+    }
+
+    @Test
     public void newFromCardTextTurnsPaleWhileTheSubtitleHeadingAndOtherCardsStay() {
         String card = "music_action_card_shelf.eml-fe|506fd1573317eed2|CellType|"
                 + "music_horizontal_action_card.eml-fe|21f460b1a61c3e3f|ContainerType|ContainerType|"
@@ -472,5 +539,11 @@ public class MusicLightThemeElementsTest {
 
     private static void setStartupTheme(String value) {
         ReflectionHelpers.setStaticField(MusicLightTheme.class, "startupTheme", value);
+    }
+
+    private static ColorDrawable fillOf(View host) {
+        ColorDrawable fill = new ColorDrawable();
+        fill.setCallback(host);
+        return fill;
     }
 }

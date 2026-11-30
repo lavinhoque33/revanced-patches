@@ -125,9 +125,15 @@ public final class OverlayButtonsLayout {
         float bottomMarginDip = Settings.OVERLAY_BUTTONS_BOTTOM_MARGIN.get().dip;
         boolean widerSpace = Settings.OVERLAY_BUTTONS_WIDER_SPACE.get();
 
+        // The margin view is next to the buttons, which is not always inside the view that was inflated.
         View bottomMargin = findView(controlsView, BOTTOM_MARGIN_ID);
+        if (bottomMargin == null) {
+            bottomMargin = findView(controlsView.getRootView(), BOTTOM_MARGIN_ID);
+        }
         if (bottomMargin != null) {
             setHeight(bottomMargin, bottomMarginDip);
+        } else {
+            Logger.printDebug(() -> "Overlay buttons bottom margin view not found");
         }
 
         View row = findView(controlsView, ROW_ID);

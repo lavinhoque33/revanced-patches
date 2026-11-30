@@ -50,7 +50,6 @@ import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 
 import java.io.IOException;
-import java.util.function.Supplier;
 
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceType;
@@ -90,11 +89,6 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
 
             return new String[]{shared + style.suffix, shared + SettingsIconStyle.REGULAR.suffix};
         }
-
-        @Override
-        Supplier<SettingsIconDrawable> getFactory() {
-            return PreferenceIcon::new;
-        }
     }
 
     /**
@@ -124,11 +118,6 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
                     defaultIcon + SettingsIconStyle.REGULAR.suffix
             };
         }
-
-        @Override
-        Supplier<SettingsIconDrawable> getFactory() {
-            return RvxSettingsMenuIcon::new;
-        }
     }
 
     /**
@@ -143,12 +132,12 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
                     name + SettingsIconStyle.REGULAR.suffix
             };
         }
-
-        @Override
-        Supplier<SettingsIconDrawable> getFactory() {
-            return ToolbarIcon::new;
-        }
     }
+
+    /**
+     * The drawable of the icon, which is loaded again with the theme of the caller when there is one.
+     */
+    private int iconId;
 
     SettingsIconDrawable() {
         super(null);
@@ -161,12 +150,6 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
      */
     abstract String[] getCandidates(String name, @Nullable String tag);
 
-    /**
-     * Makes another icon of the same kind, for a copy of a drawable that has this icon.
-     */
-    abstract Supplier<SettingsIconDrawable> getFactory();
-
-    // The icons are tinted with theme attributes, so they are loaded with the theme of the caller.
     @Override
     public void inflate(@NonNull Resources r, @NonNull XmlPullParser parser,
                         @NonNull AttributeSet attrs, @Nullable Resources.Theme theme)
@@ -180,24 +163,43 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
             for (String candidate : getCandidates(name, attrs.getAttributeValue(ANDROID_NAMESPACE, "tag"))) {
                 int id = ResourceUtils.getIdentifier(candidate, ResourceType.DRAWABLE);
                 if (id != 0) {
+                    iconId = id;
                     setDrawable(r.getDrawable(id, theme));
                     return;
                 }
             }
+
+            Logger.printDebug(() -> "Settings icon not found for: " + name);
         } catch (Exception ex) {
             Logger.printException(() -> "Could not load settings icon: " + name, ex);
         }
     }
 
-    // A selector shares the icons it has between its copies when an icon has no constant state,
-    // so the icon makes the constant state of the icon it shows.
+    // The icons are filled with theme attributes, and a drawable that is inflated has no theme. The framework
+    // gives the theme afterwards, which the icon needs to be loaded with: an icon that was loaded without one
+    // has fill colors that never resolve, and nothing is drawn.
+    @Override
+    public boolean canApplyTheme() {
+        return iconId != 0 || super.canApplyTheme();
+    }
+
+    @Override
+    public void applyTheme(@NonNull Resources.Theme theme) {
+        super.applyTheme(theme);
+        if (iconId == 0) return;
+
+        try {
+            setDrawable(theme.getResources().getDrawable(iconId, theme));
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not theme settings icon", ex);
+        }
+    }
+
+    // Resources caches drawables by their constant state, and a copy made from it would be empty.
     @Nullable
     @Override
     public ConstantState getConstantState() {
-        Drawable icon = getDrawable();
-        ConstantState iconState = icon == null ? null : icon.getConstantState();
-
-        return iconState == null ? null : new IconState(getFactory(), iconState);
+        return null;
     }
 
     @NonNull
@@ -208,36 +210,5 @@ public abstract class SettingsIconDrawable extends DrawableWrapper {
             drawable.mutate();
         }
         return this;
-    }
-
-    private static final class IconState extends ConstantState {
-        private final Supplier<SettingsIconDrawable> factory;
-        private final ConstantState iconState;
-
-        IconState(Supplier<SettingsIconDrawable> factory, ConstantState iconState) {
-            this.factory = factory;
-            this.iconState = iconState;
-        }
-
-        @NonNull
-        @Override
-        public Drawable newDrawable() {
-            SettingsIconDrawable drawable = factory.get();
-            drawable.setDrawable(iconState.newDrawable());
-            return drawable;
-        }
-
-        @NonNull
-        @Override
-        public Drawable newDrawable(@Nullable Resources res) {
-            SettingsIconDrawable drawable = factory.get();
-            drawable.setDrawable(iconState.newDrawable(res));
-            return drawable;
-        }
-
-        @Override
-        public int getChangingConfigurations() {
-            return iconState.getChangingConfigurations();
-        }
     }
 }

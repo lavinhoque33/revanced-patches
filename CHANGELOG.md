@@ -52,6 +52,11 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Settings shortcut:** The gear of **Show settings shortcut** now has the same weight as the
+  bell and Search icons next to it. On YouTube Music 9.15 it was drawn thinner than the other toolbar icons. It
+  follows the icon style the app uses, so it stays in step when YouTube changes that style. The **Bold** icon
+  style of the patch still draws the thick gear.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
 * **YouTube – Glass menus:** With **Glass menus** on, the **Listen while on-the-go with Premium** card that the
   player's gear menu opens in fullscreen now stays frosted over the video, like the player's other menus. It used to
   frost while loading and then turn into an opaque black card when its content arrived. Turned off, or where blur is

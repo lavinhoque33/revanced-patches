@@ -99,15 +99,20 @@ public class PlaylistPageTest {
         assertEquals(List.of(FIRST, GHOST, THIRD), page.videoIds());
     }
 
-    @Test public void aRowWithoutAVideoIdThatIsNotGreyedOutFailsThePage() throws Exception {
-        JSONObject broken = new JSONObject().put("musicTwoColumnItemRenderer", new JSONObject()
-                .put("playlistItemData", new JSONObject().put("playlistSetVideoId", "set-broken")));
-        try {
-            PlaylistPage.read(firstPage(track(FIRST), broken));
-            fail("a malformed row must fail the page");
-        } catch (IOException expected) {
-            assertTrue(expected.getMessage().contains("no video id"));
-        }
+    @Test public void aPlaylistRowWithoutAVideoIdKeepsItsPlaceWithoutStoppingDownloads() throws Exception {
+        JSONObject row = new JSONObject().put("musicTwoColumnItemRenderer", new JSONObject()
+                .put("playlistItemData", new JSONObject().put("playlistSetVideoId", "set-unavailable")));
+        PlaylistPage.Page page = PlaylistPage.read(firstPage(track(FIRST), row, track(SECOND)));
+
+        assertEquals(List.of(FIRST, GHOST, SECOND), page.videoIds());
+        assertEquals(List.of(FIRST, SECOND), PlaylistPage.available(page.videoIds()));
+    }
+
+    @Test public void anEmptyReplayMixContinuationKeepsTracksFromTheFirstPage() throws Exception {
+        List<String> tracks = PlaylistPage.readPlaylist("RDTMAK-test",
+                firstPage(track(FIRST), continuationItem("page-2")), token -> new JSONObject());
+
+        assertEquals(List.of(FIRST), tracks);
     }
 
     @Test public void aGreyedOutRowThatNamesAVideoIsStillATrack() throws Exception {

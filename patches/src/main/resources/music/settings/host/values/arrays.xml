@@ -94,18 +94,21 @@
         <item>Seal</item>
         <item>Tubular</item>
         <item>YTDLnis</item>
+        <item>YTindir</item>
     </string-array>
     <string-array name="revanced_external_downloader_package_name">
         <item>org.schabi.newpipe</item>
         <item>com.junkfood.seal</item>
         <item>org.polymorphicshade.tubular</item>
         <item>com.deniscerri.ytdl</item>
+        <item>com.rl.ytindr</item>
     </string-array>
     <string-array name="revanced_external_downloader_website">
         <item>https://github.com/TeamNewPipe/NewPipe/releases/latest</item>
         <item>https://github.com/JunkFood02/Seal/releases/latest</item>
         <item>https://github.com/polymorphicshade/Tubular/releases/latest</item>
         <item>https://github.com/deniscerri/ytdlnis/releases/latest</item>
+        <item>https://github.com/RAMiK4/ytindir/releases/latest</item>
     </string-array>
     <string-array name="revanced_return_youtube_username_display_format_entries">
         <item>@string/revanced_return_youtube_username_display_format_username_only</item>

@@ -227,45 +227,54 @@
         <item>Seal</item>
         <item>Tubular</item>
         <item>YTDLnis</item>
+        <item>YTindir</item>
     </string-array>
     <string-array name="revanced_external_downloader_video_package_name">
         <item>org.schabi.newpipe</item>
         <item>com.junkfood.seal</item>
         <item>org.polymorphicshade.tubular</item>
         <item>com.deniscerri.ytdl</item>
+        <item>com.rl.ytindr</item>
     </string-array>
     <string-array name="revanced_external_downloader_video_website">
         <item>https://github.com/TeamNewPipe/NewPipe/releases/latest</item>
         <item>https://github.com/JunkFood02/Seal/releases/latest</item>
         <item>https://github.com/polymorphicshade/Tubular/releases/latest</item>
         <item>https://github.com/deniscerri/ytdlnis/releases/latest</item>
+        <item>https://github.com/RAMiK4/ytindir/releases/latest</item>
     </string-array>
     <string-array name="revanced_external_downloader_video_long_press_label">
         <item>NewPipe</item>
         <item>Seal</item>
         <item>Tubular</item>
         <item>YTDLnis</item>
+        <item>YTindir</item>
     </string-array>
     <string-array name="revanced_external_downloader_video_long_press_package_name">
         <item>org.schabi.newpipe</item>
         <item>com.junkfood.seal</item>
         <item>org.polymorphicshade.tubular</item>
         <item>com.deniscerri.ytdl</item>
+        <item>com.rl.ytindr</item>
     </string-array>
     <string-array name="revanced_external_downloader_video_long_press_website">
         <item>https://github.com/TeamNewPipe/NewPipe/releases/latest</item>
         <item>https://github.com/JunkFood02/Seal/releases/latest</item>
         <item>https://github.com/polymorphicshade/Tubular/releases/latest</item>
         <item>https://github.com/deniscerri/ytdlnis/releases/latest</item>
+        <item>https://github.com/RAMiK4/ytindir/releases/latest</item>
     </string-array>
     <string-array name="revanced_external_downloader_playlist_label">
         <item>YTDLnis</item>
+        <item>YTindir</item>
     </string-array>
     <string-array name="revanced_external_downloader_playlist_package_name">
         <item>com.deniscerri.ytdl</item>
+        <item>com.rl.ytindr</item>
     </string-array>
     <string-array name="revanced_external_downloader_playlist_website">
         <item>https://github.com/deniscerri/ytdlnis/releases/latest</item>
+        <item>https://github.com/RAMiK4/ytindir/releases/latest</item>
     </string-array>
     <string-array name="revanced_overlay_buttons_icon_type_entries">
         <item>@string/revanced_overlay_buttons_icon_type_entry_bold</item>

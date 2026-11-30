@@ -41,6 +41,10 @@
 * **YouTube – Settings:** The name of the RVX entry in the settings of the app is changed only in the app settings,
   in the theme settings. The patch option for the name was removed.
   ([#106](https://github.com/lavinhoque33/revanced-patches/issues/106))
+* **YouTube & YouTube Music – Downloads:** **YTindir**, a YTDLnis fork, is now in the list of external downloaders
+  next to YTDLnis. In YouTube it can be picked for videos, for long presses on the download button and for
+  playlists; if it is not installed, the prompt opens its download page.
+  ([#103](https://github.com/lavinhoque33/revanced-patches/issues/103))
 
 ### Bug Fixes
 

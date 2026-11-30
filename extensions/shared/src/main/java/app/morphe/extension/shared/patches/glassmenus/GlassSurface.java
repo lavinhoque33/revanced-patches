@@ -56,8 +56,7 @@ import app.morphe.extension.shared.utils.Logger;
 
 @RequiresApi(Build.VERSION_CODES.S)
 final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
-    /** PLAYER_PANEL is a panel inside the activity, over the player video, which no dialog window hosts. */
-    enum Shape { BOTTOM_SHEET, WINDOW_PANEL, ROUNDED, LANDSCAPE_PLAYER, POPUP, PLAYLIST_LIST, FLAT, PLAYER_PANEL }
+    enum Shape { BOTTOM_SHEET, WINDOW_PANEL, ROUNDED, LANDSCAPE_PLAYER, POPUP, PLAYLIST_LIST, FLAT }
 
     private record Fill(View host, Drawable drawable, boolean litho) { }
 
@@ -71,10 +70,6 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private static final Map<View, WeakReference<GlassSurface>> tracked = new WeakHashMap<>();
     private static volatile int visibleSurfaces;
     private static volatile int unhostedTraceLines;
-    /** A sheet logs its view tree this many times: while it loads, and after its content has mounted. */
-    private static final int TREE_DUMP_LIMIT = 3;
-    private static final int TREE_NODE_LIMIT = 90;
-    private static final long TREE_DUMP_DELAY_MS = 700;
 
     private final View view;
     private final View foreground;
@@ -128,8 +123,6 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private boolean guessedPanel;
     private int traceLines;
     private String lastOutcome = "";
-    private int treeDumps;
-    private int dumpedHeight = -1;
     private boolean inactiveTraced;
     @Nullable private WindowDim windowDim;
     private int appliedRadius;
@@ -153,16 +146,6 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         if (beforeShow) surface.prepareDimBeforeShow();
         view.addOnAttachStateChangeListener(surface);
         if (view.isAttachedToWindow()) surface.onViewAttachedToWindow(view);
-    }
-
-    /** Stops frosting a host that outlives its panel. The stock background and every hidden fill return. */
-    static void release(View view) {
-        WeakReference<GlassSurface> reference = tracked.remove(view);
-        GlassSurface surface = reference == null ? null : reference.get();
-        if (surface == null) return;
-
-        view.removeOnAttachStateChangeListener(surface);
-        surface.onViewDetachedFromWindow(view);
     }
 
     @Nullable
@@ -328,8 +311,6 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         traceLines = 0;
         lastOutcome = "";
         inactiveTraced = false;
-        treeDumps = 0;
-        dumpedHeight = -1;
     }
 
     /**
@@ -355,7 +336,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             }
         };
         root.getViewTreeObserver().addOnPreDrawListener(adopt);
-        Logger.printDebug(() -> "Glass handoff: " + GlassTrace.view(column) + " left " + GlassTrace.view(root));
+        Logger.printDebug(() -> "Glass handoff: " + describeSheetView(column) + " left " + describeSheetView(root));
     }
 
     private void adoptReplacement(ViewGroup root, View removed, @Nullable WindowDim dim) {
@@ -365,7 +346,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         boolean adoptable = column != null && column != removed
                 && GlassMenusPatch.isLandscapePlayerSheetColumn(column);
         Logger.printDebug(() -> "Glass handoff: " + (adoptable ? "adopting " : "not adopting ")
-                + (column == null ? root.getChildCount() + " children" : GlassTrace.view(column)));
+                + (column == null ? root.getChildCount() + " children" : describeSheetView(column)));
         if (!adoptable) return;
 
         apply(column, column, window, owner, Shape.LANDSCAPE_PLAYER, false);
@@ -376,6 +357,12 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         // The old surface restored the window dim as it detached; the new one takes it over again.
         if (surface.windowDim == null) surface.windowDim = dim;
         surface.onPreDraw();
+    }
+
+    private static String describeSheetView(View node) {
+        Class<?> type = node.getClass();
+        return type.getSimpleName() + ">" + type.getSuperclass().getSimpleName() + " "
+                + node.getWidth() + "x" + node.getHeight();
     }
 
     private void stopObserving() {
@@ -444,8 +431,6 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     public boolean onPreDraw() {
         if (failed || observer == null || view.getWindowVisibility() != View.VISIBLE) return true;
 
-        scheduleTreeDump();
-
         try {
             if (backdropDirty) {
                 backdropDirty = false;
@@ -482,7 +467,6 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
                 || window.getAttributes().height != WindowManager.LayoutParams.WRAP_CONTENT
                 || !isKnownSolidPanel(stockColor))) {
             // The subclass has completed its synchronous show setup and this is not a known panel.
-            traceOutcome("is not a known window panel");
             deactivate();
             stopObserving();
             return;
@@ -569,8 +553,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private boolean prepareRegion(int blurRadius, boolean layout) {
         if (!regionChecked) {
             regionChecked = true;
-            region = BlurRegion.create(view, foreground, owner, BaseThemeUtils.getAppBackgroundColor(),
-                    shape == Shape.PLAYER_PANEL);
+            region = BlurRegion.create(view, foreground, owner, BaseThemeUtils.getAppBackgroundColor());
         }
         return region != null && region.prepare(panel, blurRadius, layout);
     }
@@ -598,7 +581,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         Drawable basis = null;
         boolean knownStock = isKnownSolidPanel(stockColor);
 
-        if (shape == Shape.BOTTOM_SHEET || shape == Shape.PLAYER_PANEL || (shape == Shape.POPUP && !knownStock)) {
+        if (shape == Shape.BOTTOM_SHEET || (shape == Shape.POPUP && !knownStock)) {
             // Use the mounted panel, not its host's transparent margins or disjoint decorations.
             basis = largestFill(viewFills, null);
             basis = largestFill(lithoFills, basis);
@@ -801,39 +784,6 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         Logger.printDebug(() -> "Glass first-open: " + shape + " inactive, systemBlur=" + systemBlur
                 + ", powerSaver=" + powerSaver + ", enabled=" + GlassMenusPatch.isEnabled()
                 + ", installed=" + installed);
-    }
-
-    /** Debug aid: logs the view tree of a landscape player sheet while it loads and once its content mounted. */
-    private void scheduleTreeDump() {
-        int height = view.getHeight();
-        if (shape != Shape.LANDSCAPE_PLAYER || treeDumps >= TREE_DUMP_LIMIT || height <= 0 || height == dumpedHeight) {
-            return;
-        }
-
-        dumpedHeight = height;
-        treeDumps++;
-        String reason = "host " + view.getWidth() + "x" + height;
-        // Litho mounts a sheet's content a frame or two after the host has its final size.
-        view.postDelayed(() -> dumpTree(reason), TREE_DUMP_DELAY_MS);
-    }
-
-    private void dumpTree(String reason) {
-        if (!view.isAttachedToWindow()) return;
-
-        Logger.printDebug(() -> "Glass tree " + shape + " (" + reason + "): installed=" + installed
-                + ", systemBlur=" + systemBlur + ", powerSaver=" + powerSaver + ", failed=" + failed
-                + ", hidden=" + hidden.size() + ", viewFills=" + describeFills(viewFills)
-                + ", lithoFills=" + lithoFills.size() + ", panel=" + panel.toShortString()
-                + ", background=" + GlassTrace.drawable(view.getBackground())
-                + ", region=" + describeRegion() + ", windowVisibility=" + view.getWindowVisibility());
-        GlassTrace.tree(view, TREE_NODE_LIMIT);
-    }
-
-    private String describeRegion() {
-        if (region == null) return "none";
-
-        return "v" + region.renderVersion() + (region.awaitsSnapshot() ? " awaiting" : "")
-                + (region.hasFailedCopy() ? " failed" : "");
     }
 
     private void updateHiddenFills() {

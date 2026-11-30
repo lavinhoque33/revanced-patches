@@ -13,7 +13,6 @@
 package app.morphe.patches.youtube.layout.glassmenus
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.InstructionLocation.MatchAfterWithin
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -92,25 +91,6 @@ private object SheetContentViewFingerprint : Fingerprint(
 )
 
 /**
- * The Premium controls engagement panel ("Listen while on-the-go with Premium") builds its header title from a
- * layout of its own. Only that panel's header builder sets this layout on the title ViewStub, so the ViewStub's
- * parent is part of a header that is attached for exactly as long as the panel is open. Older versions return
- * the header from this method, newer ones store it, so the return type is not matched.
- */
-private object PremiumControlsTitleFingerprint : Fingerprint(
-    parameters = listOf("Landroid/content/Context;"),
-    filters = listOf(
-        resourceLiteral(LAYOUT, "engagement_panel_premium_controls_title_container"),
-        methodCall(
-            opcode = Opcode.INVOKE_VIRTUAL,
-            definingClass = "Landroid/view/ViewStub;",
-            name = "setLayoutResource",
-            location = MatchAfterImmediately(),
-        ),
-    ),
-)
-
-/**
  * The player's Gear, Quality, Playback speed and Captions action sheets extend one fragment base, which builds
  * the rounded panel inside a FrameLayout host and returns that host. The Gear fragment leads to it, and the
  * hook then marks every landscape sheet built there; each one still has to pass the extension's panel checks.
@@ -134,22 +114,6 @@ private fun BytecodePatchContext.hookLandscapePlayerSheets() {
         returnIndex,
         "invoke-static/range {v$register .. v$register}, " +
             "$GLASS_MENUS_EXTENSION->markLandscapePlayerSheetView(Landroid/view/View;)V",
-    )
-}
-
-/** The panel is a view in the activity, so none of the dialog, popup or sheet hooks see it. */
-private fun BytecodePatchContext.hookPremiumControlsPanel() {
-    val title = PremiumControlsTitleFingerprint.matchAllOrNull()?.singleOrNull()
-    if (title == null) {
-        printWarn("Glass menus: Premium controls panel hook is unavailable; that panel keeps its stock look.")
-        return
-    }
-
-    val setLayoutIndex = title.instructionMatches.last().index
-    val stub = title.method.getInstruction<FiveRegisterInstruction>(setLayoutIndex).registerC
-    title.method.addInstruction(
-        setLayoutIndex,
-        "invoke-static/range {v$stub .. v$stub}, $GLASS_MENUS_EXTENSION->onPremiumControlsTitle(Landroid/view/View;)V",
     )
 }
 
@@ -198,7 +162,6 @@ val glassMenusPatch = bytecodePatch(GLASS_MENUS_NAME, GLASS_MENUS_DESCRIPTION) {
         }
 
         hookLandscapePlayerSheets()
-        hookPremiumControlsPanel()
 
         addPreference(arrayOf("PREFERENCE_SCREEN: GENERAL", "SETTINGS: GLASS_MENUS"))
     }

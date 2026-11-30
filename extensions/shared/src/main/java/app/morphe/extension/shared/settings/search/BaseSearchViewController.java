@@ -348,13 +348,19 @@ public abstract class BaseSearchViewController {
             return false;
         });
 
-        // Set bold icon if needed.
         MenuItem search = toolbar.getMenu().findItem(ID_ACTION_SEARCH);
-        search.setIcon(getSearchIconDrawable());
+        search.setIcon(createSearchIcon());
         search.setContentDescription(String.format(
                 getString("revanced_settings_search_title"),
                 SettingsNamePatch.getSettingsName()
         ));
+    }
+
+    /**
+     * The icon of the search action of the toolbar, in the color of the toolbar.
+     */
+    protected Drawable createSearchIcon() {
+        return getSearchIconDrawable();
     }
 
     /**

@@ -55,8 +55,6 @@ import org.w3c.dom.Element
 
 private const val ICONS_DIRECTORY = "youtube/visual/icons"
 
-private const val TOOLBAR_ICON_CLASS = "app.morphe.extension.youtube.settings.icons.SettingsIconDrawable"
-
 private const val REGULAR_STYLE = "regular"
 private const val BOLD_STYLE = "bold"
 private const val BOLD_STOCK_STYLE = "bold_stock"
@@ -117,7 +115,7 @@ val visualPreferencesIconsPatch = resourcePatch(
     finalize {
         addYouTubeScreenIcons(allPreferenceIcons, sponsorBlockDetailIconSources.keys)
 
-        wrapSettingsToolbarIcons()
+        addBoldSettingsToolbarIcons()
 
         // region set visual preferences icon
 
@@ -304,8 +302,11 @@ private fun ResourcePatchContext.writeIconArrays() {
     }
 }
 
-/** The toolbar of the settings has the icons of the extension, which are bold for every style but the regular one. */
-private fun ResourcePatchContext.wrapSettingsToolbarIcons() {
+/**
+ * The toolbar of the settings has the regular icons of the extension, and the app sets the bold ones beside them for
+ * every style but the regular one. They are plain drawables, as the toolbar and the search bars need their size.
+ */
+private fun ResourcePatchContext.addBoldSettingsToolbarIcons() {
     SETTINGS_TOOLBAR_ICONS.forEach { icon ->
         val drawable = "res/drawable/$icon.xml"
         if (!get(drawable).exists()) {
@@ -313,24 +314,12 @@ private fun ResourcePatchContext.wrapSettingsToolbarIcons() {
             return@forEach
         }
 
-        val regular = "res/drawable/${icon}_$REGULAR_STYLE.xml"
         val bold = "res/drawable/${icon}_$BOLD_STYLE.xml"
 
-        get(drawable).copyTo(get(regular), overwrite = true)
         get(drawable).copyTo(get(bold), overwrite = true)
         makeSettingsToolbarIconBold(bold)
-
-        get(drawable).writeText(toolbarIconWrapper(icon))
     }
 }
-
-private fun toolbarIconWrapper(name: String): String =
-    """
-        <?xml version="1.0" encoding="utf-8"?>
-        <drawable xmlns:android="http://schemas.android.com/apk/res/android"
-            class="$TOOLBAR_ICON_CLASS"
-            android:name="$name" />
-    """.trimIndent()
 
 private val preferenceKey = mapOf(
     // YouTube settings

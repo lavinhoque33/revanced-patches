@@ -57,6 +57,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.youtube.settings.Settings;
 
@@ -86,6 +87,8 @@ public final class SettingsIcons {
     private static final String ABOUT_KEY_PREFIX = "revanced_about_";
 
     private static final String SEARCH_ICON = "revanced_settings_search_icon";
+
+    private static final String BACK_ICON = "revanced_settings_toolbar_arrow_left";
 
     private static final String RVX_ENTRY_ICON = "revanced_settings_key_icon";
 
@@ -149,17 +152,46 @@ public final class SettingsIcons {
     }
 
     /**
-     * The search icon as a plain drawable of the selected style, for a view that does not tint it: the icon of
-     * the toolbar is a wrapper, which a row of the settings did not draw.
+     * The search icon of the selected style, for a view that has no tint of the toolbar.
      *
-     * @return The resource of the icon, or 0 if the patch has not made it.
+     * @return The resource of the icon, or 0 if the app has none.
      */
     public static int getSearchIconIdentifier() {
-        String suffix = Settings.SETTINGS_ICON_STYLE.get().isBold()
-                ? SettingsIconStyle.BOLD.suffix
-                : SettingsIconStyle.REGULAR.suffix;
+        return ResourceUtils.getDrawableIdentifier(getToolbarIconName(SEARCH_ICON));
+    }
 
-        return ResourceUtils.getDrawableIdentifier(SEARCH_ICON + suffix);
+    /**
+     * The search icon of the selected style, in the color of the toolbar.
+     */
+    public static Drawable getSearchIconDrawable() {
+        return getToolbarIconDrawable(SEARCH_ICON);
+    }
+
+    /**
+     * The back arrow of the selected style, in the color of the toolbar.
+     */
+    public static Drawable getBackButtonDrawable() {
+        return getToolbarIconDrawable(BACK_ICON);
+    }
+
+    private static Drawable getToolbarIconDrawable(String name) {
+        Drawable icon = ResourceUtils.getDrawable(getToolbarIconName(name));
+        if (icon == null) return null;
+
+        Drawable mutated = icon.mutate();
+        mutated.setTint(BaseThemeUtils.getAppForegroundColor());
+        return mutated;
+    }
+
+    /**
+     * The icons of the toolbar are plain drawables, and the bold icon is beside the regular one,
+     * which has the name of the toolbar icon. The regular style and an app without the bold icon use it.
+     */
+    private static String getToolbarIconName(String name) {
+        if (!Settings.SETTINGS_ICON_STYLE.get().isBold()) return name;
+
+        String bold = name + SettingsIconStyle.BOLD.suffix;
+        return ResourceUtils.getDrawableIdentifier(bold) != 0 ? bold : name;
     }
 
     /**

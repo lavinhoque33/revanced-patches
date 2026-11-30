@@ -49,6 +49,7 @@ package app.morphe.extension.youtube.settings.search;
 import static app.morphe.extension.shared.utils.StringRef.str;
 
 import android.app.Activity;
+import android.graphics.drawable.Drawable;
 import android.preference.Preference;
 import android.preference.PreferenceScreen;
 import android.view.View;
@@ -104,8 +105,13 @@ public class YouTubeSearchViewController extends BaseSearchViewController {
     protected int getStatusIconIdentifier() {
         if (Settings.SETTINGS_ICON_STYLE.get() == SettingsIconStyle.YOUTUBE) return 0;
 
-        final int icon = SettingsIcons.getSearchIconIdentifier();
-        return icon != 0 ? icon : super.getStatusIconIdentifier();
+        return SettingsIcons.getSearchIconIdentifier();
+    }
+
+    // The search icon of the toolbar is the one of the selected style.
+    @Override
+    protected Drawable createSearchIcon() {
+        return SettingsIcons.getSearchIconDrawable();
     }
 
     @Override

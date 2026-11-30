@@ -250,6 +250,9 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
     protected void onPostToolbarSetup(Toolbar toolbar, Dialog preferenceScreenDialog) {
         HideStatusBarPatch.hideStatusBar(preferenceScreenDialog);
 
+        // The back arrow of the selected icon style, not the regular one of the shared toolbar.
+        toolbar.setNavigationIcon(SettingsIcons.getBackButtonDrawable());
+
         if (YouTubeActivityHook.searchViewController != null
                 && YouTubeActivityHook.searchViewController.isSearchActive()) {
             toolbar.post(() -> YouTubeActivityHook.searchViewController.closeSearch());

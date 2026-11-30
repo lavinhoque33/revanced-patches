@@ -45,6 +45,10 @@
   next to YTDLnis. In YouTube it can be picked for videos, for long presses on the download button and for
   playlists; if it is not installed, the prompt opens its download page.
   ([#103](https://github.com/lavinhoque33/revanced-patches/issues/103))
+* **YouTube Music – Navigation bar:** **Restore Samples tab** in **RVX → Navigation bar** now also works on
+  YouTube Music 8.12, 8.28 and 8.30. As on 9.15 and newer, it adds the Samples tab back between Home and Explore
+  and opens the global Samples feed. YouTube Music 6.20 has no Samples feed and still skips it.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
 
 ### Bug Fixes
 

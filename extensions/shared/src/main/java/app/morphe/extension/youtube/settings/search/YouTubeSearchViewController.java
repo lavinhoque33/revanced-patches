@@ -71,6 +71,7 @@ import app.morphe.extension.shared.settings.search.BaseSearchViewController;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.youtube.patches.utils.PatchStatus;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.settings.icons.SettingsIcons;
 import app.morphe.extension.youtube.settings.icons.SettingsIconStyle;
 import app.morphe.extension.youtube.settings.preference.AboutPreference;
 import app.morphe.extension.youtube.settings.preference.YouTubePreferenceFragment;
@@ -100,8 +101,11 @@ public class YouTubeSearchViewController extends BaseSearchViewController {
 
     // The YouTube icon style has icons on the rows that open a screen only.
     @Override
-    protected boolean shouldShowStatusIcon() {
-        return Settings.SETTINGS_ICON_STYLE.get() != SettingsIconStyle.YOUTUBE;
+    protected int getStatusIconIdentifier() {
+        if (Settings.SETTINGS_ICON_STYLE.get() == SettingsIconStyle.YOUTUBE) return 0;
+
+        final int icon = SettingsIcons.getSearchIconIdentifier();
+        return icon != 0 ? icon : super.getStatusIconIdentifier();
     }
 
     @Override

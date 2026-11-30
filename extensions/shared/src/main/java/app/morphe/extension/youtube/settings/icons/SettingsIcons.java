@@ -85,6 +85,8 @@ public final class SettingsIcons {
 
     private static final String ABOUT_KEY_PREFIX = "revanced_about_";
 
+    private static final String SEARCH_ICON = "revanced_settings_search_icon";
+
     private static final String RVX_ENTRY_ICON = "revanced_settings_key_icon";
 
     private static final String RVX_ENTRY_CAIRO_ICON = "revanced_settings_cairo_key_icon";
@@ -104,6 +106,9 @@ public final class SettingsIcons {
     /**
      * Injection point.
      * Called once the preferences of the RVX settings are inflated.
+     * <p>
+     * Without every icon, a row that opens a screen keeps its icon, and the other rows lose the icon
+     * and the space of it, apart from the rows of {@link #PARENT_KEYS_ARRAY}.
      */
     public static void apply(PreferenceScreen root) {
         SettingsIconStyle style = Settings.SETTINGS_ICON_STYLE.get();
@@ -128,7 +133,7 @@ public final class SettingsIcons {
             int icon = getIconIdentifier(key);
             if (icon == 0) continue;
 
-            if (parentKeys != null && !parentKeys.contains(key)) {
+            if (parentKeys != null && !(row instanceof PreferenceScreen) && !parentKeys.contains(key)) {
                 clearIcon(row);
                 continue;
             }
@@ -141,6 +146,20 @@ public final class SettingsIcons {
                 row.setLayoutResource(iconRow);
             }
         }
+    }
+
+    /**
+     * The search icon as a plain drawable of the selected style, for a view that does not tint it: the icon of
+     * the toolbar is a wrapper, which a row of the settings did not draw.
+     *
+     * @return The resource of the icon, or 0 if the patch has not made it.
+     */
+    public static int getSearchIconIdentifier() {
+        String suffix = Settings.SETTINGS_ICON_STYLE.get().isBold()
+                ? SettingsIconStyle.BOLD.suffix
+                : SettingsIconStyle.REGULAR.suffix;
+
+        return ResourceUtils.getDrawableIdentifier(SEARCH_ICON + suffix);
     }
 
     /**

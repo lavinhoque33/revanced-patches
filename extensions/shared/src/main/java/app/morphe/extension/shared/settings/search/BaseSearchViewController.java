@@ -682,18 +682,21 @@ public abstract class BaseSearchViewController {
         statusPreference.setTitle(title);
         statusPreference.setSummary(summary);
         statusPreference.setSelectable(false);
-        if (shouldShowStatusIcon()) {
-            statusPreference.setIcon(DRAWABLE_REVANCED_SETTINGS_SEARCH_ICON);
+        final int statusIcon = getStatusIconIdentifier();
+        if (statusIcon != 0) {
+            statusPreference.setIcon(statusIcon);
         }
         filteredSearchItems.add(new BaseSearchResultItem.PreferenceSearchItem(
                 statusPreference, "", Collections.emptyList()));
     }
 
     /**
-     * Whether the row that shows there are no results has the search icon.
+     * The icon of the row that shows there are no results. It is a plain drawable, as the row does not tint it.
+     *
+     * @return The resource of the icon, or 0 for a row without one.
      */
-    protected boolean shouldShowStatusIcon() {
-        return true;
+    protected int getStatusIconIdentifier() {
+        return DRAWABLE_REVANCED_SETTINGS_SEARCH_ICON;
     }
 
     /** Restores the results list and releases the loading animation when it is no longer visible. */

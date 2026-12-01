@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-30.
  * Modified by dmitrcher, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-20.
@@ -37,6 +38,7 @@ final class PlaylistPage {
     static final String UNAVAILABLE = "-";
 
     private static final String GREY_OUT_POLICY = "MUSIC_ITEM_RENDERER_DISPLAY_POLICY_GREY_OUT";
+    private static final String REPLAY_MIX_PREFIX = "RDTMAK";
     private static final String[] ROW_RENDERERS = {
             "musicResponsiveListItemRenderer", "musicTwoColumnItemRenderer", "musicMultiRowListItemRenderer"};
 
@@ -52,6 +54,11 @@ final class PlaylistPage {
 
     static boolean isAvailable(String videoId) {
         return !UNAVAILABLE.equals(videoId);
+    }
+
+    /** Whether the playlist is a generated Replay Mix, whose last continuation can answer with nothing at all. */
+    static boolean isReplayMix(@Nullable String playlistId) {
+        return playlistId != null && playlistId.startsWith(REPLAY_MIX_PREFIX);
     }
 
     /** The tracks that can be downloaded, in order. */
@@ -118,8 +125,7 @@ final class PlaylistPage {
             collectShelves(response, ids, next, found, true, source, continuation, false, albumList);
         }
         // Replay Mix can end with an empty continuation response after a valid first page.
-        if (continuation && !album && source != null && source.startsWith("RDTMAK")
-                && ids.isEmpty() && next[0] == null) {
+        if (continuation && !album && isReplayMix(source) && ids.isEmpty() && next[0] == null) {
             return new Page(ids, null);
         }
         if (!found[0] || source != null && continuation && ids.isEmpty()) {

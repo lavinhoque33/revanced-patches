@@ -26,7 +26,8 @@
 * **YouTube Music – Downloads:** Downloading the generated **Replay Mix** no longer stops with "A playlist track has
   no video id" or "Music did not return a complete playlist shelf". A row without a song keeps its place, so the
   songs after it are still downloaded and keep their numbers, and a Replay Mix keeps the songs it found when its
-  last page comes back empty. An album still stops on a row without a song.
+  last page comes back empty. An album still stops on a row without a song. The downloaded Replay Mix also keeps
+  its page, with the song numbers, when you open it offline.
   ([#111](https://github.com/lavinhoque33/revanced-patches/pull/111))
 * **YouTube & YouTube Music – Custom branding:** The **Reseam** launcher icon is smaller, like the original Reseam
   icon: its mark was drawn across the whole icon and was cut off at the edges by the launcher's icon shape. It now

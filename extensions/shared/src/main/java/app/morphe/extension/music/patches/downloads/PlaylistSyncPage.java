@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-26.
  * Written by lavinhoque33, 2026-11-17.
  */
@@ -50,6 +51,7 @@ final class PlaylistSyncPage {
     private static final int RESPONSE_CONTEXT = 1;
     private static final int TRACKING_SERVICE = 6;
     private static final int TRACKING_PARAM = 2;
+    private static final int MAX_SCAN_DEPTH = 24;
     private static final String BROWSE_ID_PARAM = "browse_id";
     private static final int MUSIC_DETAIL_HEADER = 173_602_558;
     private static final int WATCH = 48_687_757;
@@ -219,7 +221,9 @@ final class PlaylistSyncPage {
             String token = token(page.shelf);
             if (token == null) break;
             if (tokens.size() >= MAX_PAGES || !tokens.add(token)) throw invalid();
-            page = continued(browse.read(token));
+
+            page = continued(playlistId, browse.read(token));
+            if (page == null) break;
         }
         return new Snapshot(List.copyOf(tracks), render(first, rows, updates));
     }
@@ -348,10 +352,38 @@ final class PlaylistSyncPage {
         throw invalid();
     }
 
-    private static Parsed continued(byte[] bytes) throws IOException {
+    /** The page a continuation answered, or null when a Replay Mix's continuation has nothing left to give. */
+    @Nullable
+    private static Parsed continued(String playlistId, byte[] bytes) throws IOException {
         Field root = Field.root(bytes);
+        if (PlaylistPage.isReplayMix(playlistId) && !holdsRowOrToken(root, 0)) return null;
+
         Field shelf = required(required(root, BROWSE_CONTINUATION), PLAYLIST_SHELF);
         return new Parsed(root, null, null, null, null, null, null, null, null, null, shelf);
+    }
+
+    /**
+     * Whether a row or a next-page token is anywhere in the message, however deep. A Replay Mix can name a
+     * continuation that answers with nothing; only an answer that holds neither ends the list, so one that carries
+     * rows somewhere unexpected is still refused. The answer itself must parse; deeper fields that do not parse as
+     * messages are plain text or numbers and hold nothing.
+     */
+    private static boolean holdsRowOrToken(Field message, int depth) throws IOException {
+        if (depth > MAX_SCAN_DEPTH) return true;
+
+        List<Field> fields;
+        try {
+            fields = message.fields();
+        } catch (IOException notAMessage) {
+            if (depth == 0) throw notAMessage;
+            return false;
+        }
+        for (Field field : fields) {
+            if (field.body < 0) continue;
+            if (field.number == SHELF_ROW || field.number == NEXT_CONTINUATION) return true;
+            if (holdsRowOrToken(field, depth + 1)) return true;
+        }
+        return false;
     }
 
     private static String token(Field shelf) throws IOException {

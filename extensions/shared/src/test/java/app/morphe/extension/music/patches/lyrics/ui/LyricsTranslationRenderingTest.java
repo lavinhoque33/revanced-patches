@@ -206,6 +206,7 @@ public class LyricsTranslationRenderingTest {
                 view.setParentLineIndex(0);
                 view.setIncludeFontPadding(false);
                 view.setTextSize(TypedValue.COMPLEX_UNIT_PX, 48);
+                view.setTextColor(LyricsColors.lineTextColor());
                 view.setTypeface(Typeface.DEFAULT_BOLD);
                 if (grouped[index]) {
                     view.animateSecondaryExpansion(true, true);
@@ -261,13 +262,12 @@ public class LyricsTranslationRenderingTest {
                 Bitmap bitmap = draw(view);
                 try {
                     int translationTop;
-                    if (view.showSyllableRomanization) {
-                        Object layout = ReflectionHelpers.getField(view, "syllableCache");
-                        assertNotNull("The inline layout must be used", layout);
+                    Object layout = ReflectionHelpers.getField(view, "syllableCache");
+                    if (layout != null && ReflectionHelpers.<Boolean>getField(layout, "active")) {
                         translationTop = ReflectionHelpers.getField(layout, "transTopY");
                     } else {
-                        Layout layout = view.getLayout();
-                        translationTop = layout.getLineTop(layout.getLineForOffset(view.transStart));
+                        Layout baseLayout = view.getLayout();
+                        translationTop = baseLayout.getLineTop(baseLayout.getLineForOffset(view.transStart));
                     }
                     int ink = peakInk(bitmap, translationTop, view.getHeight());
                     int translationAlpha = Color.alpha(ink);

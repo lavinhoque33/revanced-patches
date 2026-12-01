@@ -3,13 +3,19 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4439
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33.
  */
 
 package app.morphe.extension.music.patches.lyrics;
 
+import static net.bytebuddy.matcher.ElementMatchers.isAbstract;
+import static net.bytebuddy.matcher.ElementMatchers.named;
+
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 
@@ -19,6 +25,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+
+import net.bytebuddy.ByteBuddy;
+import net.bytebuddy.implementation.ExceptionMethod;
+import net.bytebuddy.implementation.FixedValue;
 
 import app.morphe.extension.shared.utils.Utils;
 
@@ -79,6 +89,7 @@ public final class LyricsTestEnv {
     static final class FakeContext extends ContextWrapper {
         private final File filesDir;
         private final Map<String, FakeSharedPreferences> prefs = new HashMap<>();
+        private final PackageManager packageManager = createPackageManager();
 
         FakeContext(File filesDir) {
             // The mockable android jar does not use the base, and every method we need is overridden.
@@ -106,14 +117,24 @@ public final class LyricsTestEnv {
             return filesDir;
         }
 
-        @Override
-        public android.content.pm.PackageManager getPackageManager() {
+        private static PackageManager createPackageManager() {
+            // The optional SDK MockPackageManager is a throwing stub, not a JVM test implementation.
+            PackageInfo app = new PackageInfo();
+            app.versionName = "9.40.51";
             try {
-                return (android.content.pm.PackageManager) Class.forName("android.test.mock.MockPackageManager")
+                return new ByteBuddy().subclass(PackageManager.class)
+                        .method(isAbstract()).intercept(ExceptionMethod.throwing(UnsupportedOperationException.class))
+                        .method(named("getPackageInfo")).intercept(FixedValue.reference(app))
+                        .make().load(LyricsTestEnv.class.getClassLoader()).getLoaded()
                         .getDeclaredConstructor().newInstance();
             } catch (ReflectiveOperationException ex) {
-                throw new IllegalStateException("Lyrics JVM tests require the mockable Android test support jar", ex);
+                throw new IllegalStateException("Could not create the lyrics test package manager", ex);
             }
+        }
+
+        @Override
+        public PackageManager getPackageManager() {
+            return packageManager;
         }
 
         @Override

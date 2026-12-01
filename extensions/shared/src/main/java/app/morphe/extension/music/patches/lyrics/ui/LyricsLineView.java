@@ -2147,7 +2147,7 @@ final class LyricsLineView extends TextView {
                 if (transAlpha > 0) {
                     TextPaint tp = exTrans.getPaint();
                     tp.setShader(null);
-                    tp.setColor(readingRgb | (transAlpha << 24));
+                    tp.setColor((baseMainRgb & 0x00FFFFFF) | (transAlpha << 24));
                     int topY = exitingTransBeforeMain
                             ? (-exTrans.getHeight() - Dim.dp4)
                             : (layout.getHeight() + Dim.dp4);
@@ -3407,7 +3407,9 @@ final class LyricsLineView extends TextView {
         if (transToDraw != null && transReveal > 0f) {
             final int transAlpha = alpha255(translationAlpha() * contentNow * transReveal);
             if (transAlpha > 0) {
-                final int transColor = readingRgb | (transAlpha << 24);
+                // Keep the normal lyric's primary tint when the word sweep uses this renderer too.
+                final int transRgb = cache.hasSyllableRomanization ? readingRgb : (baseMainRgb & 0x00FFFFFF);
+                final int transColor = transRgb | (transAlpha << 24);
                 TextPaint tp = transToDraw.getPaint();
                 tp.setShader(null);
                 tp.setColor(transColor);

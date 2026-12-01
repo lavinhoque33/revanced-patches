@@ -1146,9 +1146,11 @@ final class LyricsLineView extends TextView {
         if (active) {
             this.allSung = false;
             this.lastDrawnClockPos = Long.MIN_VALUE;
-            if (syllableCache != null && syllableCache.animator != null) {
-                syllableCache.animator.reset();
-            }
+        }
+        // A timed echo owns only its window. Do not let the animator's ordinary fade-out
+        // keep the previous echo lit after the next one has started or after a seek.
+        if ((active || timedEcho) && syllableCache != null && syllableCache.animator != null) {
+            syllableCache.animator.reset();
         }
         postInvalidateOnAnimation();
     }

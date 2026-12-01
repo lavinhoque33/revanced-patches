@@ -57,6 +57,19 @@ final class PlaylistPause {
         if (!preferences.contains(id)) return;
 
         preferences.edit().remove(id).apply();
+        cancelNotification(context, id);
+    }
+
+    /** Forgets every pause, once all Stream downloads are deleted. */
+    static void clearAll() {
+        Context context = Utils.getContext();
+        var preferences = preferences(context);
+        for (String id : preferences.getAll().keySet()) cancelNotification(context, id);
+
+        preferences.edit().clear().apply();
+    }
+
+    private static void cancelNotification(Context context, String id) {
         NotificationManager manager = LocalDownloadManager.notificationManager(context);
         if (manager != null) manager.cancel(NOTIFICATION_TAG + id, NOTIFICATION_ID);
     }

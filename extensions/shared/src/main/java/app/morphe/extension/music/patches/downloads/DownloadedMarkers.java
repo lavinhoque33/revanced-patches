@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-27.
  * Modified by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-11-19.
@@ -295,6 +296,7 @@ public final class DownloadedMarkers {
             throw new IOException("Could not remember that a playlist download ended");
         }
         registry.finish(sourceId);
+        PlaylistPause.clear(sourceId);
         refreshLater();
     }
 
@@ -310,6 +312,7 @@ public final class DownloadedMarkers {
     /** Called when a downloaded playlist or album was removed: its track list and its header check go. */
     static void onSourceRemoved(String sourceId) {
         registry.removeSource(sourceId);
+        PlaylistPause.clear(sourceId);
         boolean tracksRemoved = trackPreferences().edit().remove(sourceId).commit();
         boolean pendingRemoved = pendingPreferences().edit().remove(sourceId).commit();
         if (!tracksRemoved || !pendingRemoved) {
@@ -335,6 +338,7 @@ public final class DownloadedMarkers {
     static void forgetStreamSources() {
         SharedPreferences tracks = trackPreferences();
         for (String id : tracks.getAll().keySet()) registry.removeSource(id);
+        PlaylistPause.clearAll();
         boolean pendingCleared = pendingPreferences().edit().clear().commit();
         if (!tracks.edit().clear().commit() || !pendingCleared) {
             Logger.printException(() -> "Could not forget the removed stream playlists");

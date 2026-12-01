@@ -1022,4 +1022,8 @@
     <string name="morphe_music_playlist_ready">%1$d من %2$d جاهزة</string>
     <string name="morphe_music_playlist_resume">%1$d من %2$d جاهزة · استئناف</string>
     <string name="morphe_music_playlist_partial_failed">%1$d من %2$d جاهزة (تعذّر تنزيل %3$d) · استئناف</string>
+    <string name="morphe_music_downloads_pause">إيقاف مؤقت</string>
+    <string name="morphe_music_downloads_resume">استئناف</string>
+    <string name="morphe_music_downloads_paused">تم إيقاف التنزيل مؤقتًا</string>
+    <string name="morphe_music_downloads_resume_wait">انتظر لحظة أو تحقق من اتصالك</string>
 </resources>

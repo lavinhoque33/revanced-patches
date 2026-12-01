@@ -1019,4 +1019,8 @@ L'identifiant de la vidéo que vous regardez est envoyé à l'API de Return YouT
     <string name="morphe_music_playlist_ready">%1$d sur %2$d prêtes</string>
     <string name="morphe_music_playlist_resume">%1$d sur %2$d prêtes · Reprendre</string>
     <string name="morphe_music_playlist_partial_failed">%1$d sur %2$d prêtes (%3$d en échec) · Reprendre</string>
+    <string name="morphe_music_downloads_pause">Pause</string>
+    <string name="morphe_music_downloads_resume">Reprendre</string>
+    <string name="morphe_music_downloads_paused">Téléchargement en pause</string>
+    <string name="morphe_music_downloads_resume_wait">Patientez un instant ou vérifiez votre connexion</string>
 </resources>

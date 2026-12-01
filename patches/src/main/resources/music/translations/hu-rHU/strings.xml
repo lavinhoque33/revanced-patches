@@ -1017,4 +1017,8 @@ A megtekintett videó azonosítóját elküldjük a Return YouTube Dislike API-n
     <string name="morphe_music_playlist_ready">%2$d számból %1$d kész</string>
     <string name="morphe_music_playlist_resume">%2$d számból %1$d kész · Folytatás</string>
     <string name="morphe_music_playlist_partial_failed">%2$d számból %1$d kész (%3$d sikertelen) · Folytatás</string>
+    <string name="morphe_music_downloads_pause">Szünet</string>
+    <string name="morphe_music_downloads_resume">Folytatás</string>
+    <string name="morphe_music_downloads_paused">Letöltés szüneteltetve</string>
+    <string name="morphe_music_downloads_resume_wait">Várj egy kicsit, vagy ellenőrizd a kapcsolatot</string>
 </resources>

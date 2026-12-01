@@ -1054,4 +1054,8 @@
     <string name="morphe_music_playlist_ready">Готово: %1$d з %2$d</string>
     <string name="morphe_music_playlist_resume">Готово: %1$d з %2$d · Продовжити</string>
     <string name="morphe_music_playlist_partial_failed">Готово: %1$d з %2$d (помилок: %3$d) · Продовжити</string>
+    <string name="morphe_music_downloads_pause">Пауза</string>
+    <string name="morphe_music_downloads_resume">Продовжити</string>
+    <string name="morphe_music_downloads_paused">Завантаження призупинено</string>
+    <string name="morphe_music_downloads_resume_wait">Зачекайте трохи або перевірте підключення</string>
 </resources>

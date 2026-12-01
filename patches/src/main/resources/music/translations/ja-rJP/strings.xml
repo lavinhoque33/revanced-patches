@@ -983,4 +983,8 @@ API キーの発行方法については、ここをタップしてください�
     <string name="morphe_music_playlist_ready">%2$d 曲中 %1$d 曲が準備完了</string>
     <string name="morphe_music_playlist_resume">%2$d 曲中 %1$d 曲が準備完了 · 再開</string>
     <string name="morphe_music_playlist_partial_failed">%2$d 曲中 %1$d 曲が準備完了（%3$d 曲失敗） · 再開</string>
+    <string name="morphe_music_downloads_pause">一時停止</string>
+    <string name="morphe_music_downloads_resume">再開</string>
+    <string name="morphe_music_downloads_paused">ダウンロードを一時停止中</string>
+    <string name="morphe_music_downloads_resume_wait">しばらく待つか、接続を確認してください</string>
 </resources>

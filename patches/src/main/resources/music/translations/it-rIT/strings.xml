@@ -1064,4 +1064,8 @@ L'ID del video che guardi viene inviato all'API di Return YouTube Dislike, e i t
     <string name="morphe_music_playlist_ready">%1$d di %2$d pronti</string>
     <string name="morphe_music_playlist_resume">%1$d di %2$d pronti · Riprendi</string>
     <string name="morphe_music_playlist_partial_failed">%1$d di %2$d pronti (%3$d non riusciti) · Riprendi</string>
+    <string name="morphe_music_downloads_pause">Pausa</string>
+    <string name="morphe_music_downloads_resume">Riprendi</string>
+    <string name="morphe_music_downloads_paused">Download in pausa</string>
+    <string name="morphe_music_downloads_resume_wait">Attendi un momento o controlla la connessione</string>
 </resources>

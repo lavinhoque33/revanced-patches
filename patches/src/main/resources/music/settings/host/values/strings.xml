@@ -284,6 +284,10 @@ YouTube Music older than 9.00"</string>
     <string name="morphe_music_playlist_ready">%1$d of %2$d ready</string>
     <string name="morphe_music_playlist_resume">%1$d of %2$d ready · Resume</string>
     <string name="morphe_music_playlist_partial_failed">%1$d of %2$d ready (%3$d failed) · Resume</string>
+    <string name="morphe_music_downloads_pause">Pause</string>
+    <string name="morphe_music_downloads_resume">Resume</string>
+    <string name="morphe_music_downloads_paused">Download paused</string>
+    <string name="morphe_music_downloads_resume_wait">Wait a moment or check your connection</string>
     <string name="morphe_music_playlist_download_started">Playlist download started</string>
     <string name="morphe_music_playlist_stream_already_saved">Stream downloads already saved: %s</string>
     <string name="morphe_music_playlist_stream_complete">Stream downloads saved: %s</string>

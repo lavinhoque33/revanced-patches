@@ -1078,4 +1078,8 @@ API Key를 발급받는 방법을 보려면 여기를 탭하세요"</string>
     <string name="morphe_music_playlist_ready">%2$d곡 중 %1$d곡 준비됨</string>
     <string name="morphe_music_playlist_resume">%2$d곡 중 %1$d곡 준비됨 · 계속 다운로드</string>
     <string name="morphe_music_playlist_partial_failed">%2$d곡 중 %1$d곡 준비됨(%3$d곡 실패) · 계속 다운로드</string>
+    <string name="morphe_music_downloads_pause">일시중지</string>
+    <string name="morphe_music_downloads_resume">계속</string>
+    <string name="morphe_music_downloads_paused">다운로드 일시중지됨</string>
+    <string name="morphe_music_downloads_resume_wait">잠시 기다리거나 연결을 확인하세요</string>
 </resources>

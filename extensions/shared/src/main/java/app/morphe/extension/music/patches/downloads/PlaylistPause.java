@@ -6,6 +6,8 @@
  */
 package app.morphe.extension.music.patches.downloads;
 
+import static app.morphe.extension.shared.utils.StringRef.str;
+
 import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationManager;
@@ -93,16 +95,11 @@ final class PlaylistPause {
         PendingIntent button = PendingIntent.getBroadcast(context, 0, intent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return Notification.Builder.recoverBuilder(context, notification)
-                .addAction(new Notification.Action.Builder(null, label(context, resume), button).build()).build();
+                .addAction(new Notification.Action.Builder(null, label(resume), button).build()).build();
     }
 
-    private static boolean russian(Context context) {
-        return "ru".equals(context.getResources().getConfiguration().getLocales().get(0).getLanguage());
-    }
-
-    private static String label(Context context, boolean resume) {
-        if (russian(context)) return resume ? "Продолжить" : "Пауза";
-        return resume ? "Resume" : "Pause";
+    private static String label(boolean resume) {
+        return str(resume ? "morphe_music_downloads_resume" : "morphe_music_downloads_pause");
     }
 
     @SuppressLint("NotificationPermission")
@@ -110,7 +107,7 @@ final class PlaylistPause {
         NotificationManager manager = LocalDownloadManager.notificationManager(context);
         if (manager == null || !manager.areNotificationsEnabled()) return;
 
-        String text = russian(context) ? "Загрузка на паузе" : "Download paused";
+        String text = str("morphe_music_downloads_paused");
         Notification notification = LocalDownloadManager.buildDownloadNotification(context, title, -1, false, text);
         manager.notify(NOTIFICATION_TAG + id, NOTIFICATION_ID, addAction(context, notification, id, title, true));
     }
@@ -134,9 +131,7 @@ final class PlaylistPause {
                 showPaused(context, id, title);
             } else if ("resume".equals(data.getAuthority()) && preferences(context).contains(id)) {
                 if (PlaylistDownloads.isRunning(id) || !Utils.isInternetReachable()) {
-                    String text = russian(context) ? "Подожди немного или проверь подключение"
-                            : "Wait a moment or check your connection";
-                    Toast.makeText(context, text, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, str("morphe_music_downloads_resume_wait"), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 PlaylistDownloads.resume(id);

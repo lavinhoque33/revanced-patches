@@ -570,6 +570,9 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             updateHiddenFills();
         } else if (newLitho || boundsChanged) {
             updateHiddenFills();
+        } else {
+            hideMovedInFills(viewFills);
+            hideMovedInFills(lithoFills);
         }
         boolean held = updateSnapshotHold(backdropReady);
         traceOutcome((guessedPanel ? "installed on a provisional whole-sheet panel" : "installed")
@@ -883,7 +886,29 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
 
     private void addWanted(List<Fill> fills) {
         for (Fill fill : fills) {
-            if (guessedPanel || isHiddenBehindGlass(fill)) wanted.put(fill.drawable, fill.host);
+            if (isWanted(fill)) wanted.put(fill.drawable, fill.host);
+        }
+    }
+
+    private boolean isWanted(Fill fill) {
+        return guessedPanel || isHiddenBehindGlass(fill);
+    }
+
+    /**
+     * Hides a fill that a scroll or fling has moved into the panel since the last frame, before that frame paints
+     * it. The scroll listener is only dispatched in the draw that follows this pre-draw, so on its own the fill
+     * would be painted once in its own color before the next rescan hid it.
+     */
+    private void hideMovedInFills(List<Fill> fills) {
+        for (int index = 0, count = fills.size(); index < count; index++) {
+            Fill fill = fills.get(index);
+            Drawable drawable = fill.drawable;
+            if (hidden.containsKey(drawable) || !isWanted(fill)) continue;
+
+            hidden.put(drawable, drawable.getColorFilter());
+            wanted.put(drawable, fill.host);
+            drawable.setColorFilter(CLEAR);
+            fill.host.invalidate();
         }
     }
 

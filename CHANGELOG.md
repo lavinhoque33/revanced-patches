@@ -53,7 +53,7 @@
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
 * **YouTube – Glass menus:** With **Glass menus** on, the rows of the full screen playback speed list no longer show
   as black rounded shapes on the glass, and the footer of the quality list ("This selection only applies to the
-  current video…") no longer stays black after you scroll to it.
+  current video…") is no longer black, neither as it scrolls into view nor once you have scrolled to it.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
 
 ## [1.55.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.54.0...v1.55.0) (2026-11-30)

@@ -18,9 +18,14 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+
+import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.shared.utils.Logger;
+import app.morphe.extension.shared.utils.Utils;
 
 /** Assembles the native first page and the track rows and Elements updates from its continuations. */
 final class PlaylistSyncPage {
@@ -59,6 +64,9 @@ final class PlaylistSyncPage {
     private static final int UPDATES = 777;
     private static final int MAX_PAGES = 64;
     private static final int MAX_BYTES = 32 * 1024 * 1024;
+    /** The most characters of one log entry; Android cuts an entry at about 4000 bytes. */
+    private static final int LOG_CHUNK = 3500;
+    private static final Set<String> DUMPED = ConcurrentHashMap.newKeySet();
     private static final Pattern VIDEO_ID = Pattern.compile("[A-Za-z0-9_-]{11}");
 
     interface Browse {
@@ -212,20 +220,47 @@ final class PlaylistSyncPage {
         Set<String> tokens = new HashSet<>();
         Parsed page = first;
         int bytes = 0;
-        while (true) {
-            bytes += page.root.length();
-            if (bytes > MAX_BYTES) throw invalid();
-            appendRows(playlistId, page.shelf, tracks, rows);
-            for (Field field : page.root.fields()) if (field.number == UPDATES) updates.add(field.payload());
+        // The continuation answer being read, for the debug dump when it is refused; null on the first page.
+        byte[] answer = null;
+        try {
+            while (true) {
+                bytes += page.root.length();
+                if (bytes > MAX_BYTES) throw invalid();
+                appendRows(playlistId, page.shelf, tracks, rows);
+                for (Field field : page.root.fields()) if (field.number == UPDATES) updates.add(field.payload());
 
-            String token = token(page.shelf);
-            if (token == null) break;
-            if (tokens.size() >= MAX_PAGES || !tokens.add(token)) throw invalid();
+                String token = token(page.shelf);
+                if (token == null) break;
+                if (tokens.size() >= MAX_PAGES || !tokens.add(token)) throw invalid();
 
-            page = continued(playlistId, browse.read(token));
-            if (page == null) break;
+                answer = null;
+                answer = browse.read(token);
+                page = continued(playlistId, answer);
+                if (page == null) break;
+            }
+        } catch (IOException refused) {
+            if (answer != null) dumpRefused(playlistId, answer);
+            throw refused;
         }
         return new Snapshot(List.copyOf(tracks), render(first, rows, updates));
+    }
+
+    /**
+     * Debug only: the first continuation answer refused for each playlist, as a tree of field numbers in the log, so
+     * that the shape of an answer the reader does not know can be seen without a packet capture.
+     */
+    private static void dumpRefused(String playlistId, byte[] answer) {
+        if (!Utils.isContextSet() || !BaseSettings.DEBUG.get() || !DUMPED.add(playlistId)) return;
+
+        List<String> chunks = PlaylistWireTree.chunks(PlaylistWireTree.lines(answer), LOG_CHUNK);
+        Logger.printDebug(() -> "PlaylistSyncPage: refused continuation of " + playlistId + ", " + answer.length
+                + " bytes, " + chunks.size() + " log lines follow (path, wire type, length, short text)");
+        for (int i = 0; i < chunks.size(); i++) {
+            String chunk = chunks.get(i);
+            int number = i + 1;
+            Logger.printDebug(() -> "PlaylistSyncPage: refused " + playlistId + " " + number + "/" + chunks.size()
+                    + "\n" + chunk);
+        }
     }
 
     private static Message render(Parsed first, List<Part> rows, @Nullable Message updates) throws IOException {

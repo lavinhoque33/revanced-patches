@@ -156,7 +156,7 @@ final class PlaylistPause {
                 Logger.printWarn(() -> "PlaylistPause: could not remember the pause of " + id);
                 return;
             }
-            PlaylistDownloads.onSourceRemoved(id);
+            PlaylistDownloads.onPaused(id);
         }
         showPaused(context, id, title);
     }

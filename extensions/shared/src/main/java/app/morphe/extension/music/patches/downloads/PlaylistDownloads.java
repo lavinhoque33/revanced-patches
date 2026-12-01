@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-30.
  * Modified by dmitrcher, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-28.
@@ -138,12 +139,21 @@ public final class PlaylistDownloads {
 
     /** Called under the source mutation lock; an explicit Remove must win over an outstanding worker. */
     static void onSourceRemoved(String playlistId) {
+        if (stopStreamRun(playlistId)) Logger.printInfo(() -> "PlaylistDownloads: removed active " + playlistId);
+    }
+
+    /** Called under the source mutation lock; the run ends like a removed one, and the saved tracks are kept. */
+    static void onPaused(String playlistId) {
+        if (stopStreamRun(playlistId)) Logger.printInfo(() -> "PlaylistDownloads: paused active " + playlistId);
+    }
+
+    private static boolean stopStreamRun(String playlistId) {
         Run run = active.get(playlistId);
-        if (run == null || !run.mode.streamCopy()) return;
+        if (run == null || !run.mode.streamCopy()) return false;
 
         run.removed = true;
         DownloadNetwork.wakeWaiters();
-        Logger.printInfo(() -> "PlaylistDownloads: removed active " + playlistId);
+        return true;
     }
 
     /** Called under the source mutation lock, before bulk clearing the Stream store. */

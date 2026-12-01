@@ -44,6 +44,7 @@ public final class MusicLightTheme {
     static final String DETAIL_CHIP_HEADER_TAG = "morphe_light_detail_chip_header";
     static final String DETAIL_BODY_TAG = "morphe_light_detail_body";
     private static final String ROW_OVERLAY = "|music_overlay.";
+    private static final String ROW_WRAPPER = "music_list_item_wrapper.";
     private static final int STOCK_BLACK = 0xFF000000;
     private static final int STOCK_BLACK4 = 0xFF030303;
     public static final String THEME_PREFERENCE_KEY = "morphe_dark_theme";
@@ -144,6 +145,7 @@ public final class MusicLightTheme {
         if (composer == CommentComposerRole.INLINE) {
             color = ElementTextColors.COMMENT_COMPOSER;
         } else if (MusicLightDetailHeader.isCoverHeader(path)) {
+            MusicLightDetailHeader.fadeCoverHeader(presenter);
             return MusicLightDetailHeader.styleText(original);
         } else if (isChipHeaderHost(presenter)) {
             return styleLibraryChipLabel(original);
@@ -153,7 +155,7 @@ public final class MusicLightTheme {
             return styleActionCardText(original);
         } else if (path != null && isPhotoCardText(path)) {
             return MusicLightDetailHeader.styleScrimText(original);
-        } else if (path != null && isRowOrdinal(path, presenter, original)) {
+        } else if (path != null && isRowOrdinal(path, original)) {
             color = ElementTextColors.ROW_ORDINAL;
         } else if (path != null && isSpeedDialTitle(path)) {
             color = ElementTextColors.SPEED_DIAL_TITLE;
@@ -205,7 +207,8 @@ public final class MusicLightTheme {
     /**
      * The stock dark swatches of Elements fills. The chip strip supplies black4 despite the Light key. An album's
      * swipeable track rows cover the page with opaque black, so under the track list both blacks become the page
-     * surface. The header keeps its black: it sits on artwork, and its pale text and glyphs expect it.
+     * surface. The header keeps its black: it sits on artwork, and its pale text and glyphs expect it. Its fills
+     * also tell that a cover header is painting, so the header fades into the surface at its bottom edge.
      */
     static int lithoFillColor(Drawable fill, int color) {
         if (color != STOCK_BLACK4 && color != STOCK_BLACK) return color;
@@ -216,13 +219,18 @@ public final class MusicLightTheme {
         }
         if (!(callback instanceof View host)) return color;
 
-        boolean surface = color == STOCK_BLACK4 && isChipHeaderHost(host) || isDetailBodyHost(host);
-        return surface ? SURFACE : color;
+        if (color == STOCK_BLACK4 && isChipHeaderHost(host) || isDetailBodyHost(host)) return SURFACE;
+
+        MusicLightDetailHeader.fadeCoverHeader(host);
+        return color;
     }
 
-    /** The track number an album row draws over its missing artwork: pale in stock, unreadable on the surface. */
-    private static boolean isRowOrdinal(StringBuilder path, View presenter, CharSequence original) {
-        if (path.indexOf(ROW_OVERLAY) < 0 || !endsWith(path, "|TextType|") || !isDetailBodyHost(presenter)) {
+    /**
+     * The track number an album row draws over its missing artwork: pale in stock, unreadable on the surface. A
+     * list row is not reliably attached to its page while its text is built, so only the path is matched.
+     */
+    private static boolean isRowOrdinal(StringBuilder path, CharSequence original) {
+        if (path.indexOf(ROW_WRAPPER) != 0 || path.indexOf(ROW_OVERLAY) < 0 || !endsWith(path, "|TextType|")) {
             return false;
         }
 

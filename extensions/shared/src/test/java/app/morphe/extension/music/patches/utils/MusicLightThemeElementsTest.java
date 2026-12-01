@@ -8,6 +8,7 @@
 
 package app.morphe.extension.music.patches.utils;
 
+import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.PorterDuff;
@@ -28,9 +29,11 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.util.ReflectionHelpers;
 
 import static org.junit.Assert.assertEquals;
@@ -321,29 +324,90 @@ public class MusicLightThemeElementsTest {
     }
 
     @Test
-    public void albumTrackNumbersTurnDarkOnlyInTheLightBodyAndOnlyWhenTheyAreDigits() {
-        FrameLayout body = new FrameLayout(RuntimeEnvironment.getApplication());
-        body.setTag(MusicLightTheme.DETAIL_BODY_TAG);
-        View row = new View(body.getContext());
-        body.addView(row);
-        View elsewhere = new View(body.getContext());
-        StringBuilder overlay = new StringBuilder("music_list_item.eml-fe|f396c6c35f61ad9|CellType|"
-                + "ContainerType|ContainerType|ContainerType|ContainerType|music_overlay.eml-fe|1b05e6fa09194b20|"
-                + "ContainerType|ContainerType|TextType|");
+    public void albumTrackNumbersTurnDarkWithoutAViewAndOnlyForDigitRowOverlays() {
+        String row = "music_list_item_wrapper.eml-js-fe|3fe91699930e6699|CellType|music_swipeable_row.eml-js-fe|"
+                + "55453396ab3ad8eb|ContainerType|525000006|ContainerType|music_list_item.eml-fe|f396c6c35f61ad9|"
+                + "CellType|ContainerType|ContainerType|ContainerType|ContainerType|music_overlay.eml-fe|"
+                + "1b05e6fa09194b20|ContainerType|ContainerType|TextType|";
 
-        Spanned styled = (Spanned) MusicLightTheme.styleElementsText(overlay, row, "12");
+        Spanned styled = (Spanned) style(row, "12");
         assertEquals(MusicLightTheme.FOREGROUND,
                 styled.getSpans(0, 2, ForegroundColorSpan.class)[0].getForegroundColor());
 
         CharSequence duration = "3:45";
-        assertSame(duration, MusicLightTheme.styleElementsText(overlay, row, duration));
+        assertSame(duration, style(row, duration));
         CharSequence number = "12";
-        assertSame(number, MusicLightTheme.styleElementsText(overlay, elsewhere, number));
-        assertSame(number, MusicLightTheme.styleElementsText(new StringBuilder("music_list_item.eml-fe|TextType|"),
-                row, number));
+        // The disabled first row has no swipe wrapper.
+        Spanned first = (Spanned) style(row.replace("music_swipeable_row.eml-js-fe|55453396ab3ad8eb|"
+                + "ContainerType|525000006|ContainerType|", ""), number);
+        assertEquals(MusicLightTheme.FOREGROUND,
+                first.getSpans(0, 2, ForegroundColorSpan.class)[0].getForegroundColor());
+        // A thumbnail overlay on a Home card keeps its stock color.
+        assertSame(number, style(row.replace("music_list_item_wrapper.eml-js-fe|3fe91699930e6699|CellType|",
+                "music_horizontal_shelf.eml-fe|1|CellType|"), number));
+        assertSame(number, style(row.replace("|music_overlay.eml-fe|1b05e6fa09194b20|ContainerType|ContainerType|",
+                "|ContainerType|ContainerType|"), number));
 
         setStartupTheme("dark");
-        assertSame(number, MusicLightTheme.styleElementsText(overlay, row, number));
+        assertSame(number, style(row, number));
+    }
+
+    @Test
+    public void coverHeaderFadesOnlyThroughItsTagAndOnlyInLight() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout header = new FrameLayout(activity);
+        header.setTag(MusicLightDetailHeader.COVER_HEADER_TAG);
+        View title = new View(activity);
+        header.addView(title);
+        FrameLayout filled = new FrameLayout(activity);
+        filled.setTag(MusicLightDetailHeader.COVER_HEADER_TAG);
+        View strip = new View(activity);
+        filled.addView(strip);
+        FrameLayout other = new FrameLayout(activity);
+        View otherTitle = new View(activity);
+        other.addView(otherTitle);
+        activity.addContentView(header, new FrameLayout.LayoutParams(100, 100));
+        activity.addContentView(filled, new FrameLayout.LayoutParams(100, 100));
+        activity.addContentView(other, new FrameLayout.LayoutParams(100, 100));
+        StringBuilder path = new StringBuilder("music_page_header.eml-js-fe|1297625f3ce3ecd3|ContainerType|TextType|");
+
+        MusicLightTheme.styleElementsText(path, otherTitle, "Liked Music");
+        MusicLightTheme.lithoFillColor(fillOf(otherTitle), 0xFF030303);
+        MusicLightTheme.styleElementsText(path, null, "Liked Music");
+        ShadowLooper.idleMainLooper();
+        assertNull(other.getForeground());
+        assertNull(header.getForeground());
+
+        MusicLightTheme.styleElementsText(path, title, "Liked Music");
+        // The header fills keep their dark color: the artwork and the pale text sit on them.
+        assertEquals(0xFF030303, MusicLightTheme.lithoFillColor(fillOf(strip), 0xFF030303));
+        ShadowLooper.idleMainLooper();
+        assertTrue(header.getForeground() instanceof MusicLightDetailHeader.SurfaceFade);
+        assertTrue(filled.getForeground() instanceof MusicLightDetailHeader.SurfaceFade);
+
+        setStartupTheme("dark");
+        FrameLayout dark = new FrameLayout(activity);
+        dark.setTag(MusicLightDetailHeader.COVER_HEADER_TAG);
+        View darkTitle = new View(activity);
+        dark.addView(darkTitle);
+        activity.addContentView(dark, new FrameLayout.LayoutParams(100, 100));
+        MusicLightTheme.styleElementsText(path, darkTitle, "Liked Music");
+        ShadowLooper.idleMainLooper();
+        assertNull(dark.getForeground());
+    }
+
+    @Test
+    public void headerFadeEasesInAndEndsInTheFullSurface() {
+        assertEquals(0, MusicLightDetailHeader.SurfaceFade.fadeAlpha(0f));
+        assertEquals(255, MusicLightDetailHeader.SurfaceFade.fadeAlpha(1f));
+        // Barely visible over the action glyphs, which sit in the upper half of the band.
+        assertTrue(MusicLightDetailHeader.SurfaceFade.fadeAlpha(0.5f) <= 40);
+        int previous = -1;
+        for (int step = 0; step <= 12; step++) {
+            int alpha = MusicLightDetailHeader.SurfaceFade.fadeAlpha(step / 12f);
+            assertTrue(alpha >= previous);
+            previous = alpha;
+        }
     }
 
     @Test

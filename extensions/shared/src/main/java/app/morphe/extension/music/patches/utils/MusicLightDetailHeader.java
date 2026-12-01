@@ -34,6 +34,7 @@ import app.morphe.extension.shared.utils.ResourceUtils;
 public final class MusicLightDetailHeader {
     static final int PRIMARY = 0xFFF1F1F1;
     private static final int SECONDARY = 0xFFAAAAAA;
+    static final String COVER_HEADER_TAG = "morphe_light_cover_header";
     private static final String HEADER = "music_page_header.eml";
 
     private MusicLightDetailHeader() {
@@ -42,6 +43,30 @@ public final class MusicLightDetailHeader {
     static boolean isCoverHeader(StringBuilder path) {
         return path != null && (path.indexOf(HEADER) == 0 || path.indexOf("|" + HEADER) >= 0)
                 && path.indexOf("|play_button.") < 0;
+    }
+
+    /**
+     * Called while the cover header paints its fills or renders its text, which only the cover headers of albums,
+     * playlists and Liked music do. Its stock dark scrim and the dark strip under the action row end in a hard
+     * edge on the light page, so the header gets a fade over its bottom edge.
+     */
+    static void fadeCoverHeader(View host) {
+        View header = findCoverHeader(host);
+        if (header == null || header.getForeground() instanceof SurfaceFade) return;
+
+        // Text conversion can run off the main thread, and fills paint while the host draws.
+        header.post(() -> {
+            if (header.getForeground() instanceof SurfaceFade) return;
+
+            header.setForeground(new SurfaceFade(header.getResources().getDisplayMetrics().density));
+        });
+    }
+
+    private static View findCoverHeader(View host) {
+        for (Object node = host; node instanceof View view; node = view.getParent()) {
+            if (COVER_HEADER_TAG.equals(view.getTag())) return view;
+        }
+        return null;
     }
 
     static CharSequence styleText(CharSequence original) {
@@ -99,13 +124,8 @@ public final class MusicLightDetailHeader {
 
     static void bindHeader(ViewGroup elements) {
         ToolbarTint tint = new ToolbarTint();
-        HeaderFade fade = new HeaderFade();
         elements.addOnAttachStateChangeListener(tint);
-        elements.addOnAttachStateChangeListener(fade);
-        if (elements.isAttachedToWindow()) {
-            tint.onViewAttachedToWindow(elements);
-            fade.onViewAttachedToWindow(elements);
-        }
+        if (elements.isAttachedToWindow()) tint.onViewAttachedToWindow(elements);
     }
 
     private static final class GlyphTints {
@@ -188,77 +208,13 @@ public final class MusicLightDetailHeader {
     }
 
     /**
-     * The artwork behind a cover header carries its own dark scrim, and the track list below it sits on the page
-     * surface. Fade the bottom of that artwork into the surface instead of ending the scrim in a hard edge. The
-     * title and the action row are drawn above the artwork and keep their pale roles.
+     * Fades the bottom of the dark cover header into the page surface. A foreground on the whole header also covers
+     * the strip under the action row, which the artwork never reaches. It starts below the action glyphs, so those
+     * keep their pale roles, and ends in the surface color of the track list.
      */
-    private static final class HeaderFade implements View.OnAttachStateChangeListener,
-            ViewTreeObserver.OnGlobalLayoutListener {
-        private ViewGroup elements;
-        private ImageView backdrop;
-        private Drawable fade;
-
-        @Override
-        public void onViewAttachedToWindow(View view) {
-            if (!(view instanceof ViewGroup group) || !(group.getParent() instanceof View header)
-                    || !(header.getParent() instanceof View parent)
-                    || parent.getId() != ToolbarTint.COLLAPSING_TOOLBAR) return;
-
-            elements = group;
-            fade = new SurfaceFade(group.getResources().getDisplayMetrics().density);
-            group.getViewTreeObserver().addOnGlobalLayoutListener(this);
-        }
-
-        @Override
-        public void onViewDetachedFromWindow(View view) {
-            if (elements == null) return;
-
-            ViewTreeObserver observer = elements.getViewTreeObserver();
-            if (observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
-            release();
-            elements = null;
-            fade = null;
-        }
-
-        @Override
-        public void onGlobalLayout() {
-            ImageView current = findBackdrop(elements);
-            if (current != backdrop) {
-                release();
-                backdrop = current;
-            }
-            if (backdrop != null && backdrop.getForeground() == null) backdrop.setForeground(fade);
-        }
-
-        private void release() {
-            if (backdrop != null && backdrop.getForeground() == fade) backdrop.setForeground(null);
-            backdrop = null;
-        }
-
-        /** The same two shapes the dark theme finds: an album's artwork, and a playlist's inside its holder. */
-        private static ImageView findBackdrop(ViewGroup elements) {
-            if (!(elements.getChildAt(0) instanceof ViewGroup first)) return null;
-
-            View second = first.getChildAt(0);
-            final ImageView image;
-            if (second instanceof ImageView album) {
-                image = album;
-            } else if (second instanceof ViewGroup holder && holder.getChildCount() == 1
-                    && holder.getChildAt(0) instanceof ImageView playlist) {
-                image = playlist;
-            } else {
-                return null;
-            }
-
-            // The Elements layout reuses this view for buttons. Only the artwork sits in a plain, unlabeled parent.
-            return image.getParent() instanceof View parent && parent.getContentDescription() != null ? null : image;
-        }
-    }
-
-    /** Transparent at the top of a short band along the bottom edge, ending in the page surface. */
-    private static final class SurfaceFade extends Drawable {
-        private static final float BAND_DP = 72f;
-        private static final int STEPS = 8;
+    static final class SurfaceFade extends Drawable {
+        private static final float BAND_DP = 48f;
+        private static final int STEPS = 12;
         private static final int SURFACE_RGB = MusicLightTheme.SURFACE & 0x00FFFFFF;
 
         private final float bandPixels;
@@ -268,6 +224,11 @@ public final class MusicLightDetailHeader {
             bandPixels = BAND_DP * density;
         }
 
+        /** Cubic ease-in: almost nothing near the glyphs, the full surface at the bottom edge. */
+        static int fadeAlpha(float position) {
+            return Math.round(255 * position * position * position);
+        }
+
         @Override
         protected void onBoundsChange(Rect bounds) {
             float top = bandTop(bounds);
@@ -275,8 +236,7 @@ public final class MusicLightDetailHeader {
             float[] stops = new float[STEPS + 1];
             for (int step = 0; step <= STEPS; step++) {
                 float position = step / (float) STEPS;
-                // Ease in, so the artwork stays clear behind the action row.
-                colors[step] = (Math.round(255 * position * position) << 24) | SURFACE_RGB;
+                colors[step] = (fadeAlpha(position) << 24) | SURFACE_RGB;
                 stops[step] = position;
             }
             paint.setShader(new LinearGradient(0, top, 0, bounds.bottom, colors, stops, Shader.TileMode.CLAMP));

@@ -36,8 +36,8 @@
 * **YouTube Music – Light theme:** On the **Your daily discover** cards of the Home feed, the song title and the
   artist line are now light over the dark artwork instead of dark gray.
   ([#109](https://github.com/lavinhoque33/revanced-patches/issues/109))
-* **YouTube Music – Light theme:** The dark header of playlists and albums now fades into the light page over a
-  longer distance, instead of ending in a hard black edge.
+* **YouTube Music – Light theme:** The dark header of Liked music, playlists and albums now fades into the light
+  page, including the strip under the buttons, instead of ending in a hard black edge.
   ([#109](https://github.com/lavinhoque33/revanced-patches/issues/109))
 * **YouTube Music – Light theme:** The track list of an album or EP now sits on the light page color instead of on
   black, and the track numbers are dark instead of white on white.

@@ -284,6 +284,12 @@ private fun ResourcePatchContext.addLightBrowseChrome() {
             view.setAttribute("android:tag", "morphe_light_library_chip_header")
         }
     }
+    // The cover header of albums and playlists fades into the page; its host is found through this tag.
+    lightXml("layout", "music_element_header") { view ->
+        if (view.resourceId() == "@id/music_element_header_container") {
+            view.setAttribute("android:tag", "morphe_light_cover_header")
+        }
+    }
     // The playlist and album chip strip mounts in the same header container as the Library's.
     for (layout in listOf("detail_page_tabbed_fragment", "detail_page_fragment")) {
         lightXml("layout", layout) { view ->

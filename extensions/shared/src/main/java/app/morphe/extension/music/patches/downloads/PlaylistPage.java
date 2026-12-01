@@ -27,8 +27,8 @@ import java.util.Set;
  * its {@code musicItemRendererDisplayPolicy} is {@link #GREY_OUT_POLICY}, its tap only toasts "Content is
  * unavailable", and its {@code playlistItemData} carries a {@code playlistSetVideoId} but no {@code videoId}.
  * Such a row keeps its place in the list as {@link #UNAVAILABLE}, so that the position of every later track stays
- * the one the app shows; it never has a copy. A row without a video id that is not greyed out is a malformed
- * page and fails the read.
+ * the one the app shows; it never has a copy. Playlist rows without a video id also keep their position,
+ * even when the service omits the greyed-out display policy. Album validation still rejects such rows.
  */
 final class PlaylistPage {
     /** Stands for the position of an unavailable track in a recorded track list; no video id looks like this. */
@@ -102,6 +102,11 @@ final class PlaylistPage {
         boolean[] found = new boolean[1];
         collectShelves(response, ids, next, found, false, source, continuation, album);
         if (!album && !found[0]) collectShelves(response, ids, next, found, true, source, continuation, false);
+        // Replay Mix can end with an empty continuation response after a valid first page.
+        if (continuation && !album && source != null && source.startsWith("RDTMAK")
+                && ids.isEmpty() && next[0] == null) {
+            return new Page(ids, null);
+        }
         if (!found[0] || source != null && continuation && ids.isEmpty()) {
             throw new IOException("Music did not return a complete playlist shelf");
         }
@@ -175,7 +180,9 @@ final class PlaylistPage {
                     if (itemData == null && endpoint != null && endpoint.has("searchEndpoint")) return;
                     if (watch != null) id = watch.optString("videoId");
                 }
-                if (id.isEmpty() && !isGreyedOut(row)) throw new IOException("A playlist track has no video id");
+                if (id.isEmpty() && albumId != null && !isGreyedOut(row)) {
+                    throw new IOException("An album track has no video id");
+                }
                 if (strict && !id.isEmpty() && !RawAudioFiles.validId(id)) {
                     throw new IOException("A playlist track has an invalid video id");
                 }

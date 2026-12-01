@@ -123,12 +123,14 @@ public final class PlaylistDownloads {
     }
 
     static void resume(String playlistId) {
+        PlaylistPause.clear(playlistId);
         enqueueManual(playlistId, true);
     }
 
     enum ResumeStart { STARTED, WIFI_UNAVAILABLE, NOT_PENDING, ALREADY_RUNNING, MODE_CHANGED, STORAGE_DENIED }
 
     static ResumeStart resumeAutomatically(String playlistId) {
+        if (PlaylistPause.blocksAutomaticResume(playlistId)) return ResumeStart.NOT_PENDING;
         return enqueue(playlistId, LocalDownloadManager.downloadMode(), true, true, streamEpoch);
     }
 
@@ -175,6 +177,7 @@ public final class PlaylistDownloads {
     }
 
     public static void enqueue(String playlistId) {
+        PlaylistPause.clear(playlistId);
         enqueueManual(playlistId, false);
     }
 

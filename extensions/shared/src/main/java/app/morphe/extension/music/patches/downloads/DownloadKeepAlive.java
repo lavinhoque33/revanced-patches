@@ -193,10 +193,12 @@ public final class DownloadKeepAlive {
     }
 
     private static Notification notification(Context context, @Nullable Hold hold) {
-        return LocalDownloadManager.buildDownloadNotification(context,
+        Notification notification = LocalDownloadManager.buildDownloadNotification(context,
                 hold == null ? null : hold.title, hold == null || hold.waiting != null ? -1 : hold.progress, true,
                 hold == null ? str("morphe_music_downloads_starting")
                         : hold.waiting == null ? hold.text : hold.waiting);
+        return hold == null ? notification
+                : PlaylistPause.addPauseAction(context, notification, hold.key(), hold.title, hold.progress);
     }
 
     @SuppressLint("NotificationPermission")

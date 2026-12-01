@@ -125,6 +125,7 @@ public final class LyricsTestEnv {
                 return new ByteBuddy().subclass(PackageManager.class)
                         .method(isAbstract()).intercept(ExceptionMethod.throwing(UnsupportedOperationException.class))
                         .method(named("getPackageInfo")).intercept(FixedValue.reference(app))
+                        .method(named("hasSystemFeature")).intercept(FixedValue.value(false))
                         .make().load(LyricsTestEnv.class.getClassLoader()).getLoaded()
                         .getDeclaredConstructor().newInstance();
             } catch (ReflectiveOperationException ex) {

@@ -41,8 +41,10 @@ import java.util.List;
 
 import app.morphe.extension.music.patches.lyrics.Lyrics;
 import app.morphe.extension.music.patches.lyrics.LyricsLine;
+import app.morphe.extension.music.patches.lyrics.LyricsManager;
 import app.morphe.extension.music.patches.lyrics.Word;
 import app.morphe.extension.music.settings.Settings;
+import app.morphe.extension.music.shared.VideoInformation;
 import app.morphe.extension.shared.utils.Utils;
 
 @RunWith(RobolectricTestRunner.class)
@@ -98,6 +100,7 @@ public class LyricsTranslationRenderingTest {
         };
         Utils.setContext(context);
         LyricsColors.invalidate();
+        Settings.LYRICS_OFFSET_MS.save(0);
         Settings.LYRICS_ROMANIZE.save(false);
         Settings.LYRICS_ROMANIZE_ONLY.save(false);
         Settings.LYRICS_SWAP_TRANS_ROMA.save(false);
@@ -245,6 +248,10 @@ public class LyricsTranslationRenderingTest {
         }
 
         void assertRenderedAt(long position, int activeIndex, int idleAlpha) {
+            // The sweep renderer reads the live player clock, not just the panel's update.
+            ReflectionHelpers.callInstanceMethod(LyricsManager.getInstance(), "resetPositionAt",
+                    ClassParameter.from(long.class, android.os.SystemClock.uptimeMillis()));
+            VideoInformation.setVideoTime(position);
             // The repeat group is open; its lead selection must not decide which individual text lights.
             ReflectionHelpers.callInstanceMethod(panel, "updateVocalLines",
                     ClassParameter.from(long.class, position), ClassParameter.from(Lyrics.class, lyrics),

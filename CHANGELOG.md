@@ -17,7 +17,8 @@
   button. Pausing stops the transfer and keeps the songs already saved. The notification then shows **Resume**, which
   works while Music is running; the **Resume** row of the playlist works at any time and also clears the pause. A
   paused download is not resumed automatically, not even after you restart Music, until you resume it. Removing
-  the download or deleting all downloads forgets the pause.
+  the download or deleting all downloads forgets the pause. Both notifications stay separate cards, so Android does
+  not fold them into a "YT Music" group where the buttons are hidden.
   ([#111](https://github.com/lavinhoque33/revanced-patches/pull/111))
 
 ### Bug Fixes

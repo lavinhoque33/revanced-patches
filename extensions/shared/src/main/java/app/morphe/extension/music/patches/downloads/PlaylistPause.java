@@ -2,6 +2,7 @@
  * Copyright (C) 2026 Dmitry Cherednichenko (dmitrcher)
  * Licensed under the GNU General Public License v3.0.
  * Written by dmitrcher, 2026-12-01.
+ * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-30.
  */
 package app.morphe.extension.music.patches.downloads;
@@ -21,6 +22,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
+
 import java.util.UUID;
 
 import app.morphe.extension.shared.utils.Logger;
@@ -34,6 +37,7 @@ final class PlaylistPause {
     private static final int NOTIFICATION_ID = 1;
     /** Where the broadcast must come from: the private token is the only check on Android before 13. */
     private static final String TOKEN = UUID.randomUUID().toString();
+    private static final String GROUP = "app.morphe.music.downloads.PLAYLIST_NOTIFICATIONS";
     private static boolean registered;
 
     private PlaylistPause() {}
@@ -76,10 +80,13 @@ final class PlaylistPause {
 
     static Notification addPauseAction(Context context, Notification notification,
                                        String key, String title, int progress) {
-        if (progress < 0 || !key.startsWith("playlist:")) return notification;
+        if (!key.startsWith("playlist:")) return notification;
 
         String id = key.substring("playlist:".length());
         if (!PlaylistDownloads.isStreamRunning(id)) return notification;
+
+        // The button comes with the first progress. The group must not change when it does, or the card would jump.
+        if (progress < 0) return unbundled(context, notification, null);
 
         return addAction(context, notification, id, title, false);
     }
@@ -110,8 +117,19 @@ final class PlaylistPause {
                 .putExtra("token", TOKEN).putExtra("title", title);
         PendingIntent button = PendingIntent.getBroadcast(context, 0, intent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        return Notification.Builder.recoverBuilder(context, notification)
-                .addAction(new Notification.Action.Builder(null, label(resume), button).build()).build();
+        return unbundled(context, notification, new Notification.Action.Builder(null, label(resume), button).build());
+    }
+
+    /**
+     * Gives the notification a group of its own. The system bundles the loose notifications of one app into a single
+     * card, and the notifications inside a bundle show no buttons, so Pause and Resume could not be reached. A group
+     * without a summary is shown as a plain card, and the system leaves it out of its bundle.
+     */
+    private static Notification unbundled(Context context, Notification notification,
+                                          @Nullable Notification.Action action) {
+        Notification.Builder builder = Notification.Builder.recoverBuilder(context, notification).setGroup(GROUP);
+        if (action != null) builder.addAction(action);
+        return builder.build();
     }
 
     private static String label(boolean resume) {

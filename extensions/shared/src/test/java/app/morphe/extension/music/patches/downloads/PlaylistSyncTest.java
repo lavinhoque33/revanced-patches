@@ -95,6 +95,42 @@ public class PlaylistSyncTest {
         }
     }
 
+    @Test public void aReplayMixKeepsItsKnownTracksWhenItsContinuationCannotBeRead() throws Exception {
+        byte[] initial = firstPage(REPLAY_MIX, "phantom", row(FIRST, REPLAY_MIX), row(SECOND, REPLAY_MIX));
+        var snapshot = PlaylistSyncPage.fetch(REPLAY_MIX, token -> token == null ? initial : resentPage(),
+                List.of(FIRST, SECOND));
+        assertEquals(List.of(FIRST, SECOND), snapshot.tracks());
+
+        byte[] renderer = snapshot.browseBytes();
+        assertTrue(PlaylistSyncPage.matchesComplete(REPLAY_MIX, renderer, snapshot.tracks()));
+        assertFalse(OfflineBrowsePagesLogic.isContinuation(renderer));
+    }
+
+    @Test public void aReplayMixKeepsTheTracksOfEveryPageBeforeTheContinuationThatCannotBeRead() throws Exception {
+        byte[] initial = firstPage(REPLAY_MIX, "second", row(FIRST, REPLAY_MIX));
+        byte[] second = continuation("third", row(SECOND, REPLAY_MIX));
+        PlaylistSyncPage.Browse browse = token -> token == null ? initial : "second".equals(token) ? second
+                : resentPage();
+        assertEquals(List.of(FIRST, SECOND),
+                PlaylistSyncPage.fetch(REPLAY_MIX, browse, List.of(FIRST, SECOND)).tracks());
+        assertThrows(IOException.class, () -> PlaylistSyncPage.fetch(REPLAY_MIX, browse, List.of(FIRST)));
+    }
+
+    @Test public void aReplayMixRefusesAContinuationItCannotReadWhenTheKnownTracksDiffer() {
+        byte[] initial = firstPage(REPLAY_MIX, "phantom", row(FIRST, REPLAY_MIX), row(SECOND, REPLAY_MIX));
+        for (List<String> known : List.of(List.of(FIRST), List.of(SECOND, FIRST), List.of(FIRST, SECOND, THIRD),
+                List.<String>of())) {
+            assertThrows(IOException.class, () -> PlaylistSyncPage.fetch(REPLAY_MIX,
+                    token -> token == null ? initial : resentPage(), known));
+        }
+    }
+
+    @Test public void anotherPlaylistRefusesAContinuationItCannotReadEvenWhenItsTracksAreKnown() {
+        byte[] initial = firstPage(PLAYLIST, "next", row(FIRST), row(SECOND));
+        assertThrows(IOException.class, () -> PlaylistSyncPage.fetch(PLAYLIST,
+                token -> token == null ? initial : resentPage(), List.of(FIRST, SECOND)));
+    }
+
     @Test public void anIdentifiedEmptyShelfCanRemoveTheLastTrackWithoutLosingItsSavedRevision() throws Exception {
         var snapshot = PlaylistSyncPage.fetch(PLAYLIST, token -> firstPage(PLAYLIST, null));
         assertTrue(snapshot.tracks().isEmpty());
@@ -284,6 +320,11 @@ public class PlaylistSyncTest {
     /** What a continuation with no list in it looks like: a response context and nothing else. */
     private static byte[] nothingLeft() {
         return new ProtoWriter().message(1, new ProtoWriter().string(6, "context").toByteArray()).toByteArray();
+    }
+
+    /** A continuation that answers with a whole first page again, which is not a playlist shelf continuation. */
+    private static byte[] resentPage() {
+        return firstPage(REPLAY_MIX, null, row(FIRST, REPLAY_MIX), row(SECOND, REPLAY_MIX));
     }
 
     private static byte[] unavailable() {

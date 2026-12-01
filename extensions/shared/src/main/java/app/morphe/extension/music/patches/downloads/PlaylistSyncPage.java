@@ -90,8 +90,16 @@ final class PlaylistSyncPage {
     }
 
     static Snapshot fetch(String playlistId, Browse browse) throws Exception {
+        return fetch(playlistId, browse, null);
+    }
+
+    /**
+     * The playlist as the native pages list it. {@code known} is what the caller already holds for the playlist: a
+     * Replay Mix whose continuation is refused ends there when the rows read so far are exactly those tracks.
+     */
+    static Snapshot fetch(String playlistId, Browse browse, @Nullable List<String> known) throws Exception {
         Parsed first = first(browse.read(null));
-        return assemble(playlistId, first, browse);
+        return assemble(playlistId, first, known, browse);
     }
 
     @Nullable
@@ -211,7 +219,8 @@ final class PlaylistSyncPage {
         return field == null ? "" : field.text();
     }
 
-    private static Snapshot assemble(String playlistId, Parsed first, Browse browse) throws Exception {
+    private static Snapshot assemble(String playlistId, Parsed first, @Nullable List<String> known, Browse browse)
+            throws Exception {
         if (!playlistId.equals(required(first.shelf, 1).text())) throw invalid();
 
         List<String> tracks = new ArrayList<>();
@@ -235,7 +244,16 @@ final class PlaylistSyncPage {
 
                 answer = null;
                 answer = browse.read(token);
-                page = continued(playlistId, answer);
+                try {
+                    page = continued(playlistId, answer);
+                } catch (IOException refused) {
+                    if (!endsAtKnownTracks(playlistId, tracks, known)) throw refused;
+
+                    dumpRefused(playlistId, answer);
+                    Logger.printDebug(() -> "PlaylistSyncPage: kept the " + tracks.size() + " known tracks of "
+                            + playlistId + " and ended its list at the refused continuation");
+                    break;
+                }
                 if (page == null) break;
             }
         } catch (IOException refused) {
@@ -243,6 +261,15 @@ final class PlaylistSyncPage {
             throw refused;
         }
         return new Snapshot(List.copyOf(tracks), render(first, rows, updates));
+    }
+
+    /**
+     * Whether a refused continuation may end the list. Only a generated Replay Mix qualifies, because its pages can
+     * name a continuation that never answers as a playlist shelf, and only when the rows read so far are exactly the
+     * tracks the caller already holds, so a list is never cut short without being proven complete.
+     */
+    private static boolean endsAtKnownTracks(String playlistId, List<String> tracks, @Nullable List<String> known) {
+        return known != null && !tracks.isEmpty() && PlaylistPage.isReplayMix(playlistId) && tracks.equals(known);
     }
 
     /**

@@ -19,6 +19,7 @@ private const val LIGHT_QUALIFIER = "mcc816"
 private const val SURFACE = "#FFF8F9FA"
 private const val RAISED = "#FFFFFFFF"
 private const val CONTROL_SURFACE = "#FFF1F3F4"
+private const val CONTROL_DISC = "#FFE3E5E8"
 private const val FOREGROUND = "#FF0F0F0F"
 private const val SECONDARY = "#FF41464C"
 private const val MUTED = "#FF5F6368"
@@ -421,6 +422,9 @@ private fun ResourcePatchContext.addLightDrawables() {
             "stroke" -> element.replaceAttribute("android:color", "@color/ytm_color_white_at_10pct", DIVIDER)
         }
     }
+    // Some server variants of that pill add a trailing disc behind the chevron; keep it a light disc under the
+    // dark chevron that the presenter hook sets.
+    lightFill("music_sort_filter_button_icon_background", "#1f1f1f", CONTROL_DISC)
     listOf("dialog_background", "popup_window_background").forEach { name ->
         lightXml("drawable", name) { element ->
             when (element.tagName) {

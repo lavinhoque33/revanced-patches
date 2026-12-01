@@ -31,7 +31,8 @@
   now white instead of dark gray on dark gray.
   ([#109](https://github.com/lavinhoque33/revanced-patches/issues/109))
 * **YouTube Music – Light theme:** The country selector on **Charts** and the sort button in the Library are now dark
-  on a light pill, instead of white on white.
+  on a light pill, instead of white on white. When the pill shows a round button behind its arrow, that button is
+  light too, instead of a dark disc with an invisible arrow.
   ([#109](https://github.com/lavinhoque33/revanced-patches/issues/109))
 * **YouTube Music – Light theme:** On the **Your daily discover** cards of the Home feed, the song title and the
   artist line are now light over the dark artwork instead of dark gray.

@@ -10,6 +10,7 @@ package app.morphe.patches.youtube.swipe.controls
 import app.morphe.patcher.StringComparisonType
 import app.morphe.patcher.string
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.OpcodesFilter
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.util.getReference
 import app.morphe.patches.youtube.utils.extension.Constants.EXTENSION_PATH

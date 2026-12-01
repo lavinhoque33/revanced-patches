@@ -69,7 +69,6 @@ import app.morphe.util.findInstructionIndicesReversed
 import app.morphe.util.findInstructionIndicesReversedOrThrow
 import app.morphe.util.fingerprint.injectLiteralInstructionBooleanCall
 import app.morphe.util.fingerprint.matchOrNull
-import app.morphe.util.fingerprint.matchOrThrow
 import app.morphe.util.insertLiteralOverride
 import app.morphe.util.fingerprint.resolvable
 import app.morphe.util.Utils.printWarn
@@ -784,7 +783,7 @@ val miniplayerPatch = bytecodePatch(
         // NOTE: Modern 2 uses the same video UI as the regular player except resized to smaller.
         // This patch code could be used to hide other player overlays that do not use Litho.
         if (!is_19_17_or_greater) {
-            youTubePlayerOverlaysLayoutFingerprint.matchOrThrow().let {
+            youTubePlayerOverlaysLayoutFingerprint.match().let {
                 it.method.apply {
                     it.classDef.methods.add(
                         ImmutableMethod(

@@ -203,6 +203,8 @@ public final class NavigationButtonsPatch {
             && !HIDE_NAVIGATION_BAR && !Settings.HIDE_NAVIGATION_LIBRARY_BUTTON.get()
             && Settings.YOU_BUTTON_ACCOUNT_SWITCHER.get();
     private static final boolean SHOW_WATCH_LATER_BUTTON = Settings.SHOW_WATCH_LATER_BUTTON.get();
+    private static final String SEARCH_PIVOT_IDENTIFIER = "morphe_search";
+    private static final String SETTINGS_PIVOT_IDENTIFIER = "morphe_settings";
     private static final String WATCH_LATER_PIVOT_IDENTIFIER = "morphe_watch_later";
     private static final String WATCH_LATER_BROWSE_ID = "VLWL";
 

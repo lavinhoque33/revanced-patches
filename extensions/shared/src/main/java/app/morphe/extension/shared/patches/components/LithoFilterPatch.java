@@ -127,9 +127,6 @@ public final class LithoFilterPatch {
             return builder.toString();
         }
 
-            return builder.toString();
-        }
-
         /**
          * Search through a byte array for all ASCII strings.
          */

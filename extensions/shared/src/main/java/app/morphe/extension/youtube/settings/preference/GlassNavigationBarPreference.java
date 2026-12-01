@@ -101,12 +101,7 @@ public class GlassNavigationBarPreference extends Preference {
         for (WeakReference<View> reference : GlassNavigationBar.getPreviewButtons()) {
             if (!(reference.get() instanceof ViewGroup button)) continue;
 
-            View icon = null;
-            for (int iconId : GlassNavigationBar.BUTTON_ICONS) {
-                if (icon == null && iconId != 0) {
-                    icon = button.findViewById(iconId);
-                }
-            }
+            View icon = GlassNavigationBar.BUTTON_ICON == 0 ? null : button.findViewById(GlassNavigationBar.BUTTON_ICON);
             Picture picture = null;
             if (icon != null && icon.getWidth() > 0 && icon.getHeight() > 0) {
                 // Recorded, not drawn to a bitmap, so the hardware bitmaps of the icons (the account avatar) work.
@@ -326,18 +321,15 @@ public class GlassNavigationBarPreference extends Preference {
             final float bottom = height - Dim.dp(values[3]) * scale;
             final float top = bottom - capsuleHeight;
             rect.set(left, top, left + capsuleWidth, bottom);
-            final float radius = capsuleHeight * GlassNavigationBar.getCornerRadiusFraction();
+            final float radius = capsuleHeight / 2;
 
             paint.setColor(dark ? 0x99383838 : 0x99F7F7F7);
             canvas.drawRoundRect(rect, radius, radius, paint);
-            // The preview uses the same edge setting as the navigation bar.
-            if (GlassNavigationBar.getRimScale() > 0) {
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(Dim.dp1);
-                paint.setColor(dark ? 0x80FFFFFF : 0xF2FFFFFF);
-                canvas.drawRoundRect(rect, radius, radius, paint);
-                paint.setStyle(Paint.Style.FILL);
-            }
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Dim.dp1);
+            paint.setColor(dark ? 0x80FFFFFF : 0xF2FFFFFF);
+            canvas.drawRoundRect(rect, radius, radius, paint);
+            paint.setStyle(Paint.Style.FILL);
 
             // The buttons that do not fit are hidden from the end, but never the selected one.
             final int selectedButton = Math.min(selected, buttons - 1);

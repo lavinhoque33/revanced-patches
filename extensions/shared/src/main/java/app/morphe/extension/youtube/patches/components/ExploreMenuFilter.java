@@ -210,7 +210,7 @@ public final class ExploreMenuFilter extends LazyBufferFilter {
         if (matchedGroup == moreTabItem) {
             return path.startsWith("list_item.e")
                     && ClassicSubscriptionsLayoutPatch.HOME_BROWSE_ID.equals(RootView.getBrowseId())
-                    && exploreMenuGroupList.check(buffer).isFiltered();
+                    && exploreMenuGroupList.check(buffer.get()).isFiltered();
         }
 
         if (matchedGroup == incognitoExploreButton) {
@@ -219,7 +219,7 @@ public final class ExploreMenuFilter extends LazyBufferFilter {
         }
 
         if (matchedGroup == searchBarMicrophoneButton) {
-            return path.startsWith("search_bar_entry_point.e") && searchBarMicrophoneButtonBuffer.check(buffer).isFiltered();
+            return path.startsWith("search_bar_entry_point.e") && searchBarMicrophoneButtonBuffer.check(buffer.get()).isFiltered();
         }
 
         return true;

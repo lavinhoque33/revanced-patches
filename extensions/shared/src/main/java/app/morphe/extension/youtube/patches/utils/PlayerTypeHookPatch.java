@@ -17,11 +17,6 @@ public class PlayerTypeHookPatch {
     private static int attachedShortsPlayers;
 
     /**
-     * Shorts player views attached to a window. Accessed only on the main thread.
-     */
-    private static int attachedShortsPlayers;
-
-    /**
      * Injection point.
      */
     public static void setPlayerType(@Nullable Enum<?> youTubePlayerType) {

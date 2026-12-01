@@ -203,6 +203,7 @@ public final class MwebSiteSession implements AutoCloseable {
     }
 
     private final String videoId;
+    private final long generation = MwebStream.generation();
     private final long deadline = SystemClock.elapsedRealtime() + TIMEOUT_MS;
     private final CompletableFuture<Session> result = new CompletableFuture<>();
     private final Runnable timeout = () -> finish(null);
@@ -241,7 +242,7 @@ public final class MwebSiteSession implements AutoCloseable {
     @SuppressLint("SetJavaScriptEnabled")
     private void open() {
         try {
-            if (released || !isSupported()) {
+            if (released || generation != MwebStream.generation() || !isSupported()) {
                 finish(null);
                 return;
             }
@@ -298,7 +299,7 @@ public final class MwebSiteSession implements AutoCloseable {
                 finish(null);
             } else if (fields.length() == 4) {
                 byte[] body = Base64.decode(fields.getString(2), Base64.DEFAULT);
-                Session session = Session.parse(fields.getString(1), body, fields.optInt(3));
+                Session session = Session.parse(fields.getString(1), body, fields.optInt(3), generation);
                 if (session != null) {
                     finish(session);
                 } else {
@@ -322,7 +323,7 @@ public final class MwebSiteSession implements AutoCloseable {
             }
         } finally {
             PAGE_SLOTS.release();
-            result.complete(session);
+            result.complete(generation == MwebStream.generation() ? session : null);
         }
     }
 
@@ -387,7 +388,7 @@ public final class MwebSiteSession implements AutoCloseable {
     }
 
     public record Session(String serverAbrStreamingUrl, String streamId, byte[] clientInfo, byte[] poToken,
-                          @Nullable byte[] ustreamerConfig, int signatureTimestamp) {
+                          @Nullable byte[] ustreamerConfig, int signatureTimestamp, long generation) {
         public String visitorData() throws IOException {
             byte[] value = SabrRequestBody.readMessageField(clientInfo, SabrRequestBody.CLIENT_INFO_VISITOR_DATA_FIELD);
             return value == null ? "" : new String(value, StandardCharsets.UTF_8);
@@ -399,7 +400,7 @@ public final class MwebSiteSession implements AutoCloseable {
         }
 
         @Nullable
-        static Session parse(String url, byte[] body, int signatureTimestamp) throws IOException {
+        static Session parse(String url, byte[] body, int signatureTimestamp, long generation) throws IOException {
             Uri uri = Uri.parse(url);
             if (!isMediaUrl(uri) || !ClientType.MWEB.clientName.equals(uri.getQueryParameter("c"))
                     || !"1".equals(uri.getQueryParameter("sabr"))) return null;
@@ -416,7 +417,7 @@ public final class MwebSiteSession implements AutoCloseable {
             }
             return new Session(uri.buildUpon().encodedQuery(query.toString()).build().toString(), id, client, proof,
                     SabrRequestBody.readMessageField(body, SabrRequestBody.REQUEST_USTREAMER_CONFIG_FIELD),
-                    signatureTimestamp);
+                    signatureTimestamp, generation);
         }
     }
 }

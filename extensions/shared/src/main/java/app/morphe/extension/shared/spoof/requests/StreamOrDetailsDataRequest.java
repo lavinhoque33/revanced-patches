@@ -956,7 +956,7 @@ public class StreamOrDetailsDataRequest {
 
                 noteDownloadOutcome(forDownload, clientType, videoId, "OK");
                 MwebStream webStream = webSession == null ? null : MwebStream.register(videoId, webSession);
-                if (webStream != null && !webStream.isUsable()) {
+                if (webSession != null && (webStream == null || !webStream.isUsable())) {
                     Logger.printDebug(() -> "Mobile Web: unusable SABR session for " + videoId);
                     return null;
                 }

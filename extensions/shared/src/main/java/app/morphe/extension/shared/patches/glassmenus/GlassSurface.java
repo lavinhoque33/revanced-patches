@@ -125,6 +125,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private boolean focusLost;
     private boolean backdropDirty;
     private boolean liveVideoRefreshQueued;
+    private GlassVideoRate videoRate = GlassVideoRate.SMOOTH;
     private boolean firstFillGuessed;
     private boolean guessedPanel;
     private int traceLines;
@@ -440,12 +441,16 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         view.invalidate();
     }
 
-    /** Over a playing video, takes a fresh snapshot now and then so the frosted picture and its tint follow it. */
+    /**
+     * Over a playing video, takes a fresh snapshot of it on the update rate's timer so the frosted picture and its
+     * tint follow it. The real time rate also chains its copies, and the timer then only restarts a chain that
+     * ended on a video that stood still.
+     */
     private void scheduleLiveVideoRefresh() {
-        if (liveVideoRefreshQueued || region == null || !region.hasLiveVideo()) return;
+        if (liveVideoRefreshQueued || region == null || videoRate.refreshMs <= 0 || !region.hasLiveVideo()) return;
 
         liveVideoRefreshQueued = true;
-        view.postDelayed(liveVideoRefresh, BlurRegion.LIVE_VIDEO_REFRESH_MS);
+        view.postDelayed(liveVideoRefresh, videoRate.refreshMs);
     }
 
     private void refreshLiveVideo() {
@@ -536,6 +541,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
 
         int opacity = SeekBarPreference.clampToRange(SharedYouTubeSettings.GLASS_MENUS_OPACITY);
         int blurRadius = Dim.dp(SeekBarPreference.clampToRange(SharedYouTubeSettings.GLASS_MENUS_BLUR));
+        videoRate = SharedYouTubeSettings.GLASS_MENUS_VIDEO_RATE.get();
         boolean roundBottom = hasRoundBottom();
         boolean platform = canUseWindowBlur(roundBottom);
         boolean boundsChanged = !previousPanel.equals(panel);
@@ -564,7 +570,8 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
 
         BlurRegion backdrop = backdropReady && !platform ? region : null;
         boolean videoTint = SharedYouTubeSettings.GLASS_MENUS_VIDEO_TINT.get();
-        boolean outlineChanged = tint.configure(panel, cornerRadius, roundBottom, opacity, backdrop, videoTint);
+        boolean outlineChanged = tint.configure(panel, cornerRadius, roundBottom, opacity, backdrop, videoTint,
+                videoRate);
         if (changeRenderer) {
             install(platform);
             updateHiddenFills();
@@ -605,7 +612,11 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             regionChecked = true;
             region = BlurRegion.create(view, foreground, owner, BaseThemeUtils.getAppBackgroundColor());
         }
-        return region != null && region.prepare(panel, blurRadius, layout);
+        if (region == null) return false;
+
+        // A copy that has landed on a changing video is followed by the next one, unless the window lost focus.
+        if (videoRate.followsEveryFrame() && !focusLost) region.followVideo();
+        return region.prepare(panel, blurRadius, layout, videoRate);
     }
 
     private boolean canUseWindowBlur(boolean roundBottom) {

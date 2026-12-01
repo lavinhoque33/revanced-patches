@@ -15,6 +15,7 @@ import app.morphe.extension.shared.patches.SkipSilencePatch.MinimumPause;
 import app.morphe.extension.shared.patches.PoTokenProviderPatch.PoTokenProviderAvailability;
 import app.morphe.extension.shared.patches.SkipSilencePatch;
 import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch.GlassMenusAvailability;
+import app.morphe.extension.shared.patches.glassmenus.GlassVideoRate;
 import app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch;
 import app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch.SpoofVideoStreamsAvailability;
 import app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch.JavaScriptClientAvailability;
@@ -150,6 +151,9 @@ public class SharedYouTubeSettings extends BaseSettings {
             "morphe_glass_menus_dim", 20, false, parentsAll(parent(GLASS_MENUS), GLASS_MENUS_AVAILABILITY));
     public static final BooleanSetting GLASS_MENUS_VIDEO_TINT = new BooleanSetting(
             "morphe_glass_menus_video_tint", TRUE, false, parentsAll(parent(GLASS_MENUS), GLASS_MENUS_AVAILABILITY));
+    public static final EnumSetting<GlassVideoRate> GLASS_MENUS_VIDEO_RATE = new EnumSetting<>(
+            "morphe_glass_menus_video_rate", GlassVideoRate.SMOOTH, false,
+            parentsAll(parent(GLASS_MENUS), GLASS_MENUS_AVAILABILITY));
 
     // Renamed settings
     private static final BooleanSetting DEPRECATED_REVANCED_SANITIZE_SHARING_LINKS = BaseSettings.SANITIZE_SHARING_LINKS;

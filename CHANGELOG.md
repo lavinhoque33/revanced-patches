@@ -2,6 +2,12 @@
 
 ### Features
 
+* **YouTube – Glass menus:** New **Video glass update rate** list in **RVX → General → Glass menus** sets how closely
+  a menu over a playing video, such as a Short, follows it: **Real time** refreshes the frosted picture and the
+  color tint every frame, which uses more battery and a little more of the GPU, **Smooth** is the way it worked
+  before and stays the default, **Battery saver** refreshes every few seconds, and **Static** frosts the video once,
+  when the menu opens. Menus that are not over a video are not affected.
+  ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
 * **YouTube & YouTube Music – Theme:** The theme pickers (**Dark theme** and **Light theme** in YouTube, **App theme**
   in YouTube Music) now show a color swatch beside every choice, so you can see the background a theme gives the
   app before you pick it. The picker's row also shows the color of the selected theme at its end. The swatches of

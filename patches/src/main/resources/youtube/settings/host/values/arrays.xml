@@ -10,6 +10,18 @@
         <item>ALWAYS</item>
         <item>EXCEPT_WIRELESS_AUDIO</item>
     </string-array>
+    <string-array name="morphe_glass_menus_video_rate_entries">
+        <item>@string/morphe_glass_menus_video_rate_entry_1</item>
+        <item>@string/morphe_glass_menus_video_rate_entry_2</item>
+        <item>@string/morphe_glass_menus_video_rate_entry_3</item>
+        <item>@string/morphe_glass_menus_video_rate_entry_4</item>
+    </string-array>
+    <string-array name="morphe_glass_menus_video_rate_entry_values" translatable="false">
+        <item>REAL_TIME</item>
+        <item>SMOOTH</item>
+        <item>BATTERY_SAVER</item>
+        <item>STATIC</item>
+    </string-array>
     <string-array name="morphe_settings_name_entries">
         <item>@string/morphe_app_refresh_rate_default</item>
         <item>@string/morphe_settings_name_entry_1</item>

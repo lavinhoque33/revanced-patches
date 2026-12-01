@@ -31,9 +31,6 @@ import app.morphe.extension.shared.ui.Dim;
 
 @RequiresApi(Build.VERSION_CODES.S)
 final class GlassPanelDrawable extends Drawable implements Drawable.Callback {
-    /** How long the fill takes to glide to a new tint when the video behind the menu changes. */
-    private static final long TINT_TRANSITION_MS = 600;
-
     @Nullable private final Drawable stock;
     @Nullable private BlurRegion backdrop;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -47,6 +44,7 @@ final class GlassPanelDrawable extends Drawable implements Drawable.Callback {
     private final boolean dark;
     private final int rimAlpha;
     private float radius;
+    private GlassVideoRate rate = GlassVideoRate.SMOOTH;
     private boolean roundBottom;
     private int renderVersion;
     private int opacity;
@@ -82,10 +80,12 @@ final class GlassPanelDrawable extends Drawable implements Drawable.Callback {
     /**
      * @param videoTint when the backdrop holds a playing video, tint the glass with its colors instead of the
      *                  plain glass color, and raise the tint only as far as the menu text needs to stay readable.
+     * @param rate      how long the fill takes to glide to a new tint of the video.
      * @return true when the panel's outline changed
      */
     boolean configure(Rect bounds, float radius, boolean roundBottom, int opacity, @Nullable BlurRegion backdrop,
-                      boolean videoTint) {
+                      boolean videoTint, GlassVideoRate rate) {
+        this.rate = rate;
         boolean geometryChanged = !panel.equals(bounds) || this.radius != radius || this.roundBottom != roundBottom;
         if (geometryChanged) {
             panel.set(bounds);
@@ -140,12 +140,12 @@ final class GlassPanelDrawable extends Drawable implements Drawable.Callback {
     private boolean advanceTint() {
         if (shownColor == targetColor && shownOpacity == targetOpacity) return false;
 
-        float progress = (SystemClock.uptimeMillis() - transitionStartedAt) / (float) TINT_TRANSITION_MS;
+        float progress = (SystemClock.uptimeMillis() - transitionStartedAt) / (float) rate.tintGlideMs;
         if (progress >= 1f) {
             shownColor = targetColor;
             shownOpacity = targetOpacity;
         } else {
-            float eased = progress * progress * (3f - 2f * progress);
+            float eased = rate.easeTint(progress);
             shownColor = GlassVideoTone.blend(fromColor, targetColor, eased);
             shownOpacity = fromOpacity + (targetOpacity - fromOpacity) * eased;
         }

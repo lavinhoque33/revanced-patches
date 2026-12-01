@@ -1,5 +1,5 @@
 {
-  "version": "v1.55.0",
+  "version": "v1.56.0",
   "patches": [
     {
       "name": "Add to queue",
@@ -1056,6 +1056,9 @@
         "BytecodePatch",
         "ResourcePatch",
         "BytecodePatch",
+        "BytecodePatch",
+        "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch"
       ],
       "compatiblePackages": {
@@ -1262,6 +1265,7 @@
       "description": "Adds an option to disable captions from being automatically enabled.",
       "use": true,
       "dependencies": [
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
@@ -1981,7 +1985,8 @@
           "values": {
             "ReVanced MicroG": "app.revanced",
             "Original MicroG": "com.google",
-            "Vanced MicroG": "com.mgoogle"
+            "Vanced MicroG": "com.mgoogle",
+            "Reseam GmsCore": "app.reseam"
           }
         },
         {
@@ -2065,7 +2070,8 @@
           "values": {
             "ReVanced MicroG": "app.revanced",
             "Original MicroG": "com.google",
-            "Vanced MicroG": "com.mgoogle"
+            "Vanced MicroG": "com.mgoogle",
+            "Reseam GmsCore": "app.reseam"
           }
         },
         {
@@ -2238,6 +2244,7 @@
         "BytecodePatch",
         "ResourcePatch",
         "ResourcePatch",
+        "ResourcePatch",
         "BytecodePatch",
         "ResourcePatch"
       ],
@@ -2259,6 +2266,7 @@
       "use": true,
       "dependencies": [
         "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
         "ResourcePatch",
@@ -3160,8 +3168,7 @@
         "BytecodePatch",
         "ResourcePatch",
         "BytecodePatch",
-        "ResourcePatch",
-        "BytecodePatch"
+        "ResourcePatch"
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
@@ -3182,8 +3189,7 @@
       "dependencies": [
         "BytecodePatch",
         "ResourcePatch",
-        "ResourcePatch",
-        "BytecodePatch"
+        "ResourcePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
@@ -3635,6 +3641,7 @@
       "dependencies": [
         "BytecodePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
@@ -4310,6 +4317,7 @@
         "BytecodePatch",
         "BytecodePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "ResourcePatch"
       ],
       "compatiblePackages": {

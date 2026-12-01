@@ -1,10 +1,10 @@
-## Unreleased
+## [1.56.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.55.0...v1.56.0) (2026-12-01)
 
 ### Features
 
 * **YouTube – Glass menus:** New **Video glass update rate** list in **RVX → General → Glass menus** sets how closely
   a menu over a playing video, such as a Short, follows it: **Real time** refreshes the frosted picture and the
-  color tint every frame, which uses more battery and a little more of the GPU, **Smooth** is the way it worked
+  color tint as often as the phone can copy the video, which uses more battery and GPU, **Smooth** is the way it worked
   before and stays the default, **Battery saver** refreshes every few seconds, and **Static** frosts the video once,
   when the menu opens. Menus that are not over a video are not affected.
   ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))

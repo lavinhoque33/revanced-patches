@@ -48,6 +48,11 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Downloads:** The green check of a Stream-downloaded playlist now also shows on it in the regular
+  **Library**, in its list and its grid view, and with the **Playlists** chip, not only with the **Downloads** chip.
+  It sits at the end of the row, or on the corner of the cover in the grid. A playlist you saved as device files, a
+  playlist that is only partly downloaded, an album and **No Playlist** get no check there, as in **Downloads**.
+  Other pages, such as Home and Search, do not show it.
 * **YouTube – Seekbar:** **Thumb image** opens the image and GIF picker directly. Use **Reset seekbar thumb** to
   restore the default thumb.
   ([#86](https://github.com/lavinhoque33/revanced-patches/issues/86))

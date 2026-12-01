@@ -1,3 +1,9 @@
+/*
+ * Copyright (C) 2026 Dmitry Cherednichenko (dmitrcher)
+ * Licensed under the GNU General Public License v3.0.
+ * Written by dmitrcher, 2026-12-01.
+ * Modified by lavinhoque33, 2026-11-30.
+ */
 package app.morphe.extension.music.patches.downloads;
 
 import android.annotation.SuppressLint;

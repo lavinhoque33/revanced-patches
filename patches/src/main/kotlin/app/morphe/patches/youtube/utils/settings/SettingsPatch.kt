@@ -69,7 +69,6 @@ import app.morphe.patches.shared.mainactivity.injectConstructorMethodCall
 import app.morphe.patches.shared.misc.settings.YOUTUBE_SETTINGS_ENTRY_KEY
 import app.morphe.patches.shared.misc.settings.customSettingsNameInstructions
 import app.morphe.patches.shared.settings.baseSettingsPatch
-import app.morphe.patches.youtube.layout.hide.settingsmenu.PreferenceScreenSyntheticFingerprint
 import app.morphe.patches.youtube.utils.CAIRO_FRAGMENT_FEATURE_FLAG
 import app.morphe.patches.youtube.utils.cairoFragmentConfigFingerprint
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
@@ -78,6 +77,7 @@ import app.morphe.patches.youtube.utils.extension.Constants.UTILS_PATH
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.fix.attributes.themeAttributesPatch
 import app.morphe.patches.youtube.utils.fix.contentprovider.fixContentProviderPatch
+import app.morphe.patches.youtube.utils.fix.mediasession.fixMediaSessionStopPatch
 import app.morphe.patches.youtube.utils.fix.padding.fixPagePaddingPatch
 import app.morphe.patches.youtube.utils.fix.playbackspeed.playbackSpeedWhilePlayingPatch
 import app.morphe.patches.youtube.utils.fix.preference.fixPreferenceIconPatch
@@ -92,10 +92,10 @@ import app.morphe.patches.youtube.utils.resourceid.settingsFragment
 import app.morphe.patches.youtube.utils.resourceid.settingsFragmentCairo
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.youtube.utils.settingsFragmentSyntheticFingerprint
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.FilesCompat
 import app.morphe.util.ResourceGroup
 import app.morphe.util.Utils.printWarn
-import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.copyResources
 import app.morphe.util.copyXmlNode
 import app.morphe.util.findElementByAttributeValueOrThrow
@@ -443,6 +443,7 @@ val settingsPatch = resourcePatch(
         // contentProviderNullMapEntryReproPatch,
         fixContentProviderPatch,
         fixPagePaddingPatch,
+        fixMediaSessionStopPatch,
     )
 
     execute {

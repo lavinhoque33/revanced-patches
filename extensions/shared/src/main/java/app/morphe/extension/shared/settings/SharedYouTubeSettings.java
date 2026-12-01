@@ -131,8 +131,6 @@ public class SharedYouTubeSettings extends BaseSettings {
             true,
             "morphe_external_potoken_provider_user_dialog_message",
             new PoTokenProviderAvailability());
-    public static final BooleanSetting POTOKEN_PROVIDER_EXPIRED_DIALOG = new BooleanSetting("morphe_potoken_provider_expired_dialog", FALSE, false, false);
-    public static final LongSetting POTOKEN_PROVIDER_EXPIRED_DIALOG_LAST_SHOWN = new LongSetting("morphe_potoken_provider_expired_dialog_last_shown", 0L, false, false);
 
     public static final BooleanSetting SANITIZE_SHARING_LINKS = new BooleanSetting("morphe_sanitize_sharing_links", TRUE);
     public static final BooleanSetting REPLACE_MUSIC_LINKS_WITH_YOUTUBE = new BooleanSetting("morphe_replace_music_with_youtube", FALSE);

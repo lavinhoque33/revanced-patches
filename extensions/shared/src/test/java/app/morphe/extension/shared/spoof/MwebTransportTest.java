@@ -69,7 +69,8 @@ public class MwebTransportTest {
     public void seekPartMutationKeepsNativeBufferPositionAndLeavesOtherPartsIntact() {
         byte[] response = {45, 2, 24, 11, 45, 2, 24, 25, 21, 1, 2};
         ByteBuffer chunk = ByteBuffer.wrap(response);
-        SabrResponseReader reader = new SabrResponseReader(null, 45, (bytes, offset, size) -> bytes.get(offset + 1) == 11);
+        SabrResponseReader reader = new SabrResponseReader()
+                .hideParts(45, (bytes, offset, size) -> bytes.get(offset + 1) == 11);
         reader.read(chunk);
         assertEquals(0, chunk.position());
         assertArrayEquals(new byte[]{127, 2, 24, 11, 45, 2, 24, 25, 21, 1, 2}, response);

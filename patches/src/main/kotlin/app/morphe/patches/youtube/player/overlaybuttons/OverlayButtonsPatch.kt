@@ -21,6 +21,7 @@
  * - Francesco Marastoni (https://github.com/Francesco146)
  * - Hoàng Gia Bảo (https://github.com/YT-Advanced)
  * - inotia00 (https://github.com/inotia00)
+ * - lavinhoque33 (https://github.com/lavinhoque33)
  * - MondayNitro (https://github.com/MondayNitro)
  * - rufusin (https://github.com/rufusin)
  *

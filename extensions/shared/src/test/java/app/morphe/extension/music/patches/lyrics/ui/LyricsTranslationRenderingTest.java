@@ -98,7 +98,8 @@ public class LyricsTranslationRenderingTest {
         };
         Utils.setContext(context);
         LyricsColors.invalidate();
-        Settings.LYRICS_RUBY.save(false);
+        Settings.LYRICS_ROMANIZE.save(false);
+        Settings.LYRICS_ROMANIZE_ONLY.save(false);
         Settings.LYRICS_SWAP_TRANS_ROMA.save(false);
     }
 

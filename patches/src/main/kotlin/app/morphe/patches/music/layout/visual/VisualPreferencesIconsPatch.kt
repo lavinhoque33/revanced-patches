@@ -333,6 +333,9 @@ private val rvxPreferenceKey = mapOf(
     "morphe_music_miniplayer_glass_album_tint" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass_spinning_artwork" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass_hide_progress_bar" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_screen" to "revanced_preference_screen_player",
+    "revanced_swipe_navigation" to "revanced_enable_swipe_to_dismiss_miniplayer",
+    "morphe_spoof_video_streams_sign_in_mweb_about" to "morphe_spoof_video_streams_sign_in_android_vr_about",
     // Internal RVX settings
     // General
     "morphe_custom_branding_name" to "M 597.69 240.77 L 416.15 240.77 Q 407.82 240.77 401.99 234.86 Q 396.15 228.95 396.15 220.52 Q 396.15 212.08 401.99 206.04 Q 407.82 200 416.15 200 L 820 200 Q 828.33 200 834.17 205.91 Q 840 211.81 840 220.25 Q 840 228.69 834.17 234.73 Q 828.33 240.77 820 240.77 L 638.46 240.77 L 638.46 740 Q 638.46 748.33 632.55 754.17 Q 626.65 760 618.21 760 Q 609.77 760 603.73 753.94 Q 597.69 747.88 597.69 739.23 L 597.69 240.77 Z M 243.08 436.92 L 140 436.92 Q 131.67 436.92 125.83 431.02 Q 120 425.11 120 416.67 Q 120 408.23 125.83 402.19 Q 131.67 396.15 140 396.15 L 386.15 396.15 Q 394.49 396.15 400.32 402.06 Q 406.15 407.97 406.15 416.41 Q 406.15 424.85 400.32 430.88 Q 394.49 436.92 386.15 436.92 L 283.08 436.92 L 283.08 740 Q 283.08 748.33 277.17 754.17 Q 271.26 760 262.82 760 Q 254.38 760 248.73 754.17 Q 243.08 748.33 243.08 740 L 243.08 436.92 Z",
@@ -1308,9 +1311,17 @@ private val rvxPreferenceKey = mapOf(
     "morphe_music_lyrics_translation_provider" to "morphe_music_lyrics_translation_language",
     "morphe_music_lyrics_dynamic_background" to "morphe_music_lyrics_split_background",
     "morphe_music_lyrics_dynamic_background_animated" to "morphe_music_lyrics_split_background",
-    "morphe_music_lyrics_ruby_provider" to "morphe_music_lyrics_romanize_language",
-    "morphe_music_lyrics_ruby_style" to "morphe_music_lyrics_text_size",
-    "morphe_music_lyrics_show_ruby_button" to "morphe_music_lyrics_show_romanize_button",
+    "morphe_music_lyrics_ruby_language" to "morphe_music_lyrics_romanize_language",
+    "morphe_music_lyrics_han_form" to "morphe_music_lyrics_romanize_language",
+    "morphe_music_lyrics_duet_opposite_side" to "morphe_music_lyrics_force_center",
+    "morphe_music_lyrics_show_current_button" to "morphe_music_lyrics_tap_to_seek",
+    "morphe_music_lyrics_spring_scroll" to "morphe_music_lyrics_line_scale",
+    "morphe_music_lyrics_relax_scroll" to "morphe_music_lyrics_line_scale",
+    "morphe_music_lyrics_gap_dots" to "morphe_music_lyrics_show_section",
+    "morphe_music_lyrics_focus_spotlight" to "morphe_music_lyrics_hide_played",
+    "morphe_music_lyrics_blur_inactive" to "morphe_music_lyrics_hide_unplayed",
+    "morphe_music_lyrics_word_smooth_sweep" to "morphe_music_lyrics_word_sync",
+    "morphe_music_lyrics_mini_char_limit" to "morphe_music_lyrics_miniplayer",
     // Material Symbols: format_color_fill.
     "revanced_enable_custom_navigation_bar_color" to 
         "m 267.31 96.85 21.46 -23 327.69 326.91 q 19.46 20.24 19.46 46.94 0 26.71 -19.15 45.61 L 465.69 " +

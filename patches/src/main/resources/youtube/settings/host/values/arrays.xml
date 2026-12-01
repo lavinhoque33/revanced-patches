@@ -480,7 +480,7 @@
     <string-array name="revanced_miniplayer_type_20_37_entry_values">
         <item>DISABLED</item>
         <item>DEFAULT</item>
-        <item>MINIMAL</item>
+        <item>MINIMAL_BAR</item>
         <item>MINIMAL_BAR_2</item>
         <item>MODERN_1</item>
         <item>MODERN_2</item>

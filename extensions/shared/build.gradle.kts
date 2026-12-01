@@ -53,6 +53,7 @@ dependencies {
     // UI regression tests execute the same Litho host checks as the extension.
     testImplementation(project(":extensions:shared:stub"))
     // The Android SDK has only stubs of org.json, which the caption translator tests need to run.
+    testImplementation("net.sf.kxml:kxml2:2.3.0")
     testImplementation("org.json:json:20240303")
     compileOnly(libs.annotation)
     compileOnly(libs.preference)

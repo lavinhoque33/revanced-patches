@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-19.
+ * Modified by lavinhoque33, 2026-11-30.
  */
 
 package app.morphe.extension.shared.spoof;
@@ -30,7 +31,7 @@ import app.morphe.extension.shared.patches.WebMediaRequest;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 
-/** Reuses only the anonymous website session for this video in native SABR requests. */
+/** Reuses the website session of this video, signed out or with the web sign in, in native SABR requests. */
 public final class MwebStream {
     private static final int PART_MEDIA_HEADER = 20;
     private static final int PART_SABR_ERROR = 44;
@@ -82,6 +83,15 @@ public final class MwebStream {
         return stream;
     }
 
+    /**
+     * Forgets the streams and the failures, so the sessions made before a sign in or a sign out are not used again.
+     */
+    static void clear() {
+        streams.clear();
+        failedVideos.clear();
+        readers.clear();
+    }
+
     public boolean isUsable() {
         return !failed && System.currentTimeMillis() < deadline;
     }
@@ -105,8 +115,9 @@ public final class MwebStream {
                     stream.contexts.toSend(), session.ustreamerConfig());
             MediaHttpRequest replacement = webRequest.patch_withBodyAndHeaders(webBody, headers(webRequest));
             readers.put(callbacks, new Reader(stream, new SabrResponseReader(stream::onPart,
-                    PART_SABR_SEEK, MwebStream::isSegmentStartSeek, PART_MEDIA_HEADER, PART_SABR_ERROR,
-                    SabrContexts.PART_SABR_CONTEXT_UPDATE, SabrContexts.PART_SABR_CONTEXT_SENDING_POLICY)));
+                    PART_MEDIA_HEADER, PART_SABR_ERROR, SabrContexts.PART_SABR_CONTEXT_UPDATE,
+                    SabrContexts.PART_SABR_CONTEXT_SENDING_POLICY)
+                    .hideParts(PART_SABR_SEEK, MwebStream::isSegmentStartSeek)));
             return replacement;
         } catch (IOException | RuntimeException | LinkageError ex) {
             stream.fail("could not build media request");

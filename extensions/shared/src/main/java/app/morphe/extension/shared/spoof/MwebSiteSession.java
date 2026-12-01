@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-19.
+ * Modified by lavinhoque33, 2026-11-30.
  */
 
 package app.morphe.extension.shared.spoof;
@@ -53,7 +54,10 @@ import app.morphe.extension.shared.patches.PatchStatus;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 
-/** Creates a signed-out, per-video streaming session without using the default WebView profile. */
+/**
+ * Creates a per-video streaming session. Signed out, the page has a WebView profile of its own and never uses the
+ * default profile. With the web sign in (see {@link MwebSignIn}), the page uses the default profile that holds it.
+ */
 public final class MwebSiteSession implements AutoCloseable {
     public static final String ORIGIN = "https://m.youtube.com";
     private static final String WATCH_PATH = "/watch";
@@ -176,10 +180,12 @@ public final class MwebSiteSession implements AutoCloseable {
     public static boolean isSupported() {
         try {
             return PatchStatus.MobileWebMediaRequest() && WebView.getCurrentWebViewPackage() != null
-                    && WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
                     && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
                     && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
-                    && WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS);
+                    // A signed in page uses the default profile, where the web sign in is. A signed out page
+                    // has a profile of its own.
+                    && (MwebSignIn.isSignedIn() || (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
+                    && WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS)));
         } catch (RuntimeException | LinkageError ex) {
             return false;
         }
@@ -187,6 +193,13 @@ public final class MwebSiteSession implements AutoCloseable {
 
     public static ClientType selectAvailable(ClientType selected, ClientType defaultClient) {
         return selected == ClientType.MWEB && !isSupported() ? defaultClient : selected;
+    }
+
+    /**
+     * Forgets the streams of the website sessions, after a sign in or a sign out changes the identity of the pages.
+     */
+    static void reset() {
+        MwebStream.clear();
     }
 
     private final String videoId;
@@ -234,12 +247,15 @@ public final class MwebSiteSession implements AutoCloseable {
             }
             WebView view = new WebView(Utils.getContext());
             page = view;
-            // The profile is created for this feature alone. Never use the default CookieManager.
-            WebViewCompat.setProfile(view, PROFILE);
-            var profile = ProfileStore.getInstance().getOrCreateProfile(PROFILE);
-            profile.getCookieManager().setAcceptThirdPartyCookies(view, false);
-            profile.getCookieManager().setCookie(ORIGIN, "SOCS=CAI; Secure; Path=/");
-            profile.getServiceWorkerController().getServiceWorkerWebSettings().setBlockNetworkLoads(true);
+            if (!MwebSignIn.isSignedIn()) {
+                // The profile is created for this feature alone. A signed out page never uses the cookies of
+                // the default profile, where the web sign in is.
+                WebViewCompat.setProfile(view, PROFILE);
+                var profile = ProfileStore.getInstance().getOrCreateProfile(PROFILE);
+                profile.getCookieManager().setAcceptThirdPartyCookies(view, false);
+                profile.getCookieManager().setCookie(ORIGIN, "SOCS=CAI; Secure; Path=/");
+                profile.getServiceWorkerController().getServiceWorkerWebSettings().setBlockNetworkLoads(true);
+            }
 
             WebSettings settings = view.getSettings();
             settings.setJavaScriptEnabled(true);

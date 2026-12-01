@@ -348,6 +348,7 @@ val navigationBarComponentsPatch = bytecodePatch(
             "revanced_custom_navigation_bar_color_value",
             "revanced_enable_custom_navigation_bar_color"
         )
+        addSwitchPreference(CategoryType.NAVIGATION, "revanced_swipe_navigation", "false")
         addSwitchPreference(
             CategoryType.NAVIGATION,
             "revanced_hide_navigation_home_button",

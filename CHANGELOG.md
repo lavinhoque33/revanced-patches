@@ -13,6 +13,25 @@
   list shelves and the 'New from' shelf are new switches, off by default. The other switches moved from General
   and keep their saved values. 'Speed dial' needs Music 8.12 or newer and 'You may also like' needs 9.00 or newer.
   ([#110](https://github.com/lavinhoque33/revanced-patches/issues/110))
+* **YouTube & YouTube Music – Navigation bar:** Swipe left or right to move between visible tabs without tapping
+  the navigation bar. Horizontal shelves keep their own scrolling gestures (upstream anddea/revanced-patches).
+  ([#86](https://github.com/lavinhoque33/revanced-patches/issues/86))
+* **YouTube – Notifications:** **Ungroup notifications** shows grouped channel uploads as separate rows in the
+  in-app inbox, keeping each video's playback and unread indicator (upstream anddea/revanced-patches).
+* **YouTube – Player:** **Video action bar layout** keeps the fork's existing choices. **Enhanced Ambient mode**
+  now has light strength, smoothing and blur controls. The seekbar still supports a custom image or GIF thumb
+  (upstream anddea/revanced-patches).
+* **YouTube – Settings:** **Hide status bar** keeps its saved value and gains a layout correction toggle.
+  Comments carousel filters still support partial or exact title matching, and Gemini keeps its model fallback
+  list and optional Google Search grounding (upstream anddea/revanced-patches).
+* **YouTube – DeArrow:** Clean up unformatted titles and optionally vote on community titles and thumbnails
+  (upstream anddea/revanced-patches).
+* **YouTube Music – Lyrics:** Search for lyrics from device files and adjust synchronized lyrics timing. See
+  available lyric credits and dictionary licenses (upstream anddea/revanced-patches).
+* **YouTube – Startup:** Avoid a blank screen or freeze when patch settings are initialized concurrently at
+  launch (upstream anddea/revanced-patches).
+* **YouTube & YouTube Music – Translations:** Updated matching settings translations without replacing
+  wording for fork-only features (upstream anddea/revanced-patches).
 
 ### Bug Fixes
 

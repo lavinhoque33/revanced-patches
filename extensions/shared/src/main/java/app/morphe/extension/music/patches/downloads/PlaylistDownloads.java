@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-30.
  * Modified by dmitrcher, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
@@ -254,8 +255,8 @@ public final class PlaylistDownloads {
             if (!header.hasTitle()) throw new IOException("Playlist title is unavailable");
             hold.progress(header.title(), -1, str("morphe_music_downloads_starting"));
 
-            List<String> tracks = PlaylistPage.readPlaylist(run.mode.streamCopy() ? playlistId : null, first,
-                    token -> browse(run, browseId, token));
+            List<String> tracks = PlaylistPage.readPlaylist(run.mode.streamCopy() ? playlistId : null,
+                    DownloadsPageLogic.isAlbum(playlistId), first, token -> browse(run, browseId, token));
             List<String> available = PlaylistPage.available(tracks);
             int skipped = tracks.size() - available.size();
             if (available.isEmpty()) throw new IOException("Playlist contains no downloadable tracks");

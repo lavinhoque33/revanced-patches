@@ -13,9 +13,20 @@
   list shelves and the 'New from' shelf are new switches, off by default. The other switches moved from General
   and keep their saved values. 'Speed dial' needs Music 8.12 or newer and 'You may also like' needs 9.00 or newer.
   ([#110](https://github.com/lavinhoque33/revanced-patches/issues/110))
+* **YouTube Music – Downloads:** The progress notification of a Stream playlist or album download now has a **Pause**
+  button. Pausing stops the transfer and keeps the songs already saved. The notification then shows **Resume**, which
+  works while Music is running; the **Resume** row of the playlist works at any time and also clears the pause. A
+  paused download is not resumed automatically, not even after you restart Music, until you resume it. Removing
+  the download or deleting all downloads forgets the pause.
+  ([#111](https://github.com/lavinhoque33/revanced-patches/pull/111))
 
 ### Bug Fixes
 
+* **YouTube Music – Downloads:** Downloading the generated **Replay Mix** no longer stops with "A playlist track has
+  no video id" or "Music did not return a complete playlist shelf". A row without a song keeps its place, so the
+  songs after it are still downloaded and keep their numbers, and a Replay Mix keeps the songs it found when its
+  last page comes back empty. An album still stops on a row without a song.
+  ([#111](https://github.com/lavinhoque33/revanced-patches/pull/111))
 * **YouTube & YouTube Music – Custom branding:** The **Reseam** launcher icon is smaller, like the original Reseam
   icon: its mark was drawn across the whole icon and was cut off at the edges by the launcher's icon shape. It now
   sits inside the shape, in the colored and the themed (monochrome) icon alike.

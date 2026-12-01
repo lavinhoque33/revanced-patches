@@ -21,6 +21,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.widget.Toast;
 
+import java.util.UUID;
+
+import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 
 /** User-controlled pauses for resumable Stream playlist downloads. */
@@ -29,6 +32,8 @@ final class PlaylistPause {
     private static final String PREFS = "rvx_playlist_pauses";
     private static final String NOTIFICATION_TAG = "rvx.paused.";
     private static final int NOTIFICATION_ID = 1;
+    /** Where the broadcast must come from: the private token is the only check on Android before 13. */
+    private static final String TOKEN = UUID.randomUUID().toString();
     private static boolean registered;
 
     private PlaylistPause() {}
@@ -82,8 +87,6 @@ final class PlaylistPause {
         registered = true;
     }
 
-    private static final String TOKEN = java.util.UUID.randomUUID().toString();
-
     private static Notification addAction(Context context, Notification notification,
                                           String id, String title, boolean resume) {
         register(context);
@@ -112,6 +115,21 @@ final class PlaylistPause {
         manager.notify(NOTIFICATION_TAG + id, NOTIFICATION_ID, addAction(context, notification, id, title, true));
     }
 
+    private static void pause(Context context, String id, String title) {
+        synchronized (PlaylistSync.MUTATION) {
+            // A run that just finished its list has nothing left to pause.
+            if (!PlaylistDownloads.isStreamRunning(id) || !DownloadedMarkers.hasPendingDownload(id)) return;
+
+            // Only a saved pause keeps automatic resume away; without it the run keeps going.
+            if (!preferences(context).edit().putString(id, title).commit()) {
+                Logger.printWarn(() -> "PlaylistPause: could not remember the pause of " + id);
+                return;
+            }
+            PlaylistDownloads.onSourceRemoved(id);
+        }
+        showPaused(context, id, title);
+    }
+
     static final class Receiver extends BroadcastReceiver {
         @Override public void onReceive(Context context, Intent intent) {
             if (!TOKEN.equals(intent.getStringExtra("token")) || intent.getData() == null) return;
@@ -122,13 +140,8 @@ final class PlaylistPause {
 
             if ("pause".equals(data.getAuthority())) {
                 String title = intent.getStringExtra("title");
-                if (title == null) title = "YouTube Music";
-                synchronized (PlaylistSync.MUTATION) {
-                    if (!PlaylistDownloads.isStreamRunning(id)) return;
-                    preferences(context).edit().putString(id, title).apply();
-                    PlaylistDownloads.onSourceRemoved(id);
-                }
-                showPaused(context, id, title);
+                // Waiting for the mutation lock must not block the main thread, which delivers broadcasts.
+                Utils.runOnBackgroundThread(() -> pause(context, id, title == null ? "YouTube Music" : title));
             } else if ("resume".equals(data.getAuthority()) && preferences(context).contains(id)) {
                 if (PlaylistDownloads.isRunning(id) || !Utils.isInternetReachable()) {
                     Toast.makeText(context, str("morphe_music_downloads_resume_wait"), Toast.LENGTH_SHORT).show();

@@ -340,6 +340,26 @@ public class GlassMenuRenderingTest {
     }
 
     @Test
+    public void backgroundOfAViewThatGrewIsSizedBeforeItsNextDrawSoThePanelCoversTheNewHeight() {
+        Context context = RuntimeEnvironment.getApplication();
+        ColorDrawable stock = new ColorDrawable(Color.BLACK);
+        View sheet = new View(context);
+        sheet.layout(0, 0, 1008, 845);
+        GlassSurface.sizeBackground(stock, sheet);
+        assertEquals(new Rect(0, 0, 1008, 845), stock.getBounds());
+
+        sheet.layout(0, 0, 1008, 870);
+        assertEquals("the draw has not sized it yet", new Rect(0, 0, 1008, 845), stock.getBounds());
+
+        GlassSurface.sizeBackground(stock, sheet);
+        assertEquals(new Rect(0, 0, 1008, 870), stock.getBounds());
+
+        GlassSurface.sizeBackground(null, sheet);
+        GlassSurface.sizeBackground(stock, new View(context));
+        assertEquals("no stock and no size leave it alone", new Rect(0, 0, 1008, 870), stock.getBounds());
+    }
+
+    @Test
     public void aNarrowRowIsHiddenOnlyWhenItHasThePanelsOwnColor() {
         int panelColor = Color.BLACK;
 

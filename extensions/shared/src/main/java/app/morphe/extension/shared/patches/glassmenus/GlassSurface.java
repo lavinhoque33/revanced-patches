@@ -669,6 +669,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     }
 
     private void setStockPanel(@Nullable Drawable basis) {
+        sizeBackground(stock, view);
         panel.set(0, 0, view.getWidth(), view.getHeight());
         if (basis != null && !basis.getBounds().isEmpty() && !panel.intersect(basis.getBounds())) panel.setEmpty();
     }
@@ -711,7 +712,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
                 || (fill.litho ? LithoFills.hostOf(drawable) != host
                         : SolidColors.leafOf(host.getBackground()) != drawable)) return false;
 
-        if (!fill.litho && drawable.getBounds().isEmpty()) sizeBackground(host);
+        if (!fill.litho) sizeBackground(host);
 
         fillBounds.set(drawable.getBounds());
         if (fillBounds.isEmpty()) return false;
@@ -746,12 +747,17 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     }
 
     /**
-     * A view sizes its background in the draw that first paints it, so a fill that was never drawn has no bounds,
-     * and a wrapper such as an InsetDrawable has not placed its inner fill. Size it now, exactly as that draw
-     * will, so the glass fits the real fill and hides it from the first frame.
+     * A view gives its background its new size in the draw that follows its layout, so until then the background
+     * has the size of the previous frame, and one that was never drawn has no bounds or, as a wrapper such as an
+     * InsetDrawable, has not placed its inner fill. A panel measured from that would be too small for a sheet
+     * that has just grown, and the stock fill would paint the new strip below it for a frame. Size it now,
+     * exactly as that draw will, so the glass fits the real fill from the first frame.
      */
     static void sizeBackground(View host) {
-        Drawable background = host.getBackground();
+        sizeBackground(host.getBackground(), host);
+    }
+
+    static void sizeBackground(@Nullable Drawable background, View host) {
         if (background != null && host.getWidth() > 0 && host.getHeight() > 0) {
             background.setBounds(0, 0, host.getWidth(), host.getHeight());
         }
@@ -830,6 +836,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
                 + (stock == null ? "none" : stock.getClass().getSimpleName() + String.format("#%08x", stockColor))
                 + ", viewFills=" + describeFills(viewFills) + ", lithoFills=" + lithoFills.size()
                 + ", hidden=" + hidden.size() + ", panel=" + panel.toShortString()
+                + ", view=" + view.getWidth() + "x" + view.getHeight()
                 + ", content=" + hasLaidOutContent(view) + ", guessed=" + firstFillGuessed
                 + ", nativeBlur=" + nativeBlur
                 + ", region=" + (region == null ? "none" : "v" + region.renderVersion()));

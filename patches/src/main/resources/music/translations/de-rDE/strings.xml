@@ -603,6 +603,10 @@ Die ID des Videos, das du dir ansiehst, wird an die Return YouTube Dislike-API g
     <string name="morphe_music_playlist_ready">%1$d von %2$d bereit</string>
     <string name="morphe_music_playlist_resume">%1$d von %2$d bereit · Fortsetzen</string>
     <string name="morphe_music_playlist_partial_failed">%1$d von %2$d bereit (%3$d fehlgeschlagen) · Fortsetzen</string>
+    <string name="morphe_music_downloads_pause">Pause</string>
+    <string name="morphe_music_downloads_resume">Fortsetzen</string>
+    <string name="morphe_music_downloads_paused">Download pausiert</string>
+    <string name="morphe_music_downloads_resume_wait">Einen Moment warten oder die Verbindung prüfen</string>
     <string name="morphe_music_lyrics_ai_config_base_url_presets">Service-Presets</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Reasoning-Aufwand</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Ruby-Prompt (Kana)</string>

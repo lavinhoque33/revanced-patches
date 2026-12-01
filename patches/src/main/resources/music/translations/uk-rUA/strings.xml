@@ -1054,6 +1054,10 @@
     <string name="morphe_music_playlist_ready">Готово: %1$d з %2$d</string>
     <string name="morphe_music_playlist_resume">Готово: %1$d з %2$d · Продовжити</string>
     <string name="morphe_music_playlist_partial_failed">Готово: %1$d з %2$d (помилок: %3$d) · Продовжити</string>
+    <string name="morphe_music_downloads_pause">Пауза</string>
+    <string name="morphe_music_downloads_resume">Продовжити</string>
+    <string name="morphe_music_downloads_paused">Завантаження призупинено</string>
+    <string name="morphe_music_downloads_resume_wait">Зачекайте трохи або перевірте підключення</string>
     <string name="morphe_music_lyrics_ai_config_base_url_presets">Шаблони сервісів</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Рівень міркування</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Запит Ruby (кана)</string>

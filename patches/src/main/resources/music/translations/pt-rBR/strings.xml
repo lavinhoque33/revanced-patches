@@ -1049,6 +1049,10 @@ O ID do vídeo que você assiste é enviado para a API do Return YouTube Dislike
     <string name="morphe_music_playlist_ready">%1$d de %2$d prontas</string>
     <string name="morphe_music_playlist_resume">%1$d de %2$d prontas · Retomar</string>
     <string name="morphe_music_playlist_partial_failed">%1$d de %2$d prontas (%3$d falharam) · Retomar</string>
+    <string name="morphe_music_downloads_pause">Pausar</string>
+    <string name="morphe_music_downloads_resume">Retomar</string>
+    <string name="morphe_music_downloads_paused">Download pausado</string>
+    <string name="morphe_music_downloads_resume_wait">Aguarde um momento ou verifique sua conexão</string>
     <string name="morphe_music_lyrics_ai_config_base_url_presets">Service presets</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Esforço de raciocínio</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Prompt Ruby (Kana)</string>

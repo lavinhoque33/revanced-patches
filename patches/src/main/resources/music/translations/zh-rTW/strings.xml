@@ -981,6 +981,10 @@ SABR 播放（影片串流模擬已關閉）"</string>
     <string name="morphe_music_playlist_ready">%2$d 首中有 %1$d 首可離線播放</string>
     <string name="morphe_music_playlist_resume">%2$d 首中有 %1$d 首可離線播放 · 繼續下載</string>
     <string name="morphe_music_playlist_partial_failed">%2$d 首中有 %1$d 首可離線播放（%3$d 首失敗） · 繼續下載</string>
+    <string name="morphe_music_downloads_pause">暫停</string>
+    <string name="morphe_music_downloads_resume">繼續</string>
+    <string name="morphe_music_downloads_paused">下載已暫停</string>
+    <string name="morphe_music_downloads_resume_wait">請稍候或檢查網路連線</string>
     <string name="morphe_music_lyrics_ai_config_base_url_presets">服務預設值</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">推理努力程度</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Ruby 提示詞 (假名)</string>

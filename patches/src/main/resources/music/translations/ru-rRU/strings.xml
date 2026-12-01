@@ -1065,6 +1065,10 @@ SABR-воспроизведение (подмена видеопотоков о�
     <string name="morphe_music_playlist_ready">Готово: %1$d из %2$d</string>
     <string name="morphe_music_playlist_resume">Готово: %1$d из %2$d · Продолжить</string>
     <string name="morphe_music_playlist_partial_failed">Готово: %1$d из %2$d (ошибок: %3$d) · Продолжить</string>
+    <string name="morphe_music_downloads_pause">Пауза</string>
+    <string name="morphe_music_downloads_resume">Продолжить</string>
+    <string name="morphe_music_downloads_paused">Загрузка на паузе</string>
+    <string name="morphe_music_downloads_resume_wait">Подождите немного или проверьте подключение</string>
     <string name="morphe_music_lyrics_ai_config_base_url_presets">Пресеты сервиса</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Усилия на рассуждение</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Подсказка Ruby (Кана)</string>

@@ -1051,6 +1051,10 @@ APl anahtarının nasıl verileceğini görmek için tıklayın"</string>
     <string name="morphe_music_playlist_ready">%2$d parçadan %1$d tanesi hazır</string>
     <string name="morphe_music_playlist_resume">%2$d parçadan %1$d tanesi hazır · Devam et</string>
     <string name="morphe_music_playlist_partial_failed">%2$d parçadan %1$d tanesi hazır (%3$d başarısız) · Devam et</string>
+    <string name="morphe_music_downloads_pause">Duraklat</string>
+    <string name="morphe_music_downloads_resume">Devam et</string>
+    <string name="morphe_music_downloads_paused">İndirme duraklatıldı</string>
+    <string name="morphe_music_downloads_resume_wait">Biraz bekleyin veya bağlantınızı kontrol edin</string>
     <string name="morphe_music_lyrics_ai_config_base_url_presets">Hizmet ön ayarları</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Muhakeme çabası</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Ruby İstemi (Kana)</string>

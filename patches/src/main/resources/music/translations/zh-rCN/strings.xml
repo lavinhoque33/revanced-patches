@@ -939,6 +939,10 @@ SABR 播放（模拟视频流已关闭）"</string>
     <string name="morphe_music_playlist_ready">%2$d 首中有 %1$d 首可离线播放</string>
     <string name="morphe_music_playlist_resume">%2$d 首中有 %1$d 首可离线播放 · 继续下载</string>
     <string name="morphe_music_playlist_partial_failed">%2$d 首中有 %1$d 首可离线播放（%3$d 首失败） · 继续下载</string>
+    <string name="morphe_music_downloads_pause">暂停</string>
+    <string name="morphe_music_downloads_resume">继续</string>
+    <string name="morphe_music_downloads_paused">下载已暂停</string>
+    <string name="morphe_music_downloads_resume_wait">请稍候或检查网络连接</string>
     <string name="morphe_music_lyrics_ai_config_base_url_presets">服务预设</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">推理强度</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">注音提示 (假名)</string>

@@ -1071,6 +1071,10 @@ ID video yang Anda tonton dikirim ke API Return YouTube Dislike, dan suka dan ti
     <string name="morphe_music_playlist_ready">%1$d dari %2$d siap</string>
     <string name="morphe_music_playlist_resume">%1$d dari %2$d siap · Lanjutkan</string>
     <string name="morphe_music_playlist_partial_failed">%1$d dari %2$d siap (%3$d gagal) · Lanjutkan</string>
+    <string name="morphe_music_downloads_pause">Jeda</string>
+    <string name="morphe_music_downloads_resume">Lanjutkan</string>
+    <string name="morphe_music_downloads_paused">Unduhan dijeda</string>
+    <string name="morphe_music_downloads_resume_wait">Tunggu sebentar atau periksa koneksi Anda</string>
     <string name="morphe_music_lyrics_ai_config_base_url_presets">Preset layanan</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Upaya penalaran</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Prompt Ruby (Kana)</string>

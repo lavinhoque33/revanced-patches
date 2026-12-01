@@ -1073,6 +1073,10 @@ Efekt uboczny (blokada żądania):
     <string name="morphe_music_playlist_ready">Gotowe: %1$d z %2$d</string>
     <string name="morphe_music_playlist_resume">Gotowe: %1$d z %2$d · Wznów</string>
     <string name="morphe_music_playlist_partial_failed">Gotowe: %1$d z %2$d (niepowodzenia: %3$d) · Wznów</string>
+    <string name="morphe_music_downloads_pause">Wstrzymaj</string>
+    <string name="morphe_music_downloads_resume">Wznów</string>
+    <string name="morphe_music_downloads_paused">Pobieranie wstrzymane</string>
+    <string name="morphe_music_downloads_resume_wait">Poczekaj chwilę lub sprawdź połączenie</string>
     <string name="morphe_music_lyrics_ai_config_base_url_presets">Gotowe konfiguracje usług</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Poziom rozumowania</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Polecenie Ruby (Kana)</string>

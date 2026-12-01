@@ -48,6 +48,9 @@
 
 ### Bug Fixes
 
+* **YouTube – Seekbar:** **Thumb image** opens the image and GIF picker directly. Use **Reset seekbar thumb** to
+  restore the default thumb.
+  ([#86](https://github.com/lavinhoque33/revanced-patches/issues/86))
 * **YouTube Music – Downloads:** Downloading the generated **Replay Mix** no longer stops with "A playlist track has
   no video id" or "Music did not return a complete playlist shelf". A row without a song keeps its place, so the
   songs after it are still downloaded and keep their numbers, and a Replay Mix keeps the songs it found when its

@@ -1100,6 +1100,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_custom_branding_use_as_system_splash" to "morphe_custom_branding_icon",
     "morphe_custom_seekbar_thumb" to "morphe_seekbar_thumbnail_preview",
     "morphe_custom_seekbar_thumb_file" to "morphe_seekbar_thumbnail_preview",
+    "morphe_custom_seekbar_thumb_reset" to "morphe_reload_video",
     "morphe_custom_seekbar_thumb_scale_type" to "morphe_fullscreen_large_seekbar",
     "morphe_dark_theme_custom_color" to "morphe_dark_theme",
     "morphe_dearrow_casual_mode" to "morphe_restore_original_titles",

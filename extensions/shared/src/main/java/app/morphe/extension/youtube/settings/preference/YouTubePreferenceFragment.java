@@ -117,6 +117,7 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
             Utils.sortPreferenceGroups(preferenceScreen);
 
             setPreferenceScreenToolbar(preferenceScreen);
+            bindSeekbarThumbPreferences();
 
             // Import / Export
             setBackupRestorePreference();
@@ -133,6 +134,17 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
         } catch (Exception ex) {
             Logger.printException(() -> "initialize failure", ex);
         }
+    }
+
+    private void bindSeekbarThumbPreferences() {
+        if (!(findPreference(Settings.CUSTOM_SEEKBAR_THUMB_FILE.key) instanceof CustomSeekbarThumbPreference thumb)) {
+            return;
+        }
+        thumb.bindPicker(this);
+        findPreference("morphe_custom_seekbar_thumb_reset").setOnPreferenceClickListener(preference -> {
+            thumb.resetThumb();
+            return true;
+        });
     }
 
     @Override
@@ -457,8 +469,9 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode == CustomSeekbarThumbPreference.PICK_THUMB_REQUEST_CODE) {
-            CustomSeekbarThumbPreference.handleActivityResult(getActivity(), resultCode, data);
+        if (requestCode == CustomSeekbarThumbPreference.PICK_THUMB_REQUEST_CODE
+                && findPreference(Settings.CUSTOM_SEEKBAR_THUMB_FILE.key) instanceof CustomSeekbarThumbPreference thumb) {
+            thumb.handleActivityResult(resultCode, data);
         }
     }
 }

@@ -1295,6 +1295,7 @@ private val rvxPreferenceKey = mapOf(
         "-175.54 -481.7 L 480 90.77 l 90.62 90.61 H 389.38 Z M 480 869.23 l -90.62 -90.61 h 181.24 L 480 " +
         "869.23 Z",
     "morphe_music_lyrics_about" to "morphe_music_lyrics_hide_info",
+    "morphe_music_lyrics_source_advice" to "morphe_music_lyrics_hide_info",
     // Clear lyrics cache: the trash icon of Delete playlist.
     "morphe_music_lyrics_clear_cache" to "revanced_hide_flyout_menu_delete_playlist",
     "morphe_music_lyrics_allow_transliteration" to "morphe_music_lyrics_romanize_language",

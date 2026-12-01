@@ -182,7 +182,7 @@ public class LyricsTranslationRenderingTest {
     private final class Fixture {
         private final LyricsPanelView panel = new LyricsPanelView(context);
         private final List<TextView> views = ReflectionHelpers.getField(panel, "lineViews");
-        private final List<List<LyricsSpanBuilder.WordTiming>> spans = ReflectionHelpers.getField(panel,
+        private final List<List<WordTiming>> spans = ReflectionHelpers.getField(panel,
                 "lineWordSpans");
         private final List<Integer> originalStarts = ReflectionHelpers.getField(panel, "lineOriginalStarts");
         private final List<ForegroundColorSpan> unsung = ReflectionHelpers.getField(panel, "lineUnsungSpans");
@@ -221,10 +221,10 @@ public class LyricsTranslationRenderingTest {
         void bind(int index) {
             LyricsLineView view = row(index);
             boolean only = mode != LyricsPanelView.OnlyMode.NONE;
-            List<LyricsSpanBuilder.WordTiming> timings = LyricsSpanBuilder.computeWordTimings(lyrics.lines(),
-                    index, only);
+            List<WordTiming> timings = LyricsSpanBuilder.computeWordTimings(lyrics.lines(),
+                    index, only || Settings.LYRICS_WORD_SYNC.get());
             LyricsSpanBuilder.BuildResult result = LyricsSpanBuilder.buildLineText(lyrics.lines().get(index),
-                    timings, index, withReading, null, translations, mode, view.getPaint(), false);
+                    timings, index, withReading, null, translations, mode, view.getPaint(), false, withReading);
             LyricsSpanBuilder.PresentedLine presentation = LyricsSpanBuilder.present(result,
                     LyricsViewSupport.wordSpansFor(result, only, timings));
             result = presentation.display();

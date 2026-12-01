@@ -67,7 +67,7 @@ public class GlassVideoToneTest {
         float[] tint = new float[3];
         for (float luma : new float[]{0f, 0.4f, 1f}) {
             Color.colorToHSV(TEAL, source);
-            Color.colorToHSV(GlassVideoTone.tintColor(new VideoSample(TEAL, luma), true), tint);
+            Color.colorToHSV(GlassVideoTone.tintColor(flat(TEAL, luma), true), tint);
 
             assertEquals(source[0], tint[0], 10f);
             assertTrue("value " + tint[2], tint[2] >= 0.13f && tint[2] <= 0.31f);
@@ -78,7 +78,7 @@ public class GlassVideoToneTest {
     @Test
     public void lightTintStaysPale() {
         float[] tint = new float[3];
-        Color.colorToHSV(GlassVideoTone.tintColor(new VideoSample(RED, 0.4f), false), tint);
+        Color.colorToHSV(GlassVideoTone.tintColor(flat(RED, 0.4f), false), tint);
 
         assertTrue("value " + tint[2], tint[2] >= 0.88f);
         assertTrue("saturation " + tint[1], tint[1] <= 0.23f);
@@ -86,7 +86,7 @@ public class GlassVideoToneTest {
 
     @Test
     public void aDarkVideoKeepsTheChosenOpacityAndABrightOneRaisesItOnlyAsFarAsNeeded() {
-        int tint = GlassVideoTone.tintColor(new VideoSample(RED, 0.5f), true);
+        int tint = GlassVideoTone.tintColor(flat(RED, 0.5f), true);
 
         assertEquals(0.3f, GlassVideoTone.readableOpacity(0.3f, 0.2f, tint, true), 0f);
         assertEquals(0.3f, GlassVideoTone.readableOpacity(0.3f, 0.32f, tint, true), 0f);
@@ -100,11 +100,43 @@ public class GlassVideoToneTest {
 
     @Test
     public void aLightGlassOverADarkVideoIsRaisedTheOtherWay() {
-        int tint = GlassVideoTone.tintColor(new VideoSample(RED, 0.5f), false);
+        int tint = GlassVideoTone.tintColor(flat(RED, 0.5f), false);
 
         assertEquals(0.3f, GlassVideoTone.readableOpacity(0.3f, 0.9f, tint, false), 0f);
         float raised = GlassVideoTone.readableOpacity(0.3f, 0.3f, tint, false);
         assertTrue("raised " + raised, raised > 0.3f && raised <= 0.75f);
+    }
+
+    @Test
+    public void aSmallBrightBandRaisesTheTintEvenWhenTheFrameAverageIsDim() {
+        int sky = Color.rgb(215, 220, 222);
+        int ground = Color.rgb(40, 48, 50);
+        GlassVideoTone.Sampler sampler = new GlassVideoTone.Sampler();
+        for (int count = 0; count < 82; count++) sampler.add(ground);
+        for (int count = 0; count < 18; count++) sampler.add(sky);
+
+        VideoSample sample = sampler.result();
+        assertNotNull(sample);
+        assertTrue("average " + sample.luma(), sample.luma() < 0.32f);
+        assertTrue("bright " + sample.brightLuma(), sample.brightLuma() > 0.8f);
+        assertTrue("dark " + sample.darkLuma(), sample.darkLuma() < 0.2f);
+
+        int tint = GlassVideoTone.tintColor(sample, true);
+        assertEquals(0.3f, GlassVideoTone.readableOpacity(0.3f, sample.luma(), tint, true), 0f);
+        float raised = GlassVideoTone.readableOpacity(0.3f, sample.readabilityLuma(true), tint, true);
+        assertTrue("raised " + raised, raised > 0.5f && raised <= 0.75f);
+    }
+
+    @Test
+    public void edgeLumaReadsTheBrightestAndDarkestShareFromTheHistogram() {
+        int[] bins = {50, 0, 0, 50};
+
+        assertEquals(0.875f, GlassVideoTone.edgeLuma(bins, 100, 0.15f, true), 0f);
+        assertEquals(0.125f, GlassVideoTone.edgeLuma(bins, 100, 0.15f, false), 0f);
+        // A share smaller than one pixel still reads the most extreme pixel.
+        assertEquals(0.875f, GlassVideoTone.edgeLuma(new int[]{0, 0, 0, 1}, 1, 0.15f, true), 0f);
+        // A share that spans several bins reads the bin where it is used up.
+        assertEquals(0.625f, GlassVideoTone.edgeLuma(new int[]{40, 0, 30, 30}, 100, 0.4f, true), 0f);
     }
 
     @Test
@@ -159,6 +191,10 @@ public class GlassVideoToneTest {
         found.clear();
         PlayerVideo.collectVideoViews(decor, new int[0], false, found);
         assertTrue(found.isEmpty());
+    }
+
+    private static VideoSample flat(int color, float luma) {
+        return new VideoSample(color, luma, luma, luma);
     }
 
     private static FrameLayout player(Context context, FrameLayout decor, int id) {

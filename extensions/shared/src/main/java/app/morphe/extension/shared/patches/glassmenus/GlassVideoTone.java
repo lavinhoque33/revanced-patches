@@ -16,8 +16,17 @@ import androidx.annotation.Nullable;
  * keeps the menu text readable. Pure color math; it never touches a view or a bitmap.
  */
 final class GlassVideoTone {
-    /** What a menu needs to know about the video behind it: its vivid color and how bright it is overall. */
-    record VideoSample(@ColorInt int color, float luma) { }
+    /**
+     * What a menu needs to know about the video behind it: its vivid color, how bright it is overall, and how
+     * bright its brightest and darkest parts are. Text over a small bright band is as unreadable as over a
+     * bright frame, so the extremes matter as much as the average.
+     */
+    record VideoSample(@ColorInt int color, float luma, float brightLuma, float darkLuma) {
+        /** The luma the menu text has to stand out against: the bright side for dark glass, the dark side for light. */
+        float readabilityLuma(boolean dark) {
+            return dark ? brightLuma : darkLuma;
+        }
+    }
 
     /** Every pixel counts a little, and a vivid pixel counts up to this much more than a gray one. */
     private static final float VIVID_WEIGHT = 10f;
@@ -36,6 +45,9 @@ final class GlassVideoTone {
     private static final float MAX_READABLE_OPACITY = 0.75f;
     /** Below this luma gap between the backdrop and the tint, more tint cannot change the contrast. */
     private static final float MIN_LUMA_SPAN = 0.02f;
+    /** The share of the panel whose brightest (or darkest) part decides how readable the menu text stays. */
+    private static final float EDGE_SHARE = 0.15f;
+    private static final int LUMA_BINS = 32;
 
     /** Collects pixels and keeps the vivid colors in the lead: a mostly gray frame with one red object is red. */
     static final class Sampler {
@@ -44,6 +56,7 @@ final class GlassVideoTone {
         private float blue;
         private float weight;
         private float lumaSum;
+        private final int[] lumaBins = new int[LUMA_BINS];
         private int count;
 
         void add(@ColorInt int color) {
@@ -57,7 +70,9 @@ final class GlassVideoTone {
             green += g * pixelWeight;
             blue += b * pixelWeight;
             weight += pixelWeight;
-            lumaSum += lumaOf(r, g, b);
+            float luma = lumaOf(r, g, b);
+            lumaSum += luma;
+            lumaBins[Math.min(LUMA_BINS - 1, (int) (luma * LUMA_BINS))]++;
             count++;
         }
 
@@ -67,8 +82,24 @@ final class GlassVideoTone {
 
             int color = Color.rgb(Math.round(red / weight * 255f), Math.round(green / weight * 255f),
                     Math.round(blue / weight * 255f));
-            return new VideoSample(color, lumaSum / count);
+            return new VideoSample(color, lumaSum / count, edgeLuma(lumaBins, count, EDGE_SHARE, true),
+                    edgeLuma(lumaBins, count, EDGE_SHARE, false));
         }
+    }
+
+    /**
+     * The luma that the brightest (or darkest) {@code share} of the counted pixels reaches, read from a histogram
+     * of equal bins: the center of the bin where that share is used up.
+     */
+    static float edgeLuma(int[] bins, int count, float share, boolean brightest) {
+        int wanted = Math.max(1, Math.round(count * share));
+        int seen = 0;
+        for (int step = 0; step < bins.length; step++) {
+            int bin = brightest ? bins.length - 1 - step : step;
+            seen += bins[bin];
+            if (seen >= wanted) return (bin + 0.5f) / bins.length;
+        }
+        return 0.5f;
     }
 
     /** A dark, slightly saturated version of the video's color; in the light theme, a pale one. */
@@ -90,6 +121,7 @@ final class GlassVideoTone {
     /**
      * The tint opacity as a fraction of 1: the user's choice, raised only as far as a bright (or, in the light
      * theme, dark) video needs for the menu text to stay readable, and never above a translucent maximum.
+     * {@code backdropLuma} is the luma the text must stand out against, see {@link VideoSample#readabilityLuma}.
      */
     static float readableOpacity(float opacity, float backdropLuma, @ColorInt int tint, boolean dark) {
         float tintLuma = lumaOf(Color.red(tint) / 255f, Color.green(tint) / 255f, Color.blue(tint) / 255f);

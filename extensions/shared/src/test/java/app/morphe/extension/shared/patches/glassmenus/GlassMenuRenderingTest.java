@@ -338,4 +338,17 @@ public class GlassMenuRenderingTest {
         GlassSurface.sizeBackground(new View(context));
         assertTrue(unsizedLeaf.getBounds().isEmpty());
     }
+
+    @Test
+    public void aNarrowRowIsHiddenOnlyWhenItHasThePanelsOwnColor() {
+        int panelColor = Color.BLACK;
+
+        assertTrue("as wide as the panel", GlassSurface.hidesFill(1008, 1008, 0xFF272727, panelColor));
+        assertTrue("exactly half the panel", GlassSurface.hidesFill(504, 1008, 0xFF272727, panelColor));
+        assertFalse("a raised chip stays", GlassSurface.hidesFill(503, 1008, 0xFF272727, panelColor));
+        assertTrue("a speed row in the panel color", GlassSurface.hidesFill(384, 1008, Color.BLACK, panelColor));
+        assertTrue("a row within the color tolerance", GlassSurface.hidesFill(384, 1008, 0xFF050505, panelColor));
+        assertFalse("no opaque panel color", GlassSurface.hidesFill(384, 1008, Color.BLACK, Color.TRANSPARENT));
+        assertFalse("a translucent fill", GlassSurface.hidesFill(384, 1008, 0x80000000, panelColor));
+    }
 }

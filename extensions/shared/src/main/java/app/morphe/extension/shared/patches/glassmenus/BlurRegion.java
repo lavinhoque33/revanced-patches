@@ -538,7 +538,8 @@ final class BlurRegion {
         GlassVideoTone.VideoSample result = sampler.result();
         if (result != null) {
             traceVideo(() -> (video != null ? "surface copy" : "window copy") + ", color "
-                    + String.format("#%06x", result.color() & 0xFFFFFF) + ", luma " + result.luma());
+                    + String.format("#%06x", result.color() & 0xFFFFFF) + ", luma " + result.luma()
+                    + ", bright " + result.brightLuma() + ", dark " + result.darkLuma());
         }
         return result;
     }

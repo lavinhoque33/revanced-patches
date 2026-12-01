@@ -13,6 +13,7 @@
  * Modified by lavinhoque33, 2026-11-25
  * Modified by lavinhoque33, 2026-11-28
  * Modified by lavinhoque33, 2026-11-29
+ * Modified by lavinhoque33, 2026-11-30
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -678,8 +679,10 @@ public class VideoUtils extends IntentUtils {
                 // Append separator part with adjusted title color.
                 int separatorStart = spannableTitle.length();
                 spannableTitle.append(separatorPart);
+                // The dimmed color of an opaque dark menu vanishes on a bright video behind glass.
+                final float darkThemeFactor = GlassMenusPatch.isActive() ? 0.85f : 0.6f;
                 final int adjustedTitleForegroundColor = ThemeUtils.adjustColorBrightness(
-                        ThemeUtils.getAppForegroundColor(), 1.6f, 0.6f);
+                        ThemeUtils.getAppForegroundColor(), 1.6f, darkThemeFactor);
                 spannableTitle.setSpan(
                         new ForegroundColorSpan(adjustedTitleForegroundColor),
                         separatorStart,

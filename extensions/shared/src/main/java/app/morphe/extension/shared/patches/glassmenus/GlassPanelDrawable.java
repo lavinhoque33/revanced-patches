@@ -114,7 +114,7 @@ final class GlassPanelDrawable extends Drawable implements Drawable.Callback {
         float aimedOpacity = opacity / 100f;
         if (sample != null) {
             color = GlassVideoTone.tintColor(sample, dark);
-            aimedOpacity = GlassVideoTone.readableOpacity(aimedOpacity, sample.luma(), color, dark);
+            aimedOpacity = GlassVideoTone.readableOpacity(aimedOpacity, sample.readabilityLuma(dark), color, dark);
         }
 
         // The very first fill is the plain glass; only a change that involves a video glides.

@@ -9,6 +9,12 @@
   video. A snack bar that opens before the screen behind it is ready shows a plain tint, never a black panel. The
   snack bars replace the fill colors from **Snack bar** settings. A restart is needed after changing it.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+* **YouTube & YouTube Music – Custom branding:** The **Splash screen icon** list now shows a preview beside every
+  choice, like the **App icon** list: the splash artwork on the app's background in the current light or dark
+  theme. **Same as app icon** shows the splash of the selected app icon and **Stock** shows the app's own splash
+  icon. An animated splash is shown as the logo it ends with, and **Squid Game**, which ends on an empty screen,
+  as its fully drawn wordmark.
+  ([#100](https://github.com/lavinhoque33/revanced-patches/issues/100))
 
 ### Bug Fixes
 

@@ -4,7 +4,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3033
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-11-30.
+ * Modified by lavinhoque33, 2026-12-02.
  */
 
 package app.morphe.patches.music.layout.lyrics
@@ -23,6 +23,8 @@ import app.morphe.patches.music.utils.extension.sharedExtensionPatch
 import app.morphe.patches.music.utils.patch.PatchList.THIRD_PARTY_LYRICS
 import app.morphe.patches.music.utils.playservice.is_9_00_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
+import app.morphe.patches.music.utils.proto.hookElement
+import app.morphe.patches.music.utils.proto.hookElementProtoParser
 import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.ResourceUtils
 import app.morphe.patches.music.utils.settings.addCustomPreference
@@ -59,6 +61,7 @@ import org.w3c.dom.Element
 
 private const val EXTENSION_CLASS = "Lapp/morphe/extension/music/patches/lyrics/LyricsPatch;"
 internal const val PANEL_INSTALLER_CLASS = "Lapp/morphe/extension/music/patches/lyrics/LyricsPanelInstaller;"
+private const val LYRICS_BUTTON_CLASS = "Lapp/morphe/extension/music/patches/lyrics/LyricsButtonPatch;"
 private const val LOCKSCREEN_CLASS = "Lapp/morphe/extension/music/patches/lyrics/LockScreenLyrics;"
 private const val MINIPLAYER_LYRICS_CLASS = "Lapp/morphe/extension/music/patches/lyrics/MiniPlayerLyrics;"
 
@@ -428,6 +431,15 @@ val lyricsPatch = bytecodePatch(
         // The panel content is built by Elements, so there is no view to hook. The timed
         // lyrics component is the earliest signal that the opened panel is the lyrics one.
         addLithoFilter(LYRICS_PANEL_FILTER)
+
+        // The server disables the Lyrics button under the player for tracks it has no lyrics
+        // for, so it is enabled again to open the panel with the third-party lyrics. A version
+        // without the hook keeps the disabled button; the lyrics tab is enabled in either case.
+        if (hookElementProtoParser()) {
+            hookElement("$LYRICS_BUTTON_CLASS->enableLyricsButton([B)[B")
+        } else {
+            printWarn("The Lyrics button of tracks without official lyrics cannot be enabled in this version.")
+        }
 
         // The app builds the watch next response of device files itself, with only a Songs tab,
         // so there is no lyrics tab to show the panel in. A lyrics tab is added to that response,

@@ -5,75 +5,80 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-02.
  */
+
 package app.morphe.patches.music.utils.proto
 
-import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.checkCast
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.BytecodePatchContext
-import app.morphe.patcher.string
-import app.morphe.util.Utils.printWarn
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.cloneMutable
-import com.android.tools.smali.dexlib2.AccessFlags
-import com.android.tools.smali.dexlib2.Opcode
 
-/** The proto helper class reads the buffer of a byte array stream by reflection to avoid copying it. */
-private object ProtoStuffReflectionFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PRIVATE, AccessFlags.STATIC),
-    parameters = listOf(),
-    returnType = "Ljava/lang/reflect/Field;",
-    filters = listOf(
-        string("buf"),
-        methodCall(opcode = Opcode.INVOKE_VIRTUAL, name = "getDeclaredField"),
-        methodCall(opcode = Opcode.INVOKE_VIRTUAL, name = "setAccessible"),
-    ),
-)
+private const val INSERT_INDEX_STEP = 2
 
-/** The method of that class that returns the serialized bytes of a message, such as a Litho element. */
-private object NewElementProtoParserFingerprint : Fingerprint(
-    parameters = listOf("L"),
-    returnType = "[B",
-    filters = listOf(
-        checkCast("[B"),
-    ),
-    custom = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) },
-)
+private var insertIndex = INSERT_INDEX_STEP
+private var elementProtoParserMethod: MutableMethod? = null
+
+/** The patching run the parser was hooked in, so a later run in the same process hooks its own app again. */
+private var hookedContext: BytecodePatchContext? = null
 
 /**
- * Lets the extension replace the serialized bytes of every message the app turns into bytes through its proto helper,
- * for example the Litho elements of a menu. The extension method takes the bytes and returns the bytes to use.
+ * Hooks the parser of the proto elements of the app, so extension code can read and change the
+ * bytes of an element before the app builds it. The class is only reachable through reflection,
+ * so [app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch] has to be a dependency of
+ * the patch that calls this.
  *
- * Returns false, and leaves the app alone, when the proto helper has another shape.
+ * @return Whether the parser was found. A patch that needs the hook warns when it was not, since
+ *         an app version without it must still finish patching.
  */
-internal fun BytecodePatchContext.hookElementProtoParser(hookDescriptor: String): Boolean {
-    val protoHelper = ProtoStuffReflectionFingerprint.matchOrNull()
-        ?: return skipElementProtoParserHook("the proto helper class was not found.")
-    val parser = NewElementProtoParserFingerprint.matchOrNull(protoHelper.classDef)
-        ?: return skipElementProtoParserHook("the proto helper has no element bytes method.")
+internal fun BytecodePatchContext.hookElementProtoParser(): Boolean {
+    if (hookedContext === this) {
+        return elementProtoParserMethod != null
+    }
+    hookedContext = this
+    elementProtoParserMethod = null
 
-    parser.method.apply {
-        // The method has too few registers for the hook, and several returns. Run the original code as a helper
-        // method, and let the original method pass the bytes it returns through the hook.
+    val parserMatch = runCatching {
+        val protoStuffClassDef = ProtoStuffReflectionFingerprint.match().classDef
+        NewElementProtoParserFingerprint.match(protoStuffClassDef)
+    }.getOrNull() ?: return false
+
+    parserMatch.method.apply {
+        // The method has too few registers to call the extension, so its code moves to a copy
+        // and the original calls the copy with the hooks placed in front of it.
         val helperMethod = cloneMutable(name = "patch_parseNewElement")
-        parser.classDef.methods.add(helperMethod)
+
+        parserMatch.classDef.methods.add(helperMethod)
 
         addInstructions(
             0,
             """
-                invoke-static {p0}, $helperMethod
-                move-result-object p0
-                invoke-static {p0}, $hookDescriptor
+                invoke-static { p0 }, $helperMethod
                 move-result-object p0
                 return-object p0
             """
         )
+
+        insertIndex = INSERT_INDEX_STEP
+        elementProtoParserMethod = this
     }
 
     return true
 }
 
-private fun BytecodePatchContext.skipElementProtoParserHook(reason: String): Boolean {
-    printWarn("Hide Premium offer in menus: skipped on ${packageMetadata.versionName}, $reason")
-    return false
+/**
+ * Calls the extension method with the bytes of every element, and uses the bytes it returns.
+ * [hookElementProtoParser] has to have returned true.
+ *
+ * @param methodDescriptor Extension method with the signature `byte[] method(byte[])`.
+ */
+internal fun hookElement(methodDescriptor: String) {
+    elementProtoParserMethod!!.addInstructions(
+        insertIndex,
+        """
+            invoke-static { p0 }, $methodDescriptor
+            move-result-object p0
+        """
+    )
+
+    insertIndex += INSERT_INDEX_STEP
 }

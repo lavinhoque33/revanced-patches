@@ -13,6 +13,7 @@ import app.morphe.patches.music.utils.navigation.navigationBarHookPatch
 import app.morphe.patches.music.utils.patch.PatchList.HIDE_ADS
 import app.morphe.patches.music.utils.playservice.is_7_28_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
+import app.morphe.patches.music.utils.proto.hookElement
 import app.morphe.patches.music.utils.proto.hookElementProtoParser
 import app.morphe.patches.music.utils.resourceid.buttonContainer
 import app.morphe.patches.music.utils.resourceid.floatingLayout
@@ -36,6 +37,7 @@ import app.morphe.util.findFreeRegister
 import app.morphe.util.getWalkerMethod
 import app.morphe.util.indexOfFirstInstructionOrThrow
 import app.morphe.util.indexOfFirstLiteralInstructionOrThrow
+import app.morphe.util.Utils.printWarn
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -222,7 +224,12 @@ val adsPatch = adsPatch(
 
         // The Download item of a menu offers Premium under its title. The menu is a Litho element, so the offer is
         // removed from the bytes of the element before the app reads them.
-        val premiumMenuPromotionHidden = hookElementProtoParser(PREMIUM_MENU_PROMOTION_HOOK)
+        val premiumMenuPromotionHidden = hookElementProtoParser()
+        if (premiumMenuPromotionHidden) {
+            hookElement(PREMIUM_MENU_PROMOTION_HOOK)
+        } else {
+            printWarn("Hide Premium offer in menus: skipped, this version has no element proto parser.")
+        }
 
         // endregion
 

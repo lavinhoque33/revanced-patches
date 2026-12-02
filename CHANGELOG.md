@@ -34,6 +34,11 @@
   of the navigation bar.
 * **YouTube Music – Ads:** New **Hide Premium offer in menus** setting in **RVX → Ads**, on by default, hides the
   Premium badge and the trial offer ("Try 1 month for $0") under the Download item of the menus.
+* **YouTube Music – Third-party lyrics:** The **Lyrics** button and the **Lyrics** tab of the player now open for
+  tracks that YouTube Music has no official lyrics for, and show the lyrics of your providers. On a version where the
+  button cannot be switched on, patching shows a warning and the tab still works.
+* **YouTube Music – Third-party lyrics:** Japanese romaji from QQ Music that comes split into single syllables
+  (`ma do ro mu`) is now joined into words (`madoromu`), and the romaji of a line no longer mixes kanji with letters.
 
 ### Bug Fixes
 
@@ -110,6 +115,19 @@
   A song or album without a local ID no longer stops the downloads from loading.
 * **YouTube Music – Spoof video streams:** Playback started from Android Auto while the app is closed no longer
   shows "Could not load your selection". The generator of the PoToken stays in memory until it is ready.
+* **YouTube Music – Third-party lyrics:** Words in scripts that join letters, such as Hindi and Tamil, no longer break
+  in the middle of a letter group when a line wraps, the reading above a word no longer overlaps a tall character,
+  the glow around a sung word is smoother, and changing the lyrics text size redraws the lines at once.
+* **YouTube Music – Third-party lyrics:** The last lines can now be scrolled fully into view above the credits, and
+  the lyrics no longer scroll past the end of the list.
+* **YouTube Music – Third-party lyrics:** The **Test connection** button of an AI provider now shows why a test
+  failed, uses the model and the headers you typed, and the Gemini preset uses a model that exists.
+* **YouTube Music – Third-party lyrics:** When the translation of a line is the same language as the lyrics, the line
+  is left as it is instead of failing the whole translation.
+* **YouTube Music – Third-party lyrics:** Lyrics sections are no longer looked up with AI while **Show sections** is
+  off.
+* **YouTube Music – Third-party lyrics:** Highlighted words no longer jump back and forth after a seek, a pause or a
+  slow update of the playback position, and a changed playback speed is applied right away.
 
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 

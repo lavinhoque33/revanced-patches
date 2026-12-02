@@ -45,6 +45,18 @@
 * **YouTube Music – Jam:** After you tap **Set up Jam Layer** and approve the pairing in Jam Layer, the Jam panel is
   still open and now shows **Start a Jam** and **Join with a code**. The panel used to close when you tapped it, so
   nothing happened after connecting.
+* **YouTube – Overlay buttons:** With **Change top buttons** on and the **Rounded** or **Bold** icon type, the
+  captions button above the player was drawn empty, and with **Thin** the button that minimizes the player was.
+  On YouTube 20.x the app also closed when a video started playing in the feed. These buttons now keep the icon of
+  the app when the icon type has none for them.
+  ([#116](https://github.com/lavinhoque33/revanced-patches/issues/116))
+* **YouTube – Startup:** On some phones, such as Samsung, the app could close right when it started, because the
+  overlay button and Shorts icons read their settings before the app had finished starting. They now keep the icons
+  of the app until the settings are available and load their style on the next use.
+  ([#116](https://github.com/lavinhoque33/revanced-patches/issues/116))
+* **YouTube – Description:** On YouTube 21.39 and newer, **Disable Rolling number animations** closed the app as soon
+  as a screen showed a rolling number, such as a like count. It now shows the plain number instead.
+  ([#116](https://github.com/lavinhoque33/revanced-patches/issues/116))
 
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 

@@ -1569,6 +1569,10 @@ private val rvxPreferenceKey = mapOf(
         "-100.15 H 417.77 v 100.15 q 0 24.58 18.48 42.68 18.48 18.09 43.66 18.09 Z m 307.09 0 q 25.85 0 " +
         "44.04 -18.09 18.19 -18.1 18.19 -42.68 v -100.15 H 724.77 v 100.15 q 0 24.58 18.51 42.68 18.51 18.09 " +
         "43.72 18.09 Z M 173 494.38 Z m 307 0 Z m 307 0 Z",
+    "morphe_music_fade_on_pause_resume" to "morphe_music_fade_out_enabled",
+    "morphe_music_fade_on_pause_resume_duration" to "morphe_music_fade_in_duration",
+    "morphe_music_crossfade_on_seek" to "morphe_music_lyrics_tap_to_seek",
+    "morphe_music_crossfade_on_seek_duration" to "morphe_music_fade_in_duration",
     "morphe_music_crossfade_about" to "morphe_music_lyrics_hide_info",
     "morphe_music_crossfade_about_banner" to "morphe_music_crossfade_screen",
     // Material Symbols: help.

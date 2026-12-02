@@ -27,6 +27,8 @@ import app.morphe.extension.music.patches.lyrics.AiProviders;
 import app.morphe.extension.music.patches.lyrics.OpenAIClient;
 import app.morphe.extension.music.patches.CrossfadeManager.CrossFadeDuration;
 import app.morphe.extension.music.patches.CrossfadeManager.FadeCurve;
+import app.morphe.extension.music.patches.crossfade.PlaybackFades.PauseFadeDuration;
+import app.morphe.extension.music.patches.crossfade.PlaybackFades.SeekFadeDuration;
 import app.morphe.extension.music.patches.PlaylistTrackTapPatch.TapAction;
 import app.morphe.extension.music.patches.discordrpc.DiscordRpcPatch.ActivityName;
 import app.morphe.extension.music.patches.general.ChangeStartPagePatch.StartPage;
@@ -359,6 +361,16 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting CROSSFADE_ON_SKIP = new BooleanSetting("morphe_music_crossfade_on_skip", TRUE);
     public static final BooleanSetting CROSSFADE_ON_AUTO_ADVANCE = new BooleanSetting("morphe_music_crossfade_on_auto_advance", TRUE);
     public static final BooleanSetting CROSSFADE_SESSION_CONTROL = new BooleanSetting("morphe_music_crossfade_session_control", TRUE);
+    public static final BooleanSetting FADE_ON_PAUSE_RESUME =
+            new BooleanSetting("morphe_music_fade_on_pause_resume", FALSE);
+    public static final EnumSetting<PauseFadeDuration> FADE_ON_PAUSE_RESUME_DURATION =
+            new EnumSetting<>("morphe_music_fade_on_pause_resume_duration", PauseFadeDuration.MILLISECONDS_250,
+                    parent(FADE_ON_PAUSE_RESUME));
+    public static final BooleanSetting CROSSFADE_ON_SEEK =
+            new BooleanSetting("morphe_music_crossfade_on_seek", FALSE);
+    public static final EnumSetting<SeekFadeDuration> CROSSFADE_ON_SEEK_DURATION =
+            new EnumSetting<>("morphe_music_crossfade_on_seek_duration", SeekFadeDuration.MILLISECONDS_250,
+                    parent(CROSSFADE_ON_SEEK));
     public static final BooleanSetting FADE_IN_ENABLED = new BooleanSetting("morphe_music_fade_in_enabled", FALSE,
             false, parentInverted(CROSSFADE_ENABLED));
     public static final IntegerSetting FADE_IN_DURATION = new IntegerSetting("morphe_music_fade_in_duration", 3,
@@ -859,6 +871,7 @@ public class Settings extends SharedYouTubeSettings {
             CHANGE_START_PAGE.key,
             CROSSFADE_CURVE.key,
             CROSSFADE_DURATION.key,
+            CROSSFADE_ON_SEEK_DURATION.key,
             CUSTOM_FILTER_STRINGS.key,
             CUSTOM_PLAYBACK_SPEEDS.key,
             CUSTOM_PLAYER_BACKGROUND_COLOR_PRIMARY.key,
@@ -866,6 +879,7 @@ public class Settings extends SharedYouTubeSettings {
             DISABLE_MUSIC_VIDEO_IN_ALBUM_REDIRECT_TYPE.key,
             ENABLE_CUSTOM_NAVIGATION_BAR_COLOR_VALUE.key,
             EXTERNAL_DOWNLOADER_PACKAGE_NAME.key,
+            FADE_ON_PAUSE_RESUME_DURATION.key,
             HIDE_ACCOUNT_MENU_FILTER_STRINGS.key,
             OPEN_DEFAULT_APP_SETTINGS,
             REPLACE_NAVIGATION_BUTTON_ABOUT.key,

@@ -43,6 +43,14 @@
   sung under the song title and artist in the player. It follows the translation and romanization modes of the lyrics
   panel, opens the **Lyrics** tab when tapped, and stays hidden while lyrics load, for tracks without synced lyrics and
   while the lyrics panel is open. It needs YouTube Music 9.00 or later.
+* **YouTube Music – Crossfade:** The **Crossfade** screen has two new settings, off by default and independent of the
+  track crossfade. **Fade on pause and resume** fades the volume out over the chosen time when you pause and back in
+  when you resume, from 150 ms to 1 s; the player shows the pause at once and a resume during the fade climbs back
+  from the current level. **Crossfade on seek** fades the old position out and the new position in when you jump to
+  another point of the song, over 150 ms to 1 s; its fade-out is limited to the audio already buffered, about 0.25 s.
+  Needs YouTube Music 9.00 or newer; casting, unplugged headphones and the switch between song and video are never
+  faded.
+  ([#119](https://github.com/lavinhoque33/revanced-patches/issues/119))
 
 ### Bug Fixes
 

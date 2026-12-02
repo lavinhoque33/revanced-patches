@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Modified by lavinhoque33, 2026-11-13.
+ * Modified by lavinhoque33, 2026-12-02.
  * Written by lavinhoque33, 2026-11-12.
  */
 package app.morphe.extension.music.patches.crossfade;
@@ -380,7 +381,61 @@ public final class PcmFadeBridge {
             state.firstPending = true;
             state.firstNonzero = 0;
             newGeneration(state, false);
+            fadeInAfterSeek(state);
         }
+    }
+
+    /** The seek crossfade, supplied by the playback fades so the bridge stays free of app settings. */
+    interface SeekFadeSource {
+        /** Milliseconds over which the audio after a seek rises from silence; 0 when it must not fade. */
+        long fadeInMs();
+
+        /** Ordinal of the fade curve. */
+        int curve();
+    }
+
+    private static volatile SeekFadeSource seekFadeSource;
+
+    static void setSeekFadeSource(SeekFadeSource source) {
+        seekFadeSource = source;
+    }
+
+    /** After a seek flush the audio of the new position rises from silence while the old audio fades out. */
+    private static void fadeInAfterSeek(State state) {
+        SeekFadeSource source = seekFadeSource;
+        if (source == null || state.retired || !state.raw || !state.active) return;
+
+        long fadeInMs = source.fadeInMs();
+        if (fadeInMs <= 0) return;
+
+        state.processor.setGain(0f, 0);
+        state.processor.setEnvelope(1f, fadeInMs, source.curve());
+    }
+
+    /**
+     * Audio the platform track still holds, in milliseconds, or -1 when this bridge does not own the track.
+     * Meant for the playback thread, the only writer of the frame counters.
+     */
+    public static long queuedMilliseconds(AudioTrack track) {
+        State state = ownerOf(track);
+        if (state == null) return -1;
+
+        synchronized (state) {
+            if (state.retired || !state.raw || track.getState() != AudioTrack.STATE_INITIALIZED) return -1;
+
+            updatePlayed(state, track.getPlaybackHeadPosition());
+            return FadeShape.queuedMs(state.submitted, state.played, track.getBufferSizeInFrames(), state.sampleRate);
+        }
+    }
+
+    private static State ownerOf(AudioTrack track) {
+        synchronized (STATES) {
+            for (WeakReference<State> reference : STATES) {
+                State state = reference.get();
+                if (state != null && state.track == track) return state;
+            }
+        }
+        return null;
     }
 
     public static void reset(Object token) {

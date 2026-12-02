@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Modified by lavinhoque33, 2026-11-13.
+ * Modified by lavinhoque33, 2026-12-02.
  * Written by lavinhoque33, 2026-11-12.
  */
 package app.morphe.extension.music.patches.crossfade;
@@ -117,8 +118,10 @@ public final class CrossfadeEngine {
     public Kind kind() { return kind; }
     public long generation() { return generation; }
     public Player current() { return current; }
+    /** A single read of {@code current}, so other threads cannot see it vanish between the two checks. */
     public boolean transitioning() {
-        return previous != null || reserved || current != null && current.role == Role.PENDING;
+        Player incoming = current;
+        return previous != null || reserved || incoming != null && incoming.role == Role.PENDING;
     }
     public boolean hasRetiredPlayers() {
         for (Player player : players) {

@@ -52,13 +52,16 @@ Tap the continue button and allow optimization changes"</string>
     <string name="morphe_crossfade_duration_1000ms">1 second</string>
     <string name="morphe_crossfade_duration_11000ms">11 seconds</string>
     <string name="morphe_crossfade_duration_12000ms">12 seconds</string>
+    <string name="morphe_crossfade_duration_150ms">150 milliseconds</string>
     <string name="morphe_crossfade_duration_2000ms">2 seconds</string>
     <string name="morphe_crossfade_duration_250ms">250 milliseconds</string>
     <string name="morphe_crossfade_duration_3000ms">3 seconds</string>
     <string name="morphe_crossfade_duration_4000ms">4 seconds</string>
+    <string name="morphe_crossfade_duration_400ms">400 milliseconds</string>
     <string name="morphe_crossfade_duration_5000ms">5 seconds</string>
     <string name="morphe_crossfade_duration_500ms">500 milliseconds</string>
     <string name="morphe_crossfade_duration_6000ms">6 seconds</string>
+    <string name="morphe_crossfade_duration_600ms">600 milliseconds</string>
     <string name="morphe_crossfade_duration_7000ms">7 seconds</string>
     <string name="morphe_crossfade_duration_750ms">750 milliseconds</string>
     <string name="morphe_crossfade_duration_8000ms">8 seconds</string>
@@ -153,6 +156,9 @@ YouTube Music older than 9.00"</string>
     <string name="morphe_music_crossfade_enabled_title">Enable crossfade</string>
     <string name="morphe_music_crossfade_on_auto_advance_summary">Applies the crossfade effect when a track ends naturally</string>
     <string name="morphe_music_crossfade_on_auto_advance_title">Crossfade on auto-advance</string>
+    <string name="morphe_music_crossfade_on_seek_duration_title">Seek crossfade duration</string>
+    <string name="morphe_music_crossfade_on_seek_summary">Fades the old position out and the new position in when you jump to another point in the current track. The fade-out is limited to the audio already buffered, about 0.25 s on most devices, while the fade-in uses the full duration</string>
+    <string name="morphe_music_crossfade_on_seek_title">Crossfade on seek</string>
     <string name="morphe_music_crossfade_on_skip_summary">Applies the crossfade effect when you manually skip to the next track</string>
     <string name="morphe_music_crossfade_on_skip_title">Crossfade on manual skip</string>
     <string name="morphe_music_crossfade_paused_toast">Crossfade paused for this session</string>
@@ -241,6 +247,9 @@ Logging out also removes the authorization from the authorized apps of your Disc
     <string name="morphe_music_fade_in_duration_title">Fade-in duration</string>
     <string name="morphe_music_fade_in_enabled_summary">Raises the volume from silence over the first seconds of every track, including a repeat-one loop and a seek back to the start. Not used while Crossfade is on</string>
     <string name="morphe_music_fade_in_enabled_title">Fade in</string>
+    <string name="morphe_music_fade_on_pause_resume_duration_title">Pause and resume fade duration</string>
+    <string name="morphe_music_fade_on_pause_resume_summary">Fades the volume out over the chosen time when you pause and back in when you resume. The player shows the pause at once, and the song keeps playing, quieter, until the fade ends</string>
+    <string name="morphe_music_fade_on_pause_resume_title">Fade on pause and resume</string>
     <string name="morphe_music_fade_out_duration_summary">Seconds before the end of the track over which the volume falls. Counted in track time, so a faster playback speed shortens it. Shortened in proportion when the track is shorter than both fades</string>
     <string name="morphe_music_fade_out_duration_title">Fade-out duration</string>
     <string name="morphe_music_fade_out_enabled_summary">Lowers the volume to silence over the last seconds of a track with a known length, such as a song, but not a live stream. Not used while Crossfade is on</string>

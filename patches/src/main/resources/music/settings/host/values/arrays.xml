@@ -191,6 +191,34 @@
         <item>ARTIST</item>
         <item>SONG_TITLE</item>
     </string-array>
+    <string-array name="morphe_music_fade_on_pause_resume_duration_entries">
+        <item>@string/morphe_crossfade_duration_150ms</item>
+        <item>@string/morphe_crossfade_duration_250ms</item>
+        <item>@string/morphe_crossfade_duration_400ms</item>
+        <item>@string/morphe_crossfade_duration_600ms</item>
+        <item>@string/morphe_crossfade_duration_1000ms</item>
+    </string-array>
+    <string-array name="morphe_music_fade_on_pause_resume_duration_entry_values">
+        <item>MILLISECONDS_150</item>
+        <item>MILLISECONDS_250</item>
+        <item>MILLISECONDS_400</item>
+        <item>MILLISECONDS_600</item>
+        <item>MILLISECONDS_1000</item>
+    </string-array>
+    <string-array name="morphe_music_crossfade_on_seek_duration_entries">
+        <item>@string/morphe_crossfade_duration_150ms</item>
+        <item>@string/morphe_crossfade_duration_250ms</item>
+        <item>@string/morphe_crossfade_duration_500ms</item>
+        <item>@string/morphe_crossfade_duration_750ms</item>
+        <item>@string/morphe_crossfade_duration_1000ms</item>
+    </string-array>
+    <string-array name="morphe_music_crossfade_on_seek_duration_entry_values">
+        <item>MILLISECONDS_150</item>
+        <item>MILLISECONDS_250</item>
+        <item>MILLISECONDS_500</item>
+        <item>MILLISECONDS_750</item>
+        <item>MILLISECONDS_1000</item>
+    </string-array>
     <!-- modified by lavinhoque33, 2026-10-17: Playlist track tap action arrays, ported from Morphe. -->
     <string-array name="morphe_music_playlist_track_tap_action_entries">
         <item>@string/morphe_music_playlist_track_tap_action_entry_default</item>

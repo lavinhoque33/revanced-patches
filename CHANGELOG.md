@@ -1,5 +1,15 @@
 ## Unreleased
 
+### Features
+
+* **YouTube – Glass menus:** New **Glass snack bars** switch in **RVX → General → Glass menus** (on by default, needs
+  **Glass menus** and Android 12 or newer) frosts the snack bars, such as **Saved to Watch later**, **Saved to** a
+  playlist with its **Change** and **Undo** actions, and **Saved to recent playlist**, like the glass menus. Their
+  text and icons follow the theme of the app and the glass gets only as clear as the text allows, also over a bright
+  video. A snack bar that opens before the screen behind it is ready shows a plain tint, never a black panel. The
+  snack bars replace the fill colors from **Snack bar** settings. A restart is needed after changing it.
+  ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+
 ### Bug Fixes
 
 * **YouTube Music – Light theme:** The Activity page, opened from the bell on Home, is now light. Its rows were drawn

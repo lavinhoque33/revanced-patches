@@ -64,6 +64,12 @@
                 android:title="@string/morphe_glass_menus_dim_title"
                 android:dependency="morphe_glass_menus" />
             <SwitchPreference
+                android:key="morphe_glass_snackbars"
+                android:title="@string/morphe_glass_snackbars_title"
+                android:summary="@string/morphe_glass_snackbars_summary"
+                android:defaultValue="true"
+                android:dependency="morphe_glass_menus" />
+            <SwitchPreference
                 android:key="morphe_glass_menus_video_tint"
                 android:title="@string/morphe_glass_menus_video_tint_title"
                 android:summary="@string/morphe_glass_menus_video_tint_summary"

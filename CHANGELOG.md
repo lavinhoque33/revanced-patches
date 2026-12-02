@@ -8,6 +8,11 @@
   Manager is ignored: pick **Left** in the list if you used it. The default is **Right**, as the patch option had,
   and changing the list also puts the controls back at the chosen side after you dragged them.
   ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
+* **YouTube Music – Android Auto:** Android Auto now has a **Settings** tab with the same settings as the stock
+  Settings screen of the app. The stock **Settings** button is hidden, because it crashed the app when Android Auto
+  refused to open it. Open a setting that is a switch to see the new value, then open the value to apply it.
+* **YouTube Music – Android Auto:** The **For You** card is no longer empty while the phone is connected to Android
+  Auto. The card is filled even when Assistant does not say that the phone is in a car.
 
 ### Bug Fixes
 
@@ -75,6 +80,15 @@
   button too, like the other Samples options in **RVX → Navigation bar**. The setting and its saved value are
   unchanged.
   ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
+* **YouTube Music – Android Auto:** **Home** no longer shows **No items** when Android Auto connects right after the
+  app starts. The second request for the tabs, which Android Auto sends at the same time, now waits for the first one
+  instead of getting an empty list.
+* **YouTube Music – Android Auto:** **Home** and **Library** are found by their type instead of their position, so
+  they are no longer missing or in the wrong layout when the tabs have another order, such as **Last played** before
+  **Library**, or an upgrade or promotion tab. Requesting the same tabs again no longer resets the open folders.
+  A song or album without a local ID no longer stops the downloads from loading.
+* **YouTube Music – Spoof video streams:** Playback started from Android Auto while the app is closed no longer
+  shows "Could not load your selection". The generator of the PoToken stays in memory until it is ready.
 
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 

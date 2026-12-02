@@ -22,6 +22,16 @@
   open. The quality menu of a Short opened before the app, such as from a link while the app was closed, opens instead
   of doing nothing, and the menu of another player is no longer opened. The player menu closes when the list of the
   qualities opens, and the list shows the current quality and the drag handle of the other sheets.
+* **YouTube – Theme:** A theme color patch option that is a reference to a color of the app, such as
+  `@color/yt_black3`, no longer makes the **Precompile legacy themes (Android 8–10)** variants refer to themselves,
+  which crashed the app at launch. The option now uses the color the reference stands for.
+* **YouTube & YouTube Music – Spoof video streams:** The RVX settings screen is released from memory when you close
+  it. It stayed in memory after it was closed because of the **PoToken provider** switch.
+* **YouTube & YouTube Music – Force original audio:** The video quality is no longer limited to 480p after the app
+  returns from the background while **Force original audio** is on. The limit comes from a YouTube setting that
+  caps the video frame rate, and the setting is now off while this option is on. YouTube keeps it for faster
+  playback, so a 60 fps video does not drop frames above 1x speed. It applies to YouTube up to 21.44 and YouTube
+  Music up to 9.45, the versions that have the setting.
 * **YouTube Music – Miniplayer:** On Music 8.51 and newer, **Add miniplayer next button** and **Add miniplayer
   previous button** now skip songs in Music only. They sent a media key to Android, which delivers it to the app that
   last played audio, so with another media app active the buttons skipped a song in that app instead. Music 8.50

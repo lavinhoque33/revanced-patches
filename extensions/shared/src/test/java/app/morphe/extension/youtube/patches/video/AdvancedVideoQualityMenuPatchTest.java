@@ -68,6 +68,7 @@ public class AdvancedVideoQualityMenuPatchTest {
         Shadows.shadowOf(application.getPackageManager()).installPackage(packageInfo);
 
         Utils.setContext(application);
+        Utils.setActivity(null);
         Settings.ADVANCED_VIDEO_QUALITY_MENU.save(true);
     }
 
@@ -200,6 +201,44 @@ public class AdvancedVideoQualityMenuPatchTest {
         // Only the request of the app for the list of the qualities opens the list.
         assertFalse(AdvancedVideoQualityMenuPatch.openAdvancedQualityMenu(false));
         assertTrue(AdvancedVideoQualityMenuPatch.openAdvancedQualityMenu(true));
+    }
+
+    @Test
+    public void showsTheDialogInTheActivityOfTheMenu() {
+        Activity activity = Robolectric.buildActivity(Activity.class).get();
+        Activity otherActivity = Robolectric.buildActivity(Activity.class).get();
+        FakeQualityMenu menu = new FakeQualityMenu(true);
+        AdvancedVideoQualityMenuPatch.setQualityMenu(menu, activity);
+        Utils.setActivity(otherActivity);
+
+        // The window of a dialog needs the token of an activity; Utils.getContext() is the application.
+        assertSame(activity, AdvancedVideoQualityMenuPatch.getDialogActivity(menu));
+    }
+
+    @Test
+    public void showsTheDialogInTheActivityOfTheAppWhenTheActivityOfTheMenuIsGone() {
+        Activity finishedActivity = Robolectric.buildActivity(Activity.class).create().get();
+        finishedActivity.finish();
+        Activity appActivity = Robolectric.buildActivity(Activity.class).get();
+        FakeQualityMenu menu = new FakeQualityMenu(true);
+        FakeQualityMenu unregisteredMenu = new FakeQualityMenu(true);
+        AdvancedVideoQualityMenuPatch.setQualityMenu(menu, finishedActivity);
+        Utils.setActivity(appActivity);
+
+        assertSame(appActivity, AdvancedVideoQualityMenuPatch.getDialogActivity(menu));
+        assertSame(appActivity, AdvancedVideoQualityMenuPatch.getDialogActivity(unregisteredMenu));
+    }
+
+    @Test
+    public void showsNoDialogWhenNoActivityCanShowIt() {
+        Activity finishedActivity = Robolectric.buildActivity(Activity.class).create().get();
+        finishedActivity.finish();
+        FakeQualityMenu menu = new FakeQualityMenu(true);
+        AdvancedVideoQualityMenuPatch.setQualityMenu(menu, finishedActivity);
+        Utils.setActivity(finishedActivity);
+
+        assertNull(AdvancedVideoQualityMenuPatch.getDialogActivity(menu));
+        assertNull(AdvancedVideoQualityMenuPatch.getDialogActivity(new FakeQualityMenu(true)));
     }
 
     private static List<ProtoNode> parse(byte[] bytes) {

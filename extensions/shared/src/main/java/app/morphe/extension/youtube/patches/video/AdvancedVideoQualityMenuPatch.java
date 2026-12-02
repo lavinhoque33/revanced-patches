@@ -210,8 +210,13 @@ public class AdvancedVideoQualityMenuPatch {
             }
 
             if (!original && opensCustomShortsMenu()) {
-                Utils.runOnMainThread(() -> VideoUtils.showCustomVideoQualityFlyoutMenu(Utils.getContext()));
-                return true;
+                Activity dialogActivity = getDialogActivity(menu);
+                if (dialogActivity != null) {
+                    Utils.runOnMainThread(() -> VideoUtils.showCustomVideoQualityFlyoutMenu(dialogActivity));
+                    return true;
+                }
+
+                Logger.printDebug(() -> "No activity to show the custom quality dialog in");
             }
 
             if (availableMenu != menu) {
@@ -256,10 +261,37 @@ public class AdvancedVideoQualityMenuPatch {
     }
 
     private static boolean isMenuOfActivity(@NonNull QualityMenu menu, @NonNull Activity activity) {
+        return getActivityOfMenu(menu) == activity;
+    }
+
+    @Nullable
+    private static Activity getActivityOfMenu(@NonNull QualityMenu menu) {
         synchronized (qualityMenus) {
             WeakReference<Activity> activityRef = qualityMenus.get(menu);
-            return activityRef != null && activityRef.get() == activity;
+            return activityRef == null ? null : activityRef.get();
         }
+    }
+
+    /**
+     * The window of a dialog needs the token of an activity, so the application context cannot show it.
+     * The activity of the menu is the one that shows the player. The activity of the app is the same one,
+     * unless the menu was not registered.
+     *
+     * @return The activity that shows a dialog now, or null if there is none.
+     */
+    @Nullable
+    static Activity getDialogActivity(@NonNull QualityMenu menu) {
+        Activity menuActivity = getActivityOfMenu(menu);
+        if (canShowDialog(menuActivity)) {
+            return menuActivity;
+        }
+
+        Activity appActivity = Utils.getActivity();
+        return canShowDialog(appActivity) ? appActivity : null;
+    }
+
+    private static boolean canShowDialog(@Nullable Activity activity) {
+        return activity != null && !activity.isFinishing() && !activity.isDestroyed();
     }
 
     /**

@@ -431,11 +431,7 @@ public class SponsorBlockPreferenceGroup extends PreferenceGroup {
                     "revanced_sb_new_segment_alignment");
             newSegmentAlignment.setOnPreferenceChangeListener((preference1, newValue) -> {
                 NewSegmentAlignment alignment = NewSegmentAlignment.valueOf((String) newValue);
-                if (alignment != Settings.SB_NEW_SEGMENT_ALIGNMENT.get()) {
-                    // The saved position is relative to the side the controls were aligned to.
-                    Settings.SB_NEW_SEGMENT_PANEL_POSITION.resetToDefault();
-                }
-                Settings.SB_NEW_SEGMENT_ALIGNMENT.save(alignment);
+                SponsorBlockSettings.saveNewSegmentAlignment(alignment);
                 ((CustomDialogListPreference) preference1).setValue(alignment.name());
                 updateUIDelayed();
                 return true;

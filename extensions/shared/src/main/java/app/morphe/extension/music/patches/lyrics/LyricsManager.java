@@ -2768,6 +2768,24 @@ public final class LyricsManager {
                 currentRawTitle, currentRawArtist);
     }
 
+    /**
+     * The frame of the full-player strip for the current position. See {@link LyricsPresentation#stripFrame}.
+     *
+     * @return Null unless synced lyrics of the current track are loaded. A track change waiting to
+     * be committed counts as not loaded, since the lyrics on hand still belong to the previous track.
+     */
+    @Nullable
+    public LyricsPresentation.StripFrame getStripFrame() {
+        Lyrics lyrics = currentLyrics;
+        if (state != State.LOADED || pendingTrack != null
+                || lyrics == null || !lyrics.synced() || lyrics.isEmpty()) {
+            return null;
+        }
+        TrackInfo track = currentTrack;
+        final long durationMs = track == null ? 0 : track.durationSeconds() * 1000L;
+        return LyricsPresentation.stripFrame(lyrics, durationMs, getPositionMs());
+    }
+
     public enum State {
         IDLE,
         LOADING,

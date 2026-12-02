@@ -12,6 +12,7 @@
 package app.morphe.extension.music.patches.lyrics;
 
 import app.morphe.extension.music.patches.lyrics.ui.LyricsPanelView;
+import app.morphe.extension.music.patches.lyrics.ui.PlayerLiveLyricsView;
 
 import android.app.Activity;
 import android.content.Context;
@@ -95,6 +96,8 @@ public final class LyricsPanelInstaller {
     private static boolean settingsListenerRegistered;
     private static long lastEnableTabUptimeMs;
     private static boolean enableTabPending;
+    /** Scratch rectangle of {@link #isLyricsPanelVisible()}; main thread only. */
+    private static final Rect tabVisibleRect = new Rect();
 
     private LyricsPanelInstaller() {
     }
@@ -121,6 +124,11 @@ public final class LyricsPanelInstaller {
                     DeviceLyricsTab.removeTabs();
                 }
                 MiniPlayerLyrics.onSettingsChanged();
+                PlayerLiveLyricsView.onSettingsChanged();
+                return;
+            }
+            if (Settings.LYRICS_PLAYER_LIVE.key.equals(key)) {
+                PlayerLiveLyricsView.onSettingsChanged();
                 return;
             }
             if (Settings.LYRICS_SOURCE.key.equals(key)
@@ -627,6 +635,20 @@ public final class LyricsPanelInstaller {
     }
 
     /**
+     * Unlike {@link #isLyricsPanelOpen()}, a panel kept in a tab page that is scrolled away or covered
+     * does not count: this asks whether the user can see the lyrics.
+     */
+    public static boolean isLyricsPanelVisible() {
+        final LyricsPanelView panelView = panelReference.get();
+        if (isInTab(panelView)) {
+            return panelView.getParent() instanceof View content
+                    && content.getGlobalVisibleRect(tabVisibleRect)
+                    && tabVisibleRect.height() * 2 >= content.getHeight();
+        }
+        return isCurrentPanelLyrics();
+    }
+
+    /**
      * Answered by identity only, which keeps it cheap enough for the frequent overlay checks.
      *
      * @return Whether another engagement panel, such as the comments, holds the container.
@@ -830,19 +852,46 @@ public final class LyricsPanelInstaller {
      * @return Whether the Lyrics tab was found.
      */
     private static boolean findAndEnableLyricsTab() {
-        Activity activity = Utils.getActivity();
-        if (activity == null) {
+        return findAndEnableLyricsTabView(Utils.getActivity()) != null;
+    }
+
+    /**
+     * @return Whether the player has a Lyrics tab to open.
+     */
+    public static boolean canOpenLyricsTab() {
+        return findAndEnableLyricsTab();
+    }
+
+    /**
+     * Selects the Lyrics tab of the player.
+     *
+     * @return Whether the tab was found and clicked.
+     */
+    public static boolean openLyricsTab() {
+        try {
+            View tabView = findAndEnableLyricsTabView(Utils.getActivity());
+            return tabView != null && tabView.performClick();
+        } catch (Exception ex) {
+            Logger.printException(() -> "openLyricsTab failure", ex);
             return false;
+        }
+    }
+
+    @Nullable
+    private static View findAndEnableLyricsTabView(@Nullable Activity activity) {
+        if (activity == null) {
+            return null;
         }
         if (!(activity.findViewById(ResourceUtils.getIdentifier(ResourceType.ID, TABBED_VIEW_ID))
                 instanceof ViewGroup tabbedView) || tabbedView.getChildCount() == 0) {
-            return false;
+            return null;
         }
         String title = lyricsTitle(activity);
-        return title != null && enableTabWithTitle(tabbedView.getChildAt(0), title);
+        return title != null ? enableTabWithTitle(tabbedView.getChildAt(0), title) : null;
     }
 
-    private static boolean enableTabWithTitle(View view, String title) {
+    @Nullable
+    private static View enableTabWithTitle(View view, String title) {
         if (isSameTitle(title, view.getContentDescription())) {
             if (!view.isEnabled()) {
                 Logger.printDebug(() -> "Enabling Lyrics tab");
@@ -850,15 +899,16 @@ public final class LyricsPanelInstaller {
                 view.setClickable(true);
                 view.setAlpha(1.0f);
             }
-            return true;
+            return view;
         }
         if (view instanceof ViewGroup group) {
             for (int i = 0, count = group.getChildCount(); i < count; i++) {
-                if (enableTabWithTitle(group.getChildAt(i), title)) {
-                    return true;
+                View match = enableTabWithTitle(group.getChildAt(i), title);
+                if (match != null) {
+                    return match;
                 }
             }
         }
-        return false;
+        return null;
     }
 }

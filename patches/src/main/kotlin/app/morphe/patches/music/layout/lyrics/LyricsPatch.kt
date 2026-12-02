@@ -46,6 +46,7 @@ import app.morphe.util.ResourceGroup
 import app.morphe.util.Utils.printWarn
 import app.morphe.util.adoptChild
 import app.morphe.util.copyResources
+import app.morphe.util.findElementByAttributeValue
 import app.morphe.util.findInstructionIndicesReversedOrThrow
 import app.morphe.util.findMutableClassOrThrow
 import app.morphe.util.indexOfFirstInstructionOrThrow
@@ -58,6 +59,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import java.util.logging.Logger
 import org.w3c.dom.Element
+import org.w3c.dom.NodeList
 
 private const val EXTENSION_CLASS = "Lapp/morphe/extension/music/patches/lyrics/LyricsPatch;"
 internal const val PANEL_INSTALLER_CLASS = "Lapp/morphe/extension/music/patches/lyrics/LyricsPanelInstaller;"
@@ -70,6 +72,52 @@ private const val DEVICE_LYRICS_TAB_CLASS = "Lapp/morphe/extension/music/patches
 private const val LYRICS_PANEL_FILTER =
     "Lapp/morphe/extension/music/patches/components/LyricsPanelFilter;"
 
+private const val PLAYER_LIVE_LYRICS_VIEW =
+    "app.morphe.extension.music.patches.lyrics.ui.PlayerLiveLyricsView"
+
+/**
+ * The vertical container of the title and artist in the player layout, where the live lyrics strip goes below them.
+ * Music 9.15 and older wrap them in title_and_artist_container beside the secondary action bar, and newer
+ * versions use current_song_view itself. A horizontal container would put the strip beside the title.
+ */
+private fun NodeList.findPlayerTitleHost(): Element? {
+    val host = findElementByAttributeValue("android:id", "@id/title_and_artist_container")
+        ?: findElementByAttributeValue("android:id", "@id/current_song_view")
+
+    return host?.takeIf { it.getAttribute("android:orientation") == "vertical" }
+}
+
+/**
+ * Adds the live lyrics strip to the player layout. A server flag on 9.39+ can inflate the deferred
+ * watch_while_layout_player instead of watch_while_layout, so both get the strip.
+ */
+private val playerLiveLyricsResourcePatch = resourcePatch {
+    dependsOn(versionCheckPatch)
+
+    execute {
+        if (!is_9_00_or_greater) return@execute
+
+        listOf("watch_while_layout.xml", "watch_while_layout_player.xml").forEach { name ->
+            val path = "res/layout/$name"
+            if (!get(path).exists()) return@forEach
+
+            document(path).use { document ->
+                val host = document.documentElement.childNodes.findPlayerTitleHost()
+                if (host == null) {
+                    printWarn("Live lyrics below the track title: no vertical title layout in $name. Skipping it.")
+                    return@use
+                }
+
+                host.adoptChild(PLAYER_LIVE_LYRICS_VIEW) {
+                    setAttribute("android:layout_width", "match_parent")
+                    setAttribute("android:layout_height", "wrap_content")
+                    setAttribute("android:visibility", "gone")
+                }
+            }
+        }
+    }
+}
+
 @Suppress("unused")
 val lyricsPatch = bytecodePatch(
     name = "Third-party lyrics",
@@ -81,6 +129,7 @@ val lyricsPatch = bytecodePatch(
         lithoFilterPatch,
         videoInformationPatch,
         versionCheckPatch,
+        playerLiveLyricsResourcePatch,
         fixProtoLibraryPatch,
         // The copy, romanize, and jump-to-current buttons need their icons whether or not the patches
         // that own these resources are applied.
@@ -353,6 +402,12 @@ val lyricsPatch = bytecodePatch(
             CategoryType.LYRICS,
             "morphe_music_lyrics_sb_matching",
             "true",
+            "morphe_music_lyrics_enabled"
+        )
+        addSwitchPreference(
+            CategoryType.LYRICS,
+            "morphe_music_lyrics_player_live",
+            "false",
             "morphe_music_lyrics_enabled"
         )
         addSwitchPreference(

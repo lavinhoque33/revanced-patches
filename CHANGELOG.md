@@ -39,6 +39,10 @@
   button cannot be switched on, patching shows a warning and the tab still works.
 * **YouTube Music – Third-party lyrics:** Japanese romaji from QQ Music that comes split into single syllables
   (`ma do ro mu`) is now joined into words (`madoromu`), and the romaji of a line no longer mixes kanji with letters.
+* **YouTube Music – Lyrics:** New **Show live lyrics below track title** setting, off by default, shows the line being
+  sung under the song title and artist in the player. It follows the translation and romanization modes of the lyrics
+  panel, opens the **Lyrics** tab when tapped, and stays hidden while lyrics load, for tracks without synced lyrics and
+  while the lyrics panel is open. It needs YouTube Music 9.00 or later.
 
 ### Bug Fixes
 

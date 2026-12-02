@@ -592,6 +592,8 @@ Applies to both limits. At 1.75, four full-width characters count as 7"</string>
     <string name="morphe_music_lyrics_miniplayer_title">Show Miniplayer Lyrics</string>
     <string name="morphe_music_lyrics_offset_ms_summary">Synced lyrics follow playback. If they drift, adjust the timing offset. Shift synced lyrics forwards or backwards. Use a positive value if the lyrics run ahead of the song</string>
     <string name="morphe_music_lyrics_offset_ms_title">Timing offset</string>
+    <string name="morphe_music_lyrics_player_live_summary">Shows the line being sung below the song title and artist in the player, following the translation and romanization modes of the lyrics panel. Tap it to open the lyrics. It is hidden while lyrics load, for tracks without synced lyrics and while the lyrics panel is open</string>
+    <string name="morphe_music_lyrics_player_live_title">Show live lyrics below track title</string>
     <string name="morphe_music_lyrics_providers_keep_one">At least one provider must stay on</string>
     <string name="morphe_music_lyrics_refreshed">Refreshed</string>
     <string name="morphe_music_lyrics_refreshing">Refreshing</string>

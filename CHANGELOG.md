@@ -18,6 +18,10 @@
   of **Dark theme** or **Light theme**, such as **Dark Blue**, **Material You** or a **Custom** color. The light
   also fades into the color of the theme, which is pure black with **Amoled Black**, and no longer into the dark
   gray of the stock theme.
+* **YouTube – Video quality:** **Show advanced video quality menu** now opens the quality menu of the player that is
+  open. The quality menu of a Short opened before the app, such as from a link while the app was closed, opens instead
+  of doing nothing, and the menu of another player is no longer opened. The player menu closes when the list of the
+  qualities opens, and the list shows the current quality and the drag handle of the other sheets.
 
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 

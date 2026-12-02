@@ -22,6 +22,19 @@
   open. The quality menu of a Short opened before the app, such as from a link while the app was closed, opens instead
   of doing nothing, and the menu of another player is no longer opened. The player menu closes when the list of the
   qualities opens, and the list shows the current quality and the drag handle of the other sheets.
+* **YouTube Music – Miniplayer:** On Music 8.51 and newer, **Add miniplayer next button** and **Add miniplayer
+  previous button** now skip songs in Music only. They sent a media key to Android, which delivers it to the app that
+  last played audio, so with another media app active the buttons skipped a song in that app instead. Music 8.50
+  and older already skipped through Music itself.
+* **YouTube Music – Track crossfade:** On Music 9.00 and newer, **Enable crossfade** now moves to the next song at the
+  end of a track through Music itself. It sent a media key to Android, which delivers it to the app that last played
+  audio, so with another media app active that app could skip a song instead of Music crossfading.
+* **YouTube Music – Audio/video switch:** On Music 9.00 and newer, **Enable audio/video switch** and **Always play
+  the song version** now move to the other version through Music itself. They sent a media key to Android, so with
+  another media app active that app could skip a song instead of the switch happening in Music.
+* **YouTube Music – Jam:** After you tap **Set up Jam Layer** and approve the pairing in Jam Layer, the Jam panel is
+  still open and now shows **Start a Jam** and **Join with a code**. The panel used to close when you tapped it, so
+  nothing happened after connecting.
 
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 

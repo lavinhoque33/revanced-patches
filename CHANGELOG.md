@@ -57,6 +57,11 @@
 * **YouTube – Description:** On YouTube 21.39 and newer, **Disable Rolling number animations** closed the app as soon
   as a screen showed a rolling number, such as a like count. It now shows the plain number instead.
   ([#116](https://github.com/lavinhoque33/revanced-patches/issues/116))
+* **YouTube – Glass menus:** With **Glass menus** on, the whole **Premium-style queue** sheet is now frosted. Only its
+  handle, header and bottom edge were: every row of the queue covered the glass with a solid fill. The rows now let the
+  glass through, the row that is playing keeps its light highlight, and the gray text is a little brighter on the
+  glass. A row you drag to reorder or swipe to remove stays solid while it moves.
+  ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
 
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 

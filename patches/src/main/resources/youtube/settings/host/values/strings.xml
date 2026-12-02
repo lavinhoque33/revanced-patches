@@ -3190,6 +3190,10 @@ Click to see how to issue an API key"</string>
     <string name="revanced_sb_guidelines_preference_sum">Guidelines contain rules and tips for creating new segments</string>
     <string name="revanced_sb_guidelines_preference_title">View guidelines</string>
     <string name="revanced_sb_new_segment_adjust">Adjust: Mark Start and End Time for segment</string>
+    <string name="revanced_sb_new_segment_alignment">New segment alignment</string>
+    <string name="revanced_sb_new_segment_alignment_left">Left</string>
+    <string name="revanced_sb_new_segment_alignment_right">Right</string>
+    <string name="revanced_sb_new_segment_alignment_sum">Side of the player where the new segment controls are shown</string>
     <string name="revanced_sb_new_segment_choose_category">Choose the segment category</string>
     <string name="revanced_sb_new_segment_compare">Verify the Segment</string>
     <string name="revanced_sb_new_segment_confirm_content">The segment lasts from %1$02d:%2$02d to %3$02d:%4$02d (%5$d minutes %6$02d seconds)\nIs it ready to submit?</string>

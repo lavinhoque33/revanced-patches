@@ -1,5 +1,14 @@
 ## Unreleased
 
+### Features
+
+* **YouTube – SponsorBlock:** **New segment alignment** is now a **Left** or **Right** list in
+  **RVX → SponsorBlock → Creating new segments**, so you can move the new segment controls to the other side of the
+  player without patching again. It is no longer an option of the SponsorBlock patch, so a value saved for it in
+  Manager is ignored: pick **Left** in the list if you used it. The default is **Right**, as the patch option had,
+  and changing the list also puts the controls back at the chosen side after you dragged them.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
+
 ### Bug Fixes
 
 * **YouTube – Feed, comments and player:** YouTube is testing shorter internal names for the elements of its screens
@@ -62,6 +71,10 @@
   glass through, the row that is playing keeps its light highlight, and the gray text is a little brighter on the
   glass. A row you drag to reorder or swipe to remove stays solid while it moves.
   ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+* **YouTube Music – Navigation bar:** **Restore Samples tab** is now **Restore Samples button**, and its summary says
+  button too, like the other Samples options in **RVX → Navigation bar**. The setting and its saved value are
+  unchanged.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
 
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 

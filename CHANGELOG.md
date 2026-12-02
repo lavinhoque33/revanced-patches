@@ -18,6 +18,10 @@
 
 ### Bug Fixes
 
+* **YouTube – Seekbar:** **Hide old seekbar thumbnail border** now also hides the white border of the thumbnail
+  that shows while you scrub the seekbar of a Short. It only worked in the regular player, and the border stays as
+  before when the option is off or **Enable seekbar thumbnails** is off.
+  ([#113](https://github.com/lavinhoque33/revanced-patches/issues/113))
 * **YouTube Music – Light theme:** The Activity page, opened from the bell on Home, is now light. Its rows were drawn
   black with dark text that could not be read, and the "New" and "This week" bands were black. The rows, bands and
   text now use the Light colors. Dark and the other themes are unchanged.

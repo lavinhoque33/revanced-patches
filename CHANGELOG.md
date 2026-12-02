@@ -7,10 +7,17 @@
   working: **Feed card layout**, hiding Shorts shelves, **Search comments**, the comments keyword filter,
   **Home channel names**, **Add to queue** on thumbnails, **Restore original titles**, the video action bar layout and
   buttons, the notification inbox grouping, post image download and live chat translation. They now find the
-  elements with either name, and still ignore elements whose name only looks similar (from Morphe).
+  elements with either name, and still ignore elements whose name only looks similar.
 * **YouTube Music – Action bar, downloads and Light theme:** The same shorter element names (`list_item.e` instead of
   `list_item.eml`) no longer stop the hiding of player action buttons, the replaced Download row of the song and
   playlist menus, and the Light theme of the album, playlist and Liked music header.
+* **YouTube – Ambient mode:** **Enhanced Ambient mode** no longer leaves the comment box black on a wide screen,
+  such as a tablet or an unfolded phone, and no longer flashes black when a panel closes. The box at the bottom of
+  the comments now shows the light like the rest of the page, and so does a panel that slides over another one.
+* **YouTube – Ambient mode:** **Enhanced Ambient mode** now shows the light around the player with a theme color
+  of **Dark theme** or **Light theme**, such as **Dark Blue**, **Material You** or a **Custom** color. The light
+  also fades into the color of the theme, which is pure black with **Amoled Black**, and no longer into the dark
+  gray of the stock theme.
 
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 

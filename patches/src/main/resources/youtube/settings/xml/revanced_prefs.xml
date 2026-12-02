@@ -1333,6 +1333,11 @@
             android:key="revanced_shorts_immersive_status_bar"
             android:summary="@string/revanced_shorts_immersive_status_bar_summary" />SETTINGS: SHORTS_IMMERSIVE_STATUS_BAR -->
 
+        <!-- SETTINGS: SHORTS_AMBIENT_MODE
+        <SwitchPreference android:title="@string/revanced_shorts_ambient_mode_title"
+            android:key="revanced_shorts_ambient_mode"
+            android:summary="@string/revanced_shorts_ambient_mode_summary" />SETTINGS: SHORTS_AMBIENT_MODE -->
+
         <!-- SETTINGS: SHORTS_COMPONENTS
         <PreferenceScreen android:title="@string/revanced_preference_screen_shorts_player_title" android:key="revanced_preference_screen_shorts_player" android:summary="@string/revanced_preference_screen_shorts_player_summary">
             <SwitchPreference android:title="@string/revanced_hide_shorts_auto_dubbed_label_title" android:key="revanced_hide_shorts_auto_dubbed_label" android:summaryOn="@string/revanced_hide_shorts_auto_dubbed_label_summary_on" android:summaryOff="@string/revanced_hide_shorts_auto_dubbed_label_summary_off" />

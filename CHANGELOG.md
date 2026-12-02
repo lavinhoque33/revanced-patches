@@ -15,6 +15,14 @@
   icon. An animated splash is shown as the logo it ends with, and **Squid Game**, which ends on an empty screen,
   as its fully drawn wordmark.
   ([#100](https://github.com/lavinhoque33/revanced-patches/issues/100))
+* **YouTube – Shorts:** New **Shorts ambient mode** switch in **RVX → Shorts** (off by default) fills the black bars
+  above and below, or beside, a Short that does not fill the screen with a soft glow in the colors of the video, like
+  the ambient mode of the regular player. It covers both a video that is smaller than the screen and a wide clip
+  posted as a Short, whose black bars are part of its picture. The glow follows the video while it plays, fades in and
+  out when you swipe between Shorts, stays under the buttons and panels, never covers the picture, and is not shown
+  for a Short without bars. It uses more battery while a Short plays. It applies to Shorts opened after you change
+  it.
+  ([#112](https://github.com/lavinhoque33/revanced-patches/issues/112))
 * **YouTube – Patch information:** Press and hold a row in **RVX → About → Patch information** to copy it, such as
   `RVX Patches: 1.56.0`, `YouTube: 21.45.90` or `Patched on: …`, for bug reports. Press and hold the **App info**
   or **Recorded patch inclusion** title to copy the whole section, one row per line. Android 12 and older show a

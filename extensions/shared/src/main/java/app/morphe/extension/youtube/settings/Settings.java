@@ -1146,6 +1146,8 @@ public class Settings extends SharedYouTubeSettings {
             new IntegerSetting("revanced_shorts_overlay_opacity", 100, true, new SliderConfig(0, 100, 1, "%"));
     public static final BooleanSetting SHORTS_IMMERSIVE_STATUS_BAR =
             new BooleanSetting("revanced_shorts_immersive_status_bar", FALSE, true);
+    public static final BooleanSetting SHORTS_AMBIENT_MODE =
+            new BooleanSetting("revanced_shorts_ambient_mode", FALSE);
     public static final EnumSetting<ShortsIcons.Style> SHORTS_ICON_STYLE = new EnumSetting<>("morphe_shorts_icon_style", ShortsIcons.Style.AUTO, true);
 
     // PreferenceScreen: Shorts - Shorts player components

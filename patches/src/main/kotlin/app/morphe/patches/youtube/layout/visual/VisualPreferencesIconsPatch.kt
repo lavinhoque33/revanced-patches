@@ -8,7 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-11-30.
+ * Modified by lavinhoque33, 2026-12-01.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -1011,6 +1011,7 @@ private val rvxPreferenceKey = mapOf(
     "revanced_shorts_player_type" to "revanced_preference_screen_player",
     "revanced_shorts_overlay_opacity" to "revanced_swipe_overlay_background_opacity",
     "revanced_shorts_immersive_status_bar" to "revanced_hide_status_bar",
+    "revanced_shorts_ambient_mode" to "revanced_preference_screen_ambient_mode",
     "revanced_show_offline_library_button" to "M 380.77 599.92 L 201.54 419.92 L 223 397.92 L 380.77 556.46 L 737.23 200 L 759.23 222.23 L 380.77 599.92 Z M 240 760 L 240 729.23 L 720 729.23 L 720 760 L 240 760 Z",
     "revanced_show_search_button" to "revanced_hide_shorts_shelf_search",
     "revanced_show_settings_button" to "revanced_preference_screen_settings_menu",

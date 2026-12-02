@@ -13,6 +13,11 @@
   refused to open it. Open a setting that is a switch to see the new value, then open the value to apply it.
 * **YouTube Music – Android Auto:** The **For You** card is no longer empty while the phone is connected to Android
   Auto. The card is filled even when Assistant does not say that the phone is in a car.
+* **YouTube Music – Audio/video switch:** The switch now finds the song of a music video, or the music video of a
+  song, by the same artist and the same recording, and no longer takes a live recording, a remix or another song
+  that only has a similar name. When several versions match, such as an official video and an official audio, or it
+  is not sure which one is right, you are asked, and your choice is remembered. When there is no match, a message
+  says so.
 
 ### Bug Fixes
 

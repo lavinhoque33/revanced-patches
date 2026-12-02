@@ -184,6 +184,11 @@ YouTube Music older than 9.00"</string>
     <string name="morphe_music_downloads_unknown_track">Could not identify the track to download</string>
     <string name="morphe_music_enable_audio_video_switch_summary">Try to switch Audio Track Version and Official Music Video</string>
     <string name="morphe_music_enable_audio_video_switch_title">Enable audio/video switch</string>
+    <string name="morphe_music_audio_video_switch_no_match">No matching song or music video found</string>
+    <string name="morphe_music_audio_video_switch_choose_video_title">Choose the music video</string>
+    <string name="morphe_music_audio_video_switch_choose_song_title">Choose the song</string>
+    <string name="morphe_music_audio_video_switch_choose_message">Several versions of “%1$s” match. Your choice is remembered</string>
+    <string name="morphe_music_audio_video_switch_confirm_message">Not sure this is the same recording as “%1$s”. Tap it to switch. Your choice is remembered</string>
     <string name="morphe_music_auto_song_version_title">Always play the song version</string>
     <string name="morphe_music_auto_song_version_summary">Replaces official music videos in the queue with the matching song. Requires the app setting \'Don\'t play music videos\' to be on. Tracks without an exact match are left unchanged</string>
     <string name="morphe_music_fade_in_duration_summary">Seconds of the track over which the volume rises. Counted in track time, so a faster playback speed shortens it. Shortened in proportion when the track is shorter than both fades</string>

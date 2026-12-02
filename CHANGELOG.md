@@ -15,6 +15,11 @@
   icon. An animated splash is shown as the logo it ends with, and **Squid Game**, which ends on an empty screen,
   as its fully drawn wordmark.
   ([#100](https://github.com/lavinhoque33/revanced-patches/issues/100))
+* **YouTube – Patch information:** Press and hold a row in **RVX → About → Patch information** to copy it, such as
+  `RVX Patches: 1.56.0`, `YouTube: 21.45.90` or `Patched on: …`, for bug reports. Press and hold the **App info**
+  or **Recorded patch inclusion** title to copy the whole section, one row per line. Android 12 and older show a
+  **Copied** message, newer Android versions show their own. Tapping a row works as before.
+  ([#114](https://github.com/lavinhoque33/revanced-patches/issues/114))
 
 ### Bug Fixes
 

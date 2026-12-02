@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-28.
  * Written by lavinhoque33, 2026-11-25
@@ -321,6 +322,25 @@ public class MusicLightThemeElementsTest {
         assertEquals(0xFF000000, MusicLightTheme.lithoFillColor(fillOf(chip), 0xFF000000));
         assertEquals(0xFF000000, MusicLightTheme.lithoFillColor(fillOf(header), 0xFF000000));
         assertEquals(0xFF030303, MusicLightTheme.lithoFillColor(new ColorDrawable(), 0xFF030303));
+    }
+
+    @Test
+    public void activityRowFillsTurnSurfaceByPathAndOnlyForTheStockBlacks() {
+        String cell = "activity_feed_item.eml-fe|754ecac971c0631d|CellType|";
+        String container = cell + "activity_feed_item_internal.eml-fe|8617aa363663e0d4|ContainerType|";
+
+        assertEquals(MusicLightTheme.SURFACE, MusicLightTheme.styleElementsFill(new StringBuilder(cell), 0xFF000000));
+        assertEquals(MusicLightTheme.SURFACE,
+                MusicLightTheme.styleElementsFill(new StringBuilder(container), 0xFF000000));
+        assertEquals(MusicLightTheme.SURFACE,
+                MusicLightTheme.styleElementsFill(new StringBuilder(container), 0xFF030303));
+        assertEquals(0xFF212121, MusicLightTheme.styleElementsFill(new StringBuilder(container), 0xFF212121));
+        assertEquals(0x80000000, MusicLightTheme.styleElementsFill(new StringBuilder(container), 0x80000000));
+
+        // Other pages keep their black: the dark Home cards expect it under their pale text.
+        assertEquals(0xFF000000, MusicLightTheme.styleElementsFill(new StringBuilder(SHELF + TILE), 0xFF000000));
+        assertEquals(0xFF000000, MusicLightTheme.styleElementsFill(new StringBuilder("x" + cell), 0xFF000000));
+        assertEquals(0xFF000000, MusicLightTheme.styleElementsFill(null, 0xFF000000));
     }
 
     @Test

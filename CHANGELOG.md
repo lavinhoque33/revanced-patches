@@ -1,3 +1,16 @@
+## Unreleased
+
+### Bug Fixes
+
+* **YouTube Music – Light theme:** The Activity page, opened from the bell on Home, is now light. Its rows were drawn
+  black with dark text that could not be read, and the "New" and "This week" bands were black. The rows, bands and
+  text now use the Light colors. Dark and the other themes are unchanged.
+  ([#109](https://github.com/lavinhoque33/revanced-patches/issues/109))
+* **YouTube Music – Light theme:** The grey shadow above and below the top bar of the Library (title, icons and
+  chip row) is removed in Light, as is the same shadow under other top bars. The bar still stays in place when you
+  scroll, and Dark keeps its look.
+  ([#109](https://github.com/lavinhoque33/revanced-patches/issues/109))
+
 ## [1.56.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.55.0...v1.56.0) (2026-12-01)
 
 ### Features

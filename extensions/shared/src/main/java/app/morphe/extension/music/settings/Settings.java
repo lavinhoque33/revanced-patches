@@ -28,6 +28,7 @@ import app.morphe.extension.music.patches.lyrics.OpenAIClient;
 import app.morphe.extension.music.patches.CrossfadeManager.CrossFadeDuration;
 import app.morphe.extension.music.patches.CrossfadeManager.FadeCurve;
 import app.morphe.extension.music.patches.PlaylistTrackTapPatch.TapAction;
+import app.morphe.extension.music.patches.discordrpc.DiscordRpcPatch.ActivityName;
 import app.morphe.extension.music.patches.general.ChangeStartPagePatch.StartPage;
 import app.morphe.extension.music.patches.misc.AlbumMusicVideoPatch.RedirectType;
 import app.morphe.extension.music.patches.utils.PatchStatus;
@@ -631,6 +632,25 @@ public class Settings extends SharedYouTubeSettings {
     });
     public static final BooleanSetting SCROBBLING_PARSE_TITLE = new BooleanSetting("morphe_music_scrobbling_parse_title", FALSE, true, Setting.parentsAny(LISTENBRAINZ_SCROBBLING, LASTFM_SCROBBLING));
     public static final BooleanSetting SCROBBLING_GUESS_ALBUM = new BooleanSetting("morphe_music_scrobbling_guess_album", FALSE, true, Setting.parentsAny(LISTENBRAINZ_SCROBBLING, LASTFM_SCROBBLING));
+
+    // PreferenceScreen: Discord Rich Presence
+    public static final BooleanSetting DISCORD_RPC_ENABLED = new BooleanSetting("morphe_music_discord_rpc_enabled", FALSE);
+    public static final EnumSetting<ActivityName> DISCORD_RPC_ACTIVITY_NAME = new EnumSetting<>("morphe_music_discord_rpc_activity_name", ActivityName.YOUTUBE_MUSIC, parent(DISCORD_RPC_ENABLED));
+    public static final StringSetting DISCORD_RPC_DETAILS_TEMPLATE = new StringSetting("morphe_music_discord_rpc_details_template", "{song.name}", parent(DISCORD_RPC_ENABLED));
+    public static final StringSetting DISCORD_RPC_STATE_TEMPLATE = new StringSetting("morphe_music_discord_rpc_state_template", "{artist.name}", parent(DISCORD_RPC_ENABLED));
+    public static final BooleanSetting DISCORD_RPC_HIDE_WHEN_PAUSED = new BooleanSetting("morphe_music_discord_rpc_hide_when_paused", TRUE, parent(DISCORD_RPC_ENABLED));
+    public static final BooleanSetting DISCORD_RPC_METADATA_CLEANUP = new BooleanSetting("morphe_music_discord_rpc_metadata_cleanup", TRUE, parent(DISCORD_RPC_ENABLED));
+    public static final BooleanSetting DISCORD_RPC_SHOW_ALBUM = new BooleanSetting("morphe_music_discord_rpc_show_album", FALSE, parent(DISCORD_RPC_ENABLED));
+    public static final BooleanSetting DISCORD_RPC_SHOW_BUTTONS = new BooleanSetting("morphe_music_discord_rpc_show_buttons", TRUE, parent(DISCORD_RPC_ENABLED));
+    public static final StringSetting DISCORD_RPC_BUTTON_LABEL = new StringSetting("morphe_music_discord_rpc_button_label", "Listen on YouTube Music", parentsAll(DISCORD_RPC_ENABLED, DISCORD_RPC_SHOW_BUTTONS));
+    public static final BooleanSetting DISCORD_RPC_SHOW_TIMESTAMPS = new BooleanSetting("morphe_music_discord_rpc_show_timestamps", TRUE, parent(DISCORD_RPC_ENABLED));
+    // The OAuth tokens and the login state of the Discord account are not exported.
+    public static final StringSetting DISCORD_RPC_ACCESS_TOKEN = new StringSetting("morphe_music_discord_rpc_access_token", "", false, false);
+    public static final StringSetting DISCORD_RPC_REFRESH_TOKEN = new StringSetting("morphe_music_discord_rpc_refresh_token", "", false, false);
+    public static final LongSetting DISCORD_RPC_TOKEN_EXPIRY = new LongSetting("morphe_music_discord_rpc_token_expiry", 0L, false, false);
+    public static final StringSetting DISCORD_RPC_USER_NAME = new StringSetting("morphe_music_discord_rpc_user_name", "", false, false);
+    public static final StringSetting DISCORD_RPC_LOGIN_STATE = new StringSetting("morphe_music_discord_rpc_login_state", "", false, false);
+    public static final StringSetting DISCORD_RPC_LOGIN_VERIFIER = new StringSetting("morphe_music_discord_rpc_login_verifier", "", false, false);
 
     // PreferenceScreen: Return YouTube Dislike
     public static final BooleanSetting RYD_ENABLED = new BooleanSetting("revanced_ryd_enabled", TRUE);

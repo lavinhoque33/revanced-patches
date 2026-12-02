@@ -167,6 +167,52 @@ YouTube Music older than 9.00"</string>
     <string name="morphe_music_deezer_arl_toast_cleared">Deezer: arl cleared</string>
     <string name="morphe_music_deezer_arl_toast_invalid">Deezer: invalid arl — please check and try again</string>
     <string name="morphe_music_deezer_arl_toast_saved">Deezer: arl saved</string>
+    <!-- modified by lavinhoque33, 2026-12-02: Discord Rich Presence, ported from Morphe -->
+    <string name="morphe_music_discord_rpc_about_summary">"Discord Rich Presence shows the playing track on your Discord profile
+
+Log in with your Discord account to use it. Without a login, the Discord app on this device shows the track on the account it is logged in to. If you log in, your login is used instead of the Discord app
+
+If the track does not show, turn on \"Share your detected activities with others\" in the Activity Privacy settings of Discord
+
+The presence needs an internet connection. It is removed while you are offline, and returns when you are online again
+
+To keep it working during background playback, set the battery usage of YouTube Music to \"Unrestricted\"
+
+Logging out also removes the authorization from the authorized apps of your Discord account"</string>
+    <!-- %s is the error, such as 'HTTP 400'. -->
+    <string name="morphe_music_discord_rpc_account_login_failed">Could not log in to Discord: %s</string>
+    <string name="morphe_music_discord_rpc_account_no_browser">Could not log in to Discord, no web browser is installed</string>
+    <string name="morphe_music_discord_rpc_account_revoke_failed">Logged out, but Discord could not be reached to remove the authorization. You can remove it in Discord under Authorized Apps</string>
+    <string name="morphe_music_discord_rpc_account_summary_discord_app">The Discord app on this device shows the track. Tap to log in and use your own account instead</string>
+    <!-- %s is the Discord user name. -->
+    <string name="morphe_music_discord_rpc_account_summary_logged_in">Logged in as %s</string>
+    <string name="morphe_music_discord_rpc_account_summary_logged_out">Not logged in. Tap to log in</string>
+    <string name="morphe_music_discord_rpc_account_title">Discord account</string>
+    <string name="morphe_music_discord_rpc_activity_name_entry_artist">Artist</string>
+    <string name="morphe_music_discord_rpc_activity_name_entry_song_title">Song title</string>
+    <string name="morphe_music_discord_rpc_activity_name_title">Activity name</string>
+    <string name="morphe_music_discord_rpc_button_label_summary">Text of the button that opens the track</string>
+    <string name="morphe_music_discord_rpc_button_label_title">Button label</string>
+    <!-- Placeholders such as {song.name} must be kept untranslated. -->
+    <string name="morphe_music_discord_rpc_details_template_summary">Placeholders: {song.name}, {artist.name}, {album.name}</string>
+    <string name="morphe_music_discord_rpc_details_template_title">First line</string>
+    <string name="morphe_music_discord_rpc_display_category_title">Display</string>
+    <string name="morphe_music_discord_rpc_enabled_summary">Show the playing track on your Discord profile</string>
+    <string name="morphe_music_discord_rpc_enabled_title">Enable Discord Rich Presence</string>
+    <string name="morphe_music_discord_rpc_hide_when_paused_summary">Remove the track from your profile while playback is paused</string>
+    <string name="morphe_music_discord_rpc_hide_when_paused_title">Hide when paused</string>
+    <string name="morphe_music_discord_rpc_metadata_cleanup_summary">Remove clutter such as \"Official Video\", \"Remastered\" and \"- Topic\"</string>
+    <string name="morphe_music_discord_rpc_metadata_cleanup_title">Clean up metadata</string>
+    <string name="morphe_music_discord_rpc_show_album_summary">Show the album name with the artwork</string>
+    <string name="morphe_music_discord_rpc_show_album_title">Show album name</string>
+    <string name="morphe_music_discord_rpc_show_buttons_summary">Show a button that opens the track in YouTube Music</string>
+    <string name="morphe_music_discord_rpc_show_buttons_title">Show button</string>
+    <string name="morphe_music_discord_rpc_show_timestamps_summary">Show the elapsed and remaining time of the track</string>
+    <string name="morphe_music_discord_rpc_show_timestamps_title">Show timestamps</string>
+    <!-- Placeholders such as {song.name} must be kept untranslated. -->
+    <string name="morphe_music_discord_rpc_state_template_summary">Placeholders: {song.name}, {artist.name}, {album.name}</string>
+    <string name="morphe_music_discord_rpc_state_template_title">Second line</string>
+    <string name="morphe_music_discord_rpc_templates_category_title">Text</string>
     <string name="morphe_music_downloads_already_running">Download already in progress</string>
     <string name="morphe_music_downloads_already_saved">Device file already saved</string>
     <string name="morphe_music_downloads_complete">Device file saved</string>
@@ -1250,6 +1296,8 @@ Please download %2$s from the website"</string>
     <string name="revanced_preference_screen_account_title">Account</string>
     <string name="revanced_preference_screen_action_bar_title">Action bar</string>
     <string name="revanced_preference_screen_ads_title">Ads</string>
+    <!-- modified by lavinhoque33, 2026-12-02: Discord Rich Presence screen, ported from Morphe -->
+    <string name="revanced_preference_screen_discord_rpc_title" translatable="false">Discord Rich Presence</string>
     <string name="revanced_preference_screen_feed_title">Feed</string>
     <string name="revanced_preference_screen_flyout_title">Flyout menu</string>
     <string name="revanced_preference_screen_general_title">General</string>

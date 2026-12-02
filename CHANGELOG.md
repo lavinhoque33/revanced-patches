@@ -18,6 +18,14 @@
   that only has a similar name. When several versions match, such as an official video and an official audio, or it
   is not sure which one is right, you are asked, and your choice is remembered. When there is no match, a message
   says so.
+* **YouTube Music – Discord Rich Presence:** New **Discord Rich Presence** screen in the RVX settings shows the
+  playing track on your Discord profile, with the artwork, the elapsed and remaining time and an optional button
+  that opens the track. Log in with your Discord account from the screen, or leave the login out and the Discord app
+  on the same device shows the track instead. Choose the activity name, edit the two text lines, and decide whether
+  the album, the timestamps and the button show, whether the presence hides while paused and whether titles are
+  cleaned of tags like "Official Video". The presence is removed when playback stops or the device goes offline, and
+  comes back when the connection does. It is off by default, and nothing runs while it is off. Logging out also
+  removes the authorization from your Discord account.
 
 ### Bug Fixes
 

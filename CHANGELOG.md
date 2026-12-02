@@ -26,6 +26,14 @@
   cleaned of tags like "Official Video". The presence is removed when playback stops or the device goes offline, and
   comes back when the connection does. It is off by default, and nothing runs while it is off. Logging out also
   removes the authorization from your Discord account.
+* **YouTube Music – Navigation bar:** New **Show Settings button** setting in **RVX → Navigation bar** adds a Settings
+  button at the end of the navigation bar. Tap it to open the YouTube Music settings, or touch and hold it to open the
+  RVX settings, the same as the settings shortcut next to the profile picture. Swiping between tabs skips the button.
+* **YouTube Music – Navigation bar:** New **Hide toolbar Samples button** setting in **RVX → Navigation bar** hides the
+  Samples button in the toolbar of artist and album pages. **Hide Samples button** still hides only the Samples button
+  of the navigation bar.
+* **YouTube Music – Ads:** New **Hide Premium offer in menus** setting in **RVX → Ads**, on by default, hides the
+  Premium badge and the trial offer ("Try 1 month for $0") under the Download item of the menus.
 
 ### Bug Fixes
 

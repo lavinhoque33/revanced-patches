@@ -1267,6 +1267,8 @@ Please download %2$s from the website"</string>
     <string name="revanced_hide_podcast_episode_download_button_title">Hide Download button</string>
     <string name="morphe_music_hide_get_premium_label_title">Hide \'Get Music Premium\' label</string>
     <string name="morphe_music_hide_get_premium_label_summary">Hides the Get Music Premium footer in the account menu</string>
+    <string name="revanced_hide_premium_menu_promotion_summary">Hides the Premium offer under the Download item of the menus</string>
+    <string name="revanced_hide_premium_menu_promotion_title">Hide Premium offer in menus</string>
     <string name="revanced_hide_premium_promotion_closed_toast">Premium promotion popups are closed</string>
     <string name="revanced_hide_premium_promotion_summary">Hides the premium promotion popups</string>
     <string name="revanced_hide_premium_promotion_title">Hide premium promotion popups</string>
@@ -1288,6 +1290,8 @@ Please download %2$s from the website"</string>
     <string name="revanced_hide_tap_to_update_button_title">Hide Tap to update button</string>
     <string name="revanced_hide_terms_container_summary">Hides the Terms of Service container</string>
     <string name="revanced_hide_terms_container_title">Hide terms container</string>
+    <string name="revanced_hide_toolbar_samples_button_summary">Hides the Samples button in the toolbar of artist and album pages</string>
+    <string name="revanced_hide_toolbar_samples_button_title">Hide toolbar Samples button</string>
     <string name="revanced_hide_voice_search_button_summary">Hides the voice search button in the search bar</string>
     <string name="revanced_hide_voice_search_button_title">Hide voice search button</string>
     <string name="revanced_icon_custom">Custom</string>
@@ -1509,6 +1513,9 @@ Click to see how to issue an API key"</string>
     <string name="revanced_settings_show_slider_summaries_title">Show summaries for slider settings</string>
     <string name="revanced_settings_title" translatable="false">RVX</string>
     <string name="revanced_share_copy_settings_success">Settings copied to clipboard</string>
+    <string name="revanced_show_navigation_settings_button_summary">"Adds a Settings button to the end of the navigation bar
+Tap it to open the YouTube Music settings, touch and hold it to open the RVX settings"</string>
+    <string name="revanced_show_navigation_settings_button_title">Show Settings button</string>
     <string name="revanced_spoof_app_version_for_lyrics_summary">Spoofs the client version used in the lyrics to an older version</string>
     <string name="revanced_spoof_app_version_for_lyrics_target_entry_6_42_55">6.42.55 - No real-time lyrics</string>
     <string name="revanced_spoof_app_version_for_lyrics_target_entry_7_12_52">7.12.52 - Real-time lyrics</string>

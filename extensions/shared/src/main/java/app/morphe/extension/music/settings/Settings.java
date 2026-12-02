@@ -101,6 +101,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_PAID_PROMOTION_LABEL = new BooleanSetting("revanced_hide_paid_promotion_label", TRUE, true);
     public static final BooleanSetting HIDE_PREMIUM_PROMOTION = new BooleanSetting("revanced_hide_premium_promotion", TRUE, true);
     public static final BooleanSetting HIDE_PREMIUM_RENEWAL = new BooleanSetting("revanced_hide_premium_renewal", TRUE, true);
+    public static final BooleanSetting HIDE_PREMIUM_MENU_PROMOTION =
+            new BooleanSetting("revanced_hide_premium_menu_promotion", TRUE);
 
 
     // PreferenceScreen: Flyout menu
@@ -234,12 +236,16 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SWIPE_NAVIGATION = new BooleanSetting("revanced_swipe_navigation", FALSE, true);
     public static final BooleanSetting HIDE_NAVIGATION_HOME_BUTTON = new BooleanSetting("revanced_hide_navigation_home_button", FALSE, true);
     public static final BooleanSetting HIDE_NAVIGATION_SAMPLES_BUTTON = new BooleanSetting("revanced_hide_navigation_samples_button", FALSE, true);
+    public static final BooleanSetting HIDE_TOOLBAR_SAMPLES_BUTTON =
+            new BooleanSetting("revanced_hide_toolbar_samples_button", FALSE);
     public static final BooleanSetting HIDE_NAVIGATION_SEARCH_TAB =
             new BooleanSetting("revanced_hide_navigation_search_tab", FALSE, true);
     public static final BooleanSetting RESTORE_NAVIGATION_SAMPLES_TAB =
             new BooleanSetting("revanced_restore_navigation_samples_tab", FALSE, true);
     public static final BooleanSetting HIDE_NAVIGATION_EXPLORE_BUTTON = new BooleanSetting("revanced_hide_navigation_explore_button", FALSE, true);
     public static final BooleanSetting HIDE_NAVIGATION_LIBRARY_BUTTON = new BooleanSetting("revanced_hide_navigation_library_button", FALSE, true);
+    public static final BooleanSetting SHOW_NAVIGATION_SETTINGS_BUTTON =
+            new BooleanSetting("revanced_show_navigation_settings_button", FALSE, true);
     public static final BooleanSetting HIDE_NAVIGATION_UPGRADE_BUTTON = new BooleanSetting("revanced_hide_navigation_upgrade_button", TRUE, true);
     public static final BooleanSetting HIDE_NAVIGATION_BAR = new BooleanSetting("revanced_hide_navigation_bar", FALSE, true);
     public static final BooleanSetting HIDE_NAVIGATION_LABEL = new BooleanSetting("revanced_hide_navigation_label", FALSE, true);

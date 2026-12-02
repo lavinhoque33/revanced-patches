@@ -13,6 +13,7 @@ import app.morphe.patches.music.utils.navigation.navigationBarHookPatch
 import app.morphe.patches.music.utils.patch.PatchList.HIDE_ADS
 import app.morphe.patches.music.utils.playservice.is_7_28_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
+import app.morphe.patches.music.utils.proto.hookElementProtoParser
 import app.morphe.patches.music.utils.resourceid.buttonContainer
 import app.morphe.patches.music.utils.resourceid.floatingLayout
 import app.morphe.patches.music.utils.resourceid.privacyTosFooter
@@ -25,6 +26,7 @@ import app.morphe.patches.shared.mapping.ResourceType
 import app.morphe.patches.shared.mapping.hasResourceId
 import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.patches.shared.ads.adsPatch
+import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.litho.addLithoFilter
 import app.morphe.patches.shared.litho.lithoFilterPatch
 import app.morphe.patches.shared.mainactivity.onStartMethod
@@ -54,6 +56,9 @@ private const val PREMIUM_PROMOTION_POP_UP_CLASS_DESCRIPTOR =
 private const val PREMIUM_PROMOTION_BANNER_CLASS_DESCRIPTOR =
     "$ADS_PATH/PremiumRenewalPatch;"
 
+private const val PREMIUM_MENU_PROMOTION_HOOK =
+    "$ADS_PATH/PremiumMenuPromotionPatch;->hideMenuItemPremiumPromo([B)[B"
+
 @Suppress("unused")
 val adsPatch = adsPatch(
     block = {
@@ -61,6 +66,7 @@ val adsPatch = adsPatch(
 
         dependsOn(
             settingsPatch,
+            fixProtoLibraryPatch,
             lithoFilterPatch,
             navigationBarComponentsPatch, // for 'Hide upgrade button' setting
             navigationBarHookPatch,
@@ -212,6 +218,14 @@ val adsPatch = adsPatch(
             }
         }
 
+        // region patch for hide premium offer under menu items
+
+        // The Download item of a menu offers Premium under its title. The menu is a Litho element, so the offer is
+        // removed from the bytes of the element before the app reads them.
+        val premiumMenuPromotionHidden = hookElementProtoParser(PREMIUM_MENU_PROMOTION_HOOK)
+
+        // endregion
+
         addLithoFilter(ADS_FILTER_CLASS_DESCRIPTOR)
 
         // endregion
@@ -241,6 +255,13 @@ val adsPatch = adsPatch(
             "revanced_hide_paid_promotion_label",
             "true"
         )
+        if (premiumMenuPromotionHidden) {
+            addSwitchPreference(
+                CategoryType.ADS,
+                "revanced_hide_premium_menu_promotion",
+                "true"
+            )
+        }
         addSwitchPreference(
             CategoryType.ADS,
             "revanced_hide_premium_promotion",

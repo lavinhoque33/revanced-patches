@@ -337,6 +337,7 @@ private var preferenceKey = mutableMapOf(
 
 private val rvxPreferenceKey = mapOf(
     "morphe_music_hide_get_premium_label" to "revanced_hide_premium_promotion",
+    "revanced_hide_premium_menu_promotion" to "revanced_hide_premium_promotion",
     "morphe_glass_menus_screen" to "revanced_preference_screen_flyout",
     "morphe_glass_menus" to "revanced_preference_screen_flyout",
     "morphe_glass_menus_opacity" to "revanced_enable_custom_navigation_bar_color",
@@ -490,6 +491,8 @@ private val rvxPreferenceKey = mapOf(
     "revanced_replace_navigation_samples_button" to "revanced_hide_search_button",
     "revanced_replace_navigation_upgrade_button" to "revanced_preference_screen_settings",
     "revanced_restore_navigation_samples_tab" to "revanced_hide_navigation_samples_button",
+    "revanced_hide_toolbar_samples_button" to "revanced_hide_navigation_samples_button",
+    "revanced_show_navigation_settings_button" to "revanced_preference_screen_settings",
 
     // Player
     "revanced_enable_mini_player_next_button" to "M 697.222 722.968 L 697.221 236.93 C 696.994 231.868 698.381 228.676 701.97 225.477 C 705.157 221.957 708.323 220.936 713.62 220.936 C 718.889 220.936 722.074 222.072 725.034 225.545 C 728.438 228.728 729.6 231.893 729.4 237.032 L 729.401 723.07 C 729.628 728.132 728.241 731.324 724.652 734.523 C 721.465 738.043 718.299 739.064 713.002 739.064 C 707.733 739.064 704.547 737.928 701.588 734.453 C 698.183 731.272 697.022 728.107 697.222 722.968 Z M 262.765 671.477 L 547.06 479.638 L 262.765 286.615 L 262.765 671.477 Z M 230.588 669.466 L 230.588 289.723 C 230.36 278.965 233.427 271.537 240.608 265.334 C 247.589 258.658 254.82 256.018 264.343 256.018 C 267.999 256.018 271.174 256.427 274.584 257.401 C 277.809 258.237 280.86 259.881 284.273 262.489 L 561.394 450.918 C 566.825 454.511 570.287 458.262 572.688 463.127 C 575.28 467.896 576.3 472.869 576.3 479.448 C 576.3 486.019 575.227 491.153 572.621 496.071 C 570.222 501.038 566.789 504.757 561.369 508.34 L 284.028 696.927 C 280.628 699.526 277.775 701.009 274.535 701.851 C 271.128 702.828 268.001 703.222 264.343 703.222 C 254.822 703.222 247.505 700.505 240.523 693.827 C 233.341 687.628 230.363 680.228 230.588 669.466 Z",

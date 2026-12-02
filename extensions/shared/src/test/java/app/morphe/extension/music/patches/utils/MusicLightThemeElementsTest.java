@@ -229,6 +229,32 @@ public class MusicLightThemeElementsTest {
     }
 
     @Test
+    public void coverHeaderIsRecognizedByEveryTemplateNameAndOnlyByItsOwnComponent() {
+        for (String name : new String[] {"music_page_header.eml-js-fe|62e1e0b1106bdf99", "music_page_header.eml|62e1",
+                "music_page_header.e-js-fe|62e1e0b1106bdf99", "music_page_header.e|62e1",
+                "music_page_header.e-w|62e1"}) {
+            assertTrue(name, isCover(name + "|ContainerType|TextType|"));
+            assertTrue(name, isCover("music_browse.e|1|CellType|" + name + "|ContainerType|TextType|"));
+            assertFalse(name, isCover(name + "|ContainerType|play_button.e|1|TextType|"));
+        }
+        for (String name : new String[] {"music_page_header.element|62e1", "music_page_header.eml_x|62e1",
+                "music_page_header_slim.e|62e1", "x_music_page_header.e|62e1"}) {
+            assertFalse(name, isCover(name + "|ContainerType|TextType|"));
+        }
+        assertFalse(isCover("music_page_header.e"));
+        assertFalse(MusicLightDetailHeader.isCoverHeader(null));
+
+        SpannableString byline = new SpannableString("Author · 1M views");
+        byline.setSpan(new ForegroundColorSpan(MusicLightTheme.FOREGROUND), 0, 6, Spanned.SPAN_EXCLUSIVE_INCLUSIVE);
+        Spanned result = (Spanned) style("music_page_header.e-js-fe|62e1e0b1106bdf99|ContainerType|TextType|", byline);
+        assertEquals(0xFFF1F1F1, result.getSpans(0, 6, ForegroundColorSpan.class)[0].getForegroundColor());
+    }
+
+    private static boolean isCover(String path) {
+        return MusicLightDetailHeader.isCoverHeader(new StringBuilder(path));
+    }
+
+    @Test
     public void coverGlyphPaletteExcludesArtworkAndPlay() {
         PaintedGlyph shuffle = new PaintedGlyph();
         MusicLightDetailHeader.styleGlyph("yt_outline_experimental_shuffle_vd_theme_24", shuffle);

@@ -1,3 +1,17 @@
+## Unreleased
+
+### Bug Fixes
+
+* **YouTube – Feed, comments and player:** YouTube is testing shorter internal names for the elements of its screens
+  (`lockup.e` instead of `lockup.eml`). On accounts of that test the features that find those elements stopped
+  working: **Feed card layout**, hiding Shorts shelves, **Search comments**, the comments keyword filter,
+  **Home channel names**, **Add to queue** on thumbnails, **Restore original titles**, the video action bar layout and
+  buttons, the notification inbox grouping, post image download and live chat translation. They now find the
+  elements with either name, and still ignore elements whose name only looks similar (from Morphe).
+* **YouTube Music – Action bar, downloads and Light theme:** The same shorter element names (`list_item.e` instead of
+  `list_item.eml`) no longer stop the hiding of player action buttons, the replaced Download row of the song and
+  playlist menus, and the Light theme of the album, playlist and Liked music header.
+
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 
 ### Features

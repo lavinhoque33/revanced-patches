@@ -812,8 +812,8 @@ public final class AndroidAutoPatch {
         private final Set<String> continuations = new HashSet<>();
         private String playlistId;
         private volatile LocalPage local;
-        // Set once the phone request answers with a page that has no track shelf; later pages use the JSON route.
-        private volatile boolean jsonRoute;
+        // Set once the phone request answers with a page that has no track shelf; later pages use the queue route.
+        private volatile boolean queueRoute;
 
         private record LocalPage(AndroidAutoPlaylistFolder.LocalTracks snapshot,
                                  AndroidAutoPlaylistChildren.Page page, Set<String> ready,
@@ -852,37 +852,37 @@ public final class AndroidAutoPatch {
         }
 
         private void loadTracks(String continuation) {
-            String browseId = sourceId.startsWith("MPREb_") ? sourceId : "VL" + sourceId;
-            if (jsonRoute) {
-                loadJsonTracks(browseId, continuation);
+            if (queueRoute) {
+                loadQueueTracks(continuation);
                 return;
             }
 
-            requestPage(browseId, continuation, response -> {
+            requestPage(AndroidAutoPlaylistChildren.browseId(sourceId), continuation, response -> {
                 AndroidAutoPlaylistChildren.Page page;
                 try {
                     page = AndroidAutoBrowseResponseParser.playlistPage(response.patch_responseBytes());
                 } catch (AndroidAutoBrowseResponseParser.UnrecognizedLayoutException noTrackShelf) {
-                    // Music's native page of a playlist you created lists related playlists but no songs. The JSON
-                    // browse, which playlist downloads read, lists the songs.
-                    Logger.printDebug(() -> "Android Auto playlist page has no track shelf, reading the playlist "
-                            + "as JSON: " + noTrackShelf.getMessage());
-                    jsonRoute = true;
-                    loadJsonTracks(browseId, continuation);
+                    // Music's page of a playlist you created can list related playlists but no songs.
+                    if (playlistId.isEmpty()) throw noTrackShelf;
+
+                    Logger.printDebug(() -> "Android Auto playlist page has no track shelf, reading the queue of "
+                            + "the playlist: " + noTrackShelf.getMessage());
+                    queueRoute = true;
+                    loadQueueTracks(continuation);
                     return;
                 }
                 receiveTracks(page);
             });
         }
 
-        /** Reads one page in Music's JSON browse format, off the phone request that answered without songs. */
-        private void loadJsonTracks(String browseId, String continuation) {
+        /** Reads one page of the playlist's watch-next queue, off the phone request that answered without songs. */
+        private void loadQueueTracks(String continuation) {
             BACKGROUND_EXECUTOR.execute(() -> {
                 if (finished.get()) return;
                 try {
-                    JSONObject response = MusicBrowseRequest.browse(Utils.getContext(), browseId,
-                            continuation.isEmpty() ? null : continuation, null);
-                    receiveTracks(AndroidAutoJsonPlaylist.read(response));
+                    JSONObject response = MusicBrowseRequest.nextWith(Utils.getContext(),
+                            AndroidAutoQueuePlaylist.request(playlistId, continuation));
+                    receiveTracks(AndroidAutoQueuePlaylist.read(response, tracks.size()));
                 } catch (Exception ex) {
                     Logger.printException(() -> "Could not read Android Auto page", ex);
                     timedOut();

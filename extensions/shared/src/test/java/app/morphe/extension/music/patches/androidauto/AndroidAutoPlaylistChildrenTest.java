@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03
  * Modified by lavinhoque33, 2026-11-26
  * Written by lavinhoque33, 2026-11-14.
  */
@@ -22,6 +23,11 @@ public class AndroidAutoPlaylistChildrenTest {
     private static final Track MIDDLE = new Track("middle", "Middle song", "Artist B", "https://art/middle");
     private static final Track LAST = new Track("last", "Last song", "Artist C", "https://art/last");
     private static final Page PAGE = new Page("PLone", List.of(FIRST, MIDDLE, LAST), "");
+
+    @Test public void aPlaylistIsBrowsedByItsOwnIdAndAnAlbumByItsPage() {
+        assertEquals("VLPLUi3Pl8_ZtqM", browseId("PLUi3Pl8_ZtqM"));
+        assertEquals("MPREb_abc123", browseId("MPREb_abc123"));
+    }
 
     @Test public void playAllPrecedesTracksWithoutFilteringUnavailablePositions() {
         List<Row> rows = rows(PAGE, false, Set.of("first", "last"), Map.of());

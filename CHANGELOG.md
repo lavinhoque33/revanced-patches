@@ -14,6 +14,12 @@
   magnifying glass that fills while a search is active, in the Regular and Bold icon styles. The icon follows the light
   or dark theme, so it stays visible in both.
   ([#121](https://github.com/lavinhoque33/revanced-patches/issues/121))
+* **YouTube – Visual preferences icons:** The **RVX settings menu icon** and **Settings icon style** lists now show a
+  preview beside every choice, like the **App icon** list, so you can compare them without restarting. Each choice of
+  **RVX settings menu icon** shows the icon it puts on the RVX entry of the settings, in the selected **Settings icon
+  style**, and each choice of **Settings icon style** shows a settings icon in that style (Regular, Bold, Bold stock
+  size, YouTube). The icons follow the current light or dark theme.
+  ([#118](https://github.com/lavinhoque33/revanced-patches/issues/118))
 
 ## [1.58.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.57.0...v1.58.0) (2026-12-03)
 

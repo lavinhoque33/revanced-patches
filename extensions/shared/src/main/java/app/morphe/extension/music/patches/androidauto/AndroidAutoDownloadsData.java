@@ -1,7 +1,6 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-03: No Playlist is marked and listed last.
  * Modified by lavinhoque33, 2026-11-26
  * Written by lavinhoque33, 2026-11-01.
  */
@@ -25,8 +24,7 @@ final class AndroidAutoDownloadsData {
     record Track(long mediaId, long position, String title, String artist, String album, long durationMs,
                  long modifiedSeconds, long fileSize) {}
 
-    /** {@code noPlaylist} marks the songs that no downloaded playlist holds. */
-    record Playlist(long id, String title, List<Track> tracks, boolean noPlaylist) {}
+    record Playlist(long id, String title, List<Track> tracks) {}
     record PlayRequest(long playlistId, int index, int count) {}
 
     private AndroidAutoDownloadsData() {}
@@ -124,18 +122,16 @@ final class AndroidAutoDownloadsData {
                              List<Track> tracks) {
         List<Track> ordered = new ArrayList<>(tracks);
         ordered.sort(Comparator.comparingLong(Track::position));
-        boolean noPlaylist = UNSORTED_KEY.equals(sourceKey);
-        return new Playlist(id, noPlaylist ? unsortedTitle : databaseTitle, List.copyOf(ordered), noPlaylist);
+        return new Playlist(id, UNSORTED_KEY.equals(sourceKey) ? unsortedTitle : databaseTitle,
+                List.copyOf(ordered));
     }
 
-    /** The playlists with songs by title, then No Playlist, the songs of no downloaded playlist, last. */
     static List<Playlist> nonemptyPlaylists(List<Playlist> playlists) {
         List<Playlist> visible = new ArrayList<>();
         for (Playlist playlist : playlists) {
             if (!playlist.tracks().isEmpty()) visible.add(playlist);
         }
-        visible.sort(Comparator.comparing(Playlist::noPlaylist)
-                .thenComparing(Playlist::title, String.CASE_INSENSITIVE_ORDER)
+        visible.sort(Comparator.comparing(Playlist::title, String.CASE_INSENSITIVE_ORDER)
                 .thenComparingLong(Playlist::id));
         return visible;
     }

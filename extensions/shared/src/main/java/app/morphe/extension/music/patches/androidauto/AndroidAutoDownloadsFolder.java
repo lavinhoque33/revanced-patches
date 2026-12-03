@@ -1,7 +1,6 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-03: the global download method picks what Downloaded playlists lists.
  * Modified by lavinhoque33, 2026-11-26
  * Modified by lavinhoque33, 2026-11-14
  * Modified by lavinhoque33, 2026-11-13
@@ -53,90 +52,64 @@ final class AndroidAutoDownloadsFolder {
                 && Settings.ANDROID_AUTO_DOWNLOADED_PLAYLISTS.get() && OfflineStreamBrowse.enabled();
     }
 
-    /** What the Downloaded playlists folder lists now. The global download method decides, as on the phone. */
-    static AndroidAutoPlaylists.Listing listing() {
-        return AndroidAutoPlaylists.listing(AndroidAutoPatch.downloadedPlaylistsSupported(),
-                Settings.ANDROID_AUTO_DOWNLOADED_PLAYLISTS.get(), Settings.DOWNLOAD_METHOD.get(),
-                OfflineStreamBrowse.enabled());
+    static boolean enabled() {
+        return deviceFilesEnabled();
     }
 
     /** Whether the Downloaded playlists folder has anything to show. Reads the disk: not for the main thread. */
     static boolean hasEntries() {
-        var listing = listing();
-        if (listing == AndroidAutoPlaylists.Listing.NONE) return false;
-
-        int entries = listing == AndroidAutoPlaylists.Listing.STREAM_COPIES
-                ? AndroidAutoPlaylistFolder.sources().size() : readPlaylists().size();
-        return AndroidAutoPlaylists.showsDownloadedFolder(listing, entries);
+        return AndroidAutoPlaylists.showDeviceDownloads(deviceFilesEnabled(), readPlaylists().size());
     }
+
 
     static MediaBrowserCompat.MediaItem folder() {
         return item(ROOT_ID, ResourceUtils.getString("morphe_music_android_auto_downloaded_playlists_folder"),
                 null, MediaBrowserCompat.MediaItem.FLAG_BROWSABLE, null, null);
     }
 
+
     static MediaBrowserCompat.MediaItem library() {
         return item(LIBRARY_ID, ResourceUtils.getString("morphe_music_android_auto_downloaded_playlists_library"),
                 null, MediaBrowserCompat.MediaItem.FLAG_BROWSABLE, null, null);
     }
 
-    /** The children of the Library this fork serves offline, of Downloaded playlists and of a device-file list. */
     static List<MediaBrowserCompat.MediaItem> load(String requestedId) {
-        if (LIBRARY_ID.equals(requestedId)) return offlineLibrary();
-        if (ROOT_ID.equals(requestedId)) return downloadedPlaylists();
-
-        return deviceFilePlaylist(parsePlaylistId(requestedId));
-    }
-
-    private static List<MediaBrowserCompat.MediaItem> offlineLibrary() {
         List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
-        for (var folder : AndroidAutoPlaylists.offlineLibrary(hasEntries())) {
-            items.add(folder == AndroidAutoPlaylists.Folder.PLAYLISTS ? AndroidAutoPatch.playlistsFolder() : folder());
+        List<Playlist> playlists = readPlaylists();
+        if (LIBRARY_ID.equals(requestedId)) {
+            items.add(AndroidAutoPatch.playlistsFolder());
+            if (!playlists.isEmpty()) items.add(folder());
+            return items;
         }
-        return items;
-    }
-
-    private static List<MediaBrowserCompat.MediaItem> downloadedPlaylists() {
-        return switch (listing()) {
-            case STREAM_COPIES -> AndroidAutoPlaylistFolder.downloadedItems();
-            case DEVICE_FILES -> deviceFilePlaylists();
-            case NONE -> List.of();
-        };
-    }
-
-    private static List<MediaBrowserCompat.MediaItem> deviceFilePlaylists() {
-        List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
-        var artwork = new AndroidAutoDownloadsArtwork.Batch();
-        for (Playlist playlist : readPlaylists()) {
-            items.add(item(playlistId(playlist.id()), playlist.title(),
-                    AndroidAutoPlaylistFolder.songCount(playlist.tracks().size()),
-                    MediaBrowserCompat.MediaItem.FLAG_BROWSABLE,
-                    AndroidAutoDownloadsArtworkData.coverTrack(playlist), artwork));
-        }
-        artwork.finish(items.size());
-        return items;
-    }
-
-    /** The songs of a device-file playlist: Play all first, then every song in the playlist's order. */
-    private static List<MediaBrowserCompat.MediaItem> deviceFilePlaylist(long playlistId) {
-        List<MediaBrowserCompat.MediaItem> items = new ArrayList<>();
-        for (Playlist playlist : readPlaylists()) {
-            if (playlist.id() != playlistId) continue;
-
-            int count = playlist.tracks().size();
+        if (ROOT_ID.equals(requestedId)) {
             var artwork = new AndroidAutoDownloadsArtwork.Batch();
-            items.add(item(playAllId(playlistId, count), AndroidAutoPlaylistFolder.text("stream_play_all"), "",
-                    MediaBrowserCompat.MediaItem.FLAG_PLAYABLE, playlist.tracks().get(0), artwork));
-            for (int index = 0; index < count; index++) {
-                Track track = playlist.tracks().get(index);
-                long seconds = track.durationMs() / 1000;
-                String duration = seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
-                String subtitle = track.artist() + " · " + track.album() + " · " + duration;
-                items.add(item(playId(playlistId, index, count), track.title(), subtitle,
-                        MediaBrowserCompat.MediaItem.FLAG_PLAYABLE, track, artwork));
+            for (Playlist playlist : playlists) {
+                items.add(item(playlistId(playlist.id()), playlist.title(),
+                        playlist.tracks().size() + " " + ResourceUtils.getString(
+                                "morphe_music_android_auto_downloaded_playlists_tracks"),
+                        MediaBrowserCompat.MediaItem.FLAG_BROWSABLE,
+                        AndroidAutoDownloadsArtworkData.coverTrack(playlist), artwork));
             }
             artwork.finish(items.size());
-            break;
+        } else {
+            long playlistId = parsePlaylistId(requestedId);
+            for (Playlist playlist : playlists) {
+                if (playlist.id() != playlistId) continue;
+                int count = playlist.tracks().size();
+                var artwork = new AndroidAutoDownloadsArtwork.Batch();
+                items.add(item(playAllId(playlistId, count), AndroidAutoPlaylistFolder.text("stream_play_all"), "",
+                        MediaBrowserCompat.MediaItem.FLAG_PLAYABLE, playlist.tracks().get(0), artwork));
+                for (int index = 0; index < count; index++) {
+                    Track track = playlist.tracks().get(index);
+                    long seconds = track.durationMs() / 1000;
+                    String duration = seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+                    String subtitle = track.artist() + " · " + track.album() + " · " + duration;
+                    items.add(item(playId(playlistId, index, count), track.title(), subtitle,
+                            MediaBrowserCompat.MediaItem.FLAG_PLAYABLE, track, artwork));
+                }
+                artwork.finish(items.size());
+                break;
+            }
         }
         return items;
     }
@@ -186,7 +159,7 @@ final class AndroidAutoDownloadsFolder {
                         track.album(), track.durationMs(), track.modifiedSeconds(), track.fileSize()));
             }
             playlists.add(playlist(entry.getKey(), sources.get(entry.getKey()), entry.getValue(),
-                    ResourceUtils.getString("morphe_music_downloads_no_playlist"), tracks));
+                    ResourceUtils.getString("morphe_music_not_in_playlist"), tracks));
         }
         return nonemptyPlaylists(playlists);
     }

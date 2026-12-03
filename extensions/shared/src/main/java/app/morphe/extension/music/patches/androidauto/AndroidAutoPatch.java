@@ -363,9 +363,10 @@ public final class AndroidAutoPatch {
     private static final AndroidAutoStreamPlayback streamPlayback = new AndroidAutoStreamPlayback(
             BACKGROUND_EXECUTOR, task -> mainHandler.post(task),
             failure -> Logger.printException(() -> "Could not resolve Android Auto downloaded playback", failure));
-    // Settings list on the connection that loaded Android Auto's root folder.
-    @Nullable
-    private static volatile FolderSubscription settingsSubscription;
+    // Settings lists by the connections that loaded Android Auto's root folder. Android Auto's media suggestions
+    // load the same root on their own connection, so a single slot would lose the connection that browses Settings.
+    private static final Map<Object, FolderSubscription> settingsSubscriptions =
+            Collections.synchronizedMap(new WeakHashMap<>());
     private static final Runnable REFRESH_LIBRARY = AndroidAutoPatch::refreshLibrary;
 
     // A user's playlist can also be named "Playlists"; do not use these title matches for playback.
@@ -428,7 +429,7 @@ public final class AndroidAutoPatch {
         OfflineStreamBrowse.onPlaybackRequested();
         phoneBrowseClient = client;
         AndroidAutoPlaylistFolder.monitorConnectivity();
-        settingsSubscription = null;
+        settingsSubscriptions.clear();
         homeMediaId = null;
         libraryMediaId = null;
         cachedPodcastFolders = Collections.emptyList();
@@ -1186,7 +1187,8 @@ public final class AndroidAutoPatch {
         if (ROOT_MEDIA_ID.equals(parentMediaId)) {
             rootSubscription = new FolderSubscription(browserService, parentMediaId, connection);
             // Android Auto can reopen Settings before the root loads, so remember it when the root starts loading.
-            settingsSubscription = new FolderSubscription(browserService, SETTINGS_MEDIA_ID, connection);
+            settingsSubscriptions.put(connection,
+                    new FolderSubscription(browserService, SETTINGS_MEDIA_ID, connection));
         }
         if (parentMediaId.equals(libraryMediaId) || AndroidAutoDownloadsData.LIBRARY_ID.equals(parentMediaId)) {
             libraryRootSubscription = new FolderSubscription(browserService, parentMediaId, connection);
@@ -1537,11 +1539,13 @@ public final class AndroidAutoPatch {
 
     private static List<MediaBrowserCompat.MediaItem> settingsItems(BrowseRequest request, String mediaId) {
         try {
-            FolderSubscription subscription = settingsSubscription;
             Object connection = request.patch_getBrowserConnection();
-            // Settings change the app on the phone, so only Android Auto can open them.
-            if (subscription == null || connection == null || subscription.connection.get() != connection
-                    || !(subscription.browserService.get() instanceof Context context)) return Collections.emptyList();
+            // Settings change the app on the phone, so only a connection that loaded the root can open them.
+            FolderSubscription subscription = connection == null ? null : settingsSubscriptions.get(connection);
+            if (subscription == null || !(subscription.browserService.get() instanceof Context context)) {
+                Logger.printDebug(() -> "AA settings refused: connection has not loaded the root folder");
+                return Collections.emptyList();
+            }
             return AndroidAutoSettingsTab.open(context, mediaId, connection, () -> subscription.reload(false));
         } catch (RuntimeException | RemoteException ex) {
             Logger.printException(() -> "Could not open Android Auto settings", ex);

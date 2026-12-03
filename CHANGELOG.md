@@ -125,6 +125,9 @@
 * **YouTube Music – Android Auto:** **Home** no longer shows **No items** when Android Auto connects right after the
   app starts. The second request for the tabs, which Android Auto sends at the same time, now waits for the first one
   instead of getting an empty list.
+* **YouTube Music – Android Auto:** The **Settings** tab no longer turns into **No items** after you play a song from
+  Android Auto. Android Auto also loads the tabs for its own suggestions, and that second load no longer replaces the
+  connection that opens **Settings**.
 * **YouTube Music – Android Auto:** **Home** and **Library** are found by their type instead of their position, so
   they are no longer missing or in the wrong layout when the tabs have another order, such as **Last played** before
   **Library**, or an upgrade or promotion tab. Requesting the same tabs again no longer resets the open folders.

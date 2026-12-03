@@ -1,0 +1,163 @@
+# Reseam migration: experimental branch (tabled)
+
+Modified by lavinhoque33, 2026-12-03.
+
+**Status: tabled by the owner on 2026-12-03.** This branch only holds the plan for a possible move from the Morphe
+patcher to the Reseam patcher. The fork's releases stay on Morphe (`rvx-latest`). Never merge this branch into
+`rvx-latest`, and never publish a bundle, tag or release from it unless the owner revives the move.
+
+- **Branch base:** anddea v5.0.0-dev.1 `3c2620137`, the first anddea release on Reseam. The migration commit is
+  `9d2d12975` "refactor: Migrate to Reseam patcher": 4,826 files, +175k / −202k lines.
+- **Fork reference:** `rvx-latest` at `33e79b2a6` (v1.58.0 code). The common base with anddea is `cb4e35f7d`
+  (anddea v4.4.0-dev.9).
+- **Asked in:** [#123](https://github.com/lavinhoque33/revanced-patches/issues/123).
+
+Files here:
+- `fork-inventory.md`: every fork change since `cb4e35f7d`, by feature area, with port difficulty and stage.
+- `api-mapping.md`: Morphe → Reseam translation table, with anddea's file pairs as examples and the gaps.
+- `tooling-distribution.md`: build, release, feed, builder and root modules, users, privacy and license.
+- `trial-merge/`: the conflicts of a trial merge of anddea v5 into the fork, done in a throwaway clone.
+
+The reports were written in the local workspace. Their paths are relative to the project folder
+(`A youtube rvx/`, with `PROGRESS.md` and `work/`), not to this repository.
+
+## Verdict
+
+- **Size: big.** The port touches the fork's whole delta, about 15 times Batch B (129 files). Every feature needs
+  device verification again.
+- **Feasible**, with one hard gate: root (mount) installs.
+- **Strategy:** start from pinned anddea v5 (this branch) and re-apply the fork area by area. Do not merge
+  `origin/dev` into the fork: the trial merge gives 1,281 conflicted files.
+- **Morphe stays the production line** until a Reseam pilot passes root, settings migration and playback parity.
+
+## Numbers
+
+| Measure | Value |
+|---|---|
+| Fork commits on top of anddea v4.4.0-dev.9 | 702 |
+| Files changed (non-test / test) | 1,987 (1,644 / 343), +261k / −35k lines |
+| Kotlin patch sources (API rewrite) | 369 files, +49k / −9k |
+| Java/Kotlin extension sources (mostly move-only) | 777 files, +129k / −19k |
+| Resources, protos, manifests | 467 files |
+| Unit tests | 464 test classes, ~5,395 tests; 95 sources use Robolectric, 17 of 21 patch tests use Morphe/dexlib |
+| Trial merge | 1,281 conflicted files: 865 file location, 258 modify/delete, 139 content, 25 rename/delete, 4 rename/rename |
+| Fork deletions that v5 still has | 35 of 37, e.g. the legacy `DownloadsPatch` and `DownloadedMarkFilter`: they must stay removed |
+
+Largest areas, by non-test files and trial conflicts:
+- Music downloads and offline: 213 files, 270 conflicts.
+- YouTube player: 220 files, 200 conflicts.
+- Branding and icons: 217 files, 30 conflicts.
+- YouTube misc.: 147 files, 104 conflicts.
+- Shared framework: 123 files, 82 conflicts.
+- Settings host: 103 files, 102 conflicts.
+
+Downloads, crossfade and Android Auto together: 512 files, 409 conflict records.
+
+## Gates and risks
+
+1. **Root mount (blocker).** In mount mode Reseam drops every patch that changes the manifest, and every patch that
+   depends on one.
+   - anddea#1967: Reseam Manager Mount applies 0 patches, because the settings patch edits the manifest.
+   - The builder's root modules need the same proof.
+   - A settings dependency graph without manifest edits is required.
+2. **Settings data.** Storage moves from `revanced.xml` to `reseam.<bundle>.xml`. Backups move from flat `.txt` to
+   JSON with a bundle name.
+   - anddea's `SettingsMigration` covers anddea's keys only.
+   - Fork-only settings, the download libraries and a rollback need their own migration and tests.
+3. **Silent hook differences.**
+   - Reseam's access flags match a subset, while Morphe's match exactly.
+   - Point hooks tell branch arrivals apart from fall-through.
+   - A clean patch run does not prove that a hook landed in the right place. Each hook needs runtime proof.
+4. **Extensions.**
+   - Reseam's D8 setup targets API 26, while the fork has an API-21 legacy-theme path.
+   - Duplicate extension classes are rejected.
+   - The optional offline-player DEX needs a check.
+5. **Patch options.** File-path options accept folders only. This affects translation and icon ZIP imports.
+6. **Injected runtime.** Every patched app gets Reseam's runtime, which includes automatic crash collection.
+   - Reports stay on the device (up to 10, with up to 2,000 logcat lines each).
+   - They are handed to Reseam Manager over local IPC; no upload client was found.
+   - This needs an owner decision on privacy.
+7. **Users.** Morphe Manager cannot load `.reseam` bundles.
+   - Users switch to Reseam Manager or UP Manager and patch again.
+   - An update in place needs the same package and the same APK signing key.
+   - A new Ed25519 bundle-signing key is needed.
+8. **Stability.**
+   - The Reseam engine had 8 releases in 15 days, and Manager 1.0 shipped on 2026-11-19.
+   - A bundle loads only on its own release line (major version).
+   - anddea v5 has open regressions: #1967 (root) and #1969 (Shorts flyout crash).
+9. **License.** The AGPL-3.0 runtime goes into patched apps.
+   - Keep "Copyright (C) 2026 Reseam contributors".
+   - Never present the fork as Reseam; there are no trademark rights.
+10. **Double work.** While the port runs, every fix on the Morphe line must also land on the Reseam line.
+
+## Advantages
+
+- anddea's fixes and features become mergeable again. anddea's dev is Reseam-only, so on Morphe every upstream
+  change is a hand port.
+- **Safer hooks:** a typed code API (`before`, `after`, `redirectTo`, `reserveLocal`, captures). It removes the
+  hand-counted indices and register juggling behind earlier verifier failures.
+- **Better code lookup:** target `explain` and `rankBy`, call indexes, and `bind` paths for obfuscated objects.
+- **Settings and resources:** a settings schema with translations, icons and dynamic choices, and resource edits
+  without a decode and rebuild.
+- **Faster patching:** the engine is written in Rust.
+- **Signed bundles:** Reseam Manager updates them automatically, and UP Manager loads both formats.
+
+Lost or harder:
+- Ports of Morphe features need a translation to the Reseam API. The owner's policy is to port Morphe feature
+  candidates.
+- Morphe Manager users have to move.
+
+## Staged plan
+
+**Stage 0, go/no-go:**
+- Decide the bundle name, the signing keys, the privacy stance on crash collection and the license notices.
+- Port 3–4 patches: one switch, one settings entry without manifest edits, one resource plus bytecode patch, and one
+  extension reference.
+- Prove that the signed bundle loads in Reseam Manager and UP Manager.
+- Prove mount on the Moto.
+- Stop here if root can't reach parity.
+
+**Stage 1, foundations:**
+- The shared patch framework, a mount-safe settings host, and settings migration for fork keys and old backups.
+- Resource and ID helpers, version gates, and extension packaging.
+- JVM and Robolectric tests, and the candidate scripts on the Reseam CLI.
+
+**Stages 2–7, features:**
+- **Stage 2, small and medium features:** branding and icons, SponsorBlock, YouTube misc., Music chrome.
+- **Stage 3:** player, feed, Shorts and glass menus.
+- **Stage 4, Music add-ons:** Discord, Jam and scrobbling, Smart Shuffle, lyrics.
+- **Stage 5:** crossfade and fades. Keep the fork's own PCM path, not anddea's crossfade.
+- **Stage 6:** both download stacks. Keep the fork's implementation, and keep removed features removed.
+- **Stage 7:** Android Auto. Use Morphe's Android Auto patch as ported in the fork, with the fork's downloads layout.
+
+**Stage 8, tooling cutover:**
+- The builder moves to the Reseam CLI, root modules included.
+- Move the `patches.json` feed, the update notice and the release flow.
+- Run a pilot channel first. Then ship one stable switch release with migration steps, and support the Morphe source
+  for a while.
+
+Every stage ends with:
+- the suites;
+- patch runs on all supported versions (Music 6.20.51 forced where supported);
+- an emulator or Moto round for the features in that stage.
+
+## How to resume
+
+1. **Refresh the inputs.** Fetch anddea (`origin`), and look at what changed on `origin/dev` after `3c2620137` and in
+   the Reseam engine and Manager. Check whether anddea#1967 (mount) is fixed.
+2. **Rebase the plan, not the code.** This branch has no fork code yet. If anddea moved on, start a new branch from the
+   newer anddea release, or merge it here before any port work.
+3. **Get the stage 0 decisions** from the owner: bundle name, keys, crash collection, license notices.
+4. **Build.** You need JDK 17 (Gradle may run on 21) and `ANDROID_HOME`. The Gradle plugin `app.reseam.workspace`
+   comes from Reseam's Maven at `https://git.reseam.app/api/packages/reseam/maven`. `./gradlew unsignedBundle` packs
+   and loads the bundle; `./gradlew bundle` needs a matching `RESEAM_BIN` and a signing key.
+5. **Port stage 0.** Use `api-mapping.md` as the cookbook. The fork's code on `rvx-latest` is the reference for
+   behavior.
+6. **Root proof.** Test on the rooted Moto over wireless ADB with the fork's device rules. Mount the result, and
+   compare it with a normal install and with the Morphe build's root module.
+7. **Report go or no-go** to the owner before stage 1.
+
+Rules that still apply on this branch:
+- Never push to `rvx-latest` from here.
+- Fast-forward pushes only. Never stash, reset, checkout, restore or force-push.
+- Owner decisions in the project notes still hold (downloads, Android Auto, crossfade, settings conventions).

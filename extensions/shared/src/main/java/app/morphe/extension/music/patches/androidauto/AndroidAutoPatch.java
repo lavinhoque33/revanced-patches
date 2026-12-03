@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3341
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03: read the songs of playlists you created when the phone page has no shelf.
  * Modified by lavinhoque33, 2026-12-02: For You while projecting, Settings tab, startup Home and tab detection.
  * Modified by lavinhoque33, 2026-11-27
  * Modified by lavinhoque33, 2026-11-26
@@ -77,6 +78,7 @@ import app.morphe.extension.music.patches.downloads.AudioFirst;
 import app.morphe.extension.music.patches.downloads.AndroidAutoQueue;
 import app.morphe.extension.music.patches.downloads.OfflineStreamBrowse;
 import app.morphe.extension.music.patches.downloads.PlaybackConnectivity;
+import app.morphe.extension.music.patches.misc.requests.MusicBrowseRequest;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
@@ -808,6 +810,8 @@ public final class AndroidAutoPatch {
         private final Set<String> continuations = new HashSet<>();
         private String playlistId;
         private volatile LocalPage local;
+        // Set once the phone request answers with a page that has no track shelf; later pages use the same route.
+        private volatile boolean ownRequests;
 
         private record LocalPage(AndroidAutoPlaylistFolder.LocalTracks snapshot,
                                  AndroidAutoPlaylistChildren.Page page, Set<String> ready,
@@ -847,24 +851,59 @@ public final class AndroidAutoPatch {
 
         private void loadTracks(String continuation) {
             String browseId = sourceId.startsWith("MPREb_") ? sourceId : "VL" + sourceId;
+            if (ownRequests) {
+                loadOwnTracks(browseId, continuation);
+                return;
+            }
+
             requestPage(browseId, continuation, response -> {
-                var page = AndroidAutoBrowseResponseParser.playlistPage(response.patch_responseBytes());
-                if (!page.playlistId().isEmpty()) {
-                    if (!playlistId.isEmpty() && !playlistId.equals(page.playlistId())) {
-                        throw new IllegalArgumentException("Playlist changed during song pagination");
-                    }
-                    playlistId = page.playlistId();
+                AndroidAutoPlaylistChildren.Page page;
+                try {
+                    page = AndroidAutoBrowseResponseParser.playlistPage(response.patch_responseBytes());
+                } catch (AndroidAutoBrowseResponseParser.UnrecognizedLayoutException noTrackShelf) {
+                    // The phone request can answer a playlist you created with a server-driven page that has no
+                    // track shelf. Music's native browse, which playlist downloads read, lists its tracks.
+                    Logger.printDebug(() -> "Android Auto playlist page has no track shelf, reading the playlist "
+                            + "with Music's native browse: " + noTrackShelf.getMessage());
+                    ownRequests = true;
+                    loadOwnTracks(browseId, continuation);
+                    return;
                 }
-                tracks.addAll(page.tracks());
-                if (!page.continuation().isEmpty()) {
-                    if (!continuations.add(page.continuation())) {
-                        throw new IllegalArgumentException("Repeated playlist continuation");
-                    }
-                    loadTracks(page.continuation());
-                } else {
-                    finishTracks(new AndroidAutoPlaylistChildren.Page(playlistId, List.copyOf(tracks), ""), true);
+                receiveTracks(page);
+            });
+        }
+
+        /** Reads one page with Music's own native browse, off the phone request that answered without tracks. */
+        private void loadOwnTracks(String browseId, String continuation) {
+            BACKGROUND_EXECUTOR.execute(() -> {
+                if (finished.get()) return;
+                try {
+                    byte[] response = MusicBrowseRequest.browseNative(
+                            Utils.getContext(), browseId, continuation.isEmpty() ? null : continuation);
+                    receiveTracks(AndroidAutoBrowseResponseParser.playlistPage(response));
+                } catch (Exception ex) {
+                    Logger.printException(() -> "Could not read Android Auto page", ex);
+                    timedOut();
                 }
             });
+        }
+
+        private void receiveTracks(AndroidAutoPlaylistChildren.Page page) {
+            if (!page.playlistId().isEmpty()) {
+                if (!playlistId.isEmpty() && !playlistId.equals(page.playlistId())) {
+                    throw new IllegalArgumentException("Playlist changed during song pagination");
+                }
+                playlistId = page.playlistId();
+            }
+            tracks.addAll(page.tracks());
+            if (!page.continuation().isEmpty()) {
+                if (!continuations.add(page.continuation())) {
+                    throw new IllegalArgumentException("Repeated playlist continuation");
+                }
+                loadTracks(page.continuation());
+            } else {
+                finishTracks(new AndroidAutoPlaylistChildren.Page(playlistId, List.copyOf(tracks), ""), true);
+            }
         }
 
         private void finishTracks(@Nullable AndroidAutoPlaylistChildren.Page fetched, boolean complete) {

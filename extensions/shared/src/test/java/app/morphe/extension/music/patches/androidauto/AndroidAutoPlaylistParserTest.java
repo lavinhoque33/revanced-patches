@@ -182,6 +182,17 @@ public class AndroidAutoPlaylistParserTest {
                 () -> AndroidAutoBrowseResponseParser.playlistPage(unknown));
     }
 
+    /** The shape that the phone request returns for playlists you created: an element header, entities, no shelf. */
+    @Test public void serverDrivenPlaylistPageIsReportedAsAnUnrecognizedLayout() {
+        byte[] header = msg(153_515_154, msg(5, integer(4, 4)), msg(172_660_663, msg(1, integer(3, 1))));
+        byte[] sections = msg(SECTION, msg(1, msg(50_195_462, msg(1, header))));
+        byte[] entities = msg(777, msg(2, msg(1, msg(328_964_737, msg(1, integer(1, 1))))));
+        byte[] response = join(msg(1, msg(6, msg(2, integer(1, 1)))), msg(10, sections), entities);
+
+        assertThrows(AndroidAutoBrowseResponseParser.UnrecognizedLayoutException.class,
+                () -> AndroidAutoBrowseResponseParser.playlistPage(response));
+    }
+
     private static byte[] tab(byte[] sections, boolean selected) {
         byte[] contents = msg(4, msg(SECTION, sections));
         return msg(1, msg(58_174_010, selected ? join(contents, integer(3, 1)) : contents));

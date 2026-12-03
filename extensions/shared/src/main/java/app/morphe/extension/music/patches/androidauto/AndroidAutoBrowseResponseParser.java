@@ -19,6 +19,13 @@ import java.util.Collections;
 import java.util.List;
 
 final class AndroidAutoBrowseResponseParser {
+    /** The page parsed, but it holds no track shelf, such as a server-driven page whose tracks are entities. */
+    static final class UnrecognizedLayoutException extends IllegalArgumentException {
+        UnrecognizedLayoutException(String message) {
+            super(message);
+        }
+    }
+
     // Protobuf field numbers for YTM's phone Home, Library, and search responses.
     private static final int BROWSE_CONTENTS = 9;
     private static final int BROWSE_CONTINUATION = 10;
@@ -344,7 +351,7 @@ final class AndroidAutoBrowseResponseParser {
         if (!playlistShelves.isEmpty()) return trackShelfPage(playlistShelves.get(0), true, "");
 
         // The field numbers of the page show which layout the next fix has to read.
-        throw new IllegalArgumentException("Unrecognized playlist track contents "
+        throw new UnrecognizedLayoutException("Unrecognized playlist track contents "
                 + root.outline(MAX_SHELF_DEPTH));
     }
 

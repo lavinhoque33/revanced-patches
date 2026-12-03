@@ -2,14 +2,11 @@
 
 ### Bug Fixes
 
-* **YouTube Music – Android Auto:** Your downloads are back in their own **Downloaded playlists** folder in **Library**,
-  and **Playlists** lists only the playlists of your account again, without the downloaded copies mixed in. The
-  **Downloaded songs** card is gone: songs that belong to no downloaded playlist are listed last in the folder, as
-  **No Playlist**, and only when there are such songs. The folder shows the downloads of the download method you
-  chose, so with **Stream** it lists the downloaded playlists and albums, and with **Device files** the playlists
-  saved on the device. It shows online and offline, and nothing is listed for **YouTube Music / external app**. Tap an
-  entry to see its songs, **Play all** is the first row. Online, the downloaded audio plays and radio, lyrics and the
-  other online features keep working. Offline, a tap plays at once, also after you listened online first.
+* **YouTube Music – Android Auto:** Downloads are back in their own **Downloaded playlists** folder in **Library**,
+  and **Playlists** lists only your account's playlists again. Songs that are in no downloaded playlist are listed
+  last in the folder as **No Playlist**, instead of a separate **Downloaded songs** card. The folder follows the
+  download method you chose and shows online and offline. Tap an entry to see its songs, with **Play all** first.
+  Downloaded songs play from your device, and offline a tap plays at once, also after you listened online first.
 
 ## [1.58.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.57.0...v1.58.0) (2026-12-03)
 

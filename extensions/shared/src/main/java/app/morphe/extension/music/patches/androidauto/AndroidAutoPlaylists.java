@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03: the Downloaded playlists folder replaces the merge into Playlists.
  * Modified by lavinhoque33, 2026-11-14
  * Written by lavinhoque33, 2026-11-13.
  */
@@ -10,18 +11,33 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntFunction;
 
-/** Android-free decisions shared by the live loader and tap dispatcher. Device files never enter this merge. */
+import app.morphe.extension.music.patches.downloads.DownloadMethod;
+import app.morphe.extension.music.patches.downloads.OfflineStreamBrowse;
+
+/**
+ * Android-free composition of the Library's two folders: Playlists lists the account's online playlists only, and
+ * Downloaded playlists lists what the global download method keeps on the phone, whatever the network is.
+ */
 final class AndroidAutoPlaylists {
-    static final String SONGS = "songs";
     static final String PREFIX = "morphe-aa-playlist://play/";
 
-    enum Availability { ONLINE, READY, PARTIAL, UNAVAILABLE }
+    /** What the Downloaded playlists folder lists. The download method picks it, like the phone's Downloads chip. */
+    enum Listing { STREAM_COPIES, DEVICE_FILES, NONE }
+
+    /** A folder of the Library the fork serves by itself. */
+    enum Folder { PLAYLISTS, DOWNLOADED_PLAYLISTS }
 
     record Source(String id, String canonicalId, String title, int total, int ready, boolean album,
                   String coverVideoId) {}
-    record Row(AndroidAutoPlaylistCatalog.Entry entry, Source source, Availability availability) {}
-    record Labels(String album, String unavailable, String partial, String ready) {}
+    record Labels(String album, String partial, IntFunction<String> songCount) {}
+
+    /** A row of Playlists: the account's playlist, which opens its song list. */
+    record PlaylistCard(String mediaId, AndroidAutoPlaylistCatalog.Entry entry) {}
+
+    /** A row of Downloaded playlists; {@code noPlaylist} is the list of the songs no downloaded list holds. */
+    record DownloadedCard(String mediaId, Source source, boolean noPlaylist, String subtitle) {}
 
     private AndroidAutoPlaylists() {}
 
@@ -29,64 +45,79 @@ final class AndroidAutoPlaylists {
         return id.startsWith("VL") ? id.substring(2) : id;
     }
 
-    static List<Row> merge(List<AndroidAutoPlaylistCatalog.Entry> catalog, List<Source> sources, boolean online) {
-        Map<String, Source> byId = new LinkedHashMap<>();
-        Source songs = null;
-        for (Source source : sources) {
-            if (source.ready() <= 0) continue;
-            if (SONGS.equals(source.id())) {
-                songs = source;
-                continue;
-            }
-            String key = canonical(source.canonicalId());
-            Source previous = byId.get(key);
-            if (previous == null || source.ready() > previous.ready()) byId.put(key, source);
-        }
+    /**
+     * The downloads the folder lists. Stream mode lists the stream copies, device files mode the device-file
+     * playlists, and the external downloader leaves the downloads to the app.
+     */
+    static Listing listing(boolean supported, boolean enabled, DownloadMethod method, boolean copiesPlayOffline) {
+        if (!supported || !enabled) return Listing.NONE;
 
-        Map<String, Row> rows = new LinkedHashMap<>();
-        for (AndroidAutoPlaylistCatalog.Entry entry : catalog) {
-            String key = canonical(entry.id());
-            Source source = byId.remove(key);
-            rows.putIfAbsent(key, row(new AndroidAutoPlaylistCatalog.Entry(key, entry.title(), entry.subtitle(),
-                    entry.artwork()), source, online));
-        }
-        for (Map.Entry<String, Source> entry : byId.entrySet()) {
-            Source source = entry.getValue();
-            rows.putIfAbsent(entry.getKey(), row(new AndroidAutoPlaylistCatalog.Entry(entry.getKey(),
-                    source.title(), "", ""), source, online));
-        }
-        List<Row> result = new ArrayList<>(rows.values());
-        if (songs != null) {
-            result.add(row(new AndroidAutoPlaylistCatalog.Entry(SONGS, "", "", ""), songs, online));
-        }
-        return result;
-    }
-
-    private static Row row(AndroidAutoPlaylistCatalog.Entry entry, Source source, boolean online) {
-        Availability availability = source != null && source.ready() < source.total() ? Availability.PARTIAL
-                : source != null ? Availability.READY : online ? Availability.ONLINE : Availability.UNAVAILABLE;
-        return new Row(entry, source, availability);
-    }
-
-    static String subtitle(Row row, Labels labels) {
-        String subtitle = row.entry().subtitle();
-        if (row.source() != null && row.source().album()) subtitle = append(subtitle, labels.album());
-        return switch (row.availability()) {
-            case UNAVAILABLE -> append(subtitle, labels.unavailable());
-            case PARTIAL -> append(subtitle,
-                    String.format(labels.partial(), row.source().ready(), row.source().total()));
-            case READY -> append(subtitle, labels.ready());
-            case ONLINE -> subtitle;
+        return switch (method) {
+            case STREAM -> copiesPlayOffline ? Listing.STREAM_COPIES : Listing.NONE;
+            case DEVICE_FILES -> Listing.DEVICE_FILES;
+            case DELEGATED -> Listing.NONE;
         };
     }
 
-    private static String append(String first, String second) {
-        return first.isEmpty() ? second : first + " · " + second;
+    /** The folder appears whenever the listed downloads have an entry, online or offline. */
+    static boolean showsDownloadedFolder(Listing listing, int entries) {
+        return listing != Listing.NONE && entries > 0;
     }
 
+    /** The Library the fork serves without a network: Playlists, then Downloaded playlists when it has entries. */
+    static List<Folder> offlineLibrary(boolean downloadedFolder) {
+        return downloadedFolder ? List.of(Folder.PLAYLISTS, Folder.DOWNLOADED_PLAYLISTS) : List.of(Folder.PLAYLISTS);
+    }
 
-    static boolean showDeviceDownloads(boolean enabled, int devicePlaylistCount) {
-        return enabled && devicePlaylistCount > 0;
+    /** Offline root: the Library opens while it has something to show, the cached playlists or the downloads. */
+    static boolean offlineRootShowsLibrary(boolean cachedPlaylists, boolean downloadedFolder) {
+        return cachedPlaylists || downloadedFolder;
+    }
+
+    static List<PlaylistCard> playlistCards(String account, List<AndroidAutoPlaylistCatalog.Entry> catalog) {
+        List<PlaylistCard> cards = new ArrayList<>(catalog.size());
+        for (AndroidAutoPlaylistCatalog.Entry entry : catalog) {
+            cards.add(new PlaylistCard(AndroidAutoPlaylistChildren.listId(account, entry.id()), entry));
+        }
+        return cards;
+    }
+
+    /**
+     * The downloaded lists in the recorded order, then No Playlist last and only when it holds songs. A list without
+     * a song on the phone is left out, and an album stored twice, as its page and as its playlist, is one row.
+     */
+    static List<DownloadedCard> downloadedCards(String account, List<Source> sources, Labels labels) {
+        Map<String, Source> lists = new LinkedHashMap<>();
+        Source loose = null;
+        for (Source source : sources) {
+            if (source.ready() <= 0) continue;
+
+            if (OfflineStreamBrowse.SONGS.equals(source.id())) {
+                loose = source;
+                continue;
+            }
+            Source previous = lists.get(canonical(source.canonicalId()));
+            if (previous == null || source.ready() > previous.ready()) {
+                lists.put(canonical(source.canonicalId()), source);
+            }
+        }
+
+        List<DownloadedCard> cards = new ArrayList<>(lists.size() + 1);
+        for (Source source : lists.values()) cards.add(downloadedCard(account, source, false, labels));
+        if (loose != null) cards.add(downloadedCard(account, loose, true, labels));
+        return cards;
+    }
+
+    private static DownloadedCard downloadedCard(String account, Source source, boolean noPlaylist, Labels labels) {
+        return new DownloadedCard(AndroidAutoPlaylistChildren.listId(account, source.id()), source, noPlaylist,
+                subtitle(source, labels));
+    }
+
+    static String subtitle(Source source, Labels labels) {
+        String songs = source.ready() < source.total()
+                ? String.format(labels.partial(), source.ready(), source.total())
+                : labels.songCount().apply(source.ready());
+        return source.album() ? labels.album() + " · " + songs : songs;
     }
 
     static String mediaId(String account, String id) {

@@ -3,7 +3,8 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3341
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-03: playlist songs come from the track shelf and its own continuations only.
+ * Modified by lavinhoque33, 2026-12-03: playlist songs come from the track shelf and its own continuations only;
+ * Downloaded playlists in Library follows the download method; Playlists lists the account's playlists only.
  * Modified by lavinhoque33, 2026-12-02: For You while projecting, Settings tab, startup Home and tab detection.
  * Modified by lavinhoque33, 2026-11-27
  * Modified by lavinhoque33, 2026-11-26
@@ -368,6 +369,9 @@ public final class AndroidAutoPatch {
     // load the same root on their own connection, so a single slot would lose the connection that browses Settings.
     private static final Map<Object, FolderSubscription> settingsSubscriptions =
             Collections.synchronizedMap(new WeakHashMap<>());
+    // Root subscriptions by connection, for the same reason: a later root load must not replace the car's.
+    private static final Map<Object, FolderSubscription> rootSubscriptions =
+            Collections.synchronizedMap(new WeakHashMap<>());
     private static final Runnable REFRESH_LIBRARY = AndroidAutoPatch::refreshLibrary;
 
     // A user's playlist can also be named "Playlists"; do not use these title matches for playback.
@@ -402,9 +406,6 @@ public final class AndroidAutoPatch {
     @Nullable
     @GuardedBy("AndroidAutoPatch.class")
     private static FolderSubscription libraryRootSubscription;
-    @Nullable
-    @GuardedBy("AndroidAutoPatch.class")
-    private static FolderSubscription rootSubscription;
     @Nullable
     @GuardedBy("AndroidAutoPatch.class")
     private static String homeMediaId;
@@ -442,7 +443,7 @@ public final class AndroidAutoPatch {
         downloadsSubscription = null;
         downloadsFolderSubscription = null;
         libraryRootSubscription = null;
-        rootSubscription = null;
+        rootSubscriptions.clear();
         mainHandler.removeCallbacks(REFRESH_LIBRARY);
         Logger.printDebug(() -> "Ready to request phone Library contents: " +
                 client.getClass().getName());
@@ -541,8 +542,7 @@ public final class AndroidAutoPatch {
                 if (libraryRoot) {
                     boolean showDownloads = false;
                     try {
-                        showDownloads = AndroidAutoDownloadsFolder.enabled()
-                                && AndroidAutoDownloadsFolder.hasEntries();
+                        showDownloads = AndroidAutoDownloadsFolder.hasEntries();
                     } catch (RuntimeException ex) {
                         Logger.printException(() -> "Could not read downloaded playlists for Android Auto Library", ex);
                     }
@@ -606,8 +606,8 @@ public final class AndroidAutoPatch {
         BACKGROUND_EXECUTOR.execute(() -> {
             PreparedItems items = new PreparedItems();
             try {
-                if (AndroidAutoPlaylistFolder.hasSnapshot() || !AndroidAutoPlaylistFolder.sources().isEmpty()
-                        || AndroidAutoDownloadsFolder.hasEntries()) {
+                if (AndroidAutoPlaylists.offlineRootShowsLibrary(AndroidAutoPlaylistFolder.hasSnapshot(),
+                        AndroidAutoDownloadsFolder.hasEntries())) {
                     items.add(AndroidAutoDownloadsFolder.library());
                 }
             } catch (RuntimeException ex) {
@@ -793,7 +793,7 @@ public final class AndroidAutoPatch {
 
     private static List<MediaBrowserCompat.MediaItem> playlistItems(List<AndroidAutoPlaylistCatalog.Entry> catalog) {
         try {
-            return AndroidAutoPlaylistFolder.items(catalog);
+            return AndroidAutoPlaylistFolder.playlistItems(catalog);
         } catch (RuntimeException ex) {
             Logger.printException(() -> "Could not prepare Android Auto Playlists", ex);
             return List.of();
@@ -1171,7 +1171,7 @@ public final class AndroidAutoPatch {
             playlistChildrenSubscription = new FolderSubscription(browserService, parentMediaId, connection);
         }
         if (ROOT_MEDIA_ID.equals(parentMediaId)) {
-            rootSubscription = new FolderSubscription(browserService, parentMediaId, connection);
+            rootSubscriptions.put(connection, new FolderSubscription(browserService, parentMediaId, connection));
             // Android Auto can reopen Settings before the root loads, so remember it when the root starts loading.
             settingsSubscriptions.put(connection,
                     new FolderSubscription(browserService, SETTINGS_MEDIA_ID, connection));
@@ -1197,25 +1197,34 @@ public final class AndroidAutoPatch {
         }
     }
 
-    /** Called only after native playlist transactions have completed, including the derived singles playlist. */
+    /**
+     * Called after native device-file playlist transactions have completed, and by the coalesced refresh of copies,
+     * catalog and network changes. Reloads the Library and the Downloaded playlists folder that the car shows.
+     */
     public static void onNativeDownloadsChanged() {
         mainHandler.post(() -> {
             FolderSubscription downloads;
             FolderSubscription downloadsFolder;
             FolderSubscription libraryRoot;
-            FolderSubscription root;
             synchronized (AndroidAutoPatch.class) {
                 downloads = downloadsSubscription;
                 downloadsFolder = downloadsFolderSubscription;
                 libraryRoot = libraryRootSubscription;
-                root = rootSubscription;
             }
             if (downloads != null) downloads.reload(true);
             if (downloadsFolder != null) downloadsFolder.reload(true);
             if (libraryRoot != null) libraryRoot.reload(true);
             // An initially empty signed-out root has no Library or downloads subscription yet.
-            if (downloads == null && downloadsFolder == null && libraryRoot == null && root != null) root.reload(true);
+            if (downloads == null && downloadsFolder == null && libraryRoot == null) reloadRoots();
         });
+    }
+
+    private static void reloadRoots() {
+        List<FolderSubscription> roots;
+        synchronized (rootSubscriptions) {
+            roots = new ArrayList<>(rootSubscriptions.values());
+        }
+        for (FolderSubscription root : roots) root.reload(true);
     }
 
     private static final Runnable REFRESH_PLAYLISTS = () -> {

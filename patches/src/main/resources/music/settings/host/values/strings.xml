@@ -91,11 +91,9 @@ Tap the continue button and allow optimization changes"</string>
     <string name="morphe_force_original_audio_title">Force original audio language</string>
     <string name="morphe_music_android_auto_last_played">Last played</string>
     <string name="morphe_music_android_auto_downloaded_playlists_title">Android Auto downloaded playlists</string>
-    <string name="morphe_music_android_auto_downloaded_playlists_summary">Show stream copies in Playlists and device-file playlists in Downloaded playlists, including offline</string>
+    <string name="morphe_music_android_auto_downloaded_playlists_summary">Show the downloads of your download method in a separate Downloaded playlists folder in Library, with songs outside any playlist under No Playlist, also offline</string>
     <string name="morphe_music_android_auto_downloaded_playlists_folder">Downloaded playlists</string>
-    <string name="morphe_music_android_auto_downloaded_playlists_tracks">tracks</string>
     <string name="morphe_music_android_auto_downloaded_playlists_library">Library</string>
-    <string name="morphe_music_android_auto_downloaded_songs">Downloaded songs</string>
     <string name="morphe_music_android_auto_turn_on">Turn on</string>
     <string name="morphe_music_android_auto_turn_off">Turn off</string>
     <string name="morphe_music_android_auto_unavailable_offline">Unavailable offline</string>
@@ -104,7 +102,6 @@ Tap the continue button and allow optimization changes"</string>
     <string name="morphe_music_android_auto_partial_offline">
         Partially downloaded · %1$d of %2$d tracks available offline
     </string>
-    <string name="morphe_music_android_auto_available_offline">Available offline</string>
     <string name="morphe_music_android_auto_album">Album</string>
     <string name="morphe_music_android_auto_stream_play_all">Play all</string>
     <string name="morphe_music_android_auto_other_results">Other results</string>

@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03: Playlists and Downloaded playlists are built apart.
  * Modified by lavinhoque33, 2026-11-27
  * Modified by lavinhoque33, 2026-11-26
  * Modified by lavinhoque33, 2026-11-14
@@ -32,6 +33,8 @@ import app.morphe.extension.music.patches.downloads.PlaybackConnectivity;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
+
+import static app.morphe.extension.shared.utils.StringRef.str;
 
 /** Disk work stays on the browse/playback workers; connectivity and account changes refresh active subscriptions. */
 final class AndroidAutoPlaylistFolder {
@@ -115,30 +118,47 @@ final class AndroidAutoPlaylistFolder {
         return selected;
     }
 
-    static List<MediaBrowserCompat.MediaItem> items(List<AndroidAutoPlaylistCatalog.Entry> catalog) {
+    /** Library > Playlists: only the account's playlists. Each opens its song list, downloaded or not. */
+    static List<MediaBrowserCompat.MediaItem> playlistItems(List<AndroidAutoPlaylistCatalog.Entry> catalog) {
         boolean online = PlaybackConnectivity.reachable();
-        String selected = account();
+        List<MediaBrowserCompat.MediaItem> result = new ArrayList<>();
+        for (var card : AndroidAutoPlaylists.playlistCards(account(), catalog)) {
+            var entry = card.entry();
+            String title = entry.title().isEmpty()
+                    ? ResourceUtils.getString("morphe_music_offline_library_untitled") : entry.title();
+            Uri icon = online && !entry.artwork().isEmpty() ? Uri.parse(entry.artwork())
+                    : Uri.parse("android.resource://" + Utils.getContext().getPackageName()
+                            + "/drawable/yt_outline_experimental_playlist_vd_theme_24");
+            var description = new MediaDescriptionCompat(card.mediaId(), title, entry.subtitle(), null, null,
+                    icon, null, null);
+            result.add(new MediaBrowserCompat.MediaItem(description, MediaBrowserCompat.MediaItem.FLAG_BROWSABLE));
+        }
+        return result;
+    }
+
+    /** {@code 1 song} or {@code N songs}, the subtitle of a downloaded list. */
+    static String songCount(int count) {
+        return count == 1 ? str("morphe_music_offline_library_song_one")
+                : str("morphe_music_offline_library_songs_count", count);
+    }
+
+    /**
+     * Library > Downloaded playlists in stream mode: the stream copies' albums and playlists, then No Playlist.
+     * Each opens its song list, so the playback of a row is the one of any song list: local audio with every online
+     * feature while online, the saved queue at once while offline.
+     */
+    static List<MediaBrowserCompat.MediaItem> downloadedItems() {
+        var labels = new AndroidAutoPlaylists.Labels(text("album"), text("partial_offline"),
+                AndroidAutoPlaylistFolder::songCount);
         List<MediaBrowserCompat.MediaItem> result = new ArrayList<>();
         var artwork = new AndroidAutoDownloadsArtwork.Batch();
-        var labels = new AndroidAutoPlaylists.Labels(text("album"), text("unavailable_offline"),
-                text("partial_offline"), text("available_offline"));
-        for (AndroidAutoPlaylists.Row row : AndroidAutoPlaylists.merge(catalog, sources(), online)) {
-            String id = row.entry().id();
-
-            boolean songs = AndroidAutoPlaylists.SONGS.equals(id);
-            String mediaId = AndroidAutoPlaylistChildren.listId(selected, id);
-            String title = songs ? text("downloaded_songs") : row.entry().title();
-            if (title.isEmpty()) title = ResourceUtils.getString("morphe_music_offline_library_untitled");
-            String subtitle = AndroidAutoPlaylists.subtitle(row, labels);
-            MediaDescriptionCompat description;
-            if (row.source() != null) {
-                description = artwork.streamDescription(mediaId, title, subtitle, null, row.source().coverVideoId());
-            } else {
-                Uri icon = online && !row.entry().artwork().isEmpty() ? Uri.parse(row.entry().artwork())
-                        : Uri.parse("android.resource://" + Utils.getContext().getPackageName()
-                                + "/drawable/yt_outline_experimental_playlist_vd_theme_24");
-                description = new MediaDescriptionCompat(mediaId, title, subtitle, null, null, icon, null, null);
-            }
+        for (var card : AndroidAutoPlaylists.downloadedCards(account(), sources(), labels)) {
+            String title = card.noPlaylist() ? ResourceUtils.getString("morphe_music_downloads_no_playlist")
+                    : card.source().title().isEmpty()
+                            ? ResourceUtils.getString("morphe_music_offline_library_untitled")
+                            : card.source().title();
+            var description = artwork.streamDescription(card.mediaId(), title, card.subtitle(), null,
+                    card.source().coverVideoId());
             result.add(new MediaBrowserCompat.MediaItem(description, MediaBrowserCompat.MediaItem.FLAG_BROWSABLE));
         }
         artwork.finish(result.size());

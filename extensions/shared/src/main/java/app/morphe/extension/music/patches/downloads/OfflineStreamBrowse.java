@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03: the lists of a device-file download are not stream lists.
  * Modified by lavinhoque33, 2026-11-26
  * Modified by lavinhoque33, 2026-11-17.
  * Modified by lavinhoque33, 2026-11-14
@@ -46,9 +47,9 @@ public final class OfflineStreamBrowse {
     }
 
     /**
-     * The lists that have at least one song with stored data: each downloaded album and playlist, the latest first,
-     * then the list of the songs no downloaded list holds (No Playlist) when there are any. Reads the disk: for a
-     * worker thread.
+     * The lists that have at least one song with stored data and belong to the stream copies: each downloaded album
+     * and playlist, the latest first, then the list of the songs no downloaded list holds (No Playlist) when there
+     * are any. Reads the disk: for a worker thread.
      */
     public static List<Source> sources() {
         List<Source> sources = new ArrayList<>();
@@ -60,6 +61,9 @@ public final class OfflineStreamBrowse {
             if (row.availableCount() <= 0) continue;
 
             OfflineSourceStore.Source source = byId.get(row.sourceId());
+            // The lists of a device-file download belong to the files, as in the phone's Downloads chip.
+            if (!OfflineCopyStore.ownsStreamSource(source)) continue;
+
             sources.add(new Source(row.sourceId(), row.title(), row.availableCount(), row.coverVideoId(),
                     source.videoIds().size(), source.kind() == OfflineSourceStore.Kind.ALBUM,
                     OfflineBrowsePages.sourceOf(row.sourceId())));

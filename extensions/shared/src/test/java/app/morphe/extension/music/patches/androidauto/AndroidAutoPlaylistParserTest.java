@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03
  * Modified by lavinhoque33, 2026-11-14
  * Written by lavinhoque33, 2026-11-14.
  */
@@ -182,12 +183,16 @@ public class AndroidAutoPlaylistParserTest {
                 () -> AndroidAutoBrowseResponseParser.playlistPage(unknown));
     }
 
-    /** The shape that the phone request returns for playlists you created: an element header, entities, no shelf. */
-    @Test public void serverDrivenPlaylistPageIsReportedAsAnUnrecognizedLayout() {
-        byte[] header = msg(153_515_154, msg(5, integer(4, 4)), msg(172_660_663, msg(1, integer(3, 1))));
-        byte[] sections = msg(SECTION, msg(1, msg(50_195_462, msg(1, header))));
-        byte[] entities = msg(777, msg(2, msg(1, msg(328_964_737, msg(1, integer(1, 1))))));
-        byte[] response = join(msg(1, msg(6, msg(2, integer(1, 1)))), msg(10, sections), entities);
+    /**
+     * What the server answered on 9.45.51 for a playlist you created, to the phone request and to Music's native
+     * browse alike: a section list holding only the related playlists, with no header and no songs. All text, ids and
+     * tokens of the capture are replaced.
+     */
+    @Test public void ownerPlaylistPageOfTheServerHasNoTrackShelf() throws IOException {
+        byte[] response;
+        try (var input = getClass().getResourceAsStream("/androidauto/owner-playlist-page-9.45.51.pb")) {
+            response = input.readAllBytes();
+        }
 
         assertThrows(AndroidAutoBrowseResponseParser.UnrecognizedLayoutException.class,
                 () -> AndroidAutoBrowseResponseParser.playlistPage(response));

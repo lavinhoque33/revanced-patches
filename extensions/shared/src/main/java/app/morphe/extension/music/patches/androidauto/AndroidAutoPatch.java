@@ -49,6 +49,8 @@ import androidx.annotation.Nullable;
 
 import com.google.common.util.concurrent.ListenableFuture;
 
+import org.json.JSONObject;
+
 import java.io.ByteArrayOutputStream;
 import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
@@ -810,8 +812,8 @@ public final class AndroidAutoPatch {
         private final Set<String> continuations = new HashSet<>();
         private String playlistId;
         private volatile LocalPage local;
-        // Set once the phone request answers with a page that has no track shelf; later pages use the same route.
-        private volatile boolean ownRequests;
+        // Set once the phone request answers with a page that has no track shelf; later pages use the JSON route.
+        private volatile boolean jsonRoute;
 
         private record LocalPage(AndroidAutoPlaylistFolder.LocalTracks snapshot,
                                  AndroidAutoPlaylistChildren.Page page, Set<String> ready,
@@ -851,8 +853,8 @@ public final class AndroidAutoPatch {
 
         private void loadTracks(String continuation) {
             String browseId = sourceId.startsWith("MPREb_") ? sourceId : "VL" + sourceId;
-            if (ownRequests) {
-                loadOwnTracks(browseId, continuation);
+            if (jsonRoute) {
+                loadJsonTracks(browseId, continuation);
                 return;
             }
 
@@ -861,26 +863,26 @@ public final class AndroidAutoPatch {
                 try {
                     page = AndroidAutoBrowseResponseParser.playlistPage(response.patch_responseBytes());
                 } catch (AndroidAutoBrowseResponseParser.UnrecognizedLayoutException noTrackShelf) {
-                    // The phone request can answer a playlist you created with a server-driven page that has no
-                    // track shelf. Music's native browse, which playlist downloads read, lists its tracks.
+                    // Music's native page of a playlist you created lists related playlists but no songs. The JSON
+                    // browse, which playlist downloads read, lists the songs.
                     Logger.printDebug(() -> "Android Auto playlist page has no track shelf, reading the playlist "
-                            + "with Music's native browse: " + noTrackShelf.getMessage());
-                    ownRequests = true;
-                    loadOwnTracks(browseId, continuation);
+                            + "as JSON: " + noTrackShelf.getMessage());
+                    jsonRoute = true;
+                    loadJsonTracks(browseId, continuation);
                     return;
                 }
                 receiveTracks(page);
             });
         }
 
-        /** Reads one page with Music's own native browse, off the phone request that answered without tracks. */
-        private void loadOwnTracks(String browseId, String continuation) {
+        /** Reads one page in Music's JSON browse format, off the phone request that answered without songs. */
+        private void loadJsonTracks(String browseId, String continuation) {
             BACKGROUND_EXECUTOR.execute(() -> {
                 if (finished.get()) return;
                 try {
-                    byte[] response = MusicBrowseRequest.browseNative(
-                            Utils.getContext(), browseId, continuation.isEmpty() ? null : continuation);
-                    receiveTracks(AndroidAutoBrowseResponseParser.playlistPage(response));
+                    JSONObject response = MusicBrowseRequest.browse(Utils.getContext(), browseId,
+                            continuation.isEmpty() ? null : continuation, null);
+                    receiveTracks(AndroidAutoJsonPlaylist.read(response));
                 } catch (Exception ex) {
                     Logger.printException(() -> "Could not read Android Auto page", ex);
                     timedOut();

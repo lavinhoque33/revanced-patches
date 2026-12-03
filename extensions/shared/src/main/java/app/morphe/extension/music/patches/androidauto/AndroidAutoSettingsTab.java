@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-03: Turn on / Turn off rows; log the applied value.
+ * Modified by lavinhoque33, 2026-12-03: Turn on / Turn off rows.
  * Modified by lavinhoque33, 2026-12-02: ported to the RVX fork (fork extension and utility packages).
  */
 
@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 
 /**
@@ -164,24 +163,9 @@ public final class AndroidAutoSettingsTab {
         // Show the saved value. YouTube Music can also hide the setting after the change.
         Map<String, Setting> updated = loadSettings(source, context);
         Setting updatedSetting = updated.get(setting.title);
-        logAppliedValue(source, context, setting.title, choice.checked);
         return updatedSetting == null
                 ? settingsList(updated.values())
                 : Collections.singletonList(updatedSetting.status());
-    }
-
-    /** Debug log: the value that was applied, and what the setting reads right away, 3 s and 15 s later. */
-    private static void logAppliedValue(SettingsTemplateSource source, Context context, String title, boolean applied) {
-        for (long delay : new long[] {0, 3_000, 15_000}) {
-            Utils.runOnMainThreadDelayed(() -> Logger.printDebug(() -> "AA setting '" + title + "' applied "
-                    + applied + ", reads " + checkedState(source, context, title) + " after " + delay + " ms"),
-                    delay);
-        }
-    }
-
-    private static String checkedState(SettingsTemplateSource source, Context context, String title) {
-        Setting setting = loadSettings(source, context).get(title);
-        return setting == null || setting.toggle == null ? "hidden" : String.valueOf(setting.toggle.isChecked());
     }
 
     /** @return The stock settings rows by title, in display order. */

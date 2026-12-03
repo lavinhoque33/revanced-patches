@@ -37,8 +37,10 @@ public class PlayPauseFeedbackBackgroundTest {
     }
 
     @Test
-    public void hiddenBackgroundWinsOverOpacity() {
-        assertEquals("play_tap_feedback_hidden", PlayPauseFeedbackBackground.getRawName("play_tap_feedback", true, 60));
-        assertEquals("play_tap_feedback_hidden", PlayPauseFeedbackBackground.getRawName("play_tap_feedback", true, 10));
+    public void hiddenBackgroundUsesTheTransparentCircleWhateverTheOpacity() {
+        String transparent = "play_tap_feedback_opacity_000";
+
+        assertEquals(transparent, PlayPauseFeedbackBackground.getRawName("play_tap_feedback", true, 60));
+        assertEquals(transparent, PlayPauseFeedbackBackground.getRawName("play_tap_feedback", true, 100));
     }
 }

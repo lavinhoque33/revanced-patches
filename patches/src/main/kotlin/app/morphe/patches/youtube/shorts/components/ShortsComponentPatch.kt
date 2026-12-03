@@ -559,9 +559,7 @@ private val shortsAnimationPatch = bytecodePatch(
                 "like_tap_feedback_cairo.json",
                 "like_tap_feedback_heart.json",
                 "like_tap_feedback_heart_tint.json",
-                "like_tap_feedback_hidden.json",
-                "pause_tap_feedback_hidden.json",
-                "play_tap_feedback_hidden.json"
+                "like_tap_feedback_hidden.json"
             )
         )
 

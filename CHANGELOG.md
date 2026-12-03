@@ -1,3 +1,158 @@
+## [1.58.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.57.0...v1.58.0) (2026-12-03)
+
+### Features
+
+* **YouTube – SponsorBlock:** **New segment alignment** is now a **Left** or **Right** list in
+  **RVX → SponsorBlock → Creating new segments**, so you can move the new segment controls to the other side of the
+  player without patching again. It is no longer an option of the SponsorBlock patch, so a value saved for it in
+  Manager is ignored: pick **Left** in the list if you used it. The default is **Right**, as the patch option had,
+  and changing the list also puts the controls back at the chosen side after you dragged them.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
+* **YouTube Music – Android Auto:** Android Auto now has a **Settings** tab with the same settings as the stock
+  Settings screen of the app. The stock **Settings** button is hidden, because it crashed the app when Android Auto
+  refused to open it. Open a setting that is a switch to see the new value, then open the value to apply it.
+* **YouTube Music – Android Auto:** The **For You** card is no longer empty while the phone is connected to Android
+  Auto. The card is filled even when Assistant does not say that the phone is in a car.
+* **YouTube Music – Audio/video switch:** The switch now finds the song of a music video, or the music video of a
+  song, by the same artist and the same recording, and no longer takes a live recording, a remix or another song
+  that only has a similar name. When several versions match, such as an official video and an official audio, or it
+  is not sure which one is right, you are asked, and your choice is remembered. When there is no match, a message
+  says so.
+* **YouTube Music – Discord Rich Presence:** New **Discord Rich Presence** screen in the RVX settings shows the
+  playing track on your Discord profile, with the artwork, the elapsed and remaining time and an optional button
+  that opens the track. Log in with your Discord account from the screen, or leave the login out and the Discord app
+  on the same device shows the track instead. Choose the activity name, edit the two text lines, and decide whether
+  the album, the timestamps and the button show, whether the presence hides while paused and whether titles are
+  cleaned of tags like "Official Video". The presence is removed when playback stops or the device goes offline, and
+  comes back when the connection does. It is off by default, and nothing runs while it is off. Logging out also
+  removes the authorization from your Discord account.
+* **YouTube Music – Navigation bar:** New **Show Settings button** setting in **RVX → Navigation bar** adds a Settings
+  button at the end of the navigation bar. Tap it to open the YouTube Music settings, or touch and hold it to open the
+  RVX settings, the same as the settings shortcut next to the profile picture. Swiping between tabs skips the button.
+* **YouTube Music – Navigation bar:** New **Hide toolbar Samples button** setting in **RVX → Navigation bar** hides the
+  Samples button in the toolbar of artist and album pages. **Hide Samples button** still hides only the Samples button
+  of the navigation bar.
+* **YouTube Music – Ads:** New **Hide Premium offer in menus** setting in **RVX → Ads**, on by default, hides the
+  Premium badge and the trial offer ("Try 1 month for $0") under the Download item of the menus.
+* **YouTube Music – Third-party lyrics:** The **Lyrics** button and the **Lyrics** tab of the player now open for
+  tracks that YouTube Music has no official lyrics for, and show the lyrics of your providers. On a version where the
+  button cannot be switched on, patching shows a warning and the tab still works.
+* **YouTube Music – Lyrics:** New **Show live lyrics below track title** setting, off by default, shows the line being
+  sung under the song title and artist in the player. It follows the translation and romanization modes of the lyrics
+  panel, opens the lyrics when tapped (through the **Lyrics** tab, or the **Lyrics** button under the player when
+  there is no tab), and stays hidden while lyrics load, for tracks without synced lyrics and while the lyrics panel
+  is open. It needs YouTube Music 9.00 or later.
+* **YouTube Music – Crossfade:** The **Crossfade** screen has two new settings, off by default and independent of the
+  track crossfade. **Fade on pause and resume** fades the volume out over the chosen time when you pause and back in
+  when you resume, from 150 ms to 1 s; the player shows the pause at once and a resume during the fade climbs back
+  from the current level. **Crossfade on seek** fades the old position out and the new position in when you jump to
+  another point of the song, over 150 ms to 1 s; its fade-out is limited to the audio already buffered, about 0.25 s.
+  Needs YouTube Music 9.00 or newer; casting, unplugged headphones and the switch between song and video are never
+  faded.
+  ([#119](https://github.com/lavinhoque33/revanced-patches/issues/119))
+
+### Bug Fixes
+
+* **YouTube Music – Lyrics:** **Show Miniplayer Lyrics** did nothing: the miniplayer kept showing the title and
+  artist. It now shows the line being sung in place of the title, with the artist and song in place of the artist,
+  while the track has synced lyrics.
+* **YouTube – Feed, comments and player:** YouTube is testing shorter internal names for the elements of its screens
+  (`lockup.e` instead of `lockup.eml`). On accounts of that test the features that find those elements stopped
+  working: **Feed card layout**, hiding Shorts shelves, **Search comments**, the comments keyword filter,
+  **Home channel names**, **Add to queue** on thumbnails, **Restore original titles**, the video action bar layout and
+  buttons, the notification inbox grouping, post image download and live chat translation. They now find the
+  elements with either name, and still ignore elements whose name only looks similar.
+* **YouTube Music – Action bar, downloads and Light theme:** The same shorter element names (`list_item.e` instead of
+  `list_item.eml`) no longer stop the hiding of player action buttons, the replaced Download row of the song and
+  playlist menus, and the Light theme of the album, playlist and Liked music header.
+* **YouTube – Ambient mode:** **Enhanced Ambient mode** no longer leaves the comment box black on a wide screen,
+  such as a tablet or an unfolded phone, and no longer flashes black when a panel closes. The box at the bottom of
+  the comments now shows the light like the rest of the page, and so does a panel that slides over another one.
+* **YouTube – Ambient mode:** **Enhanced Ambient mode** now shows the light around the player with a theme color
+  of **Dark theme** or **Light theme**, such as **Dark Blue**, **Material You** or a **Custom** color. The light
+  also fades into the color of the theme, which is pure black with **Amoled Black**, and no longer into the dark
+  gray of the stock theme.
+* **YouTube – Video quality:** **Show advanced video quality menu** now opens the quality menu of the player that is
+  open. The quality menu of a Short opened before the app, such as from a link while the app was closed, opens instead
+  of doing nothing, and the menu of another player is no longer opened. The player menu closes when the list of the
+  qualities opens, and the list shows the current quality and the drag handle of the other sheets.
+* **YouTube – Theme:** A theme color patch option that is a reference to a color of the app, such as
+  `@color/yt_black3`, no longer makes the **Precompile legacy themes (Android 8–10)** variants refer to themselves,
+  which crashed the app at launch. The option now uses the color the reference stands for.
+* **YouTube & YouTube Music – Spoof video streams:** The RVX settings screen is released from memory when you close
+  it. It stayed in memory after it was closed because of the **PoToken provider** switch.
+* **YouTube & YouTube Music – Force original audio:** The video quality is no longer limited to 480p after the app
+  returns from the background while **Force original audio** is on. The limit comes from a YouTube setting that
+  caps the video frame rate, and the setting is now off while this option is on. YouTube keeps it for faster
+  playback, so a 60 fps video does not drop frames above 1x speed. It applies to YouTube up to 21.44 and YouTube
+  Music up to 9.45, the versions that have the setting.
+* **YouTube Music – Miniplayer:** On Music 8.51 and newer, **Add miniplayer next button** and **Add miniplayer
+  previous button** now skip songs in Music only. They sent a media key to Android, which delivers it to the app that
+  last played audio, so with another media app active the buttons skipped a song in that app instead. Music 8.50
+  and older already skipped through Music itself.
+* **YouTube Music – Track crossfade:** On Music 9.00 and newer, **Enable crossfade** now moves to the next song at the
+  end of a track through Music itself. It sent a media key to Android, which delivers it to the app that last played
+  audio, so with another media app active that app could skip a song instead of Music crossfading.
+* **YouTube Music – Audio/video switch:** On Music 9.00 and newer, **Enable audio/video switch** and **Always play
+  the song version** now move to the other version through Music itself. They sent a media key to Android, so with
+  another media app active that app could skip a song instead of the switch happening in Music.
+* **YouTube Music – Jam:** After you tap **Set up Jam Layer** and approve the pairing in Jam Layer, the Jam panel is
+  still open and now shows **Start a Jam** and **Join with a code**. The panel used to close when you tapped it, so
+  nothing happened after connecting.
+* **YouTube – Overlay buttons:** With **Change top buttons** on and the **Rounded** or **Bold** icon type, the
+  captions button above the player was drawn empty, and with **Thin** the button that minimizes the player was.
+  On YouTube 20.x the app also closed when a video started playing in the feed. These buttons now keep the icon of
+  the app when the icon type has none for them.
+  ([#116](https://github.com/lavinhoque33/revanced-patches/issues/116))
+* **YouTube – Startup:** On some phones, such as Samsung, the app could close right when it started, because the
+  overlay button and Shorts icons read their settings before the app had finished starting. They now keep the icons
+  of the app until the settings are available and load their style on the next use.
+  ([#116](https://github.com/lavinhoque33/revanced-patches/issues/116))
+* **YouTube – Description:** On YouTube 21.39 and newer, **Disable Rolling number animations** closed the app as soon
+  as a screen showed a rolling number, such as a like count. It now shows the plain number instead.
+  ([#116](https://github.com/lavinhoque33/revanced-patches/issues/116))
+* **YouTube – Glass menus:** With **Glass menus** on, the whole **Premium-style queue** sheet is now frosted. Only its
+  handle, header and bottom edge were: every row of the queue covered the glass with a solid fill. The rows now let the
+  glass through, the row that is playing keeps its light highlight, and the gray text is a little brighter on the
+  glass. A row you drag to reorder or swipe to remove stays solid while it moves.
+  ([#89](https://github.com/lavinhoque33/revanced-patches/issues/89))
+* **YouTube Music – Navigation bar:** **Restore Samples tab** is now **Restore Samples button**, and its summary says
+  button too, like the other Samples options in **RVX → Navigation bar**. The setting and its saved value are
+  unchanged.
+  ([#102](https://github.com/lavinhoque33/revanced-patches/issues/102))
+* **YouTube Music – Android Auto:** **Home** no longer shows **No items** when Android Auto connects right after the
+  app starts. The second request for the tabs, which Android Auto sends at the same time, now waits for the first one
+  instead of getting an empty list.
+* **YouTube Music – Android Auto:** The **Settings** tab no longer turns into **No items** after you play a song from
+  Android Auto. Android Auto also loads the tabs for its own suggestions, and that second load no longer replaces the
+  connection that opens **Settings**.
+* **YouTube Music – Android Auto:** In **Settings**, the row that changes a switch now says **Turn on** or
+  **Turn off** instead of a bare **ON** or **OFF**, which looked like the current value.
+* **YouTube Music – Android Auto:** **Home** and **Library** are found by their type instead of their position, so
+  they are no longer missing or in the wrong layout when the tabs have another order, such as **Last played** before
+  **Library**, or an upgrade or promotion tab. Requesting the same tabs again no longer resets the open folders.
+* **YouTube Music – Android Auto:** Playlists you created open their songs again instead of **Songs unavailable**.
+  Music read the **Suggestions** and **Related playlists** that follow the songs as more songs of the playlist, and the
+  failed read dropped all of them. The songs now come only from the playlist itself, so its suggestions are no longer
+  listed as its songs.
+* **YouTube Music – Spoof video streams:** Playback started from Android Auto while the app is closed no longer
+  shows "Could not load your selection". The generator of the PoToken stays in memory until it is ready.
+* **YouTube Music – Third-party lyrics:** Words in scripts that join letters, such as Hindi and Tamil, no longer break
+  in the middle of a letter group when a line wraps, the reading above a word no longer overlaps a tall character,
+  the glow around a sung word is smoother, and changing the lyrics text size redraws the lines at once.
+* **YouTube Music – Third-party lyrics:** The last lines can now be scrolled fully into view above the credits, and
+  the lyrics no longer scroll past the end of the list.
+* **YouTube Music – Third-party lyrics:** The **Test connection** button of an AI provider now shows why a test
+  failed, uses the model and the headers you typed, and the Gemini preset uses a model that exists.
+* **YouTube Music – Third-party lyrics:** When the translation of a line is the same language as the lyrics, the line
+  is left as it is instead of failing the whole translation.
+* **YouTube Music – Third-party lyrics:** Lyrics sections are no longer looked up with AI while **Show sections** is
+  off.
+* **YouTube Music – Third-party lyrics:** Highlighted words no longer jump back and forth after a seek, a pause or a
+  slow update of the playback position, and a changed playback speed is applied right away.
+* **YouTube Music – Third-party lyrics:** Japanese romaji from QQ Music that comes split into single syllables
+  (`ma do ro mu`) is now joined into words (`madoromu`), and the romaji of a line no longer mixes kanji with letters.
+
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 
 ### Features

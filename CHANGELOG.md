@@ -1,4 +1,4 @@
-## Unreleased
+## [1.58.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.57.0...v1.58.0) (2026-12-03)
 
 ### Features
 
@@ -37,8 +37,6 @@
 * **YouTube Music – Third-party lyrics:** The **Lyrics** button and the **Lyrics** tab of the player now open for
   tracks that YouTube Music has no official lyrics for, and show the lyrics of your providers. On a version where the
   button cannot be switched on, patching shows a warning and the tab still works.
-* **YouTube Music – Third-party lyrics:** Japanese romaji from QQ Music that comes split into single syllables
-  (`ma do ro mu`) is now joined into words (`madoromu`), and the romaji of a line no longer mixes kanji with letters.
 * **YouTube Music – Lyrics:** New **Show live lyrics below track title** setting, off by default, shows the line being
   sung under the song title and artist in the player. It follows the translation and romanization modes of the lyrics
   panel, opens the lyrics when tapped (through the **Lyrics** tab, or the **Lyrics** button under the player when
@@ -133,7 +131,6 @@
 * **YouTube Music – Android Auto:** **Home** and **Library** are found by their type instead of their position, so
   they are no longer missing or in the wrong layout when the tabs have another order, such as **Last played** before
   **Library**, or an upgrade or promotion tab. Requesting the same tabs again no longer resets the open folders.
-  A song or album without a local ID no longer stops the downloads from loading.
 * **YouTube Music – Android Auto:** Playlists you created open their songs again instead of **Songs unavailable**.
   Music read the **Suggestions** and **Related playlists** that follow the songs as more songs of the playlist, and the
   failed read dropped all of them. The songs now come only from the playlist itself, so its suggestions are no longer
@@ -153,6 +150,8 @@
   off.
 * **YouTube Music – Third-party lyrics:** Highlighted words no longer jump back and forth after a seek, a pause or a
   slow update of the playback position, and a changed playback speed is applied right away.
+* **YouTube Music – Third-party lyrics:** Japanese romaji from QQ Music that comes split into single syllables
+  (`ma do ro mu`) is now joined into words (`madoromu`), and the romaji of a line no longer mixes kanji with letters.
 
 ## [1.57.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.56.0...v1.57.0) (2026-12-01)
 

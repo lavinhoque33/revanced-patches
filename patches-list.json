@@ -1,5 +1,5 @@
 {
-  "version": "v1.57.0",
+  "version": "v1.58.0",
   "patches": [
     {
       "name": "Add to queue",
@@ -1432,6 +1432,28 @@
       "options": []
     },
     {
+      "name": "Discord Rich Presence",
+      "description": "Adds an option to show the playing track on your Discord profile.",
+      "use": true,
+      "dependencies": [
+        "ResourcePatch",
+        "BytecodePatch",
+        "ResourcePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.apps.youtube.music": [
+          "9.40.51",
+          "9.45.51",
+          "9.15.51",
+          "8.30.54",
+          "8.28.54",
+          "8.12.54"
+        ]
+      },
+      "options": []
+    },
+    {
       "name": "Download post images",
       "description": "Adds a button and a menu item to download the images and GIFs of posts.",
       "use": true,
@@ -1488,6 +1510,7 @@
         "ResourcePatch",
         "ResourcePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch"
       ],
@@ -1757,6 +1780,7 @@
       "dependencies": [
         "ResourcePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "ResourcePatch"
       ],
       "compatiblePackages": {
@@ -2240,6 +2264,7 @@
       "use": true,
       "dependencies": [
         "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
@@ -3028,6 +3053,7 @@
         "ResourcePatch",
         "BytecodePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
@@ -3962,20 +3988,7 @@
           "20.05.46"
         ]
       },
-      "options": [
-        {
-          "key": "NewSegmentAlignment",
-          "title": "New segment alignment",
-          "description": "Align new segment window.",
-          "required": true,
-          "type": "kotlin.String",
-          "default": "right",
-          "values": {
-            "Right": "right",
-            "Left": "left"
-          }
-        }
-      ]
+      "options": []
     },
     {
       "name": "Spoof Wi-Fi connection",
@@ -4318,6 +4331,7 @@
         "BytecodePatch",
         "BytecodePatch",
         "ResourcePatch",
+        "ResourcePatch",
         "BytecodePatch",
         "ResourcePatch"
       ],
@@ -4361,7 +4375,8 @@
         "BytecodePatch",
         "ResourcePatch",
         "ResourcePatch",
-        "ResourcePatch"
+        "ResourcePatch",
+        "BytecodePatch"
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
@@ -4598,6 +4613,7 @@
         "BytecodePatch",
         "BytecodePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",

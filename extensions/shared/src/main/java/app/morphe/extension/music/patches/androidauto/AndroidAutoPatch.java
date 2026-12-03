@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3341
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03: playlist songs come from the track shelf and its own continuations only.
  * Modified by lavinhoque33, 2026-12-02: For You while projecting, Settings tab, startup Home and tab detection.
  * Modified by lavinhoque33, 2026-11-27
  * Modified by lavinhoque33, 2026-11-26
@@ -804,9 +805,7 @@ public final class AndroidAutoPatch {
         private final String scope = AndroidAutoPlaylistFolder.account();
         private final AndroidAutoPlaylistCatalog.Load owner = AndroidAutoPlaylistFolder.begin();
         private final String sourceId;
-        private final List<AndroidAutoPlaylistChildren.Track> tracks = new ArrayList<>();
-        private final Set<String> continuations = new HashSet<>();
-        private String playlistId;
+        private final AndroidAutoTrackPages pages;
         private volatile LocalPage local;
 
         private record LocalPage(AndroidAutoPlaylistFolder.LocalTracks snapshot,
@@ -817,7 +816,7 @@ public final class AndroidAutoPatch {
         PlaylistChildrenLoad(BrowseRequest request, String mediaId) {
             super(request);
             sourceId = AndroidAutoPlaylistChildren.parseList(mediaId, scope);
-            playlistId = sourceId == null ? "" : AndroidAutoPlaylistFolder.nativeId(sourceId);
+            pages = new AndroidAutoTrackPages(sourceId == null ? "" : AndroidAutoPlaylistFolder.nativeId(sourceId));
         }
 
         @Override void load() {
@@ -848,22 +847,9 @@ public final class AndroidAutoPatch {
         private void loadTracks(String continuation) {
             String browseId = sourceId.startsWith("MPREb_") ? sourceId : "VL" + sourceId;
             requestPage(browseId, continuation, response -> {
-                var page = AndroidAutoBrowseResponseParser.playlistPage(response.patch_responseBytes());
-                if (!page.playlistId().isEmpty()) {
-                    if (!playlistId.isEmpty() && !playlistId.equals(page.playlistId())) {
-                        throw new IllegalArgumentException("Playlist changed during song pagination");
-                    }
-                    playlistId = page.playlistId();
-                }
-                tracks.addAll(page.tracks());
-                if (!page.continuation().isEmpty()) {
-                    if (!continuations.add(page.continuation())) {
-                        throw new IllegalArgumentException("Repeated playlist continuation");
-                    }
-                    loadTracks(page.continuation());
-                } else {
-                    finishTracks(new AndroidAutoPlaylistChildren.Page(playlistId, List.copyOf(tracks), ""), true);
-                }
+                String next = pages.add(response.patch_responseBytes(), !continuation.isEmpty());
+                if (next.isEmpty()) finishTracks(pages.page(), true);
+                else loadTracks(next);
             });
         }
 

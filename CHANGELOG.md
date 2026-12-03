@@ -134,6 +134,10 @@
   they are no longer missing or in the wrong layout when the tabs have another order, such as **Last played** before
   **Library**, or an upgrade or promotion tab. Requesting the same tabs again no longer resets the open folders.
   A song or album without a local ID no longer stops the downloads from loading.
+* **YouTube Music – Android Auto:** Playlists you created open their songs again instead of **Songs unavailable**.
+  Music read the **Suggestions** and **Related playlists** that follow the songs as more songs of the playlist, and the
+  failed read dropped all of them. The songs now come only from the playlist itself, so its suggestions are no longer
+  listed as its songs.
 * **YouTube Music – Spoof video streams:** Playback started from Android Auto while the app is closed no longer
   shows "Could not load your selection". The generator of the PoToken stays in memory until it is ready.
 * **YouTube Music – Third-party lyrics:** Words in scripts that join letters, such as Hindi and Tamil, no longer break

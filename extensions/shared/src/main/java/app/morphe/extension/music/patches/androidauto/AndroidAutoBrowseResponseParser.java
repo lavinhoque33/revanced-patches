@@ -3,7 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3852
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-03: report a playlist page without a track shelf with its outline.
+ * Modified by lavinhoque33, 2026-12-03: songs come from the track shelf and its own continuations only.
  * Modified by lavinhoque33, 2026-12-02: prefer the selected tab of a phone page.
  * Modified by lavinhoque33, 2026-11-14: read playlist/album tracks and shelf-owned native continuations.
  *
@@ -334,30 +334,34 @@ final class AndroidAutoBrowseResponseParser {
         ProtoMessage continued = root.messageField(BROWSE_CONTINUATION);
         ProtoMessage playlist = continued.messageField(PLAYLIST_SHELF);
         ProtoMessage music = continued.messageField(MUSIC_SHELF);
-        if (!playlist.isEmpty()) return trackShelfPage(playlist, true, "");
-        if (!music.isEmpty()) return trackShelfPage(music, false, "");
+        if (!playlist.isEmpty()) return trackShelfPage(playlist, true);
+        if (!music.isEmpty()) return trackShelfPage(music, false);
+        // The sections after the songs, such as Suggestions and Related playlists, arrive as section-list
+        // continuations. A music shelf in them is not an album's tracks.
+        if (!continued.isEmpty()) throw unrecognizedTracks(root);
 
         ProtoMessage sections = sectionList(response);
-        String continuation = nextToken(sections, SECTION_LIST_CONTINUATIONS);
         ProtoMessage firstMusic = ProtoMessage.EMPTY;
         for (ProtoMessage wrapper : sections.repeatedMessageField(SECTION_LIST_CONTENTS)) {
             ProtoMessage shelf = wrapper.messageField(PLAYLIST_SHELF);
-            if (!shelf.isEmpty()) return trackShelfPage(shelf, true, continuation);
+            if (!shelf.isEmpty()) return trackShelfPage(shelf, true);
             if (firstMusic.isEmpty()) firstMusic = wrapper.messageField(MUSIC_SHELF);
             for (ProtoMessage child : wrapper.messageField(ITEM_SECTION)
                     .repeatedMessageField(ITEM_SECTION_CONTENTS)) {
                 shelf = child.messageField(PLAYLIST_SHELF);
-                if (!shelf.isEmpty()) return trackShelfPage(shelf, true, continuation);
+                if (!shelf.isEmpty()) return trackShelfPage(shelf, true);
                 if (firstMusic.isEmpty()) firstMusic = child.messageField(MUSIC_SHELF);
             }
         }
-        if (!firstMusic.isEmpty()) return trackShelfPage(firstMusic, false, continuation);
-        throw new UnrecognizedLayoutException("Unrecognized playlist track contents "
-                + root.outline(OUTLINE_DEPTH));
+        if (!firstMusic.isEmpty()) return trackShelfPage(firstMusic, false);
+        throw unrecognizedTracks(root);
     }
 
-    private static AndroidAutoPlaylistChildren.Page trackShelfPage(ProtoMessage shelf, boolean playlist,
-                                                                  String enclosingContinuation) {
+    private static UnrecognizedLayoutException unrecognizedTracks(ProtoMessage root) {
+        return new UnrecognizedLayoutException("Unrecognized playlist track contents " + root.outline(OUTLINE_DEPTH));
+    }
+
+    private static AndroidAutoPlaylistChildren.Page trackShelfPage(ProtoMessage shelf, boolean playlist) {
         List<AndroidAutoPlaylistChildren.Track> tracks = new ArrayList<>();
         String playlistId = "";
         for (ProtoMessage wrapper : shelf.repeatedMessageField(playlist
@@ -383,9 +387,9 @@ final class AndroidAutoBrowseResponseParser {
                     artwork(row.messagePath(SHELF_ITEM_IMAGE, THUMBNAIL, THUMBNAIL_CONTENTS)),
                     command.serializedBytes()));
         }
+        // The track shelf owns song pagination. The section list continues the page with its other sections,
+        // such as Suggestions and Related playlists, which are no songs of the playlist.
         String continuation = nextToken(shelf, playlist ? 10 : 13);
-        // The track shelf owns song pagination; enclosing sections may continue unrelated page sections.
-        if (continuation.isEmpty()) continuation = enclosingContinuation;
         return new AndroidAutoPlaylistChildren.Page(playlistId, List.copyOf(tracks), continuation);
     }
 

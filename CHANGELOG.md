@@ -1,3 +1,20 @@
+## Unreleased
+
+### Features
+
+* **YouTube – Comments:** New **Hide GIF button** setting in **RVX → Player → Comments** hides the GIF button of the
+  comment box. New **Hide GIFs and images in comments** setting hides the GIFs and images attached to comments and
+  replies. Both are off by default.
+  ([#120](https://github.com/lavinhoque33/revanced-patches/issues/120))
+* **YouTube – Live chat:** New **Hide gift animations and cards** setting in **RVX → Player → Comments**, off by
+  default, hides the gift animations and the gift cards in the live chat. New **Hide gift button** setting, off by
+  default, hides the gift button of the chat box and takes effect after a restart.
+  ([#122](https://github.com/lavinhoque33/revanced-patches/issues/122))
+* **YouTube – Search comments:** The search button of the comments panel has a new icon, a comment bubble inside the
+  magnifying glass that fills while a search is active, in the Regular and Bold icon styles. The icon follows the light
+  or dark theme, so it stays visible in both.
+  ([#121](https://github.com/lavinhoque33/revanced-patches/issues/121))
+
 ## [1.58.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.57.0...v1.58.0) (2026-12-03)
 
 ### Features

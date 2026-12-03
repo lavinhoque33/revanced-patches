@@ -435,6 +435,12 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_auto_dubbed_label_title">Hide \'Auto-dubbed\' label</string>
     <string name="morphe_hide_channel_buttons_summary">Hides buttons such as Subscribe, View Channel, Community, and YouTube Music from channel profiles in search results</string>
     <string name="morphe_hide_channel_buttons_title">Hide channel buttons</string>
+    <string name="morphe_hide_comments_gif_button_summary_off">GIF button in the comment box is shown</string>
+    <string name="morphe_hide_comments_gif_button_summary_on">GIF button in the comment box is hidden</string>
+    <string name="morphe_hide_comments_gif_button_title">Hide GIF button</string>
+    <string name="morphe_hide_comments_gifs_and_images_summary_off">GIFs and images in comments and replies are shown</string>
+    <string name="morphe_hide_comments_gifs_and_images_summary_on">GIFs and images in comments and replies are hidden</string>
+    <string name="morphe_hide_comments_gifs_and_images_title">Hide GIFs and images in comments</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_off">Live chat scroll to bottom button is shown</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_on">Live chat scroll to bottom button is hidden</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_title">Hide live chat scroll to bottom button</string>
@@ -450,6 +456,12 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_invite_to_message_card_summary">Hides the invite card shown in the Notifications tab Messages section</string>
     <string name="morphe_hide_invite_to_message_card_title">Hide \'Invite others to message\' card</string>
     <string name="morphe_hide_learning_menu_title">Hide Learning menu</string>
+    <string name="morphe_hide_live_chat_gift_animation_and_cards_summary_off">Gift animations and cards in live chat are shown</string>
+    <string name="morphe_hide_live_chat_gift_animation_and_cards_summary_on">Gift animations and cards in live chat are hidden</string>
+    <string name="morphe_hide_live_chat_gift_animation_and_cards_title">Hide gift animations and cards</string>
+    <string name="morphe_hide_live_chat_gift_button_summary_off">Gift button in live chat is shown</string>
+    <string name="morphe_hide_live_chat_gift_button_summary_on">Gift button in live chat is hidden</string>
+    <string name="morphe_hide_live_chat_gift_button_title">Hide gift button</string>
     <string name="morphe_hide_live_menu_title">Hide Live menu</string>
     <string name="morphe_hide_live_streams_summary">Hides videos that are live now in the home feed and search results</string>
     <string name="morphe_hide_live_streams_title">Hide live streams</string>

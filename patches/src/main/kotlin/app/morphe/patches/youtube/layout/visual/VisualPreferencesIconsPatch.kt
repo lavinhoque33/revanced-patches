@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03.
  * Modified by lavinhoque33, 2026-12-02.
  *
  * ------------------------------------------------------------------------
@@ -1118,6 +1119,8 @@ private val rvxPreferenceKey = mapOf(
     "morphe_fullscreen_video_scale_button_fullscreen_only" to "revanced_preference_screen_fullscreen",
     "morphe_hide_aislist_about" to "about_key",
     "morphe_hide_aislist_attribution" to "about_key",
+    "morphe_hide_comments_gifs_and_images" to "revanced_hide_image_shelf",
+    "morphe_hide_live_chat_gift_animation_and_cards" to "morphe_hide_live_chat_gift_button",
     "morphe_hide_seekbar_thumbnail_preview_border" to "morphe_seekbar_thumbnail_preview",
     "morphe_light_theme_custom_color" to "morphe_light_theme",
     "morphe_live_chat_translate" to "live_chat_key",
@@ -1395,6 +1398,29 @@ private val rvxPreferenceKey = mapOf(
         "M 160 180 L 800 180 L 800 211 L 160 211 Z M 465 550 L 465 310 L 362 413 " +
         "L 340 391 L 480 251 L 620 391 L 598 413 L 496 310 L 496 550 Z " +
         "M 160 620 L 800 620 L 800 800 L 160 800 Z M 191 651 L 191 769 L 769 769 L 769 651 Z",
+    "morphe_hide_comments_gif_button" to
+        "M 190 330 L 390 330 L 390 360.77 L 190 360.77 Z " +
+        "M 190 330 L 220.77 330 L 220.77 630 L 190 630 Z " +
+        "M 190 599.23 L 390 599.23 L 390 630 L 190 630 Z " +
+        "M 359.23 464.62 L 390 464.62 L 390 630 L 359.23 630 Z " +
+        "M 290 464.62 L 390 464.62 L 390 495.38 L 290 495.38 Z " +
+        "M 480 330 L 510.77 330 L 510.77 630 L 480 630 Z " +
+        "M 600.77 330 L 631.54 330 L 631.54 630 L 600.77 630 Z " +
+        "M 600.77 330 L 770.77 330 L 770.77 360.77 L 600.77 360.77 Z " +
+        "M 600.77 464.62 L 740.77 464.62 L 740.77 495.38 L 600.77 495.38 Z",
+    "morphe_hide_live_chat_gift_button" to
+        "M 160 330 L 800 330 L 800 360.77 L 160 360.77 Z " +
+        "M 160 429.23 L 800 429.23 L 800 460 L 160 460 Z " +
+        "M 160 330 L 190.77 330 L 190.77 460 L 160 460 Z " +
+        "M 769.23 330 L 800 330 L 800 460 L 769.23 460 Z " +
+        "M 200 460 L 230.77 460 L 230.77 800 L 200 800 Z " +
+        "M 729.23 460 L 760 460 L 760 800 L 729.23 800 Z " +
+        "M 200 769.23 L 760 769.23 L 760 800 L 200 800 Z " +
+        "M 464.62 330 L 495.38 330 L 495.38 800 L 464.62 800 Z " +
+        "M 343.8 183.86 A 100 55 47 1 1 480.2 330.14 A 100 55 47 1 1 343.8 183.86 Z " +
+        "M 364.79 206.37 A 69.23 24.23 47 1 0 459.21 307.63 A 69.23 24.23 47 1 0 364.79 206.37 Z " +
+        "M 479.8 330.14 A 100 55 -47 1 1 616.2 183.86 A 100 55 -47 1 1 479.8 330.14 Z " +
+        "M 500.79 307.63 A 69.23 24.23 -47 1 0 595.21 206.37 A 69.23 24.23 -47 1 0 500.79 307.63 Z",
 )
 
 private val sponsorBlockDetailIconSources = mapOf(

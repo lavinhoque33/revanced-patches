@@ -181,4 +181,38 @@ public class AndroidAutoPlaylistParserTest {
         assertThrows(IllegalArgumentException.class,
                 () -> AndroidAutoBrowseResponseParser.playlistPage(unknown));
     }
+
+    private static byte[] tab(byte[] sections, boolean selected) {
+        byte[] contents = msg(4, msg(SECTION, sections));
+        return msg(1, msg(58_174_010, selected ? join(contents, integer(3, 1)) : contents));
+    }
+
+    @Test public void tracksInAnUnselectedTabAreFoundWhenAnotherTabIsSelected() {
+        byte[] tracks = msg(1, msg(PLAYLIST, msg(3, row("Own song", command("own", "PLmine", 0)))));
+        byte[] suggestions = msg(1, msg(MUSIC, msg(2, row("Suggested", command("suggested", "PLother", 0)))));
+        byte[] response = msg(9, msg(58_173_949, join(tab(tracks, false), tab(suggestions, true))));
+
+        var page = AndroidAutoBrowseResponseParser.playlistPage(response);
+
+        assertEquals("PLmine", page.playlistId());
+        assertEquals(List.of("own"), page.tracks().stream().map(t -> t.videoId()).toList());
+    }
+
+    @Test public void playlistShelfOutsideTheTabsIsFoundNextToTextFields() {
+        byte[] shelf = msg(PLAYLIST, msg(3, row("Own song", command("own", "PLmine", 0))), next(10, "more"));
+        // Not a protobuf message: its first byte is not a valid tag.
+        byte[] text = text(2, "VLPLmine");
+        byte[] secondColumn = msg(51_845_067, msg(2, msg(SECTION, msg(1, shelf))));
+        var page = AndroidAutoBrowseResponseParser.playlistPage(msg(9, join(text, secondColumn)));
+
+        assertEquals(List.of("own"), page.tracks().stream().map(t -> t.videoId()).toList());
+        assertEquals("more", page.continuation());
+    }
+
+    @Test public void pageWithOnlyAMusicShelfOutsideTheTabsIsNotTakenForTheTracks() {
+        byte[] suggestions = msg(MUSIC, msg(2, row("Suggested", command("suggested", "PLother", 0))));
+        byte[] response = msg(9, msg(51_845_067, msg(2, msg(SECTION, msg(1, suggestions)))));
+
+        assertThrows(IllegalArgumentException.class, () -> AndroidAutoBrowseResponseParser.playlistPage(response));
+    }
 }

@@ -138,7 +138,7 @@ public final class AndroidAutoSettingsTab {
             choice = new Choice(!checked, setting.choicePrefix() + UUID.randomUUID());
             pendingChoices.put(setting.title, choice);
         }
-        return Collections.singletonList(item(choice.mediaId, stateLabel(choice.checked), setting.title, true));
+        return Collections.singletonList(item(choice.mediaId, actionLabel(choice.checked), setting.title, true));
     }
 
     private static List<MediaItem> applyChoice(SettingsTemplateSource source, Context context, Setting setting,
@@ -213,6 +213,11 @@ public final class AndroidAutoSettingsTab {
 
     private static String stateLabel(boolean checked) {
         return getString(checked ? "v7_preference_on" : "v7_preference_off");
+    }
+
+    /** The row that applies a value says what it does, because a bare ON or OFF reads like the current value. */
+    private static String actionLabel(boolean checked) {
+        return getString(checked ? "morphe_music_android_auto_turn_on" : "morphe_music_android_auto_turn_off");
     }
 
     private static MediaItem item(String mediaId, String title, @Nullable String subtitle, boolean browsable) {

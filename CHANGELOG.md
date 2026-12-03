@@ -128,6 +128,10 @@
 * **YouTube Music – Android Auto:** The **Settings** tab no longer turns into **No items** after you play a song from
   Android Auto. Android Auto also loads the tabs for its own suggestions, and that second load no longer replaces the
   connection that opens **Settings**.
+* **YouTube Music – Android Auto:** In **Settings**, the row that changes a switch now says **Turn on** or
+  **Turn off** instead of a bare **ON** or **OFF**, which looked like the current value.
+* **YouTube Music – Android Auto:** The songs of a playlist are found in every tab of its page, not only the selected
+  one, and in other page layouts, so playlists you created no longer show **Songs unavailable**.
 * **YouTube Music – Android Auto:** **Home** and **Library** are found by their type instead of their position, so
   they are no longer missing or in the wrong layout when the tabs have another order, such as **Last played** before
   **Library**, or an upgrade or promotion tab. Requesting the same tabs again no longer resets the open folders.

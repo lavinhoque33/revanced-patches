@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0 or later.
  * Modified by lavinhoque33, 2026-11-13.
  * Modified by lavinhoque33, 2026-12-02.
+ * Modified by lavinhoque33, 2026-12-03.
  * Written by lavinhoque33, 2026-11-12.
  */
 package app.morphe.extension.music.patches.crossfade;
@@ -408,8 +409,20 @@ public final class PcmFadeBridge {
         long fadeInMs = source.fadeInMs();
         if (fadeInMs <= 0) return;
 
+        releaseStalePause(state);
         state.processor.setGain(0f, 0);
         state.processor.setEnvelope(1f, fadeInMs, source.curve());
+    }
+
+    /**
+     * The rise after a seek belongs to audio that is playing. A pause the track crossfade left on the processor
+     * is stale by then, and would freeze the rise at its silent start, leaving the song muted.
+     */
+    private static void releaseStalePause(State state) {
+        if (!state.processor.isPaused()) return;
+
+        state.processor.pause(false);
+        Logger.printDebug(() -> "Seek fade-in: the processor was still paused by the track crossfade; resumed it");
     }
 
     /**

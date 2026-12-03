@@ -5,6 +5,7 @@
  * GNU General Public License as published by the Free Software Foundation, either version 3 of the
  * License, or (at your option) any later version.
  *
+ * Modified by lavinhoque33, 2026-12-03.
  * Written by lavinhoque33, 2026-12-02.
  */
 package app.morphe.extension.music.patches.crossfade;
@@ -43,7 +44,10 @@ final class FadeIntent {
         if (now < suppressedUntil) return;
         if (play) {
             // Only a track the listener had paused fades back in; a new track starts at full volume.
-            resumeUntil = pausedByRequest ? now + REQUEST_TTL_MS : 0;
+            // The same request can arrive twice, from the track crossfade and from the player itself:
+            // the repeat must keep the arm the first one set.
+            boolean armed = now < resumeUntil;
+            resumeUntil = pausedByRequest || armed ? now + REQUEST_TTL_MS : 0;
             pauseUntil = 0;
             pausedByRequest = false;
         } else {

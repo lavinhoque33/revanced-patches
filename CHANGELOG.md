@@ -34,6 +34,14 @@
   do not change the menu of the regular video player.
   ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
 
+### Bug Fixes
+
+* **YouTube Music – Fades:** **Crossfade on seek** could leave the song muted. After you paused and resumed a song,
+  the next seek made it play without sound, and it stayed silent through further seeks and the next songs. The audio
+  after a seek now always fades in. **Fade on pause and resume** also skipped the fade when you resumed, and often
+  when you paused, while **Crossfade** was on; both fade again.
+  ([#119](https://github.com/lavinhoque33/revanced-patches/issues/119))
+
 ## [1.58.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.57.0...v1.58.0) (2026-12-03)
 
 ### Features

@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0 or later.
  * Modified by lavinhoque33, 2026-11-13.
  * Modified by lavinhoque33, 2026-12-02.
+ * Modified by lavinhoque33, 2026-12-03.
  * Written by lavinhoque33, 2026-11-12.
  */
 package app.morphe.extension.music.patches.crossfade;
@@ -195,6 +196,22 @@ public class PcmFadeBridgeTest {
 
         assertEquals(0f, PcmFadeBridge.snapshot(player).gain, EPSILON);
         assertArrayEquals(new float[]{0, 0.15625f}, queue(token, 1, 1), EPSILON);
+    }
+
+    @Test
+    public void seekFadeInRisesEvenWhenTheTrackCrossfadeLeftTheProcessorPaused() {
+        Object player = player();
+        Object token = bind(player);
+        negotiate(token, new Object(), 4, 1);
+        PcmFadeBridge.pause(player, true);
+        PcmFadeBridge.setSeekFadeSource(seekFade(1000));
+
+        PcmFadeBridge.flush(token);
+
+        assertArrayEquals("a frozen rise would stay at silence",
+                new float[]{0, 0.15625f}, queue(token, 1, 1), EPSILON);
+        assertArrayEquals(new float[]{0.5f, 0.84375f}, queue(token, 1, 1), EPSILON);
+        assertEquals(1f, queue(token, 1)[0], EPSILON);
     }
 
     @Test

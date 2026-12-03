@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0 or later.
  * Modified by lavinhoque33, 2026-11-13.
  * Modified by lavinhoque33, 2026-12-02.
+ * Modified by lavinhoque33, 2026-12-03.
  * Written by lavinhoque33, 2026-11-12.
  */
 package app.morphe.extension.music.patches.crossfade;
@@ -216,6 +217,9 @@ public final class CrossfadeEngine {
     public void pause(boolean pause) {
         own();
         paused = pause;
+        // A resume is the listener asking for playback. The intent seen when the player was first observed,
+        // which can be a not yet started one, must not turn it into a pause of the output.
+        if (!pause && current != null) current.playIntent = true;
         for (Player player : players) {
             if (player.released) continue;
             if (pause && player.role == Role.DRAINING) retire(player);

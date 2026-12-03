@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
+ * Modified by lavinhoque33, 2026-12-03.
  * Written by lavinhoque33, 2026-12-02.
  */
 package app.morphe.extension.music.patches.crossfade;
@@ -32,6 +33,27 @@ public class FadeIntentTest {
         intent.onPlayWhenReady(true, 3_000);
         assertTrue(intent.consumeResume(3_050));
         assertFalse(intent.consumeResume(3_051));
+    }
+
+    @Test public void aRepeatedResumeRequestKeepsTheFadeInArmed() {
+        intent.onPlayWhenReady(false, 1_000);
+        intent.consumePause(1_010);
+
+        intent.onPlayWhenReady(true, 3_000);
+        intent.onPlayWhenReady(true, 3_005);
+
+        assertTrue("the second request must not cancel the first", intent.consumeResume(3_050));
+    }
+
+    @Test public void aResumeRequestThatRepeatsAfterTheTrackStartedFadesNothing() {
+        intent.onPlayWhenReady(false, 1_000);
+        intent.consumePause(1_010);
+
+        intent.onPlayWhenReady(true, 3_000);
+        assertTrue(intent.consumeResume(3_010));
+        intent.onPlayWhenReady(true, 3_020);
+
+        assertFalse("the track already started", intent.consumeResume(3_030));
     }
 
     @Test public void aNewTrackStartsPlainEvenAfterAPause() {

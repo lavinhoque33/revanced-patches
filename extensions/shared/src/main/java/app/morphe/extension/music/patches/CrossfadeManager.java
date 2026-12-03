@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-11-13.
  * Modified by lavinhoque33, 2026-12-02.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.extension.music.patches;
@@ -244,14 +245,8 @@ public class CrossfadeManager {
         }
 
         public void play(Object player, boolean playing) {
-            // The listener did not ask for this pause or start, so it must not arm a fade.
-            PlaybackFades.beginEngineCall();
-            try {
-                if (PcmFadeBridge.hasProcessor(player)) PcmFadeBridge.pause(player, !playing);
-                ((ExoPlayerAccess) player).patch_setPlayWhenReady(playing);
-            } finally {
-                PlaybackFades.endEngineCall();
-            }
+            if (PcmFadeBridge.hasProcessor(player)) PcmFadeBridge.pause(player, !playing);
+            ((ExoPlayerAccess) player).patch_setPlayWhenReady(playing);
         }
 
         public void select(Object previous, Object current) {

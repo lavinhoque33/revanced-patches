@@ -5,6 +5,7 @@
  * GNU General Public License as published by the Free Software Foundation, either version 3 of the
  * License, or (at your option) any later version.
  *
+ * Modified by lavinhoque33, 2026-12-03.
  * Written by lavinhoque33, 2026-12-02.
  */
 package app.morphe.extension.music.patches.crossfade;
@@ -82,8 +83,6 @@ public final class PlaybackFades {
     private static final WeakHashMap<AudioTrack, TrackFader> FADERS = new WeakHashMap<>();
     private static final TrackFader.Timer TIMER = (delayMs, task) -> Worker.HANDLER.postDelayed(task, delayMs);
 
-    /** The track crossfade drives pauses and starts itself; those are not the listener's. */
-    private static volatile int engineCalls;
     /** The player's work loop is kept awake until then, so that a track that fades out after a pause is fed. */
     private static volatile long holdUntil;
     private static boolean noisyReceiverRegistered;
@@ -105,8 +104,7 @@ public final class PlaybackFades {
 
     /** Injection point: the listener asks the player to play or pause. */
     public static void onPlayWhenReady(boolean play) {
-        if (!Settings.FADE_ON_PAUSE_RESUME.get() || engineCalls > 0) return;
-        if (CrossfadeManager.isTransitioning()) return;
+        if (!Settings.FADE_ON_PAUSE_RESUME.get() || CrossfadeManager.isTransitioning()) return;
 
         registerNoisyReceiver();
         INTENT.onPlayWhenReady(play, now());
@@ -130,15 +128,6 @@ public final class PlaybackFades {
     /** Injection point: a new track loads or playback stops; pending fades belong to the old track. */
     public static void onTrackBoundary() {
         INTENT.onTrackBoundary(now());
-    }
-
-    /** Wraps the track crossfade's own pause and start calls. */
-    public static void beginEngineCall() {
-        engineCalls++;
-    }
-
-    public static void endEngineCall() {
-        engineCalls--;
     }
 
     /**

@@ -41,8 +41,9 @@
   (`ma do ro mu`) is now joined into words (`madoromu`), and the romaji of a line no longer mixes kanji with letters.
 * **YouTube Music – Lyrics:** New **Show live lyrics below track title** setting, off by default, shows the line being
   sung under the song title and artist in the player. It follows the translation and romanization modes of the lyrics
-  panel, opens the **Lyrics** tab when tapped, and stays hidden while lyrics load, for tracks without synced lyrics and
-  while the lyrics panel is open. It needs YouTube Music 9.00 or later.
+  panel, opens the lyrics when tapped (through the **Lyrics** tab, or the **Lyrics** button under the player when
+  there is no tab), and stays hidden while lyrics load, for tracks without synced lyrics and while the lyrics panel
+  is open. It needs YouTube Music 9.00 or later.
 * **YouTube Music – Crossfade:** The **Crossfade** screen has two new settings, off by default and independent of the
   track crossfade. **Fade on pause and resume** fades the volume out over the chosen time when you pause and back in
   when you resume, from 150 ms to 1 s; the player shows the pause at once and a resume during the fade climbs back
@@ -54,6 +55,9 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Lyrics:** **Show Miniplayer Lyrics** did nothing: the miniplayer kept showing the title and
+  artist. It now shows the line being sung in place of the title, with the artist and song in place of the artist,
+  while the track has synced lyrics.
 * **YouTube – Feed, comments and player:** YouTube is testing shorter internal names for the elements of its screens
   (`lockup.e` instead of `lockup.eml`). On accounts of that test the features that find those elements stopped
   working: **Feed card layout**, hiding Shorts shelves, **Search comments**, the comments keyword filter,

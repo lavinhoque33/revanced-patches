@@ -35,6 +35,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
 import app.morphe.extension.music.patches.misc.SongVideoCounterpart.Track;
+import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.utils.Logger;
@@ -120,6 +121,8 @@ final class SongVideoChooser {
 
             dialog.setOnDismissListener(ignored -> finished.countDown());
             shown.set(dialog);
+            // The glass panel when glass menus are on, otherwise the dialog keeps its solid fill.
+            if (GlassMenusPatch.isPatchIncluded()) GlassMenusPatch.onSlideDialog(dialog, layout, activity);
             dialog.show();
         } catch (Exception ex) {
             Logger.printException(() -> "Could not show the version chooser", ex);

@@ -14,6 +14,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -54,6 +55,8 @@ public final class PlayerLiveLyricsView extends LinearLayout implements LyricsMa
     private static final long PLAYING_TICK_MS = 150;
     private static final long WAITING_TICK_MS = 400;
     private static final long COLLAPSED_PLAYER_TICK_MS = 1000;
+    /** The player can gain or lose a Lyrics tab or button while the strip shows, so the tap target is looked up again. */
+    private static final long TAP_TARGET_RECHECK_MS = 2000;
     private static final long LINE_FADE_MS = 160;
     private static final float LINE_FADE_FROM_ALPHA = 0.35f;
     private static final float INSTRUMENTAL_ALPHA = 0.6f;
@@ -77,6 +80,7 @@ public final class PlayerLiveLyricsView extends LinearLayout implements LyricsMa
     /** The frame on screen, null while the strip is hidden. */
     @Nullable
     private StripFrame shown;
+    private long lastTapTargetCheckUptimeMs;
     private boolean running;
     private float styledArtistSizePx;
 
@@ -224,11 +228,11 @@ public final class PlayerLiveLyricsView extends LinearLayout implements LyricsMa
     }
 
     private void show(StripFrame frame) {
-        if (getVisibility() != VISIBLE) {
+        final boolean revealed = getVisibility() != VISIBLE;
+        if (revealed) {
             setVisibility(VISIBLE);
-            // Only a Lyrics tab of the player can be opened from here.
-            setClickable(LyricsPanelInstaller.canOpenLyricsTab());
         }
+        updateTapTarget(revealed);
         applyStyle();
 
         final StripFrame previous = shown;
@@ -244,6 +248,20 @@ public final class PlayerLiveLyricsView extends LinearLayout implements LyricsMa
             fadeIn(frame.instrumental() ? INSTRUMENTAL_ALPHA : 1f);
         } else {
             mainView.setAlpha(frame.instrumental() ? INSTRUMENTAL_ALPHA : 1f);
+        }
+    }
+
+    /** Only a strip with something to open is clickable, so other taps in the title area are left to the player. */
+    private void updateTapTarget(boolean force) {
+        final long now = SystemClock.uptimeMillis();
+        if (!force && now - lastTapTargetCheckUptimeMs < TAP_TARGET_RECHECK_MS) {
+            return;
+        }
+        lastTapTargetCheckUptimeMs = now;
+
+        final boolean canOpen = LyricsPanelInstaller.canOpenLyricsTab();
+        if (isClickable() != canOpen) {
+            setClickable(canOpen);
         }
     }
 

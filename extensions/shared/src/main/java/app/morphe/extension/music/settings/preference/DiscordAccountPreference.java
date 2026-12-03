@@ -11,15 +11,19 @@ package app.morphe.extension.music.settings.preference;
 
 import static app.morphe.extension.shared.utils.StringRef.str;
 
+import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.Preference;
 import android.util.AttributeSet;
+import android.util.Pair;
+import android.widget.LinearLayout;
 
 import app.morphe.extension.music.patches.discordrpc.DiscordAuth;
 import app.morphe.extension.music.patches.discordrpc.DiscordLoginActivity;
 import app.morphe.extension.music.patches.discordrpc.DiscordRpcPatch;
 import app.morphe.extension.music.settings.Settings;
+import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.utils.Utils;
@@ -92,7 +96,7 @@ public class DiscordAccountPreference extends Preference {
             return;
         }
 
-        CustomDialog.create(
+        Pair<Dialog, LinearLayout> logOut = CustomDialog.create(
                 getContext(),
                 // Title.
                 str("morphe_music_discord_rpc_account_title"),
@@ -118,6 +122,9 @@ public class DiscordAccountPreference extends Preference {
                 null,
                 // Dismiss dialog when onNeutralClick.
                 true
-        ).first.show();
+        );
+        // The glass panel when glass menus are on, otherwise the dialog keeps its solid fill.
+        if (GlassMenusPatch.isPatchIncluded()) GlassMenusPatch.onSlideDialog(logOut.first, logOut.second, getContext());
+        logOut.first.show();
     }
 }

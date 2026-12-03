@@ -57,6 +57,9 @@ public final class LyricsPanelInstaller {
     /** Holds the tab strip and the pages of the player tabs. */
     private static final String TABBED_VIEW_ID = "bottom_sheet_tabbed_view";
 
+    /** The action bar under the player, which holds the Lyrics button of a player that has no Lyrics tab. */
+    private static final String ACTION_BAR_ID = "video_action_bar";
+
     static final int TAB_CONTENT_ID = ResourceUtils.getIdentifier(
             ResourceType.ID, "elements_component_holder");
 
@@ -856,25 +859,73 @@ public final class LyricsPanelInstaller {
     }
 
     /**
-     * @return Whether the player has a Lyrics tab to open.
+     * @return Whether the player has something that opens the lyrics: the Lyrics tab, or the Lyrics button of
+     * the action bar on a version whose player has no such tab.
      */
     public static boolean canOpenLyricsTab() {
-        return findAndEnableLyricsTab();
+        Activity activity = Utils.getActivity();
+        return findAndEnableLyricsTabView(activity) != null || findActionBarLyricsButton(activity) != null;
     }
 
     /**
-     * Selects the Lyrics tab of the player.
+     * Opens the lyrics by selecting the Lyrics tab of the player, or by pressing the Lyrics button of the
+     * action bar when the player has no such tab.
      *
-     * @return Whether the tab was found and clicked.
+     * @return Whether the tab or the button was found and clicked.
      */
     public static boolean openLyricsTab() {
         try {
-            View tabView = findAndEnableLyricsTabView(Utils.getActivity());
-            return tabView != null && tabView.performClick();
+            Activity activity = Utils.getActivity();
+            View target = findAndEnableLyricsTabView(activity);
+            if (target == null) {
+                target = findActionBarLyricsButton(activity);
+            }
+            return target != null && target.performClick();
         } catch (Exception ex) {
             Logger.printException(() -> "openLyricsTab failure", ex);
             return false;
         }
+    }
+
+    @Nullable
+    private static View findActionBarLyricsButton(@Nullable Activity activity) {
+        if (activity == null) {
+            return null;
+        }
+        final int actionBarId = ResourceUtils.getIdentifier(ResourceType.ID, ACTION_BAR_ID);
+        String title = lyricsTitle(activity);
+        if (actionBarId == 0 || title == null
+                || !(activity.findViewById(actionBarId) instanceof ViewGroup actionBar)) {
+            return null;
+        }
+        return findClickableWithTitle(actionBar, title);
+    }
+
+    /** The buttons of the action bar are drawn by the app, so the title may only be on their accessibility node. */
+    @Nullable
+    private static View findClickableWithTitle(View view, String title) {
+        if (view.isClickable() && view.getVisibility() == View.VISIBLE && hasTitle(view, title)) {
+            return view;
+        }
+        if (view instanceof ViewGroup group) {
+            for (int i = 0, count = group.getChildCount(); i < count; i++) {
+                View match = findClickableWithTitle(group.getChildAt(i), title);
+                if (match != null) {
+                    return match;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasTitle(View view, String title) {
+        if (isSameTitle(title, view.getContentDescription())
+                || view instanceof TextView text && isSameTitle(title, text.getText())) {
+            return true;
+        }
+        var nodeInfo = view.createAccessibilityNodeInfo();
+        return nodeInfo != null && (isSameTitle(title, nodeInfo.getContentDescription())
+                || isSameTitle(title, nodeInfo.getText()));
     }
 
     @Nullable

@@ -213,7 +213,8 @@ public final class LyricsPresentation {
                 previousText == null ? title : previousText), null, title, artist);
     }
 
-    private static MiniLyricsTimeline timelineFor(Lyrics lyrics, long durationMs) {
+    /** The miniplayer, the media session and the strip share one timeline of the lyrics on hand. */
+    private static synchronized MiniLyricsTimeline timelineFor(Lyrics lyrics, long durationMs) {
         if (timeline == null || lyrics != timelineLyrics || durationMs != timelineDurationMs) {
             timeline = new MiniLyricsTimeline(lyrics.lines(), durationMs);
             timelineLyrics = lyrics;

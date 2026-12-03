@@ -18,6 +18,7 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.getReference
+import app.morphe.patches.music.player.components.ModernMiniPlayerConstructorFingerprint
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC_THIRD_PARTY_LYRICS
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
 import app.morphe.patches.music.utils.patch.PatchList.THIRD_PARTY_LYRICS
@@ -719,6 +720,30 @@ val lyricsPatch = bytecodePatch(
                 index,
                 "invoke-static { v$sessionRegister, v$metadataRegister }, " +
                     "$MINIPLAYER_LYRICS_CLASS->onMediaSessionSetMetadata(Landroid/media/session/MediaSession;Landroid/media/MediaMetadata;)V"
+            )
+        }
+
+        // The miniplayer constructor looks up the title and subtitle of the miniplayer, which is where the lyrics
+        // line is written. The player components patch hooks the same constructor, and every insertion shifts the
+        // matched indices, so the match is resolved again before and after instead of reusing a stale one.
+        ModernMiniPlayerConstructorFingerprint.clearMatch()
+        val miniPlayerMatch = ModernMiniPlayerConstructorFingerprint.matchOrNull()
+        if (miniPlayerMatch != null) {
+            miniPlayerMatch.method.apply {
+                val findViewByIdIndex = miniPlayerMatch.instructionMatches[1].index
+                val parentViewRegister = getInstruction<FiveRegisterInstruction>(findViewByIdIndex).registerC
+
+                addInstruction(
+                    miniPlayerMatch.instructionMatches.first().index,
+                    "invoke-static { v$parentViewRegister }, " +
+                        "$MINIPLAYER_LYRICS_CLASS->onMiniPlayerViewCreated(Landroid/view/View;)V"
+                )
+            }
+            ModernMiniPlayerConstructorFingerprint.clearMatch()
+        } else {
+            printWarn(
+                "Show Miniplayer Lyrics: the miniplayer was not found in ${packageMetadata.versionName}. " +
+                    "The setting has no effect."
             )
         }
 

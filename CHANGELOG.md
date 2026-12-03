@@ -130,9 +130,6 @@
   connection that opens **Settings**.
 * **YouTube Music – Android Auto:** In **Settings**, the row that changes a switch now says **Turn on** or
   **Turn off** instead of a bare **ON** or **OFF**, which looked like the current value.
-* **YouTube Music – Android Auto:** Playlists you created no longer show **Songs unavailable**. Music now answers
-  their page with related playlists only, so the songs are read from the queue of the playlist instead. Songs that
-  are unavailable keep their place.
 * **YouTube Music – Android Auto:** **Home** and **Library** are found by their type instead of their position, so
   they are no longer missing or in the wrong layout when the tabs have another order, such as **Last played** before
   **Library**, or an upgrade or promotion tab. Requesting the same tabs again no longer resets the open folders.

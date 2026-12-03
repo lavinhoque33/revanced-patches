@@ -1,7 +1,6 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-03: browse ID of a source.
  * Modified by lavinhoque33, 2026-11-26
  * Written by lavinhoque33, 2026-11-14.
  */
@@ -41,11 +40,6 @@ final class AndroidAutoPlaylistChildren {
     }
 
     private AndroidAutoPlaylistChildren() {}
-
-    /** The page that lists the songs of a source: an album's own page, else the playlist's, with no parameters. */
-    static String browseId(String sourceId) {
-        return sourceId.startsWith("MPREb_") ? sourceId : "VL" + sourceId;
-    }
 
     static String listId(String account, String sourceId) {
         return LIST_PREFIX + account + "/" + requireId(sourceId);

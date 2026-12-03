@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-02: find a field at any depth and outline a response without reading it.
+ * Modified by lavinhoque33, 2026-12-02: outline a response without reading it.
  * Modified by lavinhoque33, 2026-10-24: ported to the RVX fork (fork extension, version check and utility
  * packages; skipped with a warning before YouTube Music 9.15, where the Android Auto classes differ).
  */
@@ -106,28 +106,6 @@ final class ProtoMessage {
             throw new IllegalArgumentException("Invalid protobuf response", ex);
         }
         return matches;
-    }
-
-    /**
-     * Finds the messages with this field number at any depth, in wire order, without searching inside a match.
-     * Data that is not a protobuf message is skipped instead of failing, because text can sit next to messages.
-     */
-    List<ProtoMessage> descendants(int fieldNumber, int maxDepth) {
-        List<ProtoMessage> matches = new ArrayList<>();
-        collectDescendants(fieldNumber, maxDepth, matches);
-        return matches;
-    }
-
-    private void collectDescendants(int fieldNumber, int depth, List<ProtoMessage> matches) {
-        List<Field> fields = lengthDelimitedFields();
-        if (fields == null) return;
-        for (Field field : fields) {
-            if (field.number == fieldNumber) {
-                matches.add(field.value);
-            } else if (depth > 0) {
-                field.value.collectDescendants(fieldNumber, depth - 1, matches);
-            }
-        }
     }
 
     /** The field numbers of the nested messages, such as {@code 9{58173949{1{58174010{4{49399797}}}}}}, for logs. */

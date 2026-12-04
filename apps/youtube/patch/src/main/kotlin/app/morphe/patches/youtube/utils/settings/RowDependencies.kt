@@ -168,6 +168,7 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(SbSettings.sbCompactSkipButton, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCreateNewSegment, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCreateNewSegmentStep, SbSettings.sbEnabled)
+    enabledWhile(SbSettings.sbNewSegmentAlignment, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCategoryFiller, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCategoryFillerColor, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCategoryHighlight, SbSettings.sbEnabled)

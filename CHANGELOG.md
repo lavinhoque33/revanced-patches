@@ -21,6 +21,12 @@
   available. The settings panel also accepts older Morphe backups without replacing your current Reseam choices.
   Search shows recent queries and lets you open a result in its settings page. Color pickers remember recently used
   colors, and About can copy debug info for an issue report.
+* **YouTube – SponsorBlock:** New **New segment alignment** list in **RVX → SponsorBlock** puts the new segment controls
+  on the left or the right of the player and applies right away, also from search results. Changing the side resets a
+  dragged position, which belongs to the old side. Category rows show how the category is skipped and, like the other
+  SponsorBlock settings, apply a changed behavior or color without reopening the video. A video you opened a moment ago
+  reuses its segments for a few minutes instead of asking the SponsorBlock server again; submitting a segment loads
+  them again. Segments of downloaded videos are stored with the offline index, so the **Offline segments** row is gone.
 
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 

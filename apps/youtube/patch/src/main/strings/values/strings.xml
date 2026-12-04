@@ -268,10 +268,6 @@
     <string name="snack_bar_stroke_color_none">None</string>
     <string name="sponsorblock" translatable="false">SponsorBlock</string>
     <string name="sponsorblock_description">Adds options to enable and configure SponsorBlock, which can skip undesired video segments, such as sponsored content</string>
-    <string name="sponsorblock_new_segment_alignment">New segment alignment</string>
-    <string name="sponsorblock_new_segment_alignment_description">Align new segment window</string>
-    <string name="sponsorblock_new_segment_alignment_left">Left</string>
-    <string name="sponsorblock_new_segment_alignment_right">Right</string>
     <string name="spoof_app_version">Spoof app version</string>
     <string name="spoof_app_version_description">Adds options to spoof the YouTube client version. This can be used to restore old UI elements and features</string>
     <string name="spoof_video_streams">Spoof video streams</string>

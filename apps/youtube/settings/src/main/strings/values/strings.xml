@@ -2912,6 +2912,10 @@ No margins on top and bottom of player"</string>
     <string name="sb_last_vip_check">Sb last vip check</string>
     <string name="sb_local_time_saved_milliseconds">Sb local time saved milliseconds</string>
     <string name="sb_local_time_saved_number_segments">Sb local time saved number segments</string>
+    <string name="sb_new_segment_alignment">New segment alignment</string>
+    <string name="sb_new_segment_alignment_left">Left</string>
+    <string name="sb_new_segment_alignment_right">Right</string>
+    <string name="sb_new_segment_alignment_summary">Side of the player where the new segment controls are shown</string>
     <string name="sb_new_segment_panel_position">Sb new segment panel position</string>
     <string name="sb_private_user_id">Your private user ID</string>
     <string name="sb_private_user_id_summary">The same user ID as SponsorBlock. This should be kept private. This is like a password and should not be shared with anyone. If someone has this, they can impersonate you</string>

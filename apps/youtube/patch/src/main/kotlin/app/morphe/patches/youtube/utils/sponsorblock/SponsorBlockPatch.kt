@@ -22,7 +22,6 @@ import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.morpheOrderPatch
 import app.morphe.patches.shared.overrideResult
-import app.morphe.patches.youtube.YouTubePatchStrings
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.patch.PatchList.SPONSORBLOCK
 import app.morphe.patches.youtube.utils.playercontrols.addTopControl
@@ -53,7 +52,6 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.settings.onAction
-import app.reseam.patch.OptionPreset
 
 private const val SHORTS_SEEKBAR_INTERFACE =
     $$"Lapp/morphe/extension/youtube/sponsorblock/ShortsSponsorBlockController$Seekbar;"
@@ -166,8 +164,6 @@ val sponsorBlockBytecodePatch = patch {
     }
 }
 
-private const val RIGHT = "right"
-
 private val rows = SettingsRows()
 
 @Suppress("unused")
@@ -183,19 +179,6 @@ val sponsorBlockPatch = patch(SPONSORBLOCK.title) {
 
     settings(youtubeSettings) { rows.sections() }
 
-    val newSegmentAlignment = stringOption(
-        key = "NewSegmentAlignment",
-        title = YouTubePatchStrings.sponsorblockNewSegmentAlignment,
-        description = YouTubePatchStrings.sponsorblockNewSegmentAlignmentDescription,
-        default = RIGHT,
-        presets = listOf(
-            OptionPreset(YouTubePatchStrings.sponsorblockNewSegmentAlignmentRight, RIGHT),
-            OptionPreset(YouTubePatchStrings.sponsorblockNewSegmentAlignmentLeft, "left"),
-        ),
-        allowCustom = false,
-        required = true,
-    )
-
     execute {
         /**
          * merge SponsorBlock drawables to main drawables, before the layouts that use them
@@ -206,7 +189,8 @@ val sponsorBlockPatch = patch(SPONSORBLOCK.title) {
             "revanced_sb_drag_handle.xml",
             "revanced_sb_new_segment_background.xml",
             "revanced_sb_skip_sponsor_button_background.xml",
-            "revanced_sb_skip_next.xml"
+            "revanced_sb_skip_next.xml",
+            "revanced_offline_sponsorblock.xml"
         )
         resources.copyResources(
             "youtube/sponsorblock/outline",
@@ -229,15 +213,6 @@ val sponsorBlockPatch = patch(SPONSORBLOCK.title) {
             "revanced_sb_skip_sponsor_button.xml"
         )
         resources.copyResources("youtube/sponsorblock/outline", "layout", "revanced_sb_new_segment.xml")
-
-        if (options[newSegmentAlignment] == "left") {
-            resources.editXml("layout", "revanced_sb_inline_sponsor_overlay") {
-                findByTag("app.morphe.extension.youtube.sponsorblock.ui.NewSegmentLayout").forEach {
-                    it["android:layout_alignParentRight"] = "false"
-                    it["android:layout_alignParentLeft"] = "true"
-                }
-            }
-        }
 
         /**
          * merge XML nodes from the host to their real XML files

@@ -56,6 +56,9 @@ import app.morphe.extension.youtube.settings.VoiceOverTranslationGoogleSettings
 import app.morphe.extension.youtube.settings.VoiceOverTranslationYandexSettings
 import app.morphe.extension.youtube.settings.preference.bindings.SpoofVideoStreamsSideEffects
 import app.morphe.extension.youtube.settings.preference.bindings.WatchHistoryStatus
+import app.morphe.extension.youtube.sponsorblock.bindings.SponsorBlockSettings
+import app.reseam.patch.settings.ChoiceSetting
+import app.reseam.patch.settings.ColorSetting
 import app.reseam.patch.settings.onSummary
 
 /** The rows whose summary RVX picked by their value. */
@@ -71,4 +74,23 @@ internal fun summariseRowsLikeRvx() {
     onSummary(PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuAudioTrack) {
         returnValue(SpoofVideoStreamsPatch.audioTrackMenuUnavailable())
     }
+    sponsorBlockCategories.forEach { (_, color, key) ->
+        onSummary(color) { returnValue(SponsorBlockSettings.categorySummary(string(key))) }
+    }
 }
+
+/** A SponsorBlock category: its skip behavior, its color row and its key in the SponsorBlock API. */
+internal data class SponsorBlockCategory(val behavior: ChoiceSetting, val color: ColorSetting, val key: String)
+
+internal val sponsorBlockCategories = listOf(
+    SponsorBlockCategory(SbSettings.sbCategorySponsor, SbSettings.sbCategorySponsorColor, "sponsor"),
+    SponsorBlockCategory(SbSettings.sbCategorySelfPromo, SbSettings.sbCategorySelfPromoColor, "selfpromo"),
+    SponsorBlockCategory(SbSettings.sbCategoryInteraction, SbSettings.sbCategoryInteractionColor, "interaction"),
+    SponsorBlockCategory(SbSettings.sbCategoryHighlight, SbSettings.sbCategoryHighlightColor, "poi_highlight"),
+    SponsorBlockCategory(SbSettings.sbCategoryIntro, SbSettings.sbCategoryIntroColor, "intro"),
+    SponsorBlockCategory(SbSettings.sbCategoryOutro, SbSettings.sbCategoryOutroColor, "outro"),
+    SponsorBlockCategory(SbSettings.sbCategoryPreview, SbSettings.sbCategoryPreviewColor, "preview"),
+    SponsorBlockCategory(SbSettings.sbCategoryHook, SbSettings.sbCategoryHookColor, "hook"),
+    SponsorBlockCategory(SbSettings.sbCategoryFiller, SbSettings.sbCategoryFillerColor, "filler"),
+    SponsorBlockCategory(SbSettings.sbCategoryMusicOfftopic, SbSettings.sbCategoryMusicOfftopicColor, "music_offtopic"),
+)

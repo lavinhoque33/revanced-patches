@@ -25,18 +25,33 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = true,
             key = "sb_enabled",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_preference_screen_sb"),
         )
     val sbPrivateUserId by
         text(
             default = "",
             key = "sb_private_user_id_Do_Not_Share",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_private_user_id_Do_Not_Share"),
         )
     val sbCreateNewSegmentStep by
         text(
             default = "150",
             key = "sb_create_new_segment_step",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_create_new_segment_step"),
+        )
+    val sbNewSegmentAlignment by
+        choice(
+            default = "RIGHT",
+            choices =
+                listOf(
+                    Choice("LEFT", YouTubeSettingsStrings.sbNewSegmentAlignmentLeft),
+                    Choice("RIGHT", YouTubeSettingsStrings.sbNewSegmentAlignmentRight),
+                ),
+            key = "sb_new_segment_alignment",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_new_segment_alignment"),
         )
     val sbNewSegmentPanelPosition by
         text(
@@ -56,21 +71,28 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = false,
             key = "sb_create_new_segment",
             takesEffect = TakesEffect.IMMEDIATELY,
-            icon = PreferenceIcons.icon("revanced_preference_screen_sb"),
+            icon = PreferenceIcons.icon("sb_create_new_segment"),
         )
     val sbSquareLayout by
-        toggle(default = false, key = "sb_square_layout", takesEffect = TakesEffect.IMMEDIATELY)
+        toggle(
+            default = false,
+            key = "sb_square_layout",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_square_layout"),
+        )
     val sbCompactSkipButton by
         toggle(
             default = false,
             key = "sb_compact_skip_button",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_compact_skip_button"),
         )
     val sbAutoHideSkipButton by
         toggle(
             default = true,
             key = "sb_auto_hide_skip_button",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_auto_hide_skip_button"),
         )
     val sbAutoHideSkipButtonDuration by
         choice(
@@ -90,10 +112,16 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
                 ),
             key = "sb_auto_hide_skip_button_duration",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_auto_hide_skip_button_duration"),
             showValue = false,
         )
     val sbToastOnSkip by
-        toggle(default = true, key = "sb_toast_on_skip", takesEffect = TakesEffect.IMMEDIATELY)
+        toggle(
+            default = true,
+            key = "sb_toast_on_skip",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_toast_on_skip"),
+        )
     val sbToastOnSkipDuration by
         choice(
             default = "FOUR_SECONDS",
@@ -112,6 +140,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
                 ),
             key = "sb_toast_on_skip_duration",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_toast_on_skip_duration"),
             showValue = false,
         )
     val sbToastOnConnectionError by
@@ -119,22 +148,35 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = true,
             key = "sb_toast_on_connection_error",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_toast_on_connection_error"),
         )
     val sbTrackSkipCount by
-        toggle(default = true, key = "sb_track_skip_count", takesEffect = TakesEffect.IMMEDIATELY)
+        toggle(
+            default = true,
+            key = "sb_track_skip_count",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_track_skip_count"),
+        )
     val sbSegmentMinDuration by
-        text(default = "0", key = "sb_min_segment_duration", takesEffect = TakesEffect.IMMEDIATELY)
+        text(
+            default = "0",
+            key = "sb_min_segment_duration",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_min_segment_duration"),
+        )
     val sbVideoLengthWithoutSegments by
         toggle(
             default = false,
             key = "sb_video_length_without_segments",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_video_length_without_segments"),
         )
     val sbApiUrl by
         text(
             default = "https://sponsor.ajay.app",
             key = "sb_api_url",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_api_url"),
         )
     val sbUserIsVip by
         toggle(default = false, key = "sb_user_is_vip", takesEffect = TakesEffect.IMMEDIATELY)
@@ -162,6 +204,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCC00D400,
             key = "sb_sponsor_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_sponsor_color"),
             opacity = true,
             choice = sbCategorySponsor,
         )
@@ -177,6 +220,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCCFFFF00,
             key = "sb_selfpromo_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_selfpromo_color"),
             opacity = true,
             choice = sbCategorySelfPromo,
         )
@@ -192,6 +236,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCCCC00FF,
             key = "sb_interaction_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_interaction_color"),
             opacity = true,
             choice = sbCategoryInteraction,
         )
@@ -207,6 +252,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCCFF1684,
             key = "sb_highlight_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_highlight_color"),
             opacity = true,
             choice = sbCategoryHighlight,
         )
@@ -222,6 +268,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCC395699,
             key = "sb_hook_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_hook_color"),
             opacity = true,
             choice = sbCategoryHook,
         )
@@ -237,6 +284,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCC00FFFF,
             key = "sb_intro_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_intro_color"),
             opacity = true,
             choice = sbCategoryIntro,
         )
@@ -252,6 +300,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCC0202ED,
             key = "sb_outro_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_outro_color"),
             opacity = true,
             choice = sbCategoryOutro,
         )
@@ -267,6 +316,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCC008FD6,
             key = "sb_preview_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_preview_color"),
             opacity = true,
             choice = sbCategoryPreview,
         )
@@ -282,6 +332,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCC7300FF,
             key = "sb_filler_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_filler_color"),
             opacity = true,
             choice = sbCategoryFiller,
         )
@@ -297,6 +348,7 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = 0xCCFF9900,
             key = "sb_music_offtopic_color",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("sb_music_offtopic_color"),
             opacity = true,
             choice = sbCategoryMusicOfftopic,
         )
@@ -319,8 +371,8 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
         )
     val sbSeenGuidelines by
         toggle(default = false, key = "sb_seen_guidelines", takesEffect = TakesEffect.IMMEDIATELY)
-    val sbGuidelines by action(key = "sb_guidelines")
-    val sbImportExport by action(key = "sb_import_export")
-    val sbAboutApi by action(key = "revanced_sb_about_api")
-    val sbStats by action(key = "revanced_sb_stats")
+    val sbGuidelines by action(key = "sb_guidelines", icon = PreferenceIcons.icon("sb_guidelines"))
+    val sbImportExport by action(key = "sb_import_export", icon = PreferenceIcons.icon("sb_import_export"))
+    val sbAboutApi by action(key = "revanced_sb_about_api", icon = PreferenceIcons.icon("revanced_sb_about_api"))
+    val sbStats by action(key = "revanced_sb_stats", icon = PreferenceIcons.icon("revanced_sb_stats"))
 }

@@ -79,7 +79,7 @@ internal fun reactLikeRvxRows() {
     onValidate(SbSettings.sbSegmentMinDuration) { returnValue(SponsorBlockSettings.minDurationProblem(value)) }
     onValidate(SbSettings.sbCreateNewSegmentStep) { returnValue(SponsorBlockSettings.newSegmentStepProblem(value)) }
     onValidate(AlternativeThumbnailsSettings.dearrowVoteTimeStep) { returnValue(SponsorBlockSettings.positiveStepProblem(value)) }
-    onChange(SbSettings.sbCreateNewSegment) { GuidelinesPopup.sponsorBlock(activity) }
+    reactToSponsorBlockChanges()
     onChange(AlternativeThumbnailsSettings.dearrowVoteButton) { GuidelinesPopup.deArrow(activity) }
     onChange(ReturnYouTubeDislikeSettings.rydEnabled) { ReturnYouTubeDislikePatch.onRYDStatusChange() }
     onChange(ReturnYouTubeDislikeSettings.rydDislikePercentage) { ReturnYouTubeDislike.clearAllUICaches() }
@@ -123,4 +123,20 @@ internal fun reactLikeRvxRows() {
     onAction(GeneralOverrideButtonsSettings.externalDownloaderPackageNamePlaylistDialog) { PlaylistDownloaders.show(activity) }
     onAction(GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoDialog) { VideoDownloaders.show(activity) }
     onAction(GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoLongPressDialog) { VideoLongPressDownloaders.show(activity) }
+}
+
+/** The changes of SponsorBlock rows that reach the player and the categories while they are on screen. */
+private fun reactToSponsorBlockChanges() {
+    onChange(SbSettings.sbEnabled) { SponsorBlockSettings.applyToPlayer() }
+    onChange(SbSettings.sbCreateNewSegment) {
+        GuidelinesPopup.sponsorBlock(activity)
+        SponsorBlockSettings.applyToPlayer()
+    }
+    onChange(SbSettings.sbSquareLayout) { SponsorBlockSettings.applyToPlayer() }
+    onChange(SbSettings.sbCompactSkipButton) { SponsorBlockSettings.applyToPlayer() }
+    onChange(SbSettings.sbNewSegmentAlignment) { SponsorBlockSettings.newSegmentAlignmentChanged(previous) }
+    sponsorBlockCategories.forEach { (behavior, color, _) ->
+        onChange(behavior) { SponsorBlockSettings.categoryChanged() }
+        onChange(color) { SponsorBlockSettings.categoryChanged() }
+    }
 }

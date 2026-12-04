@@ -17,6 +17,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 
 import app.morphe.extension.shared.ui.CustomDialog;
@@ -24,6 +25,8 @@ import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.sponsorblock.objects.CategoryBehaviour;
 import app.morphe.extension.youtube.sponsorblock.objects.SegmentCategory;
+import app.morphe.extension.youtube.sponsorblock.ui.NewSegmentAlignment;
+import app.morphe.extension.youtube.sponsorblock.ui.SponsorBlockViewController;
 import app.reseam.runtime.Export;
 
 public class SponsorBlockSettings {
@@ -31,6 +34,68 @@ public class SponsorBlockSettings {
      * Minimum length a SB user id must be, as set by SB API.
      */
     private static final int SB_PRIVATE_USER_ID_MINIMUM_LENGTH = 30;
+
+    /**
+     * Injection point. Applies a changed SponsorBlock setting to the controls that are already on screen.
+     */
+    @Export
+    public static void applyToPlayer() {
+        if (!SbSettings.sbEnabled.getValue()) {
+            SponsorBlockViewController.hideAll();
+            SegmentPlaybackController.clearData();
+        } else if (!SbSettings.sbCreateNewSegment.getValue()) {
+            SponsorBlockViewController.hideNewSegmentLayout();
+        }
+
+        SponsorBlockViewController.updateLayout();
+    }
+
+    /**
+     * Injection point. Called with the stored side before the change, after the new side is saved.
+     */
+    @Export
+    public static void newSegmentAlignmentChanged(@NonNull String previousAlignment) {
+        resetPanelPositionOnNewSide(previousAlignment);
+        applyToPlayer();
+    }
+
+    /**
+     * The saved position of the new segment panel is relative to the side it was aligned to,
+     * so a new side puts the panel back at its default position.
+     */
+    public static void resetPanelPositionOnNewSide(@NonNull String previousAlignment) {
+        NewSegmentAlignment alignment = SettingValues.enumValue(SbSettings.sbNewSegmentAlignment,
+                NewSegmentAlignment.class);
+        if (!alignment.name().equals(previousAlignment)) {
+            SbSettings.sbNewSegmentPanelPosition.reset();
+        }
+    }
+
+    /**
+     * Injection point. The behavior and the color of a category are read from the settings once,
+     * so a changed category is loaded again for the segments of the next video and the seekbar.
+     */
+    @Export
+    public static void categoryChanged() {
+        SegmentCategory.loadAllCategoriesFromSettings();
+        SponsorBlockViewController.updateLayout();
+    }
+
+    /**
+     * Injection point. The summary of a category row: the skip behavior, then what the category is for.
+     */
+    @Export
+    @NonNull
+    public static String categorySummary(@NonNull String categoryKey) {
+        SegmentCategory category = Objects.requireNonNull(SegmentCategory.byCategoryKey(categoryKey));
+        // SegmentCategory.behaviour is only loaded once a category is used, the setting is always current.
+        CategoryBehaviour behaviour = CategoryBehaviour.byReVancedKeyValue(category.behaviorSetting.getValue());
+        if (behaviour == null) {
+            behaviour = category.behaviour;
+        }
+
+        return behaviour.description.get() + '\n' + category.description.get();
+    }
 
     public static void importDesktopSettings(@NonNull String json) {
         Utils.verifyOnMainThread();

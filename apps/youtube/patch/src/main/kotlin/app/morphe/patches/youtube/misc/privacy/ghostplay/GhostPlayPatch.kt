@@ -179,11 +179,24 @@ private fun installTrackingGuards(): Boolean {
         .all.lastOrNull() ?: return false
     if (cleanup.index != cleanupIndex) return false
     val reset = cleanup.next { opcode(Opcode.IPUT_BOOLEAN) }
+    // The skip jumps to the cleanup call, so the value the reset stores must already be set on that path, or ART
+    // rejects the method. When the reset's value is written before the cleanup, guard right after that write.
+    val segmentOpen = reset.writer(1)
+    val openIndex = runCatching { segmentOpen.index }.getOrNull() ?: return false
+    val guard = if (openIndex > cleanupIndex) {
+        enter.next { opcode(first) }
+    } else {
+        // Only the "already released" early return may run calls before the guard.
+        val released = (enterIndex + 1 until openIndex).lastOrNull { body[it].opcode == Opcode.RETURN_VOID }
+            ?: enterIndex
+        if (openIndex <= enterIndex || (released + 1 until openIndex).any { body[it].methodRef != null }) return false
+        segmentOpen
+    }
     val ghostSegment = stats3Segment.reserveLocal("skipWatchTimeLog", "Z")
 
     stats2Ping.before { whenTrue(GhostPlayPatch.shouldBlockStats(thisObject.field(stats2Id))) { returnVoid() } }
     stats2LogEvent.before { whenTrue(GhostPlayPatch.shouldBlockStats(thisObject.field(stats2Id))) { returnVoid() } }
-    enter.next { opcode(first) }.after {
+    guard.after {
         whenTrue(GhostPlayPatch.shouldBlockStats(thisObject.field(stats3Id))) {
             local(ghostSegment).assign(bool(true))
             jumpTo(cleanup)

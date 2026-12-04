@@ -256,8 +256,9 @@ private fun convertYouTube(context: Context, stored: Stored, fromBackup: Boolean
 private val OBSOLETE_YOUTUBE_CLIENTS =
     setOf("ANDROID_XR_SABR", "ANDROID_XR_DASH", "ANDROID_XR_EXPERIMENTAL", "VISIONOS_1_03", "VISIONOS_1_06_AV1")
 
+// Hide status bar keeps the fork's `revanced_` key since its stage 2 port.
 private val YOUTUBE_RENAMED_SETTINGS =
-    listOf("copy_comments", "copy_select_text", "copy_video_title", "hide_status_bar", "miniplayer_glass")
+    listOf("copy_comments", "copy_select_text", "copy_video_title", "miniplayer_glass")
 private val CURRENT_MINIPLAYERS = setOf("MODERN_4", "MINIMAL_BAR", "MINIMAL_BAR_2", "DISABLED")
 
 private fun Stored.renamePlaylistSetting(suffix: String, default: Boolean, fromBackup: Boolean) {

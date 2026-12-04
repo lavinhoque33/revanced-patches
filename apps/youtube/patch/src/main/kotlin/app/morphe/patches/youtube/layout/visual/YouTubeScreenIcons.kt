@@ -65,8 +65,9 @@ internal fun installSettingsIconRows() {
     icon.captureArgumentAs("page", 0, PAGE).before {
         local(pageKey).assign(capture("page").callVirtual(PAGE, "getId", "()$STRING"))
     }
+    // Runs after the move-result, so the invoke keeps its result register.
     icon.next { invokeVirtual { owner(LIST_ITEM); name("icon") } }
-        .captureArgumentAs("row", 0, LIST_ITEM).after {
+        .next { resultOf() }.captureAs("row", LIST_ITEM).after {
             SettingsIcons.applyRow(param(0), capture("row"), local(pageKey), param(1), bool(true))
         }
 }

@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 
 package app.morphe.extension.shared.settings;
 
@@ -33,6 +33,7 @@ public class SettingsMigrationTest {
     private static final String SHORTS_DIMMING = "revanced_hide_shorts_dimming";
     private static final String MUSIC_SHORTCUT = "revanced_settings_shortcut";
     private static final String MUSIC_DUCKING = "morphe_music_disable_audio_ducking";
+    private static final String HIDE_STATUS_BAR = "revanced_hide_status_bar";
 
     private Context context;
     private SharedPreferences oldStore;
@@ -93,6 +94,16 @@ public class SettingsMigrationTest {
         assertTrue(newStore.getBoolean(MUSIC_SHORTCUT, false));
         assertTrue(newStore.getBoolean(MUSIC_DUCKING, false));
         assertFalse(newStore.contains(SHORTS_DIMMING));
+    }
+
+    @Test
+    public void youtubeHideStatusBarKeepsTheForkKey() {
+        oldStore.edit().putBoolean(HIDE_STATUS_BAR, true).apply();
+
+        SettingsMigration.moveMorpheYouTubeSettings(context);
+
+        assertTrue(newStore.getBoolean(HIDE_STATUS_BAR, false));
+        assertFalse(newStore.contains("morphe_hide_status_bar"));
     }
 
     @Test

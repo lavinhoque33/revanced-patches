@@ -5,6 +5,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3801
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.extension.youtube.patches;
@@ -18,7 +19,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.regex.Pattern;
+import app.morphe.extension.shared.utils.ElementTemplates;
 import app.morphe.extension.shared.utils.ByteTrieSearch;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
@@ -30,7 +31,6 @@ import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.UriTempla
 
 /** Upstream template-cache helpers shared with the two-row video action bar. */
 final class FeedCardLayoutPatch {
-    private static final Pattern TEMPLATE_SUFFIX_PATTERN = Pattern.compile("-\\w+");
     private static final long TEMPLATE_LOOKUP_INTERVAL_MILLIS = 10_000;
     private static final long TEMPLATE_CONFIRM_INTERVAL_MILLIS = 1000;
     /**
@@ -114,7 +114,7 @@ final class FeedCardLayoutPatch {
                                             && WireFormat.getTagWireType(entryTag)
                                             == WireFormat.WIRETYPE_LENGTH_DELIMITED) {
                                         String key = entry.readString();
-                                        if (isTemplate(key, name)) {
+                                        if (ElementTemplates.isTemplateUri(key, name)) {
                                             cached.add(key);
                                         }
                                     } else {
@@ -197,12 +197,4 @@ final class FeedCardLayoutPatch {
         return builder.build();
     }
 
-    private static boolean isTemplate(String uri, String template) {
-        if (!uri.startsWith(template)) {
-            return false;
-        }
-        final int hashStart = uri.indexOf('|', template.length());
-        return hashStart == template.length() || (hashStart > 0
-                && TEMPLATE_SUFFIX_PATTERN.matcher(uri.substring(template.length(), hashStart)).matches());
-    }
 }

@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-03.
  * Copyright (C) 2026 anddea
  *
  * This file is part of the revanced-patches project:
@@ -45,6 +46,7 @@ package app.morphe.patches.youtube.utils.pip
 import app.morphe.extension.youtube.utils.bindings.VideoUtils
 import app.morphe.patches.shared.overrideResult
 import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_45_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.patch
@@ -56,8 +58,11 @@ val pipStateHookPatch = patch {
         // YouTube 21.39: PiP entry method signature changed (returns Z); use the V2 fingerprint.
         val pipAllowedCheck =
             if (is_21_04_or_greater) {
-                if (pipPlaybackModernFingerprint.all.isNotEmpty()) pipPlaybackModernFingerprintMatch2
-                else pipPlaybackModernV2FingerprintMatch2
+                when {
+                    pipPlaybackModernFingerprint.all.isNotEmpty() -> pipPlaybackModernFingerprintMatch2
+                    is_21_45_or_greater -> pipPlaybackModernV3FingerprintMatch2
+                    else -> pipPlaybackModernV2FingerprintMatch2
+                }
             } else pipPlaybackFingerprintMatch4
 
         pipAllowedCheck.previous { opcode(Opcode.MOVE_RESULT) }

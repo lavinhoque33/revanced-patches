@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-03.
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -27,13 +28,13 @@ import app.morphe.extension.youtube.patches.utils.ProtoNode;
 import android.net.Uri;
 import android.view.View;
 import android.view.ViewGroup;
-import app.morphe.extension.shared.patches.components.Filter;
+import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.shared.NavigationBar.NavigationButton;
 
 @SuppressWarnings("unused")
-public final class LayoutComponentsFilter extends Filter {
+public final class LayoutComponentsFilter extends LazyBufferFilter {
     private static final String ACCOUNT_HEADER_PATH = "account_header.";
     private static final String HANDLE_PATH = "|CellType|ContainerType|ContainerType|ContainerType|TextType|";
 
@@ -78,7 +79,7 @@ public final class LayoutComponentsFilter extends Filter {
     }
 
     @Override
-    public boolean isFiltered(String path, String identifier, String allValue, byte[] buffer,
+    public boolean isFilteredLazy(String path, String identifier, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
         if (matchedGroup == postDislikeButton || matchedGroup == postCommentsPreview) {
             return true;

@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-03.
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -30,7 +31,7 @@ import java.util.stream.Stream;
 
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroupList;
-import app.morphe.extension.shared.patches.components.Filter;
+import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.BufferAsciiStrings;
 import app.morphe.extension.shared.patches.components.FilterGroup.FilterGroupResult;
 import app.morphe.extension.youtube.patches.utils.ProtoNode;
@@ -46,7 +47,7 @@ import app.morphe.extension.youtube.utils.ExtendedUtils;
 import app.reseam.runtime.Export;
 
 @SuppressWarnings({"deprecation", "unused", "FieldCanBeLocal"})
-public final class FeedComponentsFilter extends Filter {
+public final class FeedComponentsFilter extends LazyBufferFilter {
     /**
      * Browse id of the community page of a channel, which shows only community posts.
      */
@@ -658,10 +659,11 @@ public final class FeedComponentsFilter extends Filter {
     }
 
     @Override
-    public boolean isFiltered(String path, String accessibility, String allValue, byte[] buffer,
+    public boolean isFilteredLazy(String path, String accessibility, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
         if (matchedGroup == channelProfileSubscribeButton) {
-            return isChannelProfileSubscribeButtonHidden(path, buffer, new BufferAsciiStrings(buffer));
+            byte[] bytes = buffer.get();
+            return isChannelProfileSubscribeButtonHidden(path, bytes, new BufferAsciiStrings(bytes));
         }
 
         if (matchedGroup == chipBar) {
@@ -677,7 +679,7 @@ public final class FeedComponentsFilter extends Filter {
         }
 
         if (matchedGroup == compactChannelMusicBanner) {
-            return youtubeMusicChannelLink.check(buffer).isFiltered();
+            return youtubeMusicChannelLink.check(buffer.get()).isFiltered();
         }
 
         if (matchedGroup == communityPosts) {
@@ -721,10 +723,11 @@ public final class FeedComponentsFilter extends Filter {
             ExpandableCardStyle style = SettingValues.enumValue(FeedSettings.hideExpandableCard, ExpandableCardStyle.class);
             return switch (style) {
                 case HIDE_ALL -> true;
-                case HIDE_PRODUCT_ONLY -> productCardBuffer.check(buffer).isFiltered();
-                case HIDE_SUMMARY_ONLY -> summaryCardBuffer.check(buffer).isFiltered();
+                case HIDE_PRODUCT_ONLY -> productCardBuffer.check(buffer.get()).isFiltered();
+                case HIDE_SUMMARY_ONLY -> summaryCardBuffer.check(buffer.get()).isFiltered();
                 case HIDE_PRODUCT_AND_SUMMARY ->
-                        productCardBuffer.check(buffer).isFiltered() || summaryCardBuffer.check(buffer).isFiltered();
+                        productCardBuffer.check(buffer.get()).isFiltered()
+                                || summaryCardBuffer.check(buffer.get()).isFiltered();
                 default -> false;
             };
         }
@@ -736,11 +739,11 @@ public final class FeedComponentsFilter extends Filter {
         // Both shelf types need the page exemptions in hideShelves().
         if (matchedGroup == carouselShelves || matchedGroup == forYouShelf) {
             if (contentIndex == 0) {
-                return playablesBuffer.check(buffer).isFiltered()
-                        || ticketShelfBuffer.check(buffer).isFiltered()
+                return playablesBuffer.check(buffer.get()).isFiltered()
+                        || ticketShelfBuffer.check(buffer.get()).isFiltered()
                         // The movies of the Movies page are its content.
                         || (!MOVIES_PAGE_BROWSE_ID.equals(browseId)
-                        && movieShelfBuffer.check(buffer).isFiltered())
+                        && movieShelfBuffer.check(buffer.get()).isFiltered())
                         || (!carouselShelfExceptions.matches(path) && hideShelves());
             }
             return false;
@@ -752,7 +755,7 @@ public final class FeedComponentsFilter extends Filter {
                 return false;
             }
 
-            if (!inviteToMessageCardBuffer.check(buffer).isFiltered()) {
+            if (!inviteToMessageCardBuffer.check(buffer.get()).isFiltered()) {
                 return false;
             }
 
@@ -763,17 +766,17 @@ public final class FeedComponentsFilter extends Filter {
         if (matchedGroup == liveStream) {
             // Only check the whole lockup. The buffers of its nested components include
             // a shared list of icon names that also has the 'LIVE' badge icon.
-            return isLockupRoot(path) && liveStreamBuffer.check(buffer).isFiltered();
+            return isLockupRoot(path) && liveStreamBuffer.check(buffer.get()).isFiltered();
         }
 
         if (matchedGroup == videoLabels) {
-            return ExtendedUtils.IS_20_31_OR_GREATER && videoLabelsGroupList.check(buffer).isFiltered();
+            return ExtendedUtils.IS_20_31_OR_GREATER && videoLabelsGroupList.check(buffer.get()).isFiltered();
         }
 
         if (matchedGroup == videoMetadataLabels) {
             // Only the label itself, and not a larger part of the metadata that contains a label.
-            return new BufferAsciiStrings(buffer).getStrings().startsWith("badge.e")
-                    && videoLabelsGroupList.check(buffer).isFiltered();
+            return new BufferAsciiStrings(buffer.get()).getStrings().startsWith("badge.e")
+                    && videoLabelsGroupList.check(buffer.get()).isFiltered();
         }
 
         if (matchedGroup == videoRecommendationLabels) {

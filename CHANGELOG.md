@@ -2,6 +2,11 @@
 
 ### Features
 
+* **YouTube and YouTube Music – Network proxy:** Adds an optional HTTP or HTTPS proxy for app and patch requests on
+  supported versions. Set it up in **RVX → Miscellaneous** and restart the app to apply changes.
+* **YouTube – Copy text:** Recognizes text in both older and newer layouts without replacing its formatting.
+* **YouTube and YouTube Music – Spoof video streams:** Improves Mobile Web playback and falls back if the WebView
+  cannot run it. Adds an optional reminder when the preferred client repeatedly fails and another client works.
 * **YouTube Music – Settings shortcut:** New **Show settings shortcut** setting in **RVX → General**, off by default,
   adds a settings button next to your profile picture. Tap it for the YouTube Music settings; touch and hold it for the
   RVX settings. The button draws the same gear as the app, in the Regular or Bold icon style. The shortcut changes no

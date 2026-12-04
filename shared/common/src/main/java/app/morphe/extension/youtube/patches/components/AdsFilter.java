@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-03.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
  *
@@ -19,7 +20,7 @@ import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ElementMo
 import app.morphe.extension.youtube.patches.utils.FeedVideoCards;
 
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
-import app.morphe.extension.shared.patches.components.Filter;
+import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.youtube.patches.spoof.SpoofOSNamePatch;
 import app.reseam.runtime.Export;
@@ -38,7 +39,7 @@ import app.reseam.runtime.Export;
  * (Path does not contain an Identifier)
  */
 @SuppressWarnings("unused")
-public final class AdsFilter extends Filter {
+public final class AdsFilter extends LazyBufferFilter {
 
     /**
      * Injection point for Premium promotions delivered as feed cards.
@@ -210,10 +211,10 @@ public final class AdsFilter extends Filter {
     }
 
     @Override
-    public boolean isFiltered(String path, String identifier, String allValue, byte[] buffer,
+    public boolean isFilteredLazy(String path, String identifier, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
         if (matchedGroup == creatorStoreShelf) {
-            return contentIndex == 0 && creatorStoreShelfBuffer.check(buffer).isFiltered();
+            return contentIndex == 0 && creatorStoreShelfBuffer.check(buffer.get()).isFiltered();
         }
         return true;
     }

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -96,7 +98,7 @@ public final class KeywordContentFilter extends BufferPhraseFilter {
 
     private final StringFilterGroup commentsFilter = new StringFilterGroup(
             FeedVideoFilterSettings.hideKeywordContentComments,
-            "comment_thread.eml"
+            "comment_thread.e"
     );
 
     /**
@@ -319,14 +321,14 @@ public final class KeywordContentFilter extends BufferPhraseFilter {
 
     @Override
     @Nullable
-    protected String matchBuffer(byte[] buffer, StringFilterGroup matchedGroup) {
+    protected String matchBuffer(Buffer buffer, StringFilterGroup matchedGroup) {
         StringTrieSearch search = keywordSearch;
         if (search == null) {
             return null;
         }
 
         try {
-            ElementModel model = findModel(Element.parseFrom(buffer));
+            ElementModel model = findModel(Element.parseFrom(buffer.get()));
             if (model == null) {
                 return null;
             }

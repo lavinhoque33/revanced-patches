@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.patches.youtube.utils.playertype
 
 import app.morphe.extension.youtube.patches.utils.bindings.PlayerTypeHookPatch
@@ -12,6 +14,8 @@ import app.morphe.patches.youtube.utils.extension.Constants.COMPONENTS_PATH
 import app.morphe.patches.youtube.utils.extension.Constants.SHARED_PATH
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.litho.lithoFilterPatch
+import app.morphe.patches.youtube.utils.playservice.is_21_41_or_greater
+import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.reelWatchPlayer
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.reseam.patch.addMethod
@@ -19,6 +23,7 @@ import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
+import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
@@ -42,6 +47,7 @@ val playerTypeHookPatch = patch {
         sharedResourceIdPatch,
         lithoFilterPatch,
         legacyPlayerStatePatch,
+        versionCheckPatch,
     )
 
     execute {
@@ -78,7 +84,13 @@ val playerTypeHookPatch = patch {
             exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
             returns("V")
             params(PlayerTypeEnumFingerprint.descriptor)
-            custom { owner.endsWith("/YouTubePlayerOverlaysLayout;") }
+            custom {
+                if (is_21_41_or_greater) {
+                    owner == "Lcom/google/android/apps/youtube/app/player/YouTubePlayerViewNotForReflection;"
+                } else {
+                    owner.endsWith("/YouTubePlayerOverlaysLayout;")
+                }
+            }
         }
 
         addInMorpheOrder(PlayerOverlaysSetPlayerTypeFingerprint, PlayerTypeHookPatch.setPlayerType) {
@@ -109,26 +121,37 @@ val playerTypeHookPatch = patch {
             returns("V")
             exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
             params(controlStateType.owner)
-            opcodeSequence(
-                Opcode.IF_EQZ,
-                Opcode.IGET_OBJECT,
-                Opcode.IGET_OBJECT,
-                Opcode.IF_NE,
-            )
-            custom {
-                instructions.any { it.opcode == Opcode.INVOKE_VIRTUAL && it.methodRef?.name == "equals" }
+            if (is_21_41_or_greater) {
+                literals(
+                    requireNotNull(resources.id("string", "accessibility_play")).toLong(),
+                    requireNotNull(resources.id("string", "accessibility_pause")).toLong(),
+                )
+                accesses { owner(controlStateType.owner) }
+            } else {
+                opcodeSequence(Opcode.IF_EQZ, Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.IF_NE)
+                custom {
+                    instructions.any { it.opcode == Opcode.INVOKE_VIRTUAL && it.methodRef?.name == "equals" }
+                }
             }
         }
 
-        val videoStateField = dynamicVideoStateFingerprint.point {
-            opcode(Opcode.IF_EQZ)
-            then { opcode(Opcode.IGET_OBJECT) }
-            then { opcode(Opcode.IGET_OBJECT) }
-            then { opcode(Opcode.IF_NE) }
-        }.previous { opcode(Opcode.IGET_OBJECT) }.previous { opcode(Opcode.IGET_OBJECT) }.field()
+        val videoStateField = if (is_21_41_or_greater) {
+            dynamicVideoStateFingerprint.point {
+                opcode(Opcode.IGET_OBJECT)
+                field { owner(controlStateType.owner) }
+                where { fieldRef?.fieldType?.startsWith("L") == true }
+            }.field()
+        } else {
+            dynamicVideoStateFingerprint.point {
+                opcode(Opcode.IF_EQZ)
+                then { opcode(Opcode.IGET_OBJECT) }
+                then { opcode(Opcode.IGET_OBJECT) }
+                then { opcode(Opcode.IF_NE) }
+            }.previous { opcode(Opcode.IGET_OBJECT) }.previous { opcode(Opcode.IGET_OBJECT) }.field()
+        }
 
         dynamicVideoStateFingerprint.before {
-            PlayerTypeHookPatch.setVideoState(param(0).field(videoStateField))
+            whenNotNull(param(0)) { PlayerTypeHookPatch.setVideoState(param(0).field(videoStateField)) }
         }
 
         // endregion

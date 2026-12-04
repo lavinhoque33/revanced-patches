@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.patches.youtube.utils.patch
 
 import app.morphe.patches.youtube.YouTubePatchStrings
@@ -61,6 +63,7 @@ internal enum class PatchList(
     OPEN_LINKS_EXTERNALLY(YouTubePatchStrings.openLinksExternally, YouTubePatchStrings.openLinksExternallyDescription),
     OVERLAY_BUTTONS(YouTubePatchStrings.overlayButtons, YouTubePatchStrings.overlayButtonsDescription),
     OVERRIDE_YOUTUBE_MUSIC_BUTTONS(YouTubePatchStrings.overrideYoutubeMusicButtons, YouTubePatchStrings.overrideYoutubeMusicButtonsDescription),
+    NETWORK_PROXY(YouTubePatchStrings.networkProxy, YouTubePatchStrings.networkProxyDescription),
     PICTURE_IN_PICTURE_BUTTON(YouTubePatchStrings.pictureInPictureButton, YouTubePatchStrings.pictureInPictureButtonDescription),
     PLAYBACK_BUFFER(YouTubePatchStrings.playbackBuffer, YouTubePatchStrings.playbackBufferDescription),
     PLAYBACK_IN_FEEDS(YouTubePatchStrings.playbackInFeeds, YouTubePatchStrings.playbackInFeedsDescription),

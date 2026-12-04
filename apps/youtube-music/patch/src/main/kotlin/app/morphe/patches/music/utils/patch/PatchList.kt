@@ -36,6 +36,7 @@ internal enum class PatchList(
     HIDE_OVERLAY_FILTER(MusicPatchStrings.hideOverlayFilter, MusicPatchStrings.hideOverlayFilterDescription),
     HIDE_PLAYER_OVERLAY_FILTER(MusicPatchStrings.hidePlayerOverlayFilter, MusicPatchStrings.hidePlayerOverlayFilterDescription),
     NAVIGATION_BAR_COMPONENTS(MusicPatchStrings.navigationBarComponents, MusicPatchStrings.navigationBarComponentsDescription),
+    NETWORK_PROXY(MusicPatchStrings.networkProxy, MusicPatchStrings.networkProxyDescription),
     PLAYER_COMPONENTS(MusicPatchStrings.playerComponents, MusicPatchStrings.playerComponentsDescription),
     POTOKEN_PROVIDER(MusicPatchStrings.potokenProvider, MusicPatchStrings.potokenProviderDescription),
     REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS(MusicPatchStrings.removeBackgroundPlaybackRestrictions, MusicPatchStrings.removeBackgroundPlaybackRestrictionsDescription),

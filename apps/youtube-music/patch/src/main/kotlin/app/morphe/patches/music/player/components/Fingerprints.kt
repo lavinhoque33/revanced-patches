@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-03.
  * Copyright (C) 2026 anddea
  *
  * This file is part of the revanced-patches project:
@@ -62,6 +63,7 @@ import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.descriptor
+import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.isSet
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
@@ -312,11 +314,13 @@ internal val ModernMiniPlayerDefaultTextFingerprint = method("ModernMiniPlayerDe
     literals(getResourceId(ResourceType.STRING, "mini_player_default_text"))
 }
 
+private val playerPageBehavior = klass("Lcom/google/android/apps/youtube/music/watchpage/ui/PlayerPageBehavior;")
+
 /**
  * Matches the player-page motion handler which must be bypassed for swipe dismissal on 9.00+.
  */
-internal val PlayerPageBehaviorFingerprint = method("PlayerPageBehaviorFingerprint") {
-    inClass(klass("Lcom/google/android/apps/youtube/music/watchpage/ui/PlayerPageBehavior;"))
+internal val PlayerPageBehaviorFingerprint = methods("PlayerPageBehaviorFingerprint") {
+    inClass(playerPageBehavior)
     exactFlags(AccessFlags.FINAL)
     params()
     returns("V")
@@ -325,6 +329,31 @@ internal val PlayerPageBehaviorFingerprint = method("PlayerPageBehaviorFingerpri
         Opcode.IPUT_BOOLEAN,
         Opcode.RETURN_VOID
     )
+}
+
+private fun playerPageTouchMethod(methodName: String) = method("PlayerPageBehavior.$methodName") {
+    inClass(playerPageBehavior)
+    name(methodName)
+    returns("Z")
+    params("Landroidx/coordinatorlayout/widget/CoordinatorLayout;", "Landroid/view/View;", "Landroid/view/MotionEvent;")
+}
+
+internal val playerPageInterceptTouch = playerPageTouchMethod("onInterceptTouchEvent")
+internal val playerPageTouch = playerPageTouchMethod("onTouchEvent")
+
+// 9.43+ inlines the setter. Identify the flag from the guard immediately before the motion detector.
+internal val playerPageMotionGuard = playerPageInterceptTouch.point {
+    opcode(Opcode.IGET_BOOLEAN)
+    field { owner(playerPageBehavior.descriptor); type("Z") }
+    then { opcode(Opcode.IF_EQZ) }
+    then {
+        opcode(Opcode.IGET_OBJECT)
+        where { fieldRef?.definingClass == playerPageBehavior.descriptor }
+    }
+    then { invokeVirtual { params("Landroid/view/MotionEvent;"); returns("V") } }
+}.previous {
+    opcode(Opcode.IGET_BOOLEAN)
+    field { owner(playerPageBehavior.descriptor); type("Z") }
 }
 
 internal val miniPlayerConstructorFingerprint = method("miniPlayerConstructorFingerprint") {

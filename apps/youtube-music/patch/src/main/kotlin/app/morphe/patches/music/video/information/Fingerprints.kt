@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 anddea
+ * Modified by lavinhoque33, 2026-12-03.
  *
  * This file is part of the revanced-patches project:
  * https://github.com/anddea/revanced-patches
@@ -106,11 +107,9 @@ internal val ModernVideoIdFingerprint = method("ModernVideoIdFingerprint") {
     }
 }
 
+// 9.45 can send the event through the active player instead of reading the director field.
 internal val ModernPlayerControllerSetTimeReferenceFingerprint = method("ModernPlayerControllerSetTimeReferenceFingerprint") {
-    opcodeSequence(
-        Opcode.INVOKE_DIRECT_RANGE,
-        Opcode.IGET_OBJECT
-    )
+    returns("V")
     stringsStartingWith("Media progress reported outside media playback: ")
 }
 

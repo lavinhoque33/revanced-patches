@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.extension.shared.utils;
 
 import android.app.Activity;
@@ -27,7 +29,8 @@ public class ResourceUtils extends Utils {
     public static Context getActivityOrContext() {
         if (useActivityContextIfAvailable) {
             Activity activity = getActivity();
-            if (activity != null) {
+            // The Activity constructor hook can run before Activity.attach sets a base context.
+            if (activity != null && activity.getBaseContext() != null) {
                 return activity;
             }
         }

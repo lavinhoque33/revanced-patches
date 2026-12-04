@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.interaction.reload
@@ -14,6 +14,8 @@ import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.paramsLike
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
@@ -71,20 +73,27 @@ internal val MiniAppOpenYtContentCommandEndpointFingerprint2139Match8 = MiniAppO
     then(within = ANYWHERE) { invoke(Opcode.INVOKE_VIRTUAL) { params(); returns("V") } }
 }
 
+private val appWatchDescriptorToString = method("AppWatchDescriptor.toString") {
+    name("toString")
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("Ljava/lang/String;")
+    params()
+    strings("AppWatchDescriptor{watchDescriptor=")
+}
+
+// The synthetic dispatch branch was inverted in 21.45; identify the copied back-button policy instead.
 internal val BackButtonFinishActivityOnNewVideoIntentFingerprint = method("BackButtonFinishActivityOnNewVideoIntentFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
-    paramsLike("L")
-    opcodeSequence(
-        Opcode.IGET,
-        Opcode.IF_EQZ,
-        Opcode.RETURN_VOID,
-        Opcode.IGET_OBJECT,
-        Opcode.CHECK_CAST,
-        Opcode.IGET_OBJECT,
-        Opcode.INVOKE_INTERFACE,
-        Opcode.MOVE_RESULT_OBJECT,
-        Opcode.CHECK_CAST,
-        Opcode.IGET_OBJECT,
-    )
+    params(appWatchDescriptorToString.owner)
+    custom {
+        val code = instructions
+        (1 until code.lastIndex - 1).any { index ->
+            code[index].opcode == Opcode.INVOKE_VIRTUAL &&
+                code[index].methodRef?.proto == "()Z" &&
+                code[index - 1].opcode == Opcode.IGET_OBJECT &&
+                code[index + 1].opcode == Opcode.MOVE_RESULT &&
+                code[index + 2].opcode == Opcode.IPUT_BOOLEAN
+        }
+    }
 }

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-03 -->
 <resources>
+    <string name="network_proxy">Network proxy</string>
+    <string name="network_proxy_description">Adds an option to send app requests through an HTTP or HTTPS proxy.</string>
     <string name="app_refresh_rate">App refresh rate</string>
     <string name="app_refresh_rate_description">Adds an option to change the app refresh rate</string>
     <string name="apple_music_animated_artwork">Apple Music animated artwork</string>

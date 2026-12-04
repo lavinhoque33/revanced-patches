@@ -5,7 +5,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -142,31 +142,15 @@ private fun CodeScope.addFilters(filters: List<String>) {
 private fun PatchRuntime.hookLitho(isYouTubeMusic: Boolean) {
     // region Pass the buffer into extension
 
-    if (is_20_22_or_greater) {
-        // Hook method that bridges between UPB buffer native code and FB Litho.
-        // Method is found in 19.25+, but is forcefully turned off for 20.21 and lower.
-        // Hook the buffer after the call to jniDecode().
-        ProtobufBufferReferenceFingerprintMatch1.after { LithoFilterPatch.setProtoBuffer(param(0)) }
-    }
-
-    // the looser ByteBuffer-field shape is only a fallback for
-    // YouTube 21.39 / YouTube Music 9.40; on older versions it also matches unrelated classes.
-    val protobufBufferLegacy = ProtobufBufferReferenceLegacyFingerprint.singleOrNone()
-        ?: ProtobufBufferReferenceLegacyByteBufferFingerprint
-
-    if (!isYouTubeMusic) {
-        // Legacy non-native buffer. Supported YT Music versions use the native Upb encode
-        // path exposed at component creation, so the old ByteBuffer hook is only needed
-        // for YouTube's hybrid runtime.
-        protobufBufferLegacy.before { LithoFilterPatch.setProtoByteBuffer(param(1)) }
-    }
-
     // YouTube Music 9.15 can pass either an UPB or FlatBuffer-backed element. Read the
     // current FlatBuffer directly because the generic parser hook can run on another
     // thread and direct ByteBuffers do not expose their backing bytes.
     implementElementBuffers(
         ProtobufBufferEncodeFingerprint,
         if (isYouTubeMusic) {
+            // The looser ByteBuffer-field shape is only a fallback for newer versions.
+            val protobufBufferLegacy = ProtobufBufferReferenceLegacyFingerprint.singleOrNone()
+                ?: ProtobufBufferReferenceLegacyByteBufferFingerprint
             val flatBufferBaseClass = protobufBufferLegacy.method.classDef
             val (elementClass, elementFields) = flatBufferElementFields(
                 ComponentCreateFingerprint.parameterTypes[2],
@@ -190,6 +174,14 @@ private fun PatchRuntime.hookLitho(isYouTubeMusic: Boolean) {
     val (accessibilityId, accessibilityText) = hookAccessibility(ComponentCreateFingerprint)
 
     ComponentCreateFingerprint.returnPoint().before {
+        if (!isYouTubeMusic) {
+            val filtered = LithoFilterPatch.isFilteredElement(
+                param(1), local(accessibilityId), local(accessibilityText), param(2),
+            )
+            whenTrue(filtered) { returnEmptyComponent(emptyComponent) }
+            return@before
+        }
+
         // Use the current component buffer directly. Reusing buffers by identifier can
         // collide for repeated components such as fullscreen quick action buttons.
         LithoFilterPatch.setComponentBuffer(param(2))

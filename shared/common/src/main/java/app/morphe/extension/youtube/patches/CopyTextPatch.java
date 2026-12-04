@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3592
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.extension.youtube.patches;
@@ -39,7 +40,7 @@ import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.shared.patches.components.ContextInterface;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.youtube.shared.VideoInformation;
-import org.apache.commons.lang3.StringUtils;
+import app.morphe.extension.shared.utils.ElementTemplates;
 
 @SuppressWarnings("unused")
 public final class CopyTextPatch {
@@ -139,9 +140,9 @@ public final class CopyTextPatch {
      * Injection point.
      */
     @Export
-    public static CharSequence onLithoTextLoaded(ContextInterface contextInterface, CharSequence text) {
+    public static CharSequence onLithoTextLoaded(Object context, CharSequence text) {
         try {
-            if (text == null || !ENABLED) {
+            if (!ENABLED || text == null || !(context instanceof ContextInterface contextInterface)) {
                 return text;
             }
 
@@ -170,14 +171,16 @@ public final class CopyTextPatch {
 
     private static boolean isVideoTitle(ContextInterface contextInterface) {
         String identifier = contextInterface.patch_getIdentifier();
-        if (identifier == null || !identifier.startsWith("video_metadata.e")) {
+        if (identifier == null || !ElementTemplates.startsWithTemplate(identifier, "video_metadata.e")) {
             return false;
         }
         // The subtitle with the channel and the views is in the same element.
         StringBuilder path = contextInterface.patch_getPathBuilder();
-        return path.indexOf("video_metadata_inner.e") >= 0
-                && path.indexOf("video_subtitle.e") < 0
-                && StringUtils.endsWith(path, "|TextType|");
+        String suffix = "|TextType|";
+        int suffixStart = path.length() - suffix.length();
+        return suffixStart >= 0 && path.indexOf(suffix, suffixStart) == suffixStart
+                && ElementTemplates.indexOfTemplate(path, "video_metadata_inner.e") >= 0
+                && ElementTemplates.indexOfTemplate(path, "video_subtitle.e") < 0;
     }
 
     /**
@@ -188,7 +191,8 @@ public final class CopyTextPatch {
         if (identifier == null) {
             return false;
         }
-        if (identifier.startsWith(DESCRIPTION_IDENTIFIER) || identifier.startsWith(SHORTS_DESCRIPTION_IDENTIFIER)) {
+        if (ElementTemplates.startsWithTemplate(identifier, DESCRIPTION_IDENTIFIER)
+                || ElementTemplates.startsWithTemplate(identifier, SHORTS_DESCRIPTION_IDENTIFIER)) {
             return true;
         }
         if (text.length() < MIN_POST_TEXT_LENGTH) {

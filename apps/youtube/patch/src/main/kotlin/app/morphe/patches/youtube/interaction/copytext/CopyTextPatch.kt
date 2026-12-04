@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3592
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.interaction.copytext
@@ -10,8 +11,9 @@ package app.morphe.patches.youtube.interaction.copytext
 import app.morphe.extension.youtube.patches.bindings.CopyTextPatch
 import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.morpheOrderPatch
-import app.morphe.patches.shared.textcomponent.copytext.hookLithoSpannableString
-import app.morphe.patches.shared.textcomponent.copytext.lithoSpannableStringPatch
+import app.morphe.patches.shared.litho.context.conversionContextPatch
+import app.morphe.patches.shared.textcomponent.hookSpannableString
+import app.morphe.patches.shared.textcomponent.hookTextComponent
 import app.morphe.patches.shared.textcomponent.textComponentPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
@@ -33,7 +35,7 @@ val copyTextPatch = patch(COPY_TEXT.title) {
         morpheOrderPatch,
         sharedExtensionPatch,
         settingsPatch,
-        lithoSpannableStringPatch,
+        conversionContextPatch,
         textComponentPatch,
         videoInformationPatch
     )
@@ -51,7 +53,8 @@ val copyTextPatch = patch(COPY_TEXT.title) {
 
         // The shown texts are recognized by the path of their component,
         // and the title can be auto-translated, so it is taken from the text that is drawn.
-        hookLithoSpannableString(CopyTextPatch.onLithoTextLoaded)
+        hookSpannableString(CopyTextPatch.onLithoTextLoaded)
+        hookTextComponent(CopyTextPatch.onLithoTextLoaded)
 
         // The texts are drawn by Litho and have no view of their own,
         // so the host that draws them is found by its text when touched.

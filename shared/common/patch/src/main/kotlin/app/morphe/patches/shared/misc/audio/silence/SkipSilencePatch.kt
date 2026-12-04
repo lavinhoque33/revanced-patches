@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3467
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.shared.misc.audio.silence
@@ -12,6 +13,7 @@ import app.reseam.patch.PatchBuilder
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.after
 import app.reseam.patch.before
+import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.settings.StringRef
@@ -36,11 +38,13 @@ fun skipSilencePatch(
 
         executeBlock()
 
+        val silenceFlag = checkNotNull(ApplySkipSilenceFingerprintMatch1.instruction.fieldRef)
+        val setSilenceEnabled = setSkipSilenceEnabledFingerprint(silenceFlag)
         ApplySkipSilenceFingerprintMatch1.captureAs("enabled").after {
             capture("enabled").assign(SkipSilencePatch.isSkipSilenceEnabled(capture("enabled")))
         }
 
-        SetSkipSilenceEnabledFingerprint.before {
+        setSilenceEnabled.before {
             param(0).assign(SkipSilencePatch.isSkipSilenceEnabled(param(0)))
         }
 

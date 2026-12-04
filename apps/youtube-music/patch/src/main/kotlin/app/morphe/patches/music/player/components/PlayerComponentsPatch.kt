@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 /*
  * Copyright (C) 2026 anddea
  *
@@ -950,8 +952,19 @@ private fun PatchRuntime.hookSwipeToDismiss() {
     // YT Music 9.00+ consumes the downward motion before the watch-page dismiss
     // handler.
     if (is_9_00_or_greater) {
-        PlayerPageBehaviorFingerprint.before {
-            whenTrue(PlayerPatch.enableSwipeToDismissMiniPlayer()) { returnVoid() }
+        if (PlayerPageBehaviorFingerprint.all.isNotEmpty()) {
+            PlayerPageBehaviorFingerprint.single().before {
+                whenTrue(PlayerPatch.enableSwipeToDismissMiniPlayer()) { returnVoid() }
+            }
+        } else {
+            val motionFlag = checkNotNull(playerPageMotionGuard.instruction.fieldRef)
+            listOf(playerPageInterceptTouch, playerPageTouch).forEach { target ->
+                target.before {
+                    whenTrue(PlayerPatch.enableSwipeToDismissMiniPlayer()) {
+                        thisObject.set(motionFlag, bool(false))
+                    }
+                }
+            }
         }
     }
 

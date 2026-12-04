@@ -12,6 +12,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-13.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.extension.shared.spoof;
@@ -130,15 +131,13 @@ public class SpoofVideoStreamsPatch {
             String urlClient = uri.getQueryParameter("c");
             MediaHttpRequest requestToStart = request;
             byte[] body = request.patch_getBody();
-            if (body != null) {
-                // The other TV clients that use SABR are the same client on another device.
-                if (ClientType.TV_SABR.clientName.equals(urlClient)) {
-                    byte[] clientInfo = SabrRequestBody.buildClientInfo(ClientType.TV_SABR, getLocaleOverride());
-                    requestToStart = request.patch_withBodyAndHeaders(
-                            SabrRequestBody.replaceClientInfo(body, clientInfo), request.patch_getHeaders());
-                } else if (ClientType.MWEB.clientName.equals(urlClient)) {
-                    requestToStart = MwebStream.onMediaRequest(request, uri, body, callbacks, getLocaleOverride());
-                }
+            if (ClientType.MWEB.clientName.equals(urlClient)) {
+                // Never write website session payloads to the general SABR debug logger.
+                return body == null ? request : MwebStream.onMediaRequest(request, uri, body, callbacks);
+            }
+            if (body != null && ClientType.TV_SABR.clientName.equals(urlClient)) {
+                byte[] clientInfo = SabrRequestBody.buildClientInfo(ClientType.TV_SABR, getLocaleOverride());
+                requestToStart = request.patch_withBody(SabrRequestBody.replaceClientInfo(body, clientInfo));
             }
 
             if (SabrMediaLogger.isEnabled()) {
@@ -217,10 +216,10 @@ public class SpoofVideoStreamsPatch {
     }
 
     public static void setClientsToUse(List<ClientType> availableClients, ClientType client) {
-        preferredClient = Objects.requireNonNull(client);
+        preferredClient = MwebSiteSession.selectAvailable(Objects.requireNonNull(client), ClientType.VISIONOS_1_02);
 
         if (SPOOF_VIDEO_STREAMS) {
-            StreamOrDetailsDataRequest.setClientOrderToUse(availableClients, client);
+            StreamOrDetailsDataRequest.setClientOrderToUse(availableClients, preferredClient);
 
             Utils.runOnBackgroundThread(StreamOrDetailsDataRequest::prepareClients);
         }

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.extension.youtube.patches.components;
 
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
@@ -13,7 +15,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import app.morphe.extension.shared.patches.components.Filter;
+import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.utils.ByteTrieSearch;
 import app.morphe.extension.shared.utils.Logger;
@@ -23,7 +25,7 @@ import app.morphe.extension.shared.utils.Utils;
  * Allows custom filtering using a path and optionally a proto buffer string.
  */
 @SuppressWarnings("unused")
-public final class CustomFilter extends Filter {
+public final class CustomFilter extends LazyBufferFilter {
 
     private static void showInvalidSyntaxToast(@NonNull String expression) {
         Utils.showToastLong(YouTubeSettingsStrings.INSTANCE.revancedCustomFilterToastInvalidSyntax(expression));
@@ -147,13 +149,13 @@ public final class CustomFilter extends Filter {
     }
 
     @Override
-    public boolean isFiltered(String path, String identifier, String allValue, byte[] buffer,
+    public boolean isFilteredLazy(String path, String identifier, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
         // All callbacks are custom filter groups.
         CustomFilterGroup custom = (CustomFilterGroup) matchedGroup;
         if (custom.startsWith && contentIndex != 0) {
             return false;
         }
-        return custom.bufferSearch == null || custom.bufferSearch.matches(buffer);
+        return custom.bufferSearch == null || custom.bufferSearch.matches(buffer.get());
     }
 }

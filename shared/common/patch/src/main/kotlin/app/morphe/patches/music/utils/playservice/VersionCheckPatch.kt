@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.patches.music.utils.playservice
 
 import app.reseam.patch.patch
@@ -72,12 +74,16 @@ var is_9_12_or_greater : Boolean by Delegates.notNull()
     private set
 var is_9_15_or_greater : Boolean by Delegates.notNull()
     private set
+var is_9_20_or_greater : Boolean by Delegates.notNull()
+    private set
 var is_9_26_or_greater : Boolean by Delegates.notNull()
     private set
 var is_9_35_or_greater : Boolean by Delegates.notNull()
     private set
 
 var is_9_39_or_greater: Boolean by Delegates.notNull()
+    private set
+var is_9_46_or_greater : Boolean by Delegates.notNull()
     private set
 
 val versionCheckPatch = patch {
@@ -123,8 +129,10 @@ val versionCheckPatch = patch {
         is_9_00_or_greater = isEqualsOrGreaterThan("9.00.00")
         is_9_12_or_greater = isEqualsOrGreaterThan("9.12.00")
         is_9_15_or_greater = isEqualsOrGreaterThan("9.15.00")
+        is_9_20_or_greater = isEqualsOrGreaterThan("9.20.00")
         is_9_26_or_greater = isEqualsOrGreaterThan("9.26.00")
         is_9_35_or_greater = isEqualsOrGreaterThan("9.35.00")
         is_9_39_or_greater = isEqualsOrGreaterThan("9.39.00")
+        is_9_46_or_greater = isEqualsOrGreaterThan("9.46.00")
     }
 }

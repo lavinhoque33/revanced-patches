@@ -5,6 +5,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -56,11 +57,37 @@ import app.reseam.runtime.Export;
 
 @SuppressWarnings("unused")
 public final class LithoFilterPatch {
+    /** One current element's bytes, never shared by callbacks for different conversions. */
+    static class ElementBuffer {
+        private static final byte[] EMPTY_BYTE_ARRAY = new byte[0];
+
+        private Object element;
+        private byte[] buffer;
+
+        ElementBuffer(@Nullable Object element, @Nullable byte[] buffer) {
+            this.element = element;
+            this.buffer = buffer;
+        }
+
+        final byte[] read(java.util.function.Function<Object, byte[]> encode) {
+            if (buffer == null) {
+                Object current = element;
+                element = null;
+                buffer = EMPTY_BYTE_ARRAY;
+                if (current != null) {
+                    byte[] encoded = encode.apply(current);
+                    if (encoded != null) buffer = encoded;
+                }
+            }
+            return buffer;
+        }
+    }
+
     /**
      * Simple wrapper to pass the litho parameters through the prefix search,
      * computing accessibility string and buffer ascii strings lazily only when needed.
      */
-    private static final class LithoFilterParameters {
+    private static final class LithoFilterParameters extends ElementBuffer implements LazyBufferFilter.Buffer {
         final Object contextSource;
         final String identifier;
         final String path;
@@ -69,20 +96,24 @@ public final class LithoFilterPatch {
         @Nullable
         private final String accessibilityText;
         private String accessibility;
-        final byte[] buffer;
 
         LithoFilterParameters(Object contextSource,
                               String identifier,
                               String path,
                               @Nullable String accessibilityId,
                               @Nullable String accessibilityText,
-                              byte[] buffer) {
+                              @Nullable Object element, @Nullable byte[] buffer) {
+            super(element, buffer);
             this.contextSource = contextSource;
             this.identifier = identifier;
             this.path = path;
             this.accessibilityId = accessibilityId;
             this.accessibilityText = accessibilityText;
-            this.buffer = buffer;
+        }
+
+        @Override
+        public byte[] get() {
+            return read(LithoBridge::encodeElement);
         }
 
         public String accessibility() {
@@ -101,8 +132,8 @@ public final class LithoFilterPatch {
         @NonNull
         @Override
         public String toString() {
-            // Estimate the percentage of the buffer that are Strings.
-            StringBuilder builder = new StringBuilder(Math.max(100, buffer.length / 2));
+            byte[] logBuffer = get();
+            StringBuilder builder = new StringBuilder(Math.max(100, logBuffer.length / 2));
             builder.append("ID: ");
             builder.append(identifier);
             String accessibility = accessibility();
@@ -115,7 +146,7 @@ public final class LithoFilterPatch {
             builder.append(path);
             if (BaseAppSettings.debugProtobuffer.getValue()) {
                 builder.append(" BufferStrings: ");
-                findAsciiStrings(builder, buffer);
+                findAsciiStrings(builder, logBuffer);
             }
 
             return builder.toString();
@@ -191,7 +222,6 @@ public final class LithoFilterPatch {
     private static final String LITHO_COMPONENT_EXTENSION = ".e";
     private static final byte[] LITHO_COMPONENT_EXTENSION_BYTES = LITHO_COMPONENT_EXTENSION.getBytes(StandardCharsets.US_ASCII);
 
-    private static final byte[] EMPTY_BYTE_ARRAY = new byte[0];
 
     /**
      * Because litho filtering is multi-threaded and the buffer is passed in from a different injection point,
@@ -256,9 +286,13 @@ public final class LithoFilterPatch {
                             if (!group.isEnabled()) return false;
 
                             LithoFilterParameters parameters = (LithoFilterParameters) callbackParameter;
-                            final boolean isFiltered = filter.isFiltered(parameters.contextSource,
-                                    parameters.identifier, parameters.accessibility(), parameters.path, parameters.buffer,
-                                    group, type, matchedStartIndex);
+                            final boolean isFiltered = filter instanceof LazyBufferFilter lazyFilter
+                                    ? lazyFilter.isFilteredLazy(parameters.contextSource, parameters.identifier,
+                                            parameters.accessibility(), parameters.path, parameters,
+                                            group, type, matchedStartIndex)
+                                    : filter.isFiltered(parameters.contextSource, parameters.identifier,
+                                            parameters.accessibility(), parameters.path, parameters.get(),
+                                            group, type, matchedStartIndex);
 
                             if (isFiltered && BaseAppSettings.debug.getValue()) {
                                 Logger.printDebug(() -> type == Filter.FilterContentType.IDENTIFIER
@@ -423,7 +457,7 @@ public final class LithoFilterPatch {
     }
 
     public static void setDirectProtoBuffer(@Nullable byte[] buffer) {
-        directBufferThreadLocal.set(buffer == null ? EMPTY_BYTE_ARRAY : buffer);
+        directBufferThreadLocal.set(buffer == null ? ElementBuffer.EMPTY_BYTE_ARRAY : buffer);
     }
 
     /**
@@ -434,7 +468,7 @@ public final class LithoFilterPatch {
      */
     public static void setDirectProtoBuffer(@Nullable ByteBuffer buffer) {
         if (buffer == null) {
-            setDirectProtoBuffer(EMPTY_BYTE_ARRAY);
+            setDirectProtoBuffer(ElementBuffer.EMPTY_BYTE_ARRAY);
             return;
         }
         if (buffer.hasArray()) {
@@ -452,6 +486,22 @@ public final class LithoFilterPatch {
             directByteBufferCacheThreadLocal.set(cache);
         }
         setDirectProtoBuffer(cache.copy());
+    }
+
+    /** Passes the currently converting element without retaining it on the Litho worker thread. */
+    @Export
+    public static boolean isFilteredElement(Object context, @Nullable String accessibilityId,
+                                            @Nullable String accessibilityText, @Nullable Object element) {
+        if (!(context instanceof ContextInterface conversion)) return false;
+        try {
+            String identifier = conversion.patch_getIdentifier();
+            StringBuilder path = conversion.patch_getPathBuilder();
+            return identifier != null && !identifier.isEmpty() && path.length() != 0
+                    && filter(identifier, accessibilityId, accessibilityText, path, context, element, null);
+        } catch (Exception ex) {
+            Logger.printException(() -> "isFilteredElement failure", ex);
+            return false;
+        }
     }
 
     /**
@@ -504,25 +554,29 @@ public final class LithoFilterPatch {
             // Potentially the buffer may have been null or never set up until now.
             // Use an empty buffer so the litho id/path filters that do not use a buffer still work.
             if (buffer == null) {
-                buffer = EMPTY_BYTE_ARRAY;
+                buffer = ElementBuffer.EMPTY_BYTE_ARRAY;
             }
 
-            String path = pathBuilder.toString();
-
-            LithoFilterParameters parameter = new LithoFilterParameters(
-                    contextSource, identifier, path, accessibilityId, accessibilityText, buffer);
-            if (BaseAppSettings.debugProtobuffer.getValue()) {
-                Logger.printDebug(() -> "Searching " + parameter);
-            }
-
-            // Keep filtering local to the component; changing backing lists can invalidate grid rows.
-            return identifierSearchTree.matches(identifier, parameter)
-                    || pathSearchTree.matches(path, parameter);
+            return filter(identifier, accessibilityId, accessibilityText, pathBuilder, contextSource, null, buffer);
         } catch (Exception ex) {
             Logger.printException(() -> "isFiltered failure", ex);
         }
 
         return false;
+    }
+
+    private static boolean filter(String identifier, @Nullable String accessibilityId, @Nullable String accessibilityText,
+                                  StringBuilder pathBuilder, Object context,
+                                  @Nullable Object element, @Nullable byte[] buffer) {
+        String path = pathBuilder.toString();
+        LithoFilterParameters parameters = new LithoFilterParameters(
+                context, identifier, path, accessibilityId, accessibilityText, element, buffer);
+        if (BaseAppSettings.debugProtobuffer.getValue()) {
+            Logger.printDebug(() -> "Searching " + parameters);
+        }
+
+        // Keep filtering local to the component; changing backing lists can invalidate grid rows.
+        return identifierSearchTree.matches(identifier, parameters) || pathSearchTree.matches(path, parameters);
     }
 
     /**

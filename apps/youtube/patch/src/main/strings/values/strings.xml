@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by lavinhoque33, 2026-12-03 -->
 <resources>
+    <string name="network_proxy">Network proxy</string>
+    <string name="network_proxy_description">Adds an option to send app requests through an HTTP or HTTPS proxy.</string>
     <string name="ambient_mode_control">Ambient mode control</string>
     <string name="ambient_mode_control_description">Adds Enhanced Ambient mode and options to force Ambient mode on, bypass its power saving restrictions, and disable it entirely or in fullscreen</string>
     <string name="app_refresh_rate">App refresh rate</string>

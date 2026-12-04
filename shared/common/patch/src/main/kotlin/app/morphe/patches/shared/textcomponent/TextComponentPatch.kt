@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.shared.textcomponent
@@ -11,6 +12,7 @@ import app.morphe.extension.music.patches.actionbar.bindings.ActionBarPatch
 import app.morphe.extension.music.patches.utils.bindings.ReturnYouTubeDislikePatch as MusicReturnYouTubeDislikePatch
 import app.morphe.extension.shared.patches.bindings.ReturnYouTubeUsernamePatch
 import app.morphe.extension.shared.patches.spans.bindings.InclusiveSpanPatch
+import app.morphe.extension.youtube.patches.bindings.CopyTextPatch
 import app.morphe.extension.youtube.patches.bindings.LiveChatTranslatePatch
 import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOriginalTitlesPatch
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
@@ -20,7 +22,6 @@ import app.morphe.patches.music.utils.playservice.is_9_00_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
 import app.morphe.patches.shared.inMorpheOrder
 import app.morphe.patches.shared.spannableStringBuilderFingerprint
-import app.morphe.patches.shared.textcomponent.copytext.hookLithoSpannableStrings
 import app.reseam.patch.CodeScope
 import app.reseam.patch.ExtMethod
 import app.reseam.patch.MethodLocal
@@ -32,12 +33,8 @@ import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
-import app.reseam.patch.dex.methodRef
-import app.reseam.patch.dex.opcode
-import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.regB
-import app.reseam.patch.dex.returnType
 import app.reseam.patch.patch
 import app.reseam.patch.reserveLocal
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch as youtubeVersionCheckPatch
@@ -48,6 +45,7 @@ private val textComponentHooks = RunList<ExtMethod>()
 private val spannableStringHooks = RunList<ExtMethod>()
 
 private val textComponentOrder = listOf(
+    CopyTextPatch.onLithoTextLoaded,
     RestoreOriginalTitlesPatch.onLithoTextLoaded,
     YouTubeReturnYouTubeDislikePatch.onLithoTextLoaded,
     ReturnYouTubeUsernamePatch.onLithoTextLoaded,
@@ -55,6 +53,7 @@ private val textComponentOrder = listOf(
 )
 
 private val spannableStringOrder = listOf(
+    CopyTextPatch.onLithoTextLoaded,
     ReturnYouTubeChannelNamePatch.onCharSequenceLoaded,
     InclusiveSpanPatch.setConversionContext,
     PlayerPatch.onCharSequenceLoaded,
@@ -73,16 +72,8 @@ val textComponentPatch = patch {
         if (spannableHooks.isNotEmpty()) spannedText.before {
             spannableHooks.forEach { capture("text").assign(call(it, param(0), capture("text"))) }
         }
-        // Copy text reads each text before the others change it, as in Morphe. Hooks before the
-        // text setter run in the order they are added, hooks at a stored text in the reverse order.
-        val textHooks = textComponentHooks.values.inMorpheOrder(textComponentOrder)
-        if (!is_9_00_or_greater && textHooks.isNotEmpty() && !storesTextInBitSet()) {
-            hookLithoSpannableStrings()
-            hookTextComponents(textHooks)
-        } else {
-            hookTextComponents(textHooks)
-            hookLithoSpannableStrings()
-        }
+        // Copy text reads the displayed text before other hooks replace it.
+        hookTextComponents(textComponentHooks.values.inMorpheOrder(textComponentOrder))
     }
 }
 
@@ -131,11 +122,6 @@ internal fun CodeScope.hookedText(hooks: List<ExtMethod>, context: ValueRef, tex
 // Newer releases reuse the register of `this` before the text is set.
 internal fun MethodTarget.keepThis(name: String): MethodLocal =
     reserveLocal(name, owner).also { slot -> before { local(slot).assign(thisObject) } }
-
-internal fun MethodTarget.callsTextSetter() = method.instructions.any {
-    it.opcode == Opcode.INVOKE_VIRTUAL &&
-            it.methodRef?.let { ref -> ref.returnType == "V" && ref.parameterTypes == listOf(CHAR_SEQUENCE) } == true
-}
 
 /**
  * Hooks the text that this `iput-object` stores into the object read before it, once it is stored. Releases without a text setter store the text this way.

@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-03.
  * Copyright (C) 2026 anddea
  *
  * This file is part of the revanced-patches project:
@@ -54,14 +55,14 @@ import java.util.Map;
 
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroupList;
-import app.morphe.extension.shared.patches.components.Filter;
+import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.TrieSearch;
 import app.morphe.extension.youtube.patches.shorts.CustomActionsPatch;
 
 @SuppressWarnings("unused")
-public final class ShortsCustomActionsFilter extends Filter {
+public final class ShortsCustomActionsFilter extends LazyBufferFilter {
     private static final boolean SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU_ENABLED =
             CustomActionsPatch.isFlyoutMenuEnabled();
     private static final boolean SHORTS_CUSTOM_ACTIONS_TOOLBAR_ENABLED =
@@ -207,16 +208,16 @@ public final class ShortsCustomActionsFilter extends Filter {
     }
 
     @Override
-    public boolean isFiltered(String path, String identifier, String allValue, byte[] buffer,
+    public boolean isFilteredLazy(String path, String identifier, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
         if (!SHORTS_CUSTOM_ACTIONS_ENABLED) {
             return false;
         }
         if (matchedGroup == playerFlyoutMenu) {
             isShortsFlyoutMenuVisible = true;
-            findVideoId(buffer);
-        } else if (matchedGroup == likeDislikeButton && videoIdFilterGroup.check(buffer).isFiltered()) {
-            findVideoId(buffer);
+            findVideoId(buffer.get());
+        } else if (matchedGroup == likeDislikeButton && videoIdFilterGroup.check(buffer.get()).isFiltered()) {
+            findVideoId(buffer.get());
         }
 
         return false;

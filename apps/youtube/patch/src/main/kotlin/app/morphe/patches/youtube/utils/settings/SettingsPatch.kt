@@ -96,6 +96,7 @@ import app.reseam.patch.XmlElement
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
@@ -130,6 +131,13 @@ private val TRANSLATIONS = setOf(
     "zh-rTW",
 )
 
+private val inflateCairoSettings = method("Cairo settings XML inflation") {
+    name("run")
+    returns("V")
+    literals(settingsFragmentCairo)
+    calls { owner("Landroidx/preference/PreferenceGroup;"); params(); returns("V") }
+}
+
 /** Turns YouTube's Cairo flag off where [this] reads it, while 'Restore old settings menus' is on. */
 private fun MethodTarget.disableCairoFragmentConfig() {
     // YouTube 21.x+ inlines the Cairo flag check (const-wide + flag getter call) into its callers.
@@ -159,25 +167,23 @@ val settingsBytecodePatch = patch {
         // region fix cairo fragment
 
         if (is_19_28_or_greater) {
-            listOf(
-                // Load cairo fragment xml.
-                settingsFragmentSyntheticFingerprint,
-                // Set style to cairo preference.
-                settingsFragmentStylePrimaryFingerprint,
-                settingsFragmentStyleSecondaryFingerprint,
-            ).forEach { it.disableCairoFragmentConfig() }
-
-            // YouTube 21.39 always inflates the Cairo XML. The resource patch builds the flat layout from it.
-            val originalSettingsFragment = if (resources.exists("xml", YOUTUBE_SETTINGS)) {
-                settingsFragment
+            val xml = if (settingsFragment > 0) {
+                listOf(
+                    settingsFragmentSyntheticFingerprint,
+                    settingsFragmentStylePrimaryFingerprint,
+                    settingsFragmentStyleSecondaryFingerprint,
+                ).forEach { it.disableCairoFragmentConfig() }
+                settingsFragmentSyntheticFingerprint.point { literal(settingsFragment) }
             } else {
-                settingsFragmentCairo
-            }
-            settingsFragmentSyntheticFingerprint.point { literal(originalSettingsFragment) }
-                .captureAs("settingsFragment", Type.Int)
-                .after {
-                    capture("settingsFragment").assign(GeneralPatch.useLegacySettingsFragment(capture("settingsFragment")))
+                // New builds inflate Cairo unconditionally; substitute only its settings XML.
+                inflateCairoSettings.point {
+                    invokeVirtual { owner("Landroidx/preference/PreferenceGroup;"); params(); returns("V") }
+                    then { literal(settingsFragmentCairo) }
                 }
+            }
+            xml.captureAs("settingsFragment", Type.Int).after {
+                capture("settingsFragment").assign(GeneralPatch.useLegacySettingsFragment(capture("settingsFragment")))
+            }
         }
 
         if (is_20_31_or_greater && !is_21_12_or_greater) {

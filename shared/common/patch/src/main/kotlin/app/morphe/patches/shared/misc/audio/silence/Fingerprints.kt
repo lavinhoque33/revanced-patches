@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.shared.misc.audio.silence
@@ -14,7 +15,9 @@ import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.literal
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.stringValue
+import app.reseam.patch.types.FieldRef
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
@@ -51,11 +54,12 @@ internal val ApplySkipSilenceFingerprintMatch1 = ApplySkipSilenceFingerprint.poi
 /**
  * DefaultAudioSink's setSkipSilenceEnabled.
  */
-internal val SetSkipSilenceEnabledFingerprint = method("SetSkipSilenceEnabledFingerprint") {
+internal fun setSkipSilenceEnabledFingerprint(flag: FieldRef) = method("SetSkipSilenceEnabledFingerprint") {
     inClass(audioSinkClass)
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     params("Z")
+    custom { instructions.any { it.opcode == Opcode.IPUT_BOOLEAN && it.fieldRef == flag } }
 }
 
 /**

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 /*
  * Copyright (C) 2026 anddea
  *
@@ -64,6 +66,7 @@ import app.morphe.extension.shared.patches.components.ByteArrayFilterGroupList;
 import app.morphe.extension.shared.patches.components.Filter;
 import app.morphe.extension.shared.patches.components.FilterGroup.FilterGroupResult;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
+import app.morphe.extension.shared.utils.ElementTemplates;
 import app.morphe.extension.shared.utils.Logger;
 
 @SuppressWarnings("unused")
@@ -730,7 +733,7 @@ public final class ActionButtonsFilter extends Filter {
             return false;
         }
         if (matchedGroup == genericActionButtonRule) {
-            if (!(path.contains("|button.eml-fe|") || path.contains("|button.eml|")) || path.contains("button_inner")) {
+            if (ElementTemplates.indexOfTemplate(path, "button.e") <= 0 || path.contains("button_inner")) {
                 return false;
             }
             String contents = new String(buffer, StandardCharsets.ISO_8859_1);

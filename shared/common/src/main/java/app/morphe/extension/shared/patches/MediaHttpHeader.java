@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4764
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.extension.shared.patches;
@@ -19,7 +20,4 @@ public interface MediaHttpHeader {
     // Methods are added during patching.
     @Nullable
     String patch_getName();
-
-    @Nullable
-    String patch_getValue();
 }

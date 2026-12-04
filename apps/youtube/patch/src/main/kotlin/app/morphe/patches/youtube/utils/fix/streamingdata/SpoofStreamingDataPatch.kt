@@ -1,10 +1,17 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.patches.youtube.utils.fix.streamingdata
 
+import app.morphe.extension.shared.settings.SpoofWarningSettings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 import app.morphe.extension.shared.settings.preference.bindings.MwebSignInDialog
 import app.morphe.extension.shared.settings.preference.bindings.OAuth2SignInDialog
 import app.morphe.extension.youtube.patches.spoof.bindings.SpoofVideoStreamsPatch
+import app.morphe.extension.youtube.settings.LiveChatTranslationSettings
+import app.morphe.extension.youtube.settings.YouTubeSettingsStrings
+import app.morphe.patches.shared.misc.request.hasNativeMediaHeaderBridge
 import app.morphe.patches.shared.misc.spoof.spoofVideoStreamsPatch
+import app.morphe.patches.shared.settings.listing
 import app.morphe.patches.shared.spoof.useragent.baseSpoofUserAgentPatch
 import app.morphe.patches.youtube.utils.extension.hooks.applicationInitHook
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
@@ -18,11 +25,14 @@ import app.morphe.patches.youtube.utils.playservice.is_20_35_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_11_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
+import app.morphe.patches.youtube.utils.settings.YouTubeSettingsPages
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.morphe.patches.youtube.video.information.videoInformationPatch
 import app.morphe.patches.youtube.video.videoid.videoIdPatch
 import app.reseam.patch.settings.onAction
+import app.reseam.patch.settings.section
+import app.reseam.patch.settings.stored
 
 val spoofUserAgentPatch = baseSpoofUserAgentPatch(YOUTUBE_PACKAGE_NAME)
 
@@ -64,7 +74,14 @@ val spoofStreamingDataPatch = spoofVideoStreamsPatch(
             videoInformationPatch,
         )
 
-        settings(youtubeSettings) { rows.sections() }
+        settings(youtubeSettings) {
+            rows.sections() + section(
+                YouTubeSettingsPages.spoofVideoStreamsScreen,
+                YouTubeSettingsStrings.sectionMorpheSpoofVideoStreamsScreenTitle,
+                SpoofWarningSettings.spoofVideoStreamsClientFailingDialog,
+                SpoofWarningSettings.spoofVideoStreamsWebviewDialog,
+            ) + stored(SpoofWarningSettings.spoofVideoStreamsClientFailingDialogLastShown)
+        }
     },
     executeBlock = {
         rows.addPreference(
@@ -72,6 +89,12 @@ val spoofStreamingDataPatch = spoofVideoStreamsPatch(
                 "SETTINGS: SPOOF_VIDEO_STREAMS"
             )
         )
+        if (!hasNativeMediaHeaderBridge()) {
+            rows.show(LiveChatTranslationSettings.spoofVideoStreamsClientType.listing(
+                "ANDROID_CREATOR", "ANDROID_VR_SABR", "ANDROID_VR_DASH", "ANDROID_VR_EXPERIMENTAL",
+                "TV_SABR", "TV_SIMPLY", "VISIONOS_1_02", "VISIONOS_1_06",
+            ))
+        }
         onAction(YouTubeSharedSettings.spoofVideoStreamsSignInMwebAbout) { MwebSignInDialog.show(activity) }
         onAction(YouTubeSharedSettings.spoofVideoStreamsSignInAndroidVrAbout) { OAuth2SignInDialog.show(activity) }
         SPOOF_VIDEO_STREAMS.markIncluded()

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.patches.music.general.audiotracks
 
 import app.morphe.extension.music.patches.bindings.ForceOriginalAudioPatch
@@ -6,12 +8,15 @@ import app.morphe.patches.music.utils.mainactivity.mainActivityFingerprint
 import app.morphe.patches.music.utils.patch.PatchList.FORCE_ORIGINAL_AUDIO
 import app.morphe.patches.music.utils.playservice.is_8_05_or_greater
 import app.morphe.patches.music.utils.playservice.is_9_26_or_greater
+import app.morphe.patches.music.utils.playservice.is_9_46_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
 import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
 import app.morphe.patches.shared.audiotracks.audioTracksPatch
+import app.morphe.patches.shared.audiotracks.hookVideoFormatsMaxFrameRate
+import app.morphe.extension.shared.patches.bindings.ForceOriginalAudioPatch as SharedForceOriginalAudioPatch
 
 private val rows = SettingsRows()
 
@@ -33,6 +38,9 @@ val audioTracksPatch = audioTracksPatch(
         rows.addSwitchPreference(CategoryType.GENERAL, "morphe_force_original_audio")
 
         FORCE_ORIGINAL_AUDIO.markIncluded()
+        if (is_8_05_or_greater && !is_9_46_or_greater) {
+            hookVideoFormatsMaxFrameRate(SharedForceOriginalAudioPatch.ignoreDefaultAudioStream)
+        }
     },
     fixUseLocalizedAudioTrackFlag = { is_8_05_or_greater && !is_9_26_or_greater },
     forcedServerAdaptiveStreaming = { is_9_26_or_greater },

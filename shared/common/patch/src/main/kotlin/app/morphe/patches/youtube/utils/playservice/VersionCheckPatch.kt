@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.patches.youtube.utils.playservice
 
 import app.reseam.patch.patch
@@ -190,6 +192,8 @@ var is_21_30_or_greater : Boolean by Delegates.notNull()
     private set
 var is_21_32_or_greater : Boolean by Delegates.notNull()
     private set
+var is_21_33_or_greater : Boolean by Delegates.notNull()
+    private set
 var is_21_35_or_greater : Boolean by Delegates.notNull()
     private set
 var is_21_36_or_greater : Boolean by Delegates.notNull()
@@ -197,12 +201,16 @@ var is_21_36_or_greater : Boolean by Delegates.notNull()
 var is_21_39_or_greater : Boolean by Delegates.notNull()
     private set
 var is_21_40_or_greater : Boolean by Delegates.notNull()
+    private set
+var is_21_41_or_greater : Boolean by Delegates.notNull()
+    private set
 var is_21_42_or_greater : Boolean by Delegates.notNull()
     private set
 var is_21_43_or_greater : Boolean by Delegates.notNull()
-var is_21_46_or_greater : Boolean by Delegates.notNull()
     private set
 var is_21_45_or_greater : Boolean by Delegates.notNull()
+    private set
+var is_21_46_or_greater : Boolean by Delegates.notNull()
     private set
 
 val versionCheckPatch = patch {
@@ -307,13 +315,15 @@ val versionCheckPatch = patch {
         is_21_29_or_greater = isEqualsOrGreaterThan("21.29.00")
         is_21_30_or_greater = isEqualsOrGreaterThan("21.30.00")
         is_21_32_or_greater = isEqualsOrGreaterThan("21.32.00")
+        is_21_33_or_greater = isEqualsOrGreaterThan("21.33.000")
         is_21_35_or_greater = isEqualsOrGreaterThan("21.35.00")
         is_21_36_or_greater = isEqualsOrGreaterThan("21.36.00")
         is_21_39_or_greater = isEqualsOrGreaterThan("21.39.00")
         is_21_40_or_greater = isEqualsOrGreaterThan("21.40.00")
+        is_21_41_or_greater = isEqualsOrGreaterThan("21.41.00")
         is_21_42_or_greater = isEqualsOrGreaterThan("21.42.00")
         is_21_43_or_greater = isEqualsOrGreaterThan("21.43.00")
-        is_21_46_or_greater = isEqualsOrGreaterThan("21.46.00")
         is_21_45_or_greater = isEqualsOrGreaterThan("21.45.00")
+        is_21_46_or_greater = isEqualsOrGreaterThan("21.46.00")
     }
 }

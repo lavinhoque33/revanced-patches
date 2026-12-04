@@ -456,7 +456,7 @@ internal val InvalidResponseCodeExceptionFingerprint = InvalidResponseCodeExcept
  * Exception that pauses a transfer for a task of a higher priority.
  * A saved video continues from the last byte it got, after it is paused.
  */
-internal val PriorityTooLowExceptionFingerprint = method("PriorityTooLowExceptionFingerprint") {
+internal val PriorityTooLowExceptionFingerprints = methods("PriorityTooLowExceptionFingerprint") {
     name("<init>")
     exactFlags(AccessFlags.PUBLIC or AccessFlags.CONSTRUCTOR)
     returns("V")
@@ -465,27 +465,31 @@ internal val PriorityTooLowExceptionFingerprint = method("PriorityTooLowExceptio
     custom { classDef.superclass == "Ljava/io/IOException;" }
 }
 
+internal val PriorityTooLowExceptionFingerprint = PriorityTooLowExceptionFingerprints.single()
+
 /**
  * Throws the exception of [PriorityTooLowExceptionFingerprint] if a task of a higher priority is running.
  */
-internal val priorityTaskManagerProceedOrThrowFingerprint = method("priorityTaskManagerProceedOrThrowFingerprint") {
+internal val priorityTaskManagerProceedOrThrowFingerprints = methods("priorityTaskManagerProceedOrThrowFingerprint") {
     returns("V")
     params("I")
     calls(PriorityTooLowExceptionFingerprint)
 }
 
+private val priorityTaskManagerProceedOrThrowFingerprint = priorityTaskManagerProceedOrThrowFingerprints.single()
+
 /**
  * Opens the data source a priority data source wraps, after it checks the priority of its task.
  * Only saved videos are transferred through a priority data source.
  */
-internal val priorityDataSourceOpenFingerprint = method("priorityDataSourceOpenFingerprint") {
+internal val priorityDataSourceOpenFingerprints = methods("priorityDataSourceOpenFingerprint") {
     returns("J")
     paramsLike("L")
     calls(priorityTaskManagerProceedOrThrowFingerprint)
     calls { returns("J") }
 }
 
-internal val priorityDataSourceOpenFingerprintMatch1 = priorityDataSourceOpenFingerprint.point {
+internal val priorityDataSourceOpenFingerprintMatch1 = priorityDataSourceOpenFingerprints.single().point {
     calls(priorityTaskManagerProceedOrThrowFingerprint)
     then(within = 4) { invoke(Opcode.INVOKE_INTERFACE) { returns("J") } }
 }

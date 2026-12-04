@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-03.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
  *
@@ -19,7 +20,7 @@ import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroupList;
-import app.morphe.extension.shared.patches.components.Filter;
+import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.StringTrieSearch;
@@ -30,7 +31,7 @@ import app.morphe.extension.youtube.utils.ExtendedUtils;
 import app.reseam.runtime.Export;
 
 @SuppressWarnings("unused")
-public final class CommentsFilter extends Filter {
+public final class CommentsFilter extends LazyBufferFilter {
     /**
      * Type of the entity that tells if the channel guidelines must be acknowledged before commenting.
      */
@@ -185,7 +186,7 @@ public final class CommentsFilter extends Filter {
     }
 
     @Override
-    public boolean isFiltered(String path, String identifier, String allValue, byte[] buffer,
+    public boolean isFilteredLazy(String path, String identifier, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
         if (exceptions.matches(path))
             return false;
@@ -198,7 +199,7 @@ public final class CommentsFilter extends Filter {
             if (!ExtendedUtils.IS_20_31_OR_GREATER) {
                 return false;
             }
-            return commentComposerButtonsGroupList.check(buffer).isFiltered();
+            return commentComposerButtonsGroupList.check(buffer.get()).isFiltered();
         }
 
         if (matchedGroup == timestampButton) {
@@ -206,7 +207,7 @@ public final class CommentsFilter extends Filter {
         } else if (matchedGroup == chipBar) {
             // Playlist sort button uses same components and must only filter if the player is opened.
             return PlayerType.getCurrent().isMaximizedOrFullscreen()
-                    && aiCommentsSummary.check(buffer).isFiltered();
+                    && aiCommentsSummary.check(buffer.get()).isFiltered();
         } else if (matchedGroup == commentsFilterBar) {
             return FeedCategoryBarSettings.hideCategoryBarInComments.getValue()
                     && PlayerType.getCurrent().isMaximizedOrFullscreen();

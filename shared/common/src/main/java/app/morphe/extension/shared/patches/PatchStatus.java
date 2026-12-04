@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.extension.shared.patches;
 
 import app.reseam.runtime.Export;
@@ -50,5 +52,10 @@ public class PatchStatus {
     @Export
     public static String WebViewActivityClass() {
         return "";
+    }
+
+    @Export
+    public static boolean MobileWebMediaRequest() {
+        return false;
     }
 }

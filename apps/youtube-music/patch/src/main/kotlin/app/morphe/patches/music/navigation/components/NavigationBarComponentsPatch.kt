@@ -9,7 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -73,7 +73,6 @@ import app.morphe.patches.shared.insertLiteralOverride
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
 import app.morphe.patches.shared.morpheOrderPatch
-import app.morphe.patches.shared.overrideResult
 import app.reseam.patch.MethodTarget
 import app.reseam.patch.PointMatch
 import app.reseam.patch.PointTarget
@@ -81,7 +80,9 @@ import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.buildInstructions
 import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.method
 import app.reseam.patch.methods
@@ -331,7 +332,18 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
                         opcode(Opcode.IGET)
                         field { owner(marginField.owner); name(marginField.name); type(marginField.type) }
                     }
-                    .forEach { overrideResult { MusicGlassMiniplayer.getBottomSpacing(it) } }
+                    .forEach {
+                        // IGET already supplies a low register for the result. Reuse it without growing the frame.
+                        val margin = checkNotNull(instruction.regA)
+                        val insertAt = index + 1
+                        method.method.apply {
+                            ensureOutsSize(1)
+                            insertInstructions(insertAt, buildInstructions {
+                                invoke(Opcode.INVOKE_STATIC, MusicGlassMiniplayer.getBottomSpacing.ref, listOf(margin))
+                                moveResult(margin, "I")
+                            })
+                        }
+                    }
 
                 FloatingMiniplayerFeatureFlagFingerprint.forEach {
                     point { literal(FLOATING_MINIPLAYER_FEATURE_FLAG) }

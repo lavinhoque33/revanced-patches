@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -46,7 +48,7 @@ import app.morphe.extension.shared.utils.StringTrieSearch;
  * per-invocation phrase-matching logic and per-tab activation gating.
  */
 @SuppressWarnings("unused")
-public abstract class BufferPhraseFilter extends Filter {
+public abstract class BufferPhraseFilter extends LazyBufferFilter {
 
     /**
      * Threshold for {@link #filteredVideosPercentage} that indicates all or nearly all
@@ -156,7 +158,7 @@ public abstract class BufferPhraseFilter extends Filter {
      * Called after the path-exception check has passed.
      */
     @Nullable
-    protected abstract String matchBuffer(byte[] buffer, StringFilterGroup matchedGroup);
+    protected abstract String matchBuffer(Buffer buffer, StringFilterGroup matchedGroup);
 
     /**
      * Optional hook invoked when a hide is confirmed. Subclasses can override to record stats.
@@ -166,10 +168,10 @@ public abstract class BufferPhraseFilter extends Filter {
     }
 
     @Override
-    public final boolean isFiltered(String path,
+    public final boolean isFilteredLazy(String path,
                                     String identifier,
                                     String allValue,
-                                    byte[] buffer,
+                                    Buffer buffer,
                                     StringFilterGroup matchedGroup,
                                     FilterContentType contentType,
                                     int contentIndex) {

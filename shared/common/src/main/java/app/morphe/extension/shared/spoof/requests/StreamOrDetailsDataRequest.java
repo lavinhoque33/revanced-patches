@@ -9,15 +9,17 @@
  * Copyright (C) 2026 anddea
  * https://github.com/anddea/revanced-patches
  *
+ * Modified by lavinhoque33, 2026-12-03.
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-11-13
+ * Modified by lavinhoque33, 2026-11-17.
+ * Modified by lavinhoque33, 2026-11-19.
+ * Modified by lavinhoque33, 2026-11-30.
  */
 
 package app.morphe.extension.shared.spoof.requests;
 
-import app.morphe.extension.shared.settings.SharedSettingsStrings;
-import app.morphe.extension.shared.settings.BaseAppSettings;
 import static app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch.pageIDHeaderValue;
 import static app.morphe.extension.shared.spoof.js.JavaScriptEngineSupport.supportsJavaScriptEngine;
 import static app.morphe.extension.shared.spoof.js.JavaScriptManager.getDeobfuscatedStreamingData;
@@ -71,11 +73,15 @@ import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.StreamingD
 import app.morphe.extension.shared.innertube.ReelItemWatchResponseOuterClass.ReelItemWatchResponse;
 import app.morphe.extension.shared.innertube.utils.AuthUtils;
 import app.morphe.extension.shared.oauth2.requests.OAuth2Requester;
+import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.requests.Route;
+import app.morphe.extension.shared.settings.BaseAppSettings;
+import app.morphe.extension.shared.settings.SharedSettingsStrings;
 import app.morphe.extension.shared.spoof.ClientType;
 import app.morphe.extension.shared.spoof.MwebSignIn;
 import app.morphe.extension.shared.spoof.MwebSiteSession;
 import app.morphe.extension.shared.spoof.MwebStream;
+import app.morphe.extension.shared.spoof.PreferredClientCheck;
 import app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch;
 import app.morphe.extension.shared.spoof.potoken.PoTokenManager;
 import app.morphe.extension.shared.utils.Logger;
@@ -87,7 +93,7 @@ public class StreamOrDetailsDataRequest {
      * @param client Client the streams are of.
      */
     public record StreamData(byte[] streamingData, @Nullable byte[] playerConfig, boolean hasAndroidMedia,
-                             ClientType client) {
+                             ClientType client, @Nullable MwebStream webStream) {
     }
 
     public static boolean getLastSpoofedClientUseSABR() {
@@ -98,6 +104,7 @@ public class StreamOrDetailsDataRequest {
     private static volatile ClientType[] clientStreamOrderToUse =
             Arrays.stream(ClientType.values())
                     .filter(client -> client.usePlayerEndpoint)
+                    .filter(client -> !isOptInClient(client))
                     .toArray(ClientType[]::new);
 
     public static void setClientOrderToUse(List<ClientType> availableClients, ClientType preferredClient) {
@@ -105,6 +112,14 @@ public class StreamOrDetailsDataRequest {
 
         clientStreamOrderToUse = orderToUse.toArray(new ClientType[0]);
         Logger.printDebug(() -> "Available spoof clients: " + orderToUse);
+    }
+
+    private static boolean isOptInClient(ClientType client) {
+        return switch (client) {
+            case ANDROID_VR_EXPERIMENTAL, ANDROID_XR_EXPERIMENTAL,
+                 VISIONOS_1_06, VISIONOS_1_06_AV1, MWEB -> true;
+            default -> false;
+        };
     }
 
     /**
@@ -128,13 +143,9 @@ public class StreamOrDetailsDataRequest {
             return;
         }
 
-        if (clientOrder.length > 0 && clientOrder[0].isWebClient()) {
-            // The website takes several seconds to make the PoToken of its first video.
-            MwebSiteSession.warmUp();
-        }
-
         for (ClientType client : clientOrder) {
-            if (skipClient(client)) {
+            // Mobile Web does not read or persist a visitor ID in the shared requester.
+            if (client == ClientType.MWEB || skipClient(client)) {
                 continue;
             }
             // Without an access token, the client is skipped.
@@ -156,7 +167,6 @@ public class StreamOrDetailsDataRequest {
         return false;
     }
 
-    // public, the Music downloader tries the clients one by one.
     public static List<ClientType> buildClientOrder(List<ClientType> availableClients,
                                                     ClientType preferredClient) {
         Objects.requireNonNull(preferredClient);
@@ -168,14 +178,23 @@ public class StreamOrDetailsDataRequest {
         if (preferredClient == ClientType.TV_SABR) {
             orderToUse.add(ClientType.TV_SABR_WII_U);
         }
+        // A failed or unavailable web session should fall back as the regular default would.
+        if (preferredClient == ClientType.MWEB) {
+            orderToUse.add(ClientType.VISIONOS_1_02);
+        }
 
         for (ClientType client : availableClients) {
+            if (isOptInClient(client)) {
+                continue;
+            }
+
             if (client.requireJS && !supportsJavaScriptEngine()) {
                 Logger.printDebug(() -> "Could not find JavaScript engine. Skipping JavaScript client: " + client.name());
                 continue;
             }
 
-            if (client != preferredClient) {
+            if (client != preferredClient
+                    && (preferredClient != ClientType.MWEB || client != ClientType.VISIONOS_1_02)) {
                 orderToUse.add(client);
             }
         }
@@ -185,6 +204,8 @@ public class StreamOrDetailsDataRequest {
 
     private static final String AUTHORIZATION_HEADER = "Authorization";
     private static final String PAGE_ID_HEADER = "X-Goog-PageId";
+    private static final String API_FORMAT_VERSION_HEADER = "X-GOOG-API-FORMAT-VERSION";
+    private static final String VISITOR_ID_HEADER = "X-Goog-Visitor-Id";
     /**
      * Asks the website host to encode a response that a browser could run as a script, such as a proto response.
      * The response then has {@link #SAFETY_ENCODING_HEADER}.
@@ -192,8 +213,7 @@ public class StreamOrDetailsDataRequest {
     private static final String ENCODE_RESPONSE_HEADER = "X-Goog-Encode-Response-If-Executable";
     private static final String SAFETY_ENCODING_HEADER = "X-Goog-Safety-Encoding";
     private static final String BASE64_ENCODING = "base64";
-    private static final String API_FORMAT_VERSION_HEADER = "X-GOOG-API-FORMAT-VERSION";
-    private static final String VISITOR_ID_HEADER = "X-Goog-Visitor-Id";
+    private static final int MWEB_METADATA_TIMEOUT_MILLISECONDS = 3_000;
 
     private static final int HTTP_TIMEOUT_MILLISECONDS = 10 * 1000;
     private static final int MAX_MILLISECONDS_TO_WAIT_FOR_FETCH = 20 * 1000;
@@ -262,6 +282,9 @@ public class StreamOrDetailsDataRequest {
             playerClients.remove(videoId);
         } else {
             playerClients.put(videoId, client);
+            if (client == ClientType.MWEB) {
+                Logger.printDebug(() -> "Mobile Web: selected player client MWEB for " + videoId);
+            }
         }
     }
 
@@ -320,8 +343,9 @@ public class StreamOrDetailsDataRequest {
         this.authorization = playerHeaders == null ? null : playerHeaders.get(AUTHORIZATION_HEADER);
         this.clientOrder = clientStreamOrderOverride;
 
-        this.future = submitOnBackgroundThread(() ->
-                fetch(endpoint, videoId, isInline, playerHeaders, clientStreamOrderOverride, forDownload));
+        Requester.ConnectionProvider route = forDownload ? Requester.scopedConnection() : null;
+        this.future = submitOnBackgroundThread(() -> Requester.withConnection(route, () ->
+                fetch(endpoint, videoId, isInline, playerHeaders, clientStreamOrderOverride, forDownload)));
     }
 
     /**
@@ -335,7 +359,8 @@ public class StreamOrDetailsDataRequest {
         try {
             newVisitorIdOnThread.set(false);
             Object response = buildPlayerStreamOrDetailsResponse(clientType, connection, videoId, false, true);
-            for (int attempt = 1; attempt < VISITOR_ID_ATTEMPTS && Boolean.TRUE.equals(newVisitorIdOnThread.get()); attempt++) {
+            for (int attempt = 1; attempt < VISITOR_ID_ATTEMPTS
+                    && Boolean.TRUE.equals(newVisitorIdOnThread.get()); attempt++) {
                 newVisitorIdOnThread.set(false);
                 if (connection != null) connection.disconnect();
                 connection = send(clientType, videoId, playerHeaders, false, true);
@@ -449,20 +474,16 @@ public class StreamOrDetailsDataRequest {
                                           @Nullable String videoId,
                                           Map<String, String> playerHeaders,
                                           boolean showErrorToasts, boolean forDownload) {
+        // Mobile Web takes only the captured website identity, never the native request headers.
+        if (clientType == ClientType.MWEB) return null;
+
         Objects.requireNonNull(clientType);
         Objects.requireNonNull(videoId);
 
         final boolean isStream = clientType != ClientType.GET_CHANNEL_FROM_ID && clientType != ClientType.SAVE_TO_WATCH_LATER;
 
         try {
-            // Web clients accept only the cookies of a web sign in, and not the access token of the app.
-            // Without a web sign in, the client is used signed out, as the website is.
-            Map<String, String> webSignInHeaders = clientType.isWebClient()
-                    ? MwebSignIn.getRequestHeaders()
-                    : null;
-
-            HttpURLConnection connection = PlayerRoutes.getPlayerResponseConnectionFromRoute(
-                    clientType, forDownload, webSignInHeaders != null);
+            HttpURLConnection connection = PlayerRoutes.getPlayerResponseConnectionFromRoute(clientType, forDownload);
             connection.setConnectTimeout(HTTP_TIMEOUT_MILLISECONDS);
             connection.setReadTimeout(HTTP_TIMEOUT_MILLISECONDS);
 
@@ -473,27 +494,12 @@ public class StreamOrDetailsDataRequest {
                 String authorization = playerHeaders.get(AUTHORIZATION_HEADER);
                 boolean authHeadersIncludes = Utils.isNotEmpty(authorization);
 
-                // The web sign in is used, and the request is made to the website host, as the website makes it:
-                // MWEB.
-                if (clientType.isWebClient()) {
-                    if (webSignInHeaders == null) {
-                        Logger.printDebug(() -> "Not signed in to the website, using signed out: " + clientType
-                                + ", videoId: " + videoId);
-                    } else {
-                        for (Map.Entry<String, String> header : webSignInHeaders.entrySet()) {
-                            connection.setRequestProperty(header.getKey(), header.getValue());
-                        }
-                        // The website host refuses a proto response, which a browser could run as a script,
-                        // unless it is encoded. See buildPlayerResponseBuffer.
-                        connection.setRequestProperty(ENCODE_RESPONSE_HEADER, BASE64_ENCODING);
-                        Logger.printDebug(() -> "Set web sign in: " + clientType + ", videoId: " + videoId);
-                    }
-                }
                 // Auth header is required, but the user is not logged in. These clients are skipped:
                 // ANDROID_CREATOR, ANDROID_MUSIC_REEL, ANDROID_MUSIC_NO_SDK.
-                else if (clientType.canLogin && clientType.requireLogin && !authHeadersIncludes) {
+                if (clientType.canLogin && clientType.requireLogin && !authHeadersIncludes) {
                     Logger.printDebug(() -> "Skipping client since user is not logged in: " + clientType
                             + ", videoId: " + videoId);
+
                     return null;
                 }
                 // If the Bearer token is compatible and the user is logged in, the header is set:
@@ -516,11 +522,12 @@ public class StreamOrDetailsDataRequest {
                     else {
                         Logger.printDebug(() -> "Skipping client since user is not signed in to " + clientType
                                 + ", videoId: " + videoId);
+
                         return null;
                     }
                 }
                 // These clients can play videos without the auth header:
-                // TV_SABR, TV_SIMPLY, VISIONOS_1_02 (VISIONOS_1_03), VISIONOS_1_06 (VISIONOS_1_06_AV1).
+                // TV_SABR, TV_SIMPLY, VISIONOS_1_02 (VISIONOS_1_03).
                 else {
                     Logger.printDebug(() -> "Do not set auth header: " + clientType + ", videoId: " + videoId);
                 }
@@ -531,13 +538,6 @@ public class StreamOrDetailsDataRequest {
                 // To prevent this, each client uses a different visitorId.
                 // See: https://github.com/MorpheApp/morphe-patches/issues/2283.
                 visitorId = VisitorIdRequester.getVisitorId(clientType);
-                // A signed in web client uses the visitor of its website session.
-                if (webSignInHeaders != null) {
-                    String sessionVisitorData = MwebSignIn.getVisitorData();
-                    if (sessionVisitorData != null) {
-                        visitorId = sessionVisitorData;
-                    }
-                }
                 if (Utils.isNotEmpty(visitorId)) {
                     connection.setRequestProperty(VISITOR_ID_HEADER, visitorId);
                 } else {
@@ -563,30 +563,84 @@ public class StreamOrDetailsDataRequest {
             connection.getOutputStream().write(requestBody);
 
             final int responseCode = connection.getResponseCode();
-            if (clientType.isWebClient()) {
-                // The website session renews some of its cookies with each response.
-                MwebSignIn.saveResponseCookies(connection);
-            }
             if (responseCode == HttpURLConnection.HTTP_OK) return connection;
-
-            if (clientType.isWebClient() && (responseCode == HttpURLConnection.HTTP_UNAUTHORIZED
-                    || responseCode == HttpURLConnection.HTTP_FORBIDDEN)) {
-                // The sign in is checked again with the next fetch.
-                MwebSignIn.onSignInRefused();
-            }
 
 
             if (isStream) {
                 handleConnectionError("Playback error " + clientType + ": " + responseCode + " " + connection.getResponseMessage(), null, showErrorToasts);
             }
         } catch (SocketTimeoutException ex) {
+
             handleConnectionError("Connection timeout", ex, showErrorToasts);
         } catch (IOException ex) {
+
             handleConnectionError("Network error", ex, showErrorToasts);
         } catch (Exception ex) {
+
             Logger.printException(() -> "send failed", ex);
         }
 
+        return null;
+    }
+
+    @Nullable
+    private static Object fetchMobileWebMetadata(String videoId, boolean isInline, MwebSiteSession.Session session,
+                                                 String visitorData) {
+        authHeadersOverrides = false;
+        HttpURLConnection connection = null;
+        try {
+            // With the web sign in, the request is made to the website host with the cookies of the sign in,
+            // as the website makes it. Signed out, the request carries no cookies.
+            Map<String, String> signInHeaders = MwebSignIn.getRequestHeaders();
+            final boolean signedIn = signInHeaders != null;
+
+            connection = PlayerRoutes.getPlayerResponseConnectionFromRoute(ClientType.MWEB, false, signedIn);
+            connection.setConnectTimeout(MWEB_METADATA_TIMEOUT_MILLISECONDS);
+            connection.setReadTimeout(MWEB_METADATA_TIMEOUT_MILLISECONDS);
+            connection.setRequestProperty(API_FORMAT_VERSION_HEADER, "2");
+            if (signedIn) {
+                for (Map.Entry<String, String> header : signInHeaders.entrySet()) {
+                    connection.setRequestProperty(header.getKey(), header.getValue());
+                }
+                // The website host refuses a proto response, which a browser could run as a script,
+                // unless it is encoded. See buildPlayerStreamOrDetailsResponse.
+                connection.setRequestProperty(ENCODE_RESPONSE_HEADER, BASE64_ENCODING);
+            }
+            if (!visitorData.isEmpty()) {
+                connection.setRequestProperty(VISITOR_ID_HEADER, visitorData);
+            }
+
+            String metadata = PlayerRoutes.createInnertubeBody(ClientType.MWEB, videoId, visitorData,
+                    session.signatureTimestamp());
+            byte[] requestBody = metadata.getBytes(StandardCharsets.UTF_8);
+            connection.setFixedLengthStreamingMode(requestBody.length);
+            try (var output = connection.getOutputStream()) {
+                output.write(requestBody);
+            }
+
+            final int status = connection.getResponseCode();
+            if (signedIn) {
+                // The website session renews some of its cookies with each response.
+                MwebSignIn.saveResponseCookies(connection);
+            }
+            if (status != HttpURLConnection.HTTP_OK) {
+                if (signedIn && (status == HttpURLConnection.HTTP_UNAUTHORIZED
+                        || status == HttpURLConnection.HTTP_FORBIDDEN)) {
+                    // The sign in is checked again with the next fetch.
+                    MwebSignIn.onSignInRefused();
+                }
+                Logger.printDebug(() -> "Mobile Web: metadata HTTP " + status + " for " + videoId);
+                return null;
+            }
+
+            return buildPlayerStreamOrDetailsResponse(ClientType.MWEB, connection, videoId, isInline, false, session);
+        } catch (SocketTimeoutException ignored) {
+            Logger.printDebug(() -> "Mobile Web: metadata transport timeout for " + videoId);
+        } catch (IOException | RuntimeException ignored) {
+            Logger.printDebug(() -> "Mobile Web: metadata transport failure for " + videoId);
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
         return null;
     }
 
@@ -603,6 +657,14 @@ public class StreamOrDetailsDataRequest {
                                                              @Nullable HttpURLConnection connection,
                                                              String videoId,
                                                              boolean isInline, boolean forDownload) {
+        return buildPlayerStreamOrDetailsResponse(clientType, connection, videoId, isInline, forDownload, null);
+    }
+
+    @Nullable
+    private static Object buildPlayerStreamOrDetailsResponse(@Nullable ClientType clientType,
+                                                            @Nullable HttpURLConnection connection,
+                                                            String videoId, boolean isInline, boolean forDownload,
+                                                            @Nullable MwebSiteSession.Session webSession) {
         if (connection == null) {
             return null;
         }
@@ -611,6 +673,11 @@ public class StreamOrDetailsDataRequest {
                 && clientType != ClientType.SAVE_TO_WATCH_LATER;
 
         if (connection.getContentLength() == 0) {
+            if (webSession != null) {
+                Logger.printDebug(() -> "Mobile Web: empty metadata response for " + videoId);
+                return null;
+            }
+
             handleDebugToast(String.format("Debug: Ignoring empty %s client (%%s)", returnStreamObject ? "spoof stream" : "get details"), clientType);
             return null;
         }
@@ -622,7 +689,14 @@ public class StreamOrDetailsDataRequest {
                 PlayerResponse playerResponse;
                 if (clientType.usePlayerEndpoint) {
                     playerResponse = PlayerResponse.parseFrom(inputStream);
-                    VisitorIdRequester.updateVisitorIdIfNeed(clientType, playerResponse.getResponseContext().getVisitorData());
+                    if (webSession != null && playerResponse.equals(PlayerResponse.getDefaultInstance())) {
+                        Logger.printDebug(() -> "Mobile Web: empty metadata response for " + videoId);
+                        return null;
+                    }
+                    if (webSession == null) {
+                        VisitorIdRequester.updateVisitorIdIfNeed(
+                                clientType, playerResponse.getResponseContext().getVisitorData());
+                    }
                 } else {
                     ReelItemWatchResponse reelItemWatchResponse = ReelItemWatchResponse.parseFrom(inputStream);
                     VisitorIdRequester.updateVisitorIdIfNeed(clientType, reelItemWatchResponse.getResponseContext().getVisitorData());
@@ -632,16 +706,31 @@ public class StreamOrDetailsDataRequest {
                 String status = playabilityStatus.getStatus().name();
 
                 if (!"OK".equals(status)) {
+                    if (webSession != null) {
+                        Logger.printDebug(() -> "Mobile Web: metadata playability " + status + " for " + videoId);
+                        return null;
+                    }
+
                     return null;
                 }
 
                 PlayerResponse.Builder responseBuilder = playerResponse.toBuilder();
                 if (!playerResponse.hasStreamingData()) {
+                    if (webSession != null) {
+                        Logger.printDebug(() -> "Mobile Web: metadata missing streaming data for " + videoId);
+                        return null;
+                    }
+
                     return null;
                 }
 
                 StreamingData streamingData = playerResponse.getStreamingData();
                 if (streamingData.getAdaptiveFormatsCount() == 0) {
+                    if (webSession != null) {
+                        Logger.printDebug(() -> "Mobile Web: metadata has no adaptive formats for " + videoId);
+                        return null;
+                    }
+
                     return null;
                 }
 
@@ -682,9 +771,16 @@ public class StreamOrDetailsDataRequest {
 
                     var deobfuscatedStreamingData = getDeobfuscatedStreamingData(streamingData, poToken, !forDownload && clientType.requireSABR);
                     if (deobfuscatedStreamingData == null) {
+
                         return null;
                     }
                     responseBuilder.setStreamingData(deobfuscatedStreamingData);
+                }
+
+                if (webSession != null) {
+                    // The website has already decoded this media URL for the captured, anonymous SABR session.
+                    responseBuilder.setStreamingData(responseBuilder.getStreamingData().toBuilder()
+                            .setServerAbrStreamingUrl(webSession.serverAbrStreamingUrl()));
                 }
 
                 // Strip VP9 formats when Force AVC is on (Morphe bb3e3ff0).
@@ -713,20 +809,6 @@ public class StreamOrDetailsDataRequest {
                                 .clearAdaptiveFormats()
                                 .addAllAdaptiveFormats(withoutVP9));
                     }
-                }
-
-                if (clientType.isWebClient()) {
-                    // The media requests use the streaming session that the website made for the video,
-                    // so the PoToken of the session is made by the website itself.
-                    MwebSiteSession.Session siteSession = MwebSiteSession.fetch(videoId);
-                    if (siteSession == null) {
-                        Logger.printDebug(() -> "Skipping client since the website gave no streaming session: "
-                                + clientType + ", videoId: " + videoId);
-                        return null;
-                    }
-                    responseBuilder.setStreamingData(responseBuilder.getStreamingData().toBuilder()
-                            .setServerAbrStreamingUrl(siteSession.serverAbrStreamingUrl));
-                    MwebStream.onStreams(videoId, siteSession);
                 }
 
                 byte[] streamingDataBuffer = responseBuilder.build().toByteArray();
@@ -762,7 +844,12 @@ public class StreamOrDetailsDataRequest {
                     playerConfigBuffer = playerConfigBuilder.build().toByteArray();
                 }
 
-                return new StreamData(streamingDataBuffer, playerConfigBuffer, hasAndroidMedia, clientType);
+                MwebStream webStream = webSession == null ? null : MwebStream.register(videoId, webSession);
+                if (webSession != null && (webStream == null || !webStream.isUsable())) {
+                    Logger.printDebug(() -> "Mobile Web: unusable SABR session for " + videoId);
+                    return null;
+                }
+                return new StreamData(streamingDataBuffer, playerConfigBuffer, hasAndroidMedia, clientType, webStream);
             } else {
                 String response = new BufferedReader(new InputStreamReader(inputStream))
                         .lines()
@@ -779,9 +866,49 @@ public class StreamOrDetailsDataRequest {
                 }
             }
         } catch (IOException | JSONException ex) {
-            Logger.printException(() -> "Failed to write player response", ex);
+            if (webSession == null) {
+                Logger.printException(() -> "Failed to write player response", ex);
+            } else if (ex instanceof InvalidProtocolBufferException proto && proto.unwrapIOException() == proto) {
+                Logger.printDebug(() -> "Mobile Web: invalid metadata protobuf for " + videoId);
+            } else {
+                Logger.printDebug(() -> "Mobile Web: metadata read failure for " + videoId);
+            }
         }
         return null;
+    }
+
+    @Nullable
+    private static Object fetchMobileWeb(String videoId, boolean isInline) {
+        if (!MwebSiteSession.isSupported()) {
+            Logger.printDebug(() -> "Mobile Web: required WebView or media hook unavailable for " + videoId);
+            return null;
+        }
+        if (!Utils.isNetworkConnected()) {
+            Logger.printDebug(() -> "Mobile Web: network unavailable for " + videoId);
+            return null;
+        }
+        if (MwebStream.recentlyFailed(videoId)) {
+            Logger.printDebug(() -> "Mobile Web: skipping recently rejected session for " + videoId);
+            return null;
+        }
+
+        try (MwebSiteSession page = MwebSiteSession.start(videoId)) {
+            MwebSiteSession.Session session = page == null ? null : page.await();
+            if (session == null) {
+                Logger.printDebug(() -> "Mobile Web: no website session for " + videoId);
+                return null;
+            }
+
+            if (session.signatureTimestamp() <= 0) {
+                Logger.printDebug(() -> "Mobile Web: no website signature timestamp for " + videoId);
+                return null;
+            }
+
+            return fetchMobileWebMetadata(videoId, isInline, session, session.visitorData());
+        } catch (IOException ex) {
+            Logger.printDebug(() -> "Mobile Web: invalid website session for " + videoId);
+            return null;
+        }
     }
 
     private static Object fetch(@Nullable Route.CompiledRoute videoDetailsEndpoint,
@@ -810,25 +937,32 @@ public class StreamOrDetailsDataRequest {
                     continue;
                 }
                 final boolean showErrorToast = ((++i == clientOrderToUse.length) || debugEnabled) && !isDownload;
+                if (clientTypeStream == ClientType.MWEB) {
+                    if (!isDownload) {
+                        Object streams = fetchMobileWeb(videoId, isInline);
+                        if (streams != null) {
+                            PreferredClientCheck.onStreamsFetched(videoId, i == 1, ClientType.MWEB);
+                            return streams;
+                        }
+                    }
+                    continue;
+                }
 
                 if (clientTypeStream.requireJS) {
                     JavaScriptManager.warmUpInBackground();
                 }
 
-                if (clientTypeStream.isWebClient()) {
-                    // The website makes the streaming session while the player request is made.
-                    MwebSiteSession.start(videoId);
-                }
-
                 HttpURLConnection connection = send(clientTypeStream, videoId, playerHeaders, showErrorToast, isDownload);
                 fallbackWithTVDashOnThread.set(false);
                 newVisitorIdOnThread.set(false);
-                Object playerResponseBuffer = buildPlayerStreamOrDetailsResponse(clientTypeStream, connection, videoId, isInline, isDownload);
-
-                for (int attempt = 1; attempt < VISITOR_ID_ATTEMPTS && Boolean.TRUE.equals(newVisitorIdOnThread.get()); attempt++) {
+                Object playerResponseBuffer = buildPlayerStreamOrDetailsResponse(
+                        clientTypeStream, connection, videoId, isInline, isDownload);
+                for (int attempt = 1; attempt < VISITOR_ID_ATTEMPTS
+                        && Boolean.TRUE.equals(newVisitorIdOnThread.get()); attempt++) {
                     newVisitorIdOnThread.set(false);
                     playerResponseBuffer = buildPlayerStreamOrDetailsResponse(clientTypeStream,
-                            send(clientTypeStream, videoId, playerHeaders, showErrorToast, isDownload), videoId, isInline, isDownload);
+                            send(clientTypeStream, videoId, playerHeaders, showErrorToast, isDownload),
+                            videoId, isInline, isDownload);
                 }
                 newVisitorIdOnThread.set(false);
 
@@ -842,6 +976,11 @@ public class StreamOrDetailsDataRequest {
                 }
 
                 if (playerResponseBuffer != null) {
+                    // Stats for nerds and the SABR choice describe what is playing,
+                    // so the client is set when the streams are given to the player, and not here.
+                    if (!isDownload) {
+                        PreferredClientCheck.onStreamsFetched(videoId, i == 1, clientTypeStream);
+                    }
                     return playerResponseBuffer;
                 }
             }
@@ -945,24 +1084,6 @@ public class StreamOrDetailsDataRequest {
     }
 
     /**
-     * Called when the streams of the Mobile Web client of a video cannot be played.
-     * The fetch of the video is not reused, so when the video is loaded again, such as when the player is
-     * started again, the Mobile Web client is used again with a new session of the website.
-     */
-    public static void onWebClientFailed(String videoId, String reason) {
-        Logger.printDebug(() -> "Mobile Web cannot play: " + videoId + " reason: " + reason);
-        synchronized (streamCache) {
-            StreamOrDetailsDataRequest request = streamCache.get(videoId);
-            if (request != null && request.future.isDone()) {
-                StreamData stream = request.getStream();
-                if (stream != null && stream.client().isWebClient()) {
-                    streamCache.remove(videoId);
-                }
-            }
-        }
-    }
-
-    /**
      * Called when a media response asks the player to load the player response of its video again.
      * The fetches started before are not reused, since they can hold the streams the player is asked to replace.
      * This does not know the video, but a reload is rare.
@@ -987,33 +1108,16 @@ public class StreamOrDetailsDataRequest {
             return true;
         }
         final long age = System.currentTimeMillis() - fetchStartTime;
-        if (age < MAX_MILLISECONDS_TO_REUSE_FAILED_FETCH) {
-            return true;
-        }
-        StreamData stream = getStream();
-        // The streams of a client used because the Mobile Web client could not play the video are not reused,
-        // so when the video is played again, such as when the player is started again, the Mobile Web client
-        // is used again with a new session of the website.
-        return age < MAX_MILLISECONDS_TO_REUSE_STREAMS && stream != null && !isWebClientFallback(stream.client());
-    }
-
-    /**
-     * @return If the client comes after the Mobile Web client in the order of this fetch,
-     *         so the streams are of the client used because the Mobile Web client could not play the video.
-     */
-    private boolean isWebClientFallback(ClientType client) {
-        if (client.isWebClient()) {
-            return false;
-        }
-        for (ClientType orderClient : clientOrder) {
-            if (orderClient == client) {
-                return false;
+        if (clientOrder != null && clientOrder.length > 0 && clientOrder[0] == ClientType.MWEB) {
+            StreamData stream = getStream();
+            if (stream != null && stream.webStream() != null) {
+                return age < MAX_MILLISECONDS_TO_REUSE_STREAMS && stream.webStream().isUsable();
             }
-            if (orderClient.isWebClient() && !skipClient(orderClient)) {
-                return true;
-            }
+            // Native fallback is useful for a reload, not for the next deliberate start of this video.
+            return age < MAX_MILLISECONDS_TO_REUSE_FAILED_FETCH;
         }
-        return false;
+        return age < MAX_MILLISECONDS_TO_REUSE_FAILED_FETCH
+                || (age < MAX_MILLISECONDS_TO_REUSE_STREAMS && getStreamDetails() instanceof StreamData);
     }
 
     /**

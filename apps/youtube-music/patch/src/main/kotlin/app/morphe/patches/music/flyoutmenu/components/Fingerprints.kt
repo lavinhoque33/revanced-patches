@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.patches.music.flyoutmenu.components
 
 import app.morphe.patches.music.utils.resourceid.endButtonsContainer
@@ -8,8 +10,10 @@ import app.morphe.patches.shared.paramsLike
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
+import app.reseam.patch.dex.returnType
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
@@ -37,6 +41,48 @@ internal val menuItemViews = menuItemFingerprint.point {
     then { opcode(Opcode.INVOKE_DIRECT) }
     then { opcode(Opcode.MOVE_RESULT_OBJECT) }
 }.previous { opcode(Opcode.CHECK_CAST) }
+
+// From 9.44 the row builder and the text/icon binder are separate methods of the same presenter.
+private val splitMenuItem = method("splitMenuItem") {
+    returns("V")
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    params()
+    strings("toggleMenuItemMutations")
+    custom {
+        instructions.any { it.opcode == Opcode.IGET_OBJECT && it.fieldRef?.fieldType == "Landroid/widget/FrameLayout;" }
+    }
+}
+
+internal val splitMenuItemContainer = splitMenuItem.point {
+    opcode(Opcode.IGET_OBJECT)
+    field { type("Landroid/widget/FrameLayout;") }
+}
+
+internal val splitMenuItemBinder = method("splitMenuItemBinder") {
+    inClass(classTarget("split menu item presenter") { splitMenuItem.method.classDef })
+    returns("V")
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    params()
+    calls { owner("Landroid/widget/TextView;"); name("setText") }
+    calls { owner("Landroid/widget/ImageView;"); name("setImageResource"); params("I"); returns("V") }
+    opcodeSequence(
+        Opcode.IGET_OBJECT, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT,
+        Opcode.IGET, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT,
+    )
+}
+
+internal val splitMenuItemIconEnum = splitMenuItemBinder.point {
+    opcode(Opcode.IGET_OBJECT)
+    field { owner(splitMenuItemBinder.owner) }
+    then { opcode(Opcode.INVOKE_STATIC) }
+    then { resultOf() }
+    then { opcode(Opcode.IGET); field { type("I") } }
+    then {
+        invokeStatic { params("I") }
+        where { methodRef?.returnType?.startsWith("L") == true }
+    }
+    then { resultOf() }
+}
 
 internal val screenWidthFingerprint = method("screenWidthFingerprint") {
     inClass(classTarget("screenWidthParentFingerprint class") { screenWidthParentFingerprint.method.classDef })

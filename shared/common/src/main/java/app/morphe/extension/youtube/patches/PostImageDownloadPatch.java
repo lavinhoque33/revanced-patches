@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/3966
@@ -59,6 +61,7 @@ import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.ui.Dim;
+import app.morphe.extension.shared.utils.ElementTemplates;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
@@ -214,7 +217,7 @@ public final class PostImageDownloadPatch {
 
     private static boolean isPostText(String text) {
         return (text.length() >= MIN_TEXT_LENGTH || isEmojiText(text))
-                && !text.contains(".eml")
+                && !ElementTemplates.hasTemplate(text)
                 && !text.startsWith("http");
     }
 
@@ -313,7 +316,7 @@ public final class PostImageDownloadPatch {
 
             String identifier = null;
             for (String text : texts) {
-                if (text.contains(".eml")) {
+                if (ElementTemplates.hasTemplate(text)) {
                     identifier = text;
                     break;
                 }
@@ -368,7 +371,7 @@ public final class PostImageDownloadPatch {
             return false;
         }
         for (String text : texts) {
-            if (text.contains(".eml") && (text.contains("options_post") || text.contains("poll_post")
+            if (ElementTemplates.hasTemplate(text) && (text.contains("options_post") || text.contains("poll_post")
                     || text.contains("videos_post") || text.contains("shared_post"))) {
                 Logger.printDebug(() -> "Not an image post: " + text);
                 return false;

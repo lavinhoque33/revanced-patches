@@ -11,6 +11,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -78,6 +79,7 @@ import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.method
@@ -193,19 +195,55 @@ val flyoutMenuComponentsPatch = patch(FLYOUT_MENU_COMPONENTS.title) {
 
         // region patch for hide flyout menu components and replace menu
 
-        menuItemViews.captureAs("textView")
-            .next { opcode(Opcode.MOVE_RESULT_OBJECT) }
-            .captureAs("imageView")
-            .next {
-                invokeStatic { params("I") }
-                where { methodRef?.returnType?.startsWith("L") == true }
+        if ((manifest.versionName ?: error("The APK has no versionName")) >= "9.44.00") {
+            val iconIndex = splitMenuItemIconEnum.index
+            val code = splitMenuItemBinder.method.instructions
+            val rendererField = checkNotNull(code[iconIndex - 5].fieldRef)
+            val rendererResolver = checkNotNull(code[iconIndex - 4].methodRef)
+            val iconTypeField = checkNotNull(code[iconIndex - 2].fieldRef)
+            val iconTypeResolver = checkNotNull(code[iconIndex - 1].methodRef)
+
+            // Returning from the icon binder does not hide a row. Test its enum in the builder.
+            splitMenuItemContainer.before {
+                val renderer = callStatic(
+                    rendererResolver.definingClass, rendererResolver.name, rendererResolver.proto,
+                    thisObject.field(rendererField)
+                )
+                whenNotNull(renderer) {
+                    val icon = callStatic(
+                        iconTypeResolver.definingClass, iconTypeResolver.name, iconTypeResolver.proto,
+                        renderer.field(iconTypeField)
+                    )
+                    whenTrue(FlyoutPatch.hideComponents(icon)) { returnVoid() }
+                }
             }
-            .next { resultOf() }
-            .captureAs("enum")
-            .after {
-                FlyoutPatch.replaceComponents(capture("enum"), capture("textView"), capture("imageView"))
-                whenTrue(FlyoutPatch.hideComponents(capture("enum"))) { returnVoid() }
-            }
+
+            splitMenuItemIconEnum.previous { checkCast("Landroid/widget/TextView;") }
+                .captureAs("textView")
+                .next { invokeDirect { returns("Landroid/widget/ImageView;") } }
+                .next { resultOf() }
+                .captureAs("imageView")
+                .next { where { methodRef == iconTypeResolver } }
+                .next { resultOf() }
+                .captureAs("enum")
+                .after {
+                    FlyoutPatch.replaceComponents(capture("enum"), capture("textView"), capture("imageView"))
+                }
+        } else {
+            menuItemViews.captureAs("textView")
+                .next { opcode(Opcode.MOVE_RESULT_OBJECT) }
+                .captureAs("imageView")
+                .next {
+                    invokeStatic { params("I") }
+                    where { methodRef?.returnType?.startsWith("L") == true }
+                }
+                .next { resultOf() }
+                .captureAs("enum")
+                .after {
+                    FlyoutPatch.replaceComponents(capture("enum"), capture("textView"), capture("imageView"))
+                    whenTrue(FlyoutPatch.hideComponents(capture("enum"))) { returnVoid() }
+                }
+        }
 
         touchOutsideFingerprint.point { invokeVirtual { name("setOnClickListener") } }
             .captureArgumentAs("view", 0)

@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-03.
  * Copyright (C) 2026 anddea
  *
  * This file is part of the revanced-patches project:
@@ -90,11 +91,6 @@ internal val pipPlaybackModernFingerprintMatch2 = pipPlaybackModernFingerprint.s
 internal val pipPlaybackModernV2Fingerprint = method("pipPlaybackModernV2Fingerprint") {
     returns("Z")
     params("Landroid/view/View;")
-    opcodeSequence(
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT,
-        Opcode.IF_NEZ
-    )
     stringsContaining("Error entering picture and picture")
 }
 
@@ -102,4 +98,11 @@ internal val pipPlaybackModernV2FingerprintMatch2 = pipPlaybackModernV2Fingerpri
     opcode(Opcode.INVOKE_VIRTUAL)
     then { opcode(Opcode.MOVE_RESULT) }
     then { opcode(Opcode.IF_NEZ) }
+}
+
+// 21.45 makes the eligibility helper private and branches on failure.
+internal val pipPlaybackModernV3FingerprintMatch2 = pipPlaybackModernV2Fingerprint.point {
+    invoke(Opcode.INVOKE_DIRECT) { owner(pipPlaybackModernV2Fingerprint.owner); params(); returns("Z") }
+    then { opcode(Opcode.MOVE_RESULT) }
+    then { opcode(Opcode.IF_EQZ) }
 }

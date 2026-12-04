@@ -12,12 +12,14 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.shared.misc.spoof
 
 import app.morphe.extension.shared.spoof.bindings.SpoofVideoStreamsPatch
 import app.morphe.extension.shared.spoof.bindings.StreamingDataFields
+import app.morphe.extension.shared.spoof.bindings.WebViewCheck
 import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.makePublic
 import app.morphe.patches.shared.VideoStreamingDataConstructorFingerprintMatch1
@@ -27,6 +29,7 @@ import app.morphe.patches.shared.insertLiteralOverride
 import app.morphe.patches.shared.misc.fix.proto.ProtobufClassParseByteArrayFingerprint
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.misc.request.buildRequestPatch
+import app.morphe.patches.shared.misc.request.enableMobileWebMediaBridge
 import app.morphe.patches.shared.misc.request.hookBuildRequest
 import app.morphe.patches.shared.misc.request.hookMediaRequest
 import app.morphe.patches.shared.misc.request.hookMediaResponseChunk
@@ -105,6 +108,7 @@ fun spoofVideoStreamsPatch(
 
     execute {
         addInMorpheOrder(mainActivityOnCreateFingerprint, setClientOrderToUse) { mainActivityOnCreateFingerprint.before { call(setClientOrderToUse) } }
+        mainActivityOnCreateFingerprint.after { WebViewCheck.showDialogIfNeeded(thisObject) }
 
         // Also set the client order on Application init (Morphe a60a3b6),
         // so playback started without the main activity (widgets, etc.) uses the right clients.
@@ -130,7 +134,8 @@ fun spoofVideoStreamsPatch(
             }
         }
 
-        // Make the media requests of the streams of TV clients name the TV client.
+        // Name the spoofed TV or Mobile Web client in native media requests.
+        enableMobileWebMediaBridge()
         hookMediaRequest(SpoofVideoStreamsPatch.onMediaRequest, replacesRequest = true)
         hookMediaResponseChunk(SpoofVideoStreamsPatch.onMediaResponseChunk)
 
@@ -326,7 +331,12 @@ private fun PatchRuntime.limitPlainStreamRequests() {
     // Only the ranges of saved videos are shortened. A saved video is transferred through a priority
     // data source, which continues from the last byte it got after the transfer is paused. Playback
     // takes the pause as an error of the stream.
-    priorityDataSourceOpenFingerprintMatch1.before { SpoofVideoStreamsPatch.onPriorityDataSourceOpen() }
+    val hasPrioritySource = PriorityTooLowExceptionFingerprints.all.isNotEmpty() &&
+        priorityTaskManagerProceedOrThrowFingerprints.all.isNotEmpty() &&
+        priorityDataSourceOpenFingerprints.all.isNotEmpty()
+    if (hasPrioritySource) {
+        priorityDataSourceOpenFingerprintMatch1.before { SpoofVideoStreamsPatch.onPriorityDataSourceOpen() }
+    }
 
     // A response with a shortened range ends before the requested range does. The app takes that
     // as the end of the stream, and a saved video would end there. Instead, the transfer is paused
@@ -345,7 +355,6 @@ private fun PatchRuntime.limitPlainStreamRequests() {
     val dataSpecField = CronetDataSourceReadFingerprint.method.classDef.fields.first { it.fieldType == dataSpecType }
         .let { field(dataSourceClass, it.name, it.fieldType) }
     val serverErrorException = InvalidResponseCodeExceptionFingerprint
-    val pauseExceptionType = PriorityTooLowExceptionFingerprint.owner
     makePublic(remainingBytesField, dataSpecField)
 
     StreamingDataFields.remainingBytes.implement {
@@ -363,8 +372,11 @@ private fun PatchRuntime.limitPlainStreamRequests() {
             ).cast("Ljava/io/IOException;")
         )
     }
-    StreamingDataFields.priorityTooLowException.implement {
-        returnValue(newInstance(pauseExceptionType, "(II)V", int(0), int(0)).cast("Ljava/io/IOException;"))
+    if (hasPrioritySource) {
+        val pauseExceptionType = PriorityTooLowExceptionFingerprint.owner
+        StreamingDataFields.priorityTooLowException.implement {
+            returnValue(newInstance(pauseExceptionType, "(II)V", int(0), int(0)).cast("Ljava/io/IOException;"))
+        }
     }
 
     // The response is read into a byte array or a buffer.

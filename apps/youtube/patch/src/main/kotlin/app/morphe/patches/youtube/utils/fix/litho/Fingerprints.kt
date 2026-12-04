@@ -6,6 +6,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.utils.fix.litho
@@ -22,25 +23,17 @@ import app.reseam.patch.point
 
 internal val scrollPositionFingerprint = method("scrollPositionFingerprint") {
     returns("V")
-    flags(AccessFlags.PROTECTED or AccessFlags.FINAL)
-    paramCount(1)
-    opcodeSequence(
-        Opcode.IF_NEZ,
-        Opcode.INVOKE_DIRECT,
-        Opcode.RETURN_VOID
-    )
+    exactFlags(AccessFlags.PROTECTED or AccessFlags.FINAL)
+    params("Landroid/os/Bundle;")
+    opcodeSequence(Opcode.IF_NEZ, Opcode.INVOKE_DIRECT)
     strings("scroll_position")
-    custom {
-        info.accessFlags.toInt() == (AccessFlags.PROTECTED or AccessFlags.FINAL) &&
-                parameterTypes[0].startsWith("L")
-    }
 }
 
-internal val scrollPositionFingerprintMatch0 = scrollPositionFingerprint.point {
+// 21.45+ joins the final return after this call rather than returning immediately.
+internal val scrollPositionReset = scrollPositionFingerprint.point {
     opcode(Opcode.IF_NEZ)
-    then { opcode(Opcode.INVOKE_DIRECT) }
-    then { opcode(Opcode.RETURN_VOID) }
-}.previous { opcode(Opcode.IF_NEZ) }
+    then { invoke(Opcode.INVOKE_DIRECT) { owner(scrollPositionFingerprint.owner); params(); returns("V") } }
+}
 
 // The patch resolves this against the class of scrollTopParentFingerprint.
 internal val scrollTopFingerprint = method("scrollTopFingerprint") {
@@ -91,19 +84,12 @@ internal val swipeRefreshLayoutFingerprint = method("swipeRefreshLayoutFingerpri
     returns("Z")
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     params()
-    opcodeSequence(
-        Opcode.RETURN,
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT,
-        Opcode.RETURN
-    )
+    calls { owner("Landroid/view/View;"); name("canScrollVertically"); params("I"); returns("Z") }
 }
 
-internal val swipeRefreshLayoutFingerprintMatch3 = swipeRefreshLayoutFingerprint.point {
-    opcode(Opcode.RETURN)
-    then { opcode(Opcode.INVOKE_VIRTUAL) }
+internal val swipeRefreshScrollCheckResult = swipeRefreshLayoutFingerprint.point {
+    invokeVirtual { owner("Landroid/view/View;"); name("canScrollVertically"); params("I"); returns("Z") }
     then { opcode(Opcode.MOVE_RESULT) }
-    then { opcode(Opcode.RETURN) }
 }
 
 internal val backToRefreshFeatureFlagFingerprint = methods("backToRefreshFeatureFlagFingerprint") {
@@ -132,3 +118,10 @@ internal val RecyclerViewTopScrollingCallingMethodFingerprintMatch0 = RecyclerVi
     invoke(Opcode.INVOKE_INTERFACE) { returns("V"); params() }
     then(within = 5) { literal(45359224L) }
 }.previous { invoke(Opcode.INVOKE_INTERFACE) { returns("V"); params() } }
+
+internal val scrollToRelatedItemsOnVideoEndFingerprint = method("scrollToRelatedItemsOnVideoEnd") {
+    returns("V")
+    params()
+    literals(45825801L, 45825802L)
+    strings("related-items")
+}

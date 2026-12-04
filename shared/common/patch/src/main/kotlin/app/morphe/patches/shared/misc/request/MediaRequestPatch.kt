@@ -3,16 +3,21 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4316
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.shared.misc.request
 
 import app.morphe.extension.shared.patches.bindings.MediaHttpHeader
 import app.morphe.extension.shared.patches.bindings.MediaHttpRequest
+import app.morphe.extension.shared.patches.bindings.PatchStatus
+import app.morphe.extension.shared.patches.bindings.WebMediaRequest
 import app.reseam.patch.ClassTarget
 import app.reseam.patch.ExtMethod
 import app.reseam.patch.FieldTarget
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.addMethod
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.fieldOfType
 import app.reseam.patch.klass
@@ -23,6 +28,19 @@ private const val ARRAY_LIST = "Ljava/util/ArrayList;"
 private fun ClassTarget.addGetter(methodName: String, field: FieldTarget) =
     addMethod(methodName, "()${field.type}") { returnValue(thisObject.field(field)) }
 
+private fun ClassTarget.addRequestCopy(
+    methodName: String,
+    parameters: String,
+    replacementTypes: List<String>,
+) = addMethod(methodName, "($parameters)${MediaHttpRequest.descriptor}") {
+    val constructor = HttpRequestConstructorFingerprint
+    val arguments = constructor.parameterTypes.map { type ->
+        val parameter = replacementTypes.indexOf(type)
+        if (parameter >= 0) param(parameter) else thisObject.field(fieldOfType(type))
+    }
+    returnValue(newInstance(descriptor, constructor.proto, *arguments.toTypedArray()))
+}
+
 /**
  * Lets the extension read the media requests that native code starts, and replace them.
  */
@@ -31,34 +49,32 @@ internal val mediaRequestPatch = patch {
         klass(HTTP_REQUEST_CLASS_TYPE).apply {
             classDef.addInterface(MediaHttpRequest.descriptor)
 
-            // Each field of the request has its own type.
-            val bodyField = fieldOfType("[B")
-            val headersField = fieldOfType(ARRAY_LIST)
-
             addGetter("patch_getUrl", fieldOfType("Ljava/lang/String;"))
-            addGetter("patch_getBody", bodyField)
-            addGetter("patch_getHeaders", headersField)
+            addGetter("patch_getBody", fieldOfType("[B"))
+            addRequestCopy("patch_withBody", "[B", listOf("[B"))
 
-            val constructor = HttpRequestConstructorFingerprint
-            addMethod("patch_withBodyAndHeaders", "([B$ARRAY_LIST)${MediaHttpRequest.descriptor}") {
-                val arguments = constructor.parameterTypes.map { type ->
-                    when (type) {
-                        bodyField.type -> param(0)
-                        headersField.type -> param(1)
-                        else -> thisObject.field(fieldOfType(type))
-                    }
-                }
-                returnValue(newInstance(descriptor, constructor.proto, *arguments.toTypedArray()))
+            if (!hasNativeMediaHeaderBridge()) return@apply
+            classDef.addInterface(WebMediaRequest.descriptor)
+            addGetter("patch_getHeaders", fieldOfType(ARRAY_LIST))
+            addRequestCopy("patch_withBodyAndHeaders", "[B$ARRAY_LIST", listOf("[B", ARRAY_LIST))
+
+            klass(HTTP_HEADER_CLASS_TYPE).apply {
+                classDef.addInterface(MediaHttpHeader.descriptor)
+                addGetter("patch_getName", HttpHeaderConstructorFingerprintMatch0.field())
             }
         }
-
-        klass(HTTP_HEADER_CLASS_TYPE).apply {
-            classDef.addInterface(MediaHttpHeader.descriptor)
-
-            addGetter("patch_getName", HttpHeaderConstructorFingerprintMatch0.field())
-            addGetter("patch_getValue", HttpHeaderConstructorFingerprintMatch1.field())
-        }
     }
+}
+
+/** A body-only request override remains available on versions without the headers bridge. */
+fun PatchRuntime.hasNativeMediaHeaderBridge() =
+    bytecode.findClass(HTTP_HEADER_CLASS_TYPE) != null &&
+        HttpHeaderConstructorFingerprints.all.size == 1 &&
+        ARRAY_LIST in HttpRequestConstructorFingerprint.parameterTypes &&
+        klass(HTTP_REQUEST_CLASS_TYPE).classDef.fields.count { it.fieldType == ARRAY_LIST } == 1
+
+internal fun PatchRuntime.enableMobileWebMediaBridge() {
+    if (hasNativeMediaHeaderBridge()) PatchStatus.MobileWebMediaRequest.target.alwaysReturn(true)
 }
 
 /**

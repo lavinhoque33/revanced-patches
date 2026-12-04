@@ -36,12 +36,14 @@
  *    derived from this material must maintain a visible credit or
  *    acknowledgment to the original author(s) within the application's
  *    user interface (e.g., in an "About" or "Credits" section).
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.music.utils.fix.streamingdata
 
 import app.morphe.extension.music.patches.spoof.bindings.SpoofVideoStreamsPatch
 import app.morphe.extension.music.settings.MiscellaneousSettings
+import app.morphe.extension.shared.settings.SpoofWarningSettings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 import app.morphe.extension.shared.settings.preference.bindings.MwebSignInDialog
 import app.morphe.extension.shared.settings.preference.bindings.OAuth2SignInDialog
@@ -60,6 +62,7 @@ import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
 import app.morphe.patches.music.utils.webview.webViewPatch
 import app.morphe.patches.music.video.information.videoInformationPatch
+import app.morphe.patches.shared.misc.request.hasNativeMediaHeaderBridge
 import app.morphe.patches.shared.misc.spoof.spoofVideoStreamsPatch
 import app.morphe.patches.shared.settings.listing
 import app.morphe.patches.shared.spoof.useragent.baseSpoofUserAgentPatch
@@ -104,15 +107,19 @@ val spoofStreamingDataPatch = spoofVideoStreamsPatch(
     },
     executeBlock = {
         rows.addSwitchPreference(CategoryType.MISC, "morphe_spoof_video_streams")
+        val clients = listOf(
+            "ANDROID_MUSIC_REEL", "ANDROID_MUSIC_NO_SDK", "ANDROID_VR_SABR", "ANDROID_VR_DASH",
+            "ANDROID_VR_EXPERIMENTAL", "MWEB", "TV_SABR", "TV_SIMPLY", "VISIONOS_1_02", "VISIONOS_1_06",
+        ).filter { it != "MWEB" || hasNativeMediaHeaderBridge() }
         rows.show(
             CategoryType.MISC,
-            MiscellaneousSettings.spoofVideoStreamsClientType.listing(
-                "ANDROID_MUSIC_REEL", "ANDROID_MUSIC_NO_SDK", "ANDROID_VR_SABR", "ANDROID_VR_DASH",
-                "ANDROID_VR_EXPERIMENTAL", "MWEB", "TV_SABR", "TV_SIMPLY", "VISIONOS_1_02", "VISIONOS_1_06",
-            ),
+            MiscellaneousSettings.spoofVideoStreamsClientType.listing(*clients.toTypedArray()),
         )
         rows.add(CategoryType.MISC, "morphe_spoof_video_streams_sign_in_android_vr_about")
         rows.add(CategoryType.MISC, "morphe_spoof_video_streams_sign_in_mweb_about")
+        rows.show(CategoryType.MISC, SpoofWarningSettings.spoofVideoStreamsClientFailingDialog)
+        rows.show(CategoryType.MISC, SpoofWarningSettings.spoofVideoStreamsWebviewDialog)
+        rows.store(SpoofWarningSettings.spoofVideoStreamsClientFailingDialogLastShown)
         onAction(YouTubeSharedSettings.spoofVideoStreamsSignInAndroidVrAbout) { OAuth2SignInDialog.show(activity) }
         onAction(YouTubeSharedSettings.spoofVideoStreamsSignInMwebAbout) { MwebSignInDialog.show(activity) }
     },

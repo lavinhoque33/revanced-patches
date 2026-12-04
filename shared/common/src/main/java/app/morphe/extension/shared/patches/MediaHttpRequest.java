@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4316
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.extension.shared.patches;
@@ -10,10 +11,6 @@ package app.morphe.extension.shared.patches;
 import androidx.annotation.Nullable;
 
 import app.reseam.runtime.Export;
-
-import com.google.android.libraries.youtube.media.interfaces.HttpHeader;
-
-import java.util.ArrayList;
 
 /**
  * Added to the media request class of the app, whose fields are obfuscated.
@@ -28,11 +25,8 @@ public interface MediaHttpRequest {
     @Nullable
     byte[] patch_getBody();
 
-    @Nullable
-    ArrayList<HttpHeader> patch_getHeaders();
-
     /**
-     * @return A copy of this request with another body and other headers.
+     * @return A copy of this request with another body and unchanged headers.
      */
-    MediaHttpRequest patch_withBodyAndHeaders(byte[] body, @Nullable ArrayList<HttpHeader> headers);
+    MediaHttpRequest patch_withBody(byte[] body);
 }

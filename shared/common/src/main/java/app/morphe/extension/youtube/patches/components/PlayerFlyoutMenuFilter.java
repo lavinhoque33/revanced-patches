@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-03.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
  *
@@ -15,14 +16,14 @@ import static app.morphe.extension.youtube.utils.ExtendedUtils.IS_20_31_OR_GREAT
 
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroupList;
-import app.morphe.extension.shared.patches.components.Filter;
+import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.utils.StringTrieSearch;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.ShortsPlayerState;
 
 @SuppressWarnings("unused")
-public final class PlayerFlyoutMenuFilter extends Filter {
+public final class PlayerFlyoutMenuFilter extends LazyBufferFilter {
     private static boolean topFlyoutMenuVisible;
     public static boolean getTopFlyoutMenuVisible() {
         return topFlyoutMenuVisible;
@@ -214,7 +215,7 @@ public final class PlayerFlyoutMenuFilter extends Filter {
     }
 
     @Override
-    public boolean isFiltered(String path, String identifier, String allValue, byte[] buffer,
+    public boolean isFilteredLazy(String path, String identifier, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
         if (matchedGroup == playerFlyoutMenu) {
             // Overflow menu is always the start of the path.
@@ -227,9 +228,9 @@ public final class PlayerFlyoutMenuFilter extends Filter {
             // The path already starts with the overflow menu item, while the buffer
             // does not always contain it (20.21 keeps it in a separate buffer).
             boolean videoPlayerFlyout = PlayerType.getCurrent().isMaximizedOrFullscreen()
-                    && videoPlayerSettingsQualityButton.check(buffer).isFiltered();
+                    && videoPlayerSettingsQualityButton.check(buffer.get()).isFiltered();
             boolean shortsPlayerFlyout = ShortsPlayerState.getCurrent().isOpen()
-                    && shortsPlayerSettingsCaptionsButton.check(buffer).isFiltered();
+                    && shortsPlayerSettingsCaptionsButton.check(buffer.get()).isFiltered();
             if (videoPlayerFlyout || shortsPlayerFlyout) {
                 topFlyoutMenuVisible = true;
             }
@@ -237,7 +238,7 @@ public final class PlayerFlyoutMenuFilter extends Filter {
             // Shorts also use this player flyout panel
             if (PlayerType.getCurrent().isNoneOrHidden() || ShortsPlayerState.getCurrent().isOpen()) {
                 return PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuCaptions.getValue()
-                        && shortsPlayerSettingsCaptionsButton.check(buffer).isFiltered();
+                        && shortsPlayerSettingsCaptionsButton.check(buffer.get()).isFiltered();
             }
 
             if (IS_20_31_OR_GREATER && pathBuilderException.matches(path)) {
@@ -245,19 +246,19 @@ public final class PlayerFlyoutMenuFilter extends Filter {
             }
 
             if (PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuQuality.getValue()
-                    && qualityMenuButton.check(buffer).isFiltered()) {
+                    && qualityMenuButton.check(buffer.get()).isFiltered()) {
                 return true;
             }
 
-            if (byteArrayException.check(buffer).isFiltered()) {
+            if (byteArrayException.check(buffer.get()).isFiltered()) {
                 return false;
             }
 
-            if (PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuLoop.getValue() && flyoutLoopVideoButton.check(buffer).isFiltered()) {
+            if (PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuLoop.getValue() && flyoutLoopVideoButton.check(buffer.get()).isFiltered()) {
                 return true;
             }
 
-            return flyoutFilterGroupList.check(buffer).isFiltered();
+            return flyoutFilterGroupList.check(buffer.get()).isFiltered();
         } else if (matchedGroup == qualityFooter) {
             return true;
         } else if (matchedGroup == divider) {

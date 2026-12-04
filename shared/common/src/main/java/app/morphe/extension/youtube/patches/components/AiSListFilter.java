@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/1972
@@ -254,7 +256,7 @@ public final class AiSListFilter extends BufferPhraseFilter {
 
     @Override
     @Nullable
-    protected String matchBuffer(byte[] buffer, StringFilterGroup matchedGroup) {
+    protected String matchBuffer(Buffer element, StringFilterGroup matchedGroup) {
         ByteTrieSearch bl = blocklistSearch;
         final boolean blActive = bl != null && blocklistActiveForFeedContext();
         ByteTrieSearch wl = warnlistSearch;
@@ -264,6 +266,7 @@ public final class AiSListFilter extends BufferPhraseFilter {
         }
 
         // The handles of the lists are in lower case.
+        byte[] buffer = element.get();
         byte[] lowerCaseBuffer = toLowerCaseAscii(buffer);
 
         if (blActive) {

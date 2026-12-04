@@ -7,6 +7,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.utils.fix.litho
@@ -15,10 +16,12 @@ import app.morphe.extension.youtube.patches.utils.bindings.DoubleBackToClosePatc
 import app.morphe.patches.shared.mainactivity.injectOnBackPressedMethodCall
 import app.morphe.patches.youtube.utils.mainactivity.mainActivityResolvePatch
 import app.morphe.patches.youtube.utils.playservice.is_20_16_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_33_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_45_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.reseam.patch.Type
 import app.reseam.patch.after
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.patch
@@ -29,6 +32,7 @@ val lithoLayoutPatch = patch {
     dependsOn(versionCheckPatch, mainActivityResolvePatch)
 
     execute {
+        if (is_21_33_or_greater) scrollToRelatedItemsOnVideoEndFingerprint.alwaysReturn()
 
         // region patch double back to close
 
@@ -36,7 +40,7 @@ val lithoLayoutPatch = patch {
         injectOnBackPressedMethodCall(DoubleBackToClosePatch.closeActivityOnBackPressed)
 
         // Inject the methods which start of ScrollView
-        scrollPositionFingerprintMatch0.next { opcode(Opcode.INVOKE_DIRECT) }.callee()
+        scrollPositionReset.callee()
             .points { opcode(Opcode.RETURN_VOID) }.all.last()
             .previous { opcode(Opcode.INVOKE_VIRTUAL) }
             .before { DoubleBackToClosePatch.onStartScrollView() }
@@ -76,9 +80,10 @@ val lithoLayoutPatch = patch {
 
         // region fix swipe to refresh
 
-        swipeRefreshLayoutFingerprintMatch3
+        // The ListView branch can share the return with this View scroll check; keep it untouched.
+        swipeRefreshScrollCheckResult
             .captureAs("result", Type.Boolean)
-            .before { capture("result").assign(bool(false)) }
+            .after { capture("result").assign(bool(false)) }
 
         // endregion
 

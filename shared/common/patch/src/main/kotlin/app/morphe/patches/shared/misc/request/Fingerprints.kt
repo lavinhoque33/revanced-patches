@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.shared.misc.request
@@ -15,6 +16,7 @@ import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.klass
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.point
 
 private val newUrlRequestBuilder: MethodRefMatch.() -> Unit = {
@@ -81,25 +83,16 @@ internal val HttpRequestConstructorFingerprint = method("HttpRequestConstructorF
 /**
  * Sets the name of the header, and then its value.
  */
-internal val HttpHeaderConstructorFingerprint = method("HttpHeaderConstructorFingerprint") {
+internal val HttpHeaderConstructorFingerprints = methods("HttpHeaderConstructorFingerprint") {
     inClass(klass(HTTP_HEADER_CLASS_TYPE))
     exactFlags(AccessFlags.PUBLIC or AccessFlags.CONSTRUCTOR)
     params("Ljava/lang/String;", "Ljava/lang/String;")
     accesses { owner(HTTP_HEADER_CLASS_TYPE); type("Ljava/lang/String;") }
 }
 
-internal val HttpHeaderConstructorFingerprintMatch0 = HttpHeaderConstructorFingerprint.point {
+internal val HttpHeaderConstructorFingerprintMatch0 = HttpHeaderConstructorFingerprints.single().point {
     opcode(Opcode.IPUT_OBJECT)
     field { owner(HTTP_HEADER_CLASS_TYPE); type("Ljava/lang/String;") }
-}
-
-internal val HttpHeaderConstructorFingerprintMatch1 = HttpHeaderConstructorFingerprint.point {
-    opcode(Opcode.IPUT_OBJECT)
-    field { owner(HTTP_HEADER_CLASS_TYPE); type("Ljava/lang/String;") }
-    then(within = ANYWHERE) {
-        opcode(Opcode.IPUT_OBJECT)
-        field { owner(HTTP_HEADER_CLASS_TYPE); type("Ljava/lang/String;") }
-    }
 }
 
 /**

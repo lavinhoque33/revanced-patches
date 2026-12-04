@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 package app.morphe.extension.youtube.patches;
 
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import app.morphe.extension.shared.utils.ElementTemplates;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
@@ -95,17 +97,17 @@ public class RestoreOldVideoActionBarPatch {
     private static final boolean FIX_VIDEO_ACTION_BAR = LAYOUT == VideoActionBarLayout.CLASSIC
             || LAYOUT == VideoActionBarLayout.CLASSIC_TWO_ROWS;
 
-    private static final String VIDEO_ACTION_BAR_TEMPLATE = "compactify_video_action_bar.eml";
+    private static final String VIDEO_ACTION_BAR_TEMPLATE = "compactify_video_action_bar.e";
     /**
      * Template of the action bar of the large screens, such as tablets, whose layout is not changed.
      * The name is also part of the name of {@link #VIDEO_ACTION_BAR_TEMPLATE}.
      */
-    private static final String LARGE_SCREEN_VIDEO_ACTION_BAR_TEMPLATE = "video_action_bar.eml";
+    private static final String LARGE_SCREEN_VIDEO_ACTION_BAR_TEMPLATE = "video_action_bar.e";
 
     /**
      * Template of the title of the watch page, with the channel name, the views and the date below it.
      */
-    private static final String VIDEO_METADATA_TEMPLATE = "video_metadata.eml";
+    private static final String VIDEO_METADATA_TEMPLATE = "video_metadata.e";
 
     /**
      * Field path of the channel name below the title of the watch page: element, element type,
@@ -124,7 +126,7 @@ public class RestoreOldVideoActionBarPatch {
      */
     private static final int TWO_ROWS_CHANNEL_BAR_STYLE = 2;
     private static final FeedCardLayoutPatch.VideoTemplate CHANNEL_BAR_TEMPLATE =
-            new FeedCardLayoutPatch.VideoTemplate("compact_channel_bar.eml", 391108665, 6, 5);
+            new FeedCardLayoutPatch.VideoTemplate("compact_channel_bar.e", 391108665, 6, 5);
     private static final int CHANNEL_BAR_ENVIRONMENT_FIELD = 4;
     private static final String SHARE_BUTTON_ID = "id.video.share.button";
     /**
@@ -187,7 +189,7 @@ public class RestoreOldVideoActionBarPatch {
      */
     @Export
     public static byte[] removeSubtitleChannelCommand(byte[] bytes) {
-        if (!FeedVideoCards.getElementText(bytes).contains(VIDEO_METADATA_TEMPLATE)) {
+        if (!hasTemplate(FeedVideoCards.getElementText(bytes), VIDEO_METADATA_TEMPLATE)) {
             return bytes;
         }
 
@@ -212,6 +214,15 @@ public class RestoreOldVideoActionBarPatch {
         }
     }
 
+    private static boolean hasTemplate(String text, String template) {
+        for (int start = text.indexOf(template); start >= 0; start = text.indexOf(template, start + 1)) {
+            if (ElementTemplates.endOfExtension(text, start, template) >= 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Injection point.
      * <p>
@@ -221,14 +232,14 @@ public class RestoreOldVideoActionBarPatch {
     @Export
     public static byte[] setVideoActionBarLayout(byte[] bytes) {
         final String elementText = FeedVideoCards.getElementText(bytes);
-        if (!elementText.contains(LARGE_SCREEN_VIDEO_ACTION_BAR_TEMPLATE)) {
+        if (!hasTemplate(elementText, LARGE_SCREEN_VIDEO_ACTION_BAR_TEMPLATE)) {
             return bytes;
         }
 
         try {
             Element element = Element.parseFrom(bytes);
             ComponentType componentType = element.getType().getComponentType();
-            if (!elementText.contains(VIDEO_ACTION_BAR_TEMPLATE)) {
+            if (!hasTemplate(elementText, VIDEO_ACTION_BAR_TEMPLATE)) {
                 // The action bar of the large screens keeps its layout, but the buttons that the server sends
                 // without an icon name, such as the like and dislike buttons, get the icon of the button.
                 VideoActionBarModel actionBarModel = componentType.getModel().getVideoActionBarModel();

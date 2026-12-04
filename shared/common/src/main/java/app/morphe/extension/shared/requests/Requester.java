@@ -6,12 +6,14 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.extension.shared.requests;
 
 import android.content.Context;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import java.util.Locale;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
@@ -27,6 +29,7 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.Callable;
 
 import app.morphe.extension.shared.utils.PackageUtils;
 
@@ -39,7 +42,47 @@ public class Requester {
     public static final int HTTP_STATUS_CODE_CONFLICT = 409;
     public static final int HTTP_STATUS_CODE_TOO_MANY_REQUESTS = 429;
 
+    /** Selects a connection transport without setting any request properties. */
+    public interface ConnectionProvider {
+        HttpURLConnection openConnection(URL url) throws IOException;
+
+        /** Allows an in-flight reader to stop without a network or binder call. */
+        default boolean cancelled() { return false; }
+    }
+
+    private static final ThreadLocal<ConnectionProvider> scopedConnection = new ThreadLocal<>();
+    @Nullable
+    private static volatile ConnectionProvider connectionProvider;
+
     private Requester() {
+    }
+
+    public static void setConnectionProvider(@Nullable ConnectionProvider provider) {
+        connectionProvider = provider;
+    }
+
+    /** Captures the request's transport before dispatching work to an executor. */
+    @Nullable
+    public static ConnectionProvider scopedConnection() {
+        return scopedConnection.get();
+    }
+
+    public static <T> T withConnection(@Nullable ConnectionProvider provider, Callable<T> work) throws Exception {
+        if (provider == null) return work.call();
+        ConnectionProvider previous = scopedConnection.get();
+        scopedConnection.set(provider);
+        try {
+            return work.call();
+        } finally {
+            if (previous == null) scopedConnection.remove();
+            else scopedConnection.set(previous);
+        }
+    }
+
+    /** Bypasses the global proxy but preserves an explicit per-request transport. */
+    public static HttpURLConnection openDirectConnection(URL url) throws IOException {
+        ConnectionProvider provider = scopedConnection.get();
+        return provider == null ? openUnproxiedConnection(url) : provider.openConnection(url);
     }
 
     /**
@@ -68,6 +111,13 @@ public class Requester {
      * @see OkHttpURLConnection
      */
     public static HttpURLConnection openHttpConnection(URL url) throws IOException {
+        ConnectionProvider provider = scopedConnection.get();
+        if (provider == null) provider = connectionProvider;
+        return provider == null ? openUnproxiedConnection(url) : provider.openConnection(url);
+    }
+
+    /** Direct fallback, also used by the proxy provider so it cannot recurse back into itself. */
+    public static HttpURLConnection openUnproxiedConnection(URL url) throws IOException {
         String protocol = url.getProtocol();
         if ("https".equalsIgnoreCase(protocol) || "http".equalsIgnoreCase(protocol)) {
             return new OkHttpURLConnection(url);

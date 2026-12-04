@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -327,7 +329,8 @@ public final class JavaScriptManager {
 
         try {
             final long start = System.currentTimeMillis();
-            content = Utils.submitOnBackgroundThread(() -> {
+            Requester.ConnectionProvider route = Requester.scopedConnection();
+            content = Utils.submitOnBackgroundThread(() -> Requester.withConnection(route, () -> {
                 final int connectionTimeoutMillis = 5000;
                 HttpURLConnection connection = Requester.openHttpConnection(url);
                 connection.setFixedLengthStreamingMode(0);
@@ -341,7 +344,7 @@ public final class JavaScriptManager {
                 }
                 // Don't disconnect, as connection may be reused in the near future.
                 return null;
-            }).get();
+            })).get();
             Logger.printDebug(() -> "Download took: " + (System.currentTimeMillis() - start) + "ms for URL: " + url);
         } catch (ExecutionException | InterruptedException ex) {
             Logger.printException(() -> "Could not download URL: " + url, ex);

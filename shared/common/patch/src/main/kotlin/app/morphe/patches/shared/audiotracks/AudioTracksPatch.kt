@@ -9,6 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -51,14 +52,19 @@ import app.reseam.patch.MethodTarget
 import app.reseam.patch.PatchBuilder
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.addMethod
+import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
+import app.reseam.patch.dex.Opcode
 import app.reseam.patch.field
 import app.reseam.patch.fieldOfType
 import app.reseam.patch.klass
+import app.reseam.patch.method
 import app.reseam.patch.methodTarget
+import app.reseam.patch.methods
 import app.reseam.patch.patch
+import app.reseam.patch.point
 import app.reseam.patch.replace
 import app.reseam.patch.settings.StringRef
 import app.reseam.patch.types.NewField
@@ -228,4 +234,31 @@ fun audioTracksPatch(
 
         executeBlock()
     }
+}
+
+/** The frame-rate cap can narrow the available formats after returning from the background. */
+fun hookVideoFormatsMaxFrameRate(hook: ExtMethod, readsFlagInGetter: Boolean = false) {
+    val configs = methods("format filter frame-rate flag") { literals(45673827L) }
+    // Versions without a format-filter frame-rate flag do not need this override.
+    if (configs.all.isEmpty()) return
+    val config = configs.single()
+    if (!readsFlagInGetter) {
+        config.point { literal(45673827L) }.insertLiteralOverride(hook)
+        return
+    }
+
+    val configType = config.returnType
+    val getter = method("format filter operating frame rate") {
+        inClass(klass(configType))
+        returns("F")
+        params()
+        opcodeSequence(Opcode.IGET_BOOLEAN, Opcode.IF_EQZ, Opcode.IGET)
+    }
+    getter.point {
+        opcode(Opcode.IGET_BOOLEAN)
+        field { owner(configType); type("Z") }
+        then { opcode(Opcode.IF_EQZ) }
+        then { opcode(Opcode.IGET); field { owner(configType); type("F") } }
+    }.previous { opcode(Opcode.IGET_BOOLEAN); field { owner(configType); type("Z") } }
+        .captureAs("useFrameRate").after { capture("useFrameRate").assign(call(hook, capture("useFrameRate"))) }
 }

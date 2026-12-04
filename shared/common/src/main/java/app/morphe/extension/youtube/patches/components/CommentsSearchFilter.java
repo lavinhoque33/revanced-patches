@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/3942
@@ -50,7 +52,7 @@ import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
-import app.morphe.extension.shared.patches.components.Filter;
+import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.LegacyLithoFilterPatch;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.ui.CustomDialog;
@@ -67,7 +69,7 @@ import app.morphe.extension.youtube.shared.EngagementPanel;
  * As the hidden comments do not fill the list, scrolling loads the next comments sooner.
  */
 @SuppressWarnings("unused")
-public final class CommentsSearchFilter extends Filter {
+public final class CommentsSearchFilter extends LazyBufferFilter {
 
     private static final String SEARCH_BUTTON_TAG = "morphe_search_comments_button";
 
@@ -97,13 +99,13 @@ public final class CommentsSearchFilter extends Filter {
      */
     private static volatile String searchVideoId = "";
 
-    private static final String COMMENT_THREAD_PATH = "comment_thread.eml";
+    private static final String COMMENT_THREAD_PATH = "comment_thread.e";
     /**
      * Older thread buffers contain only the wrapper and reply button. The nested comment
      * buffer owns the author and text, so rejecting the wrapper would hide every result.
      */
     private static final String COMMENT_PATH = IS_20_22_OR_GREATER
-            ? COMMENT_THREAD_PATH : "comment.eml";
+            ? COMMENT_THREAD_PATH : "comment.e";
 
     /**
      * Shortest text of a buffer that is taken as an id, such as the id of a comment
@@ -188,10 +190,10 @@ public final class CommentsSearchFilter extends Filter {
     }
 
     @Override
-    public boolean isFiltered(String path,
+    public boolean isFilteredLazy(String path,
                               String identifier,
                               String accessibility,
-                              byte[] buffer,
+                              Buffer element,
                               StringFilterGroup matchedGroup,
                               FilterContentType contentType,
                               int contentIndex) {
@@ -209,9 +211,7 @@ public final class CommentsSearchFilter extends Filter {
 
         // The legacy parser buffer can belong to a different component. The converter hook
         // supplies the current FlatBuffer, including on versions before the v20.21 bridge.
-        if (!IS_20_22_OR_GREATER) {
-            buffer = LegacyLithoFilterPatch.getDirectProtoBuffer();
-        }
+        Buffer bytes = IS_20_22_OR_GREATER ? element : LegacyLithoFilterPatch::getDirectProtoBuffer;
 
         CommentDecision last = lastComment.get();
 
@@ -219,7 +219,7 @@ public final class CommentsSearchFilter extends Filter {
             if (path.contains(COMMENT_PATH)) {
                 return false; // Part of a comment.
             }
-            return isRepliesHidden(path, buffer, terms, last);
+            return isRepliesHidden(path, bytes.get(), terms, last);
         }
 
         if (last != null && last.terms == terms
@@ -228,6 +228,7 @@ public final class CommentsSearchFilter extends Filter {
             return last.hidden;
         }
 
+        byte[] buffer = bytes.get();
         if (buffer.length == 0) {
             return false; // Nothing to search, so the comment is left for its inner components.
         }

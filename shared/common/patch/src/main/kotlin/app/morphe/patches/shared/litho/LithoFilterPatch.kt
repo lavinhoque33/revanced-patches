@@ -5,7 +5,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -112,14 +112,18 @@ fun lithoFilterPatch(vararg dependencies: ReseamPatch) = patch {
         *dependencies,
     )
 
+    // Dependents can rename the package before afterDependents runs, so the app is told apart only here.
+    var newLitho = false
+
     execute {
         val isYouTubeMusic = isYouTubeMusic()
-        if (isNewLitho(isYouTubeMusic)) hookLitho(isYouTubeMusic) else hookLegacyLitho(isYouTubeMusic)
+        newLitho = isNewLitho(isYouTubeMusic)
+        if (newLitho) hookLitho(isYouTubeMusic) else hookLegacyLitho(isYouTubeMusic)
     }
 
     afterDependents {
         val filters = lithoFilters.values.distinct()
-        val isNewLitho = isNewLitho(isYouTubeMusic())
+        val isNewLitho = newLitho
         LithoBridge.addFilters.implement { addFilters(if (isNewLitho) filters else emptyList()) }
         LithoBridge.addLegacyFilters.implement { addFilters(if (isNewLitho) emptyList() else filters) }
     }

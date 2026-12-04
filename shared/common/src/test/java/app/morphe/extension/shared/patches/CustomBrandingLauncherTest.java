@@ -142,6 +142,8 @@ public class CustomBrandingLauncherTest {
         clearReseamContext();
         context.getSharedPreferences("reseam.rvx-lavin", Context.MODE_PRIVATE).edit().clear().apply();
         Reseam.init(context);
+        // Measure the launcher reconciliation, not first-time bundle construction.
+        Reseam.bundle(SettingValues.bundle());
         Utils.setContext(context);
         install(HOST_ACTIVITY, null, true, false);
     }

@@ -145,22 +145,20 @@ public class CustomBrandingLauncherTest {
         String root = "reseam/rvx-lavin";
         String schemaPath = root + "/settings.json";
         var schema = new JSONObject(Files.readString(Path.of("build/reseam/test/settings", schemaPath)));
-        var sections = schema.getJSONArray("sections");
-        for (int i = 0; i < sections.length(); i++) {
-            var settings = sections.getJSONObject(i).getJSONArray("settings");
-            for (int j = 0; j < settings.length(); j++) {
-                var setting = settings.getJSONObject(j);
-                String[] values = switch (setting.getString("key")) {
-                    case "morphe_custom_branding_icon" -> new String[]{"preset", "custom"};
-                    case "morphe_custom_branding_name" -> new String[]{"5"};
-                    case "morphe_custom_branding_splash_icon" -> new String[]{"preset"};
-                    default -> null;
-                };
-                if (values == null) continue;
-                var choices = setting.getJSONArray("choices");
-                for (String value : values) {
-                    choices.put(new JSONObject().put("value", value).put("title", new JSONObject().put("text", value)));
-                }
+        // The test schema stores unshown declarations instead of building the patched settings page.
+        var settings = schema.getJSONArray("stored");
+        for (int i = 0; i < settings.length(); i++) {
+            var setting = settings.getJSONObject(i);
+            String[] values = switch (setting.getString("key")) {
+                case "morphe_custom_branding_icon" -> new String[]{"preset", "custom"};
+                case "morphe_custom_branding_name" -> new String[]{"5"};
+                case "morphe_custom_branding_splash_icon" -> new String[]{"preset", "removed_pack"};
+                default -> null;
+            };
+            if (values == null) continue;
+            var choices = setting.getJSONArray("choices");
+            for (String value : values) {
+                choices.put(new JSONObject().put("value", value).put("title", new JSONObject().put("text", value)));
             }
         }
 

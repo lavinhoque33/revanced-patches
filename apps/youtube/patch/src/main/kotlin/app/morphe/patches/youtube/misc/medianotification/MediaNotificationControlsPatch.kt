@@ -74,7 +74,7 @@ private fun seekInsteadOfSkip(skip: MethodTarget, seek: MethodTarget) {
         }
     }
 
-    relativeSeek.point { where { opcode in wideConstants } }.captureAs("offset").after {
+    relativeSeek.point { where { opcode in wideConstants } }.captureAs("offset", "J").after {
         val offset = capture("offset")
         offset.assign(MediaNotificationControlsPatch.getSeekLength(offset))
     }

@@ -110,6 +110,13 @@ public final class DownloadActionsPatch {
         return flyoutPlaylistId;
     }
 
+    /**
+     * @return If the flyout belongs to the history shelf of the You tab.
+     */
+    public static boolean isMyTabHistoryFlyout() {
+        return isMyTabHistoryFlyout;
+    }
+
     /** Native flyout entry names and indices, used to invoke the selected feed action. */
     public static List<Pair<String, Integer>> getVisibleFlyoutButtons() {
         return visibleFlyoutButtons;
@@ -126,12 +133,19 @@ public final class DownloadActionsPatch {
     );
     private static final byte[] HORIZONTAL_SHELF_BYTES =
             "horizontal_shelf.e".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] HISTORY_BROWSE_ID_BYTES =
+            "FEhistory".getBytes(StandardCharsets.US_ASCII);
+    /**
+     * Elements of the history shelf of the You tab start within this many bytes of the buffer.
+     */
+    private static final int HISTORY_SHELF_MAX_START_INDEX = 30;
 
     private static WeakReference<View> senderViewRef = new WeakReference<>(null);
     private static final List<Pair<String, Integer>> visibleFlyoutButtons = new ArrayList<>();
     private static Dialog queueBottomSheetFlyout;
     private static String flyoutVideoId = "";
     private static String flyoutPlaylistId = "";
+    private static boolean isMyTabHistoryFlyout;
     private static final byte[] PLAYLIST_ID_PREFIX_BYTES =
             "playlist?list=".getBytes(StandardCharsets.US_ASCII);
     private static String currentFlyoutButtonName = "";
@@ -167,6 +181,7 @@ public final class DownloadActionsPatch {
         flyoutBuffer = null;
         flyoutVideoId = "";
         flyoutPlaylistId = "";
+        isMyTabHistoryFlyout = false;
     }
 
     private static void dismissQueueBottomSheetFlyout() {
@@ -207,6 +222,7 @@ public final class DownloadActionsPatch {
             flyoutBuffer = null;
             flyoutVideoId = "";
             flyoutPlaylistId = "";
+            isMyTabHistoryFlyout = false;
 
             if (bufferObject instanceof FlyoutMenuVideoIdInterface videoIdInterface) {
                 String videoId = videoIdInterface.patch_getVideoId();
@@ -227,6 +243,8 @@ public final class DownloadActionsPatch {
             if (flyoutBuffer == null) {
                 return;
             }
+
+            isMyTabHistoryFlyout = isHistoryShelfBuffer(flyoutBuffer);
 
             if (indexOf(flyoutBuffer, HORIZONTAL_SHELF_BYTES) >= 0) {
                 View senderView = senderViewRef.get();
@@ -271,6 +289,14 @@ public final class DownloadActionsPatch {
         } catch (Exception ex) {
             Logger.printException(() -> "extractFlyoutVideoId failure", ex);
         }
+    }
+
+    private static boolean isHistoryShelfBuffer(byte[] buffer) {
+        final int shelfIndex = indexOf(buffer, HORIZONTAL_SHELF_BYTES);
+        final int historyIndex = indexOf(buffer, HISTORY_BROWSE_ID_BYTES);
+
+        return shelfIndex >= 0 && historyIndex >= 0
+                && Math.min(shelfIndex, historyIndex) <= HISTORY_SHELF_MAX_START_INDEX;
     }
 
     @SuppressWarnings("ExtractMethodRecommender")

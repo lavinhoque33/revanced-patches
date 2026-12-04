@@ -258,14 +258,14 @@ public final class FlyoutUtils {
 
         final String flyoutVideoId = DownloadActionsPatch.getFlyoutVideoId();
 
-        if (!flyoutVideoId.isEmpty()) {
+        // The player menu queues the video that is playing. With the local queue on, the history shelf of the
+        // You tab gets no queue item.
+        String queueVideoId = getSubmittableVideoId();
+        boolean localQueueHistoryFlyout = DownloadActionsPatch.isMyTabHistoryFlyout()
+                && app.morphe.extension.youtube.patches.LocalQueuePatch.isEnabled();
+        if (!queueVideoId.isEmpty() && !localQueueHistoryFlyout) {
             nextButtonIndex = app.morphe.extension.youtube.patches.AddToQueuePatch.addFlyoutButton(
-                    flyoutPanel, nextButtonIndex, flyoutVideoId);
-        }
-
-        if (app.morphe.extension.youtube.patches.VideoDelayPatch.isPatchIncluded()) {
-            nextButtonIndex = app.morphe.extension.youtube.videoplayer.VideoDelayDialogButton.addFlyoutButton(
-                    flyoutPanel, nextButtonIndex, PlayerFlyoutMenuFilter.getTopFlyoutMenuVisible());
+                    flyoutPanel, nextButtonIndex, queueVideoId);
         }
 
         // Only added to the menus of posts with images.
@@ -328,6 +328,18 @@ public final class FlyoutUtils {
                     PlayerFlyoutMenuFilter.getTopFlyoutMenuVisible(),
                     videoMarkedAsShorts
             );
+        }
+
+        if (app.morphe.extension.youtube.patches.VideoDelayPatch.isPatchIncluded()) {
+            nextButtonIndex = app.morphe.extension.youtube.videoplayer.VideoDelayDialogButton.addFlyoutButton(
+                    flyoutPanel, nextButtonIndex, PlayerFlyoutMenuFilter.getTopFlyoutMenuVisible());
+        }
+
+        if (app.morphe.extension.youtube.patches.ghostplay.GhostPlayPatch.isPatchIncluded()) {
+            boolean playerMenu = PlayerFlyoutMenuFilter.getTopFlyoutMenuVisible();
+            String ghostVideoId = playerMenu ? VideoInformation.getVideoId() : flyoutVideoId;
+            nextButtonIndex = app.morphe.extension.youtube.patches.ghostplay.GhostPlayPatch.addFlyoutButton(
+                    flyoutPanel, nextButtonIndex, ghostVideoId, playerMenu);
         }
 
         if (nextButtonIndex > 0) {

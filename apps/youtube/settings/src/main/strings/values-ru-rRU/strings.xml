@@ -2806,8 +2806,6 @@
     <string name="sb_guidelines_summary">Инструкция содержит правила и советы по созданию новых сегментов</string>
     <string name="sb_import_export">Импорт/экспорт настроек</string>
     <string name="sb_import_export_summary">Ваша JSON конфигурация SponsorBlock, которая может быть импортирована или экспортирована в ReVanced и другие платформы SponsorBlock</string>
-    <string name="sb_offline_segments">Офлайн-сегменты</string>
-    <string name="sb_offline_segments_summary">Сохранять сегменты SponsorBlock для скачанных видео</string>
     <string name="sb_private_user_id">Ваш идентификатор пользователя</string>
     <string name="sb_private_user_id_summary">Тот же идентификатор пользователя, что и в SponsorBlock. Его следует держать в секрете. Это как пароль, им нельзя делиться с кем-либо. Если кто-то получит его, он сможет выдать себя за вас</string>
     <string name="sb_segment_min_duration">Минимальная продолжительность сегмента</string>

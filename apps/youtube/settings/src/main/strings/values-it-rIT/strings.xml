@@ -2870,8 +2870,6 @@ L\'ID del video che guardi viene inviato all\'API di Return YouTube Dislike, e i
     <string name="sb_guidelines_summary">Le linee guida contengono regole e suggerimenti per la creazione di nuovi segmenti</string>
     <string name="sb_import_export">Esporta / Importa impostazioni</string>
     <string name="sb_import_export_summary">La tua configurazione di SponsorBlock in JSON può essere importata/esportata su ReVanced ed altre piattaforme SponsorBlock</string>
-    <string name="sb_offline_segments">Segmenti senza connessione</string>
-    <string name="sb_offline_segments_summary">Salva i segmenti di SponsorBlock per i video scaricati</string>
     <string name="sb_private_user_id">Il tuo ID utente privato</string>
     <string name="sb_private_user_id_summary">Lo stesso ID utente di SponsorBlock. Questo dovrebbe essere tenuto privato. È come una password e non dovrebbe essere condiviso con nessuno. Se qualcuno lo possedesse, potrebbe impersonarti</string>
     <string name="sb_segment_min_duration">Durata minima del segmento</string>

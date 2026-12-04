@@ -2815,8 +2815,6 @@ Identyfikator oglądanego filmu jest wysyłany do API Return YouTube Dislike, a 
     <string name="sb_guidelines_summary">Wytyczne zawierają zasady i wskazówki dotyczące tworzenia nowych segmentów</string>
     <string name="sb_import_export">Zaimportuj / Wyeksportuj ustawienia</string>
     <string name="sb_import_export_summary">Twoja konfiguracja SponsorBlock w formacie JSON, którą można importować/eksportować do ReVanced i innych platform SponsorBlocka</string>
-    <string name="sb_offline_segments">Segmenty offline</string>
-    <string name="sb_offline_segments_summary">Zapisz segmenty SponsorBlock dla pobranych filmów</string>
     <string name="sb_private_user_id">Twój prywatny identyfikator użytkownika</string>
     <string name="sb_private_user_id_summary">Ten sam identyfikator użytkownika co w SponsorBlock. Nie należy go udostępniać, gdyż działa jak hasło. Jeżeli ktoś go posiada, może podszyć się pod Ciebie</string>
     <string name="sb_segment_min_duration">Minimalna długość segmentu</string>

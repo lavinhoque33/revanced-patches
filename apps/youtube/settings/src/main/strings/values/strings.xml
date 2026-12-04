@@ -2913,8 +2913,6 @@ No margins on top and bottom of player"</string>
     <string name="sb_local_time_saved_milliseconds">Sb local time saved milliseconds</string>
     <string name="sb_local_time_saved_number_segments">Sb local time saved number segments</string>
     <string name="sb_new_segment_panel_position">Sb new segment panel position</string>
-    <string name="sb_offline_segments">Offline segments</string>
-    <string name="sb_offline_segments_summary">Save SponsorBlock segments for downloaded videos</string>
     <string name="sb_private_user_id">Your private user ID</string>
     <string name="sb_private_user_id_summary">The same user ID as SponsorBlock. This should be kept private. This is like a password and should not be shared with anyone. If someone has this, they can impersonate you</string>
     <string name="sb_seen_guidelines">Sb seen guidelines</string>

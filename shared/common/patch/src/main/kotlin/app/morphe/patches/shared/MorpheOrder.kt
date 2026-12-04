@@ -49,7 +49,6 @@ import app.morphe.extension.youtube.patches.video.bindings.CustomPlaybackSpeedPa
 import app.morphe.extension.youtube.patches.video.bindings.VideoQualityPatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.TranslationPlaybackController
 import app.morphe.extension.youtube.shared.bindings.VideoInformation
-import app.morphe.extension.youtube.sponsorblock.bindings.SponsorBlockOfflineStorage
 import app.morphe.extension.youtube.sponsorblock.ui.bindings.SponsorBlockViewController
 import app.reseam.patch.ExtMethod
 import app.reseam.patch.MethodTarget
@@ -96,7 +95,6 @@ private val placedOrder = listOf(
     OfflineScreens.openLibraryInsteadOfCommand,
     InAppDownloadsPatch.replaceDownloadActionCommand,
     DownloadActionsPatch.inAppVideoDownloadButtonOnClick,
-    SponsorBlockOfflineStorage.offlineVideoAction,
     PlaylistPatch.onComponentHostTouch,
     FeedVideoActionsPatch.onComponentHostTouch,
     PostImageDownloadPatch.onComponentHostTouch,

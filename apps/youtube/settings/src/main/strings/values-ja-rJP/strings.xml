@@ -2952,8 +2952,6 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="sb_guidelines_summary">ガイドラインには、新しいセグメントを作成するためのルールやヒントが記載されています。</string>
     <string name="sb_import_export">設定のインポート/エクスポート</string>
     <string name="sb_import_export_summary">SponsorBlock 設定の JSON は、ReVanced Extended やその他の SponsorBlock プラットフォームにインポート/エクスポートできます。</string>
-    <string name="sb_offline_segments">"オフラインでのセグメント"</string>
-    <string name="sb_offline_segments_summary">"ダウンロードした動画の SponsorBlock セグメントを保存します。"</string>
     <string name="sb_private_user_id">"あなたの非公開ユーザー ID"</string>
     <string name="sb_private_user_id_summary">"SponsorBlock と同じユーザー ID です。この ID は公開すべきではありません。パスワードのようなものであり、誰とも共有すべきではありません。もし誰かがこの ID を手に入れた場合、あなたになりすますことができます。"</string>
     <string name="sb_segment_min_duration">最小のセグメントの長さ</string>

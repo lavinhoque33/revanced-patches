@@ -6,6 +6,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-10-10.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -15,6 +16,8 @@ import androidx.annotation.Nullable;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import java.util.List;
 
 /**
  * One downloaded video as stored in the offline index.
@@ -33,6 +36,11 @@ public final class OfflineVideo {
     public final long downloadedAt;
     public final String thumbnailPath;
     public volatile long lastPositionMs;
+    /** Set once the SponsorBlock segments of the video were looked up while it was downloaded. */
+    boolean sponsorChecked;
+    long sponsorDurationMs;
+    List<String> sponsorCategories = List.of();
+    List<OfflineSponsorSegments.Segment> sponsorSegments = List.of();
 
     public OfflineVideo(@NonNull String videoId, @NonNull String title, @NonNull String author,
                         @NonNull String channelId, long lengthMs, @NonNull String contentUri,
@@ -69,6 +77,10 @@ public final class OfflineVideo {
         json.put("downloadedAt", downloadedAt);
         json.put("thumbnailPath", thumbnailPath);
         json.put("lastPositionMs", lastPositionMs);
+        json.put("sponsorChecked", sponsorChecked);
+        json.put("sponsorDurationMs", sponsorDurationMs);
+        json.put("sponsorCategories", String.join(",", sponsorCategories));
+        json.put("sponsorSegments", OfflineSponsorSegments.toJson(sponsorSegments));
         return json;
     }
 
@@ -77,7 +89,7 @@ public final class OfflineVideo {
         String videoId = json.optString("videoId", "");
         String contentUri = json.optString("contentUri", "");
         if (videoId.isEmpty() || contentUri.isEmpty()) return null;
-        return new OfflineVideo(
+        OfflineVideo video = new OfflineVideo(
                 videoId,
                 json.optString("title", videoId),
                 json.optString("author", ""),
@@ -92,5 +104,10 @@ public final class OfflineVideo {
                 json.optString("thumbnailPath", ""),
                 json.optLong("lastPositionMs", 0)
         );
+        video.sponsorChecked = json.optBoolean("sponsorChecked", false);
+        video.sponsorDurationMs = json.optLong("sponsorDurationMs", 0);
+        video.sponsorCategories = OfflineSponsorSegments.categories(json.optString("sponsorCategories", ""));
+        video.sponsorSegments = OfflineSponsorSegments.fromJson(json.optJSONArray("sponsorSegments"), false);
+        return video;
     }
 }

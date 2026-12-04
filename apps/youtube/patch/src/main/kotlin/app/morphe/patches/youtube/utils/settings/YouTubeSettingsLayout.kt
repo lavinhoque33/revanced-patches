@@ -565,7 +565,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.returnYoutubeUsername, YouTubeSettingsStrings.sectionRevancedPreferenceScreenReturnYoutubeUsernameTitle, BaseAppSettings.returnYoutubeUsernameEnabled, BaseAppSettings.returnYoutubeUsernameDisplayFormat, BaseAppSettings.returnYoutubeUsernameYoutubeDataApiV3DeveloperKey, BaseAppSettings.returnYoutubeUsernameYoutubeDataApiV3About),
     )
     val SCREEN_SPONSOR_BLOCK: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.sb, SbSettings.sbEnabled, SbSettings.sbOfflineSegments),
+        section(YouTubeSettingsPages.sb, SbSettings.sbEnabled),
         section(YouTubeSettingsPages.sb, YouTubeSettingsStrings.sectionSbAppearanceTitle, SbSettings.sbVotingButton, SbSettings.sbCompactSkipButton, SbSettings.sbAutoHideSkipButton, SbSettings.sbAutoHideSkipButtonDuration, SbSettings.sbToastOnSkip, SbSettings.sbToastOnSkipDuration, SbSettings.sbVideoLengthWithoutSegments, SbSettings.sbSquareLayout),
         section(YouTubeSettingsPages.sb, YouTubeSettingsStrings.sectionSbDiffSegmentsTitle, SbSettings.sbCategorySponsorColor, SbSettings.sbCategorySelfPromoColor, SbSettings.sbCategoryInteractionColor, SbSettings.sbCategoryHighlightColor, SbSettings.sbCategoryIntroColor, SbSettings.sbCategoryOutroColor, SbSettings.sbCategoryPreviewColor, SbSettings.sbCategoryHookColor, SbSettings.sbCategoryFillerColor, SbSettings.sbCategoryMusicOfftopicColor),
         section(YouTubeSettingsPages.sb, YouTubeSettingsStrings.sectionSbCreateSegmentTitle, SbSettings.sbCreateNewSegment, SbSettings.sbCreateNewSegmentStep, SbSettings.sbGuidelines),

@@ -21,9 +21,11 @@ object SbSettings : SettingsGroup(YouTubeSettingsStrings) {
     private val behavioursWithoutSkipOnce = behaviours.filter { it.value != "skip-once" }
 
     val sbEnabled by
-        toggle(default = true, key = "sb_enabled", takesEffect = TakesEffect.IMMEDIATELY)
-    val sbOfflineSegments by
-        toggle(default = true, key = "sb_offline_segments", takesEffect = TakesEffect.IMMEDIATELY)
+        toggle(
+            default = true,
+            key = "sb_enabled",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
     val sbPrivateUserId by
         text(
             default = "",

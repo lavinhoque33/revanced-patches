@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 
 plugins {
     id("com.google.protobuf") version "0.10.1"
@@ -35,6 +35,7 @@ dependencies {
     testImplementation("net.bytebuddy:byte-buddy:1.18.2")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     testImplementation("org.json:json:20240303")
+    testImplementation("org.nanohttpd:nanohttpd:2.3.1")
 }
 
 protobuf {

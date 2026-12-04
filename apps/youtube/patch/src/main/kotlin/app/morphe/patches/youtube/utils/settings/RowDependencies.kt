@@ -183,7 +183,6 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(SbSettings.sbSegmentMinDuration, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCategoryMusicOfftopic, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCategoryMusicOfftopicColor, SbSettings.sbEnabled)
-    enabledWhile(SbSettings.sbOfflineSegments, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCategoryOutro, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCategoryOutroColor, SbSettings.sbEnabled)
     enabledWhile(SbSettings.sbCategoryPreview, SbSettings.sbEnabled)

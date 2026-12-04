@@ -99,13 +99,6 @@ public class BaseInAppDownloadsPatch {
      */
     protected static final String CAPTION_URL_FORMAT = "&fmt=srv3";
 
-    /** The local project keeps YouTube and Music SponsorBlock implementations separate. */
-    private static void saveOfflineSegments(String videoId) {
-        if (!app.morphe.extension.shared.patches.AppCheckPatch.IS_YOUTUBE_MUSIC) {
-            app.morphe.extension.youtube.sponsorblock.SponsorBlockOfflineStorage.fetchAndSaveSegments(videoId);
-        }
-    }
-
     protected static boolean isInAppDownloadMode() {
         return app.morphe.extension.shared.patches.AppCheckPatch.IS_YOUTUBE_MUSIC
                 ? DownloadsPatch.isEnabled()
@@ -224,7 +217,6 @@ public class BaseInAppDownloadsPatch {
             final boolean allowed = original.getOfflineState().getActionValue()
                     == OfflineStateAction.OFFLINE_STATE_ACTION_OK_VALUE;
             if (allowed && original.getStreamingData().getAdaptiveFormatsCount() > 0) {
-                if (!videoId.isEmpty()) saveOfflineSegments(videoId);
                 return null;
             }
 
@@ -269,9 +261,6 @@ public class BaseInAppDownloadsPatch {
                             .setUseExoPlayer(true)
                             .setEnableVariableSpeedPlayback(true)));
 
-            
-
-            saveOfflineSegments(videoId);
 
             Logger.printDebug(() -> "Replaced declined offline player response of: " + videoId
                     + " savable formats: " + countSavableFormats(builder.getStreamingData())

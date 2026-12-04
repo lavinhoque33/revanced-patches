@@ -16,7 +16,6 @@ import app.morphe.extension.shared.patches.bindings.BaseInAppDownloadsPatch
 import app.morphe.extension.shared.spoof.bindings.SpoofVideoStreamsPatch
 import app.morphe.extension.youtube.patches.bindings.InAppDownloadsBridge
 import app.morphe.extension.youtube.patches.bindings.InAppDownloadsPatch
-import app.morphe.extension.youtube.sponsorblock.bindings.SponsorBlockOfflineStorage
 import app.morphe.patches.shared.FormatStreamModelToStringFingerprint
 import app.morphe.patches.shared.FormatStreamModelToStringFingerprintMatch5
 import app.morphe.patches.shared.addInMorpheOrder
@@ -308,12 +307,6 @@ internal val nativeDownloadsPatch = patch {
             .single { it.fieldType == interactionLoggerType }
         InAppDownloadsPatch.getNoOpInteractionLogger.target.replace {
             returnValue(staticField(field(interactionLoggerType, noOpInteractionLogger.name, interactionLoggerType)))
-        }
-
-        addInMorpheOrder(YouTubeOfflineVideoEndpointFingerprint, SponsorBlockOfflineStorage.offlineVideoAction) {
-            YouTubeOfflineVideoEndpointFingerprint.before {
-                SponsorBlockOfflineStorage.offlineVideoAction(param(2), param(3))
-            }
         }
 
         // endregion

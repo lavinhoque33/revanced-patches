@@ -115,7 +115,7 @@ public final class ActionButtonsFilter extends Filter {
     private static final String SAVE_MARKER = "yt_outline_experimental_playlist_add_vd_theme_24";
     private static final String SAVE_MARKER_ALT = "yt_outline_list_add";
     private static final String COMMENTS_ICON = "_text_bubble_";
-    private static final String LYRICS_ICON = "_quote_";
+    public static final String LYRICS_ICON = "_quote_";
     private static final String THUMB_UP_ICON = "_thumb_up_";
     private static final String THUMB_DOWN_ICON = "_thumb_down_";
     private static final int ICON_SCAN_HEAD_LIMIT = 500;

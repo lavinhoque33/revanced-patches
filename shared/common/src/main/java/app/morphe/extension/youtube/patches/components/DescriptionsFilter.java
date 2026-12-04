@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03.
+// Modified by lavinhoque33, 2026-12-04.
 
 package app.morphe.extension.youtube.patches.components;
 
@@ -18,6 +18,8 @@ public final class DescriptionsFilter extends LazyBufferFilter {
     private final ByteArrayFilterGroupList macroMarkerShelfGroupList = new ByteArrayFilterGroupList();
     private final ByteArrayFilterGroupList playlistSectionGroupList = new ByteArrayFilterGroupList();
 
+    private final StringFilterGroup askGeminiButton;
+    private final ByteArrayFilterGroup askGeminiPromo;
     private final StringFilterGroup attributesSectionPath;
     private final ByteArrayFilterGroup attributesSectionBuffer;
     private final ByteArrayFilterGroup podcastSectionBuffer;
@@ -40,6 +42,9 @@ public final class DescriptionsFilter extends LazyBufferFilter {
                 "input_composer_button.",
                 "youchat_entrypoint."
         );
+
+        askGeminiButton = new StringFilterGroup(PlayerVideoDescriptionSettings.hideAskGeminiButton, "chat_footer.e");
+        askGeminiPromo = new ByteArrayFilterGroup(null, "com.google.android.apps.bard");
 
         final StringFilterGroup attributesSection = new StringFilterGroup(
                 PlayerVideoDescriptionSettings.hideAttributesSection,
@@ -239,6 +244,7 @@ public final class DescriptionsFilter extends LazyBufferFilter {
         );
 
         addPathCallbacks(
+                askGeminiButton,
                 attributesSectionPath,
                 howThisWasMadeSection,
                 correctionsSection,
@@ -296,6 +302,11 @@ public final class DescriptionsFilter extends LazyBufferFilter {
     @Override
     public boolean isFilteredLazy(String path, String identifier, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
+        // Keep the text input in the Ask panel; only the Play Store promo is hidden.
+        if (matchedGroup == askGeminiButton) {
+            return path.contains("button.e") && askGeminiPromo.check(buffer.get()).isFiltered();
+        }
+
         if (!EngagementPanel.isDescription() && !RootView.isPlayerActive() && !RootView.isShortsActive()) {
             return false;
         }

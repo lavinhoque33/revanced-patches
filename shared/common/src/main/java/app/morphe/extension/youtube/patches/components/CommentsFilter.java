@@ -1,5 +1,5 @@
 /*
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
  *
@@ -38,6 +38,8 @@ public final class CommentsFilter extends LazyBufferFilter {
     private static final int CHANNEL_GUIDELINES_STATE_ENTITY_TYPE = 263;
     private static final String CHIP_BAR_PATH_PREFIX = "chip_bar.e";
     private static final String COMMENT_COMPOSER_PATH = "comment_composer.e";
+    private static final String COMMENT_PATH = "|comment.e";
+    private static final String TRANSLATE_BUTTON_ID = "id.ui.comments.translate.button";
     private static final String COMMENT_ENTRY_POINT_TEASER_PATH = "comments_entry_point_teaser";
     private static final Pattern COMMENT_PREVIEW_TEXT_PATTERN = Pattern.compile("comments_entry_point_teaser.+ContainerType");
     private static final String FEED_VIDEO_PATH = "video_lockup_with_attachment";
@@ -52,6 +54,11 @@ public final class CommentsFilter extends LazyBufferFilter {
     private final ByteArrayFilterGroupList commentComposerButtonsGroupList = new ByteArrayFilterGroupList();
     private final StringFilterGroup commentsPreviewDots;
     private final StringFilterGroup emojiButton;
+    private final StringFilterGroup gifsAndImages;
+    private final StringFilterGroup dislikeButton;
+    private final StringFilterGroup menuButton;
+    private final StringFilterGroup translateButton;
+    private final StringFilterGroup minimalCommentsIndicator;
     private final StringFilterGroup previewCommentText;
     private final StringFilterGroup timestampButton;
     private final StringTrieSearch exceptions = new StringTrieSearch();
@@ -132,6 +139,26 @@ public final class CommentsFilter extends LazyBufferFilter {
                 "id.comment.quick_emoji.button"
         );
 
+        final var gifButton = new StringFilterGroup(
+                PlayerCommentsSettings.hideCommentsGifButton, "composer_gif_button.e");
+        gifsAndImages = new StringFilterGroup(
+                PlayerCommentsSettings.hideCommentsGifsAndImages, "comment_image_attachment.e");
+        final var gifts = new StringFilterGroup(
+                PlayerCommentsSettings.hideLiveChatGiftAnimationAndCards,
+                "gift_overlay.e", "gift_attribution_card_classic_live.e");
+        dislikeButton = new StringFilterGroup(
+                PlayerCommentsSettings.hideCommentsDislikeButton, "engagement_dislike_button.e");
+        menuButton = new StringFilterGroup(
+                PlayerCommentsSettings.hideCommentsMenuButton, "overflow_button.e");
+        translateButton = new StringFilterGroup(
+                PlayerCommentsSettings.hideCommentsTranslateButton, "tri_state_button.e");
+        final var minimalCommentsCards = new StringFilterGroup(
+                PlayerCommentsSettings.minimalCommentsButton, "|carousel_item.e");
+        minimalCommentsIndicator = new StringFilterGroup(
+                PlayerCommentsSettings.minimalCommentsButton, VIDEO_METADATA_CAROUSEL_PATH);
+        final var commentsZeroState = new StringFilterGroup(
+                PlayerCommentsSettings.hideCommentsZeroState, "comment_zero_state");
+
         timestampButton = new StringFilterGroup(
                 PlayerCommentsSettings.hideCommentsEmojiAndTimestampButtons,
                 "composer_timestamp_button"
@@ -177,6 +204,15 @@ public final class CommentsFilter extends LazyBufferFilter {
                 commentsPreviewDots,
                 createAShortButton,
                 emojiButton,
+                gifButton,
+                gifsAndImages,
+                gifts,
+                dislikeButton,
+                menuButton,
+                translateButton,
+                minimalCommentsCards,
+                minimalCommentsIndicator,
+                commentsZeroState,
                 liveChatMessages,
                 previewComment,
                 previewCommentText,
@@ -223,9 +259,59 @@ public final class CommentsFilter extends LazyBufferFilter {
                             || path.contains("|dot_indicator.e"));
         } else if (matchedGroup == previewCommentText) {
             return COMMENT_PREVIEW_TEXT_PATTERN.matcher(path).find();
+        } else if (matchedGroup == dislikeButton || matchedGroup == menuButton || matchedGroup == gifsAndImages) {
+            // Do not hide unrelated controls or the attachment preview in the composer.
+            return path.contains(COMMENT_PATH);
+        } else if (matchedGroup == translateButton) {
+            return allValue != null && allValue.contains(TRANSLATE_BUTTON_ID) && path.contains(COMMENT_PATH);
+        } else if (matchedGroup == minimalCommentsIndicator) {
+            return path.contains("carousel_header") && path.endsWith("|ContainerType|ContainerType|ContainerType|");
         }
 
         return true;
+    }
+
+    @Override
+    protected boolean isFilteredLazy(Object contextSource, String identifier, String accessibility,
+                                     String path, Buffer buffer, StringFilterGroup matchedGroup,
+                                     FilterContentType contentType, int contentIndex) {
+        return isFilteredLazy(path, identifier, accessibility, buffer, matchedGroup, contentType, contentIndex);
+    }
+
+    @Export
+    public static void hideLiveChatScrollToBottomButton(View view) {
+        if (PlayerCommentsSettings.hideCommentsLiveChatScrollToBottomButton.getValue()) collapse(view, false);
+    }
+
+    @Export
+    public static void hideLiveChatGiftButton(View view) {
+        if (PlayerCommentsSettings.hideLiveChatGiftButton.getValue()) collapse(view, true);
+    }
+
+    private static void collapse(View view, boolean removeSpacing) {
+        if (view == null) return;
+
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (params != null) {
+            if (view.getVisibility() == View.GONE && params.width == 0 && params.height == 0) return;
+
+            params.width = 0;
+            params.height = 0;
+            if (removeSpacing && params instanceof ViewGroup.MarginLayoutParams margins) {
+                margins.setMargins(0, 0, 0, 0);
+                margins.setMarginStart(0);
+                margins.setMarginEnd(0);
+            }
+            view.setLayoutParams(params);
+        }
+        if (removeSpacing) view.setPadding(0, 0, 0, 0);
+        view.setVisibility(View.GONE);
+    }
+
+    /** The inline container can collapse without leaving the overlay's placeholder behind. */
+    @Export
+    public static boolean useLiveChatGiftButtonOverlay(boolean original) {
+        return original && !PlayerCommentsSettings.hideLiveChatGiftButton.getValue();
     }
 
     /**

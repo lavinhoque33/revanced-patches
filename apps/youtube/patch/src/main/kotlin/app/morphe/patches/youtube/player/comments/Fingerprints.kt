@@ -5,6 +5,8 @@
  * Original hard forked code:
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
+ * Modified by lavinhoque33, 2026-12-04.
+ *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
 
@@ -16,6 +18,7 @@ import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.paramsLike
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.method
+import app.reseam.patch.methods
 
 internal val ShortsLiveStreamEmojiPickerOnClickListenerFingerprint = method("ShortsLiveStreamEmojiPickerOnClickListenerFingerprint") {
     returns("V")
@@ -37,4 +40,25 @@ internal val ShortsLiveStreamEmojiPickerOpacityFingerprint = method("ShortsLiveS
 internal val EntityMutationPayloadFingerprint = method("EntityMutationPayloadFingerprint") {
     returns("[B")
     strings("There can be only one field in EntityMutationPayload")
+}
+
+internal val liveChatGiftContainers = methods("live chat gift button container") {
+    returns("Landroid/view/ViewGroup;")
+    params()
+    literals(getResourceId(ResourceType.ID, "jewels_button_container"))
+    calls { name("findViewById") }
+}
+
+internal val liveChatGiftOverlayFlag = method("live chat gift button overlay flag") {
+    returns("Z")
+    params()
+    literals(45858211L)
+}
+
+internal val liveChatScrollToBottomGetters = methods("live chat scroll to bottom button getter") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("Landroid/view/View;")
+    params()
+    literals(getResourceId(ResourceType.ID, "more_comments_icon"))
+    calls { name("findViewById") }
 }

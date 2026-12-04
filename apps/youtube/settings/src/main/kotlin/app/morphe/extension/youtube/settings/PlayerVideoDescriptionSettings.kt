@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -23,6 +25,11 @@ object PlayerVideoDescriptionSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "revanced_hide_ask_section",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+    val hideAskGeminiButton by toggle(
+        default = false,
+        key = "revanced_hide_ask_gemini_button",
+        icon = PreferenceIcons.icon("revanced_preference_screen_video_description"),
+    )
     val hideAttributesSection by
         toggle(
             default = false,

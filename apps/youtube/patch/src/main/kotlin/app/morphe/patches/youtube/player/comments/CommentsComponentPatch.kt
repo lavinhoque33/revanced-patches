@@ -5,6 +5,8 @@
  * Original hard forked code:
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
+ * Modified by lavinhoque33, 2026-12-04.
+ *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
 
@@ -14,6 +16,7 @@ import app.morphe.extension.youtube.patches.components.bindings.CommentsFilter
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
 import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.beforeReturnsFallenInto
+import app.morphe.patches.shared.insertLiteralOverride
 import app.morphe.patches.shared.comments.commentsPanelPatch
 import app.morphe.patches.shared.litho.addLithoFilter
 import app.morphe.patches.shared.morpheOrderPatch
@@ -35,9 +38,12 @@ import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.reseam.patch.Type
+import app.morphe.patches.youtube.utils.playservice.is_21_46_or_greater
+import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.methodTarget
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
@@ -65,6 +71,7 @@ val commentsComponentPatch = patch(HIDE_COMMENTS_COMPONENTS.title) {
         lazilyConvertedElementHookPatch,
         playerTypeHookPatch,
         sharedResourceIdPatch,
+        versionCheckPatch,
         commentsPanelPatch,
     )
 
@@ -99,6 +106,25 @@ val commentsComponentPatch = patch(HIDE_COMMENTS_COMPONENTS.title) {
         }
 
         // endregion
+
+        for (getter in liveChatGiftContainers.all) {
+            methodTarget("live chat gift button container") { getter }.after {
+                CommentsFilter.hideLiveChatGiftButton(result)
+            }
+        }
+        if (is_21_46_or_greater) {
+            liveChatGiftOverlayFlag.point { literal(45858211L) }
+                .insertLiteralOverride(CommentsFilter.useLiveChatGiftButtonOverlay)
+        }
+        val scrollButtons = liveChatScrollToBottomGetters.all
+        if (scrollButtons.isEmpty()) log.warn("Live chat scroll to bottom button not found")
+        for (getter in scrollButtons) {
+            methodTarget("live chat scroll to bottom button") { getter }
+                .point { invokeVirtual { name("findViewById") } }
+                .next { resultOf() }
+                .captureAs("button")
+                .after { CommentsFilter.hideLiveChatScrollToBottomButton(capture("button")) }
+        }
 
         // region hide guidelines sheet shown before commenting
 

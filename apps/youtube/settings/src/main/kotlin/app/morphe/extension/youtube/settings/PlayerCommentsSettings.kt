@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -115,4 +117,45 @@ object PlayerCommentsSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "revanced_sanitize_comments_category_bar",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+
+    val hideCommentsGifButton by toggle(
+        default = false, key = "morphe_hide_comments_gif_button",
+        icon = PreferenceIcons.icon("revanced_hide_image_shelf"),
+    )
+    val hideCommentsGifsAndImages by toggle(
+        default = false, key = "morphe_hide_comments_gifs_and_images",
+        icon = PreferenceIcons.icon("revanced_hide_image_shelf"),
+    )
+    val hideLiveChatGiftAnimationAndCards by toggle(
+        default = false, key = "morphe_hide_live_chat_gift_animation_and_cards",
+        icon = PreferenceIcons.icon("live_chat_key"),
+    )
+    val hideLiveChatGiftButton by toggle(
+        default = false, key = "morphe_hide_live_chat_gift_button",
+        icon = PreferenceIcons.icon("live_chat_key"),
+    )
+    val hideCommentsDislikeButton by toggle(
+        default = false, key = "revanced_hide_comments_dislike_button",
+        icon = PreferenceIcons.icon("revanced_hide_dislike_button"),
+    )
+    val hideCommentsMenuButton by toggle(
+        default = false, key = "revanced_hide_comments_menu_button",
+        icon = PreferenceIcons.icon("revanced_hide_quick_actions_comment_button"),
+    )
+    val hideCommentsTranslateButton by toggle(
+        default = false, key = "revanced_hide_comments_translate_button",
+        icon = PreferenceIcons.icon("revanced_hide_quick_actions_comment_button"),
+    )
+    val minimalCommentsButton by toggle(
+        default = false, key = "revanced_minimal_comments_button",
+        icon = PreferenceIcons.icon("revanced_hide_quick_actions_comment_button"),
+    )
+    val hideCommentsZeroState by toggle(
+        default = false, key = "revanced_hide_comments_zero_state",
+        icon = PreferenceIcons.icon("revanced_hide_quick_actions_comment_button"),
+    )
+    val hideCommentsLiveChatScrollToBottomButton by toggle(
+        default = false, key = "morphe_hide_comments_live_chat_scroll_to_bottom_button",
+        icon = PreferenceIcons.icon("live_chat_key"),
+    )
 }

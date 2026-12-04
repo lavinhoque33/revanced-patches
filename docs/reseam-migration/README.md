@@ -256,20 +256,46 @@ Emulator results (Android 14, Magisk, signed out, four rounds):
 - **Music 6.20.51:** the old navigation-theme hook is gone.
 - **Settings host:** after 20 page cycles, no stacked windows.
 
+Emulator results (Android 14, signed in to the test account, two rounds):
+- **YouTube:** both 21.39.525 and 21.45.90 start signed in, with the Subscriptions button restored when the server
+  moves it into Home.
+- **Ghost mode:** these work:
+  - the toolbar, player and menu controls;
+  - channel rules and the local history;
+  - keeping Ghost videos out of the watch history.
+- **Other YouTube checks:** the account picker, dislike counts, comment and description filters, Hide Share,
+  SponsorBlock skipping and the Video delay range all work.
+- **Queue:** the player menu queues the playing video. With Local queue on, the You tab history shelf shows no queue
+  item, as in the fork.
+- **Music 9.40.51:** these work:
+  - the Settings tab;
+  - the Samples, toolbar Samples and Search tab toggles;
+  - the replaced Search and Settings icons;
+  - the feed filters, the overlay filters and the Premium footer (after a restart);
+  - the Library New button, force portrait and the media notification controls.
+- **Music 6.20.51:** the replaced Settings icon works. The server blocks this version's feed even with the version
+  spoof.
+
 Found and fixed during the rounds:
 - A class name with a stray backslash crashed YouTube at launch.
 - ART rejected two hooks: the settings icon hook and a Ghost mode guard.
 - The mute button crashed the player controls: first a bitmap tag around vector glyphs, then, with the Automatic
   style, empty icon wrappers.
 - The Video delay setting had no slider range, so every audio frame logged an error.
+- Signed-in YouTube crashed at launch when the server moved Subscriptions into Home: the restored button list had
+  the wrong list type.
+- Play in Ghost mode and the player menu queue item were missing from the menus.
+- Music install builds registered none of their component filters (feed shelves, action buttons, menus and
+  others), because the package was renamed before the filters were added.
+- Replaced Music tabs showed the Search and Settings labels with the old Samples and Upgrade icons.
 
 Known gaps:
 - **Local queue:** pressing Next plays YouTube's recommendation and leaves the queued videos waiting. The Morphe
-  v1.59.0 build does the same, so this is not a port regression.
-- **Not proven yet (needs sign-in or the Moto):**
-  - Ghost mode, the account picker and ungrouped notifications;
-  - Cast Play, Queue and Companion, and server queue precedence;
-  - the Music bottom-bar items (signed-out Music has no bottom bar);
+  v1.59.0 build does the same, signed in and signed out, so this is not a port regression. When a queued video ends,
+  the next queued video plays.
+- **Not proven yet:**
+  - ungrouped notifications (the test inbox is empty);
+  - Cast Play, Queue and Companion (no cast target);
   - pause on audio interruption, and the thumbnail accessibility action;
   - Music 6.20.51 on ARM.
 - **Carried to stage 3:**

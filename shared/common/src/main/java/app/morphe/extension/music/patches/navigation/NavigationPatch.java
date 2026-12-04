@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.extension.music.patches.navigation;
 
 import app.morphe.extension.music.settings.MusicSettingsStrings;
@@ -13,9 +14,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import java.lang.reflect.Field;
-import java.util.EnumMap;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import app.morphe.extension.music.patches.utils.PatchStatus;
 import app.morphe.extension.music.utils.ExtendedUtils;
@@ -27,6 +28,11 @@ import app.reseam.runtime.Export;
 
 @SuppressWarnings("unused")
 public class NavigationPatch {
+    /** Implemented by the stock pivot-tab model at patch time. */
+    public interface PivotTab {
+        String rvxPivotBrowseId();
+    }
+
     private static final int colorGrey12 = PatchStatus.DarkTheme()
             ? ResourceUtils.getColor("ytm_color_grey_12")
             : ResourceUtils.getColor("revanced_color_grey_12");
@@ -36,9 +42,7 @@ public class NavigationPatch {
 
     @Export
     public static void setLastAppNavigationEnum(@Nullable Enum<?> ytNavigationEnumName) {
-        if (ytNavigationEnumName != null) {
-            lastYTNavigationEnumName = ytNavigationEnumName.name();
-        }
+        lastYTNavigationEnumName = ytNavigationEnumName != null ? ytNavigationEnumName.name() : "";
     }
 
     @Export
@@ -64,17 +68,23 @@ public class NavigationPatch {
     @Export
     @SuppressLint("ClickableViewAccessibility")
     public static void hideNavigationButton(@NonNull View view) {
-        if (NavigationBarSettings.swipeNavigation.getValue()) {
+        // The Settings button has no page to swipe to, so the swipe never lands on it.
+        boolean settingsButton = SettingsTab.isSettingsTab(lastYTNavigationEnumName);
+        if (NavigationBarSettings.swipeNavigation.getValue() && !settingsButton) {
             NavigationSwipe.register(view);
         }
         if (NavigationBarSettings.hideNavigationBar.getValue() && view.getParent() != null) {
             hideViewUnderCondition(true, (View) view.getParent());
             return;
         }
+        if (settingsButton) {
+            SettingsTab.bind(view);
+            return;
+        }
 
         for (NavigationButton button : NavigationButton.values()) {
             if (button.ytEnumNames.contains(lastYTNavigationEnumName)) {
-                if (button.replace) {
+                if (button.isReplaced()) {
                     Runnable onClickAction = button.onClickAction;
                     if (onClickAction != null) {
                         View.OnTouchListener touchListener = (v, event) -> {
@@ -97,7 +107,7 @@ public class NavigationPatch {
                         Utils.runOnMainThreadDelayed(() -> view.setOnTouchListener(touchListener), 500);
                     }
                 }
-                hideViewUnderCondition(button.hidden, view);
+                hideViewUnderCondition(button.hidden.getAsBoolean(), view);
             }
         }
     }
@@ -107,25 +117,72 @@ public class NavigationPatch {
         return browseId;
     }
 
+    /**
+     * Called before assigning the modern pivot list used by the tab bar and toolbar presence check. The Search tab
+     * may leave the list, and a Samples tab and a Settings tab may enter it.
+     */
     @Export
-    public static int replaceNavigationIcon(int drawableId) {
-        for (NavigationButton button : NavigationButton.values()) {
-            if (button.replace &&
-                    (drawableId == button.unSelectedDrawableId || drawableId == button.selectedDrawableId)) {
-                int replaceDrawableId = button.replaceDrawableId;
-                if (replaceDrawableId != 0) {
-                    return replaceDrawableId;
+    public static List<?> filterSearchTab(List<?> tabs) {
+        return SettingsTab.add(SamplesTab.restore(filterSearchTab(tabs, "FEsearch")));
+    }
+
+    /** Older Music clients recognize a different native pivot ID. */
+    @Export
+    public static List<?> filterLegacySearchTab(List<?> tabs) {
+        return SettingsTab.add(SamplesTab.restore(filterSearchTab(tabs, "FEmusic_search")));
+    }
+
+    private static List<?> filterSearchTab(@Nullable List<?> tabs, String searchId) {
+        if (tabs == null || !NavigationBarSettings.hideNavigationSearchTab.getValue()) {
+            return tabs;
+        }
+
+        List<Object> visibleTabs = null;
+        int size = tabs.size();
+        for (int index = 0; index < size; index++) {
+            Object tab = tabs.get(index);
+            if (tab instanceof PivotTab pivotTab && searchId.equals(pivotTab.rvxPivotBrowseId())) {
+                if (visibleTabs == null) {
+                    visibleTabs = new ArrayList<>(size - 1);
+                    for (int previous = 0; previous < index; previous++) {
+                        visibleTabs.add(tabs.get(previous));
+                    }
                 }
+            } else if (visibleTabs != null) {
+                visibleTabs.add(tab);
             }
         }
 
-        return drawableId;
+        return visibleTabs == null ? tabs : visibleTabs;
+    }
+
+    /**
+     * The icon type the tab bar draws for a tab whose button the user replaced: Search for Samples and Settings for
+     * Upgrade. Only the code that draws and reselects the tabs asks, so the original type keeps its own icon on every
+     * other screen, such as the Samples button of an artist page.
+     */
+    @Export
+    @Nullable
+    public static Enum<?> replaceNavigationIconType(@Nullable Enum<?> iconType) {
+        if (iconType == null) {
+            return null;
+        }
+
+        String name = iconType.name();
+        for (NavigationButton button : NavigationButton.values()) {
+            String replacement = button.replacementIconType;
+            if (replacement != null && button.isReplaced() && button.ytEnumNames.contains(name)) {
+                return iconTypeNamed(iconType, replacement);
+            }
+        }
+
+        return iconType;
     }
 
     @Export
     public static Spanned replaceNavigationLabel(@NonNull Spanned sourceStyle) {
         for (NavigationButton button : NavigationButton.values()) {
-            if (button.ytEnumNames.contains(lastYTNavigationEnumName) && button.replace) {
+            if (button.ytEnumNames.contains(lastYTNavigationEnumName) && button.isReplaced()) {
                 String label = button.label;
                 if (!label.isEmpty()) {
                     return Utils.newSpanUsingStylingOfAnotherSpan(sourceStyle, label);
@@ -136,91 +193,35 @@ public class NavigationPatch {
         return sourceStyle;
     }
 
-    @Export
+    /** The constant of the enum of [sibling] with the given name, or [sibling] itself when there is none. */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void onThemeClassInit(Object themeClass) {
+    private static Enum<?> iconTypeNamed(@NonNull Enum<?> sibling, @NonNull String name) {
         try {
-            Class<?> clazz = themeClass.getClass();
-            Field bField = clazz.getDeclaredField("b");
-            bField.setAccessible(true);
-            EnumMap bMap = (EnumMap) bField.get(themeClass);
-
-            Field cField = clazz.getDeclaredField("c");
-            cField.setAccessible(true);
-            EnumMap cMap = (EnumMap) cField.get(themeClass);
-
-            Field eField = clazz.getDeclaredField("e");
-            eField.setAccessible(true);
-            EnumMap eMap = (EnumMap) eField.get(themeClass);
-
-            Field fField = clazz.getDeclaredField("f");
-            fField.setAccessible(true);
-            EnumMap fMap = (EnumMap) fField.get(themeClass);
-
-            Enum<?> samplesEnum = null;
-            Enum<?> searchEnum = null;
-            Enum<?> upgradeEnum = null;
-            Enum<?> settingsEnum = null;
-
-            if (bMap != null) {
-                for (Object key : bMap.keySet()) {
-                    Enum<?> e = (Enum<?>) key;
-                    String name = e.name();
-                    switch (name) {
-                        case "TAB_SAMPLES":
-                            samplesEnum = e;
-                            break;
-                        case "SEARCH":
-                            searchEnum = e;
-                            break;
-                        case "TAB_MUSIC_PREMIUM":
-                            upgradeEnum = e;
-                            break;
-                        case "SETTINGS":
-                            settingsEnum = e;
-                            break;
-                    }
-                }
-            }
-
-            if (NavigationBarSettings.replaceNavigationSamplesButton.getValue() && samplesEnum != null && searchEnum != null) {
-                if (bMap.containsKey(searchEnum)) bMap.put(samplesEnum, bMap.get(searchEnum));
-                if (cMap != null && cMap.containsKey(searchEnum)) cMap.put(samplesEnum, cMap.get(searchEnum));
-                if (eMap != null && eMap.containsKey(searchEnum)) eMap.put(samplesEnum, eMap.get(searchEnum));
-                if (fMap != null && fMap.containsKey(searchEnum)) fMap.put(samplesEnum, fMap.get(searchEnum));
-            }
-
-            if (NavigationBarSettings.replaceNavigationUpgradeButton.getValue() && upgradeEnum != null && settingsEnum != null) {
-                if (bMap.containsKey(settingsEnum)) bMap.put(upgradeEnum, bMap.get(settingsEnum));
-                if (cMap != null && cMap.containsKey(settingsEnum)) cMap.put(upgradeEnum, cMap.get(settingsEnum));
-                if (eMap != null && eMap.containsKey(settingsEnum)) eMap.put(upgradeEnum, eMap.get(settingsEnum));
-                if (fMap != null && fMap.containsKey(settingsEnum)) fMap.put(upgradeEnum, fMap.get(settingsEnum));
-            }
-        } catch (Exception e) {
-            Logger.printException(() -> "onThemeClassInit failed", e);
+            return Enum.valueOf((Class) sibling.getDeclaringClass(), name);
+        } catch (IllegalArgumentException ex) {
+            Logger.printException(() -> "No icon type named " + name, ex);
+            return sibling;
         }
     }
 
     private enum NavigationButton {
         HOME(
                 List.of("TAB_HOME"),
-                NavigationBarSettings.hideNavigationHomeButton.getValue(),
+                () -> NavigationBarSettings.hideNavigationHomeButton.getValue(),
                 "FEmusic_home"
         ),
         SAMPLES(
                 List.of("TAB_SAMPLES"),
-                NavigationBarSettings.hideNavigationSamplesButton.getValue(),
-                NavigationBarSettings.replaceNavigationSamplesButton.getValue(),
+                () -> NavigationBarSettings.hideNavigationSamplesButton.getValue(),
+                () -> NavigationBarSettings.replaceNavigationSamplesButton.getValue(),
                 "FEmusic_immersive",
                 "search",
-                "yt_fill_samples_vd_theme_24",
-                "yt_outline_samples_vd_theme_24",
-                "yt_outline_search_vd_theme_24",
+                "SEARCH",
                 ExtendedUtils::openSearch
         ),
         EXPLORE(
                 List.of("TAB_EXPLORE"),
-                NavigationBarSettings.hideNavigationExploreButton.getValue(),
+                () -> NavigationBarSettings.hideNavigationExploreButton.getValue(),
                 "FEmusic_explore"
         ),
         LIBRARY(
@@ -228,52 +229,52 @@ public class NavigationPatch {
                         "LIBRARY_MUSIC",
                         "TAB_BOOKMARK" // YouTube Music 8.24+
                 ),
-                NavigationBarSettings.hideNavigationLibraryButton.getValue(),
+                () -> NavigationBarSettings.hideNavigationLibraryButton.getValue(),
                 "FEmusic_library_landing"
         ),
         UPGRADE(
                 List.of("TAB_MUSIC_PREMIUM"),
-                NavigationBarSettings.hideNavigationUpgradeButton.getValue(),
-                NavigationBarSettings.replaceNavigationUpgradeButton.getValue(),
+                () -> NavigationBarSettings.hideNavigationUpgradeButton.getValue(),
+                () -> NavigationBarSettings.replaceNavigationUpgradeButton.getValue(),
                 "SPunlimited",
                 "settings",
-                "yt_fill_youtube_music_vd_theme_24",
-                "yt_outline_youtube_music_vd_theme_24",
-                "yt_outline_gear_vd_theme_24",
+                "SETTINGS",
                 ExtendedUtils::openSetting
         );
 
         private final List<String> ytEnumNames;
-        private final boolean hidden;
-        private final boolean replace;
+        private final BooleanSupplier hidden;
+        @Nullable
+        private final BooleanSupplier replace;
         @NonNull
         private final String browseId;
         @NonNull
         private final String label;
-        private final int selectedDrawableId;
-        private final int unSelectedDrawableId;
-        private final int replaceDrawableId;
+        /** The name of the icon type the tab bar draws while the button is replaced. */
+        @Nullable
+        private final String replacementIconType;
         @Nullable
         private final Runnable onClickAction;
 
-        NavigationButton(@NonNull List<String> ytEnumNames, boolean hidden,
+        NavigationButton(@NonNull List<String> ytEnumNames, @NonNull BooleanSupplier hidden,
                          @NonNull String browseId) {
-            this(ytEnumNames, hidden, false, browseId, null, null, null, null, null);
+            this(ytEnumNames, hidden, null, browseId, null, null, null);
         }
 
-        NavigationButton(@NonNull List<String> ytEnumNames, boolean hidden, boolean replace,
-                         @NonNull String browseId, @Nullable String label,
-                         @Nullable String selectedIcon, @Nullable String unSelectedIcon,
-                         @Nullable String replaceIcon, @Nullable Runnable onClickAction) {
+        NavigationButton(@NonNull List<String> ytEnumNames, @NonNull BooleanSupplier hidden,
+                         @Nullable BooleanSupplier replace, @NonNull String browseId, @Nullable String label,
+                         @Nullable String replacementIconType, @Nullable Runnable onClickAction) {
             this.ytEnumNames = ytEnumNames;
             this.hidden = hidden;
             this.replace = replace;
             this.browseId = browseId;
             this.label = label != null ? ResourceUtils.getString(label) : "";
-            this.selectedDrawableId = selectedIcon != null ? ResourceUtils.getDrawableIdentifier(selectedIcon) : 0;
-            this.unSelectedDrawableId = unSelectedIcon != null ? ResourceUtils.getDrawableIdentifier(unSelectedIcon) : 0;
-            this.replaceDrawableId = replaceIcon != null ? ResourceUtils.getDrawableIdentifier(replaceIcon) : 0;
+            this.replacementIconType = replacementIconType;
             this.onClickAction = onClickAction;
+        }
+
+        private boolean isReplaced() {
+            return replace != null && replace.getAsBoolean();
         }
     }
 }

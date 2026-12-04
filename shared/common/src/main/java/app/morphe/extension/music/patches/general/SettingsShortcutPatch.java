@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavinhoque33, 2026-12-03
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.general;
@@ -147,6 +148,15 @@ public final class SettingsShortcutPatch {
             button.setImageTintList(theme.getColorStateList(1));
         } finally {
             theme.recycle();
+        }
+    }
+
+    /** Opens the RVX settings when {@code rvx} is set, the YouTube Music settings otherwise. */
+    public static void openSettings(Context context, boolean rvx) {
+        if (rvx) {
+            Reseam.openSettings(SettingValues.bundle());
+        } else {
+            context.startActivity(nativeSettingsIntent(context));
         }
     }
 

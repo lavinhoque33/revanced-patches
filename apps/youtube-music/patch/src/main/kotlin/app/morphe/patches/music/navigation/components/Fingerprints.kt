@@ -9,7 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -127,6 +127,14 @@ internal val TabLayoutTextFingerprintMatch7 = TabLayoutTextFingerprintMatch3.nex
     }
     then(within = 6) { where { isEnumFromOrdinalCall() } }
     then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+}
+
+/** The icon type enum the tab renderer reads from the number of the pivot item icon. */
+internal val TabLayoutIconType: String by lazy {
+    TabLayoutTextFingerprintMatch7.let { match ->
+        match.method.method.instructions.subList(0, match.index)
+            .last { it.isEnumFromOrdinalCall() }.methodRef!!.returnType
+    }
 }
 
 internal val TabLayoutTextFingerprintMatch8 = TabLayoutTextFingerprintMatch7.next {

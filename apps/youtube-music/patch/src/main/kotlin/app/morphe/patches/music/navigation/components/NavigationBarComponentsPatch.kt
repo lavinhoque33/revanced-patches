@@ -9,7 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -61,10 +61,6 @@ import app.morphe.patches.music.utils.playservice.versionCheckPatch
 import app.morphe.patches.music.utils.resourceid.colorGrey
 import app.morphe.patches.music.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.music.utils.resourceid.text1
-import app.morphe.patches.music.utils.resourceid.ytFillSamples
-import app.morphe.patches.music.utils.resourceid.ytFillYouTubeMusic
-import app.morphe.patches.music.utils.resourceid.ytOutlineSamples
-import app.morphe.patches.music.utils.resourceid.ytOutlineYouTubeMusic
 import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
@@ -82,6 +78,8 @@ import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.buildInstructions
 import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.method
@@ -149,15 +147,6 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
         }
 
         /**
-         * Hook theme class constructor to dynamically override mappings
-         */
-        // 9.40: constructor no longer holds the drawable literals; fall back to the class of the helper that does.
-        val themeConstructor = ThemeMapConstructorFingerprint.all.singleOrNull()
-            ?: classTarget("ThemeMapHelperFingerprint class") { ThemeMapHelperFingerprint.method.classDef }
-                .method("<init>")
-        themeConstructor.point { opcode(Opcode.RETURN_VOID) }.before { NavigationPatch.onThemeClassInit(thisObject) }
-
-        /**
          * Enable custom navigation bar color
          */
         tabLayoutFingerprint.point { literal(colorGrey) }
@@ -184,13 +173,15 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
 
             if (is_9_15_or_greater) {
                 TabLayoutTextFingerprint.hookNavigationLabelText()
-                TabLayoutTextFingerprint.point { invokeVirtual { name("setImageResource") } }
-                    .captureArgumentAs("icon", 1)
-                    .before { capture("icon").assign(NavigationPatch.replaceNavigationIcon(capture("icon"))) }
             }
 
-            TabLayoutTextFingerprintMatch7.captureAs("enum").after {
-                NavigationPatch.setLastAppNavigationEnum(capture("enum"))
+            // The tab bar draws the tab from the icon type the renderer reads here, so the type is recorded for the
+            // hooks of the tab views and replaced for the buttons the user replaced. No other screen is touched.
+            TabLayoutTextFingerprintMatch7.captureAs("iconType", TabLayoutIconType).after {
+                NavigationPatch.setLastAppNavigationEnum(capture("iconType"))
+                capture("iconType").assign(
+                    NavigationPatch.replaceNavigationIconType(capture("iconType")).cast(TabLayoutIconType)
+                )
             }
             TabLayoutTextFingerprintMatch3.captureAs("label").after {
                 NavigationPatch.hideNavigationLabel(capture("label"))
@@ -245,24 +236,12 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
 
             legacyTabLayoutTextFingerprint.hookNavigationLabelText()
 
-            legacyTabLayoutTextEnumLookup.captureArgumentAs("enum", 1)
-                .next { invokeVirtual { name("setImageResource") } }
-                .before { NavigationPatch.setLastAppNavigationEnum(capture("enum")) }
-
-            listOf(
-                ytFillSamples,
-                ytFillYouTubeMusic,
-                ytOutlineSamples,
-                ytOutlineYouTubeMusic,
-            ).forEach { literal ->
-                methods("navigation icon $literal") { literals(literal) }
-                    .points("navigation icon $literal loads") { opcode(Opcode.CONST); literal(literal) }
-                    .all.distinctBy { it.method.descriptor }
-                    .forEach {
-                        it.captureAs("icon", "I").after {
-                            capture("icon").assign(NavigationPatch.replaceNavigationIcon(capture("icon")))
-                        }
-                    }
+            val legacyIconType = legacyTabLayoutTextEnumLookup.instruction.methodRef!!.parameterTypes.first()
+            legacyTabLayoutTextEnumLookup.captureArgumentAs("iconType", 1, legacyIconType).before {
+                NavigationPatch.setLastAppNavigationEnum(capture("iconType"))
+                capture("iconType").assign(
+                    NavigationPatch.replaceNavigationIconType(capture("iconType")).cast(legacyIconType)
+                )
             }
         }
 

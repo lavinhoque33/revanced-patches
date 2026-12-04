@@ -78,10 +78,13 @@ import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.buildInstructions
+import app.reseam.patch.dex.descriptor
 import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.regA
+import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.method
 import app.reseam.patch.methods
@@ -254,6 +257,41 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
         val pivotItem = installSearchTabFilter(pivotRenderer)
         if (pivotItem == null) {
             log.warn("Hide Search tab: native Search pivot hook unavailable on ${manifest.versionName}.")
+        }
+        // Selecting a tab redraws the icons of the tabs outside the renderer, from the icon type of their items.
+        // The redraws get the same icon type filter, so a replaced button keeps its replacement icon.
+        if (pivotItem != null) {
+            val iconType = if (is_8_51_or_greater) {
+                TabLayoutIconType
+            } else {
+                legacyTabLayoutTextEnumLookup.instruction.methodRef!!.parameterTypes.first()
+            }
+            val itemType = pivotItem.descriptor
+            val rendererDescriptor = pivotRenderer.descriptor
+            methods("navigation tab icon redraws") {
+                returns("V")
+                calls { owner("Landroid/widget/ImageView;"); name("setImageResource"); params("I") }
+                custom {
+                    descriptor != rendererDescriptor && instructions.any {
+                        it.opcode == Opcode.INVOKE_STATIC && it.methodRef?.let { ref ->
+                            ref.definingClass == iconType && ref.returnType == iconType &&
+                                ref.parameterTypes == listOf("I")
+                        } == true
+                    } && instructions.any {
+                        it.typeRef == itemType || it.fieldRef?.definingClass == itemType ||
+                            it.methodRef?.definingClass == itemType
+                    }
+                }
+            }.points {
+                invokeStatic { owner(iconType); params("I"); returns(iconType) }
+                then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+            }.forEach {
+                captureAs("iconType", iconType).after {
+                    capture("iconType").assign(
+                        NavigationPatch.replaceNavigationIconType(capture("iconType")).cast(iconType)
+                    )
+                }
+            }
         }
         val pivotTabFactory = pivotItem != null && installPivotTabFactory(pivotItem)
         val samplesTabRestorable = pivotTabFactory && supportsSamplesTab()

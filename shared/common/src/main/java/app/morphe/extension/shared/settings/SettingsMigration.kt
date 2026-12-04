@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 
 @file:JvmName("SettingsMigration")
 
@@ -112,6 +112,7 @@ private fun move(context: Context, music: Boolean, backup: JSONObject? = null): 
     var editor: SharedPreferences.Editor? = null
     fun edit() = editor ?: reseam.edit().also { editor = it }
     var restored = 0
+    var playbackInFeedsImported = false
 
     for ((key, definition) in schema) {
         if (key in processed) continue
@@ -134,6 +135,7 @@ private fun move(context: Context, music: Boolean, backup: JSONObject? = null): 
         } else {
             val value = definition.decode(fromBackup[key]) ?: definition.decode(source[key]) ?: continue
             writeValue(edit(), key, value)
+            if (!music && key == "morphe_playback_in_feeds") playbackInFeedsImported = true
             processed.add(key)
             restored++
         }
@@ -141,6 +143,10 @@ private fun move(context: Context, music: Boolean, backup: JSONObject? = null): 
 
     if (processed.isNotEmpty() && processed != stages) edit().putStringSet(MIGRATED_KEYS, processed)
     if (backup != null && pending.length() != 0) edit().putString(PENDING_BACKUP, pending.toString())
+    // Playback in feeds
+    if (playbackInFeedsImported && "morphe_playback_in_feeds_imported" in schema) {
+        edit().putBoolean("morphe_playback_in_feeds_imported", true)
+    }
     editor?.apply()
     return restored
 }

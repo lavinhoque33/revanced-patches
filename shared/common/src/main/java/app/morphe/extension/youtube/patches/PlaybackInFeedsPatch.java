@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/2261
@@ -45,7 +47,13 @@ public final class PlaybackInFeedsPatch {
         // Refresh the copy on startup, otherwise exporting can save a stale mode
         // if the mode was changed using the settings of YouTube.
         // Must not run inline, since YouTube is still inside its own constructor.
-        Utils.runOnMainThread(PlaybackInFeedsPatch::updateSettingFromApp);
+        Utils.runOnMainThread(() -> {
+            if (FeedSettings.playbackInFeedsImported.getValue()) {
+                applySelectedMode();
+            } else {
+                updateSettingFromApp();
+            }
+        });
     }
 
     /**
@@ -73,7 +81,11 @@ public final class PlaybackInFeedsPatch {
     /** Apply the RVX choice to YouTube, which owns the playback mode. */
     @Export
     public static void applySelectedMode() {
-        setMode(SettingValues.intValue(FeedSettings.playbackInFeeds));
+        boolean pending = controller == null;
+        FeedSettings.playbackInFeedsImported.setValue(pending);
+        if (!pending) {
+            setMode(SettingValues.intValue(FeedSettings.playbackInFeeds));
+        }
     }
 
     private static void setMode(int mode) {

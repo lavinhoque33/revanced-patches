@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 
 package app.morphe.extension.shared.settings;
 
@@ -56,6 +56,27 @@ public class StagedSettingsMigrationTest {
         SettingsMigration.moveMorpheYouTubeSettings(build(toggle(CONTINUE), toggle(DOWNLOADED_PLAYLISTS)));
         assertFalse(newStore.contains(CONTINUE));
         assertFalse(newStore.getBoolean(DOWNLOADED_PLAYLISTS, true));
+    }
+
+    @Test
+    public void playbackInFeedsMigrationDefersNativeSyncOnlyWhenItRestoresAChoice() throws Exception {
+        String mode = "morphe_playback_in_feeds";
+        String pending = "morphe_playback_in_feeds_imported";
+        oldStore.edit().putInt(mode, 0).apply();
+
+        SettingsMigration.moveMorpheYouTubeSettings(build(toggle(CONTINUE)));
+        assertFalse(newStore.contains(mode));
+        assertFalse(newStore.contains(pending));
+
+        var installed = build(choice(mode, "0", "1", "2"), toggle(pending));
+        SettingsMigration.moveMorpheYouTubeSettings(installed);
+        assertEquals("0", newStore.getString(mode, null));
+        assertTrue(newStore.getBoolean(pending, false));
+
+        newStore.edit().putBoolean(pending, false).putString(mode, "1").apply();
+        SettingsMigration.moveMorpheYouTubeSettings(installed);
+        assertEquals("1", newStore.getString(mode, null));
+        assertFalse(newStore.getBoolean(pending, true));
     }
 
     @Test

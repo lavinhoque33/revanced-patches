@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -210,6 +212,7 @@ object FeedSettings : SettingsGroup(YouTubeSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("morphe_reload_video"),
         )
+    val playbackInFeedsImported by toggle(default = false, key = "morphe_playback_in_feeds_imported")
     val playbackInFeeds by
         choice(
             default = "2",

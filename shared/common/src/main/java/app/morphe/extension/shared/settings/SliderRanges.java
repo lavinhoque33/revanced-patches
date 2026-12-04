@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04.
 package app.morphe.extension.shared.settings;
 
 
@@ -14,6 +15,7 @@ import app.morphe.extension.youtube.settings.PlayerAmbientModeSettings;
 import app.morphe.extension.youtube.settings.PlayerButtonsSettings;
 import app.morphe.extension.youtube.settings.PlayerMiniplayerSettings;
 import app.morphe.extension.youtube.settings.SwipeControlsSettings;
+import app.morphe.extension.youtube.settings.VideoPlaybackSpeedSettings;
 import app.morphe.extension.youtube.settings.VoiceOverTranslationGoogleSettings;
 
 /**
@@ -49,6 +51,7 @@ public final class SliderRanges {
         SeekBarRanges.register(new SeekBarConfig(PlayerButtonsSettings.playerControlButtonsBackgroundOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(SwipeControlsSettings.swipeOverlayOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(SwipeControlsSettings.swipeOverlayTextSize, 1, 30, 1, "sp"));
+        SeekBarRanges.register(new SeekBarConfig(VideoPlaybackSpeedSettings.videoDelay, 0, 5000, 25, "ms"));
 
         // YouTube Music
         SeekBarRanges.register(new SeekBarConfig(NavigationBarSettings.navigationBarGlassOpacity, 0, 100, 1, "%"));

@@ -17,6 +17,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
 import static org.robolectric.util.ReflectionHelpers.callInstanceMethod;
+import static org.robolectric.util.ReflectionHelpers.getStaticField;
+import static org.robolectric.util.ReflectionHelpers.setStaticField;
 
 import android.content.ComponentName;
 import android.content.Context;
@@ -31,6 +33,7 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -47,6 +50,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -135,13 +139,19 @@ public class CustomBrandingLauncherTest {
             }
         };
         installBrandingSettings();
+        clearReseamContext();
+        context.getSharedPreferences("reseam.rvx-lavin", Context.MODE_PRIVATE).edit().clear().apply();
         Reseam.init(context);
         Utils.setContext(context);
-        YouTubeSharedSettings.customBrandingIcon.reset();
-        YouTubeSharedSettings.customBrandingName.reset();
-        YouTubeSharedSettings.customBrandingUseAsSystemSplash.reset();
-        YouTubeSharedSettings.customBrandingSplashIcon.reset();
         install(HOST_ACTIVITY, null, true, false);
+    }
+
+    @After
+    public void clearReseamContext() {
+        // Reseam retains its first application and cached bundle across this Robolectric sandbox.
+        Map<?, ?> bundles = getStaticField(Reseam.class, "bundles");
+        bundles.clear();
+        setStaticField(Reseam.class, "app", null);
     }
 
     private void installBrandingSettings() throws Exception {

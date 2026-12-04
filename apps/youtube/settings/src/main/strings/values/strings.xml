@@ -3707,4 +3707,6 @@ Authorization is required to request translation with live voices for videos tha
     <string name="video_delay_button_flyout">Show Video delay menu</string>
     <string name="video_delay_button_overlay">Show Video delay button</string>
     <string name="video_delay">Video delay</string>
+    <string name="playback_in_feeds_imported">Playback in feeds import pending</string>
+    <string name="local_queue_items">Local queue entries</string>
 </resources>

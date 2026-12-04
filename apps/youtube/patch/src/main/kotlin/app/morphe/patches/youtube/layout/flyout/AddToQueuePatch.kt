@@ -15,6 +15,7 @@ import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.youtube.YouTubePatchStrings
+import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch1
 import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch7
 import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch8
 import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
@@ -146,24 +147,28 @@ val addToQueuePatch = patch(YouTubePatchStrings.addToQueue) {
 private fun PatchRuntime.hookContextualMenu() {
     val enumInt = FeedFlyoutButtonsInitializerFingerprintMatch7.field("queue enum value")
     val enumName = FeedFlyoutButtonsInitializerFingerprintMatch8.callee("queue button enum")
-    val buttonInfo = contextualMenuBuilder.point { invokeStatic { returns(CHAR_SEQUENCE) } }
-        .captureArgumentAs("buttonInfo", 0)
-    val tagReader = buttonInfo.next { invokeStatic { returns("I") } }
-        .instruction.methodRef!!
-    val infoReader = buttonInfo.callee("contextual button info")
+    val infoReader = FeedFlyoutButtonsInitializerFingerprintMatch1
+        .previous { opcode(Opcode.INVOKE_STATIC) }.callee("contextual button info")
+    val infoType = infoReader.parameterTypes.single()
+    val text = contextualMenuBuilder.reserveLocal("queue row text", CHAR_SEQUENCE)
+    val setText = contextualMenuBuilder.point {
+        invokeVirtual { owner(TEXT_VIEW); name("setText"); params(CHAR_SEQUENCE) }
+    }
+    setText.captureArgumentAs("rowText", 1).before { local(text).assign(capture("rowText")) }
+    val tag = setText.next { invokeStatic { returns("I"); params(infoType) } }
+    val tagReader = checkNotNull(tag.instruction.methodRef)
+    tag.captureArgumentAs("buttonInfo", 0).before {
+        val button = call(enumName, call(infoReader, capture("buttonInfo")).field(enumInt))
+        DownloadActionsPatch.setCurrentFlyoutButton(button, local(text))
+    }
 
-    contextualMenuBuilder.point { invokeVirtual { owner(TEXT_VIEW); name("setText"); params(CHAR_SEQUENCE) } }
-        .captureArgumentAs("rowText", 1).before {
-            val button = call(enumName, call(infoReader, capture("buttonInfo")).field(enumInt))
-            DownloadActionsPatch.setCurrentFlyoutButton(button, capture("rowText"))
-        }
-    // This callback also binds images; only intercept the cast in the menu-item branch.
+    // This callback also binds images; the menu-item branch casts to the queue metadata type.
     contextualMenuClick.point {
         opcode(Opcode.IGET_OBJECT)
         field { owner(contextualMenuClass.descriptor) }
         then { opcode(Opcode.CHECK_CAST) }
         then { invokeStatic { owner(tagReader.definingClass) } }
-    }.captureAs("clickedInfo").after {
+    }.previous { opcode(Opcode.CHECK_CAST) }.captureAs("clickedInfo", infoType).after {
         val button = call(enumName, call(infoReader, capture("clickedInfo")).field(enumInt))
         val name = button.callVirtual("Ljava/lang/Enum;", "name", "()Ljava/lang/String;")
         whenTrue(AddToQueuePatch.replaceOnItemClick(name)) { returnVoid() }

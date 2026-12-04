@@ -25,6 +25,7 @@ import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.replace
@@ -37,10 +38,11 @@ private val rows = SettingsRows()
 
 private fun rendererPosition(tag: String) = method("$tag clock position") {
     inClass(classTarget("$tag clock class") {
-        method("$tag renderer log") {
+        val owner = methods("$tag renderer log") {
             strings(tag)
             custom { classDef.superclass != "Ljava/lang/Object;" }
-        }.method.classDef
+        }.all.map { it.owner }.distinct().single()
+        checkNotNull(bytecode.findClass(owner))
     })
     flags(AccessFlags.PUBLIC)
     params()

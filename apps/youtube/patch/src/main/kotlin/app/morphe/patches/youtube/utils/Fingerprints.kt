@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.patches.youtube.utils
 
 import app.morphe.patches.shared.exactFlags
@@ -134,13 +136,16 @@ internal fun indexOfAddHeaderViewInstruction(method: Method) =
                 methodRef?.name == "addHeaderView"
     } ?: -1
 
-// Every patch resolves this against the class of rollingNumberTextViewFingerprint.
+// Locate the view by the animation path rather than the setText call another patch replaces.
 internal val rollingNumberTextViewAnimationUpdateFingerprint = method("rollingNumberTextViewAnimationUpdateFingerprint") {
-    inClass(classTarget("rollingNumberTextViewFingerprint class") { rollingNumberTextViewFingerprint.method.classDef })
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     params("Landroid/graphics/Bitmap;")
     calls { owner("Landroid/text/SpannableString;"); name("setSpan") }
+    custom {
+        classDef.superclass == "Landroid/support/v7/widget/AppCompatTextView;" ||
+            classDef.superclass == "Lcom/google/android/libraries/youtube/rendering/ui/spec/typography/YouTubeAppCompatTextView;"
+    }
 }
 
 /**
@@ -150,11 +155,9 @@ internal val rollingNumberTextViewFingerprint = method("rollingNumberTextViewFin
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     paramsLike("L", "F", "F")
-    calls { name("setText"); params("Ljava/lang/CharSequence;") }
-    custom {
-        classDef.superclass == "Landroid/support/v7/widget/AppCompatTextView;" ||
-            classDef.superclass == "Lcom/google/android/libraries/youtube/rendering/ui/spec/typography/YouTubeAppCompatTextView;"
-    }
+    inClass(classTarget("rolling number view class") {
+        rollingNumberTextViewAnimationUpdateFingerprint.method.classDef
+    })
 }
 
 internal val scrollTopParentFingerprint = method("scrollTopParentFingerprint") {

@@ -1902,7 +1902,7 @@ API キーは決して共有しないでください。キーにアクセスで�
 ミニプレーヤーをスワイプして拡大/縮小できます。"</string>
     <string name="revanced_miniplayer_hide_overlay_buttons_legacy_title">拡大/縮小ボタンを非表示</string>
     <string name="revanced_miniplayer_hide_overlay_buttons_summary_off">オーバーレイボタンを非表示にします。</string>
-    <string name="revanced_miniplayer_hide_overlay_buttons_summary_on">オーバーレイボタンを非表示にします。</string>
+    <string name="revanced_miniplayer_hide_overlay_buttons_summary_on">"オーバーレイボタンを非表示にします。"</string>
     <string name="revanced_miniplayer_hide_overlay_buttons_title">オーバーレイボタンを非表示</string>
     <string name="revanced_miniplayer_hide_rewind_forward_summary_off">次の動画/前の動画へスキップするボタンを非表示にします。</string>
     <string name="revanced_miniplayer_hide_rewind_forward_summary_on">次の動画/前の動画へスキップするボタンを非表示にします。</string>
@@ -3162,4 +3162,5 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_ungroup_notifications_title">通知のグループ化を解除</string>
     <string name="morphe_video_action_bar_layout_entry_2">クラシック（1 行）</string>
     <string name="morphe_video_action_bar_layout_title">動画アクションバーのレイアウト</string>
+    <string name="morphe_ghost_play_channels_no_recent_videos">最近の動画が見つかりませんでした。タップして再試行してください。</string>
 </resources>

@@ -142,8 +142,6 @@ public class CustomBrandingLauncherTest {
         clearReseamContext();
         context.getSharedPreferences("reseam.rvx-lavin", Context.MODE_PRIVATE).edit().clear().apply();
         Reseam.init(context);
-        // Measure the launcher reconciliation, not first-time bundle construction.
-        Reseam.bundle(SettingValues.bundle());
         Utils.setContext(context);
         install(HOST_ACTIVITY, null, true, false);
     }
@@ -548,11 +546,11 @@ public class CustomBrandingLauncherTest {
 
     private void recordPackageManagerCalls(Runnable action) {
         resolver.calls.clear();
-        resolver.recording = true;
+        resolver.recordingThread = Thread.currentThread();
         try {
             action.run();
         } finally {
-            resolver.recording = false;
+            resolver.recordingThread = null;
         }
     }
 
@@ -614,7 +612,8 @@ public class CustomBrandingLauncherTest {
     @Implements(className = "android.app.ApplicationPackageManager", isInAndroidSdk = false)
     public static class CountingPackageManager extends ShadowApplicationPackageManager {
         final List<String> calls = new ArrayList<>();
-        boolean recording;
+        // Reseam reports settings in a background thread, outside launcher reconciliation.
+        Thread recordingThread;
         boolean rejectWrite;
         boolean ignoreSingleEnable;
         boolean ignoreBatch;
@@ -622,7 +621,7 @@ public class CustomBrandingLauncherTest {
         @Implementation
         @Override
         protected List<ResolveInfo> queryIntentActivities(Intent intent, int flags) {
-            if (recording) {
+            if (isRecording()) {
                 calls.add((flags & MATCH_DISABLED_COMPONENTS) == 0 ? "enabled launchers" : "installed launchers");
             }
             return super.queryIntentActivities(intent, flags);
@@ -631,21 +630,21 @@ public class CustomBrandingLauncherTest {
         @Implementation
         @Override
         protected int getComponentEnabledSetting(ComponentName component) {
-            if (recording) calls.add("component state");
+            if (isRecording()) calls.add("component state");
             return super.getComponentEnabledSetting(component);
         }
 
         @Implementation
         @Override
         protected PackageInfo getPackageInfo(String packageName, int flags) throws PackageManager.NameNotFoundException {
-            if (recording) calls.add("package info");
+            if (isRecording()) calls.add("package info");
             return super.getPackageInfo(packageName, flags);
         }
 
         @Implementation
         @Override
         protected void setComponentEnabledSetting(ComponentName component, int state, int flags) {
-            if (recording) {
+            if (isRecording()) {
                 recordChange(component, state, flags);
                 if (rejectWrite) throw new SecurityException("rejected by test");
                 if (ignoreSingleEnable && state == COMPONENT_ENABLED_STATE_ENABLED) return;
@@ -656,7 +655,7 @@ public class CustomBrandingLauncherTest {
         @Implementation(minSdk = 33)
         @Override
         protected void setComponentEnabledSettings(List<PackageManager.ComponentEnabledSetting> changes) {
-            if (recording) {
+            if (isRecording()) {
                 calls.add("batch");
                 for (var change : changes) {
                     recordChange(change.getComponentName(), change.getEnabledState(), change.getEnabledFlags());
@@ -665,6 +664,10 @@ public class CustomBrandingLauncherTest {
             }
             if (ignoreBatch) return;
             super.setComponentEnabledSettings(changes);
+        }
+
+        private boolean isRecording() {
+            return recordingThread == Thread.currentThread();
         }
 
         private void recordChange(ComponentName component, int state, int flags) {

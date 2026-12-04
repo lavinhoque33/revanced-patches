@@ -24,6 +24,22 @@
   page, and **Hide 'You may also like' section**, **Hide Your downloads shelf** and **Hide playlist card shelf** show
   an icon like their neighbors. The settings keep their keys and values.
 * **YouTube Music – Settings:** **Hide handle** is off by default and is offered on every supported version.
+* **YouTube Music – Navigation bar:** New **Hide Search tab**, **Restore Samples button** and **Show Settings button**
+  settings in **RVX → Navigation**, all off by default. The Settings button opens the YouTube Music settings when you
+  tap it and the RVX settings when you touch and hold it. **Hide toolbar Samples button** hides the Samples button on
+  artist and album pages. Versions that cannot support one of them skip it with a warning in the patch log.
+* **YouTube Music – Ads:** **Hide 'Get Music Premium' label** can be turned off again, and the label comes back.
+* **YouTube Music – Flyout menu:** New **Hide "Don't recommend artist"** setting, on supported versions only.
+* **YouTube Music – Feed:** New **Hide speed dial shelf**, **Hide horizontal shelves**, **Hide list shelves**,
+  **Hide 'New from' shelf** and **Hide Download button** (podcast episodes) settings in **RVX → Feed**, off by default.
+  **Hide floating button** also hides the Library 'New' button. **Hide 'You may also like' section** leaves
+  suggestions alone when the search box cannot be read.
+* **YouTube Music – Overlay filters:** **Hide overlay filter** and **Hide player overlay filter** now apply at runtime,
+  so turning them off restores the original dim without a new patch. The two patches are on by default, and their
+  settings are off by default.
+* **YouTube Music – General:** New **Force portrait orientation** setting, off by default.
+* **YouTube Music – Player:** New **Media notification controls** settings: **Hide Previous & Next buttons** and
+  **Disable seekbar** for the notification, lock screen and headphone controls, both off by default.
 * **YouTube & YouTube Music – RVX settings:** Settings from Morphe follow you to Reseam as their patches become
   available. The settings panel also accepts older Morphe backups without replacing your current Reseam choices.
   Search shows recent queries and lets you open a result in its settings page. Color pickers remember recently used

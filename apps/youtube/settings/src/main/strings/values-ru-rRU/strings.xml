@@ -2167,7 +2167,8 @@
     <string name="patch_information_settings">"Настройки"</string>
     <string name="patch_information_translations">"Переводы"</string>
     <string name="patched_date">Дата применения патчей</string>
-    <string name="patches_excluded"><font color="#EA4335">Не применён</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">Не зафиксировано</string>
     <string name="patches_included"><font color="#4CAF50">Применён</font></string>
     <string name="pip_flyout_button">Показывать меню «Картинка в картинке»</string>
     <string name="pip_overlay_button">Показывать кнопку «Картинка в картинке»</string>

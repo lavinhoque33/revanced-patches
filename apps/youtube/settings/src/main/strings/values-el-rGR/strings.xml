@@ -2022,7 +2022,8 @@
     <string name="page_revanced_preference_screen_watch_history_title">Ιστορικό παρακολούθησης</string>
     <string name="patch_information_translations">"Μεταφράσεις"</string>
     <string name="patched_date">Ημερομηνία τροποποίησης</string>
-    <string name="patches_excluded"><font color="#EA4335">Εξαιρέθηκε</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">Δεν καταγράφηκε</string>
     <string name="patches_included"><font color="#4CAF50">Συμπεριλήφθηκε</font></string>
     <string name="pip_flyout_button">Εμφάνιση του μενού Picture-in-Picture</string>
     <string name="pip_overlay_button">Εμφάνιση του κουμπιού Picture-in-Picture</string>

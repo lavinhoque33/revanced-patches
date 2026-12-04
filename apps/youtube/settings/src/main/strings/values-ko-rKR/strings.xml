@@ -2173,7 +2173,8 @@ Gemini API Key를 발급받으려면 여기를 탭하세요"</string>
     <string name="patch_information_settings">"설정"</string>
     <string name="patch_information_translations">"번역에 도움주기"</string>
     <string name="patched_date">패치된 날짜</string>
-    <string name="patches_excluded"><font color="#EA4335">제외된 패치</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">기록되지 않음</string>
     <string name="patches_included"><font color="#4CAF50">포함된 패치</font></string>
     <string name="pip_flyout_button">PIP 모드 메뉴 표시하기</string>
     <string name="pip_overlay_button">PIP 모드 버튼 표시하기</string>

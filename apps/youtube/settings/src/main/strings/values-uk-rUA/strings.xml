@@ -2154,7 +2154,8 @@
     <string name="patch_information_settings">"Налаштування"</string>
     <string name="patch_information_translations">"Переклади"</string>
     <string name="patched_date">Дата пропатчування</string>
-    <string name="patches_excluded"><font color="#EA4335">Виключено</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">Не зафіксовано</string>
     <string name="patches_included"><font color="#4CAF50">Включено</font></string>
     <string name="pip_flyout_button">Показувати меню «Картинка в картинці»</string>
     <string name="pip_overlay_button">Показувати кнопку «Картинка в картинці»</string>

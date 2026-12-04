@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">取消</string>
+    <string name="settings_search_history_clear_confirm">您确定要清除所有搜索历史吗？</string>
+    <string name="settings_search_history_empty_title">搜索历史为空</string>
+    <string name="settings_search_history_empty_summary">要保存搜索历史，请键入搜索查询并按回车键</string>
+    <string name="settings_search_history_recent">最近搜索</string>
     <string name="app_refresh_rate">应用刷新率</string>
     <string name="app_refresh_rate_default">默认</string>
     <string name="app_refresh_rate_dialog">应用刷新率</string>

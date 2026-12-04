@@ -2041,7 +2041,8 @@ AI 生成的回應可能包含不準確的資訊。
     <string name="patch_information_custom_branding">自訂品牌</string>
     <string name="patch_information_translations">"翻譯"</string>
     <string name="patched_date">修補日期</string>
-    <string name="patches_excluded"><font color="#EA4335">排除</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">未記錄</string>
     <string name="patches_included"><font color="#4CAF50">包括</font></string>
     <string name="pip_flyout_button">顯示子母畫面選單</string>
     <string name="pip_overlay_button">顯示子母畫面按鈕</string>

@@ -2016,7 +2016,8 @@ Tippen und halten Sie, um den Einstellungsdialog für die Whitelist anzuzeigen"<
     <string name="patch_information_custom_branding">Eigenes Branding</string>
     <string name="patch_information_translations">"Übersetzungen"</string>
     <string name="patched_date">Patch Datum</string>
-    <string name="patches_excluded"><font color="#EA4335">ausgeschlossen</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">Nicht erfasst</string>
     <string name="patches_included"><font color="#4CAF50">Enthalten</font></string>
     <string name="pip_flyout_button">Bild-im-Bild-Menü anzeigen</string>
     <string name="pip_overlay_button">Bild-im-Bild-Schaltfläche anzeigen</string>

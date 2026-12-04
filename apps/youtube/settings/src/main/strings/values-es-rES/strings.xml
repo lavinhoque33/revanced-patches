@@ -2180,7 +2180,8 @@ Toque y mantenga presionado para abrir el diálogo de configuración de la lista
     <string name="patch_information_settings">"Ajustes"</string>
     <string name="patch_information_translations">"Traducciones"</string>
     <string name="patched_date">Fecha de parcheado</string>
-    <string name="patches_excluded"><font color="#EA4335">Excluidos</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">Sin registrar</string>
     <string name="patches_included"><font color="#4CAF50">Incluidos</font></string>
     <string name="pip_flyout_button">Mostrar menú de imagen en imagen</string>
     <string name="pip_overlay_button">Mostrar botón de imagen en imagen</string>

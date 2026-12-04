@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">Membatalkan</string>
+    <string name="settings_search_history_clear_confirm">Apakah Anda yakin ingin menghapus semua riwayat pencarian?</string>
+    <string name="settings_search_history_empty_title">Riwayat pencarian kosong</string>
+    <string name="settings_search_history_empty_summary">Untuk menyimpan riwayat pencarian, ketik kueri pencarian dan tekan Enter</string>
+    <string name="settings_search_history_recent">Pencarian terbaru</string>
     <string name="app_refresh_rate">Penyegaran layar aplikasi</string>
     <string name="app_refresh_rate_default">Bawaan</string>
     <string name="app_refresh_rate_dialog">Penyegaran layar aplikasi</string>

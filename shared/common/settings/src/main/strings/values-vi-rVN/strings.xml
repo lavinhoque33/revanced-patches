@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">Huỷ</string>
+    <string name="settings_search_history_clear_confirm">Bạn có chắc chắn muốn xóa toàn bộ lịch sử tìm kiếm không?</string>
+    <string name="settings_search_history_empty_title">Lịch sử tìm kiếm đang trống</string>
+    <string name="settings_search_history_empty_summary">Để lưu lịch sử tìm kiếm, nhập từ khoá tìm kiếm và bấm Enter</string>
+    <string name="settings_search_history_recent">Tìm kiếm gần đây</string>
     <string name="app_refresh_rate">Tần số quét của ứng dụng</string>
     <string name="app_refresh_rate_default">Mặc định</string>
     <string name="app_refresh_rate_dialog">Tần số quét của ứng dụng</string>

@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">취소</string>
+    <string name="settings_search_history_clear_confirm">모든 검색 기록을 지우시겠습니까?</string>
+    <string name="settings_search_history_empty_title">검색 기록이 비어 있습니다</string>
+    <string name="settings_search_history_empty_summary">검색 기록을 저장하려면 검색어를 입력하고 엔터키를 탭하세요</string>
+    <string name="settings_search_history_recent">최근 검색어</string>
     <string name="app_refresh_rate">앱 주사율</string>
     <string name="app_refresh_rate_default">기본값</string>
     <string name="app_refresh_rate_dialog">앱 주사율</string>

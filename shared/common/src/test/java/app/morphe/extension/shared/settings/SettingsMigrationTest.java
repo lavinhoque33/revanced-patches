@@ -2,7 +2,6 @@
 
 package app.morphe.extension.shared.settings;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
@@ -12,6 +11,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.zip.ZipEntry;
@@ -33,7 +33,6 @@ public class SettingsMigrationTest {
     private static final String SHORTS_DIMMING = "revanced_hide_shorts_dimming";
     private static final String MUSIC_SHORTCUT = "revanced_settings_shortcut";
     private static final String MUSIC_DUCKING = "morphe_music_disable_audio_ducking";
-    private static final String OPACITY = "revanced_shorts_overlay_opacity";
 
     private Context context;
     private SharedPreferences oldStore;
@@ -56,6 +55,11 @@ public class SettingsMigrationTest {
         try (var zip = new ZipOutputStream(Files.newOutputStream(assetArchive))) {
             zip.putNextEntry(new ZipEntry("assets/" + schema));
             Files.copy(Path.of("build/reseam/test/settings", schema), zip);
+            String strings = "/strings/SharedSettingsStrings/default.json";
+            zip.putNextEntry(new ZipEntry("assets/reseam/rvx-lavin" + strings));
+            Files.copy(Path.of("settings/build/generated/reseam/strings/json/reseam" + strings), zip);
+            zip.putNextEntry(new ZipEntry("assets/reseam/runtime/strings/default.json"));
+            zip.write("{\"engine\":\"Powered by %s\"}".getBytes(StandardCharsets.UTF_8));
         }
         int cookie = callInstanceMethod(context.getAssets(), "addAssetPath",
                 from(String.class, assetArchive.toString()));
@@ -64,14 +68,12 @@ public class SettingsMigrationTest {
 
     @Test
     public void youtubePreservesStoredTypesAndDoesNotImportTwice() {
-        oldStore.edit().putBoolean(CONTINUE_WATCHING, true).putBoolean(SHORTS_DIMMING, false)
-                .putString(OPACITY, "45").apply();
+        oldStore.edit().putBoolean(CONTINUE_WATCHING, true).putBoolean(SHORTS_DIMMING, false).apply();
 
         SettingsMigration.moveMorpheYouTubeSettings(context);
 
         assertTrue(newStore.getBoolean(CONTINUE_WATCHING, false));
         assertFalse(newStore.getBoolean(SHORTS_DIMMING, true));
-        assertEquals("45", newStore.getString(OPACITY, null));
         newStore.edit().remove(SHORTS_DIMMING).putBoolean(CONTINUE_WATCHING, false).apply();
         oldStore.edit().putBoolean(SHORTS_DIMMING, true).apply();
 

@@ -1,5 +1,8 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.patches.youtube.utils.settings
 
+import app.morphe.extension.shared.settings.BaseAppSettings
 import app.morphe.patches.shared.settings.applyPreferenceIcons
 import app.morphe.patches.shared.settings.installNewSettingsIndicator
 import app.morphe.patches.shared.settings.installRvxSettingsUi
@@ -9,14 +12,17 @@ import app.morphe.patches.shared.settings.rvxBrand
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.settings.opensSettings
+import app.reseam.patch.settings.SettingsSection
 import app.reseam.patch.settings.settingsHost
+import app.reseam.patch.settings.stored
 
 val youtubeSettings = settingsHost("youtube") {
     compatibleWith(COMPATIBILITY_YOUTUBE)
     brand(rvxBrand)
     about(rvxAbout)
     settings(*YouTubeSettingsLayout.BASE)
-    layout(*YOUTUBE_SETTINGS_ORDER)
+    settings(SettingsSection(null, listOf(BaseAppSettings.settingsSearchEntries, BaseAppSettings.settingsColorHistory)))
+    layout(*YOUTUBE_SETTINGS_ORDER, stored(BaseAppSettings.settingsSearchEntries, BaseAppSettings.settingsColorHistory))
     placePagesLikeRvx()
 
     install {

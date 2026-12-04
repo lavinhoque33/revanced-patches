@@ -2195,7 +2195,8 @@ Tocca e tieni premuto per aprire la finestra delle impostazioni della whitelist<
     <string name="patch_information_settings">"Impostazioni"</string>
     <string name="patch_information_translations">"Traduzioni"</string>
     <string name="patched_date">Data e ora della patch</string>
-    <string name="patches_excluded"><font color="#EA4335">Escluso</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">Non registrato</string>
     <string name="patches_included"><font color="#4CAF50">Incluso</font></string>
     <string name="pip_flyout_button">Mostra il menu Picture-in-Picture</string>
     <string name="pip_overlay_button">Mostra il pulsante Picture-in-Picture</string>

@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">Mégse</string>
+    <string name="settings_search_history_clear_confirm">Biztosan törölni szeretné az összes keresési előzményt?</string>
+    <string name="settings_search_history_empty_title">A keresési előzmények üresek</string>
+    <string name="settings_search_history_empty_summary">A keresési előzmények mentéséhez írjon be egy keresési lekérdezést, majd nyomja meg az Entert</string>
+    <string name="settings_search_history_recent">Legutóbbi keresések</string>
     <string name="app_refresh_rate">Alkalmazás frissítési gyakorisága</string>
     <string name="app_refresh_rate_default">Alapértelmezett</string>
     <string name="app_refresh_rate_dialog">Alkalmazás frissítési gyakorisága</string>

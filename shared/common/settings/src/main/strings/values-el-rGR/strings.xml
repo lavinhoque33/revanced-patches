@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">Ακύρωση</string>
+    <string name="settings_search_history_clear_confirm">Είστε βέβαιοι ότι θέλετε να εκκαθαρίσετε όλο το ιστορικό αναζήτησης;</string>
+    <string name="settings_search_history_empty_title">Το ιστορικό αναζήτησης είναι κενό</string>
+    <string name="settings_search_history_empty_summary">Για να αποθηκεύσετε το ιστορικό αναζήτησης, πληκτρολογήστε ένα ερώτημα αναζήτησης και πατήστε Enter</string>
+    <string name="settings_search_history_recent">Πρόσφατες αναζητήσεις</string>
     <string name="app_refresh_rate">Ρυθμός ανανέωσης εφαρμογής</string>
     <string name="app_refresh_rate_default">Προεπιλογή</string>
     <string name="app_refresh_rate_dialog">Ρυθμός ανανέωσης εφαρμογής</string>

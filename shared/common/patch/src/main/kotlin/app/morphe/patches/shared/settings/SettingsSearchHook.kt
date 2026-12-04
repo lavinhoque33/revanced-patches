@@ -1,5 +1,8 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.patches.shared.settings
 
+import app.morphe.extension.shared.settings.bindings.RvxSettingsUi
 import app.morphe.extension.shared.settings.bindings.SettingsSearchUi
 import app.reseam.patch.ExtClass
 import app.reseam.patch.addMethod
@@ -19,6 +22,7 @@ private const val SHOWN_PAGE = $$"Lapp/reseam/runtime/SettingsSession$Shown;"
 private const val BUILT_PAGE = "Lapp/reseam/runtime/BuiltPage;"
 private const val SCROLL_VIEW = "Landroid/widget/ScrollView;"
 private const val SEARCH_BAR = "Lapp/reseam/runtime/ui/SearchBar;"
+private const val EDITOR_ACTION = $$"Landroid/widget/TextView$OnEditorActionListener;"
 
 private object SearchResults : ExtClass("app.reseam.runtime.SearchResults") {
     val view by field("Landroid/widget/LinearLayout;")
@@ -31,6 +35,12 @@ internal fun installSettingsSearch() {
     val opener = "patch_openSettingsPage"
     navigation.classDef.addField(NewField(opener, OPEN_PAGE, AccessFlags.PUBLIC.toUInt()))
     val callback = navigation.field(opener)
+
+    navigation.method("<init>").point {
+        invokeVirtual { name("setOnEditorActionListener"); params(EDITOR_ACTION) }
+    }.captureArgumentAs("editorAction", 1, EDITOR_ACTION).before {
+        capture("editorAction").assign(SettingsSearchUi.chainEditorAction(capture("editorAction")))
+    }
 
     // Adapt the runtime's relocated Kotlin callback to the extension's interface.
     navigation.classDef.addInterface(SettingsSearchUi.Navigator.descriptor)
@@ -52,6 +62,7 @@ internal fun installSettingsSearch() {
     page.after {
         val scroll = result.callVirtual(BUILT_PAGE, "getScroll", "()$SCROLL_VIEW")
         SettingsSearchUi.reveal(scroll, param(0), param(2))
+        RvxSettingsUi.enablePatchInfoSectionCopy(scroll, param(2))
     }
 
     val session = klass(SETTINGS_SESSION)
@@ -70,9 +81,12 @@ internal fun installSettingsSearch() {
         whenTrue(capture("session").callVirtual(SETTINGS_SESSION, "patch_leaveSearch", "()Z")) { returnVoid() }
     }
 
+    // Search results use the same SettingRows as their page. Do not replace click/change
+    // listeners: Reseam invokes onChange after storing, including for edits made from search.
     klass("app.reseam.runtime.SettingRows").method("create").after {
         val key = param(0).callVirtual("app.reseam.runtime.SchemaSetting", "getKey", "()Ljava/lang/String;")
         SettingsSearchUi.tagRow(result, key)
+        RvxSettingsUi.enablePatchInfoCopy(result, key)
     }
     SearchResults.show.target.after {
         SettingsSearchUi.bindResults(thisObject.field(SearchResults.view), thisObject.field(SearchResults.bundle))

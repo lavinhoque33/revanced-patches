@@ -2140,7 +2140,8 @@ Appuyez longuement pour ouvrir les paramètres de la liste blanche</string>
     <string name="patch_information_settings">"Paramètres"</string>
     <string name="patch_information_translations">"Traductions"</string>
     <string name="patched_date">Date du patch</string>
-    <string name="patches_excluded"><font color="#EA4335">Exclus</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">Non enregistré</string>
     <string name="patches_included"><font color="#4CAF50">Appliqué</font></string>
     <string name="pip_flyout_button">Afficher un menu \'Image dans l\'image\'</string>
     <string name="pip_overlay_button">Afficher un bouton \'Image dans l\'image\'</string>

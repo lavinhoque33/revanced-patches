@@ -1,5 +1,8 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.patches.shared.settings
 
+import app.morphe.extension.shared.settings.SharedSettingsStrings
 import app.reseam.patch.settings.About
 import app.reseam.patch.settings.Brand
 import app.reseam.patch.settings.Color
@@ -80,28 +83,17 @@ private val githubIcon = socialIcon(
         M 9.5 18.1 C 7 18.8 7.25 16.75 6 16.4"/>""",
 )
 
-private val telegramIcon = socialIcon(
-    """<circle cx="12" cy="12" r="8.75"/>
-    <path d="M 6.3 11.65 L 17.1 7.6 L 15.35 16.65
-        C 15.25 17.15 14.95 17.3 14.55 17 L 11.75 14.85 L 10.3 16.25
-        L 10.55 13.6 L 15.35 9.45 L 9.2 13.1 L 6.35 12.2 C 6 12.1 5.95 11.8 6.3 11.65 Z"/>""",
-)
-
-private val redditIcon = socialIcon(
-    """<ellipse cx="12" cy="14.2" rx="7.35" ry="4.55"/>
-    <path d="M 4.9 12.95 C 2.45 12.85 2.65 9.4 4.85 9.4 C 5.6 9.4 6.15 9.8 6.5 10.4
-        M 19.1 12.95 C 21.55 12.85 21.35 9.4 19.15 9.4 C 18.4 9.4 17.85 9.8 17.5 10.4
-        M 12 9.65 L 13.15 5.35 L 16.85 6.15 M 9.25 16 C 10.3 17.15 13.7 17.15 14.75 16"/>
-    <circle cx="18.1" cy="6.4" r="1.2"/>
-    <circle cx="9" cy="13.5" r="0.85" fill="currentColor" stroke="none"/>
-    <circle cx="15" cy="13.5" r="0.85" fill="currentColor" stroke="none"/>""",
-)
-
 val rvxAbout = About(
     links = listOf(
-        Link(Verbatim("GitHub"), "https://github.com/anddea/revanced-patches", githubIcon),
-        Link(Verbatim("Telegram"), "https://t.me/AnddeaChat", telegramIcon),
-        Link(Verbatim("Reddit"), "https://www.reddit.com/r/YTadvanced", redditIcon),
+        Link(Verbatim("GitHub"), FORK_REPOSITORY, githubIcon),
+        Link(
+            SharedSettingsStrings.aboutReportIssue, "$FORK_REPOSITORY/issues/new?template=bug-report.yml",
+            Vector.lucide("bug"),
+        ),
+        Link(
+            SharedSettingsStrings.aboutRequestFeature, "$FORK_REPOSITORY/issues/new?template=feature-request.yml",
+            Vector.lucide("lightbulb"),
+        ),
     ),
     actions = listOf(
         Link(Verbatim("RVX Wiki"), "https://github.com/anddea/revanced-patches/wiki", Vector.lucide("book-open")),
@@ -109,3 +101,5 @@ val rvxAbout = About(
         Link(Verbatim("Credits"), "https://github.com/anddea/revanced-patches/wiki/Credits", Vector.lucide("users")),
     ),
 )
+
+private const val FORK_REPOSITORY = "https://github.com/lavinhoque33/revanced-patches"

@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">לבטל</string>
+    <string name="settings_search_history_clear_confirm">האם אתה בטוח שברצונך למחוק את כל היסטוריית החיפושים?</string>
+    <string name="settings_search_history_empty_title">היסטוריית החיפוש ריקה</string>
+    <string name="settings_search_history_empty_summary">כדי לשמור היסטוריית חיפוש, הקלד שאילתת חיפוש ולחץ על Enter</string>
+    <string name="settings_search_history_recent">חיפושים אחרונים</string>
     <string name="app_refresh_rate">קצב רענון אפליקציה</string>
     <string name="app_refresh_rate_default">ברירת מחדל</string>
     <string name="app_refresh_rate_dialog">קצב רענון אפליקציה</string>

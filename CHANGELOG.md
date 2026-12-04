@@ -10,6 +10,10 @@
   and applied after a restart, keeps the volume unchanged when another app plays a short sound, such as a notification.
   Spoken content still pauses, and a permanent loss of audio focus still stops playback. Music versions with an
   unsupported audio focus implementation skip the patch with a warning.
+* **YouTube & YouTube Music – RVX settings:** Settings from Morphe follow you to Reseam as their patches become
+  available. The settings panel also accepts older Morphe backups without replacing your current Reseam choices.
+  Search shows recent queries and lets you open a result in its settings page. Color pickers remember recently used
+  colors, and About can copy debug info for an issue report.
 
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_clear_confirm">آیا مطمئنید می‌خواهید همهٔ سابقهٔ جست‌وجو را پاک کنید؟</string>
+    <string name="settings_search_history_empty_title">سابقهٔ جست‌وجو خالی است</string>
+    <string name="settings_search_history_empty_summary">برای ذخیرهٔ سابقهٔ جست‌وجو، یک عبارت جست‌وجو بنویسید و Enter را فشار دهید</string>
+    <string name="settings_search_history_recent">جست‌وجوهای اخیر</string>
     <string name="app_refresh_rate">نرخ نوسازی برنامه</string>
     <string name="app_refresh_rate_default">پیش‌فرض</string>
     <string name="app_refresh_rate_dialog">نرخ نوسازی برنامه</string>

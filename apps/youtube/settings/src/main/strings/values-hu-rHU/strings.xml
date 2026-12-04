@@ -2020,7 +2020,8 @@ Információ:
     <string name="page_revanced_preference_screen_watch_history_title">Megtekintési előzmények</string>
     <string name="patch_information_translations">"Fordítások"</string>
     <string name="patched_date">Patchelés dátuma</string>
-    <string name="patches_excluded"><font color="#EA4335">Kizárva</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">Nincs rögzítve</string>
     <string name="patches_included"><font color="#4CAF50">Beleértve</font></string>
     <string name="pip_flyout_button">Kép a képben menü megjelenítése</string>
     <string name="pip_overlay_button">Kép a képben gomb megjelenítése</string>

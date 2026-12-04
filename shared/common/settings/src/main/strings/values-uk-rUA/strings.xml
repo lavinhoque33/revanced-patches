@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">Скасувати</string>
+    <string name="settings_search_history_clear_confirm">Ви впевнені, що хочете очистити всю історію пошуку?</string>
+    <string name="settings_search_history_empty_title">Історія пошуку порожня</string>
+    <string name="settings_search_history_empty_summary">Щоб зберегти історію пошуку, введіть пошуковий запит і натисніть Enter</string>
+    <string name="settings_search_history_recent">Нещодавні пошуки</string>
     <string name="app_refresh_rate">Частота оновлення застосунку</string>
     <string name="app_refresh_rate_default">Типова</string>
     <string name="app_refresh_rate_dialog">Частота оновлення застосунку</string>

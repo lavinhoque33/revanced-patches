@@ -1,6 +1,9 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.extension.shared.settings
 
 import android.content.Context
+import android.widget.Toast
 import app.reseam.runtime.Export
 import app.reseam.runtime.ReseamBundle
 import org.json.JSONObject
@@ -15,54 +18,30 @@ object LegacySettingsImport {
         return if (trimmed.startsWith('"')) "{$trimmed}" else trimmed
     }
 
-    /** Use Reseam's importer to validate and write the values that the patched app exposes. */
+    /** Handle only flat Morphe backups; the runtime still imports its named-bundle JSON. */
     @JvmStatic
     @Export
-    fun normalize(context: Context, bundle: ReseamBundle, file: JSONObject?): JSONObject? {
-        if (file == null || !RvxSettingsUi.owns(bundle.name) || file.has("bundle") || file.has("settings")) {
-            return file
+    fun importBackup(context: Context, bundle: ReseamBundle, file: JSONObject?, music: Boolean): Boolean {
+        if (file == null || file.length() == 0 || !RvxSettingsUi.owns(bundle.name) ||
+            file.has("bundle") || file.has("settings")
+        ) {
+            return false
         }
+        importMorpheBackup(context, music, file)
+        Toast.makeText(context, SharedSettingsStrings.settingsLegacyImportDone, Toast.LENGTH_LONG).show()
+        return true
+    }
 
-        val schema = context.assets.open("reseam/${bundle.name}/settings.json")
-            .bufferedReader().use { JSONObject(it.readText()) }
-        val sections = schema.getJSONArray("sections")
-        val definitions = mutableMapOf<String, JSONObject>()
-        fun collect(rows: org.json.JSONArray) {
-            for (i in 0 until rows.length()) {
-                val row = rows.getJSONObject(i)
-                definitions[row.getString("key")] = row
-            }
+    /** Morphe did not include the proxy password in a portable backup. */
+    @JvmStatic
+    @Export
+    fun removeExportSecrets(file: JSONObject, bundle: ReseamBundle) {
+        if (RvxSettingsUi.owns(bundle.name)) {
+            val values = file.optJSONObject("settings") ?: return
+            values.remove(ProxySettings.proxyAuthPassword.key)
+            values.remove(BaseAppSettings.settingsSearchEntries.key)
+            values.remove(BaseAppSettings.settingsColorHistory.key)
+            values.remove(SpoofWarningSettings.spoofVideoStreamsClientFailingDialogLastShown.key)
         }
-        for (i in 0 until sections.length()) collect(sections.getJSONObject(i).getJSONArray("settings"))
-        collect(schema.getJSONArray("stored"))
-
-        val values = JSONObject()
-        definitions.forEach { (key, definition) ->
-            // Morphe stripped revanced_ first. It stripped morphe_ only when that key was unique.
-            val shortened = when {
-                key.startsWith("revanced_") -> key.removePrefix("revanced_")
-                key.startsWith("morphe_") -> key.removePrefix("morphe_").takeUnless {
-                    it in definitions || "revanced_$it" in definitions
-                }
-                else -> null
-            }
-            val raw = shortened?.takeIf(file::has)?.let(file::opt) ?: file.opt(key)
-            val converted = when (definition.getString("type")) {
-                "number" -> when (raw) {
-                    is Number -> raw.toDouble()
-                    is String -> raw.toDoubleOrNull()
-                    else -> null
-                }?.takeIf(Double::isFinite)
-                "toggle" -> when (raw) {
-                    is Boolean -> raw
-                    is String -> raw.lowercase().toBooleanStrictOrNull()
-                    else -> null
-                }
-                "choice", "color", "text" -> raw as? String
-                else -> null
-            }
-            if (converted != null) values.put(key, converted)
-        }
-        return JSONObject().put("bundle", bundle.name).put("settings", values)
     }
 }

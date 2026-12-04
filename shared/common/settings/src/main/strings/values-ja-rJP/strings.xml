@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">キャンセル</string>
+    <string name="settings_search_history_clear_confirm">すべての検索履歴を消去してもよろしいですか？</string>
+    <string name="settings_search_history_empty_title">検索履歴はありません</string>
+    <string name="settings_search_history_empty_summary">検索履歴を保存するには、検索クエリを入力してエンターキーを押してください。</string>
+    <string name="settings_search_history_recent">検索履歴</string>
     <string name="app_refresh_rate">アプリのリフレッシュレート</string>
     <string name="app_refresh_rate_default">デフォルト</string>
     <string name="app_refresh_rate_dialog">アプリのリフレッシュレート</string>

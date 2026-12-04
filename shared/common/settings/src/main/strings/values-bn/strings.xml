@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">বাতিল</string>
+    <string name="settings_search_history_clear_confirm">আপনি কি আপনার সমস্ত অনুসন্ধানের ইতিহাস মুছে ফেলতে চান?</string>
+    <string name="settings_search_history_empty_title">অনুসন্ধান ইতিহাস খালি</string>
+    <string name="settings_search_history_empty_summary">অনুসন্ধান ইতিহাস সংরক্ষণ করতে, একটি অনুসন্ধানের প্রশ্ন টাইপ করুন এবং এন্টার চাপুন</string>
+    <string name="settings_search_history_recent">সাম্প্রতিক অনুসন্ধানগুলি</string>
     <string name="app_refresh_rate">অ্যাপ রিফ্রেশ রেট</string>
     <string name="app_refresh_rate_default">ডিফল্ট</string>
     <string name="app_refresh_rate_dialog">অ্যাপ রিফ্রেশ রেট</string>

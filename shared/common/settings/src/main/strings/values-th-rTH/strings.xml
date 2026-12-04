@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_clear_confirm">คุณแน่ใจหรือไม่ว่าต้องการล้างประวัติการค้นหาทั้งหมด?</string>
+    <string name="settings_search_history_empty_title">ประวัติการค้นหาว่างเปล่า</string>
+    <string name="settings_search_history_empty_summary">หากต้องการบันทึกประวัติการค้นหา ให้พิมพ์คำค้นหาแล้วกด Enter</string>
+    <string name="settings_search_history_recent">การค้นหาล่าสุด</string>
     <string name="app_refresh_rate">อัตราการรีเฟรชแอป</string>
     <string name="app_refresh_rate_default">ค่าเริ่มต้น</string>
     <string name="app_refresh_rate_dialog">อัตราการรีเฟรชแอป</string>

@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">Cancelar</string>
+    <string name="settings_search_history_clear_confirm">¿Realmente quieres borrar todo el historial de búsqueda?</string>
+    <string name="settings_search_history_empty_title">El historial de búsqueda está vacío</string>
+    <string name="settings_search_history_empty_summary">Para guardar el historial de búsqueda, escribe una consulta de búsqueda y pulsa Enter</string>
+    <string name="settings_search_history_recent">Búsquedas recientes</string>
     <string name="app_refresh_rate">Tasa de refresco de la aplicación</string>
     <string name="app_refresh_rate_default">Predeterminada</string>
     <string name="app_refresh_rate_dialog">Tasa de refresco de la aplicación</string>

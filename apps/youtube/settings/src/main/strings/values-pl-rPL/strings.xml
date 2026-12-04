@@ -2177,7 +2177,8 @@ Stuknij i przytrzymaj, by otworzyć okno ustawień białej listy</string>
     <string name="patch_information_settings">"Ustawienia"</string>
     <string name="patch_information_translations">"Tłumaczenia"</string>
     <string name="patched_date">Data załatania</string>
-    <string name="patches_excluded"><font color="#EA4335">Wykluczone</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">Nie odnotowano</string>
     <string name="patches_included"><font color="#4CAF50">Zawarte</font></string>
     <string name="pip_flyout_button">Pokaż menu obrazu w obrazie</string>
     <string name="pip_overlay_button">Pokaż przycisk obrazu w obrazie</string>

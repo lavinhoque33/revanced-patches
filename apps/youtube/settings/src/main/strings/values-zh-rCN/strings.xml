@@ -2015,7 +2015,8 @@ AI生成的回复可能包含不准确的信息。
     <string name="patch_information_custom_branding">自定义品牌</string>
     <string name="patch_information_translations">"翻译"</string>
     <string name="patched_date">补丁日期</string>
-    <string name="patches_excluded"><font color="#EA4335">已排除</font></string>
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="patches_not_recorded">未记录</string>
     <string name="patches_included"><font color="#4CAF50">已包含</font></string>
     <string name="pip_flyout_button">显示画中画菜单</string>
     <string name="pip_overlay_button">显示画中画按钮</string>

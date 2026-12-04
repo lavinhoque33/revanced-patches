@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">Cancella</string>
+    <string name="settings_search_history_clear_confirm">Sei sicuro di voler cancellare tutta la cronologia delle ricerche?</string>
+    <string name="settings_search_history_empty_title">La cronologia delle ricerche è vuota</string>
+    <string name="settings_search_history_empty_summary">Per salvare la cronologia delle ricerche, digita una query di ricerca e premi Invio</string>
+    <string name="settings_search_history_recent">Ricerche recenti</string>
     <string name="app_refresh_rate">Frequenza di aggiornamento dell\'app</string>
     <string name="app_refresh_rate_default">Predefinita</string>
     <string name="app_refresh_rate_dialog">Frequenza di aggiornamento dell\'app</string>

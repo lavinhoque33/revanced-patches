@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.extension.shared.settings
 
 import android.animation.Animator
@@ -16,6 +18,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import app.reseam.runtime.Export
 import app.reseam.runtime.ReseamBundle
 import app.reseam.runtime.ui.Icons
@@ -71,10 +74,18 @@ object SettingsSearchUi {
             state.history = null
             if (!state.active || !blank || !BaseAppSettings.settingsSearchHistory.value) return
             val entries = historyEntries()
-            if (entries.isEmpty()) return
 
             state.history = LinearLayout(ui.context).apply {
                 orientation = LinearLayout.VERTICAL
+                if (entries.isEmpty()) {
+                    addView(ui.itemGroup().apply {
+                        add(ui.listItem(SharedSettingsStrings.settingsSearchHistoryEmptyTitle)
+                            .icon(Icons.SEARCH)
+                            .supporting(SharedSettingsStrings.settingsSearchHistoryEmptySummary))
+                    })
+                    return@apply
+                }
+                addView(ui.sectionLabel(SharedSettingsStrings.settingsSearchHistoryRecent))
                 addView(ui.itemGroup().apply {
                     entries.forEach { query ->
                         val remove = ui.iconButton(
@@ -102,11 +113,17 @@ object SettingsSearchUi {
                     }
                 })
                 addView(ui.button(SharedSettingsStrings.settingsSearchHistoryClearAll) {
-                    BaseAppSettings.settingsSearchEntries.value = ""
-                    showHistory()
+                    ui.dialog()
+                        .title(SharedSettingsStrings.settingsSearchHistoryClearAll)
+                        .message(SharedSettingsStrings.settingsSearchHistoryClearConfirm)
+                        .dismissAction(SharedSettingsStrings.settingsSearchHistoryCancel)
+                        .action(SharedSettingsStrings.settingsSearchHistoryClearAll) {
+                            BaseAppSettings.settingsSearchEntries.value = ""
+                            showHistory()
+                        }
+                        .show()
                 })
-                parent.addView(this, parent.indexOfChild(search) + 1)
-            }
+            }.also { parent.addView(it, parent.indexOfChild(search) + 1) }
         }
 
         // Reseam clears focus on touch-down outside the box, including taps on history.
@@ -123,17 +140,26 @@ object SettingsSearchUi {
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable) = showHistory()
         })
-        field.setOnEditorActionListener { _, action, event ->
+    }
+
+    /** Chain the runtime's keyboard action instead of replacing its dismissal or its handled result. */
+    @JvmStatic
+    @Export
+    fun chainEditorAction(previous: TextView.OnEditorActionListener): TextView.OnEditorActionListener =
+        TextView.OnEditorActionListener { view, action, event ->
+            val handled = previous.onEditorAction(view, action, event)
+            val field = view as? EditText
+            val search = (field?.parent as? View)?.tag as? Search
+            if (search == null) return@OnEditorActionListener handled
+
             val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER || event?.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
-            if (action != EditorInfo.IME_ACTION_SEARCH && !enter) return@setOnEditorActionListener false
+            if (action != EditorInfo.IME_ACTION_SEARCH && !enter) return@OnEditorActionListener handled
             if (event == null || event.action == KeyEvent.ACTION_UP) {
-                val query = field.text.toString().lineSequence().joinToString(" ").trim()
-                recordSearch(query)
-                field.dismiss()
+                recordSearch(view.text.toString().lineSequence().joinToString(" ").trim())
+                if (!handled) search.field.dismiss()
             }
             true
         }
-    }
 
     /** Back leaves search mode before the panel navigates away from the current page. */
     @JvmStatic

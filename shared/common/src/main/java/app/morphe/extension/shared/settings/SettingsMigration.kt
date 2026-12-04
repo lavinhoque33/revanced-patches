@@ -5,6 +5,7 @@
 package app.morphe.extension.shared.settings
 
 import android.content.Context
+import android.content.SharedPreferences
 import app.morphe.extension.music.patches.lyrics.AiProviders
 import app.morphe.extension.music.patches.lyrics.MiniLyricsFormatter
 import app.morphe.extension.music.settings.LyricsSettings
@@ -16,22 +17,27 @@ import app.morphe.extension.youtube.settings.GeneralOverrideButtonsSettings
 import app.morphe.extension.youtube.settings.GeneralSettings
 import app.morphe.extension.youtube.settings.PlayerActionButtonsSettings
 import app.morphe.extension.youtube.settings.PlayerMiniplayerSettings
+import app.morphe.extension.youtube.settings.LiveChatTranslationSettings
 import app.morphe.extension.youtube.settings.ShortsSettings
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
 import app.morphe.extension.youtube.sponsorblock.SponsorBlockSettings
 import app.reseam.runtime.Export
 import app.reseam.runtime.SettingValue
 import app.reseam.runtime.TextValue
+import org.json.JSONObject
+import java.util.Locale
 
 /** Where the Morphe build of these patches kept its settings. */
 private const val MORPHE_SETTINGS = "revanced"
 
-/** Set in the Morphe store once its settings moved, so a later start does not overwrite newer changes. */
-private const val MOVED_TO_RESEAM = "reseam_settings_moved"
+/** The stage 0 build copied all raw values and only knew how to type its four sample switches. */
+private const val STAGE_ZERO_MOVED = "reseam_settings_moved"
+private const val MIGRATED_KEYS = "__rvx_morphe_migrated_keys"
+private const val PENDING_BACKUP = "__rvx_morphe_backup"
 
 private const val OPEN_SHORTS_IN_REGULAR_PLAYER = "revanced_open_shorts_in_regular_player"
 
-// Morphe toggle imports can contain strings, but Reseam reads these keys as booleans.
+// A reset of a sample switch on a stage 0 install must not restore its old Morphe value.
 private val YOUTUBE_SAMPLE_TOGGLES = setOf(
     "revanced_disable_continue_watching_prompt",
     "revanced_hide_shorts_dimming",
@@ -54,47 +60,103 @@ private typealias Stored = MutableMap<String, Any?>
  * with the conversions Morphe's YouTube build ran on its stored values each time it loaded them.
  */
 @Export
-fun moveMorpheYouTubeSettings(context: Context) = move(context, YOUTUBE_SAMPLE_TOGGLES, ::convertYouTube)
+fun moveMorpheYouTubeSettings(context: Context) {
+    move(context, music = false)
+}
 
 /** As [moveMorpheYouTubeSettings], with the conversions of Morphe's YouTube Music build. */
 @Export
-fun moveMorpheMusicSettings(context: Context) = move(context, MUSIC_SAMPLE_TOGGLES) { _, stored ->
-    convertMusic(stored)
+fun moveMorpheMusicSettings(context: Context) {
+    move(context, music = true)
 }
 
+internal fun importMorpheBackup(context: Context, music: Boolean, file: JSONObject): Int =
+    move(context, music, file)
+
 /**
- * Use the actual destination store: a legacy key can belong to a patch absent from this build's
- * schema. Never replace a value already in Reseam, even if it equals the default.
+ * The installed schema is the allowlist, including hidden stored settings. Keep unknown inputs
+ * in their original store or staged backup until the patch that defines the key is installed.
  */
 @Synchronized
-private fun move(context: Context, toggles: Set<String>, convert: (Context, Stored) -> Unit) {
+private fun move(context: Context, music: Boolean, backup: JSONObject? = null): Int {
     val morphe = context.getSharedPreferences(MORPHE_SETTINGS, Context.MODE_PRIVATE)
-    if (morphe.getBoolean(MOVED_TO_RESEAM, false)) return
-    val stored = morphe.all.toMutableMap()
-    convert(context, stored)
-    if (stored.isEmpty()) return
-    convertShared(stored)
-
     val bundle = YouTubeSharedSettings.spoofVideoStreams.bundle
     val reseam = context.getSharedPreferences("reseam.$bundle", Context.MODE_PRIVATE)
-    val editor = reseam.edit()
-    stored.forEach { (key, value) ->
-        if (reseam.contains(key)) return@forEach
-        when (value) {
-            is Boolean -> editor.putBoolean(key, value)
-            is String -> if (key in toggles) {
-                when {
-                    value.equals("true", ignoreCase = true) -> editor.putBoolean(key, true)
-                    value.equals("false", ignoreCase = true) -> editor.putBoolean(key, false)
-                }
-            } else {
-                editor.putString(key, value)
+    val previousBackup = reseam.getString(PENDING_BACKUP, null)
+    val source = morphe.all.toMutableMap()
+    if (!music) readOldYouTubeStores(context, source)
+    if (source.isEmpty() && previousBackup == null && backup == null) return 0
+
+    val schema = readLegacyDestinationSchema(context, bundle)
+    val pending = previousBackup?.let(::JSONObject) ?: JSONObject()
+    if (backup != null) {
+        backup.keys().forEach { key ->
+            when (val value = backup.opt(key)) {
+                is String, is Number, is Boolean -> pending.put(key, value)
             }
-            is Int, is Long, is Float -> editor.putString(key, value.toString())
         }
     }
-    editor.apply()
-    morphe.edit().putBoolean(MOVED_TO_RESEAM, true).apply()
+
+    val fromBackup = expandBackupKeys(pending, music)
+    convert(context, music, source, fromBackup = false)
+    convert(context, music, fromBackup, fromBackup = true)
+    val stages = reseam.getStringSet(MIGRATED_KEYS, null)
+    val processed = stages?.toMutableSet() ?: mutableSetOf()
+    val stageZeroMoved = morphe.getBoolean(STAGE_ZERO_MOVED, false)
+    val stageZeroSamples = when {
+        !stageZeroMoved -> emptySet()
+        music -> MUSIC_SAMPLE_TOGGLES
+        else -> YOUTUBE_SAMPLE_TOGGLES
+    }
+    val current = reseam.all
+    var editor: SharedPreferences.Editor? = null
+    fun edit() = editor ?: reseam.edit().also { editor = it }
+    var restored = 0
+
+    for ((key, definition) in schema) {
+        if (key in processed) continue
+        val existing = current[key]
+        if (existing != null) {
+            // A pre-schema stage 0 copy may have the wrong primitive type. A value written by
+            // Reseam already has the right type; do not rewrite it, even if it equals the default.
+            if (stageZeroMoved) {
+                when {
+                    !definition.hasStorageType(existing) -> writeValue(edit(), key, definition.decode(existing))
+                    definition.isNoncanonicalChoice(existing) -> {
+                        val value = definition.decode(source[key]) ?: definition.decode(existing)
+                        if (value != null) writeValue(edit(), key, value)
+                    }
+                }
+            }
+            processed.add(key)
+        } else if (key in stageZeroSamples) {
+            processed.add(key)
+        } else {
+            val value = definition.decode(fromBackup[key]) ?: definition.decode(source[key]) ?: continue
+            writeValue(edit(), key, value)
+            processed.add(key)
+            restored++
+        }
+    }
+
+    if (processed.isNotEmpty() && processed != stages) edit().putStringSet(MIGRATED_KEYS, processed)
+    if (backup != null && pending.length() != 0) edit().putString(PENDING_BACKUP, pending.toString())
+    editor?.apply()
+    return restored
+}
+
+private fun writeValue(editor: SharedPreferences.Editor, key: String, value: Any?) {
+    when (value) {
+        is Boolean -> editor.putBoolean(key, value)
+        is String -> editor.putString(key, value)
+        null -> editor.remove(key)
+    }
+}
+
+private fun convert(context: Context, music: Boolean, stored: Stored, fromBackup: Boolean) {
+    if (stored.isEmpty()) return
+    convertShared(stored)
+    if (music) convertMusic(stored) else convertYouTube(context, stored, fromBackup)
 }
 
 private fun convertShared(stored: Stored) {
@@ -105,22 +167,36 @@ private fun convertShared(stored: Stored) {
     // Stream spoofing wins over the PoToken provider when both are on.
     val spoof = YouTubeSharedSettings.spoofVideoStreams
     val poToken = YouTubeSharedSettings.potokenProvider
-    if (stored.valueOf(spoof) == true && stored.valueOf(poToken) == true) stored[poToken.key] = false
+    if (stored.valueOf(spoof).legacyBoolean() == true && stored.valueOf(poToken).legacyBoolean() == true) {
+        stored[poToken.key] = false
+    }
 }
 
-private fun convertYouTube(context: Context, stored: Stored) {
-    moveOldStores(context, stored)
-    if (stored.isEmpty()) return
+private fun convertYouTube(context: Context, stored: Stored, fromBackup: Boolean) {
+    stored.renamePlaylistSetting("wide_drag_handles", true, fromBackup)
+    stored.renamePlaylistSetting("hide_removal_snackbar", false, fromBackup)
+    stored.remove("morphe_player_control_buttons_background_opacity").legacyText()
+        ?.toIntOrNull()?.takeIf { it in 0..100 }?.let { opacity ->
+            stored.putIfAbsent("morphe_player_transport_background_opacity", opacity)
+            stored.putIfAbsent("morphe_player_other_overlay_background_opacity", opacity)
+        }
 
-    val actionBar = PlayerActionButtonsSettings.videoActionBarLayout.key
-    val tabletLayout = stored.remove(GeneralSettings.deprecatedTabletLayoutInPlayer.key) == true
-    val oldActionBar = stored.takeChanged(PlayerActionButtonsSettings.deprecatedRestoreOldVideoActionBar.key, false)
-    when {
-        tabletLayout -> stored[actionBar] = "CLASSIC_TWO_ROWS"
-        oldActionBar != null -> stored[actionBar] = if (oldActionBar == true) "CLASSIC" else "DEFAULT"
+    // Reseam's base already had these ports under new keys. Prefer the current spelling.
+    for (suffix in YOUTUBE_RENAMED_SETTINGS) {
+        stored.remove("revanced_$suffix")?.let { stored.putIfAbsent("morphe_$suffix", it) }
     }
 
-    if (stored.remove(GeneralNavigationBarSettings.deprecatedDisableTranslucentNavigationBar.key) == true) {
+    val actionBar = PlayerActionButtonsSettings.videoActionBarLayout.key
+    val tabletLayout = stored.remove(GeneralSettings.deprecatedTabletLayoutInPlayer.key).legacyBoolean() == true
+    val oldActionBar =
+        stored.remove(PlayerActionButtonsSettings.deprecatedRestoreOldVideoActionBar.key).legacyBoolean() == true
+    if (actionBar !in stored && (tabletLayout || oldActionBar)) {
+        stored[actionBar] = if (tabletLayout) "CLASSIC_TWO_ROWS" else "CLASSIC"
+    }
+
+    if (stored.remove(GeneralNavigationBarSettings.deprecatedDisableTranslucentNavigationBar.key)
+            .legacyBoolean() == true
+    ) {
         stored[GeneralNavigationBarSettings.navigationBarStyle.key] = "OPAQUE"
     }
 
@@ -136,30 +212,57 @@ private fun convertYouTube(context: Context, stored: Stored) {
     )
 
     // The old size applied to vertical zones only, so it carries over to both directions.
-    val rectSize = (stored.remove(DeprecatedSettings.deprecatedSwipeOverlayRectSize.key) as String?)?.toIntOrNull()
+    val rectSize = stored.remove(DeprecatedSettings.deprecatedSwipeOverlayRectSize.key).legacyText()?.toIntOrNull()
     rectSize?.takeIf { it != 20 }?.let { size ->
         val zone = size.coerceIn(0, 50).toString()
         stored[SwipeControlsSettings.swipeVerticalZone.key] = zone
         stored[SwipeControlsSettings.swipeHorizontalZone.key] = zone
     }
 
-    // Renamed miniplayer types; from 20.37 the minimal entry is the rebuilt floating bar.
+    // From 21.29 onward the fork discarded miniplayer types removed from YouTube.
     val miniplayer = PlayerMiniplayerSettings.miniplayerType.key
-    val floatingBar = context.isVersionOrGreater("20.37.00")
-    when (stored[miniplayer]) {
-        "PHONE" -> stored[miniplayer] = if (floatingBar) "MINIMAL_BAR" else "MINIMAL"
-        "MINIMAL" -> if (floatingBar) stored[miniplayer] = "MINIMAL_BAR"
+    (stored[miniplayer] as? String)?.uppercase(Locale.ROOT)?.let { type ->
+        val renamed = if (type == "PHONE") "MINIMAL" else type
+        stored[miniplayer] = if (renamed !in CURRENT_MINIPLAYERS && context.isVersionAtLeast("21.29")) {
+            "MODERN_4"
+        } else {
+            renamed
+        }
     }
 
     val captionsMigrated = CaptionsSettings.autoCaptionsStyleMigrated.key
-    if (stored[captionsMigrated] != true) {
+    if (stored[captionsMigrated].legacyBoolean() != true) {
         val style = CaptionsSettings.autoCaptionsStyle.key
-        if (style !in stored && stored[BaseAppSettings.disableAutoCaptions.key] == true) {
+        if (style !in stored && stored[BaseAppSettings.disableAutoCaptions.key].legacyBoolean() == true) {
             stored[style] = "BOTH_DISABLED"
+            stored[captionsMigrated] = true
         }
-        stored[captionsMigrated] = true
     }
+    if (stored.remove(OPEN_SHORTS_IN_REGULAR_PLAYER).legacyBoolean() == true) {
+        stored.setIfDefault(ShortsSettings.shortsPlayerType, "REGULAR_PLAYER")
+    }
+    val client = LiveChatTranslationSettings.spoofVideoStreamsClientType
+    val oldClient = (stored[client.key] as? String)?.uppercase(Locale.ROOT)
+    if (oldClient in OBSOLETE_YOUTUBE_CLIENTS) stored.remove(client.key)
+    convertSponsorBlockColors(stored)
+}
 
+private val OBSOLETE_YOUTUBE_CLIENTS =
+    setOf("ANDROID_XR_SABR", "ANDROID_XR_DASH", "ANDROID_XR_EXPERIMENTAL", "VISIONOS_1_03", "VISIONOS_1_06_AV1")
+
+private val YOUTUBE_RENAMED_SETTINGS =
+    listOf("copy_comments", "copy_select_text", "copy_video_title", "hide_status_bar", "miniplayer_glass")
+private val CURRENT_MINIPLAYERS = setOf("MODERN_4", "MINIMAL_BAR", "MINIMAL_BAR_2", "DISABLED")
+
+private fun Stored.renamePlaylistSetting(suffix: String, default: Boolean, fromBackup: Boolean) {
+    val oldKey = "morphe_watch_later_$suffix"
+    val key = "morphe_playlist_$suffix"
+    val value = remove(oldKey).legacyBoolean() ?: return
+    if (fromBackup) putIfAbsent(key, value)
+    else if (value != default) this[key] = value
+}
+
+private fun convertSponsorBlockColors(stored: Stored) {
     // Colours saved before opacity was part of them.
     listOf(
         "sb_sponsor_color" to DeprecatedSettings.deprecatedSbCategorySponsorOpacity,
@@ -173,8 +276,10 @@ private fun convertYouTube(context: Context, stored: Stored) {
         "sb_filler_color" to DeprecatedSettings.deprecatedSbCategoryFillerOpacity,
         "sb_music_offtopic_color" to DeprecatedSettings.deprecatedSbCategoryMusicOfftopicOpacity,
     ).forEach { (color, opacity) ->
-        val oldColor = stored[color] as? String ?: return@forEach
-        val alpha = (stored[opacity.key] as? String)?.toFloatOrNull() ?: opacity.default.toFloat()
+        val oldColor = (stored[color] as? String)?.trim() ?: return@forEach
+        if (oldColor.removePrefix("#").length != 6) return@forEach
+        val alpha = stored[opacity.key].legacyText()?.toFloatOrNull()?.takeIf { it in 0f..1f }
+            ?: opacity.default.toFloat()
         stored[color] = SponsorBlockSettings.migrateOldColorString(oldColor, alpha)
     }
 }
@@ -203,67 +308,112 @@ private fun convertSwipeSwitchesToZones(stored: Stored) {
  * The oldest builds kept settings in stores of their own, SponsorBlock categories without their
  * prefix. Morphe moved them into its store on every start.
  */
-private fun moveOldStores(context: Context, stored: Stored) {
-    context.moveOldStore("sponsor-block", stored) { key ->
+private fun readOldYouTubeStores(context: Context, stored: Stored) {
+    context.readOldStore("sponsor-block", stored) { key ->
         when {
             key.startsWith("sb_") -> key
             key.removeSuffix("_color") in SB_CATEGORIES -> "sb_$key"
             else -> null
         }
     }
-    context.moveOldStore("ryd", stored) { key -> key.takeIf { it.startsWith("ryd_") } }
-    context.moveOldStore("youtube", stored) { key ->
-        key.takeIf { it.startsWith("revanced_") && it != OPEN_SHORTS_IN_REGULAR_PLAYER }
-    }
-
-    val youtube = context.getSharedPreferences("youtube", Context.MODE_PRIVATE)
-    if (youtube.contains(OPEN_SHORTS_IN_REGULAR_PLAYER)) {
-        val regularPlayer = youtube.getBoolean(OPEN_SHORTS_IN_REGULAR_PLAYER, false)
-        youtube.edit().remove(OPEN_SHORTS_IN_REGULAR_PLAYER).apply()
-        if (regularPlayer) stored.setIfDefault(ShortsSettings.shortsPlayerType, "REGULAR_PLAYER")
-    }
+    context.readOldStore("ryd", stored) { key -> key.takeIf { it.startsWith("ryd_") } }
+    context.readOldStore("youtube", stored) { key -> key.takeUnless { it.startsWith("sb_") || it.startsWith("ryd_") } }
 }
 
-private fun Context.moveOldStore(name: String, stored: Stored, keyOf: (String) -> String?) {
-    val old = getSharedPreferences(name, Context.MODE_PRIVATE)
-    val moved = old.all.mapNotNull { (key, value) -> keyOf(key)?.let { Triple(key, it, value) } }
-    if (moved.isEmpty()) return
-    val editor = old.edit()
-    moved.forEach { (key, newKey, value) ->
-        stored[newKey] = value
-        editor.remove(key)
+private fun Context.readOldStore(name: String, stored: Stored, keyOf: (String) -> String?) {
+    for ((key, value) in getSharedPreferences(name, Context.MODE_PRIVATE).all) {
+        val target = keyOf(key) ?: continue
+        // The fork uses revanced.xml first for the split player-opacity migration.
+        if (target == "morphe_player_control_buttons_background_opacity" && target in stored) continue
+        stored[target] = value
     }
-    editor.apply()
 }
 
 private fun convertMusic(stored: Stored) {
-    if (stored.remove("morphe_music_lyrics_display_artist_first") == true) {
+    resolveMusicDownloadMode(stored)
+    // The old in-app download switch must not enable the unrelated anddea implementation.
+    for (key in CONSUMED_MUSIC_DOWNLOAD_KEYS) stored.remove(key)
+
+    // Before this switch existed, the key alone enabled QuickLRC.
+    val quickLrc = LyricsSettings.lyricsQuicklrcEnabled.key
+    if (stored[quickLrc].legacyBoolean() != true &&
+        (stored[LyricsSettings.lyricsTranscribeKey.key] as? String)?.isNotBlank() == true
+    ) {
+        stored[quickLrc] = true
+    }
+    if (stored.remove("morphe_music_lyrics_display_artist_first").legacyBoolean() == true) {
         stored.setIfDefault(LyricsSettings.lyricsMiniTrackFormat, MiniLyricsFormatter.ARTIST_FIRST_TRACK_FORMAT)
     }
 
     // The switches of lyrics v2.0.0 became entries of the provider lists.
     val translation = LyricsSettings.lyricsTranslationProviders
     val romanization = LyricsSettings.lyricsRomanizationProviders
-    if (stored.remove("morphe_music_lyrics_use_ai_translation") == true) {
+    if (stored.remove("morphe_music_lyrics_use_ai_translation").legacyBoolean() == true) {
         stored.enableProvider(translation, AiProviders.TRANSLATION_ORDER, AiProviders.OPENAI_COMPATIBLE)
     }
-    if (stored.remove("morphe_music_lyrics_use_ai_romanization") == true) {
+    if (stored.remove("morphe_music_lyrics_use_ai_romanization").legacyBoolean() == true) {
         stored.enableProvider(romanization, AiProviders.ROMANIZATION_ORDER, AiProviders.OPENAI_COMPATIBLE)
     }
-    if (stored.remove("morphe_music_lyrics_local_romanization") == true) {
+    if (stored.remove("morphe_music_lyrics_local_romanization").legacyBoolean() == true) {
         stored.enableProvider(romanization, AiProviders.ROMANIZATION_ORDER, AiProviders.LOCAL)
     }
 }
 
+private const val DOWNLOAD_MODE = "morphe_music_download_method"
+private const val OLD_SONG_MODE = "morphe_music_song_download_method"
+private const val OLD_PLAYLIST_MODE = "morphe_music_playlist_download_method"
+private const val OLD_MODE_MIGRATED = "morphe_music_download_method_migrated"
+private const val OLD_MODES_MIGRATED = "morphe_music_download_methods_migrated"
+private const val OLD_DOWNLOAD_FILES = "morphe_music_in_app_downloads"
+private const val OLD_STREAM_COPIES = "morphe_music_play_downloads_locally"
+private const val EXTERNAL_DOWNLOAD_BUTTON = "revanced_external_downloader_action"
+private const val EXTERNAL_DOWNLOAD_MENU = "revanced_external_downloader_flyout_menu"
+private val CONSUMED_MUSIC_DOWNLOAD_KEYS = listOf(
+    OLD_SONG_MODE, OLD_PLAYLIST_MODE, OLD_MODE_MIGRATED, OLD_MODES_MIGRATED, OLD_DOWNLOAD_FILES, OLD_STREAM_COPIES,
+    "morphe_music_native_downloads", "morphe_music_downloads_mark", "morphe_music_downloads_sort",
+)
+
+// Mirrors the fork's DownloadMethodMigration.resolve, without linking the later downloads patch.
+private fun resolveMusicDownloadMode(stored: Stored) {
+    if (DOWNLOAD_MODE in stored) {
+        val value = (stored[DOWNLOAD_MODE] as? String)?.uppercase(Locale.ROOT)
+        stored[DOWNLOAD_MODE] = when (value) {
+            "DEVICE_FILE", "DEVICE_FILES" -> "DEVICE_FILES"
+            "DELEGATED" -> "DELEGATED"
+            else -> "STREAM"
+        }
+        return
+    }
+    val songs = (stored[OLD_SONG_MODE] as? String)?.uppercase(Locale.ROOT)
+    val playlists = (stored[OLD_PLAYLIST_MODE] as? String)?.uppercase(Locale.ROOT)
+    val external = stored[EXTERNAL_DOWNLOAD_BUTTON].legacyBoolean() == true ||
+        stored[EXTERNAL_DOWNLOAD_MENU].legacyBoolean() == true
+    val mode = when {
+        stored[OLD_MODE_MIGRATED].legacyBoolean() == true -> "STREAM"
+        songs != null || playlists != null || stored[OLD_MODES_MIGRATED].legacyBoolean() == true -> when {
+            songs == null || playlists == null || songs == "STREAM" || playlists == "STREAM" -> "STREAM"
+            songs == "DEVICE_FILE" || playlists == "DEVICE_FILES" -> "DEVICE_FILES"
+            else -> "DELEGATED"
+        }
+        stored[OLD_STREAM_COPIES].legacyBoolean() == true -> "STREAM"
+        stored[OLD_DOWNLOAD_FILES].legacyBoolean() == true -> "DEVICE_FILES"
+        external -> "DELEGATED"
+        else -> return
+    }
+    stored[DOWNLOAD_MODE] = mode
+}
+
 private fun Stored.enableProvider(setting: TextValue, order: List<String>, provider: String) {
-    this[setting.key] = AiProviders.withProviderEnabled(valueOf(setting) as String, order, provider, true)
+    val providers = valueOf(setting) as? String ?: setting.default
+    this[setting.key] = AiProviders.withProviderEnabled(providers, order, provider, true)
 }
 
 /** The stored value, else the default, as Morphe's `Setting.get()` read it. */
 private fun Stored.valueOf(setting: SettingValue<*>): Any? = this[setting.key] ?: setting.default
 
 /** Whether the value equals the default, as Morphe's `Setting.isSetToDefault()`; Morphe also stored defaults. */
-private fun Stored.isDefault(setting: SettingValue<*>) = valueOf(setting).toString() == setting.default.toString()
+private fun Stored.isDefault(setting: SettingValue<*>) =
+    valueOf(setting).toString().equals(setting.default.toString(), ignoreCase = setting !is TextValue)
 
 private fun Stored.setIfDefault(setting: SettingValue<*>, value: Any) {
     if (isDefault(setting)) this[setting.key] = value
@@ -271,12 +421,12 @@ private fun Stored.setIfDefault(setting: SettingValue<*>, value: Any) {
 
 /** Removes a setting Morphe replaced, returning its value when that was not its default. */
 private fun Stored.takeChanged(key: String, default: Any): Any? =
-    remove(key)?.takeIf { it.toString() != default.toString() }
+    remove(key)?.takeIf { !it.toString().equals(default.toString(), ignoreCase = default is Boolean) }
 
 /** Morphe's `migrateOldSettingToNew`: a changed old value replaces the new one. */
 private fun Stored.moveChanged(oldKey: String, default: Any, setting: SettingValue<*>) {
     takeChanged(oldKey, default)?.let { this[setting.key] = it }
 }
 
-private fun Context.isVersionOrGreater(version: String) =
-    packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() > version
+private fun Context.isVersionAtLeast(version: String) =
+    packageManager.getPackageInfo(packageName, 0).versionName.orEmpty() >= version

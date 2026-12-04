@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.extension.shared.settings
 
 import app.reseam.patch.settings.Choice
@@ -233,7 +235,10 @@ object BaseAppSettings : SettingsGroup(SharedSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = SharedPreferenceIcons.icon("revanced_preference_screen_seekbar"),
         )
-    val settingsSearchEntries by text(default = "", key = "revanced_settings_search_entries")
+    val settingsSearchEntries by
+        text(default = "", key = "revanced_settings_search_entries", takesEffect = TakesEffect.IMMEDIATELY)
+    val settingsColorHistory by
+        text(default = "", key = "revanced_settings_color_history", takesEffect = TakesEffect.IMMEDIATELY)
     val settingsDisableBoldIcons by
         toggle(default = false, key = "revanced_settings_disable_bold_icons")
     val bypassImageRegionRestrictionsDomain by

@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">Отмена</string>
+    <string name="settings_search_history_clear_confirm">Вы уверены, что хотите очистить всю историю поиска?</string>
+    <string name="settings_search_history_empty_title">История поиска пуста</string>
+    <string name="settings_search_history_empty_summary">Для сохранения истории поиска введите поисковый запрос и нажмите Enter</string>
+    <string name="settings_search_history_recent">Недавние поиски</string>
     <string name="app_refresh_rate">Частота обновления приложения</string>
     <string name="app_refresh_rate_default">По умолчанию</string>
     <string name="app_refresh_rate_dialog">Частота обновления приложения</string>

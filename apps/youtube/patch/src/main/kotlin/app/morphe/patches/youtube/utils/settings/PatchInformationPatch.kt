@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.patches.youtube.utils.settings
 
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings
@@ -121,16 +123,24 @@ internal val patchInformationPatch: ReseamPatch = patch {
     dependsOn(youtubeSettings)
 
     afterDependents {
+        val records = section(
+            YouTubeSettingsPages.patchInformation,
+            noteOf(
+                key = "revanced_patch_record_explanation",
+                title = YouTubeSettingsStrings.patchInclusion,
+                summary = YouTubeSettingsStrings.patchInclusionSummary,
+            ),
+        )
         youtubeSettings.register(
             patchInformationPatch,
-            patchInformation.map { (heading, patches) ->
+            listOf(records) + patchInformation.map { (heading, patches) ->
                 val notes = patches.map { patch ->
                     noteOf(
                         key = "revanced_patch_information_${patch.name.lowercase()}",
                         title = rvxTitles[patch] ?: patch.title,
                         summary =
                             if (patch.included) YouTubeSettingsStrings.patchesIncluded
-                            else YouTubeSettingsStrings.patchesExcluded,
+                            else YouTubeSettingsStrings.patchesNotRecorded,
                     )
                 }
                 section(YouTubeSettingsPages.patchInformation, heading, *notes.toTypedArray())

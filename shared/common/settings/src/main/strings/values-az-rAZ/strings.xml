@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_clear_confirm">Bütün axtarış tarixçəsini təmizləmək istədiyinizə əminsiniz?</string>
+    <string name="settings_search_history_empty_title">Axtarış tarixçəsi boşdur</string>
+    <string name="settings_search_history_empty_summary">Axtarış tarixçəsini saxlamaq üçün axtarış sorğusu yazın və Daxil Et-ə basın</string>
+    <string name="settings_search_history_recent">Son axtarışlar</string>
     <string name="app_refresh_rate">Tətbiq yeniləmə sürəti</string>
     <string name="app_refresh_rate_default">İlkin</string>
     <string name="app_refresh_rate_dialog">Tətbiq yeniləmə sürəti</string>

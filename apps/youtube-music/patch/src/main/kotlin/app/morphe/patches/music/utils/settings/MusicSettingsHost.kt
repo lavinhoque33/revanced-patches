@@ -1,5 +1,8 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.patches.music.utils.settings
 
+import app.morphe.extension.shared.settings.BaseAppSettings
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.shared.settings.applyPreferenceIcons
 import app.morphe.patches.shared.settings.installNewSettingsIndicator
@@ -9,13 +12,19 @@ import app.morphe.patches.shared.settings.rvxAbout
 import app.morphe.patches.shared.settings.rvxBrand
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.settings.opensSettings
+import app.reseam.patch.settings.SettingsSection
 import app.reseam.patch.settings.settingsHost
+import app.reseam.patch.settings.stored
 
 val musicSettings = settingsHost("youtube-music") {
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
     brand(rvxBrand)
     about(rvxAbout)
-    layout(*MUSIC_SETTINGS_ORDER)
+    val hidden = arrayOf(
+        BaseAppSettings.settingsSearchEntries, BaseAppSettings.settingsColorHistory, BaseAppSettings.revancedLanguage,
+    )
+    settings(SettingsSection(null, hidden.asList()))
+    layout(*MUSIC_SETTINGS_ORDER, stored(*hidden))
     placePagesLikeRvx()
 
     install {

@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_search_history_cancel">إلغاء</string>
+    <string name="settings_search_history_clear_confirm">هل أنت متأكد أنك تريد مسح كل سجل البحث؟</string>
+    <string name="settings_search_history_empty_title">سجل البحث فارغ</string>
+    <string name="settings_search_history_empty_summary">لحفظ سجل البحث، اكتب استعلام بحث واضغط على Enter</string>
+    <string name="settings_search_history_recent">عمليات البحث الأخيرة</string>
     <string name="app_refresh_rate">معدل تحديث التطبيق</string>
     <string name="app_refresh_rate_default">الوضع الافتراضي</string>
     <string name="app_refresh_rate_dialog">معدل تحديث التطبيق</string>

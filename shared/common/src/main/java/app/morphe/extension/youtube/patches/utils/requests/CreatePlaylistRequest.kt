@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright (C) 2025-2026 anddea
  *
@@ -94,7 +96,7 @@ class CreatePlaylistRequest private constructor(
         private const val MAX_MILLISECONDS_TO_WAIT_FOR_FETCH = 20 * 1000
 
         @JvmStatic
-        fun fetchRequestIfNeeded(
+        fun create(
             videoId: String,
             requestHeader: Map<String, String>,
         ): CreatePlaylistRequest {
@@ -102,7 +104,7 @@ class CreatePlaylistRequest private constructor(
         }
 
         @JvmStatic
-        fun fetchRequestIfNeeded(
+        fun create(
             videoIds: List<String>,
             requestHeader: Map<String, String>,
         ): CreatePlaylistRequest {

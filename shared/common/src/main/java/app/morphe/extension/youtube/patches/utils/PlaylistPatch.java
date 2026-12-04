@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright (C) 2025-2026 anddea
  *
@@ -243,7 +245,7 @@ public class PlaylistPatch {
         Map<String, String> requestHeader = AuthUtils.getRequestHeader();
         try {
             Logger.printDebug(() -> "Creating temporary queue from " + videoIds.size() + " videos");
-            CreatePlaylistRequest request = CreatePlaylistRequest.fetchRequestIfNeeded(videoIds, requestHeader);
+            CreatePlaylistRequest request = CreatePlaylistRequest.create(videoIds, requestHeader);
             runOnMainThreadDelayed(() -> {
                 if (request != null) {
                     Pair<String, String> playlistIds = request.getPlaylistId();
@@ -302,7 +304,7 @@ public class PlaylistPatch {
             synchronized (lastVideoIds) {
                 if (currentPlaylistId.isEmpty()) { // Queue is empty, create new playlist.
                     Logger.printDebug(() -> "fetchQueue: currentPlaylistId is empty, starting CreatePlaylistRequest");
-                    CreatePlaylistRequest request = CreatePlaylistRequest.fetchRequestIfNeeded(currentVideoId, AuthUtils.getRequestHeader());
+                    CreatePlaylistRequest request = CreatePlaylistRequest.create(currentVideoId, AuthUtils.getRequestHeader());
                     runOnMainThreadDelayed(() -> {
                         Logger.printDebug(() -> "fetchQueue delayed callback (create) running. currentVideoId=" + currentVideoId);
                         Logger.printDebug(() -> "fetchQueue delayed callback (create): request=" + request);
@@ -334,7 +336,7 @@ public class PlaylistPatch {
                     String setVideoId = lastVideoIds.get(currentVideoId);
                     Logger.printDebug(() -> "fetchQueue: currentPlaylistId is not empty, setVideoId="
                             + setVideoId + ", starting EditPlaylistRequest");
-                    EditPlaylistRequest request = EditPlaylistRequest.fetchRequestIfNeeded(currentVideoId, currentPlaylistId, setVideoId, AuthUtils.getRequestHeader());
+                    EditPlaylistRequest request = EditPlaylistRequest.create(currentVideoId, currentPlaylistId, setVideoId, AuthUtils.getRequestHeader());
 
                     runOnMainThreadDelayed(() -> {
                         Logger.printDebug(() -> "fetchQueue delayed callback (edit) running. currentVideoId=" + currentVideoId);
@@ -481,7 +483,7 @@ public class PlaylistPatch {
                 handleCheckError(checkFailedPlaylistId);
                 return;
             }
-            SavePlaylistRequest request = SavePlaylistRequest.fetchRequestIfNeeded(playlistId, libraryId, AuthUtils.getRequestHeader());
+            SavePlaylistRequest request = SavePlaylistRequest.create(playlistId, libraryId, AuthUtils.getRequestHeader());
 
             runOnMainThreadDelayed(() -> {
                 if (request != null) {

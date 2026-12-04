@@ -10,6 +10,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -124,6 +125,7 @@ val downloadActionsPatch = patch(HOOK_DOWNLOAD_ACTIONS.title) {
         morpheOrderPatch,
         morpheOrderPatch,
         nativeDownloadsPatch,
+        offlinePlayerHostPatch,
         lithoFilterPatch,
         sharedResourceIdPatch,
         versionCheckPatch,

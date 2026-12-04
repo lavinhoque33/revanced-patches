@@ -4,6 +4,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-03
  */
 
 package app.morphe.patches.youtube.player.components
@@ -24,6 +25,7 @@ import app.morphe.patches.shared.spans.addSpanFilter
 import app.morphe.patches.shared.spans.inclusiveSpanPatch
 import app.morphe.patches.shared.textcomponent.hookSpannableString
 import app.morphe.patches.shared.textcomponent.textComponentPatch
+import app.morphe.patches.youtube.interaction.continuewatching.disableContinueWatchingPromptPatch
 import app.morphe.patches.youtube.shared.WatchNextResponseParserFingerprintMatch2
 import app.morphe.patches.youtube.utils.bottomsheet.bottomSheetHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
@@ -173,6 +175,7 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
 
     dependsOn(
         settingsPatch,
+        disableContinueWatchingPromptPatch,
         bottomSheetHookPatch,
         endScreenSuggestedVideoPatch,
         engagementPanelHookPatch,

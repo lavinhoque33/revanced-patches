@@ -1,3 +1,5 @@
+<!-- Modified by lavinhoque33, 2026-12-03 -->
+
 <div align="center"> 
 <img src="assets/rvx-logo.png" alt="RVX logo" width="128">
 
@@ -50,7 +52,6 @@
 | `Gemini` | Adds options to use Gemini for video summaries, transcription, and settings search | 21.39.525 ~ 20.05.46 |
 | `Glass menus` | Adds frosted glass menus and bottom sheets on Android 12 and newer | 21.39.525 ~ 20.05.46 |
 | `GmsCore support` | Allows the app to work without root by using a different package name when patched using a GmsCore instead of Google Play Services | 21.39.525 ~ 20.05.46 |
-| `Hide Shorts dimming` | Removes, at compile time, the dimming effect at the top and bottom of Shorts videos | 21.39.525 ~ 20.05.46 |
 | `Hide accessibility controls dialog` | Removes, at compile time, accessibility controls dialog 'Turn on accessibility controls for the video player?' | 21.39.525 ~ 20.05.46 |
 | `Hide action buttons` | Adds options to hide action buttons under videos | 21.39.525 ~ 20.05.46 |
 | `Hide ads` | Adds options to hide ads | 21.39.525 ~ 20.05.46 |
@@ -71,7 +72,7 @@
 | `Picture-in-picture button` | Adds an option to display a picture-in-picture button in the video player | 21.39.525 ~ 20.05.46 |
 | `Playback buffer` | Adds an option to change the video playback buffer size | 21.39.525 ~ 20.05.46 |
 | `Playback in feeds` | Adds the 'Playback in feeds' setting of YouTube to the RVX settings, where it is always available even if YouTube hides it | 21.39.525 ~ 20.05.46 |
-| `Player components` | Adds options to hide or change components related to the video player | 21.39.525 ~ 20.05.46 |
+| `Player components` | Adds player settings such as disabling ‘Continue watching?’ | 21.39.525 ~ 20.05.46 |
 | `Playlist improvements` | Adds options to widen playlist drag handles, reorder videos by long press, and hide removal confirmations | 21.39.525 ~ 20.05.46 |
 | `PoToken provider` | Adds option to get PoToken using the built-in PoToken provider | 21.39.525 ~ 20.05.46 |
 | `Preferred caption language` | Adds an option to automatically select captions in your preferred language | 21.39.525 ~ 20.05.46 |
@@ -89,7 +90,7 @@
 | `Set transcript cookies` | Adds an option to set Cookies in YouTube Transcript API requests | 21.39.525 ~ 20.05.46 |
 | `Settings for YouTube` | Applies mandatory patches to implement ReVanced Extended settings into the application | 21.39.525 ~ 20.05.46 |
 | `Settings menu filter` | Adds an option to hide items on the standard YouTube settings screen by their visible name | 21.39.525 ~ 20.05.46 |
-| `Shorts components` | Adds options to hide or change components related to YouTube Shorts | 21.39.525 ~ 20.05.46 |
+| `Shorts components` | Adds Shorts settings such as hiding dimming | 21.39.525 ~ 20.05.46 |
 | `Skip silence` | Adds an option to automatically skip silent pauses in audio playback | 21.39.525 ~ 20.05.46 |
 | `Snack bar components` | Adds options to hide or change components related to the snack bar | 21.39.525 ~ 20.05.46 |
 | `SponsorBlock` | Adds options to enable and configure SponsorBlock, which can skip undesired video segments, such as sponsored content | 21.39.525 ~ 20.05.46 |

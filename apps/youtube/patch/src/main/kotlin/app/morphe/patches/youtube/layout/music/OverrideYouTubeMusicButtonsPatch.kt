@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03
  */
 
 package app.morphe.patches.youtube.layout.music
@@ -19,12 +20,19 @@ private const val INTENT = "android.content.Intent"
 private const val ACTION_MAIN = "android.intent.action.MAIN"
 private const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
 
-internal val overrideYouTubeMusicManifestPatch = patch {
+private val rows = SettingsRows()
+
+@Suppress("unused")
+val overrideYouTubeMusicButtonsPatch = patch(OVERRIDE_YOUTUBE_MUSIC_BUTTONS.title) {
+    description(OVERRIDE_YOUTUBE_MUSIC_BUTTONS.summary)
+    dependsOn(settingsPatch)
     compatibleWith(COMPATIBILITY_YOUTUBE)
 
+    settings(youtubeSettings) { rows.sections() }
+
     execute {
-        // Only launchable apps are needed here, and QUERY_ALL_PACKAGES additionally exposes
-        // OEM media route providers whose route descriptors crash the app when unmarshalled.
+        // Discover arbitrary launchable clients without QUERY_ALL_PACKAGES. The manifest change
+        // makes this patch install-only, not the settings host or any other YouTube patch.
         manifest.edit {
             val queries = findByTag("queries")
             val hasLauncherQuery = queries.flatMap { it.children }.any { intent ->
@@ -32,31 +40,17 @@ internal val overrideYouTubeMusicManifestPatch = patch {
                         intent.children.any { it.tag == "action" && it["android:name"] == ACTION_MAIN } &&
                         intent.children.any { it.tag == "category" && it["android:name"] == CATEGORY_LAUNCHER }
             }
-            if (hasLauncherQuery) return@edit
-
-            val intent = createElement("intent").apply {
-                appendChild(createElement("action").apply { this["android:name"] = ACTION_MAIN })
-                appendChild(createElement("category").apply { this["android:name"] = CATEGORY_LAUNCHER })
+            if (!hasLauncherQuery) {
+                val intent = createElement("intent").apply {
+                    appendChild(createElement("action").apply { this["android:name"] = ACTION_MAIN })
+                    appendChild(createElement("category").apply { this["android:name"] = CATEGORY_LAUNCHER })
+                }
+                queries.firstOrNull()?.appendChild(intent) ?: root.insertBefore(
+                    createElement("queries").apply { appendChild(intent) },
+                    findByTag("application").single(),
+                )
             }
-            queries.firstOrNull()?.appendChild(intent) ?: root.insertBefore(
-                createElement("queries").apply { appendChild(intent) },
-                findByTag("application").single(),
-            )
         }
-    }
-}
-
-private val rows = SettingsRows()
-
-@Suppress("unused")
-val overrideYouTubeMusicButtonsPatch = patch(OVERRIDE_YOUTUBE_MUSIC_BUTTONS.title) {
-    description(OVERRIDE_YOUTUBE_MUSIC_BUTTONS.summary)
-    dependsOn(settingsPatch, overrideYouTubeMusicManifestPatch)
-    compatibleWith(COMPATIBILITY_YOUTUBE)
-
-    settings(youtubeSettings) { rows.sections() }
-
-    execute {
         rows.addPreference(
             arrayOf(
                 "PREFERENCE_SCREEN: GENERAL",

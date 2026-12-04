@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -23,6 +25,13 @@ object PlayerSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = false,
             key = "revanced_disable_playlist_autoplay",
             icon = PreferenceIcons.icon("revanced_overlay_button_play_all"),
+        )
+    val disableContinueWatchingPrompt by
+        toggle(
+            default = false,
+            key = "revanced_disable_continue_watching_prompt",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
         )
     val disableChapterSkipDoubleTap by
         toggle(

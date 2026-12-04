@@ -6,6 +6,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-10-10.
+ * Modified by lavinhoque33, 2026-12-03
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -22,6 +23,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.TypedValue;
@@ -42,6 +44,8 @@ import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
+
 import java.util.Locale;
 
 import app.morphe.extension.shared.utils.Logger;
@@ -55,6 +59,7 @@ import app.morphe.extension.youtube.patches.player.SeekbarColorPatch;
 @SuppressLint({"ClickableViewAccessibility", "SetTextI18n"})
 final class OfflinePlayerScreen implements OfflineScreens.Screen, OfflinePlayer.Listener {
     private static final long CONTROLS_TIMEOUT_MS = 3000;
+    private static final String CURRENT_VIDEO = "rvx.offline.player.video";
     private static final long PROGRESS_INTERVAL_MS = 500;
     private static final float[] SPEEDS = {0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f};
 
@@ -88,7 +93,7 @@ final class OfflinePlayerScreen implements OfflineScreens.Screen, OfflinePlayer.
         }
     };
 
-    OfflinePlayerScreen(Activity activity) {
+    OfflinePlayerScreen(Activity activity, @Nullable Bundle state) {
         this.activity = activity;
         Window window = activity.getWindow();
         activity.setTheme(Utils.getResourceIdentifierOrThrow("Theme.YouTube.Settings.Dark", "style"));
@@ -254,7 +259,7 @@ final class OfflinePlayerScreen implements OfflineScreens.Screen, OfflinePlayer.
         activity.setContentView(root);
         applyFullscreen(isLandscape());
 
-        if (!openRequestedVideo()) {
+        if (!openRequestedVideo(state)) {
             activity.finish();
             return;
         }
@@ -264,8 +269,12 @@ final class OfflinePlayerScreen implements OfflineScreens.Screen, OfflinePlayer.
     }
 
     /** @return False if there is nothing to show. */
-    private boolean openRequestedVideo() {
-        String videoId = activity.getIntent().getStringExtra(OfflineScreens.EXTRA_VIDEO_ID);
+    private boolean openRequestedVideo(@Nullable Bundle state) {
+        // A recreated UI reattaches to the live player; don't restart the video from the original intent.
+        if (state != null && OfflinePlayer.isSessionActive()) return true;
+        String videoId = state == null
+                ? activity.getIntent().getStringExtra(OfflineScreens.EXTRA_VIDEO_ID)
+                : state.getString(CURRENT_VIDEO);
         if (videoId == null) {
             // From the playback notification: show whatever plays.
             if (OfflinePlayer.isSessionActive()) return true;
@@ -510,6 +519,12 @@ final class OfflinePlayerScreen implements OfflineScreens.Screen, OfflinePlayer.
     public void onPause() {
         resumed = false;
         handler.removeCallbacks(progressTicker);
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle state) {
+        var video = OfflinePlayer.getCurrent();
+        if (video != null) state.putString(CURRENT_VIDEO, video.videoId);
     }
 
     @Override

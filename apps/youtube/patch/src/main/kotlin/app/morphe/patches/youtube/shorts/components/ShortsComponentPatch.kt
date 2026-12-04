@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 /*
  * Copyright (C) 2024-2026 anddea
  *
@@ -68,6 +70,7 @@ import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.textcomponent.hookSpannableString
 import app.morphe.patches.shared.textcomponent.textComponentPatch
+import app.morphe.patches.youtube.layout.dimming.shortsDimmingPatch
 import app.morphe.patches.youtube.player.fullscreen.openVideosFullscreenHookPatch
 import app.morphe.patches.youtube.player.overlaybuttons.geminiButton
 import app.morphe.patches.youtube.utils.bottomSheetMenuItemBuilderFingerprint
@@ -586,6 +589,7 @@ val shortsComponentPatch = patch(SHORTS_COMPONENTS.title) {
         shortsAnimationPatch,
         shortsAutoplayPatch,
         shortsCustomActionsPatch,
+        shortsDimmingPatch,
         shortsNavigationBarPatch,
         shortsRepeatPatch,
         shortsTimeStampPatch,

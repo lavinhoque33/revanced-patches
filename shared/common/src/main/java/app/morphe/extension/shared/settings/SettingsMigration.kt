@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 @file:JvmName("SettingsMigration")
 
 package app.morphe.extension.shared.settings
@@ -18,7 +20,6 @@ import app.morphe.extension.youtube.settings.ShortsSettings
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
 import app.morphe.extension.youtube.sponsorblock.SponsorBlockSettings
 import app.reseam.runtime.Export
-import app.reseam.runtime.Reseam
 import app.reseam.runtime.SettingValue
 import app.reseam.runtime.TextValue
 
@@ -29,6 +30,16 @@ private const val MORPHE_SETTINGS = "revanced"
 private const val MOVED_TO_RESEAM = "reseam_settings_moved"
 
 private const val OPEN_SHORTS_IN_REGULAR_PLAYER = "revanced_open_shorts_in_regular_player"
+
+// Morphe toggle imports can contain strings, but Reseam reads these keys as booleans.
+private val YOUTUBE_SAMPLE_TOGGLES = setOf(
+    "revanced_disable_continue_watching_prompt",
+    "revanced_hide_shorts_dimming",
+)
+private val MUSIC_SAMPLE_TOGGLES = setOf(
+    "revanced_settings_shortcut",
+    "morphe_music_disable_audio_ducking",
+)
 
 private val SB_CATEGORIES = setOf(
     "sponsor", "selfpromo", "interaction", "highlight", "intro",
@@ -43,17 +54,20 @@ private typealias Stored = MutableMap<String, Any?>
  * with the conversions Morphe's YouTube build ran on its stored values each time it loaded them.
  */
 @Export
-fun moveMorpheYouTubeSettings(context: Context) = move(context, ::convertYouTube)
+fun moveMorpheYouTubeSettings(context: Context) = move(context, YOUTUBE_SAMPLE_TOGGLES, ::convertYouTube)
 
 /** As [moveMorpheYouTubeSettings], with the conversions of Morphe's YouTube Music build. */
 @Export
-fun moveMorpheMusicSettings(context: Context) = move(context) { _, stored -> convertMusic(stored) }
+fun moveMorpheMusicSettings(context: Context) = move(context, MUSIC_SAMPLE_TOGGLES) { _, stored ->
+    convertMusic(stored)
+}
 
 /**
- * The keys are unchanged. Morphe stored booleans as booleans and every other value as text, which is
- * how Reseam stores toggles, text and choices.
+ * Use the actual destination store: a legacy key can belong to a patch absent from this build's
+ * schema. Never replace a value already in Reseam, even if it equals the default.
  */
-private fun move(context: Context, convert: (Context, Stored) -> Unit) {
+@Synchronized
+private fun move(context: Context, toggles: Set<String>, convert: (Context, Stored) -> Unit) {
     val morphe = context.getSharedPreferences(MORPHE_SETTINGS, Context.MODE_PRIVATE)
     if (morphe.getBoolean(MOVED_TO_RESEAM, false)) return
     val stored = morphe.all.toMutableMap()
@@ -61,15 +75,25 @@ private fun move(context: Context, convert: (Context, Stored) -> Unit) {
     if (stored.isEmpty()) return
     convertShared(stored)
 
-    // Every setting of these patches belongs to one bundle.
-    val settings = Reseam.bundle(YouTubeSharedSettings.spoofVideoStreams.bundle).settings
+    val bundle = YouTubeSharedSettings.spoofVideoStreams.bundle
+    val reseam = context.getSharedPreferences("reseam.$bundle", Context.MODE_PRIVATE)
+    val editor = reseam.edit()
     stored.forEach { (key, value) ->
+        if (reseam.contains(key)) return@forEach
         when (value) {
-            is Boolean -> settings.setBoolean(key, value)
-            is String -> settings.setString(key, value)
-            is Int, is Long, is Float -> settings.setString(key, value.toString())
+            is Boolean -> editor.putBoolean(key, value)
+            is String -> if (key in toggles) {
+                when {
+                    value.equals("true", ignoreCase = true) -> editor.putBoolean(key, true)
+                    value.equals("false", ignoreCase = true) -> editor.putBoolean(key, false)
+                }
+            } else {
+                editor.putString(key, value)
+            }
+            is Int, is Long, is Float -> editor.putString(key, value.toString())
         }
     }
+    editor.apply()
     morphe.edit().putBoolean(MOVED_TO_RESEAM, true).apply()
 }
 

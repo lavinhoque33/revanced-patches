@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-03 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ads_channel_whitelist">Channel ad whitelist</string>
     <string name="advanced_video_quality_menu">Show advanced video quality menu</string>
@@ -368,6 +369,10 @@ Limitation: If \'Restore old video action bar\' is turned off, \'More videos\' o
     <string name="disable_like_dislike_glow_summary">Like and Dislike buttons will not glow when mentioned</string>
     <string name="disable_like_dislike_glow_summary_off">"Like and Dislike buttons will glow when mentioned"</string>
     <string name="disable_like_dislike_glow_summary_on">"Like and Dislike buttons will not glow when mentioned"</string>
+    <string name="disable_continue_watching_prompt">Disable ‘Continue watching?’ prompt</string>
+    <string name="disable_continue_watching_prompt_summary">Keep autoplay going after a period of inactivity</string>
+    <string name="disable_continue_watching_prompt_summary_off">Autoplay pauses after a period of inactivity</string>
+    <string name="disable_continue_watching_prompt_summary_on">Autoplay keeps going after a period of inactivity</string>
     <string name="disable_playlist_autoplay">Disable playlist autoplay</string>
     <string name="disable_playlist_autoplay_summary">Playlists are prevented from automatically advancing to the next video</string>
     <string name="disable_playlist_autoplay_summary_off">"Playlists automatically advance to the next video"</string>
@@ -3051,6 +3056,8 @@ No margins on top and bottom of player"</string>
     <string name="settings_menu_filter_discovered">Settings menu filter discovered</string>
     <string name="settings_menu_filter_strings">Settings menu filter strings</string>
     <string name="settings_menu_filter_summary">Hide items on the standard app settings screen by their visible name</string>
+    <string name="hide_shorts_dimming">Hide Shorts dimming</string>
+    <string name="hide_shorts_dimming_summary">Hide the dimming at the top and bottom of Shorts videos</string>
     <string name="shorts_autoplay">Autoplay Shorts</string>
     <string name="shorts_autoplay_background">Autoplay in background</string>
     <string name="shorts_autoplay_background_summary">Automatically advance to the next Short during background playback</string>

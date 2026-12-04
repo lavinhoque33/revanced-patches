@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -7,6 +9,13 @@ import app.reseam.patch.settings.choice
 import app.reseam.patch.settings.toggle
 
 object ShortsSettings : SettingsGroup(YouTubeSettingsStrings) {
+    val hideShortsDimming by
+        toggle(
+            default = false,
+            key = "revanced_hide_shorts_dimming",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_swipe_overlay_progress_brightness_color"),
+        )
     val disableResumingShortsPlayer by
         toggle(
             default = true,

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.patches.youtube.utils.settings
 
 import app.morphe.patches.shared.ANYWHERE
@@ -32,18 +34,6 @@ internal val GlobalConfigGroupFingerprintMatch2 = GlobalConfigGroupFingerprint.p
     invokeVirtual { owner("Ljava/util/concurrent/locks/ReentrantLock;"); name("lock"); params(); returns("V") }
     then(within = ANYWHERE) { string("com.google.android.libraries.youtube.innertube.cold_stored_timestamp") }
     then(within = ANYWHERE) { invokeInterface { name("putLong") } }
-}
-
-internal val licenseActivityOnCreateFingerprint = method("licenseActivityOnCreateFingerprint") {
-    flags(AccessFlags.PUBLIC or AccessFlags.FINAL)
-    returns("V")
-    paramCount(1)
-    name("onCreate")
-    custom {
-        info.accessFlags.toInt() == (AccessFlags.PUBLIC or AccessFlags.FINAL) &&
-                parameterTypes[0].startsWith("L") &&
-                owner.endsWith("LicenseActivity;")
-    }
 }
 
 internal val settingsFragmentStylePrimaryFingerprint = method("settingsFragmentStylePrimaryFingerprint") {

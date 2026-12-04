@@ -6,6 +6,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-10-10.
+ * Modified by lavinhoque33, 2026-12-03
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -17,8 +18,10 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
-import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -37,13 +40,13 @@ import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.InAppDownloadsPatch;
 
 /**
- * Hosts the offline library and player screens in the hijacked {@code LicenseActivity}, the
- * same activity the RVX settings use. The screen is chosen by the intent data string.
+ * Hosts the offline library and player in LicenseActivity when launched with the private route extra.
  */
 @SuppressWarnings("unused")
 public final class OfflineScreens {
-    public static final String LIBRARY_INTENT = "rvx_offline_library_intent";
-    public static final String PLAYER_INTENT = "rvx_offline_player_intent";
+    private static final String EXTRA_SCREEN = "app.morphe.extension.youtube.offline.SCREEN";
+    private static final String LIBRARY = "library";
+    private static final String PLAYER = "player";
     static final String EXTRA_VIDEO_ID = "rvx_offline_video_id";
 
     private static final String LICENSE_ACTIVITY = "com.google.android.libraries.social.licenses.LicenseActivity";
@@ -70,6 +73,8 @@ public final class OfflineScreens {
 
         void onPause();
 
+        void onSaveInstanceState(Bundle state);
+
         void onDestroy();
     }
 
@@ -82,20 +87,17 @@ public final class OfflineScreens {
     // region intents
 
     static Intent libraryIntent(Context context) {
-        return hostIntent(context, LIBRARY_INTENT);
+        return hostIntent(context, LIBRARY);
     }
 
     static Intent playerIntent(Context context, @Nullable String videoId) {
-        Intent intent = hostIntent(context, PLAYER_INTENT);
+        Intent intent = hostIntent(context, PLAYER);
         if (videoId != null) intent.putExtra(EXTRA_VIDEO_ID, videoId);
         return intent;
     }
 
-    private static Intent hostIntent(Context context, String key) {
-        Intent intent = new Intent(Intent.ACTION_MAIN);
-        intent.setData(Uri.parse(key));
-        intent.setClassName(context.getPackageName(), LICENSE_ACTIVITY);
-        return intent;
+    private static Intent hostIntent(Context context, String screen) {
+        return new Intent().setClassName(context.getPackageName(), LICENSE_ACTIVITY).putExtra(EXTRA_SCREEN, screen);
     }
 
     private static void start(@Nullable Context context, Intent intent) {
@@ -124,31 +126,23 @@ public final class OfflineScreens {
 
     // region injection points
 
-    /**
-     * Injection point, from {@code YouTubeActivityHook.initialize}.
-     *
-     * @return True if the activity hosts an offline screen.
-     */
     @Export
-    public static boolean initialize(Activity activity) {
-        String data = activity.getIntent().getDataString();
-        final boolean library = LIBRARY_INTENT.equals(data);
-        final boolean player = PLAYER_INTENT.equals(data);
-        if (!library && !player) return false;
+    public static boolean isOfflineLaunch(Activity activity) {
+        String route = activity.getIntent().getStringExtra(EXTRA_SCREEN);
+        return LIBRARY.equals(route) || PLAYER.equals(route);
+    }
 
-        try {
-            registerLifecycleCallbacks(activity);
-            Screen screen = library ? new OfflineLibraryScreen(activity) : new OfflinePlayerScreen(activity);
-            screens.put(activity, screen);
-            Logger.printInfo(() -> "Showing offline " + (library ? "library" : "player"));
-        } catch (Exception ex) {
-            Logger.printException(() -> "Could not show the offline screen", ex);
-        }
-        return true;
+    @Export
+    public static void initialize(Activity activity, @Nullable Bundle state) {
+        registerLifecycleCallbacks(activity);
+        Screen screen = LIBRARY.equals(activity.getIntent().getStringExtra(EXTRA_SCREEN))
+                ? new OfflineLibraryScreen(activity, state)
+                : new OfflinePlayerScreen(activity, state);
+        screens.put(activity, screen);
     }
 
     /**
-     * Injection point, from the patched {@code LicenseActivity.finish()}.
+     * Injection point from the legacy Back handler in LicenseActivity.
      *
      * @return True if the screen handled the back press and the activity must stay.
      */
@@ -158,12 +152,8 @@ public final class OfflineScreens {
         return screen != null && screen.onBackPressed();
     }
 
-    /**
-     * @return If the activity hosts an offline screen, whose back presses must not reach the
-     * settings search.
-     */
-    public static boolean hostsScreen(Activity activity) {
-        return screens.containsKey(activity);
+    static void navigateBack(Activity activity) {
+        if (!handleBackPress(activity)) activity.finish();
     }
 
     /**
@@ -285,8 +275,7 @@ public final class OfflineScreens {
     private static void registerLifecycleCallbacks(Activity activity) {
         if (lifecycleCallbacksRegistered) return;
         lifecycleCallbacksRegistered = true;
-        // LicenseActivity has no lifecycle methods left after the settings patch, so the
-        // application callbacks forward them to the screen of that instance.
+        // Forward lifecycle events only for LicenseActivity instances hosting our offline views.
         activity.getApplication().registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
@@ -299,13 +288,19 @@ public final class OfflineScreens {
             @Override
             public void onActivityResumed(@NonNull Activity activity) {
                 Screen screen = screens.get(activity);
-                if (screen != null) screen.onResume();
+                if (screen != null) {
+                    screen.onResume();
+                    if (Build.VERSION.SDK_INT >= 33 && !activity.isFinishing()) PredictiveBack.register(activity);
+                }
             }
 
             @Override
             public void onActivityPaused(@NonNull Activity activity) {
                 Screen screen = screens.get(activity);
-                if (screen != null) screen.onPause();
+                if (screen != null) {
+                    if (Build.VERSION.SDK_INT >= 33) PredictiveBack.unregister(activity);
+                    screen.onPause();
+                }
             }
 
             @Override
@@ -314,6 +309,8 @@ public final class OfflineScreens {
 
             @Override
             public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle outState) {
+                Screen screen = screens.get(activity);
+                if (screen != null) screen.onSaveInstanceState(outState);
             }
 
             @Override
@@ -322,6 +319,23 @@ public final class OfflineScreens {
                 if (screen != null) screen.onDestroy();
             }
         });
+    }
+
+    @android.annotation.TargetApi(33)
+    private static final class PredictiveBack {
+        private static final WeakHashMap<Activity, OnBackInvokedCallback> callbacks = new WeakHashMap<>();
+
+        static void register(Activity activity) {
+            OnBackInvokedCallback callback = () -> navigateBack(activity);
+            activity.getOnBackInvokedDispatcher()
+                    .registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+            callbacks.put(activity, callback);
+        }
+
+        static void unregister(Activity activity) {
+            OnBackInvokedCallback callback = callbacks.remove(activity);
+            if (callback != null) activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(callback);
+        }
     }
 
     // endregion

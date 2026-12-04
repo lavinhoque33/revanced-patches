@@ -14,6 +14,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-23.
+ * Modified by lavinhoque33, 2026-12-03
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -54,7 +55,6 @@ import app.morphe.extension.shared.settings.bindings.SettingsMigration
 import app.morphe.extension.shared.utils.bindings.BaseThemeUtils
 import app.morphe.extension.shared.utils.bindings.Utils
 import app.morphe.extension.youtube.patches.general.bindings.GeneralPatch
-import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineScreens
 import app.morphe.extension.youtube.patches.utils.bindings.InitializationPatch
 import app.morphe.extension.youtube.settings.bindings.YouTubeActivityHook
 import app.morphe.patches.shared.BOLD_ICONS_FEATURE_FLAG
@@ -93,16 +93,12 @@ import app.morphe.patches.youtube.utils.settingsFragmentSyntheticFingerprint
 import app.reseam.patch.MethodTarget
 import app.reseam.patch.Type
 import app.reseam.patch.XmlElement
-import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
-import app.reseam.patch.classTarget
-import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
-import app.reseam.patch.replace
 import app.reseam.patch.resourceRef
 import app.reseam.patch.settings.onAction
 import app.reseam.patch.OptionPreset
@@ -133,8 +129,6 @@ private val TRANSLATIONS = setOf(
     "zh-rCN",
     "zh-rTW",
 )
-
-private const val LICENSE_ACTIVITY = "com.google.android.libraries.social.licenses.LicenseActivity"
 
 /** Turns YouTube's Cairo flag off where [this] reads it, while 'Restore old settings menus' is on. */
 private fun MethodTarget.disableCairoFragmentConfig() {
@@ -198,43 +192,6 @@ val settingsBytecodePatch = patch {
 
         GlobalConfigGroupFingerprintMatch2.before { InitializationPatch.onGlobalConfigUpdated() }
         injectConstructorMethodCall(Utils.setActivity)
-
-        // Modify the license activity and remove all existing layout code.
-        // Must modify an existing activity and cannot add a new activity to the manifest,
-        // as that fails for root installations.
-        // The license activity hosts the offline library and player.
-        val licenseActivity = classTarget("licenseActivity") { licenseActivityOnCreateFingerprint.method.classDef }
-        val superclass = requireNotNull(licenseActivity.classDef.info.superclass)
-
-        licenseActivityOnCreateFingerprint.replace {
-            thisObject.callSuper(superclass, "onCreate", "(Landroid/os/Bundle;)V", param(0))
-            OfflineScreens.initialize(thisObject)
-            returnVoid()
-        }
-
-        // Remove other methods as they will break as the onCreate method is modified above.
-        licenseActivity.classDef.methods
-            .filter { it.name != "onCreate" && it.name != "<init>" && it.name != "<clinit>" }
-            .forEach { it.remove() }
-
-        // Override the context for setting a specific language.
-        licenseActivity.addMethod("attachBaseContext", "(Landroid/content/Context;)V", AccessFlags.PROTECTED) {
-            thisObject.callSuper(
-                superclass,
-                "attachBaseContext",
-                "(Landroid/content/Context;)V",
-                Utils.getLocalizedContext(param(0)),
-            )
-            returnVoid()
-        }
-
-        // Override finish() to intercept back gesture, so offline screens can handle back presses.
-        licenseActivity.addMethod("finish", "()V", AccessFlags.PUBLIC) {
-            whenFalse(OfflineScreens.handleBackPress(thisObject)) {
-                thisObject.callSuper("Landroid/app/Activity;", "finish", "()V")
-            }
-            returnVoid()
-        }
 
         addPreferenceScreenHook { screen -> applyCustomSettingsName(screen, YOUTUBE_SETTINGS_ENTRY_KEY) }
     }
@@ -383,25 +340,5 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE.title) {
         listOf("Theme.YouTube.Settings", "Theme.YouTube.Settings.Dark").forEach { theme ->
             resources.style(theme) { this["android:listDivider"] = "@null" }
         }
-
-        // Modify the manifest to enhance LicenseActivity behavior, which hosts the offline library and player:
-        // 1. Add a data intent filter with MIME type "text/plain".
-        //    Some devices crash if undeclared data is passed to an intent,
-        //    and this change appears to fix the issue.
-        // 2. Add android:configChanges="orientation|screenSize|keyboardHidden".
-        //    This prevents the activity from being recreated on configuration changes
-        //    (e.g., screen rotation), preserving its current state and fragment.
-        // 3. In Android 16+, the default value for the 'android:enableOnBackInvokedCallback' flag is 'true'.
-        //    According to the 'Unsupported platform APIs, but unable to migrate' section of the Android documentation,
-        //    Projects that don't use AndroidX APIs are recommended to change the 'android:enableOnBackInvokedCallback' attribute in the <activity> tag to 'false':
-        //    https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#update-custom
-        manifest.edit {
-            val activity = findByAttribute("android:name", LICENSE_ACTIVITY).single()
-            if (activity["android:configChanges"] == null) {
-                activity["android:configChanges"] = "keyboardHidden|orientation|screenSize"
-            }
-            activity["android:enableOnBackInvokedCallback"] = "false"
-        }
-        manifest.addIntentFilter(LICENSE_ACTIVITY, mimeType = "text/plain")
     }
 }

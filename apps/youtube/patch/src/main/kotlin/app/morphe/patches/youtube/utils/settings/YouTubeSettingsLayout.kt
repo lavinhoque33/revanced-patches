@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.patches.youtube.utils.settings
 
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings
@@ -479,6 +481,14 @@ object YouTubeSettingsLayout {
     val DISABLE_PLAYLIST_AUTOPLAY: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.player, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerTitle, PlayerSettings.disablePlaylistAutoplay),
     )
+    private val DISABLE_CONTINUE_WATCHING_PROMPT: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.player, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerTitle,
+            PlayerSettings.disableContinueWatchingPrompt),
+    )
+    private val HIDE_SHORTS_DIMMING: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts,
+            ShortsSettings.hideShortsDimming),
+    )
     val SHORTS_COMPONENTS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle, ShortsPlayerComponentsSettings.hideShortsAutoDubbedLabel, ShortsPlayerComponentsSettings.hideShortsChannelBar, ShortsPlayerComponentsSettings.hideShortsCommentsPanel, ShortsPlayerComponentsSettings.hideShortsPreviewComment, ShortsPlayerComponentsSettings.hideShortsInfoPanel, ShortsPlayerComponentsSettings.hideShortsJoinButton, ShortsPlayerComponentsSettings.hideShortsLiveHeader, ShortsPlayerComponentsSettings.hideShortsLivePreview, ShortsPlayerComponentsSettings.hideShortsPausedHeader, ShortsPlayerComponentsSettings.hideShortsPausedOverlayButtons, ShortsPlayerComponentsSettings.hideShortsShoppingButton, ShortsPlayerComponentsSettings.hideShortsSoundMetadataLabel, ShortsPlayerComponentsSettings.hideShortsStickers, ShortsPlayerComponentsSettings.hideShortsSubscribeButton, ShortsPlayerComponentsSettings.hideShortsTrendsButton, ShortsPlayerComponentsSettings.hideShortsVideoLinkLabel, ShortsPlayerComponentsSettings.hideShortsVideoTitle, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsGreenScreenButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsHashtagButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsLocationButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsNewPostsButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsSaveMusicButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsSearchSuggestionsButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsShopButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsBuySuperThanksButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsTaggedProducts, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsUseThisTemplateButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsUseThisSoundButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsLikeButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsCommentsButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsSaveButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsShareButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsRemixButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsSoundButton, ShortsPlayerComponentsAnimationFeedbackSettings.disableShortsLikeButtonFountainAnimation, ShortsPlayerComponentsAnimationFeedbackSettings.animationType, ShortsExperimentalFlagsSettings.hideShortsNavigationBar, ShortsExperimentalFlagsSettings.shortsNavigationBarHeightPercentage, ShortsExperimentalFlagsSettings.replaceChannelHandle),
         section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts, ShortsSettings.hideShortsFloatingButton, ShortsSettings.hideShortsShelf, ShortsSettings.hideShortsShelfChannel, ShortsSettings.hideShortsShelfHomeRelatedVideos, ShortsSettings.hideShortsShelfSubscriptions, ShortsSettings.hideShortsShelfVideoDescription, ShortsSettings.hideShortsShelfSearch, ShortsSettings.hideShortsShelfHistory, ShortsSettings.shortsAutoplay, ShortsSettings.shortsAutoplayBackground, ShortsSettings.shortsPlayerType),
@@ -714,6 +724,8 @@ object YouTubeSettingsLayout {
         "SETTINGS: DESCRIPTION_COMPONENTS" to DESCRIPTION_COMPONENTS,
         "SETTINGS: DESCRIPTION_INTERACTION" to DESCRIPTION_INTERACTION,
         "SETTINGS: DISABLE_PLAYLIST_AUTOPLAY" to DISABLE_PLAYLIST_AUTOPLAY,
+        "SETTINGS: DISABLE_CONTINUE_WATCHING_PROMPT" to DISABLE_CONTINUE_WATCHING_PROMPT,
+        "SETTINGS: HIDE_SHORTS_DIMMING" to HIDE_SHORTS_DIMMING,
         "SETTINGS: SHORTS_COMPONENTS" to SHORTS_COMPONENTS,
         "SETTINGS: SHORTS_PLAY_PAUSE_BUTTON_BACKGROUND" to SHORTS_PLAY_PAUSE_BUTTON_BACKGROUND,
         "SETTINGS: SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU" to SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU,

@@ -6,6 +6,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-10-10.
+ * Modified by lavinhoque33, 2026-12-03
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -22,6 +23,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.util.LruCache;
@@ -61,6 +63,8 @@ import app.morphe.extension.youtube.utils.ThemeUtils;
  */
 @SuppressLint("SetTextI18n")
 final class OfflineLibraryScreen implements OfflineScreens.Screen {
+    private static final String SEARCH_STATE = "rvx.offline.library.search";
+    private static final String LIST_STATE = "rvx.offline.library.list";
     private static final String[] SORTS = {
             OfflineScreens.SORT_NEWEST, OfflineScreens.SORT_OLDEST,
             OfflineScreens.SORT_TITLE, OfflineScreens.SORT_SIZE
@@ -80,6 +84,7 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
     private final int secondary;
     private final Adapter adapter = new Adapter();
     private final TextView emptyView;
+    private final ListView list;
     private final SearchView searchView;
     private final MenuItem searchItem;
 
@@ -89,7 +94,7 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
 
     private final Runnable changeListener = this::reload;
 
-    OfflineLibraryScreen(Activity activity) {
+    OfflineLibraryScreen(Activity activity, @Nullable Bundle state) {
         this.activity = activity;
         ThemePatch.applyToSettingsActivity(activity);
         activity.setTheme(Utils.getResourceIdentifierOrThrow(ThemeUtils.isDarkModeEnabled()
@@ -110,7 +115,7 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
         toolbar.setBackgroundColor(ThemeUtils.getToolbarBackgroundColor());
         toolbar.setNavigationIcon(ThemeUtils.getBackButtonDrawable());
         toolbar.setNavigationContentDescription(YouTubeSettingsStrings.INSTANCE.getRevancedSettingsNavigateUp());
-        toolbar.setNavigationOnClickListener(v -> activity.finish());
+        toolbar.setNavigationOnClickListener(v -> OfflineScreens.navigateBack(activity));
         // The Toolbar's own title view sits lower than the back arrow when the theme gives it
         // a title margin or the font has extra padding. Use a plain TextView centered in a toolbar
         // of the same height as the RVX settings toolbar.
@@ -178,7 +183,7 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
         });
 
         FrameLayout content = new FrameLayout(activity);
-        ListView list = new ListView(activity);
+        list = new ListView(activity);
         list.setDivider(null);
         list.setAdapter(adapter);
         list.setOnItemClickListener((parent, view, position, id) -> {
@@ -215,6 +220,15 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
         OfflineIndex.addListener(changeListener);
         OfflineDownloader.addListener(changeListener);
         reload();
+        if (state != null) {
+            String search = state.getString(SEARCH_STATE);
+            if (search != null) {
+                searchItem.expandActionView();
+                searchView.setQuery(search, false);
+                searchView.clearFocus();
+            }
+            list.onRestoreInstanceState(state.getParcelable(LIST_STATE));
+        }
         verifyFiles();
     }
 
@@ -381,6 +395,12 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
 
     @Override
     public void onPause() {
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle state) {
+        if (searchItem.isActionViewExpanded()) state.putString(SEARCH_STATE, searchView.getQuery().toString());
+        state.putParcelable(LIST_STATE, list.onSaveInstanceState());
     }
 
     @Override

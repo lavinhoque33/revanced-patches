@@ -37,6 +37,7 @@
  *    derived from this material must maintain a visible credit or
  *    acknowledgment to the original author(s) within the application's
  *    user interface (e.g., in an "About" or "Credits" section).
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general;
@@ -146,6 +147,19 @@ import app.reseam.runtime.Reseam;
 
 @SuppressWarnings({"deprecation", "unused"})
 public class GeneralPatch {
+    /** Hide only the native Messages menu item, including its toolbar slot. */
+    @Export
+    public static void hideToolbarMessagesButton(Enum<?> icon, MenuItem item) {
+        if (GeneralToolbarSettings.hideToolbarMessagesButton.getValue() && icon != null
+                && "MESSAGE_BUBBLE_OVERLAP".equals(icon.name()) && item != null) {
+            item.setVisible(false);
+        }
+    }
+
+    @Export
+    public static boolean showSearchAsk(boolean original) {
+        return original && !GeneralToolbarSettings.hideSearchAsk.getValue();
+    }
 
     private static final String OPEN_SEARCH_ACTION = "com.google.android.youtube.action.open.search";
     private static final String YOUTUBE_MAIN_ACTIVITY_CLASS_NAME =
@@ -367,7 +381,8 @@ public class GeneralPatch {
     private static final boolean DISABLE_LAYOUT_UPDATES =
             GeneralSettings.disableLayoutUpdates.getValue();
     private static final boolean FIX_VIDEO_ACTION_BAR =
-            app.morphe.extension.youtube.patches.RestoreOldVideoActionBarPatch.usesClassicLayout();
+            app.morphe.extension.youtube.patches.RestoreOldVideoActionBarPatch.usesClassicLayout()
+                    && !DISABLE_LAYOUT_UPDATES && !PackageUtils.isTablet();
     private static volatile boolean needFetch = true;
 
     /**
@@ -1053,20 +1068,6 @@ public class GeneralPatch {
 
     private static Drawable getHeaderDrawable(Activity mActivity, int resourceId) {
         return ToolbarBridge.headerDrawable(mActivity, resourceId);
-    }
-
-    @Export(name = "hideCastButtonVisibility")
-    public static boolean hideCastButton(boolean original) {
-        return !GeneralToolbarSettings.hideToolbarCastButton.getValue() && original;
-    }
-
-    @Export(name = "hideCastButtonMenuItem")
-    public static void hideCastButton(MenuItem menuItem) {
-        if (!GeneralToolbarSettings.hideToolbarCastButton.getValue())
-            return;
-
-        menuItem.setVisible(false);
-        menuItem.setEnabled(false);
     }
 
     @Export

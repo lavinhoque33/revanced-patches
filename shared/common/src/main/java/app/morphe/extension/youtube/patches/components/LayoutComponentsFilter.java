@@ -1,5 +1,5 @@
 /*
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -26,6 +26,9 @@ import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.youtube.patches.utils.ProtoNode;
 import android.net.Uri;
+import app.morphe.extension.shared.utils.ResourceType;
+import app.morphe.extension.shared.utils.ResourceUtils;
+import android.widget.TextView;
 import android.view.View;
 import android.view.ViewGroup;
 import app.morphe.extension.shared.patches.components.LazyBufferFilter;
@@ -168,6 +171,27 @@ public final class LayoutComponentsFilter extends LazyBufferFilter {
      * Command of the comment button, which opens the comments panel of the post,
      * at the same path below the data of the buttons in every layout of the posts.
      */
+    /** Collapse the native Help &amp; feedback menu row. */
+    @Export
+    public static int hideHelpFeedbackMenuRow(View row, int heightMeasureSpec) {
+        if (!GeneralSettings.hideHelpFeedbackMenu.getValue()) {
+            return heightMeasureSpec;
+        }
+
+        try {
+            View title = row.findViewById(ResourceUtils.getIdentifier(ResourceType.ID, "title"));
+            int helpStringId = ResourceUtils.getIdentifier(ResourceType.STRING, "menu_help");
+            if (title instanceof TextView textView && helpStringId != 0
+                    && row.getContext().getString(helpStringId).contentEquals(textView.getText())) {
+                return View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.EXACTLY);
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "hideHelpFeedbackMenuRow failure", ex);
+        }
+
+        return heightMeasureSpec;
+    }
+
     private static final String POST_COMMENTS_COMMAND_PREFIX = "post-comments-";
     private static final int[] POST_COMMENTS_COMMAND_PATH = {3, 1, 169495254, 138681778, 10, 3};
 

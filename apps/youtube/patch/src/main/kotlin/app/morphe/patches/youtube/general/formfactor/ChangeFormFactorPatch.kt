@@ -7,6 +7,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.formfactor
@@ -15,7 +16,6 @@ import app.morphe.extension.youtube.patches.general.bindings.ChangeFormFactorPat
 import app.morphe.patches.shared.CLIENT_INFO_CLASS_DESCRIPTOR
 import app.morphe.patches.shared.createPlayerRequestBodyWithModelFingerprint
 import app.morphe.patches.shared.spoof.guide.addClientInfoHook
-import app.morphe.patches.youtube.player.action.restoreOldVideoActionBarPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.navigation.navigationBarHookPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.CHANGE_FORM_FACTOR
@@ -43,7 +43,6 @@ val changeFormFactorPatch = patch(CHANGE_FORM_FACTOR.title) {
         settingsPatch,
         playerTypeHookPatch,
         navigationBarHookPatch,
-        restoreOldVideoActionBarPatch,
         versionCheckPatch,
     )
 
@@ -84,6 +83,8 @@ val changeFormFactorPatch = patch(CHANGE_FORM_FACTOR.title) {
             getResponsiveContainerPropertiesFingerprint.before {
                 param(0).assign(ChangeFormFactorPatch.getResponsiveContainerWidth(param(0)))
             }
+        } else {
+            log.warn("Responsive container layout requires YouTube 21.30 or newer; keeping the legacy layout hook.")
         }
 
         // region add settings

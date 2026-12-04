@@ -97,4 +97,15 @@ object GeneralToolbarSettings : SettingsGroup(YouTubeSettingsStrings) {
         toggle(default = false, key = "revanced_show_toolbar_settings_button_type")
     val showToolbarSettingsButtonTypeInYouTab by
         toggle(default = true, key = "revanced_show_toolbar_settings_button_type_in_you_tab")
+
+    // Toolbar Cast and Companion
+    val hideToolbarCompanionButton by toggle(
+        default = false, key = "morphe_hide_toolbar_companion_button",
+        icon = PreferenceIcons.icon("revanced_hide_player_cast_button"),
+    )
+
+    val hideToolbarMessagesButton by toggle(default = false, key = "revanced_hide_toolbar_messages_button",
+        icon = PreferenceIcons.icon("revanced_hide_comments_button"))
+    val hideSearchAsk by toggle(default = false, key = "morphe_hide_search_ask",
+        icon = PreferenceIcons.icon("revanced_hide_toolbar_search_button"))
 }

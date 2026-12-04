@@ -44,6 +44,8 @@ import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.method
+import app.reseam.patch.klass
+import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
@@ -141,6 +143,10 @@ val layoutComponentsPatch = patch(HIDE_LAYOUT_COMPONENTS.title) {
 
         // endregion
 
+        klass("Landroid/support/v7/view/menu/ListMenuItemView;").method("onMeasure") { params("I", "I") }.before {
+            param(1).assign(LayoutComponentsFilter.hideHelpFeedbackMenuRow(thisObject, param(1)))
+        }
+
         // region patch for hide floating microphone
 
         val showFloatingMicrophoneButtonMatches = mutableListOf(
@@ -219,6 +225,7 @@ val layoutComponentsPatch = patch(HIDE_LAYOUT_COMPONENTS.title) {
 
         // region add settings
 
+        rows.addPreference(arrayOf("PREFERENCE_SCREEN: GENERAL", "SETTINGS: HIDE_HELP_FEEDBACK_MENU"))
         rows.addPreference(settingArray)
         HIDE_LAYOUT_COMPONENTS.markIncluded()
 

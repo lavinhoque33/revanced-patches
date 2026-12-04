@@ -148,6 +148,23 @@ object YouTubeSettingsLayout {
     val CUSTOM_DPI: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.themeSettings, SharedSettingsStrings.sectionAppThemeTitle, FeedSettings.customDpi),
     )
+    val HIDE_HELP_FEEDBACK_MENU: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.general, YouTubeSettingsStrings.sectionRevancedPreferenceScreenGeneralTitle,
+            GeneralSettings.hideHelpFeedbackMenu),
+    )
+    val HIDE_TOOLBAR_COMPANION: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle,
+            GeneralToolbarSettings.hideToolbarCompanionButton),
+    )
+    val HIDE_TOOLBAR_MESSAGES: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle,
+            GeneralToolbarSettings.hideToolbarMessagesButton),
+    )
+    val HIDE_SEARCH_ASK: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle,
+            GeneralToolbarSettings.hideSearchAsk),
+    )
+
     val HIDE_LAYOUT_COMPONENTS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.accountMenu, YouTubeSettingsStrings.sectionRevancedPreferenceScreenAccountMenuTitle, GeneralAccountMenuSettings.hideAccountMenu, GeneralAccountMenuSettings.hideAccountMenuFilterType, GeneralAccountMenuSettings.hideAccountMenuFilterStrings, GeneralAccountMenuSettings.hideHandle),
         section(YouTubeSettingsPages.customFilter, YouTubeSettingsStrings.sectionRevancedCustomFilterStringsTitle, GeneralCustomFilterSettings.customFilter, GeneralCustomFilterSettings.customFilterStrings),
@@ -189,7 +206,23 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralNavigationBarSettings.navigationBarStyle),
     )
     val HIDE_STATUS_BAR: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralSettings.hideStatusBar, GeneralSettings.fixStatusBarLayout),
+        section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralSettings.hideStatusBar),
+    )
+    val FIX_STATUS_BAR_LAYOUT: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralSettings.fixStatusBarLayout),
+    )
+    val ACCOUNT_SWITCHER_SHORTCUT: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle,
+            GeneralNavigationBarSettings.youButtonAccountSwitcher,
+        ),
+    )
+    val SYSTEM_NAVIGATION_BAR_TRANSLUCENCY: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle,
+            GeneralNavigationBarSettings.opaqueSystemNavigationBarLight,
+            GeneralNavigationBarSettings.opaqueSystemNavigationBarDark,
+        ),
     )
     val STATUS_BAR_TRANSLUCENCY: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralSettings.statusBarTranslucency),
@@ -628,6 +661,10 @@ object YouTubeSettingsLayout {
         "SETTINGS: SPLASH_SCREEN_ANIMATION_STYLE" to SPLASH_SCREEN_ANIMATION_STYLE,
         "SETTINGS: DISABLE_SYSTEM_SPLASH" to DISABLE_SYSTEM_SPLASH,
         "SETTINGS: CUSTOM_DPI" to CUSTOM_DPI,
+        "SETTINGS: HIDE_HELP_FEEDBACK_MENU" to HIDE_HELP_FEEDBACK_MENU,
+        "SETTINGS: HIDE_TOOLBAR_COMPANION" to HIDE_TOOLBAR_COMPANION,
+        "SETTINGS: HIDE_TOOLBAR_MESSAGES" to HIDE_TOOLBAR_MESSAGES,
+        "SETTINGS: HIDE_SEARCH_ASK" to HIDE_SEARCH_ASK,
         "SETTINGS: HIDE_LAYOUT_COMPONENTS" to HIDE_LAYOUT_COMPONENTS,
         "SETTINGS: HOOK_DOWNLOAD_ACTIONS" to HOOK_DOWNLOAD_ACTIONS,
         "SETTINGS: SHOW_OFFLINE_LIBRARY_BUTTON" to SHOW_OFFLINE_LIBRARY_BUTTON,
@@ -640,7 +677,9 @@ object YouTubeSettingsLayout {
         "SETTINGS: DISABLE_TOOLBAR_NAVIGATION_TABS" to DISABLE_TOOLBAR_NAVIGATION_TABS,
         "SETTINGS: DISABLE_AUTO_HIDE_NAVIGATION_BAR" to DISABLE_AUTO_HIDE_NAVIGATION_BAR,
         "SETTINGS: NAVIGATION_BAR_STYLE" to NAVIGATION_BAR_STYLE,
-        "SETTINGS: HIDE_STATUS_BAR" to HIDE_STATUS_BAR,
+        "SETTINGS: FIX_STATUS_BAR_LAYOUT" to FIX_STATUS_BAR_LAYOUT,
+        "SETTINGS: ACCOUNT_SWITCHER_SHORTCUT" to ACCOUNT_SWITCHER_SHORTCUT,
+        "SETTINGS: SYSTEM_NAVIGATION_BAR_TRANSLUCENCY" to SYSTEM_NAVIGATION_BAR_TRANSLUCENCY,
         "SETTINGS: STATUS_BAR_TRANSLUCENCY" to STATUS_BAR_TRANSLUCENCY,
         "SETTINGS: RESTORE_OLD_SETTINGS_MENUS" to RESTORE_OLD_SETTINGS_MENUS,
         "SETTINGS: HIDE_SETTINGS_MENU_FILTER" to HIDE_SETTINGS_MENU_FILTER,

@@ -13,7 +13,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.navigation
@@ -22,6 +22,7 @@ import app.morphe.extension.youtube.patches.bindings.ClassicSubscriptionsLayoutP
 import app.morphe.extension.youtube.patches.general.bindings.NavigationBridge
 import app.morphe.extension.youtube.patches.general.bindings.NavigationButtonsPatch
 import app.morphe.extension.youtube.patches.general.bindings.SnackBarPatch
+import app.morphe.extension.youtube.patches.bindings.HideStatusBarPatch
 import app.morphe.extension.youtube.patches.theme.bindings.StatusBarPatch
 import app.morphe.extension.youtube.patches.theme.bindings.ThemePatch
 import app.morphe.extension.youtube.settings.GeneralNavigationBarSettings
@@ -67,6 +68,7 @@ import app.morphe.patches.youtube.utils.resourceid.ytOutlineLibrary
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
+import app.reseam.patch.settings.whenEnabled
 import app.reseam.patch.CodeScope
 import app.reseam.patch.ValueRef
 import app.reseam.patch.XmlDocument
@@ -83,6 +85,12 @@ import app.reseam.patch.field
 import app.reseam.patch.fieldOfType
 import app.reseam.patch.klass
 import app.reseam.patch.method
+import app.morphe.patches.youtube.utils.commandrouter.commandRouterHookInstalled
+import app.morphe.patches.youtube.utils.commandrouter.commandRouterHookPatch
+import app.morphe.patches.youtube.utils.playservice.is_21_30_or_greater
+import app.reseam.patch.PatchRuntime
+import app.reseam.patch.alwaysReturn
+import app.reseam.patch.settings.onEnabled
 import app.reseam.patch.patch
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.point
@@ -178,6 +186,7 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
         settingsPatch,
         sharedResourceIdPatch,
         navigationBarHookPatch,
+        commandRouterHookPatch,
         fixProtoLibraryPatch,
         versionCheckPatch,
     )
@@ -192,6 +201,15 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
             "SETTINGS: REORDER_NAVIGATION_BAR"
         )
         onAction(GeneralNavigationBarSettings.navigationBarOrderDialog) { NavigationBarOrderDialog.show(activity) }
+
+        if (installAccountSwitcherShortcut()) {
+            settingArray += "SETTINGS: ACCOUNT_SWITCHER_SHORTCUT"
+            onEnabled(GeneralNavigationBarSettings.youButtonAccountSwitcher) {
+                whenEnabled(GeneralNavigationBarSettings.hideNavigationBar) { returnFalse() }
+                whenEnabled(GeneralNavigationBarSettings.hideNavigationLibraryButton) { returnFalse() }
+                returnTrue()
+            }
+        }
 
         // Show the snackbars right above the navigation bar and the miniplayer.
         BottomUiContainerOnLayoutFingerprintMatch0.after { SnackBarPatch.removeExtraBottomRoom(thisObject) }
@@ -223,7 +241,7 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
                     .captureArgumentAs("insets", 0)
                     .next { opcode(Opcode.IGET_OBJECT) }
                     .captureAs("view")
-                    .after { StatusBarPatch.setSystemWindowInsetTop(capture("insets"), capture("view")) }
+                    .after { HideStatusBarPatch.setSystemWindowInsetTop(capture("insets"), capture("view")) }
             }
 
             mapOf(
@@ -377,11 +395,14 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
                 StatusBarColorFingerprint.point { literal(color) }.insertLiteralOverride(ThemePatch.getStatusBarColor)
             }
 
-            // The translucent theme hands the window a transparent color for the system navigation
-            // buttons, so an opaque one is swapped in there instead of turning off the feature flag.
-            SystemNavigationBarColorFingerprintMatch1.overrideResult {
-                NavigationButtonsPatch.getSystemNavigationBarColor(it)
-            }
+            // Change the themed color before the stock comparison can skip the setter.
+            SystemNavigationBarColorFingerprintMatch1.captureAs("color")
+                .next { invoke { owner("Landroid/view/Window;"); name("getNavigationBarColor") } }
+                .captureArgumentAs("window", 0)
+                .before {
+                    val themedColor = capture("color")
+                    themedColor.assign(NavigationButtonsPatch.getSystemNavigationBarColor(capture("window"), themedColor))
+                }
 
             if (is_20_46_or_greater && !is_20_31_or_greater) {
                 // Feature interferes with translucent status bar and must be forced off.
@@ -391,7 +412,8 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
             }
 
             settingArray += "PREFERENCE_CATEGORY: GENERAL_EXPERIMENTAL_FLAGS"
-            settingArray += "SETTINGS: HIDE_STATUS_BAR"
+            settingArray += "SETTINGS: FIX_STATUS_BAR_LAYOUT"
+            settingArray += "SETTINGS: SYSTEM_NAVIGATION_BAR_TRANSLUCENCY"
             settingArray += "SETTINGS: STATUS_BAR_TRANSLUCENCY"
             settingArray += "SETTINGS: NAVIGATION_BAR_STYLE"
             settingArray += "SETTINGS: NAVIGATION_BAR_GLASS"
@@ -686,4 +708,42 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
 
         // endregion
     }
+}
+private const val PIVOT_BAR = "Lcom/google/android/libraries/youtube/rendering/ui/pivotbar/PivotBar;"
+private const val MOTION_EVENT = "Landroid/view/MotionEvent;"
+private val accountTouch = method("PivotBar account touch dispatcher") {
+    inClass(klass(PIVOT_BAR))
+    name("dispatchTouchEvent")
+    params(MOTION_EVENT)
+    returns("Z")
+    calls { owner(MOTION_EVENT); name("getAction") }
+    calls { name("dispatchTouchEvent"); returns("Z") }
+}
+private val accountHostLongClick = method("PivotBar host long click") {
+    inClass(klass(PIVOT_BAR))
+    params(MOTION_EVENT)
+    returns("V")
+    calls { owner("Landroid/view/View;"); name("performLongClick"); returns("Z") }
+    calls { owner("Landroid/view/View;"); name("performClick"); returns("Z") }
+}
+
+private fun PatchRuntime.installAccountSwitcherShortcut(): Boolean {
+    if (!is_21_30_or_greater || !commandRouterHookInstalled) {
+        log.warn("Account switcher shortcut requires YouTube 21.30 or newer and the native command router.")
+        return false
+    }
+
+    val longClick = accountHostLongClick.point { invoke { owner("Landroid/view/View;"); name("performLongClick") } }
+    if (runCatching { accountTouch.method; longClick.index }.isFailure) {
+        log.warn("Account switcher shortcut is unavailable: native PivotBar gesture receiver not found.")
+        return false
+    }
+
+    longClick.redirectTo(NavigationButtonsPatch.handleAccountSwitcherHostLongClick)
+    accountTouch.before {
+        whenTrue(NavigationButtonsPatch.handleAccountSwitcherTouch(thisObject, param(0))) { returnTrue() }
+    }
+    // 21.30–34 need the full dialog; the server closes their lite sheet.
+    NavigationButtonsPatch.accountSwitcherMode.target.alwaysReturn(if (is_21_35_or_greater) 2 else 1)
+    return true
 }

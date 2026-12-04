@@ -4,6 +4,9 @@
 
 ### Features
 
+* **YouTube:** Adds Ghost playback, a long-press account picker on the You tab, individual notification inbox entries,
+  Cast Play/Queue, and controls for the status bar, font, animations, and playback notification.
+
 * **YouTube and YouTube Music – Network proxy:** Adds an optional HTTP or HTTPS proxy for app and patch requests on
   supported versions. Set it up in **RVX → Miscellaneous** and restart the app to apply changes.
 * **YouTube – Copy text:** Recognizes text in both older and newer layouts without replacing its formatting.

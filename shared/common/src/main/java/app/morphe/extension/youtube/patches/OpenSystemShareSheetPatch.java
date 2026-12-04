@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches;
@@ -143,8 +144,7 @@ public final class OpenSystemShareSheetPatch {
         if (videoId != null && playlistId == null) {
             return videoURLPrefix + videoId;
         }
-        // Mixes (playlist ids starting with RD) have no playlist page, and their link only opens
-        // with a video, which the entity does not have. The in-app share sheet shares them instead.
+        // Mixes have no playlist page without a video. Let the in-app share sheet resolve them.
         if (playlistId != null && videoId == null && !playlistId.startsWith("RD")) {
             return longURLPrefix + "/playlist?list=" + playlistId;
         }
@@ -229,10 +229,7 @@ public final class OpenSystemShareSheetPatch {
         shareIntent.setType("text/plain");
         shareIntent.putExtra(Intent.EXTRA_TEXT, intentUrl);
         final Intent chooserIntent = Intent.createChooser(shareIntent, "");
-        // Opening the share sheet is not the user leaving the app, so a playing video does not
-        // enter picture-in-picture. It is opened in the task of the app when the activity is known,
-        // as some devices put YouTube in the background and enter picture-in-picture
-        // when it opens in a new task.
+        // Keep the chooser in the current task so sharing does not send playback into PiP.
         chooserIntent.addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION);
         Activity activity = Utils.getActivity();
         Context context = activity;

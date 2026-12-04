@@ -37,6 +37,7 @@
  *    derived from this material must maintain a visible credit or
  *    acknowledgment to the original author(s) within the application's
  *    user interface (e.g., in an "About" or "Credits" section).
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.toolbar
@@ -59,6 +60,7 @@ import app.morphe.patches.shared.overrideFeatureFlag
 import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.youtube.utils.castbutton.castButtonPatch
 import app.morphe.patches.youtube.utils.castbutton.hookToolBarCastButton
+import app.morphe.patches.youtube.utils.castbutton.nativeBooleanDecision
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.patch.PatchList.TOOLBAR_COMPONENTS
 import app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch
@@ -85,6 +87,14 @@ import app.reseam.patch.dex.typeRef
 import app.reseam.patch.field
 import app.reseam.patch.method
 import app.reseam.patch.methods
+import app.reseam.patch.dex.parameterTypes
+import app.reseam.patch.dex.returnType
+import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.invokeRegisters
+import app.reseam.patch.klass
+import app.morphe.patches.shared.overrideResult
+import app.morphe.patches.shared.mapping.ResourceType
+import app.morphe.patches.shared.mapping.getResourceId
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
@@ -168,7 +178,9 @@ val toolBarComponentsPatch = patch(TOOLBAR_COMPONENTS.title) {
 
         // region patch for hide cast button
 
-        hookToolBarCastButton()
+        if (hookToolBarCastButton()) settingArray += "SETTINGS: HIDE_TOOLBAR_COMPANION"
+        if (hookToolbarMessages()) settingArray += "SETTINGS: HIDE_TOOLBAR_MESSAGES"
+        if (hookSearchAsk()) settingArray += "SETTINGS: HIDE_SEARCH_ASK"
 
         // endregion
 
@@ -394,4 +406,68 @@ private fun implementSearchSuggestionEndpoint(endpointField: FieldTarget) {
     ToolbarBridge.searchSuggestionEndpoint.implement {
         returnValue(param(0).cast(endpointField.owner).field(endpointField))
     }
+}
+
+private val toolbarImageEnum = method("Toolbar Messages icon enum") {
+    name("<clinit>")
+    strings("MESSAGE_BUBBLE_OVERLAP")
+    custom { classDef.superclass == "Ljava/lang/Enum;" }
+}
+
+private fun hookToolbarMessages(): Boolean {
+    val icon = runCatching { toolbarImageEnum.owner }.getOrNull() ?: return false
+    val drawable = ToolBarButtonFingerprint.point {
+        invoke { owner("Landroid/content/res/Resources;"); name("getDrawable") }
+    }
+    val loadIcon = drawable.previous {
+        invoke(Opcode.INVOKE_STATIC) { owner(icon); params("I"); returns(icon) }
+    }.next { opcode(Opcode.MOVE_RESULT_OBJECT) }
+    if (runCatching { loadIcon.index }.isFailure) return false
+    val method = ToolBarButtonFingerprint.method
+    val action = drawable.next {
+        invokeInterface { owner("Landroid/view/MenuItem;"); name("setActionView"); params("Landroid/view/View;") }
+    }
+    val menuReg = runCatching { action.instruction.invokeRegisters?.firstOrNull() }.getOrNull() ?: return false
+    if (menuReg != method.registersSize - method.insSize + 1) return false
+    loadIcon.captureAs("icon").after {
+        GeneralPatch.hideToolbarMessagesButton(capture("icon"), param(0).cast("Landroid/view/MenuItem;"))
+    }
+    return true
+}
+
+private const val SEARCH_ASK = 45763762L
+
+private fun hookSearchAsk(): Boolean {
+    val id = getResourceId(ResourceType.ID, "ai_mode")
+    if (id < 0) return false
+    val layout = method("Search fragment Ask view") {
+        returns("Landroid/view/View;")
+        params("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", "Landroid/os/Bundle;")
+        literals(id)
+        calls { owner("Landroid/widget/EditText;"); name("setHint"); params("Ljava/lang/CharSequence;") }
+    }
+    val builder = runCatching { layout.method }.getOrNull() ?: return false
+    val calls = builder.instructions.mapNotNull { it.methodRef }.filter {
+        it.definingClass == builder.owner && it.proto == "()Z"
+    }.toSet()
+    val decisions = methods("Search fragment Ask decisions") {
+        inClass(klass(builder.owner))
+        params()
+        returns("Z")
+        custom { calls.any { it.name == name } }
+    }
+    val direct = decisions.all.mapNotNull { it.nativeBooleanDecision(SEARCH_ASK) }.singleOrNull()
+    val result = direct ?: run {
+        val getter = methods("Legacy search Ask flag") {
+            params()
+            returns("Z")
+            literals(SEARCH_ASK)
+        }.all.singleOrNull() ?: return false
+        decisions.points {
+            where { methodRef?.let { it.definingClass == getter.owner && it.name == getter.name && it.proto == getter.proto } == true }
+            then { opcode(Opcode.MOVE_RESULT) }
+        }.all.singleOrNull() ?: return false
+    }
+    result.overrideResult { GeneralPatch.showSearchAsk(it) }
+    return true
 }

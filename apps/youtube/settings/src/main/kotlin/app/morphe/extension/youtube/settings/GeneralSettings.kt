@@ -206,7 +206,30 @@ object GeneralSettings : SettingsGroup(YouTubeSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
         )
     val disableLayoutUpdates by toggle(default = false, key = "revanced_disable_layout_updates")
-    val hideStatusBar by toggle(default = false, key = "morphe_hide_status_bar")
+    // System font and animations
+    val forceSystemFont by toggle(
+        default = false,
+        key = "revanced_force_system_font",
+        icon = PreferenceIcons.icon("accessibility_settings_key"),
+    )
+    val forceAnimations by choice(
+        default = "DEFAULT",
+        choices = listOf(
+            Choice("DEFAULT", YouTubeSettingsStrings.forceAnimationsEntryDefault),
+            Choice("ALWAYS_ON", YouTubeSettingsStrings.forceAnimationsEntryAlwaysOn),
+            Choice("ALWAYS_OFF", YouTubeSettingsStrings.forceAnimationsEntryAlwaysOff),
+        ),
+        key = "morphe_force_animations",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("revanced_preference_screen_fullscreen"),
+    )
+
+    // Hide status bar
+    val hideStatusBar by toggle(
+        default = false,
+        key = "revanced_hide_status_bar",
+        icon = PreferenceIcons.icon("revanced_preference_screen_fullscreen"),
+    )
     val fixStatusBarLayout by toggle(default = true, key = "morphe_fix_status_bar_layout")
     val windowBelowStatusBar by
         toggle(
@@ -238,4 +261,7 @@ object GeneralSettings : SettingsGroup(YouTubeSettingsStrings) {
     val spoofAppVersionTarget by
         text(default = "20.05.46", key = "revanced_spoof_app_version_target")
     val transcriptCookiesAbout by action(key = "revanced_transcript_cookies_about")
+
+    val hideHelpFeedbackMenu by toggle(default = false, key = "revanced_hide_help_feedback_menu",
+        icon = PreferenceIcons.icon("revanced_hide_player_flyout_menu_help"))
 }

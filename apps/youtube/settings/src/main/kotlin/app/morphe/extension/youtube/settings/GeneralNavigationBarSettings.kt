@@ -107,6 +107,25 @@ object GeneralNavigationBarSettings : SettingsGroup(YouTubeSettingsStrings) {
         toggle(default = false, key = "revanced_hide_navigation_explore_button")
     val showSearchButton by toggle(default = false, key = "revanced_show_search_button")
     val navigationBarOrder by text(default = "", key = "revanced_navigation_bar_order")
+    // Native account picker
+    val youButtonAccountSwitcher by toggle(
+        default = false,
+        key = "morphe_you_button_account_switcher",
+        icon = PreferenceIcons.icon("account_switcher_key"),
+    )
+
+    // System navigation bar appearance
+    val opaqueSystemNavigationBarLight by toggle(
+        default = false,
+        key = "morphe_opaque_system_navigation_bar_light",
+        icon = PreferenceIcons.icon("revanced_preference_screen_navigation_bar"),
+    )
+    val opaqueSystemNavigationBarDark by toggle(
+        default = false,
+        key = "morphe_opaque_system_navigation_bar_dark",
+        icon = PreferenceIcons.icon("revanced_preference_screen_navigation_bar"),
+    )
+
     val navigationBarOrderDialog by action(key = "revanced_navigation_bar_order_dialog")
     val navigationBarGlassSize by action(key = "morphe_navigation_bar_glass_height_dialog")
 }

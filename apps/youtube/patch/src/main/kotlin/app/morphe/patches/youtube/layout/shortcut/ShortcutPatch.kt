@@ -1,3 +1,4 @@
+/* Modified by lavinhoque33, 2026-12-04. */
 package app.morphe.patches.youtube.layout.shortcut
 
 import app.morphe.patches.youtube.YouTubePatchStrings
@@ -52,6 +53,11 @@ val shortcutPatch = patch(HIDE_SHORTCUTS.title) {
         required = true
     )
 
+    val shortsWidget = boolOption(
+        key = "shortsWidget", title = YouTubePatchStrings.shortsWidget,
+        description = YouTubePatchStrings.shortsWidgetDescription, default = false, required = true,
+    )
+
     execute {
         var shortcutOptions = listOf(
             subscriptions,
@@ -70,6 +76,21 @@ val shortcutPatch = patch(HIDE_SHORTCUTS.title) {
                 resourceRef(id)?.let { resources.getString(it) } ?: id
             }
             hidden.forEach { id -> (shortcuts[id] ?: error("No shortcut $id")).remove() }
+        }
+
+        if (options[shortsWidget]) {
+            val layout = "appwidget_two_rows"
+            var removed = false
+            if (resources.exists("layout", layout)) resources.editXml("layout", layout) {
+                val container = resources.id("id", "button_shorts_container") ?: return@editXml
+                val button = resources.id("id", "widget_shorts_button") ?: return@editXml
+                val slot = root.children.firstOrNull { resourceRef(it["android:id"].orEmpty()) == container }
+                if (slot != null && slot.children.any { resourceRef(it["android:id"].orEmpty()) == button }) {
+                    slot.remove()
+                    removed = true
+                }
+            }
+            if (!removed) log.warn("No Shorts button found in the Quick Actions widget; leaving it unchanged.")
         }
 
         HIDE_SHORTCUTS.markIncluded()

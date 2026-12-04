@@ -7,6 +7,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general;
@@ -187,8 +188,7 @@ public class ChangeFormFactorPatch {
     /**
      * Injection point.
      * <p>
-     * Responsive containers are classified by their width, and a tablet is wider than the
-     * compact class of a phone (under 600dp), so the home feed of the phone layout turns into a list.
+     * Keep the phone feed in the compact responsive size class on wider screens.
      */
     @Export
     public static int getResponsiveContainerWidth(int widthPx) {

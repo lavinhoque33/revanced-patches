@@ -12,7 +12,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general;
@@ -29,12 +29,23 @@ import static app.morphe.extension.shared.utils.Utils.hideViewUnderCondition;
 import static app.morphe.extension.youtube.shared.NavigationBar.NavigationButton;
 
 import android.content.Context;
+import app.morphe.extension.youtube.patches.CommandRouterPatch;
+import app.morphe.extension.youtube.innertube.GuideResponseOuterClass.SignInEndpoint;
+import java.util.HashMap;
+import android.view.ViewParent;
+import android.view.ViewConfiguration;
+import android.view.MotionEvent;
+import android.os.Looper;
+import android.os.Handler;
+import android.graphics.Rect;
+import android.graphics.Point;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.view.View;
+import android.view.Window;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.WindowInsets;
@@ -101,6 +112,7 @@ import app.reseam.runtime.Export;
 
 @SuppressWarnings({"deprecation", "unused"})
 public final class NavigationButtonsPatch {
+
 
     private static final boolean ENABLE_NARROW_NAVIGATION_BUTTONS
             = GeneralNavigationBarSettings.enableNarrowNavigationButtons.getValue();
@@ -347,11 +359,14 @@ public final class NavigationButtonsPatch {
      * @param original The color the app theme gives the system navigation buttons.
      */
     @Export
-    public static int getSystemNavigationBarColor(int original) {
-        if (NAVIGATION_BAR_STYLE != NavigationBarStyle.OPAQUE) return original;
-
+    public static int getSystemNavigationBarColor(Window window, int original) {
         try {
-            return OpaqueSystemBars.systemNavigationBarColor(original);
+            // The global Opaque style still takes precedence over the per-theme controls.
+            if (NAVIGATION_BAR_STYLE == NavigationBarStyle.OPAQUE) {
+                return OpaqueSystemBars.systemNavigationBarColor(original);
+            }
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return original;
+            return SystemNavigationBarAppearance.getColor(window, original);
         } catch (Exception ex) {
             Logger.printException(() -> "getSystemNavigationBarColor failure", ex);
             return original;
@@ -1654,11 +1669,232 @@ public final class NavigationButtonsPatch {
         return shouldHideMap;
     }
 
+    private static final int ACCOUNT_SWITCHER_MODE = accountSwitcherMode();
+    private static final boolean ACCOUNT_SWITCHER_ENABLED = ACCOUNT_SWITCHER_MODE != 0
+            && !HIDE_NAVIGATION_BAR && !GeneralNavigationBarSettings.hideNavigationLibraryButton.getValue()
+            && GeneralNavigationBarSettings.youButtonAccountSwitcher.getValue();
+    /** Replaced during patching: 1 uses the full account dialog, 2 uses the lite account sheet. */
+    @Export
+    public static int accountSwitcherMode() {
+        return 0;
+    }
+
+    /** Injection point in PivotBar.dispatchTouchEvent. Only consumes the end of a recognized long press. */
+    @Export
+    public static boolean handleAccountSwitcherTouch(View pivotBar, MotionEvent event) {
+        return ACCOUNT_SWITCHER_ENABLED && AccountSwitcherShortcut.onTouch(pivotBar, event);
+    }
+
+    /** Injection point in the host detector, whose long-click can arrive after the touch has ended. */
+    @Export
+    public static boolean handleAccountSwitcherHostLongClick(View tab) {
+        // The timed touch path owns You, including when a late host callback would fall through to a tap.
+        return (ACCOUNT_SWITCHER_ENABLED && AccountSwitcherShortcut.isBound(tab)) || tab.performLongClick();
+    }
+
+    private static final class AccountSwitcherShortcut {
+        private static final String SENDER_VIEW_KEY =
+                "com.google.android.libraries.youtube.rendering.elements.sender_view";
+        private static final byte[] COMMAND = NavigationEndpoint.newBuilder()
+                .setSignInEndpoint(SignInEndpoint.newBuilder().setUseAccountSwitcher(ACCOUNT_SWITCHER_MODE == 2))
+                .build()
+                .toByteArray();
+
+        // All access is on the UI thread. A recreated or hidden bar must not receive commands from an old touch.
+        private static final List<WeakReference<View>> tabs = new ArrayList<>();
+        private static final Handler handler = new Handler(Looper.getMainLooper());
+        private static final Rect visibleBounds = new Rect();
+        private static final Point viewOffset = new Point();
+        private static final int[] screenLocation = new int[2];
+        private static final Runnable longPress = AccountSwitcherShortcut::performLongPress;
+
+        private static WeakReference<View> receiver = new WeakReference<>(null);
+        @Nullable
+        private static WeakReference<View> armedTab;
+        private static boolean touching;
+        private static boolean performed;
+        private static long downTime;
+        private static float startX, startY, touchX, touchY;
+        private static float touchSlopSquared;
+
+        private static final View.OnAttachStateChangeListener cancelOnDetach = new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View tab) {
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View tab) {
+                if (armedTab != null && armedTab.get() == tab) disarm();
+            }
+        };
+
+        private static void bind(View tab) {
+            for (int index = tabs.size() - 1; index >= 0; index--) {
+                View existing = tabs.get(index).get();
+                if (existing == null) tabs.remove(index);
+                if (existing == tab) return;
+            }
+            tabs.add(new WeakReference<>(tab));
+            tab.addOnAttachStateChangeListener(cancelOnDetach);
+
+            // YouTube finishes setting its own long-click listener after creating the view.
+            Utils.runOnMainThread(() -> tab.setOnLongClickListener(AccountSwitcherShortcut::onLongClick));
+        }
+
+        private static boolean isBound(View target) {
+            for (int index = tabs.size() - 1; index >= 0; index--) {
+                View tab = tabs.get(index).get();
+                if (tab != null && (target == tab || belongsTo(target, tab))) return true;
+            }
+            return false;
+        }
+
+        private static boolean onTouch(View pivotBar, MotionEvent event) {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                startTouch(pivotBar, event);
+                return false;
+            }
+            if (!touching || receiver.get() != pivotBar) return false;
+            if (action == MotionEvent.ACTION_CANCEL) {
+                // ViewGroup can synthesize a cancel with a different down time.
+                endTouch();
+                return false;
+            }
+            if (downTime != event.getDownTime()) return false;
+
+            switch (action) {
+                case MotionEvent.ACTION_MOVE -> {
+                    View tab = armedTab == null ? null : armedTab.get();
+                    if (tab != null) {
+                        touchX = event.getRawX();
+                        touchY = event.getRawY();
+                        float dx = touchX - startX;
+                        float dy = touchY - startY;
+                        if (dx * dx + dy * dy > touchSlopSquared || !isHit(tab, touchX, touchY)) disarm();
+                    }
+                }
+                case MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_OUTSIDE -> disarm();
+                case MotionEvent.ACTION_UP -> {
+                    boolean cancelTap = performed;
+                    endTouch();
+                    if (cancelTap) {
+                        // Let both the native detector and framework children clean up, without changing
+                        // the parent's event. This re-enters the hook with no active gesture.
+                        MotionEvent cancel = MotionEvent.obtain(event);
+                        try {
+                            cancel.setAction(MotionEvent.ACTION_CANCEL);
+                            pivotBar.dispatchTouchEvent(cancel);
+                        } finally {
+                            cancel.recycle();
+                        }
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static void startTouch(View pivotBar, MotionEvent event) {
+            endTouch();
+            if (receiver.get() != pivotBar) receiver = new WeakReference<>(pivotBar);
+            touching = true;
+            downTime = event.getDownTime();
+            startX = touchX = event.getRawX();
+            startY = touchY = event.getRawY();
+
+            for (int index = tabs.size() - 1; index >= 0; index--) {
+                WeakReference<View> candidate = tabs.get(index);
+                View tab = candidate.get();
+                if (tab == null || !belongsTo(tab, pivotBar) || !isHit(tab, touchX, touchY)) continue;
+
+                armedTab = candidate;
+                int slop = ViewConfiguration.get(tab.getContext()).getScaledTouchSlop();
+                touchSlopSquared = (float) slop * slop;
+                handler.postAtTime(longPress, downTime + ViewConfiguration.getLongPressTimeout());
+                break;
+            }
+        }
+
+        private static void performLongPress() {
+            View tab = armedTab == null ? null : armedTab.get();
+            View pivotBar = receiver.get();
+            if (tab != null && pivotBar != null && !performed && belongsTo(tab, pivotBar)
+                    && isHit(tab, touchX, touchY)) {
+                tab.performLongClick();
+            }
+        }
+
+        private static boolean onLongClick(View tab) {
+            View pivotBar = receiver.get();
+            if (!touching || pivotBar == null || !belongsTo(tab, pivotBar)) {
+                // Accessibility and keyboard can invoke long-click without a touch.
+                return canPress(tab) && openAccountSwitcher(tab);
+            }
+            if (performed || armedTab == null || armedTab.get() != tab || !isHit(tab, touchX, touchY)) return true;
+
+            disarm();
+            performed = true;
+            if (openAccountSwitcher(tab)) return true;
+
+            performed = false;
+            return false;
+        }
+
+        private static boolean openAccountSwitcher(View tab) {
+            try {
+                Map<String, Object> context = new HashMap<>(2);
+                context.put(SENDER_VIEW_KEY, tab);
+                return CommandRouterPatch.executeCommand(COMMAND, context, tab);
+            } catch (RuntimeException ex) {
+                Logger.printException(() -> "Failed to open the native account switcher", ex);
+                return false;
+            }
+        }
+
+        private static boolean canPress(View tab) {
+            return tab.isAttachedToWindow() && tab.isShown() && tab.isEnabled()
+                    && tab.getWindowVisibility() == View.VISIBLE && tab.hasWindowFocus();
+        }
+
+        private static boolean belongsTo(View tab, View pivotBar) {
+            for (ViewParent parent = tab.getParent(); parent instanceof View; parent = parent.getParent()) {
+                if (parent == pivotBar) return true;
+            }
+            return false;
+        }
+
+        private static boolean isHit(View tab, float rawX, float rawY) {
+            if (!canPress(tab) || !tab.getGlobalVisibleRect(visibleBounds, viewOffset)) return false;
+
+            tab.getLocationOnScreen(screenLocation);
+            float x = rawX - screenLocation[0] + viewOffset.x;
+            float y = rawY - screenLocation[1] + viewOffset.y;
+            return x >= visibleBounds.left && x < visibleBounds.right
+                    && y >= visibleBounds.top && y < visibleBounds.bottom;
+        }
+
+        private static void disarm() {
+            if (armedTab != null) {
+                handler.removeCallbacks(longPress);
+                armedTab = null;
+            }
+        }
+
+        private static void endTouch() {
+            disarm();
+            touching = false;
+            performed = false;
+        }
+    }
+
     /**
      * Injection point.
      */
     @Export
     public static void navigationTabCreated(NavigationButton button, View tabView) {
+        if (ACCOUNT_SWITCHER_ENABLED && button == NavigationButton.LIBRARY) AccountSwitcherShortcut.bind(tabView);
         if (GeneralNavigationBarSettings.swipeNavigation.getValue()) {
             NavigationSwipe.register(tabView);
         }

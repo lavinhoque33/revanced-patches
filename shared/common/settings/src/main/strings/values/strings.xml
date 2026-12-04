@@ -1,5 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <string name="settings_legacy_import_done">Morphe backup saved. Existing settings were kept.</string>
+    <string name="about_copied">Copied</string>
+    <string name="about_copy_debug">Copy debug info</string>
+    <string name="about_debug_format"
+        >RVX Patches: %1$s\nApp: %2$s %3$s\nPatched: %4$s\nAndroid: %5$s (SDK %6$d)\nDevice: %7$s %8$s</string>
+    <string name="about_report_issue">Report an issue</string>
+    <string name="about_request_feature">Request a feature</string>
+    <string name="settings_color_history">Recent colors</string>
+    <string name="settings_color_history_clear">Clear history</string>
+    <string name="settings_color_history_select">Select recent color %s</string>
+    <string name="spoof_video_streams_client_failing_dialog">Warn when the default client fails</string>
+    <string name="spoof_video_streams_client_failing_dialog_last_shown">Last default client warning</string>
+    <string name="spoof_video_streams_client_failing_dialog_title">Default client does not work</string>
+    <string name="spoof_video_streams_client_failing_dialog_message"
+        >%1$s did not work several times in a row, but %2$s did\n\nMake %2$s the default client?</string>
+    <string name="spoof_video_streams_client_failing_dialog_switch">Switch</string>
+    <string name="spoof_video_streams_webview_dialog">Warn about Android System WebView</string>
+    <string name="spoof_video_streams_webview_dialog_title">Android System WebView</string>
+    <string name="spoof_video_streams_webview_dialog_message_missing">Android System WebView is unavailable.\n\nVideo playback needs Android System WebView. Turn it on and update it to the latest version.\n\nTap OK to open Android System WebView.</string>
+    <string name="spoof_video_streams_webview_dialog_message_outdated">WebView is out of date (version %s).\n\nVideo playback may fail until Android System WebView is updated to the latest version.\n\nTap OK to open Android System WebView.</string>
+    <string name="spoof_video_streams_webview_dialog_ignore">Do not show again</string>
+    <string name="spoof_video_streams_webview_toast_not_installed">Android System WebView is not installed.\nInstall it to fix video playback</string>
+    <string name="settings_search_history_cancel">Cancel</string>
+    <string name="settings_search_history_clear_confirm">Are you sure you want to clear all search history?</string>
+    <string name="settings_search_history_empty_title">Search history is empty</string>
+    <string name="settings_search_history_empty_summary">To save search history, type a query and press Enter</string>
+    <string name="settings_search_history_recent">Recent searches</string>
     <string name="app_refresh_rate">App refresh rate</string>
     <string name="app_refresh_rate_default">Default</string>
     <string name="app_refresh_rate_dialog">App refresh rate</string>

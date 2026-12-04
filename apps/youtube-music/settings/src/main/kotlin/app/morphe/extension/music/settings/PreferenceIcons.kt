@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 // Modified by lavinhoque33, 2026-12-03
 package app.morphe.extension.music.settings
 
@@ -36,6 +37,24 @@ object PreferenceIcons {
     "revanced_preference_screen_sb" to "M 480.005 130.15 C 368.854 130.11 259.451 157.66 161.696 210.28 C 141.953 220.92 129.797 241.61 130.157 263.94 C 133.403 492.55 252.34 700.85 448.319 821.11 C 467.813 832.77 492.186 832.77 511.677 821.11 C 707.657 700.82 826.582 492.55 829.843 263.94 C 830.21 241.6 818.052 220.91 798.3 210.27 C 700.548 157.65 591.149 130.11 480.005 130.15 Z M 482.832 160.6 C 587.914 161.07 691.258 187.32 783.7 237.03 C 793.405 242.32 799.392 252.5 799.273 263.5 C 796.079 488.36 675.506 684.81 495.63 795.19 C 486.038 801.03 473.96 801.03 464.37 795.19 C 284.494 684.81 163.918 488.36 160.724 263.5 C 160.604 252.5 166.59 242.32 176.294 237.03 C 270.425 186.4 375.831 160.13 482.832 160.6 Z M 397.267 297.03 L 397.267 588.83 L 651.282 442.93 L 397.267 297.03 Z",
     "revanced_preference_screen_lyrics" to "M 180 544.615 C 188.491 544.615 195.385 551.509 195.385 560 C 195.385 568.491 188.491 575.385 180 575.385 L 80 575.385 C 71.503 575.385 64.615 568.497 64.615 560 L 64.615 280 C 64.615 271.503 71.503 264.615 80 264.615 L 400 264.615 C 408.497 264.615 415.385 271.503 415.385 280 L 415.385 560 C 415.385 614.918 398.347 658.636 365.396 688.841 C 333.036 718.504 284.719 735.385 220 735.385 C 211.509 735.385 204.615 728.491 204.615 720 C 204.615 711.509 211.509 704.615 220 704.615 C 275.282 704.615 316.963 691.497 344.604 666.159 C 371.654 641.363 384.615 605.083 384.615 560 L 384.615 295.385 L 95.385 295.385 L 95.385 544.615 L 180 544.615 Z M 660 544.615 C 668.491 544.615 675.385 551.509 675.385 560 C 675.385 568.491 668.491 575.385 660 575.385 L 560 575.385 C 551.503 575.385 544.615 568.497 544.615 560 L 544.615 280 C 544.615 271.503 551.503 264.615 560 264.615 L 880 264.615 C 888.497 264.615 895.385 271.503 895.385 280 L 895.385 560 C 895.385 614.918 878.347 658.636 845.396 688.841 C 813.036 718.504 764.719 735.385 700 735.385 C 691.509 735.385 684.615 728.491 684.615 720 C 684.615 711.509 691.509 704.615 700 704.615 C 755.282 704.615 796.963 691.497 824.604 666.159 C 851.654 641.363 864.615 605.083 864.615 560 L 864.615 295.385 L 575.385 295.385 L 575.385 544.615 L 660 544.615 Z",
     "revanced_preference_screen_misc" to "M 658.231 466.308 L 495.231 303.308 L 658.231 140.307 L 821.231 303.308 L 658.231 466.308 Z M 184.615 416.615 L 184.615 184.846 L 415.615 184.846 L 415.615 416.615 L 184.615 416.615 Z M 543.385 775.385 L 543.385 544.385 L 775.154 544.385 L 775.154 775.385 L 543.385 775.385 Z M 184.615 775.385 L 184.615 544.385 L 415.615 544.385 L 415.615 775.385 L 184.615 775.385 Z M 215.384 385.846 L 384.846 385.846 L 384.846 215.615 L 215.384 215.615 L 215.384 385.846 Z M 660.462 425.308 L 780.231 305.538 L 660.462 185 L 539.923 305.538 L 660.462 425.308 Z M 574.154 744.616 L 744.385 744.616 L 744.385 575.154 L 574.154 575.154 L 574.154 744.616 Z M 215.384 744.616 L 384.846 744.616 L 384.846 575.154 L 215.384 575.154 L 215.384 744.616 Z M 384.846 385.846 Z M 539.923 305.538 Z M 384.846 575.154 Z M 574.154 575.154 Z",
+    // Fork settings icon coverage.
+    "revanced_settings_shortcut" to "revanced_preference_screen_settings",
+    "revanced_preference_screen_scrobbling" to (
+        "M680.77,860Q627.23,860 591.58,829.77Q555.92,799.54 535.69,744.15Q520.23,700.31 " +
+        "500.88,676.08Q481.54,651.85 427.08,608.62Q366.62,560.15 333.69,499.85Q300.77,439.54 " +
+        "300.77,360Q300.77,248.69 375.12,174.35Q449.46,100 560.77,100Q667.46,100 740.27,167.81Q813.08,235.62 " +
+        "819.23,340L779.23,340Q773.08,252.69 710.96,196.35Q648.85,140 560.77,140Q468.08,140 " +
+        "404.42,203.65Q340.77,267.31 340.77,360Q340.77,431.08 372.77,486.38Q404.77,541.69 " +
+        "455.54,580.46Q502.92,616.15 528.46,647.92Q554,679.69 571.85,726.31Q588.92,771.08 " +
+        "613.42,795.54Q637.92,820 680.77,820Q716.08,820 743.42,797.27Q770.77,774.54 " +
+        "777.69,740L819.23,740Q812.31,791.38 773.38,825.69Q734.46,860 680.77,860ZM250.31,640.77Q199.77,585.38 " +
+        "170.27,513.19Q140.77,441 140.77,360Q140.77,278.77 170.27,205.69Q199.77,132.62 " +
+        "250.31,77.23L279.08,104Q232.92,156.31 206.85,221.04Q180.77,285.77 180.77,360Q180.77,432.46 " +
+        "206.85,497.08Q232.92,561.69 279.08,614L250.31,640.77ZM560.77,444.62Q524.92,444.62 " +
+        "500.54,420.12Q476.15,395.62 476.15,360Q476.15,324.15 500.54,299.77Q524.92,275.38 " +
+        "560.77,275.38Q596.62,275.38 621,299.77Q645.38,324.15 645.38,360Q645.38,395.62 621,420.12Q596.62,444.62 " +
+        "560.77,444.62Z"
+    ),
 )
 
     val rvx: Map<String, String> = mapOf(
@@ -121,7 +140,7 @@ object PreferenceIcons {
     "revanced_replace_navigation_upgrade_button" to "revanced_preference_screen_settings",
 
     // Player
-    "morphe_music_disable_audio_ducking" to "M 563.08 779.77 V 747 q 87 -30.31 140.42 -103.65 Q 756.92 570 756.92 479 t -53.3 -164.85 Q 650.31 240.31 563.08 211 v -32.77 q 99.38 31.85 162 114.35 62.61 82.5 62.61 186.42 0 103.92 -62.61 186.42 -62.62 82.5 -162 114.35 Z M 172.31 560 v -160 h 136.92 l 143.08 -143.08 v 446.16 L 309.23 560 H 172.31 Z m 381.54 55.69 v -273.15 q 38.07 19.31 58.27 56.69 20.19 37.39 20.19 80.77 0 43.15 -20.69 79.77 -20.7 36.61 -57.77 55.92 Z M 421.54 334.31 l -98.39 96.46 H 203.08 v 98.46 h 120.07 l 98.39 96.69 v -291.61 Z M 324.46 480 Z",
+    "morphe_music_disable_audio_ducking" to "morphe_music_fade_in_enabled",
     "revanced_enable_mini_player_next_button" to "M 697.222 722.968 L 697.221 236.93 C 696.994 231.868 698.381 228.676 701.97 225.477 C 705.157 221.957 708.323 220.936 713.62 220.936 C 718.889 220.936 722.074 222.072 725.034 225.545 C 728.438 228.728 729.6 231.893 729.4 237.032 L 729.401 723.07 C 729.628 728.132 728.241 731.324 724.652 734.523 C 721.465 738.043 718.299 739.064 713.002 739.064 C 707.733 739.064 704.547 737.928 701.588 734.453 C 698.183 731.272 697.022 728.107 697.222 722.968 Z M 262.765 671.477 L 547.06 479.638 L 262.765 286.615 L 262.765 671.477 Z M 230.588 669.466 L 230.588 289.723 C 230.36 278.965 233.427 271.537 240.608 265.334 C 247.589 258.658 254.82 256.018 264.343 256.018 C 267.999 256.018 271.174 256.427 274.584 257.401 C 277.809 258.237 280.86 259.881 284.273 262.489 L 561.394 450.918 C 566.825 454.511 570.287 458.262 572.688 463.127 C 575.28 467.896 576.3 472.869 576.3 479.448 C 576.3 486.019 575.227 491.153 572.621 496.071 C 570.222 501.038 566.789 504.757 561.369 508.34 L 284.028 696.927 C 280.628 699.526 277.775 701.009 274.535 701.851 C 271.128 702.828 268.001 703.222 264.343 703.222 C 254.822 703.222 247.505 700.505 240.523 693.827 C 233.341 687.628 230.363 680.228 230.588 669.466 Z",
     "revanced_enable_mini_player_previous_button" to "M 262.778 722.968 L 262.779 236.93 C 263.006 231.868 261.619 228.676 258.03 225.477 C 254.843 221.957 251.677 220.936 246.38 220.936 C 241.111 220.936 237.926 222.072 234.966 225.545 C 231.562 228.728 230.4 231.893 230.6 237.032 L 230.599 723.07 C 230.372 728.132 231.759 731.324 235.348 734.523 C 238.535 738.043 241.701 739.064 246.998 739.064 C 252.267 739.064 255.453 737.928 258.412 734.453 C 261.817 731.272 262.978 728.107 262.778 722.968 Z M 729.412 669.466 L 729.412 289.723 C 729.64 278.965 726.573 271.537 719.392 265.334 C 712.411 258.658 705.18 256.018 695.657 256.018 C 692.001 256.018 688.826 256.427 685.416 257.401 C 682.191 258.237 679.14 259.881 675.727 262.489 L 398.606 450.918 C 393.175 454.511 389.713 458.262 387.312 463.127 C 384.72 467.896 383.7 472.869 383.7 479.448 C 383.7 486.019 384.773 491.153 387.379 496.071 C 389.778 501.038 393.211 504.757 398.631 508.34 L 675.972 696.927 C 679.372 699.526 682.225 701.009 685.465 701.851 C 688.872 702.828 691.999 703.222 695.657 703.222 C 705.178 703.222 712.495 700.505 719.477 693.827 C 726.659 687.628 729.637 680.228 729.412 669.466 Z M 697.235 671.477 L 412.94 479.638 L 697.235 286.615 L 697.235 671.477 Z",
     "revanced_enable_swipe_to_dismiss_mini_player" to "M 196.923 590.231 L 80.923 474.231 L 98.923 456.231 L 179.846 536.923 Q 170.307 499.538 165.154 462.538 Q 160 425.538 160 387.384 Q 160 314.231 183.346 246.461 Q 206.692 178.692 249.846 120 L 268.846 139 Q 229.154 194 207.654 256.961 Q 186.154 319.923 186.154 387.384 Q 186.154 426.769 191.769 465.538 Q 197.385 504.307 208.461 542.461 L 294.923 456.231 L 312.923 474.231 L 196.923 590.231 Z M 646 792.462 Q 629.077 798.923 610.154 798.308 Q 591.231 797.693 573.538 789.231 L 318.077 671.385 L 325.077 653.846 Q 328.538 643.308 336.769 637.077 Q 345 630.846 356.538 629.615 L 484.769 616.231 L 367.769 297.769 Q 365.077 291.154 368.269 285.654 Q 371.461 280.154 378.077 278.231 Q 383.923 275.538 389.538 278.346 Q 395.154 281.154 397.846 287.769 L 528 644.077 L 364.616 659.154 L 586.462 762.154 Q 597.769 767.692 610.846 767.692 Q 623.923 767.692 636 763.923 L 774.231 712.846 Q 817.077 697.308 836.5 656.731 Q 855.923 616.154 840.385 573.308 L 782.231 414.308 Q 779.538 407.692 781.962 402.462 Q 784.385 397.231 791 394.538 Q 797.615 391.846 803.231 394.269 Q 808.846 396.692 811.539 403.308 L 868.693 562.308 Q 889.385 617.615 864.962 669.808 Q 840.539 722 785.231 741.923 L 646 792.462 Z M 579.154 535.769 L 521.923 380.385 Q 519.231 373.769 522.423 368.654 Q 525.615 363.538 532.231 360.846 Q 538.077 358.154 543.577 361.346 Q 549.077 364.538 551.769 370.385 L 608.231 525 L 579.154 535.769 Z M 687.923 495.077 L 645.461 378.462 Q 642.769 371.846 645.577 366.615 Q 648.385 361.385 655 358.692 Q 661.615 356.769 667.115 359.192 Q 672.615 361.615 674.539 368.231 L 718 485.846 L 687.923 495.077 Z M 677.769 612.923 Z",
@@ -163,6 +182,203 @@ object PreferenceIcons {
     "revanced_translations" to "M 557.85 719.92 L 513.69 830.23 Q 512.23 834.38 507.81 837.19 Q 503.38 840 499 840 Q 490.69 840 485.92 832.77 Q 481.15 825.54 484.85 818.23 L 647.15 411.69 Q 648.85 406.08 653.35 403.04 Q 657.85 400 663.46 400 L 677.85 400 Q 682.69 400 687.58 403.04 Q 692.46 406.08 694.15 411.69 L 856.46 817.46 Q 860.15 825.54 855.38 832.77 Q 850.62 840 842.31 840 Q 836.92 840 832.5 837.19 Q 828.08 834.38 826.62 830 L 782.46 719.92 L 557.85 719.92 Z M 356.85 528.23 L 173 713.38 Q 167.85 717.54 161.62 717.65 Q 155.38 717.77 151 713.38 Q 145.85 708.23 145.85 702.38 Q 145.85 696.54 151 691.38 L 335.62 506 Q 293.85 463 257.04 407.35 Q 220.23 351.69 206.85 310.77 L 241.08 310.77 Q 254 346.08 286.88 395.77 Q 319.77 445.46 357.85 483.77 Q 416.15 424.23 458.23 355.88 Q 500.31 287.54 512.69 230.77 L 110.77 230.77 Q 103.92 230.77 99.65 226.5 Q 95.38 222.23 95.38 215.38 Q 95.38 208.54 99.65 204.27 Q 103.92 200 110.77 200 L 344.62 200 L 344.62 166.15 Q 344.62 159.31 348.88 155.04 Q 353.15 150.77 360 150.77 Q 366.85 150.77 371.12 155.04 Q 375.38 159.31 375.38 166.15 L 375.38 200 L 609.23 200 Q 616.08 200 620.35 204.27 Q 624.62 208.54 624.62 215.38 Q 624.62 222.23 620.35 226.5 Q 616.08 230.77 609.23 230.77 L 546.23 230.77 Q 530 296.46 485.5 370.27 Q 441 444.08 379.08 506.23 L 483.38 613.31 L 470.92 645.54 L 356.85 528.23 Z M 569.62 691.08 L 770.69 691.08 L 670.54 438.46 L 569.62 691.08 Z",
     // "revanced_default_app_settings" to "revanced_preference_screen_settings",
     // "gms_core_settings" to "M 432.54 840 C 427.307 840 422.563 838.283 418.31 834.85 C 414.05 831.41 411.51 827.077 410.69 821.85 L 397.23 725.54 C 382.51 720.873 366.357 713.643 348.77 703.85 C 331.177 694.05 316.28 683.537 304.08 672.31 L 216.54 712.31 C 211.307 714.257 206.077 714.5 200.85 713.04 C 195.617 711.58 191.617 708.31 188.85 703.23 L 140.08 618.46 C 137.307 613.387 136.447 608.36 137.5 603.38 C 138.553 598.407 141.54 594.203 146.46 590.77 L 225.69 531.77 C 224.357 523.717 223.267 515.217 222.42 506.27 C 221.573 497.323 221.15 488.823 221.15 480.77 C 221.15 473.23 221.573 464.987 222.42 456.04 C 223.267 447.093 224.357 437.823 225.69 428.23 L 146.46 369.23 C 141.54 365.797 138.68 361.463 137.88 356.23 C 137.087 350.997 138.077 345.843 140.85 340.77 L 188.85 258.31 C 191.617 253.743 195.617 250.6 200.85 248.88 C 206.077 247.167 211.307 247.283 216.54 249.23 L 303.31 287.69 C 317.05 276.463 332.203 266.08 348.77 256.54 C 365.337 247 381.233 239.973 396.46 235.46 L 410.69 138.15 C 411.51 132.923 414.05 128.59 418.31 125.15 C 422.563 121.717 427.307 120 432.54 120 L 527.46 120 C 532.693 120 537.437 121.717 541.69 125.15 C 545.95 128.59 548.49 132.923 549.31 138.15 L 562.77 235.23 C 579.537 241.437 595.473 248.757 610.58 257.19 C 625.68 265.63 640.027 275.797 653.62 287.69 L 744.23 249.23 C 749.463 247.283 754.657 247.167 759.81 248.88 C 764.963 250.6 768.923 253.743 771.69 258.31 L 819.92 341.54 C 822.693 346.613 823.553 351.807 822.5 357.12 C 821.447 362.427 818.46 366.463 813.54 369.23 L 731.23 429.31 C 733.59 438.537 735.063 447.37 735.65 455.81 C 736.243 464.243 736.54 472.307 736.54 480 C 736.54 487.18 736.117 494.95 735.27 503.31 C 734.423 511.67 733.077 520.977 731.23 531.23 L 811.23 590.77 C 816.157 593.537 819.273 597.573 820.58 602.88 C 821.887 608.193 821.153 613.387 818.38 618.46 L 771.15 702.46 C 767.87 707.54 763.487 710.81 758 712.27 C 752.513 713.73 747.41 713.487 742.69 711.54 L 653.62 671.54 C 639.36 683.793 624.627 694.6 609.42 703.96 C 594.22 713.32 578.67 720.257 562.77 724.77 L 549.31 821.85 C 548.49 827.077 545.95 831.41 541.69 834.85 C 537.437 838.283 532.693 840 527.46 840 L 432.54 840 Z M 438.31 809.23 L 520.92 809.23 L 535.69 698 C 556.15 692.667 574.933 685.103 592.04 675.31 C 609.14 665.517 626.46 652.363 644 635.85 L 746.92 680.31 L 786.92 610.62 L 696 543.15 C 698.667 530.797 700.707 519.63 702.12 509.65 C 703.527 499.677 704.23 489.793 704.23 480 C 704.23 469.18 703.563 459.04 702.23 449.58 C 700.897 440.113 698.82 429.713 696 418.38 L 788.46 349.38 L 748.46 279.69 L 643.23 324.15 C 630.463 309.897 613.9 296.553 593.54 284.12 C 573.18 271.68 553.64 264.307 534.92 262 L 521.69 150.77 L 438.31 150.77 L 425.85 261.23 C 404.203 265.383 384.573 272.487 366.96 282.54 C 349.347 292.593 332.103 306.207 315.23 323.38 L 211.54 279.69 L 171.54 349.38 L 262.46 416.08 C 259.28 425.873 256.987 436.14 255.58 446.88 C 254.167 457.627 253.46 468.923 253.46 480.77 C 253.46 491.59 254.167 502.117 255.58 512.35 C 256.987 522.577 259.023 532.843 261.69 543.15 L 171.54 610.62 L 211.54 680.31 L 314.46 636.62 C 330.46 653.127 347.397 666.28 365.27 676.08 C 383.143 685.873 403.08 693.437 425.08 698.77 L 438.31 809.23 Z M 430.15 587.46 L 529.85 587.46 C 540.384 587.46 549.427 583.683 556.98 576.13 C 564.534 568.583 568.31 559.54 568.31 549 L 568.31 544.76 C 568.31 540.353 566.887 536.766 564.04 534 C 561.2 531.233 557.777 529.85 553.77 529.85 L 551.31 529.85 C 547.23 529.85 543.914 531.27 541.36 534.11 C 538.814 536.95 537.54 540.373 537.54 544.38 C 537.54 547.46 536.257 550.283 533.69 552.85 C 531.13 555.41 528.31 556.69 525.23 556.69 L 434.77 556.69 C 431.69 556.69 428.87 555.41 426.31 552.85 C 423.744 550.283 422.46 547.46 422.46 544.38 L 422.46 415.62 C 422.46 412.54 423.744 409.716 426.31 407.15 C 428.87 404.59 431.69 403.31 434.77 403.31 L 525.23 403.31 C 528.31 403.31 531.13 404.59 533.69 407.15 C 536.257 409.716 537.54 412.54 537.54 415.62 C 537.54 419.72 538.814 423.166 541.36 425.96 C 543.914 428.753 547.23 430.15 551.31 430.15 L 553.77 430.15 C 557.777 430.15 561.2 428.766 564.04 426 C 566.887 423.233 568.31 419.646 568.31 415.24 L 568.31 411 C 568.31 400.46 564.534 391.416 556.98 383.87 C 549.427 376.316 540.384 372.54 529.85 372.54 L 430.15 372.54 C 419.617 372.54 410.574 376.316 403.02 383.87 C 395.467 391.416 391.69 400.46 391.69 411 L 391.69 549 C 391.69 559.54 395.467 568.583 403.02 576.13 C 410.574 583.683 419.617 587.46 430.15 587.46 Z",
+    // Fork settings icon coverage.
+    "morphe_music_hide_get_premium_label" to "revanced_hide_premium_promotion",
+    "revanced_hide_premium_menu_promotion" to "revanced_hide_premium_promotion",
+    "morphe_glass_menus_screen" to "revanced_preference_screen_flyout",
+    "morphe_glass_menus" to "revanced_preference_screen_flyout",
+    "morphe_glass_menus_opacity" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_glass_menus_blur" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_glass_menus_dim" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass_height" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass_blur" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass_light" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass_album_tint" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass_hide_indicator" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_glass" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_glass_corner_radius" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_glass_blur" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_glass_light" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_glass_album_tint" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_glass_spinning_artwork" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_glass_hide_progress_bar" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_screen" to "revanced_preference_screen_player",
+    "revanced_swipe_navigation" to "revanced_enable_swipe_to_dismiss_miniplayer",
+    "morphe_spoof_video_streams_sign_in_mweb_about" to "morphe_spoof_video_streams_sign_in_android_vr_about",
+    "revanced_hide_speed_dial_shelf" to "revanced_hide_flyout_menu_pin_to_speed_dial",
+    "morphe_music_hide_your_downloads_shelf" to "settings_header_downloads_and_storage",
+    "morphe_music_hide_you_may_also_like_section" to "revanced_hide_search_button",
+    "revanced_hide_navigation_search_tab" to "revanced_hide_search_button",
+    "revanced_hide_flyout_menu_dont_recommend_artist" to "revanced_hide_flyout_menu_not_interested",
+    "revanced_restore_navigation_samples_tab" to "revanced_hide_navigation_samples_button",
+    "revanced_hide_toolbar_samples_button" to "revanced_hide_navigation_samples_button",
+    "revanced_show_navigation_settings_button" to "revanced_preference_screen_settings",
+    "revanced_hide_overlay_filter" to "revanced_hide_flyout_menu_3_column_component",
+    "revanced_hide_player_overlay_filter" to "revanced_change_player_background_color",
+    "revanced_settings_import_export" to (
+        "M 300.38 743.08 L 258.69 701.38 Q 208.69 649.85 185.27 594.88 Q 161.85 539.92 161.85 484.77 Q 161.85 " +
+        "397.69 206.77 324.96 Q 251.69 252.23 327.31 211.77 Q 333.69 208.85 340.19 209.5 Q 346.69 210.15 349.38 " +
+        "216.54 Q 352.08 222.15 349.5 228.15 Q 346.92 234.15 341.31 237.08 Q 272.46 272.85 232.54 339.27 Q " +
+        "192.62 405.69 192.62 484.77 Q 192.62 536.77 211.65 584.42 Q 230.69 632.08 272.69 672.38 L 322.69 " +
+        "720.92 L 322.69 606.23 Q 322.69 599.38 326.96 595.12 Q 331.23 590.85 338.08 590.85 Q 344.15 590.85 " +
+        "348.81 595.12 Q 353.46 599.38 353.46 606.23 L 353.46 746.15 Q 353.46 758.38 345.35 766.12 Q 337.23 " +
+        "773.85 325.77 773.85 L 185.85 773.85 Q 179 773.85 174.73 769.58 Q 170.46 765.31 170.46 758.46 Q 170.46 " +
+        "751.62 174.73 747.35 Q 179 743.08 185.85 743.08 L 300.38 743.08 Z M 638.08 239.08 L 638.08 353.77 Q " +
+        "638.08 360.62 633.42 364.88 Q 628.77 369.15 622.69 369.15 Q 615.85 369.15 611.58 364.88 Q 607.31 " +
+        "360.62 607.31 353.77 L 607.31 213.85 Q 607.31 201.62 615.04 193.88 Q 622.77 186.15 635 186.15 L 774.15 " +
+        "186.15 Q 781 186.15 785.27 190.42 Q 789.54 194.69 789.54 201.54 Q 789.54 208.38 785.27 212.65 Q 781 " +
+        "216.92 774.15 216.92 L 659.38 216.92 L 701.31 258.62 Q 743.92 300.54 766.08 346.69 Q 788.23 392.85 " +
+        "793.31 439.08 L 763.31 439.08 Q 757.46 396.54 739.08 358.42 Q 720.69 320.31 688.08 287.62 L 638.08 " +
+        "239.08 Z M 700.77 832.31 Q 695.54 832.31 691.54 828.81 Q 687.54 825.31 686.54 819.31 L 686.38 803.54 Q " +
+        "660.23 798.31 640.38 786.42 Q 620.54 774.54 606.77 758.23 L 592.92 766.85 Q 587.92 769.62 582.42 " +
+        "768.62 Q 576.92 767.62 574.69 763.39 L 569.85 756.77 Q 566.08 751.77 567.08 746.38 Q 568.08 741 572.31 " +
+        "737.77 L 586.23 727.31 Q 576.62 701.23 576.62 678.5 Q 576.62 655.77 586.23 629.69 L 572.31 619.23 Q " +
+        "568.08 616 567.08 610.62 Q 566.08 605.23 569.85 600.23 L 574.69 592.62 Q 576.92 588.38 582.42 587.77 Q " +
+        "587.92 587.15 592.92 589.92 L 606.77 598.54 Q 620.54 582.69 640.38 570.69 Q 660.23 558.69 686.38 " +
+        "553.46 L 686.54 537.46 Q 687.54 531.46 691.54 527.96 Q 695.54 524.46 700.77 524.46 L 705.31 524.46 Q " +
+        "710.54 524.46 714.54 527.96 Q 718.54 531.46 719.54 537.46 L 719.69 553.46 Q 745.85 558.69 765.69 " +
+        "570.69 Q 785.54 582.69 799.31 597.77 L 813.92 589.92 Q 818.92 587.15 823.65 587.77 Q 828.38 588.38 " +
+        "831.38 592.62 L 836.23 600.23 Q 840 605.23 839 610.23 Q 838 615.23 833 619.23 L 819.85 629.69 Q 829.46 " +
+        "655.77 829.46 678.12 Q 829.46 700.46 819.85 727.31 L 833.77 737.77 Q 838 741 839 746.38 Q 840 751.77 " +
+        "836.23 756.77 L 831.38 763.39 Q 828.38 767.62 823.27 768.62 Q 818.15 769.62 813.15 766.85 L 799.31 " +
+        "758.23 Q 785.54 774.54 765.69 786.42 Q 745.85 798.31 719.69 803.54 L 719.54 819.31 Q 718.54 825.31 " +
+        "714.54 828.81 Q 710.54 832.31 705.31 832.31 L 700.77 832.31 Z M 702.92 774.23 Q 743.08 774.23 770.92 " +
+        "746.38 Q 798.77 718.54 798.77 678.38 Q 798.77 638.23 770.92 610 Q 743.08 581.77 702.92 581.77 Q 662 " +
+        "581.77 634.15 610 Q 606.31 638.23 606.31 678.38 Q 606.31 718.54 634.15 746.38 Q 662 774.23 702.92 " +
+        "774.23 Z"
+    ),
+    "revanced_debug_export_logs_to_file" to "settings_header_downloads_and_storage",
+    "revanced_spoof_app_version_for_lyrics_target" to "revanced_spoof_app_version_for_lyrics",
+    "morphe_music_lyrics_text_filter" to "revanced_hide_account_menu_filter_strings",
+    "morphe_music_lyrics_hide_played" to "revanced_spoof_app_version_for_lyrics",
+    "morphe_music_lyrics_use_ai_translation" to "morphe_music_lyrics_show_translate_button",
+    "morphe_music_lyrics_use_ai_romanization" to "morphe_music_lyrics_show_romanize_button",
+    "morphe_music_lyrics_use_ai_section" to "morphe_music_lyrics_show_section",
+    "morphe_music_lyrics_about" to "morphe_music_lyrics_hide_info",
+    "morphe_music_lyrics_source_advice" to "morphe_music_lyrics_hide_info",
+    "morphe_music_lyrics_player_live" to "morphe_music_lyrics_enabled",
+    "morphe_music_lyrics_clear_cache" to "revanced_hide_flyout_menu_delete_playlist",
+    "morphe_music_lyrics_allow_transliteration" to "morphe_music_lyrics_romanize_language",
+    "morphe_music_lyrics_force_capitalize" to "morphe_music_lyrics_text_size",
+    "morphe_music_lyrics_force_center" to "morphe_music_lyrics_text_size",
+    "morphe_music_lyrics_line_scale" to "morphe_music_lyrics_text_size",
+    "morphe_music_lyrics_mini_encapsulation" to "morphe_music_lyrics_miniplayer",
+    "morphe_music_lyrics_mini_instrumental" to "morphe_music_lyrics_miniplayer",
+    "morphe_music_lyrics_mini_line_limits" to "morphe_music_lyrics_miniplayer",
+    "morphe_music_lyrics_mini_next_offset_ms" to "morphe_music_lyrics_offset_ms",
+    "morphe_music_lyrics_mini_track_format" to "morphe_music_lyrics_miniplayer",
+    "morphe_music_lyrics_romanization_provider" to "morphe_music_lyrics_romanize_language",
+    "morphe_music_lyrics_strip_trailing_punctuation" to "morphe_music_lyrics_text_size",
+    "morphe_music_lyrics_translation_provider" to "morphe_music_lyrics_translation_language",
+    "morphe_music_lyrics_dynamic_background" to "morphe_music_lyrics_split_background",
+    "morphe_music_lyrics_dynamic_background_animated" to "morphe_music_lyrics_split_background",
+    "morphe_music_lyrics_ruby_language" to "morphe_music_lyrics_romanize_language",
+    "morphe_music_lyrics_han_form" to "morphe_music_lyrics_romanize_language",
+    "morphe_music_lyrics_duet_opposite_side" to "morphe_music_lyrics_force_center",
+    "morphe_music_lyrics_show_current_button" to "morphe_music_lyrics_tap_to_seek",
+    "morphe_music_lyrics_spring_scroll" to "morphe_music_lyrics_line_scale",
+    "morphe_music_lyrics_relax_scroll" to "morphe_music_lyrics_line_scale",
+    "morphe_music_lyrics_gap_dots" to "morphe_music_lyrics_show_section",
+    "morphe_music_lyrics_focus_spotlight" to "morphe_music_lyrics_hide_played",
+    "morphe_music_lyrics_blur_inactive" to "morphe_music_lyrics_hide_unplayed",
+    "morphe_music_lyrics_word_smooth_sweep" to "morphe_music_lyrics_word_sync",
+    "morphe_music_lyrics_mini_char_limit" to "morphe_music_lyrics_miniplayer",
+    "revanced_replace_navigation_button_about" to "morphe_music_lyrics_hide_info",
+    "morphe_music_enable_audio_video_switch" to "revanced_hide_action_button_song_video",
+    "morphe_music_auto_song_version" to "revanced_hide_action_button_song_video",
+    "revanced_add_miniplayer_next_button" to "revanced_hide_notification_media_prev_next",
+    "revanced_change_miniplayer_color" to "revanced_enable_custom_navigation_bar_color",
+    "revanced_music_change_navigation_bar_color" to "revanced_enable_custom_navigation_bar_color",
+    "revanced_custom_player_background_color_primary" to "revanced_custom_navigation_bar_color_value",
+    "revanced_change_seekbar_position" to "morphe_music_lyrics_swap_trans_roma",
+    "revanced_disable_player_gesture" to "revanced_disable_miniplayer_gesture",
+    "revanced_enable_forced_miniplayer" to "morphe_music_lyrics_miniplayer",
+    "morphe_music_playlist_track_tap_action" to "morphe_music_lyrics_tap_to_seek",
+    "morphe_music_fade_out_duration" to "morphe_music_fade_in_duration",
+    "morphe_music_jam_enabled" to "morphe_music_jam_probe",
+    "morphe_music_crossfade_enabled" to "morphe_music_crossfade_screen",
+    "morphe_music_crossfade_curve_preview" to "morphe_music_crossfade_curve",
+    "morphe_music_crossfade_duration" to "morphe_music_fade_in_duration",
+    "morphe_music_crossfade_on_skip" to "revanced_hide_notification_media_prev_next",
+    "morphe_music_fade_on_pause_resume" to "morphe_music_fade_out_enabled",
+    "morphe_music_fade_on_pause_resume_duration" to "morphe_music_fade_in_duration",
+    "morphe_music_crossfade_on_seek" to "morphe_music_lyrics_tap_to_seek",
+    "morphe_music_crossfade_on_seek_duration" to "morphe_music_fade_in_duration",
+    "morphe_music_crossfade_about" to "morphe_music_lyrics_hide_info",
+    "morphe_music_crossfade_about_banner" to "morphe_music_crossfade_screen",
+    "morphe_music_crossfade_about_unsupported" to "revanced_hide_action_button_disabled",
+    "revanced_ryd_estimated_like" to "revanced_replace_action_button_like",
+    "revanced_ryd_attribution" to "morphe_music_lyrics_hide_info",
+    "revanced_return_youtube_username_youtube_data_api_v3_developer_key" to "morphe_music_lyrics_transcribe_key",
+    "revanced_return_youtube_username_youtube_data_api_v3_about" to "morphe_music_lyrics_hide_info",
+    "sb_about_api" to "morphe_music_lyrics_hide_info",
+    "morphe_music_listenbrainz_delay_percent" to "revanced_ryd_dislike_percentage",
+    "morphe_music_listenbrainz_delay_seconds" to "morphe_music_fade_in_duration",
+    "morphe_music_lastfm_account" to "morphe_music_listenbrainz_account",
+    "morphe_music_lastfm_now_playing" to "morphe_music_listenbrainz_now_playing",
+    "morphe_music_lastfm_min_song_duration" to "morphe_music_listenbrainz_min_song_duration",
+    "morphe_music_lastfm_delay_percent" to "revanced_ryd_dislike_percentage",
+    "morphe_music_lastfm_delay_seconds" to "morphe_music_fade_in_duration",
+    "morphe_music_scrobbling_custom_regex" to "morphe_music_lyrics_custom_regex",
+    "morphe_music_scrobbling_parse_title" to "morphe_music_lyrics_show_romanize_button",
+    "morphe_music_scrobbling_about" to "morphe_music_lyrics_hide_info",
+    "morphe_music_discord_rpc_enabled" to "morphe_music_listenbrainz_enabled",
+    "morphe_music_discord_rpc_account" to "morphe_music_listenbrainz_account",
+    "morphe_music_discord_rpc_show_timestamps" to "morphe_music_fade_in_duration",
+    "morphe_music_discord_rpc_show_album" to "morphe_music_scrobbling_guess_album",
+    "morphe_music_discord_rpc_show_buttons" to "revanced_hide_cast_button",
+    "morphe_music_discord_rpc_hide_when_paused" to "morphe_music_listenbrainz_now_playing",
+    "morphe_music_discord_rpc_metadata_cleanup" to "morphe_music_scrobbling_metadata_cleanup",
+    "morphe_music_discord_rpc_activity_name" to "morphe_music_lyrics_show_romanize_button",
+    "morphe_music_discord_rpc_details_template" to "morphe_music_lyrics_custom_regex",
+    "morphe_music_discord_rpc_state_template" to "morphe_music_lyrics_custom_regex",
+    "morphe_music_discord_rpc_button_label" to "morphe_music_lyrics_custom_regex",
+    "morphe_music_discord_rpc_about" to "morphe_music_lyrics_hide_info",
+    "morphe_music_play_album_songs" to "morphe_music_scrobbling_guess_album",
+    "revanced_app_info" to "morphe_music_lyrics_hide_info",
+    "morphe_custom_branding_splash_icon" to "morphe_custom_branding_icon",
+    "morphe_dark_theme_custom_color" to "revanced_custom_navigation_bar_color_value",
+    "morphe_music_download_method" to "morphe_music_jam_download",
+    "morphe_music_download_quality" to "morphe_music_jam_download",
+    "morphe_music_download_video_quality" to "morphe_music_jam_download",
+    "morphe_music_downloaded_checkmarks" to "morphe_music_jam_download",
+    "morphe_music_start_downloaded_in_audio" to "morphe_music_jam_download",
+    "morphe_music_open_downloads" to "morphe_music_jam_download",
+    "morphe_music_export_device_files" to "revanced_hide_action_button_share",
+    "morphe_music_stream_downloads" to "revanced_hide_flyout_menu_delete_playlist",
+    "morphe_music_android_auto_downloaded_playlists" to "morphe_music_jam_download",
+    "morphe_settings_name" to "morphe_music_lyrics_show_romanize_button",
+    "morphe_skip_silence_minimum_pause" to "morphe_music_listenbrainz_min_song_duration",
+    "morphe_spoof_video_streams_sign_in_android_vr_about" to "morphe_music_lyrics_hide_info",
+    "revanced_custom_filter_strings" to "revanced_hide_account_menu_filter_strings",
+    "revanced_custom_playback_speeds" to "morphe_music_playback_speed",
+    "revanced_debug_spannable" to "morphe_music_lyrics_show_romanize_button",
+    "revanced_patches_update_notice" to "morphe_notification_dot_color",
+    "revanced_patches_update_check" to "morphe_notification_dot_color",
+    "revanced_disable_music_video_in_album_redirect_type" to "morphe_music_scrobbling_guess_album",
+    "revanced_enable_zen_mode_podcast" to "revanced_hide_podcast_episode_download_button",
+    "revanced_external_downloader_flyout_menu" to "morphe_music_jam_download",
+    "revanced_external_downloader_package_name" to "morphe_music_jam_companion_package",
+    "revanced_remember_playback_speed_last_selected_toast" to "morphe_notification_dot_color",
+    "revanced_remember_video_quality_last_selected_toast" to "morphe_notification_dot_color",
+    "revanced_spoof_client_type" to "morphe_spoof_video_streams_client_type",
+    "revanced_spoof_streaming_data_no_sdk_auth_token_about" to "morphe_music_lyrics_hide_info",
+    "revanced_spoof_streaming_data_sign_in_android_no_sdk_about" to "morphe_music_lyrics_hide_info",
+    "revanced_spoof_streaming_data_sign_in_android_vr_about" to "morphe_music_lyrics_hide_info",
+    "revanced_spoof_streaming_data_vr_auth_token_about" to "morphe_music_lyrics_hide_info",
+    "revanced_spoof_video_streams_default_client" to "morphe_spoof_video_streams_client_type",
+    "morphe_proxy_port" to "morphe_music_lyrics_ai_config",
+    "morphe_music_fifo_add_to_queue" to "revanced_hide_flyout_menu_add_to_queue",
+    "morphe_music_playback_source_inspector" to "revanced_hide_flyout_menu_stats_for_nerds",
+    "morphe_music_ab_repeat" to "revanced_remember_repeat_state",
+    "morphe_music_prefer_original_audio_stream" to "revanced_disable_drc_audio",
+    "revanced_change_action_bar_position" to "morphe_music_lyrics_swap_trans_roma",
+    "revanced_disable_trim_silence" to "morphe_music_listenbrainz_min_song_duration",
+    "revanced_enable_compact_dialog" to "revanced_ryd_compact_layout",
+    "revanced_restore_old_player_background" to "revanced_change_player_background_color",
+    "revanced_spoof_app_version_target" to "revanced_spoof_app_version_for_lyrics",
+    "revanced_gms_show_dialog" to "morphe_notification_dot_color",
 )
 
     private val all = settingsMenu + rvx

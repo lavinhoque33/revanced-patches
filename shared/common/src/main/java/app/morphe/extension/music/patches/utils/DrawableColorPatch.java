@@ -41,7 +41,6 @@
 
 package app.morphe.extension.music.patches.utils;
 
-import app.morphe.extension.shared.settings.YouTubeSharedSettings;
 import app.morphe.extension.music.settings.GeneralSettings;
 import app.reseam.runtime.Export;
 import static app.morphe.extension.shared.utils.Utils.isSDKAbove;
@@ -162,14 +161,19 @@ public class DrawableColorPatch {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             return;
         }
-        if (CustomBrandingPatch.isSystemSplashEnabled(activity)) {
+        if (CustomBrandingPatch.persistsSplashTheme(activity)) {
             CustomBrandingPatch.updateSystemSplashTheme(activity);
             return;
         }
+        applySelectedSplashScreenTheme(activity);
+    }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    public static void applySelectedSplashScreenTheme(Activity activity) {
 
         try {
             boolean useCustomSplashAnimation =
-                    !"original".equals(YouTubeSharedSettings.customBrandingIcon.getValue())
+                    CustomBrandingPatch.isCustomSplashSelected(activity)
                             && !GeneralSettings.disableCairoSplashAnimation.getValue();
             String splashIconSuffix = useCustomSplashAnimation
                     ? SPLASH_THEME_NO_ICON_SUFFIX

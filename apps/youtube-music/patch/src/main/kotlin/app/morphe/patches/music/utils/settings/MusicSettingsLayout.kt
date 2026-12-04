@@ -90,6 +90,7 @@ internal object MusicSettingsLayout {
         "morphe_settings_new_indicator_days" to YouTubeSharedSettings.settingsNewIndicatorDays,
         "morphe_settings_name" to YouTubeSharedSettings.settingsName,
         "morphe_custom_branding_icon" to YouTubeSharedSettings.customBrandingIcon,
+        "morphe_custom_branding_splash_icon" to YouTubeSharedSettings.customBrandingSplashIcon,
         "morphe_custom_branding_name" to YouTubeSharedSettings.customBrandingName,
         "morphe_custom_branding_use_as_system_splash" to YouTubeSharedSettings.customBrandingUseAsSystemSplash,
         "morphe_custom_branding_splash_animation_size" to YouTubeSharedSettings.customBrandingSplashAnimationSize,

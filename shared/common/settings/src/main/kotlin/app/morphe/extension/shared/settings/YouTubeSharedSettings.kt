@@ -56,6 +56,14 @@ object YouTubeSharedSettings : SettingsGroup(SharedSettingsStrings) {
             key = "morphe_custom_branding_icon",
             icon = SharedPreferenceIcons.icon("morphe_custom_branding_icon"),
         )
+    // Custom branding: launcher and startup artwork are independent.
+    val customBrandingSplashIcon by
+        choice(
+            default = "same",
+            choices = listOf(Choice("same", Verbatim("Same as app icon")), Choice("original", Verbatim("Stock"))),
+            key = "morphe_custom_branding_splash_icon",
+            icon = SharedPreferenceIcons.icon("morphe_custom_branding_splash_animation_size"),
+        )
     val customBrandingName by
         choice(
             default = "1",

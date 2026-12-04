@@ -9,6 +9,7 @@
  * - COOLak (https://github.com/COOLak)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -41,20 +42,28 @@
 
 package app.morphe.patches.shared.layout.branding
 
+import app.morphe.extension.shared.patches.bindings.CustomBrandingPatch
+import app.morphe.patches.shared.SharedPatchStrings
+
 import app.morphe.patches.shared.descendants
 import app.morphe.patches.shared.bundledResource
 import app.morphe.patches.shared.bundledResourceOrNull
 import app.morphe.patches.shared.copyResources
 import app.reseam.patch.OptionPath
+import app.reseam.patch.PatchBuilder
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.RunList
 import app.reseam.patch.XmlElement
+import app.reseam.patch.before
+import app.reseam.patch.klass
+import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.resourceRef
 import app.reseam.patch.settings.Choice
 import app.reseam.patch.settings.Verbatim
 import java.io.StringWriter
 import java.util.ArrayDeque
+import java.util.UUID
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
@@ -71,6 +80,10 @@ private const val GENERATED_RESOURCE_PREFIX = "morphe_"
 private const val CUSTOM_BRANDING_RESOURCE_PREFIX = "${GENERATED_RESOURCE_PREFIX}custom_branding_"
 private const val CUSTOM_ICON_KEY = "custom"
 private const val CUSTOM_ICON_LABEL = "Custom"
+private const val RESEAM_RESOURCE_ROOT = "shared/custombranding/reseam"
+private const val RESEAM_LAYER_INSET = "10.857%"
+private const val STOCK_SPLASH = "original"
+private const val SAME_SPLASH = "same"
 private const val SYSTEM_SPLASH_ALIAS_SUFFIX = "_system"
 private const val SYSTEM_SPLASH_THEME_SEPARATOR = "__"
 private const val THEME_SPLASH_STYLE_PREFIX = "morphe_theme_splash_"
@@ -86,7 +99,8 @@ private enum class IconResource(private val role: String) {
     NOTIFICATION("notification_icon"),
     RVX_SETTINGS("rvx_settings_icon"),
     HEADER("custom_branding_header"),
-    SPLASH("custom_branding_splash");
+    SPLASH("custom_branding_splash"),
+    SPLASH_PREVIEW("custom_branding_splash_preview");
 
     fun named(iconKey: String) = "$GENERATED_RESOURCE_PREFIX${role}_$iconKey"
 }
@@ -100,7 +114,9 @@ private enum class BrandingResource(key: String) {
     DEFAULT_ICON("default_icon"),
     DEFAULT_NAME_INDEX("default_name_index"),
     MAIN_ACTIVITY("main_activity"),
-    ORIGINAL_LAUNCHER("original_launcher");
+    ORIGINAL_LAUNCHER("original_launcher"),
+    ALIAS_KEY_PREFIX("alias_key_prefix"),
+    USES_SPLASHLESS_LAUNCHER("uses_splashless_launcher");
 
     val resourceName = "$CUSTOM_BRANDING_RESOURCE_PREFIX$key"
 }
@@ -148,7 +164,45 @@ data class BrandingIcon(
     val hasAdaptiveLayers: Boolean,
     val hasMonochromeLayers: Boolean = hasAdaptiveLayers,
     val hasLauncherResource: Boolean = hasAdaptiveLayers,
+    val usesOfficialSplash: Boolean = false,
 )
+
+private val stockBrandingIcon = BrandingIcon("original", "Stock", false)
+val reseamBrandingIcon = BrandingIcon("reseam", "Reseam", true, usesOfficialSplash = true)
+
+private val includeTitles = mapOf(
+    "original" to SharedPatchStrings.customBrandingIncludeOriginal,
+    "afn_blue" to SharedPatchStrings.customBrandingIncludeAfnBlue,
+    "afn_red" to SharedPatchStrings.customBrandingIncludeAfnRed,
+    "mmt" to SharedPatchStrings.customBrandingIncludeMmt,
+    "mmt_blue" to SharedPatchStrings.customBrandingIncludeMmtBlue,
+    "mmt_green" to SharedPatchStrings.customBrandingIncludeMmtGreen,
+    "mmt_orange" to SharedPatchStrings.customBrandingIncludeMmtOrange,
+    "mmt_pink" to SharedPatchStrings.customBrandingIncludeMmtPink,
+    "mmt_turquoise" to SharedPatchStrings.customBrandingIncludeMmtTurquoise,
+    "mmt_yellow" to SharedPatchStrings.customBrandingIncludeMmtYellow,
+    "reseam" to SharedPatchStrings.customBrandingIncludeReseam,
+    "revanced" to SharedPatchStrings.customBrandingIncludeRevanced,
+    "revancify_blue" to SharedPatchStrings.customBrandingIncludeRevancifyBlue,
+    "revancify_red" to SharedPatchStrings.customBrandingIncludeRevancifyRed,
+    "squid_game" to SharedPatchStrings.customBrandingIncludeSquidGame,
+    "vanced_black" to SharedPatchStrings.customBrandingIncludeVancedBlack,
+    "vanced_light" to SharedPatchStrings.customBrandingIncludeVancedLight,
+    "xisr_aurora" to SharedPatchStrings.customBrandingIncludeXisrAurora,
+    "xisr_evergreen" to SharedPatchStrings.customBrandingIncludeXisrEvergreen,
+    "xisr_special" to SharedPatchStrings.customBrandingIncludeXisrSpecial,
+    "xisr_white" to SharedPatchStrings.customBrandingIncludeXisrWhite,
+    "xisr_winter" to SharedPatchStrings.customBrandingIncludeXisrWinter,
+    "xisr_yellow" to SharedPatchStrings.customBrandingIncludeXisrYellow,
+    "youtube" to SharedPatchStrings.customBrandingIncludeYoutube,
+    "youtube_black" to SharedPatchStrings.customBrandingIncludeYoutubeBlack,
+    "youtube_music" to SharedPatchStrings.customBrandingIncludeYoutubeMusic,
+)
+
+fun PatchBuilder.addBrandingIconPackOptions(icons: List<BrandingIcon>) =
+    (listOf(stockBrandingIcon) + icons).associate { icon ->
+        icon.key to boolOption("include_${icon.key}", title = includeTitles.getValue(icon.key), default = true)
+    }
 
 /** Application-specific details shared by the YouTube and Music branding wrappers. */
 data class CustomBrandingConfig(
@@ -259,6 +313,7 @@ class BrandingDefaults(
     val hasRvxSettingsPreference: Boolean,
     val iconChoices: List<Choice>,
     val nameChoices: List<Choice>,
+    val splashChoices: List<Choice>,
 )
 
 fun PatchRuntime.applyCustomBranding(
@@ -266,18 +321,21 @@ fun PatchRuntime.applyCustomBranding(
     customName: String? = null,
     customIcon: OptionPath? = null,
     appIcon: String = "original",
+    includedIconKeys: Set<String>,
 ): BrandingDefaults {
     require(config.namePresetLabels.size == 4) {
         "Custom branding expects four preset app names."
     }
-
-    resources.copyResources("shared/custombranding", "drawable", "revanced_settings_custom_checkmark.xml")
-    resources.copyResources("shared/custombranding", "layout", "morphe_icon_list_item.xml")
-
-    config.icons.filter { it.hasAdaptiveLayers }.forEach { icon ->
-        copyAdaptiveLayers(config, icon)
+    // Both the settings toolbar and the restart prompt resolve the current launcher here.
+    klass("app.reseam.runtime.RestartPromptKt").method("restart") {
+        params("Landroid/content/Context;")
+    }.before {
+        CustomBrandingPatch.prepareLauncherRestart(param(0))
     }
-    val preset = config.icons.find { it.key == appIcon }
+
+    val keptPresets = config.icons.filter { it.key == appIcon || it.key in includedIconKeys }
+    keptPresets.filter { it.hasAdaptiveLayers }.forEach { copyAdaptiveLayers(config, it) }
+    val preset = keptPresets.find { it.key == appIcon }
     val brandingIcon = copyCustomIcon(config, customIcon)
     val defaultIcon = when {
         appIcon == "original" -> "original"
@@ -295,10 +353,31 @@ fun PatchRuntime.applyCustomBranding(
             addBrandingDrawableFallback(notification, "@mipmap/${source.named(CUSTOM_ICON_KEY)}")
         }
     }
-    copyDynamicBrandingResources(config)
 
+    val keepStock = defaultIcon == "original" || "original" in includedIconKeys
+    val keepAllPacks = keepStock && keptPresets.size == config.icons.size
+    val pickerIcons = buildList {
+        if (keepStock) add(stockBrandingIcon)
+        addAll(keptPresets)
+        brandingIcon?.let(::add)
+    }
+    // Keep the old component names for a full catalog. A reduced catalog needs new ones so old
+    // enabled/disabled overrides cannot prevent its manifest-default alias from launching.
+    val runtimeIcons = if (keepAllPacks && brandingIcon == null) {
+        pickerIcons + BrandingIcon(CUSTOM_ICON_KEY, CUSTOM_ICON_LABEL, false)
+    } else {
+        pickerIcons
+    }
+    val nameIndex = defaultNameIndex(config, customName)
+    val aliasPrefix = if (keepAllPacks) "" else launcherAliasKeyPrefix(runtimeIcons, defaultIcon, nameIndex)
+    val splashDrawables = copyDynamicBrandingResources(config, keptPresets)
+    val splashIcons = pickerIcons.filter { it.key != "original" && !it.usesOfficialSplash && it.key in splashDrawables }
+    val splashChoices = listOf(
+        Choice(SAME_SPLASH, Verbatim("Same as app icon")),
+        Choice(STOCK_SPLASH, Verbatim("Stock (${config.originalNameFallback} splash)")),
+    ) + splashIcons.map { Choice(it.key, Verbatim(it.label)) }
     val originalName = findOriginalAppName(config)
-    addBrandingResources(config, originalName, customName, brandingIcon != null, defaultIcon)
+    addBrandingResources(config, originalName, customName, defaultIcon, pickerIcons, splashChoices, aliasPrefix)
     val aliasNameLabels = config.namePresetLabels + (customName ?: CUSTOM_ICON_LABEL)
 
     // Finds the RVX entry without replacing YouTube's version-specific preference implementation.
@@ -310,7 +389,7 @@ fun PatchRuntime.applyCustomBranding(
                 document.root.descendants().any { preferenceKey(it) == config.settingsPreferenceKey }
             }
         }
-    if (hasRvxSettingsPreference) copyRvxSettingsIcons(config)
+    if (hasRvxSettingsPreference) copyRvxSettingsIcons(config, keptPresets)
 
     val launcherTheme = manifest.edit {
         val application = findByTag("application").single()
@@ -319,8 +398,7 @@ fun PatchRuntime.applyCustomBranding(
             "Could not find the main activity theme"
         }
     }
-    val systemSplashIconKeys = (config.icons.map { it.key } + CUSTOM_ICON_KEY).distinct()
-    addLauncherSplashStyles(launcherTheme, systemSplashIconKeys)
+    addLauncherSplashStyles(launcherTheme, splashDrawables + (STOCK_SPLASH to "@mipmap/${config.originalLauncherIconName}"))
 
     manifest.edit {
         val application = findByTag("application").single()
@@ -345,27 +423,25 @@ fun PatchRuntime.applyCustomBranding(
 
         // This entry must remain a standard activity. Inheriting the host's singleTask launch mode
         // prevents its forwarded MainActivity intent from opening in the current launcher task.
-        application.appendChild(createElement("activity").apply {
-            this["android:name"] = SPLASHLESS_LAUNCHER_ACTIVITY_CLASS_NAME
-            this["android:theme"] = "@style/${BrandingResource.SPLASHLESS_LAUNCHER_STYLE.resourceName}"
-            this["android:exported"] = "false"
-            this["android:noHistory"] = "true"
-        })
+        if (config.useSplashlessLauncherActivity) {
+            application.appendChild(createElement("activity").apply {
+                this["android:name"] = SPLASHLESS_LAUNCHER_ACTIVITY_CLASS_NAME
+                this["android:theme"] = "@style/${BrandingResource.SPLASHLESS_LAUNCHER_STYLE.resourceName}"
+                this["android:exported"] = "false"
+                this["android:noHistory"] = "true"
+            })
+        }
 
-        // Always retain the custom aliases. Removing an alias that was enabled by a previous
-        // installation can make the application impossible to launch until it is uninstalled.
-        val customAliasIcon = brandingIcon ?: BrandingIcon(CUSTOM_ICON_KEY, CUSTOM_ICON_LABEL, false)
-        val runtimeIcons =
-            listOf(BrandingIcon("original", "Stock", false)) + config.icons + customAliasIcon
         val nameCount = aliasNameLabels.size
-        val defaultNameIndex = if (customName != null) nameCount else 1
+        val defaultLaunchDirectly = config.useSplashlessLauncherActivity && defaultIcon != STOCK_SPLASH &&
+            defaultIcon !in splashDrawables
 
         fun addAlias(icon: BrandingIcon, nameIndex: Int, useSystemSplash: Boolean) {
             val suffix = if (useSystemSplash) SYSTEM_SPLASH_ALIAS_SUFFIX else ""
             val alias = createElement("activity-alias").apply {
-                this["android:name"] = ".morphe_${icon.key}_$nameIndex$suffix"
-                this["android:enabled"] =
-                    (!useSystemSplash && icon.key == defaultIcon && nameIndex == defaultNameIndex).toString()
+                this["android:name"] = ".morphe_$aliasPrefix${icon.key}_$nameIndex$suffix"
+                this["android:enabled"] = (useSystemSplash == defaultLaunchDirectly &&
+                    icon.key == defaultIcon && nameIndex == defaultNameIndex(config, customName)).toString()
                 this["android:exported"] = "true"
                 this["android:icon"] = "@mipmap/${iconResourceName(config, icon)}"
                 this["android:label"] = nameResourceName(nameIndex, originalName, aliasNameLabels)
@@ -417,19 +493,21 @@ fun PatchRuntime.applyCustomBranding(
 
     return BrandingDefaults(
         defaultIcon,
-        defaultNameIndex(config, customName),
+        nameIndex,
         hasRvxSettingsPreference,
-        iconEntries(config, brandingIcon != null).map { Choice(it.key, Verbatim(it.label)) },
+        pickerIcons.map { Choice(it.key, Verbatim(it.label)) },
         nameLabels(config, customName).mapIndexed { index, label -> Choice((index + 1).toString(), Verbatim(label)) },
+        splashChoices,
     )
 }
 
 private fun nameLabels(config: CustomBrandingConfig, customName: String?) =
     config.namePresetLabels + listOfNotNull(customName?.let { CUSTOM_ICON_LABEL })
 
-private fun iconEntries(config: CustomBrandingConfig, hasCustomIcon: Boolean) =
-    listOf(BrandingIcon("original", "Stock", false)) + config.icons +
-        if (hasCustomIcon) listOf(BrandingIcon(CUSTOM_ICON_KEY, CUSTOM_ICON_LABEL, true)) else emptyList()
+private fun launcherAliasKeyPrefix(icons: List<BrandingIcon>, defaultIcon: String, defaultNameIndex: Int): String {
+    val identity = icons.joinToString(",") { it.key } + ":$defaultIcon:$defaultNameIndex"
+    return UUID.nameUUIDFromBytes(identity.encodeToByteArray()).toString().replace("-", "") + "_"
+}
 
 private fun defaultNameIndex(config: CustomBrandingConfig, customName: String?) =
     if (customName != null) config.namePresetLabels.size + 1 else 1
@@ -733,6 +811,11 @@ private fun PatchRuntime.copyAdaptiveLayers(
     config: CustomBrandingConfig,
     icon: BrandingIcon,
 ) {
+    if (icon == reseamBrandingIcon) {
+        copyReseamAdaptiveLayers()
+        return
+    }
+
     val sourceDirectory = "${config.resourceRoot}/branding/${icon.key}/launcher"
 
     mipmapDirectories.forEach { density ->
@@ -747,6 +830,12 @@ private fun PatchRuntime.copyAdaptiveLayers(
             "mipmap-$density",
             config.adaptiveForegroundFileName,
             IconResource.ADAPTIVE_FOREGROUND.named(icon.key),
+        )
+        copyBundledResource(
+            sourceDirectory,
+            "mipmap-$density",
+            config.originalLauncherIconName,
+            IconResource.LAUNCHER.named(icon.key),
         )
     }
 
@@ -779,16 +868,51 @@ private fun PatchRuntime.copyAdaptiveLayers(
     )
 }
 
-private fun PatchRuntime.addAdaptiveIcon(name: String, background: String, foreground: String, monochrome: String?) {
-    val monochromeLayer = monochrome?.let { "<monochrome android:drawable=\"@drawable/$it\" />" }.orEmpty()
+private fun PatchRuntime.copyReseamAdaptiveLayers() {
+    val launcher = "$RESEAM_RESOURCE_ROOT/launcher"
+    val key = reseamBrandingIcon.key
+    val background = IconResource.ADAPTIVE_BACKGROUND.named(key)
+    val foreground = IconResource.ADAPTIVE_FOREGROUND.named(key)
+    val monochrome = IconResource.ADAPTIVE_MONOCHROME.named(key)
+    addResourceFile("drawable", background, "xml", bundledResource(launcher, "drawable/reseam_adaptive_background.xml"))
+    addResourceFile("drawable", foreground, "xml", bundledResource(launcher, "drawable/reseam_adaptive_foreground.xml"))
     addResourceFile(
-        "mipmap-anydpi",
+        "drawable", monochrome, "xml",
+        bundledResource("$RESEAM_RESOURCE_ROOT/monochrome", "drawable/reseam_adaptive_monochrome.xml"),
+    )
+    addResourceFile(
+        "drawable", IconResource.NOTIFICATION.named(key), "xml",
+        bundledResource("$RESEAM_RESOURCE_ROOT/notification", "drawable/reseam_notification_icon.xml"),
+    )
+    val launcherName = IconResource.LAUNCHER.named(key)
+    mipmapDirectories.forEach { density ->
+        copyBundledResource(launcher, "mipmap-$density", "reseam_launcher", launcherName)
+    }
+    addAdaptiveIcon(launcherName, background, foreground, monochrome, "drawable", RESEAM_LAYER_INSET)
+}
+
+private fun PatchRuntime.addAdaptiveIcon(
+    name: String,
+    background: String,
+    foreground: String,
+    monochrome: String?,
+    layerType: String = "mipmap",
+    inset: String? = null,
+) {
+    fun layer(tag: String, reference: String) = if (inset == null) {
+        """<$tag android:drawable="$reference" />"""
+    } else {
+        """<$tag><inset android:drawable="$reference" android:inset="$inset" /></$tag>"""
+    }
+    val monochromeLayer = monochrome?.let { layer("monochrome", "@drawable/$it") }.orEmpty()
+    addResourceFile(
+        if (inset == null) "mipmap-anydpi" else "mipmap-anydpi-v26",
         name,
         "xml",
         """<?xml version="1.0" encoding="utf-8"?>
             <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-                <background android:drawable="@mipmap/$background" />
-                <foreground android:drawable="@mipmap/$foreground" />
+                <background android:drawable="@$layerType/$background" />
+                ${layer("foreground", "@$layerType/$foreground")}
                 $monochromeLayer
             </adaptive-icon>
         """.trimIndent().encodeToByteArray(),
@@ -796,12 +920,12 @@ private fun PatchRuntime.addAdaptiveIcon(name: String, background: String, foreg
 }
 
 /** Copies icon-specific header and splash resources to stable names consumed by the extension. */
-private fun PatchRuntime.copyDynamicBrandingResources(config: CustomBrandingConfig) {
-    val dynamicHeaderIcons = config.icons.filter {
-        it.hasAdaptiveLayers && it.key != config.originalSettingsIconKey
-    }
-
-    dynamicHeaderIcons.forEach { icon ->
+private fun PatchRuntime.copyDynamicBrandingResources(
+    config: CustomBrandingConfig,
+    icons: List<BrandingIcon>,
+): Map<String, String> {
+    if (reseamBrandingIcon in icons) copyReseamHeaders(config)
+    icons.filter { it.hasAdaptiveLayers && !it.usesOfficialSplash }.forEach { icon ->
         val headerDirectory = "${config.resourceRoot}/branding/${icon.key}/header"
         config.dynamicHeaderResourceNames.forEach { resourceName ->
             drawableDirectories.forEach { directory ->
@@ -826,17 +950,31 @@ private fun PatchRuntime.copyDynamicBrandingResources(config: CustomBrandingConf
         }
     }
 
-    val splashResourceName = config.dynamicSplashResourceName ?: return
-    config.icons.forEach { icon ->
-        val splashDirectory = "${config.resourceRoot}/branding/${icon.key}/splash"
+    val splashResourceName = config.dynamicSplashResourceName ?: return emptyMap()
+    fun copySplash(sourceKey: String, targetKey: String) {
+        val splashDirectory = "${config.resourceRoot}/branding/$sourceKey/splash"
         val animatedVector = bundledResourceOrNull(splashDirectory, "drawable/avd_anim.xml")
+        val themed = sourceKey in config.themedSplashIconKeys
+        bundledResourceOrNull(splashDirectory, "drawable/avd_preview.xml")?.decodeToString()?.let { preview ->
+            fun addPreview(suffix: String, color: String?) {
+                addResourceFile(
+                    "drawable", IconResource.SPLASH_PREVIEW.named("$targetKey$suffix"), "xml",
+                    rewriteDrawableReferences(preview, emptyMap(), color).encodeToByteArray(),
+                )
+            }
+            addPreview("", null)
+            if (themed) {
+                addPreview("_light", SPLASH_LIGHT_TEXT_COLOR)
+                addPreview("_dark", SPLASH_DARK_TEXT_COLOR)
+            }
+        }
 
         if (animatedVector != null) {
             copyAnimatedVectorSplash(
                 splashDirectory,
                 animatedVector.decodeToString(),
-                icon.key,
-                icon.key in config.themedSplashIconKeys,
+                targetKey,
+                themed,
             )
         } else {
             config.dynamicSplashResourceDirectories.forEach { directory ->
@@ -844,8 +982,69 @@ private fun PatchRuntime.copyDynamicBrandingResources(config: CustomBrandingConf
                     splashDirectory,
                     directory,
                     splashResourceName,
-                    IconResource.SPLASH.named(icon.key),
+                    IconResource.SPLASH.named(targetKey),
                 )
+            }
+        }
+    }
+
+    val artworkIcons = icons.filterNot(BrandingIcon::usesOfficialSplash)
+    artworkIcons.forEach { copySplash(it.key, it.key) }
+    val officialIcons = icons.filter(BrandingIcon::usesOfficialSplash)
+    val fallbackName = if (officialIcons.isNotEmpty()) {
+        val stockKey = config.originalSettingsIconKey
+        val fallbackKey = if (artworkIcons.any { it.key == stockKey }) stockKey else {
+            "launcher_only_fallback".also { copySplash(stockKey, it) }
+        }
+        IconResource.SPLASH.named(fallbackKey).takeIf { resources.exists("drawable", it) }
+    } else {
+        null
+    }
+    return buildMap {
+        for (key in icons.map { it.key } + CUSTOM_ICON_KEY) {
+            val splash = IconResource.SPLASH.named(key)
+            if (resources.exists("drawable", splash)) put(key, "@drawable/$splash")
+        }
+        if (fallbackName != null) {
+            officialIcons.forEach { icon ->
+                resources.addString("${CUSTOM_BRANDING_RESOURCE_PREFIX}splash_fallback_${icon.key}", fallbackName)
+                put(icon.key, "@drawable/$fallbackName")
+            }
+        }
+    }
+}
+
+private fun PatchRuntime.copyReseamHeaders(config: CustomBrandingConfig) {
+    val foreground = IconResource.ADAPTIVE_FOREGROUND.named(reseamBrandingIcon.key)
+    if (!config.dynamicHeaderUsesThemes) {
+        val stock = listOf("action_bar_logo_ringo2", "action_bar_logo")
+            .firstOrNull { resources.exists("drawable", it) } ?: return
+        val header = """
+            <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+                <item android:width="48dp" android:height="48dp" android:gravity="center_vertical"
+                    android:drawable="@drawable/$foreground" />
+                <item android:left="42dp" android:gravity="left|center_vertical"
+                    android:drawable="@drawable/$stock" />
+            </layer-list>
+        """.trimIndent()
+        addResourceFile("drawable", IconResource.HEADER.named("reseam_action_bar_logo"), "xml", header.encodeToByteArray())
+        return
+    }
+
+    val directory = "${config.resourceRoot}/branding/reseam/header"
+    for (layout in listOf("", "ringo2_")) {
+        for (theme in listOf("light", "dark")) {
+            val base = "yt_${layout}wordmark_header_$theme"
+            val template = bundledResource(directory, "drawable/reseam_header_$layout$theme.xml")
+                .decodeToString().replace("@drawable/reseam_adaptive_foreground", "@drawable/$foreground")
+            for (premium in listOf("", "premium_")) {
+                val stock = "yt_$layout${premium}wordmark_header_$theme"
+                if (!resources.exists("drawable", stock)) continue
+                val header = if (premium.isEmpty()) template else {
+                    template.replace("@drawable/$base", "@drawable/$stock")
+                        .replace("android:width=\"122dp\"", "android:width=\"129dp\"")
+                }
+                addResourceFile("drawable", IconResource.HEADER.named("reseam_$stock"), "xml", header.encodeToByteArray())
             }
         }
     }
@@ -971,7 +1170,7 @@ val customBrandingSplashThemePatch = patch {
  */
 private fun PatchRuntime.addLauncherSplashStyles(
     parent: String,
-    systemSplashIconKeys: List<String>,
+    splashDrawables: Map<String, String>,
 ) {
     val styleName = BrandingResource.SPLASHLESS_LAUNCHER_STYLE.resourceName
 
@@ -998,17 +1197,14 @@ private fun PatchRuntime.addLauncherSplashStyles(
         this["android:backgroundDimEnabled"] = "false"
     }
 
-    systemSplashIconKeys.forEach { iconKey ->
-        val hasSplashResource = resources.exists("drawable", IconResource.SPLASH.named(iconKey))
+    splashDrawables.forEach { (iconKey, drawable) ->
+        val customSplash = iconKey != STOCK_SPLASH
         val splashItems = buildMap {
-            put(
-                "android:windowSplashScreenAnimatedIcon",
-                if (hasSplashResource) "@drawable/${IconResource.SPLASH.named(iconKey)}" else "@android:color/transparent",
-            )
+            put("android:windowSplashScreenAnimatedIcon", drawable)
             put("android:windowSplashScreenBrandingImage", "@android:color/transparent")
             put("android:windowSplashScreenIconBackgroundColor", "@android:color/transparent")
-            put("android:windowSplashScreenAnimationDuration", if (hasSplashResource) "1000" else "0")
-            if (hasSplashResource) put("android:windowSplashScreenBehavior", "icon_preferred")
+            put("android:windowSplashScreenAnimationDuration", if (customSplash) "1000" else "0")
+            if (customSplash) put("android:windowSplashScreenBehavior", "icon_preferred")
         }
         val systemStyle = SystemSplashStyle(systemSplashStyleName(iconKey), splashItems)
 
@@ -1024,19 +1220,23 @@ private fun systemSplashStyleName(iconKey: String) =
     "${BrandingResource.SYSTEM_SPLASH_STYLE.resourceName}_$iconKey"
 
 /** Copies an optional dedicated settings icon, otherwise uses that preset's launcher at runtime. */
-private fun PatchRuntime.copyRvxSettingsIcons(config: CustomBrandingConfig) {
+private fun PatchRuntime.copyRvxSettingsIcons(config: CustomBrandingConfig, icons: List<BrandingIcon>) {
     fun copy(sourceIconKey: String, targetIconKey: String) {
         val targetResourceName = IconResource.RVX_SETTINGS.named(targetIconKey)
-        val source = bundledResourceOrNull(
-            "${config.resourceRoot}/branding/$sourceIconKey/settings",
-            "drawable/${config.settingsIconFileName}.xml",
-        )
+        val source = if (sourceIconKey == reseamBrandingIcon.key) {
+            bundledResourceOrNull("$RESEAM_RESOURCE_ROOT/settings", "drawable/reseam_settings_icon.xml")
+        } else {
+            bundledResourceOrNull(
+                "${config.resourceRoot}/branding/$sourceIconKey/settings",
+                "drawable/${config.settingsIconFileName}.xml",
+            )
+        }
         if (source == null) addRvxSettingsIconFallback(targetResourceName)
         else addResourceFile("drawable", targetResourceName, "xml", source)
     }
 
     copy(config.originalSettingsIconKey, "original")
-    config.icons.forEach { icon -> copy(icon.key, icon.key) }
+    icons.forEach { icon -> copy(icon.key, icon.key) }
 }
 
 /** Adds the runtime wrapper used when a launcher is the only available branding icon. */
@@ -1153,7 +1353,11 @@ private fun PatchRuntime.copyBundledResource(
     directory: String,
     sourceName: String,
     targetName: String,
-) = addResourceFile(directory, targetName, "png", bundledResource(sourceDirectory, "$directory/$sourceName.png"))
+) {
+    bundledResourceOrNull(sourceDirectory, "$directory/$sourceName.png")?.let {
+        addResourceFile(directory, targetName, "png", it)
+    }
+}
 
 /** Adds resource [copy] of [type] with the compiled file of resource [source]. */
 private fun PatchRuntime.copyResourceFile(type: String, source: String, copy: String) {
@@ -1185,11 +1389,12 @@ private fun PatchRuntime.addBrandingResources(
     config: CustomBrandingConfig,
     originalName: String,
     customName: String?,
-    hasCustomIcon: Boolean,
     defaultIcon: String,
+    iconEntries: List<BrandingIcon>,
+    splashChoices: List<Choice>,
+    aliasPrefix: String,
 ) {
     val nameLabels = nameLabels(config, customName)
-    val iconEntries = iconEntries(config, hasCustomIcon)
 
     resources.addString(BrandingResource.ORIGINAL_APP_NAME.resourceName, originalName)
     // Keep the generated defaults aligned with YouTubeSharedSettings. A value equal to a
@@ -1201,12 +1406,16 @@ private fun PatchRuntime.addBrandingResources(
     resources.addString(BrandingResource.DEFAULT_NAME_INDEX.resourceName, defaultNameIndex(config, customName).toString())
     resources.addString(BrandingResource.MAIN_ACTIVITY.resourceName, config.mainActivityName)
     resources.addString(BrandingResource.ORIGINAL_LAUNCHER.resourceName, config.originalLauncherIconName)
+    if (aliasPrefix.isNotEmpty()) resources.addString(BrandingResource.ALIAS_KEY_PREFIX.resourceName, aliasPrefix)
+    if (config.useSplashlessLauncherActivity) {
+        resources.addString(BrandingResource.USES_SPLASHLESS_LAUNCHER.resourceName, "true")
+    }
     config.applicationNameKeys.forEach { key -> resources.addString(key, originalName) }
 
     resources.setStringArray("morphe_custom_branding_name_entries", nameLabels)
-    resources.setStringArray("morphe_custom_branding_name_entry_values", nameLabels.indices.map { (it + 1).toString() })
     resources.setStringArray("morphe_custom_branding_icon_entries", iconEntries.map { it.label })
     resources.setStringArray("morphe_custom_branding_icon_entry_values", iconEntries.map { it.key })
+    resources.setStringArray("morphe_custom_branding_splash_icon_entry_values", splashChoices.map { it.value })
 }
 
 private fun iconResourceName(

@@ -18,6 +18,10 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.widget.ImageView;
+import android.view.View;
+import android.widget.LinearLayout;
+import app.morphe.extension.youtube.settings.icons.SettingsIcons;
+import app.morphe.extension.youtube.settings.icons.SettingsIconStyle;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -99,6 +103,18 @@ public class FixPreferenceIconPatch {
 
     /** Returns the selected branding icon for the RVX settings entry. */
     public static int getRvxSettingsIconResourceIdentifier() {
+        int branding = getBrandingIconResourceIdentifier();
+        return branding == 0 ? SettingsIcons.getRvxEntryIconIdentifier(false) : branding;
+    }
+
+    private static int getRvxSettingsCairoIconResourceIdentifier() {
+        int branding = getBrandingIconResourceIdentifier();
+        return branding == 0 ? SettingsIcons.getRvxEntryIconIdentifier(true) : branding;
+    }
+
+    private static int getBrandingIconResourceIdentifier() {
+        if (SettingsIcons.style() == SettingsIconStyle.YOUTUBE) return 0;
+
         if (!YouTubeSharedSettings.customBrandingApplyToRvxSettings.getValue()) {
             return 0;
         }
@@ -117,6 +133,9 @@ public class FixPreferenceIconPatch {
      */
     @SuppressLint("AppCompatCustomView")
     public static final class RvxSettingsIconView extends ImageView {
+        // ImageView can call an overridden setter from its constructor, before the view is ready.
+        private final boolean initialized = true;
+
         public RvxSettingsIconView(Context context) {
             super(context);
         }
@@ -130,17 +149,37 @@ public class FixPreferenceIconPatch {
         }
 
         @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            int id = getRvxSettingsCairoIconResourceIdentifier();
+            if (id != 0) super.setImageResource(id);
+            if (!SettingsIcons.style().stockSize || !(getLayoutParams() instanceof LinearLayout.LayoutParams params)
+                    || !(getParent() instanceof View row)) return;
+
+            float density = getResources().getDisplayMetrics().density;
+            int size = Math.round(24 * density);
+            int inset = Math.round(18 * density);
+            params.width = size;
+            params.height = size;
+            params.setMarginStart(0);
+            params.setMarginEnd(inset);
+            setLayoutParams(params);
+            setClipToOutline(false);
+            row.setPaddingRelative(inset, row.getPaddingTop(), row.getPaddingEnd(), row.getPaddingBottom());
+        }
+
+        @Override
         public void setImageResource(int resourceId) {
-            int selectedResource = getRvxSettingsIconResourceIdentifier();
+            int selectedResource = initialized ? getRvxSettingsCairoIconResourceIdentifier() : 0;
             super.setImageResource(selectedResource == 0 ? resourceId : selectedResource);
         }
 
         @Override
         public void setImageDrawable(Drawable drawable) {
-            int selectedResource = getRvxSettingsIconResourceIdentifier();
+            int selectedResource = initialized ? getRvxSettingsCairoIconResourceIdentifier() : 0;
             super.setImageDrawable(selectedResource == 0
                     ? drawable
-                    : getResources().getDrawable(selectedResource));
+                    : getContext().getDrawable(selectedResource));
         }
     }
 
@@ -173,6 +212,7 @@ public class FixPreferenceIconPatch {
             return 0;
         }
 
-        return ResourceUtils.getDrawableIdentifier(drawableName);
+        int icon = SettingsIcons.getIconIdentifier(preferenceKey);
+        return icon != 0 ? icon : ResourceUtils.getDrawableIdentifier(drawableName);
     }
 }

@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -47,9 +48,11 @@ import app.morphe.patches.shared.layout.branding.CustomBrandingConfig
 import app.morphe.patches.shared.layout.branding.NotificationBuilderFingerprintMatch0
 import app.morphe.patches.shared.layout.branding.NotificationBuilderFingerprintMatch2
 import app.morphe.patches.shared.layout.branding.NotificationIconFingerprintMatch1
+import app.morphe.patches.shared.layout.branding.addBrandingIconPackOptions
 import app.morphe.patches.shared.layout.branding.applyCustomBranding
 import app.morphe.patches.shared.layout.branding.customBrandingSplashThemePatch
 import app.morphe.patches.shared.layout.branding.installYouTubeRvxSettingsIconLayout
+import app.morphe.patches.shared.layout.branding.reseamBrandingIcon
 import app.morphe.patches.shared.mainactivity.injectOnCreateMethodCall
 import app.morphe.patches.shared.mapping.ResourceType
 import app.morphe.patches.shared.mapping.getResourceId
@@ -93,6 +96,8 @@ private val availableIcon = listOf(
     BrandingIcon("mmt_pink", "MMT Pink", true),
     BrandingIcon("mmt_turquoise", "MMT Turquoise", true),
     BrandingIcon("mmt_yellow", "MMT Yellow", true),
+    reseamBrandingIcon,
+    BrandingIcon("revanced", "ReVanced", true, usesOfficialSplash = true),
     BrandingIcon("revancify_blue", "Revancify Blue", true),
     BrandingIcon("revancify_red", "Revancify Red", true),
     BrandingIcon("squid_game", "Squid Game", true),
@@ -119,6 +124,8 @@ private val iconOptionLabels = mapOf(
     "mmt_turquoise" to YouTubePatchStrings.customBrandingAppIconMmtTurquoise,
     "mmt_yellow" to YouTubePatchStrings.customBrandingAppIconMmtYellow,
     "revancify_blue" to YouTubePatchStrings.customBrandingAppIconRevancifyBlue,
+    "reseam" to YouTubePatchStrings.customBrandingAppIconReseam,
+    "revanced" to YouTubePatchStrings.customBrandingAppIconRevanced,
     "revancify_red" to YouTubePatchStrings.customBrandingAppIconRevancifyRed,
     "squid_game" to YouTubePatchStrings.customBrandingAppIconSquidGame,
     "vanced_black" to YouTubePatchStrings.customBrandingAppIconVancedBlack,
@@ -183,6 +190,12 @@ internal val customBrandingBytecodePatch = patch {
             next { opcode(Opcode.MOVE_RESULT_OBJECT) }.overrideResult { CustomBrandingPatch.getApplicationName(it) }
         }
 
+        // Resolve the Reseam overlay against the original activity theme before the resolver reuses its registers.
+        attributeResolverFingerprint.before {
+            val header = CustomBrandingPatch.getReseamHeaderDrawable(param(0), param(1))
+            whenNotNull(header) { returnValue(header) }
+        }
+
         // All supported YouTube versions funnel premium and non-premium wordmarks through this
         // shared resolver. Wrapping each return covers every header caller without modifying its
         // registers. The extension leaves unrelated drawable attributes untouched.
@@ -237,6 +250,7 @@ val customBrandingPatch = patch(CUSTOM_BRANDING_FOR_YOUTUBE.title) {
         title = YouTubePatchStrings.customBrandingCustomIcon,
         description = YouTubePatchStrings.customBrandingCustomIconDescription,
     )
+    val iconPackOptions = addBrandingIconPackOptions(availableIcon)
 
     dependsOn(
         settingsPatch,
@@ -253,8 +267,10 @@ val customBrandingPatch = patch(CUSTOM_BRANDING_FOR_YOUTUBE.title) {
             options.getOrNull(customNameOption)?.trim()?.takeIf { it.isNotEmpty() },
             options.getOrNull(customIconOption),
             options[appIconOption],
+            includedIconKeys = iconPackOptions.filterValues { options[it] }.keys,
         )
         rows.show(YouTubeSharedSettings.customBrandingIcon.copy(default = defaults.icon, choices = defaults.iconChoices))
+        rows.show(YouTubeSharedSettings.customBrandingSplashIcon.copy(choices = defaults.splashChoices))
         rows.show(YouTubeSharedSettings.customBrandingName.copy(default = defaults.nameIndex.toString(), choices = defaults.nameChoices))
         rows.show(YouTubeSharedSettings.customBrandingApplyToRvxSettings.copy(default = defaults.icon != "original"))
         installYouTubeRvxSettingsIconLayout()

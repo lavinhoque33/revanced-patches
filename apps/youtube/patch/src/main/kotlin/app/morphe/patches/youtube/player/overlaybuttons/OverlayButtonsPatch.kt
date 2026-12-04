@@ -195,6 +195,7 @@ val overlayButtonsPatch = patch(OVERLAY_BUTTONS.title) {
         sharedResourceIdPatch,
         settingsPatch,
     )
+    dependsOn(app.morphe.patches.youtube.player.icons.shortsClearScreenIconResourcePatch)
 
     settings(youtubeSettings) { rows.sections() }
 

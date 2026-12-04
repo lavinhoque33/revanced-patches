@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -52,6 +53,7 @@ import app.morphe.patches.music.utils.patch.PatchList.CUSTOM_BRANDING_FOR_YOUTUB
 import app.morphe.patches.music.utils.playservice.is_7_06_or_greater
 import app.morphe.patches.music.utils.playservice.is_7_27_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
+import app.morphe.patches.music.utils.resourceid.actionBarLogo
 import app.morphe.patches.music.utils.resourceid.actionBarLogoRingo2
 import app.morphe.patches.music.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.music.utils.resourceid.ytmLogoRingo2
@@ -64,9 +66,11 @@ import app.morphe.patches.shared.layout.branding.CustomBrandingConfig
 import app.morphe.patches.shared.layout.branding.NotificationBuilderFingerprintMatch0
 import app.morphe.patches.shared.layout.branding.NotificationBuilderFingerprintMatch2
 import app.morphe.patches.shared.layout.branding.NotificationIconFingerprintMatch1
+import app.morphe.patches.shared.layout.branding.addBrandingIconPackOptions
 import app.morphe.patches.shared.layout.branding.applyCustomBranding
 import app.morphe.patches.shared.layout.branding.customBrandingSplashThemePatch
 import app.morphe.patches.shared.layout.branding.installDynamicRvxSettingsIcon
+import app.morphe.patches.shared.layout.branding.reseamBrandingIcon
 import app.morphe.patches.shared.mainactivity.injectOnCreateMethodCall
 import app.reseam.patch.after
 import app.reseam.patch.before
@@ -94,6 +98,8 @@ private val availableIcon = listOf(
     BrandingIcon("mmt_pink", "MMT Pink", true),
     BrandingIcon("mmt_turquoise", "MMT Turquoise", true),
     BrandingIcon("mmt_yellow", "MMT Yellow", true),
+    reseamBrandingIcon,
+    BrandingIcon("revanced", "ReVanced", true, usesOfficialSplash = true),
     BrandingIcon("revancify_blue", "Revancify Blue", true),
     BrandingIcon("revancify_red", "Revancify Red", true),
     BrandingIcon("vanced_black", "Vanced Black", true),
@@ -112,6 +118,8 @@ private val iconOptionLabels = mapOf(
     "mmt_pink" to MusicPatchStrings.customBrandingAppIconMmtPink,
     "mmt_turquoise" to MusicPatchStrings.customBrandingAppIconMmtTurquoise,
     "mmt_yellow" to MusicPatchStrings.customBrandingAppIconMmtYellow,
+    "reseam" to MusicPatchStrings.customBrandingAppIconReseam,
+    "revanced" to MusicPatchStrings.customBrandingAppIconRevanced,
     "revancify_blue" to MusicPatchStrings.customBrandingAppIconRevancifyBlue,
     "revancify_red" to MusicPatchStrings.customBrandingAppIconRevancifyRed,
     "vanced_black" to MusicPatchStrings.customBrandingAppIconVancedBlack,
@@ -158,22 +166,25 @@ internal val changeHeaderBytecodePatch = patch {
     dependsOn(sharedResourceIdPatch, versionCheckPatch)
 
     execute {
-        if (!is_7_06_or_greater) return@execute
-        if (actionBarLogoRingo2 == -1L || ytmLogoRingo2 == -1L) {
-            log.warn("Target resource not found!")
+        val drawableId = when {
+            !is_7_06_or_greater -> actionBarLogo
+            is_7_27_or_greater && ytmLogoRingo2 != -1L -> actionBarLogoRingo2
+            else -> return@execute
+        }
+        if (drawableId == -1L) {
+            log.warn("Custom Music header: no action bar logo resource. Keeping the stock header.")
             return@execute
         }
-        if (is_7_27_or_greater) {
-            methods("action_bar_logo_ringo2 users") { literals(actionBarLogoRingo2) }
-                .points("action_bar_logo_ringo2 loads") {
-                    opcode(Opcode.CONST)
-                    literal(actionBarLogoRingo2)
+        methods("action bar logo users") { literals(drawableId) }
+            .points("action bar logo loads") {
+                opcode(Opcode.CONST)
+                literal(drawableId)
+            }
+            .forEach {
+                captureAs("drawableId", "I").after {
+                    capture("drawableId").assign(GeneralPatch.getHeaderDrawableId(capture("drawableId")))
                 }
-                .forEach {
-                    captureAs("drawableId", "I").after {
-                        capture("drawableId").assign(GeneralPatch.getHeaderDrawableId(capture("drawableId")))
-                    }
-                }
+            }
         }
     }
 }
@@ -229,6 +240,7 @@ val customBrandingPatch = patch(CUSTOM_BRANDING_FOR_YOUTUBE_MUSIC.title) {
         title = MusicPatchStrings.customBrandingCustomIcon,
         description = MusicPatchStrings.customBrandingCustomIconDescription,
     )
+    val iconPackOptions = addBrandingIconPackOptions(availableIcon)
 
     dependsOn(
         settingsPatch,
@@ -246,11 +258,16 @@ val customBrandingPatch = patch(CUSTOM_BRANDING_FOR_YOUTUBE_MUSIC.title) {
             options.getOrNull(customNameOption)?.trim()?.takeIf { it.isNotEmpty() },
             options.getOrNull(customIconOption),
             options[appIconOption],
+            includedIconKeys = iconPackOptions.filterValues { options[it] }.keys,
         )
 
         rows.show(CategoryType.GENERAL, YouTubeSharedSettings.customBrandingName.copy(default = defaults.nameIndex.toString(), choices = defaults.nameChoices))
         rows.add(CategoryType.GENERAL, "morphe_settings_name")
         rows.show(CategoryType.GENERAL, YouTubeSharedSettings.customBrandingIcon.copy(default = defaults.icon, choices = defaults.iconChoices))
+        rows.show(
+            CategoryType.GENERAL,
+            YouTubeSharedSettings.customBrandingSplashIcon.copy(choices = defaults.splashChoices),
+        )
         rows.add(CategoryType.GENERAL, "morphe_custom_branding_splash_animation_size")
         if (defaults.hasRvxSettingsPreference) {
             installDynamicRvxSettingsIcon("revanced_settings_icon")

@@ -288,6 +288,7 @@ public class Utils {
     }
 
     public static void restartApp(@NonNull Context mContext) {
+        app.morphe.extension.shared.patches.CustomBrandingPatch.prepareLauncherRestart(mContext);
         String packageName = mContext.getPackageName();
         Intent intent = mContext.getPackageManager().getLaunchIntentForPackage(packageName);
         if (intent == null) return;

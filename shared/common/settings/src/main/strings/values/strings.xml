@@ -402,4 +402,8 @@ If you are a YouTube Premium user, this setting may not be required"</string>
     <string name="proxy_https_summary">Use HTTPS to connect to the proxy server instead of HTTP</string>
     <string name="proxy_port">Proxy port</string>
     <string name="proxy_port_summary">Port of the proxy server</string>
+    <string name="morphe_custom_branding_splash_icon_entry_same">Same as app icon</string>
+    <string name="morphe_custom_branding_splash_icon_entry_stock">Stock (app splash)</string>
+    <string name="morphe_custom_branding_splash_icon_title">Splash screen icon</string>
+    <string name="custom_branding_splash_icon">Splash screen icon</string>
 </resources>

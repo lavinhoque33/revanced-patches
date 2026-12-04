@@ -40,7 +40,6 @@
 
 package app.morphe.extension.youtube.patches.theme;
 
-import app.morphe.extension.shared.settings.YouTubeSharedSettings;
 import app.morphe.extension.youtube.settings.GeneralSettings;
 import app.morphe.extension.shared.settings.SettingValues;
 import android.annotation.SuppressLint;
@@ -83,6 +82,7 @@ import app.reseam.runtime.Export;
 
 @SuppressWarnings({"unused", "deprecation"})
 public final class ThemePatch {
+    public static final String DEFAULT_LIGHT_THEME = "white";
     public static final String DEFAULT_DARK_THEME = "stock";
     public static final String DEFAULT_DARK_THEME_CUSTOM_COLOR = "#FF000000";
     public static final String DEFAULT_LIGHT_THEME_CUSTOM_COLOR = "#FFFFFFFF";
@@ -263,7 +263,7 @@ public final class ThemePatch {
 
     private static void applySplashScreenTheme(Activity activity) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
-        if (CustomBrandingPatch.isSystemSplashEnabled(activity)) {
+        if (CustomBrandingPatch.persistsSplashTheme(activity)) {
             CustomBrandingPatch.updateSystemSplashTheme(activity);
             return;
         }
@@ -279,7 +279,7 @@ public final class ThemePatch {
                     : GeneralSettings.lightTheme.getValue();
             final boolean hideSplashIcon = GeneralSettings.disableSystemSplash.getValue()
                     || isSplashAnimationDisabled()
-                    || !"original".equals(YouTubeSharedSettings.customBrandingIcon.getValue());
+                    || CustomBrandingPatch.isCustomSplashSelected(activity);
             final String splashIconSuffix = hideSplashIcon
                     ? SPLASH_THEME_NO_ICON_SUFFIX
                     : "";
@@ -867,6 +867,6 @@ public final class ThemePatch {
      */
     private static boolean shouldDisableHostSplashAnimation() {
         return isSplashAnimationDisabled()
-                || !"original".equals(YouTubeSharedSettings.customBrandingIcon.getValue());
+                || CustomBrandingPatch.isCustomSplashSelected(Utils.getContext());
     }
 }

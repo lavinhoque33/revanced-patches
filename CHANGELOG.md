@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Ported launcher and splash branding, settings icon previews, and YouTube player icon styles to Reseam.
+
 ### Features
 
 * **YouTube and YouTube Music – Network proxy:** Adds an optional HTTP or HTTPS proxy for app and patch requests on

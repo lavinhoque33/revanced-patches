@@ -125,7 +125,13 @@ object YouTubeSettingsPages {
 
 object YouTubeSettingsLayout {
     val CUSTOM_BRANDING: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.themeSettings, SharedSettingsStrings.sectionAppThemeTitle, YouTubeSharedSettings.customBrandingName, YouTubeSharedSettings.settingsName, YouTubeSharedSettings.customBrandingIcon, YouTubeSharedSettings.customBrandingSplashAnimationSize, YouTubeSharedSettings.customBrandingUseAsSystemSplash, YouTubeSharedSettings.customBrandingApplyToRvxSettings),
+        section(
+            YouTubeSettingsPages.themeSettings, SharedSettingsStrings.sectionAppThemeTitle,
+            YouTubeSharedSettings.customBrandingName, YouTubeSharedSettings.settingsName,
+            YouTubeSharedSettings.customBrandingIcon, YouTubeSharedSettings.customBrandingSplashIcon,
+            YouTubeSharedSettings.customBrandingSplashAnimationSize, YouTubeSharedSettings.customBrandingUseAsSystemSplash,
+            YouTubeSharedSettings.customBrandingApplyToRvxSettings,
+        ),
     )
     val RUNTIME_THEME: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.themeSettings, SharedSettingsStrings.sectionAppThemeTitle, GeneralSettings.darkTheme, GeneralSettings.darkThemeCustomColor, GeneralSettings.lightTheme, GeneralSettings.lightThemeCustomColor, GeneralSettings.notificationDotColor),

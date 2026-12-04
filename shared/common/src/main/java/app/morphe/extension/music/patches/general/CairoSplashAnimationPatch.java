@@ -1,6 +1,7 @@
 package app.morphe.extension.music.patches.general;
 
-import app.morphe.extension.shared.settings.YouTubeSharedSettings;
+import app.morphe.extension.shared.patches.CustomBrandingPatch;
+import app.morphe.extension.shared.utils.Utils;
 import app.reseam.runtime.Export;
 
 import app.morphe.extension.music.settings.GeneralSettings;
@@ -12,6 +13,6 @@ public class CairoSplashAnimationPatch {
     public static boolean disableCairoSplashAnimation(boolean original) {
         return original
                 && !GeneralSettings.disableCairoSplashAnimation.getValue()
-                && "original".equals(YouTubeSharedSettings.customBrandingIcon.getValue());
+                && !CustomBrandingPatch.isCustomSplashSelected(Utils.getContext());
     }
 }

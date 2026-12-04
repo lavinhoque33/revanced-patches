@@ -3433,4 +3433,42 @@ Authorization is required to request translation with live voices for videos tha
     <string name="yandex_transcribe_subtitles_language">Yandex language</string>
     <string name="yandex_transcribe_subtitles_language_summary">"Target language for Yandex subtitles: Russian (ru), English (en), Kazakh (kk) or the app language (\'app\'). Other app languages are reached through Gemini translation (API key is required)"</string>
     <string name="yandex_transcribe_subtitles_summary">Use Yandex transcription instead of Gemini. Yandex is faster and more reliable. No API key is required</string>
+    <string name="morphe_player_icon_style_entry_auto">Automatic</string>
+    <string name="morphe_player_icon_style_entry_bold">Bold</string>
+    <string name="morphe_player_icon_style_entry_custom">Custom</string>
+    <string name="morphe_player_icon_style_entry_fluent" translatable="false">Fluent</string>
+    <string name="morphe_player_icon_style_entry_ionicons" translatable="false">Ionicons</string>
+    <string name="morphe_player_icon_style_entry_phosphor" translatable="false">Phosphor</string>
+    <string name="morphe_player_icon_style_entry_phosphor_duotone" translatable="false">Phosphor Duotone</string>
+    <string name="morphe_player_icon_style_entry_phosphor_fill" translatable="false">Phosphor Fill</string>
+    <string name="morphe_player_icon_style_entry_phosphor_light" translatable="false">Phosphor Light</string>
+    <string name="morphe_player_icon_style_entry_regular">Thin</string>
+    <string name="morphe_player_icon_style_entry_sharp" translatable="false">Sharp</string>
+    <string name="morphe_player_icon_style_summary">Changes the style of the player button icons. Restart the app to apply a new style</string>
+    <string name="morphe_player_icon_style_title">Player icon style</string>
+    <string name="revanced_settings_icon_apply_to_all_summary">Shows an icon on every setting. When off, only the settings that open a screen have one</string>
+    <string name="revanced_settings_icon_apply_to_all_title">Apply to all settings</string>
+    <string name="revanced_settings_icon_style_entry_bold">Bold</string>
+    <string name="revanced_settings_icon_style_entry_bold_stock">Bold (stock size)</string>
+    <string name="revanced_settings_icon_style_entry_regular">Regular</string>
+    <string name="revanced_settings_icon_style_entry_youtube">YouTube</string>
+    <string name="revanced_settings_icon_style_summary">The weight and size of the icons in the settings. YouTube uses the icons of the app where it has them</string>
+    <string name="revanced_settings_icon_style_title">Settings icon style</string>
+    <string name="revanced_settings_menu_icon_entry_extension">Extension</string>
+    <string name="revanced_settings_menu_icon_entry_gear">Gear</string>
+    <string name="revanced_settings_menu_icon_entry_revanced">ReVanced</string>
+    <string name="revanced_settings_menu_icon_entry_revanced_colored">ReVanced colored</string>
+    <string name="revanced_settings_menu_icon_entry_rvx_letters">RVX letters</string>
+    <string name="revanced_settings_menu_icon_entry_rvx_letters_bold">RVX letters bold</string>
+    <string name="revanced_settings_menu_icon_entry_yt_alt">YT alt</string>
+    <string name="revanced_settings_menu_icon_summary">The icon of the RVX entry in the settings of the app</string>
+    <string name="revanced_settings_menu_icon_title">RVX settings menu icon</string>
+    <string name="player_icon_style_summary">Changes the style of the player button icons. Restart the app to apply a new style</string>
+    <string name="player_icon_style">Player icon style</string>
+    <string name="menu_icon_summary">The icon of the RVX entry in the settings of the app</string>
+    <string name="menu_icon">RVX settings menu icon</string>
+    <string name="style_summary">The weight and size of the icons in the settings. YouTube uses the icons of the app where it has them</string>
+    <string name="style">Settings icon style</string>
+    <string name="apply_to_all_summary">Shows an icon on every setting. When off, only the settings that open a screen have one</string>
+    <string name="apply_to_all">Apply to all settings</string>
 </resources>

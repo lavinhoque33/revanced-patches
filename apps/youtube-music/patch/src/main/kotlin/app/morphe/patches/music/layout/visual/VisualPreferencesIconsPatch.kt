@@ -40,40 +40,42 @@
 
 package app.morphe.patches.music.layout.visual
 
-import app.morphe.extension.shared.settings.SharedPreferenceIcons
-import app.morphe.patches.music.utils.settings.musicSettings
-import app.morphe.patches.shared.descendants
 import app.morphe.extension.music.settings.PreferenceIcons
+import app.morphe.extension.shared.settings.SharedPreferenceIcons
 import app.morphe.patches.music.MusicPatchStrings
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.utils.patch.PatchList.VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUSIC
+import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
 import app.morphe.patches.shared.bundledResource
 import app.morphe.patches.shared.bundledResourceOrNull
 import app.morphe.patches.shared.copyResources
+import app.morphe.patches.shared.descendants
+import app.morphe.patches.shared.layout.branding.addPreferenceDrawable
 import app.morphe.patches.shared.layout.branding.installDynamicRvxSettingsIcon
+import app.morphe.patches.shared.layout.branding.preferenceVector
+import app.morphe.patches.shared.layout.branding.resolvePreferenceIconKeys
 import app.morphe.patches.shared.settings.installBackupPreferenceIcons
 import app.morphe.patches.shared.settings.registerPreferenceIcons
-import app.reseam.patch.XmlElement
-import app.reseam.patch.patch
 import app.reseam.patch.OptionPreset
+import app.reseam.patch.patch
+import app.reseam.patch.resourceRef
 
-private const val DEFAULT_ICON = "extension"
-private const val EMPTY_ICON = "empty_icon"
-private const val ICONS_DIRECTORY = "music/visual/icons"
+private const val ICONS = "music/visual/icons"
+private const val ENTRY_ICON = "revanced_settings_icon"
+private val fixedWeightIcons = setOf("revanced_colored", "rvx_letters_bold")
 
 @Suppress("unused")
 val visualPreferencesIconsPatch = patch(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUSIC.title) {
     description(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUSIC.summary)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
-
     dependsOn(settingsPatch)
 
-    val settingsMenuIconOption = stringOption(
+    val menuIcon = stringOption(
         key = "settingsMenuIcon",
-        default = DEFAULT_ICON,
+        default = "extension",
         presets = listOf(
-            OptionPreset(MusicPatchStrings.visualPreferencesIconsSettingsMenuIconExtension, DEFAULT_ICON),
+            OptionPreset(MusicPatchStrings.visualPreferencesIconsSettingsMenuIconExtension, "extension"),
             OptionPreset(MusicPatchStrings.visualPreferencesIconsSettingsMenuIconGear, "gear"),
             OptionPreset(MusicPatchStrings.visualPreferencesIconsSettingsMenuIconYtAlt, "yt_alt"),
             OptionPreset(MusicPatchStrings.visualPreferencesIconsSettingsMenuIconRevanced, "revanced"),
@@ -85,134 +87,67 @@ val visualPreferencesIconsPatch = patch(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUS
         description = MusicPatchStrings.visualPreferencesIconsSettingsMenuIconDescription,
         required = true,
     )
-
-    val applyToAllOption = boolOption(
+    val applyToAll = boolOption(
         key = "applyToAll",
         default = true,
         title = MusicPatchStrings.visualPreferencesIconsApplyToAll,
         description = MusicPatchStrings.visualPreferencesIconsApplyToAllDescription,
-        required = true,
+    )
+    val iconStyle = stringOption(
+        key = "iconStyle",
+        default = "regular",
+        presets = listOf(
+            OptionPreset(MusicPatchStrings.visualPreferencesIconsStyleRegular, "regular"),
+            OptionPreset(MusicPatchStrings.visualPreferencesIconsStyleBold, "bold"),
+            OptionPreset(MusicPatchStrings.visualPreferencesIconsStyleBoldStock, "bold_stock"),
+        ),
+        title = MusicPatchStrings.visualPreferencesIconsStyle,
+        description = MusicPatchStrings.visualPreferencesIconsStyleDescription,
+        allowCustom = false,
     )
 
     execute {
-        val selectedIconType = options[settingsMenuIconOption].lowercase().replace(" ", "_")
-
-        val preferenceKey = preferenceKey(options[applyToAllOption])
-
-        // region copy shared resources
-
-        val iconTemplate = bundledResource(ICONS_DIRECTORY, "drawable/icon.xml").decodeToString()
-        preferenceKey.filterValues { it !in preferenceKey }.forEach { (title, pathData) ->
-            resources.addFile(
-                "drawable",
-                "${title}_icon",
-                "res/drawable/${title}_icon.xml",
-                iconTemplate.replace("android:pathData=\"\"", "android:pathData=\"$pathData\"").encodeToByteArray(),
-            )
+        val type = options[menuIcon].lowercase().replace(" ", "_")
+        val style = options[iconStyle]
+        val bold = style != "regular"
+        val stock = style == "bold_stock"
+        val allRows = options[applyToAll]
+        val menuPaths = SharedPreferenceIcons.appearance + PreferenceIcons.settingsMenu
+        val paths = if (allRows) menuPaths + PreferenceIcons.rvx else menuPaths
+        val icons = paths.resolvePreferenceIconKeys()
+        val template = bundledResource(ICONS, "drawable/icon.xml").decodeToString()
+        for ((key, source) in icons) {
+            if (key != source) continue
+            val vector = template.replace("android:pathData=\"\"", "android:pathData=\"${paths.getValue(key)}\"")
+            addPreferenceDrawable("${key}_icon", preferenceVector(vector, bold, stock))
         }
 
-        resources.copyResources(ICONS_DIRECTORY, "drawable-xxhdpi", "$EMPTY_ICON.png")
+        val entry = bundledResourceOrNull("$ICONS/$type", "drawable/$ENTRY_ICON.xml")
+            ?: bundledResource("$ICONS/extension", "drawable/$ENTRY_ICON.xml")
+        addPreferenceDrawable(
+            ENTRY_ICON,
+            preferenceVector(entry.decodeToString(), bold && type !in fixedWeightIcons, stock),
+        )
+        if (stock) resources.addDimen("revanced_stock_preference_icon_size", "24dp")
+        if (bold) resources.copyResources("$ICONS/bold", "drawable", "revanced_toolbar_settings_shortcut_icon_bold.xml")
+        installDynamicRvxSettingsIcon(ENTRY_ICON)
 
-        // endregion
-
-        // region copy RVX settings menu icon
-
-        // A custom icon type without bundled icons falls back to the extension icon.
-        val iconDirectory = "$ICONS_DIRECTORY/$selectedIconType"
-            .takeIf { bundledResourceOrNull(it, "drawable/revanced_settings_icon.xml") != null }
-            ?: "$ICONS_DIRECTORY/$DEFAULT_ICON"
-        resources.copyResources(iconDirectory, "drawable", "revanced_settings_icon.xml")
-
-        installDynamicRvxSettingsIcon("revanced_settings_icon")
-
-        // endregion
-
-        // The settings patch shows no icons on the settings screen; these show again.
-        musicSettings.showIconsOf(preferenceKey.keys)
-        if (options[applyToAllOption]) registerPreferenceIcons(preferenceKey, emptyTitles)
+        musicSettings.showIconsOf(paths.keys)
+        if (allRows) registerPreferenceIcons(paths, emptySet())
+        if (bold) installMusicPreferenceIconRows()
         installBackupPreferenceIcons()
-
         VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUSIC.markIncluded()
     }
 
     afterDependents {
-        // region set visual preferences icon
-
-        val applyToAll = options[applyToAllOption]
-        val preferenceKey = preferenceKey(applyToAll)
+        val icons = PreferenceIcons.settingsMenu.resolvePreferenceIconKeys()
         resources.editXml("xml", "settings_headers") {
-            root.descendants().forEach { node ->
-                val title = node["android:key"] ?: return@forEach
-                val drawableName = when (title) {
-                    in preferenceKey.keys -> {
-                        val pathData = preferenceKey.getValue(title)
-
-                        // If pathData is another title then use it as an icon title
-                        if (preferenceKey.containsKey(pathData)) "${pathData}_icon" else "${title}_icon"
-                    }
-
-                    // Add custom RVX settings menu icon
-                    in intentKey -> intentIcon[title]
-                    in emptyTitles -> EMPTY_ICON
-                    else -> null
-                }
-                if (drawableName == EMPTY_ICON && !applyToAll) return@forEach
-
-                drawableName?.let { node["android:icon"] = "@drawable/$it" }
+            for (element in root.descendants()) {
+                val raw = element["android:key"] ?: continue
+                val key = resourceRef(raw)?.let(resources::getString) ?: raw.removePrefix("@string/")
+                val icon = icons[key]?.let { "${it}_icon" } ?: continue
+                if (resources.exists("drawable", icon)) element["android:icon"] = "@drawable/$icon"
             }
         }
-
-        // endregion
     }
 }
-
-
-
-private fun preferenceKey(applyToAll: Boolean) =
-    if (applyToAll) {
-        PreferenceIcons.settingsMenu + PreferenceIcons.rvx + SharedPreferenceIcons.appearance +
-            ("morphe_preference_screen_theme_settings" to PreferenceIcons.rvx.getValue("morphe_dark_theme"))
-    } else PreferenceIcons.settingsMenu
-
-private val intentKey = setOf(
-    "revanced_settings",
-)
-
-private val intentIcon = intentKey.associateWith { "${it}_icon" }
-
-private val emptyTitles = setOf(
-    "morphe_custom_branding_apply_to_rvx_settings",
-    "morphe_custom_branding_splash_animation_size",
-    "morphe_custom_branding_use_as_system_splash",
-    "morphe_dark_theme_custom_color",
-    "morphe_music_downloads_mark",
-    "morphe_music_in_app_downloads",
-    "morphe_music_native_downloads",
-    "morphe_notification_dot_color",
-    "morphe_replace_music_with_youtube",
-    "morphe_settings_name",
-    "morphe_skip_silence_minimum_pause",
-    "morphe_spoof_video_streams_client_type",
-    "morphe_spoof_video_streams_player_js_hash_value",
-    "morphe_spoof_video_streams_sign_in_android_vr_about",
-    "morphe_spoof_video_streams_sign_in_mweb_about",
-    "revanced_custom_filter_strings",
-    "revanced_custom_playback_speeds",
-    "revanced_debug_protobuffer",
-    "revanced_debug_spannable",
-    "revanced_disable_music_video_in_album_redirect_type",
-    "revanced_enable_zen_mode_podcast",
-    "revanced_external_downloader_flyout_menu",
-    "revanced_external_downloader_package_name_dialog",
-    "revanced_hide_fullscreen_ads_type",
-    "revanced_remember_playback_speed_last_selected_toast",
-    "revanced_remember_video_quality_last_selected_toast",
-    "revanced_replace_flyout_menu_dismiss_queue_continue_watch",
-    "revanced_replace_flyout_menu_report_only_player",
-    "revanced_spoof_client_type",
-    "revanced_spoof_streaming_data_no_sdk_auth_token_about",
-    "revanced_spoof_streaming_data_sign_in_android_no_sdk_about",
-    "revanced_spoof_streaming_data_sign_in_android_vr_about",
-    "revanced_spoof_streaming_data_vr_auth_token_about",
-    "revanced_spoof_video_streams_default_client",
-)

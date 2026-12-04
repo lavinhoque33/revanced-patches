@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings;
 
 import android.os.Build;
@@ -112,7 +114,6 @@ public final class RowAvailability {
             case "revanced_gemini_highlight_words" -> GeminiSettings.overlayButtonGemini.getValue() || GeminiSettings.shortsCustomActionsGemini.getValue();
             case "revanced_gemini_models" -> GeminiSettings.overlayButtonGemini.getValue() || GeminiSettings.shortsCustomActionsGemini.getValue() || GeminiSettings.geminiSettingsSearch.getValue();
             case "revanced_gemini_transcribe_subtitles_font_size" -> GeminiSettings.overlayButtonGemini.getValue() || GeminiSettings.shortsCustomActionsGemini.getValue();
-            case "revanced_hide_action_button_index" -> !PlayerActionButtonsSettings.hideActionBar.getValue();
             case "revanced_hide_ask_button" -> !PlayerActionButtonsSettings.hideActionBar.getValue();
             case "revanced_hide_clip_button" -> !PlayerActionButtonsSettings.hideActionBar.getValue();
             case "revanced_hide_comments_button" -> !PlayerActionButtonsSettings.hideActionBar.getValue();

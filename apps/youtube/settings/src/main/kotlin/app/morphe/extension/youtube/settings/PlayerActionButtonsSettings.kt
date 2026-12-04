@@ -172,19 +172,4 @@ object PlayerActionButtonsSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "revanced_innertube_cold_hash_data",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
-    val hideActionButtonIndex by toggle(default = false, key = "revanced_hide_action_button_index")
-    val remixButtonIndex by
-        choice(
-            default = "3",
-            choices =
-                listOf(
-                    Choice("3", Verbatim("3")),
-                    Choice("4", Verbatim("4")),
-                    Choice("5", Verbatim("5")),
-                    Choice("6", Verbatim("6")),
-                    Choice("7", Verbatim("7")),
-                    Choice("8", Verbatim("8")),
-                ),
-            key = "revanced_remix_button_index",
-        )
 }

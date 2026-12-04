@@ -56,6 +56,8 @@
   reuses its segments for a few minutes instead of asking the SponsorBlock server again; submitting a segment loads
   them again. Segments of downloaded videos are stored with the offline index, so the **Offline segments** row is gone.
 
+* **YouTube and YouTube Music – Settings search:** Find settings pages by name and tap a result to open the page.
+
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 
 

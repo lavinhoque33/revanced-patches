@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 
 package app.morphe.extension.shared.settings
 
@@ -21,11 +21,14 @@ import android.widget.ScrollView
 import android.widget.TextView
 import app.reseam.runtime.Export
 import app.reseam.runtime.ReseamBundle
+import app.reseam.runtime.StringTable
 import app.reseam.runtime.ui.Icons
 import app.reseam.runtime.ui.ListItem
 import app.reseam.runtime.ui.Tokens
 import app.reseam.runtime.ui.Ui
+import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 @Suppress("unused", "FunctionName")
 object SettingsSearchUi {
@@ -35,8 +38,10 @@ object SettingsSearchUi {
     }
 
     private const val MAX_HISTORY_SIZE = 50
+    private val queryWhitespace = Regex("\\s+")
 
-    private class Search(val field: EditText, val ui: Ui) {
+    private class Search(val field: EditText, val ui: Ui, bundle: String) {
+        val index by lazy { SettingsIndex(field, bundle) }
         var active = false
         var history: View? = null
         var content: View? = null
@@ -59,7 +64,7 @@ object SettingsSearchUi {
         }
 
         field.isCursorVisible = field.hasFocus()
-        val state = Search(field, ui)
+        val state = Search(field, ui, bundle.name)
         search.tag = state
         if (!BaseAppSettings.settingsSearchHistory.value) BaseAppSettings.settingsSearchEntries.value = ""
 
@@ -189,11 +194,14 @@ object SettingsSearchUi {
         val search = parent.children().firstOrNull { it.tag is Search } ?: return
         val state = search.tag as Search
         val navigator = search as? Navigator ?: return
-        val pages by lazy { pageByKey(search, bundle.name) }
-        results.rows().forEach { row ->
+        val words = state.field.text.toString().trim().lowercase(Locale.ROOT)
+        if (words.isEmpty()) return
+
+        val directRows = results.rows().toList()
+        directRows.forEach { row ->
             val key = row.tag as? String ?: return@forEach
             row.setOnLongClickListener {
-                val page = pages[key] ?: return@setOnLongClickListener false
+                val page = state.index.pageByKey[key] ?: return@setOnLongClickListener false
                 state.field.dismiss()
                 // The native navigation callback constructs the destination synchronously.
                 destination = Destination(bundle.name, page, key, state.ui.colors.primary)
@@ -205,6 +213,22 @@ object SettingsSearchUi {
                 true
             }
         }
+
+        val pages = state.index.matchPages(words.split(queryWhitespace))
+        if (pages.isEmpty()) return
+        // Native rows rank first. Replace the native empty message only if there are no direct hits.
+        if (directRows.isEmpty()) results.removeAllViews()
+        val group = state.ui.itemGroup()
+        for (page in pages) {
+            val row = state.ui.listItem(page.title)
+            page.path.takeIf(String::isNotEmpty)?.let { row.supporting(it) }
+            group.add(row.onClick {
+                recordSearch(state.field.text.toString().trim())
+                state.field.dismiss()
+                navigator.patch_openPage(page.id)
+            })
+        }
+        results.addView(group)
     }
 
     /** Scroll once the destination has been added and measured by the settings panel. */
@@ -249,18 +273,63 @@ object SettingsSearchUi {
         context.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(windowToken, 0)
     }
 
-    private fun pageByKey(view: View, bundle: String): Map<String, String> {
-        val sections = view.context.assets.open("reseam/$bundle/settings.json")
-            .bufferedReader().use { JSONObject(it.readText()).getJSONArray("sections") }
-        return buildMap {
-            for (i in 0 until sections.length()) {
-                val section = sections.getJSONObject(i)
-                val page = if (section.isNull("page")) "" else section.getString("page")
-                val settings = section.getJSONArray("settings")
-                // Reseam moves duplicate results to their last matching section.
-                for (j in 0 until settings.length()) put(settings.getJSONObject(j).getString("key"), page)
+    private data class PageResult(val id: String, val title: String, val path: String)
+
+    private class SettingsIndex(view: View, private val bundle: String) {
+        private val schema = view.context.assets.open("reseam/$bundle/settings.json")
+            .bufferedReader().use { JSONObject(it.readText()) }
+        private val pages = schema.getJSONArray("pages").objects().associateBy { it.getString("id") }
+        private val sections = schema.getJSONArray("sections").objects().groupBy { it.pageId() }
+        private val strings = mutableMapOf<String, StringTable>()
+
+        val pageByKey by lazy {
+            buildMap {
+                for (section in schema.getJSONArray("sections").objects()) {
+                    val page = section.pageId()
+                    for (setting in section.getJSONArray("settings").objects()) {
+                        // Native search puts duplicate results in their last matching section.
+                        put(setting.getString("key"), page)
+                    }
+                }
             }
         }
+
+        fun matchPages(words: List<String>): List<PageResult> = buildList {
+            for ((id, page) in pages) {
+                val title = resolve(page, "title")
+                val summary = resolve(page, "summary")
+                if (matches(words, title, summary) || sections[id].orEmpty().any {
+                        matches(words, resolve(it, "title"))
+                    }) {
+                    add(PageResult(id, title, parentPath(page)))
+                }
+            }
+        }
+
+        private fun parentPath(page: JSONObject): String {
+            val parent = pages[page.optString("parent", "")] ?: return ""
+            val title = resolve(parent, "title")
+            val ancestorPath = parentPath(parent)
+            return if (ancestorPath.isEmpty()) title else "$ancestorPath › $title"
+        }
+
+        private fun resolve(owner: JSONObject, key: String): String {
+            val ref = owner.optJSONObject(key) ?: return ""
+            if (ref.has("text")) return ref.getString("text")
+            val table = ref.getString("table")
+            return strings.getOrPut(table) { StringTable("reseam/$bundle/strings/$table") }
+                .styled(ref.getString("name")).toString()
+        }
+
+        private fun matches(words: List<String>, title: String, summary: String = ""): Boolean {
+            val normalizedTitle = title.lowercase(Locale.ROOT)
+            val normalizedSummary = summary.lowercase(Locale.ROOT)
+            return words.all { it in normalizedTitle || it in normalizedSummary }
+        }
+
+        private fun JSONObject.pageId() = if (isNull("page")) "" else getString("page")
+
+        private fun JSONArray.objects() = (0 until length()).asSequence().map(::getJSONObject)
     }
 
     private fun View.highlight(color: Int) {

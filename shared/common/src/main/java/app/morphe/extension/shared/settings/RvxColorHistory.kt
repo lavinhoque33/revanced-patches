@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 
 package app.morphe.extension.shared.settings
 
@@ -22,8 +22,9 @@ object RvxColorHistory {
 
     @JvmStatic
     @Export
-    fun install(body: LinearLayout, ui: Ui, bundle: ReseamBundle, opacity: Boolean) {
+    fun install(editor: View, ui: Ui, bundle: ReseamBundle, opacity: Boolean) {
         if (!RvxSettingsUi.owns(bundle.name)) return
+        val body = editor as? LinearLayout ?: return
         val colors = recentColors()
         if (colors.isEmpty()) return
         val field = body.getChildAt(body.childCount - 1) as TextField

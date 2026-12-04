@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 
 package app.morphe.patches.shared.settings
 
@@ -66,9 +66,10 @@ fun PatchRuntime.installRvxSettingsUi(music: Boolean) {
     }
 
     val colorEditor = klass("app.reseam.runtime.ColorSettingEditorKt").method("editColor")
+    // The runtime casts the body to View before view(View); capture it as that type so ART accepts the call.
     colorEditor.point {
         invokeVirtual { name("view"); params(VIEW) }
-    }.captureArgumentAs("body", 1, LINEAR_LAYOUT).before {
+    }.captureArgumentAs("body", 1, VIEW).before {
         val opacity = param(2).callVirtual(SCHEMA_COLOR, "getOpacity", "()Z")
         RvxColorHistory.install(capture("body"), param(0), param(1), opacity)
     }

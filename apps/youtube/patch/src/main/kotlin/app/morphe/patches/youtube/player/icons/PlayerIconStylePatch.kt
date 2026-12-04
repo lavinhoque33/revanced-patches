@@ -160,7 +160,7 @@ private fun PatchRuntime.copyStyleVariants(directory: String, names: Iterable<St
 private fun wrapper(clazz: String, source: String? = null): String {
     val drawable = source?.let { " android:drawable=\"$it\"" }.orEmpty()
     return """<drawable xmlns:android="http://schemas.android.com/apk/res/android"
-        class="$APP_DRAWABLE\$$clazz"$drawable />"""
+        class="$APP_DRAWABLE${'$'}$clazz"$drawable />"""
 }
 
 private fun PatchRuntime.addDrawable(name: String, xml: String, qualifiers: String = "") {

@@ -1,8 +1,8 @@
 # Reseam migration: experimental branch
 
-Modified by lavinhoque33, 2026-12-03.
+Modified by lavinhoque33, 2026-12-04.
 
-**Status: revived by the owner on 2026-12-03; stage 0 done, waiting for the owner's go/no-go.** The fork's releases
+**Status: revived by the owner on 2026-12-03; stages 0 and 1 done; stage 2 is next.** The fork's releases
 stay on Morphe (`rvx-latest`). Never merge this branch into `rvx-latest`, and never publish a bundle, tag or release
 from it until the owner approves the cutover.
 
@@ -140,6 +140,67 @@ Emulator results (Android 14, Magisk 26.4):
 
 Still open before a cutover: the Moto (KernelSU) mount, the API-21 legacy-theme path, signed-in testing, and the
 fork's newer app versions (YouTube 21.45.90, Music 9.45.51).
+
+## Stage 1 result
+
+Ported:
+- **Settings:**
+  - Staged migration of every fork setting from `revanced.xml` to `reseam.rvx-lavin.xml`, one key at a time.
+    A setting whose feature isn't ported yet stays in `revanced.xml` until its stage.
+  - Import of Morphe backups, from a file or pasted text without braces.
+  - Settings search, recent colors, glass dialogs, the About card, and patch information. 23 locales.
+- **Shared foundations:** Mobile Web stream transport, network proxy, Litho helpers and copy text.
+- **Version support:** YouTube 21.45.90 (the fork's #52 port) and Music 9.45.51, plus the legacy form-factor
+  selector for YouTube 20.05.46.
+- **Packaging:**
+  - The Music legacy-theme helper ships as its own `--min-api 21` DEX, and the offline player as its own lazy DEX.
+  - Compile-only stubs, the `portedTest` suite, unsigned-only CI, and `work/reseam/tools/candidate.py`.
+
+Host results (test bundle `v0.0.0-stage1-int2`): `portedTest` ran 2,674 tests with no failures.
+
+| App | Versions | Normal install | Mount |
+|---|---|---|---|
+| YouTube | 21.39.525, 21.13.164, 20.05.46, 21.45.90 | 90 | 86 |
+| YouTube Music | 9.40.51, 9.15.51, 9.45.51, 6.20.51 (forced) | 46 | 43 |
+| YouTube Music | 8.30.54, 8.28.54, 8.12.54 | 45 (lyrics skipped) | 42 |
+
+Mount manifests are byte-identical to stock. Music counts are one lower than in stage 0 because every Music
+artifact disables v5's legacy `Downloads` patch. That patch stays in the tree until stage 6, which replaces it with
+the fork's downloads.
+
+Emulator results (Android 14, Magisk 26.4, signed out):
+- **Migration from a v1.59.0 Morphe build** (booleans, lists, sliders, text):
+  - YouTube kept 5 of 5 values, and the unported key stayed in `revanced.xml`.
+  - Music kept 4 of 4 values.
+  - A value reset in Reseam stays reset.
+  - Updates between Reseam builds keep every key (664 of 664), including a downgrade and Music 6.20 → 9.40.
+- **Backup import:** works from both routes. It fills settings that are still pending and never overwrites a
+  value already set in Reseam.
+- **Settings host:** search, every page with a color row, recent colors, glass dialogs, patch information with
+  long-press copy, and the About card and debug copy all work.
+- **Version checks:**
+  - YouTube 21.39.525 and 21.45.90: start, playback, seek, quality menu and Shorts work.
+  - Music 9.40.51 and 6.20.51: start, legacy-theme cards and local-file playback work.
+- **Root:** mount works for YouTube 21.39.525 and 21.45.90 and for Music 9.40.51, and survives a reboot.
+- **ART verify scan:** all six candidate APKs have no hard failures.
+
+Found and fixed during the round: the color-history hook passed a `View` where ART expected a `LinearLayout`. ART
+rejected the runtime's color editor, so search and every page with a color row crashed.
+
+Known gaps:
+- **Music 6.20.51:** the old navigation-theme hook logs `NoSuchFieldException` and is skipped. Fork #102 removed
+  this hook, and stage 2 (Music chrome) ports that change.
+- **Not proven yet:** signed-in use, catalog playback in Music, the Moto (KernelSU) mount, and arm64 runtime.
+- **Search:** the live-chat translation pages are missing from the settings search index.
+- **Emulator quirk:** after about 20 page cycles, stacked `SettingsActivity` windows swallowed taps until the app
+  was restarted. Repeat this check on the Moto.
+
+Open owner decisions:
+1. **Android 5–6:** Reseam can't build a working APK for Android 5–6. The engine's crash provider, the D8 floor and
+   the SDK `minSdk` all need API 24. Should Morphe builds stay available for those users?
+2. **Catalog:** the catalog lists only stable versions. Managers preselect the highest listed version, so YouTube
+   21.45.90 and Music 9.45.51 need `--ignore-versions` (or "any version" in a manager).
+3. **Crash collection:** it has no off switch.
 
 ## Staged plan
 

@@ -259,6 +259,8 @@ Korlátozások: A SponsorBlock szegmensek nem jelennek meg a keresősávon"</str
     <string name="hide_premium_renewal_summary">Elrejti a prémium megújítás szalaghírdetést</string>
     <string name="hide_sample_shelf">Minták polc elrejtése</string>
     <string name="hide_sample_shelf_summary">Elrejti a minták polcot a főoldalon</string>
+    <string name="hide_samples_shelf">Minták polc elrejtése</string>
+    <string name="hide_samples_shelf_summary">Elrejti a minták polcot a főoldalon</string>
     <string name="hide_search_button">Keresés gomb elrejtése</string>
     <string name="hide_search_button_summary">Elrejti a keresés gombot az eszköztáron</string>
     <string name="hide_song_video_toggle">Dal / Videó kapcsoló elrejtése</string>

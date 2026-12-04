@@ -239,6 +239,8 @@
     <string name="hide_premium_renewal_summary">隐藏 Premium 续订横幅。</string>
     <string name="hide_sample_shelf">隐藏样品栏</string>
     <string name="hide_sample_shelf_summary">隐藏订阅中的样品栏</string>
+    <string name="hide_samples_shelf">隐藏样品栏</string>
+    <string name="hide_samples_shelf_summary">隐藏订阅中的样品栏</string>
     <string name="hide_search_button">隐藏搜索按钮</string>
     <string name="hide_song_video_toggle">隐藏歌曲/视频切换</string>
     <string name="hide_song_video_toggle_summary">隐藏播放器中的歌曲/视频切换。</string>

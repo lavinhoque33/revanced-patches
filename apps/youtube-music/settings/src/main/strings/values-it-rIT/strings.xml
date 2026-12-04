@@ -264,6 +264,8 @@ Limitazioni: i segmenti SponsorBlock non vengono mostrati nella barra di ricerca
     <string name="hide_premium_renewal_summary">Nasconde il banner di rinnovo premium</string>
     <string name="hide_sample_shelf">Nascondi scaffale Esempi</string>
     <string name="hide_sample_shelf_summary">Nasconde lo scaffale Esempi nel feed</string>
+    <string name="hide_samples_shelf">Nascondi scaffale Esempi</string>
+    <string name="hide_samples_shelf_summary">Nasconde lo scaffale Esempi nel feed</string>
     <string name="hide_search_button">Nascondi il pulsante Cerca</string>
     <string name="hide_search_button_summary">Nasconde il pulsante Cerca nella barra degli strumenti</string>
     <string name="hide_song_video_toggle">Nascondi l\'interruttore Brano / Video</string>

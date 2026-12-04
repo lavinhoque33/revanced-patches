@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.patches.music.utils.patch
 
 import app.morphe.patches.music.MusicPatchStrings
@@ -28,6 +28,7 @@ internal enum class PatchList(
     ENABLE_LANDSCAPE_MODE(MusicPatchStrings.enableLandscapeMode, MusicPatchStrings.enableLandscapeModeDescription),
     FLYOUT_MENU_COMPONENTS(MusicPatchStrings.flyoutMenuComponents, MusicPatchStrings.flyoutMenuComponentsDescription),
     FORCE_ORIGINAL_AUDIO(MusicPatchStrings.forceOriginalAudio, MusicPatchStrings.forceOriginalAudioDescription),
+    FORCE_PORTRAIT_ORIENTATION(MusicPatchStrings.forcePortraitOrientation, MusicPatchStrings.forcePortraitOrientationDescription),
     GMSCORE_SUPPORT(MusicPatchStrings.gmscoreSupport, MusicPatchStrings.gmscoreSupportDescription),
     HIDE_ACCOUNT_COMPONENTS(MusicPatchStrings.hideAccountComponents, MusicPatchStrings.hideAccountComponentsDescription),
     HIDE_ACTION_BAR_COMPONENTS(MusicPatchStrings.hideActionBarComponents, MusicPatchStrings.hideActionBarComponentsDescription),
@@ -35,6 +36,7 @@ internal enum class PatchList(
     HIDE_LAYOUT_COMPONENTS(MusicPatchStrings.hideLayoutComponents, MusicPatchStrings.hideLayoutComponentsDescription),
     HIDE_OVERLAY_FILTER(MusicPatchStrings.hideOverlayFilter, MusicPatchStrings.hideOverlayFilterDescription),
     HIDE_PLAYER_OVERLAY_FILTER(MusicPatchStrings.hidePlayerOverlayFilter, MusicPatchStrings.hidePlayerOverlayFilterDescription),
+    MEDIA_NOTIFICATION_CONTROLS(MusicPatchStrings.mediaNotificationControls, MusicPatchStrings.mediaNotificationControlsDescription),
     NAVIGATION_BAR_COMPONENTS(MusicPatchStrings.navigationBarComponents, MusicPatchStrings.navigationBarComponentsDescription),
     NETWORK_PROXY(MusicPatchStrings.networkProxy, MusicPatchStrings.networkProxyDescription),
     PLAYER_COMPONENTS(MusicPatchStrings.playerComponents, MusicPatchStrings.playerComponentsDescription),

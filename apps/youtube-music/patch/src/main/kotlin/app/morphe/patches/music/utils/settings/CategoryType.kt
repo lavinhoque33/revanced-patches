@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.patches.music.utils.settings
 
 internal enum class CategoryType(val value: String, var added: Boolean) {
@@ -5,6 +6,7 @@ internal enum class CategoryType(val value: String, var added: Boolean) {
     ACCOUNT("account", false),
     ACTION_BAR("action_bar", false),
     ADS("ads", false),
+    FEED("feed", false),
     FLYOUT("flyout", false),
     LYRICS("lyrics", false),
     NAVIGATION("navigation", false),

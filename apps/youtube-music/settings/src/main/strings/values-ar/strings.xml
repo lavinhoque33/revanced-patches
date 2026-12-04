@@ -259,6 +259,8 @@
     <string name="hide_premium_renewal_summary">إخفاء لافتة تجديد اشتراك بريميوم</string>
     <string name="hide_sample_shelf">إخفاء رف العينات</string>
     <string name="hide_sample_shelf_summary">إخفاء رف العينات في الخلاصة</string>
+    <string name="hide_samples_shelf">إخفاء رف العينات</string>
+    <string name="hide_samples_shelf_summary">إخفاء رف العينات في الخلاصة</string>
     <string name="hide_search_button">إخفاء زر البحث</string>
     <string name="hide_search_button_summary">إخفاء زر البحث في شريط الأدوات</string>
     <string name="hide_song_video_toggle">إخفاء مفتاح التبديل بين الأغنية والفيديو</string>

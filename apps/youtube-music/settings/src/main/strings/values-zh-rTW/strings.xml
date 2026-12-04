@@ -258,6 +258,8 @@
     <string name="hide_premium_renewal_summary">隱藏 Premium 續訂橫幅</string>
     <string name="hide_sample_shelf">隱藏樣品架</string>
     <string name="hide_sample_shelf_summary">在探索中隱藏樣品架</string>
+    <string name="hide_samples_shelf">隱藏樣品架</string>
+    <string name="hide_samples_shelf_summary">在探索中隱藏樣品架</string>
     <string name="hide_search_button">隱藏搜尋按鈕</string>
     <string name="hide_search_button_summary">將搜尋按鈕隱藏在工具列。</string>
     <string name="hide_song_video_toggle">隱藏 歌曲/影片 按鈕</string>

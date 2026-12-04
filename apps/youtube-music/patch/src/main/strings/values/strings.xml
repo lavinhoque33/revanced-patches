@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modified by lavinhoque33, 2026-12-03 -->
+<!-- Modified by lavinhoque33, 2026-12-04 -->
 <resources>
     <string name="network_proxy">Network proxy</string>
     <string name="network_proxy_description">Adds an option to send app requests through an HTTP or HTTPS proxy.</string>
@@ -85,6 +85,8 @@
     <string name="flyout_menu_components_description">Adds options to hide or change flyout menu components</string>
     <string name="force_original_audio">Force original audio</string>
     <string name="force_original_audio_description">Adds an option to disable audio tracks from being automatically enabled</string>
+    <string name="force_portrait_orientation">Force portrait orientation</string>
+    <string name="force_portrait_orientation_description">Adds an option to keep the app in portrait orientation when the device is rotated.</string>
     <string name="glass_menus">Glass menus</string>
     <string name="glass_menus_description">Adds frosted glass menus and bottom sheets on Android 12 and newer</string>
     <string name="gmscore_support">GmsCore support</string>
@@ -98,9 +100,11 @@
     <string name="hide_layout_components">Hide layout components</string>
     <string name="hide_layout_components_description">Adds options to hide general layout components</string>
     <string name="hide_overlay_filter">Hide overlay filter</string>
-    <string name="hide_overlay_filter_description">Removes, at compile time, the dark overlay that appears when player flyout menus are open</string>
+    <string name="hide_overlay_filter_description">Adds an option to hide the dark overlay behind player flyout menus.</string>
     <string name="hide_player_overlay_filter">Hide player overlay filter</string>
-    <string name="hide_player_overlay_filter_description">Removes, at compile time, the dark overlay that appears when single-tapping in the player</string>
+    <string name="hide_player_overlay_filter_description">Adds an option to hide the dark overlay behind the player controls.</string>
+    <string name="media_notification_controls">Media notification controls</string>
+    <string name="media_notification_controls_description">Adds options to disable the seekbar and previous/next buttons in the media notification and headphone controls.</string>
     <string name="lyrics_section_display">Display</string>
     <string name="lyrics_section_filters">Filters</string>
     <string name="lyrics_section_panel">Panel</string>

@@ -266,6 +266,8 @@ Limitações: segmentos de patrocinadores não são exibidos na barra de busca"<
     <string name="hide_premium_renewal_summary">Oculta o banner de renovação premium</string>
     <string name="hide_sample_shelf">Ocultar painel Descobertas</string>
     <string name="hide_sample_shelf_summary">Oculta o painel Descobertas no feed</string>
+    <string name="hide_samples_shelf">Ocultar painel Descobertas</string>
+    <string name="hide_samples_shelf_summary">Oculta o painel Descobertas no feed</string>
     <string name="hide_search_button">Ocultar botão de pesquisa</string>
     <string name="hide_search_button_summary">Oculta o botão de pesquisa na barra de ferramentas</string>
     <string name="hide_song_video_toggle">Ocultar alternador de Música / Vídeo</string>

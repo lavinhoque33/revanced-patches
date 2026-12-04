@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.patches.music.utils.settings
 
 import app.morphe.extension.music.settings.MusicSettingsStrings
@@ -27,23 +27,25 @@ internal object MusicSettingsPages {
     val account = SettingsPage("revanced_preference_screen_account", MusicSettingsStrings.pageRevancedPreferenceScreenAccountTitle, order = 1, icon = PreferenceIcons.icon("revanced_preference_screen_account"))
     val actionBar = SettingsPage("revanced_preference_screen_action_bar", MusicSettingsStrings.pageRevancedPreferenceScreenActionBarTitle, order = 2, icon = PreferenceIcons.icon("revanced_preference_screen_action_bar"))
     val ads = SettingsPage("revanced_preference_screen_ads", MusicSettingsStrings.pageRevancedPreferenceScreenAdsTitle, order = 3, icon = PreferenceIcons.icon("revanced_preference_screen_ads"))
-    val flyout = SettingsPage("revanced_preference_screen_flyout", MusicSettingsStrings.pageRevancedPreferenceScreenFlyoutTitle, order = 4, icon = PreferenceIcons.icon("revanced_preference_screen_flyout"))
-    val lyrics = SettingsPage("revanced_preference_screen_lyrics", MusicSettingsStrings.pageRevancedPreferenceScreenLyricsTitle, order = 5, icon = PreferenceIcons.icon("revanced_preference_screen_lyrics"))
-    val navigation = SettingsPage("revanced_preference_screen_navigation", MusicSettingsStrings.pageRevancedPreferenceScreenNavigationTitle, order = 6, icon = PreferenceIcons.icon("revanced_preference_screen_navigation"))
-    val player = SettingsPage("revanced_preference_screen_player", MusicSettingsStrings.pageRevancedPreferenceScreenPlayerTitle, order = 7, icon = PreferenceIcons.icon("revanced_preference_screen_player"))
+    val feed = SettingsPage("revanced_preference_screen_feed", MusicSettingsStrings.pageRevancedPreferenceScreenFeedTitle, order = 4, icon = PreferenceIcons.icon("revanced_preference_screen_feed"))
+    val flyout = SettingsPage("revanced_preference_screen_flyout", MusicSettingsStrings.pageRevancedPreferenceScreenFlyoutTitle, order = 5, icon = PreferenceIcons.icon("revanced_preference_screen_flyout"))
+    val lyrics = SettingsPage("revanced_preference_screen_lyrics", MusicSettingsStrings.pageRevancedPreferenceScreenLyricsTitle, order = 6, icon = PreferenceIcons.icon("revanced_preference_screen_lyrics"))
+    val navigation = SettingsPage("revanced_preference_screen_navigation", MusicSettingsStrings.pageRevancedPreferenceScreenNavigationTitle, order = 7, icon = PreferenceIcons.icon("revanced_preference_screen_navigation"))
+    val player = SettingsPage("revanced_preference_screen_player", MusicSettingsStrings.pageRevancedPreferenceScreenPlayerTitle, order = 8, icon = PreferenceIcons.icon("revanced_preference_screen_player"))
     val crossfade = SettingsPage("morphe_music_crossfade_screen", MusicSettingsStrings.pageMorpheMusicCrossfadeScreenTitle, parent = player, order = 0, summary = MusicSettingsStrings.pageMorpheMusicCrossfadeScreenSummary)
     val miniplayer = SettingsPage("morphe_music_miniplayer_screen", MusicSettingsStrings.pageMorpheMusicMiniplayerScreenTitle, parent = player, order = 1, summary = MusicSettingsStrings.pageMorpheMusicMiniplayerScreenSummary)
-    val video = SettingsPage("revanced_preference_screen_video", MusicSettingsStrings.pageRevancedPreferenceScreenVideoTitle, order = 8, icon = PreferenceIcons.icon("revanced_preference_screen_video"))
-    val returnYoutubeDislike = SettingsPage("revanced_preference_screen_ryd", MusicSettingsStrings.pageRevancedPreferenceScreenRydTitle, order = 9, icon = PreferenceIcons.icon("revanced_preference_screen_ryd"))
-    val returnYoutubeUsername = SettingsPage("revanced_preference_screen_return_youtube_username", MusicSettingsStrings.pageRevancedPreferenceScreenReturnYoutubeUsernameTitle, order = 10, icon = PreferenceIcons.icon("revanced_preference_screen_return_youtube_username"))
-    val sponsorBlock = SettingsPage("revanced_preference_screen_sb", MusicSettingsStrings.pageRevancedPreferenceScreenSbTitle, order = 11, icon = PreferenceIcons.icon("revanced_preference_screen_sb"))
-    val misc = SettingsPage("revanced_preference_screen_misc", MusicSettingsStrings.pageRevancedPreferenceScreenMiscTitle, order = 12, icon = PreferenceIcons.icon("revanced_preference_screen_misc"))
+    val video = SettingsPage("revanced_preference_screen_video", MusicSettingsStrings.pageRevancedPreferenceScreenVideoTitle, order = 9, icon = PreferenceIcons.icon("revanced_preference_screen_video"))
+    val returnYoutubeDislike = SettingsPage("revanced_preference_screen_ryd", MusicSettingsStrings.pageRevancedPreferenceScreenRydTitle, order = 10, icon = PreferenceIcons.icon("revanced_preference_screen_ryd"))
+    val returnYoutubeUsername = SettingsPage("revanced_preference_screen_return_youtube_username", MusicSettingsStrings.pageRevancedPreferenceScreenReturnYoutubeUsernameTitle, order = 11, icon = PreferenceIcons.icon("revanced_preference_screen_return_youtube_username"))
+    val sponsorBlock = SettingsPage("revanced_preference_screen_sb", MusicSettingsStrings.pageRevancedPreferenceScreenSbTitle, order = 12, icon = PreferenceIcons.icon("revanced_preference_screen_sb"))
+    val misc = SettingsPage("revanced_preference_screen_misc", MusicSettingsStrings.pageRevancedPreferenceScreenMiscTitle, order = 13, icon = PreferenceIcons.icon("revanced_preference_screen_misc"))
 
     fun of(category: CategoryType): SettingsPage = when (category) {
         CategoryType.GENERAL -> general
         CategoryType.ACCOUNT -> account
         CategoryType.ACTION_BAR -> actionBar
         CategoryType.ADS -> ads
+        CategoryType.FEED -> feed
         CategoryType.FLYOUT -> flyout
         CategoryType.LYRICS -> lyrics
         CategoryType.NAVIGATION -> navigation
@@ -425,5 +427,23 @@ internal object MusicSettingsLayout {
         "sb_music_offtopic" to SbSettings.sbCategoryMusicOfftopic,
         "sb_music_offtopic_color" to SbSettings.sbCategoryMusicOfftopicColor,
         "sb_last_vip_check" to SbSettings.sbLastVipCheck,
+        // Navigation tabs, Premium offers, Feed screen, overlay filters, portrait lock, media notification
+        "revanced_hide_navigation_search_tab" to NavigationBarSettings.hideNavigationSearchTab,
+        "revanced_restore_navigation_samples_tab" to NavigationBarSettings.restoreNavigationSamplesTab,
+        "revanced_hide_toolbar_samples_button" to NavigationBarSettings.hideToolbarSamplesButton,
+        "revanced_show_navigation_settings_button" to NavigationBarSettings.showNavigationSettingsButton,
+        "morphe_music_hide_get_premium_label" to AdsSettings.hideGetPremiumLabel,
+        "revanced_hide_premium_menu_promotion" to AdsSettings.hidePremiumMenuPromotion,
+        "revanced_hide_flyout_menu_dont_recommend_artist" to FlyoutMenuSettings.hideFlyoutMenuDontRecommendArtist,
+        "revanced_force_portrait_orientation" to GeneralSettings.forcePortraitOrientation,
+        "revanced_hide_podcast_episode_download_button" to GeneralSettings.hidePodcastEpisodeDownloadButton,
+        "revanced_hide_speed_dial_shelf" to GeneralSettings.hideSpeedDialShelf,
+        "morphe_music_hide_horizontal_shelves" to GeneralSettings.hideHorizontalShelves,
+        "morphe_music_hide_list_shelves" to GeneralSettings.hideListShelves,
+        "morphe_music_hide_new_from_shelf" to GeneralSettings.hideNewFromShelf,
+        "revanced_hide_overlay_filter" to PlayerSettings.hideOverlayFilter,
+        "revanced_hide_player_overlay_filter" to PlayerSettings.hidePlayerOverlayFilter,
+        "revanced_disable_notification_media_seekbar" to PlayerSettings.disableNotificationMediaSeekbar,
+        "revanced_hide_notification_media_prev_next" to PlayerSettings.hideNotificationMediaPrevNext,
     )
 }

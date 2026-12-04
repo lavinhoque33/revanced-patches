@@ -257,6 +257,8 @@
     <string name="hide_premium_renewal_summary">プレミアム更新バナーを非表示にします。</string>
     <string name="hide_sample_shelf">サンプルシェルフを非表示</string>
     <string name="hide_sample_shelf_summary">フィードからサンプルシェルフを非表示にします。</string>
+    <string name="hide_samples_shelf">サンプルシェルフを非表示</string>
+    <string name="hide_samples_shelf_summary">フィードからサンプルシェルフを非表示にします。</string>
     <string name="hide_search_button">検索ボタンを非表示</string>
     <string name="hide_search_button_summary">ツールバーの検索ボタンを非表示にします。</string>
     <string name="hide_song_video_toggle">「曲 / 動画」ボタンを非表示</string>

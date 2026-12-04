@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -105,6 +106,13 @@ object FlyoutMenuSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_hide_flyout_menu_help",
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("revanced_hide_flyout_menu_help"),
+        )
+    val hideFlyoutMenuDontRecommendArtist by
+        toggle(
+            default = false,
+            key = "revanced_hide_flyout_menu_dont_recommend_artist",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_hide_flyout_menu_dont_recommend_artist"),
         )
     val hideFlyoutMenuNotInterested by
         toggle(

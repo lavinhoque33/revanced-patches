@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.Choice
@@ -241,6 +241,32 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
             default = false,
             key = "revanced_hide_double_tap_overlay_filter",
             icon = PreferenceIcons.icon("revanced_hide_double_tap_overlay_filter"),
+        )
+    val hideOverlayFilter by
+        toggle(
+            default = false,
+            key = "revanced_hide_overlay_filter",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_hide_overlay_filter"),
+        )
+    val hidePlayerOverlayFilter by
+        toggle(
+            default = false,
+            key = "revanced_hide_player_overlay_filter",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_hide_player_overlay_filter"),
+        )
+    val disableNotificationMediaSeekbar by
+        toggle(
+            default = false,
+            key = "revanced_disable_notification_media_seekbar",
+            icon = PreferenceIcons.icon("revanced_disable_notification_media_seekbar"),
+        )
+    val hideNotificationMediaPrevNext by
+        toggle(
+            default = false,
+            key = "revanced_hide_notification_media_prev_next",
+            icon = PreferenceIcons.icon("revanced_hide_notification_media_prev_next"),
         )
     val hideCommentTimestampAndEmojiButtons by
         toggle(

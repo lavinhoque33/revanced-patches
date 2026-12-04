@@ -265,6 +265,8 @@
     <string name="hide_premium_renewal_summary">Premium 갱신 배너를 숨깁니다</string>
     <string name="hide_sample_shelf">샘플 선반 제거</string>
     <string name="hide_sample_shelf_summary">피드에서 샘플 선반을 숨깁니다</string>
+    <string name="hide_samples_shelf">샘플 선반 제거</string>
+    <string name="hide_samples_shelf_summary">피드에서 샘플 선반을 숨깁니다</string>
     <string name="hide_search_button">검색 버튼 제거</string>
     <string name="hide_search_button_summary">툴바에서 검색 버튼을 숨깁니다</string>
     <string name="hide_song_video_toggle">노래 / 동영상 토글 제거</string>

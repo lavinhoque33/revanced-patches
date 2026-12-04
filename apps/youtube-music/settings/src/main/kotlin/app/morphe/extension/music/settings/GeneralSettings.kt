@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.Choice
@@ -109,9 +109,17 @@ object GeneralSettings : SettingsGroup(MusicSettingsStrings) {
     val settingsMenuFilterDiscovered by
         text(default = "", key = "morphe_settings_menu_filter_discovered")
     val hideYouMayAlsoLikeSection by
-        toggle(default = false, key = "morphe_music_hide_you_may_also_like_section")
+        toggle(
+            default = false,
+            key = "morphe_music_hide_you_may_also_like_section",
+            icon = PreferenceIcons.icon("morphe_music_hide_you_may_also_like_section"),
+        )
     val hideYourDownloadsShelf by
-        toggle(default = false, key = "morphe_music_hide_your_downloads_shelf")
+        toggle(
+            default = false,
+            key = "morphe_music_hide_your_downloads_shelf",
+            icon = PreferenceIcons.icon("morphe_music_hide_your_downloads_shelf"),
+        )
     val hideButtonShelf by
         toggle(
             default = false,
@@ -156,7 +164,12 @@ object GeneralSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_hide_notification_button",
             icon = PreferenceIcons.icon("settings_header_notifications"),
         )
-    val hidePlaylistCardShelf by toggle(default = false, key = "revanced_hide_playlist_card_shelf")
+    val hidePlaylistCardShelf by
+        toggle(
+            default = false,
+            key = "revanced_hide_playlist_card_shelf",
+            icon = PreferenceIcons.icon("revanced_hide_playlist_card_shelf"),
+        )
     val hideSampleShelf by
         toggle(
             default = false,
@@ -213,4 +226,42 @@ object GeneralSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_spoof_app_version_for_lyrics_target",
         )
     val settingsMenuFilterScreen by action(key = "morphe_settings_menu_filter_screen")
+
+    // Force portrait orientation and the Feed screen
+    val forcePortraitOrientation by
+        toggle(
+            default = false,
+            key = "revanced_force_portrait_orientation",
+            icon = PreferenceIcons.icon("revanced_force_portrait_orientation"),
+        )
+    val hidePodcastEpisodeDownloadButton by
+        toggle(
+            default = false,
+            key = "revanced_hide_podcast_episode_download_button",
+            icon = PreferenceIcons.icon("revanced_hide_podcast_episode_download_button"),
+        )
+    val hideSpeedDialShelf by
+        toggle(
+            default = false,
+            key = "revanced_hide_speed_dial_shelf",
+            icon = PreferenceIcons.icon("revanced_hide_speed_dial_shelf"),
+        )
+    val hideHorizontalShelves by
+        toggle(
+            default = false,
+            key = "morphe_music_hide_horizontal_shelves",
+            icon = PreferenceIcons.icon("morphe_music_hide_horizontal_shelves"),
+        )
+    val hideListShelves by
+        toggle(
+            default = false,
+            key = "morphe_music_hide_list_shelves",
+            icon = PreferenceIcons.icon("morphe_music_hide_list_shelves"),
+        )
+    val hideNewFromShelf by
+        toggle(
+            default = false,
+            key = "morphe_music_hide_new_from_shelf",
+            icon = PreferenceIcons.icon("morphe_music_hide_new_from_shelf"),
+        )
 }

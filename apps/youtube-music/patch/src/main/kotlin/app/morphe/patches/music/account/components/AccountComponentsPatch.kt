@@ -9,6 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -125,11 +126,7 @@ val accountComponentsPatch = patch(HIDE_ACCOUNT_COMPONENTS.title) {
         rows.addSwitchPreference(CategoryType.ACCOUNT, "revanced_hide_account_menu")
         rows.addTextPreference(CategoryType.ACCOUNT, "revanced_hide_account_menu_filter_strings")
         rows.addSwitchPreference(CategoryType.ACCOUNT, "revanced_hide_account_menu_empty_component")
-        if (!is_8_51_or_greater) {
-            rows.addSwitchPreference(CategoryType.ACCOUNT, "revanced_hide_handle")
-        } else {
-            log.warn("\"Hide handle\" is not supported in this version. Use YouTube Music 8.30.54 or earlier.")
-        }
+        rows.addSwitchPreference(CategoryType.ACCOUNT, "revanced_hide_handle")
         rows.addSwitchPreference(CategoryType.ACCOUNT, "revanced_hide_terms_container")
 
         HIDE_ACCOUNT_COMPONENTS.markIncluded()

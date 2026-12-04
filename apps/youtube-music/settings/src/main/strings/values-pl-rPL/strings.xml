@@ -264,6 +264,8 @@ Ograniczenie: segmenty SponsorBlocka nie są pokazywane na pasku"</string>
     <string name="hide_premium_renewal_summary">Ukrywa baner odnawiania Premium</string>
     <string name="hide_sample_shelf">Ukryj półkę z samplami</string>
     <string name="hide_sample_shelf_summary">Ukrywa półkę z samplami na stronie głównej</string>
+    <string name="hide_samples_shelf">Ukryj półkę z samplami</string>
+    <string name="hide_samples_shelf_summary">Ukrywa półkę z samplami na stronie głównej</string>
     <string name="hide_search_button">Ukryj przycisk wyszukiwania</string>
     <string name="hide_search_button_summary">Ukrywa przycisk wyszukiwania z paska narzędzi</string>
     <string name="hide_song_video_toggle">Ukryj przełącznik utwór/teledysk</string>

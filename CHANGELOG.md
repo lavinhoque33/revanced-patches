@@ -17,6 +17,13 @@
   and applied after a restart, keeps the volume unchanged when another app plays a short sound, such as a notification.
   Spoken content still pauses, and a permanent loss of audio focus still stops playback. Music versions with an
   unsupported audio focus implementation skip the patch with a warning.
+* **YouTube Music – Navigation bar:** Replacing the Samples or Upgrade button now changes only the icon the navigation
+  bar draws, by the icon type of the tab, so the Samples button of an artist page keeps its own icon. The patch no
+  longer reads or edits the app's theme classes for this.
+* **YouTube Music – Feed settings:** The shelf and button settings of the home feed move to a new **RVX → Feed**
+  page, and **Hide 'You may also like' section**, **Hide Your downloads shelf** and **Hide playlist card shelf** show
+  an icon like their neighbors. The settings keep their keys and values.
+* **YouTube Music – Settings:** **Hide handle** is off by default and is offered on every supported version.
 * **YouTube & YouTube Music – RVX settings:** Settings from Morphe follow you to Reseam as their patches become
   available. The settings panel also accepts older Morphe backups without replacing your current Reseam choices.
   Search shows recent queries and lets you open a result in its settings page. Color pickers remember recently used

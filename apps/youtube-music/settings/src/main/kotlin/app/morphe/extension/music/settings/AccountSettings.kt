@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -20,7 +21,7 @@ object AccountSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_hide_account_menu_empty_component",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
-    val hideHandle by toggle(default = true, key = "revanced_hide_handle")
+    val hideHandle by toggle(default = false, key = "revanced_hide_handle")
     val hideTermsContainer by
         toggle(
             default = false,

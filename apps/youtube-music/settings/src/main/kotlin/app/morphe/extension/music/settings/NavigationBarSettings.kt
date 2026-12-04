@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -132,4 +133,31 @@ object NavigationBarSettings : SettingsGroup(MusicSettingsStrings) {
         )
     val replaceNavigationButtonAbout by action(key = "revanced_replace_navigation_button_about")
     val navigationBarGlassSize by action(key = "morphe_music_navigation_bar_glass_height_dialog")
+
+    // Search tab, Samples tab, toolbar Samples button and Settings button
+    val hideNavigationSearchTab by
+        toggle(
+            default = false,
+            key = "revanced_hide_navigation_search_tab",
+            icon = PreferenceIcons.icon("revanced_hide_navigation_search_tab"),
+        )
+    val restoreNavigationSamplesTab by
+        toggle(
+            default = false,
+            key = "revanced_restore_navigation_samples_tab",
+            icon = PreferenceIcons.icon("revanced_restore_navigation_samples_tab"),
+        )
+    val hideToolbarSamplesButton by
+        toggle(
+            default = false,
+            key = "revanced_hide_toolbar_samples_button",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_hide_toolbar_samples_button"),
+        )
+    val showNavigationSettingsButton by
+        toggle(
+            default = false,
+            key = "revanced_show_navigation_settings_button",
+            icon = PreferenceIcons.icon("revanced_show_navigation_settings_button"),
+        )
 }

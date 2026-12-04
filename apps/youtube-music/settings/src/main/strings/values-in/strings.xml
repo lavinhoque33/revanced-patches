@@ -266,6 +266,8 @@ Keterbatasan: Segmen SponsorBlock tidak ditampilkan di seekbar"</string>
     <string name="hide_premium_renewal_summary">Menyembunyikan banner pembaruan premium</string>
     <string name="hide_sample_shelf">Sembunyikan rak Sampel</string>
     <string name="hide_sample_shelf_summary">Menyembunyikan rak Sampel di feed</string>
+    <string name="hide_samples_shelf">Sembunyikan rak Sampel</string>
+    <string name="hide_samples_shelf_summary">Menyembunyikan rak Sampel di feed</string>
     <string name="hide_search_button">Sembunyikan tombol pencarian</string>
     <string name="hide_search_button_summary">Menyembunyikan tombol pencarian di toolbar</string>
     <string name="hide_song_video_toggle">Sembunyikan tombol Lagu / Video</string>

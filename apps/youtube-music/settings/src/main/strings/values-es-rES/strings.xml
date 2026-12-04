@@ -265,6 +265,8 @@ Limitantes: Los segmentos de SponsorBlock no se mostrarán en la barra de acció
     <string name="hide_premium_renewal_summary">Oculta banner de renovación premium</string>
     <string name="hide_sample_shelf">Ocultar estante de Samples</string>
     <string name="hide_sample_shelf_summary">Oculta estante de Samples en el feed</string>
+    <string name="hide_samples_shelf">Ocultar estante de Samples</string>
+    <string name="hide_samples_shelf_summary">Oculta estante de Samples en el feed</string>
     <string name="hide_search_button">Ocultar botón de búsqueda</string>
     <string name="hide_search_button_summary">Oculta el botón de búsqueda en la barra de herramientas</string>
     <string name="hide_song_video_toggle">Ocultar el interruptor de Canción / Video</string>

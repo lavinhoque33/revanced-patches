@@ -271,6 +271,8 @@ Bu, uygulamanın çalışması için gereklidir"</string>
     <string name="hide_premium_renewal_summary">Premium yenileme başlığını gizler</string>
     <string name="hide_sample_shelf">Örnek rafını gizle</string>
     <string name="hide_sample_shelf_summary">Feed\'deki örnek rafını gizler</string>
+    <string name="hide_samples_shelf">Örnek rafını gizle</string>
+    <string name="hide_samples_shelf_summary">Feed\'deki örnek rafını gizler</string>
     <string name="hide_search_button">Arama butonunu gizle</string>
     <string name="hide_search_button_summary">Ara butonunu araç çubuğunda gizler</string>
     <string name="hide_song_video_toggle">Şarkıyı / Videoyu Gizle geçişi</string>

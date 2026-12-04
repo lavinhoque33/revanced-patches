@@ -266,6 +266,8 @@
     <string name="hide_premium_renewal_summary">Приховує банер поновлення підписки Music Premium</string>
     <string name="hide_sample_shelf">Приховати полицю \"Семпли\"</string>
     <string name="hide_sample_shelf_summary">Приховує полицю \"Семпли для вас\" у стрічці</string>
+    <string name="hide_samples_shelf">Приховати полицю \"Семпли\"</string>
+    <string name="hide_samples_shelf_summary">Приховує полицю \"Семпли для вас\" у стрічці</string>
     <string name="hide_search_button">Приховати кнопку пошуку</string>
     <string name="hide_search_button_summary">Приховує кнопку пошуку на панелі інструментів</string>
     <string name="hide_song_video_toggle">Приховати перемикач \"пісня | відео\"</string>
@@ -278,7 +280,7 @@
     <string name="hide_terms_container_summary">Приховує контейнер \"Конфіденційність • Умови використання\"</string>
     <string name="hide_voice_search_button">Приховати кнопку голосового пошуку</string>
     <string name="hide_voice_search_button_summary">Приховує кнопку голосового пошуку у панелі пошуку</string>
-    <string name="hide_you_may_also_like_section">Приховати розділ \"Вам також може сподобатися\"</string>
+    <string name="hide_you_may_also_like_section">Приховати секцію \"Вам також може сподобатися\"</string>
     <string name="hide_your_downloads_shelf">Приховати полицю \"Ваші завантаження\"</string>
     <string name="icon_custom">Користувацька</string>
     <string name="in_app_downloads">Завантажити в застосунку</string>

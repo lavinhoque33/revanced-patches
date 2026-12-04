@@ -262,6 +262,8 @@ Limitations : Les segments SponsorBlock ne sont pas affichés dans la barre de 
     <string name="hide_premium_renewal_summary">Masque la bannière \'Renouveler votre abonnement Premium\'</string>
     <string name="hide_sample_shelf">Masquer l’étagère \'Samples\'</string>
     <string name="hide_sample_shelf_summary">Masque l’étagère \'Samples\' dans les flux</string>
+    <string name="hide_samples_shelf">Masquer l’étagère \'Samples\'</string>
+    <string name="hide_samples_shelf_summary">Masque l’étagère \'Samples\' dans les flux</string>
     <string name="hide_search_button">Masquer le bouton \'Rechercher\'</string>
     <string name="hide_search_button_summary">Masque le bouton \'Rechercher\' de la barre d\'outils</string>
     <string name="hide_song_video_toggle">Masquer le bouton de bascule \'Titre / Vidéo\'</string>

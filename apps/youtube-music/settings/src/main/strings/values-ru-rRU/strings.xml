@@ -264,6 +264,8 @@
     <string name="hide_premium_renewal_summary">Скрывает баннер продления Premium</string>
     <string name="hide_sample_shelf">Скрыть полку \"Семплы\"</string>
     <string name="hide_sample_shelf_summary">Скрывает полку \"Семплы\" в ленте</string>
+    <string name="hide_samples_shelf">Скрыть полку \"Семплы\"</string>
+    <string name="hide_samples_shelf_summary">Скрывает полку \"Семплы\" в ленте</string>
     <string name="hide_search_button">Скрыть кнопку поиска</string>
     <string name="hide_search_button_summary">Скрывает кнопку поиска на панели инструментов</string>
     <string name="hide_song_video_toggle">Скрыть переключатель \"песня | видео\"</string>

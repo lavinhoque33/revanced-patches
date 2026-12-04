@@ -195,12 +195,12 @@ Known gaps:
 - **Emulator quirk:** after about 20 page cycles, stacked `SettingsActivity` windows swallowed taps until the app
   was restarted. Repeat this check on the Moto.
 
-Open owner decisions:
-1. **Android 5–6:** Reseam can't build a working APK for Android 5–6. The engine's crash provider, the D8 floor and
-   the SDK `minSdk` all need API 24. Should Morphe builds stay available for those users?
-2. **Catalog:** the catalog lists only stable versions. Managers preselect the highest listed version, so YouTube
-   21.45.90 and Music 9.45.51 need `--ignore-versions` (or "any version" in a manager).
-3. **Crash collection:** it has no off switch.
+Owner decisions (2026-12-04):
+1. **Android 5–6:** dropped. Reseam builds need Android 7 (API 24); after the cutover no Morphe builds are kept
+   for older Android.
+2. **Catalog:** stable versions only. YouTube 21.45.90 and Music 9.45.51 stay reachable with `--ignore-versions`
+   (or "any version" in a manager).
+3. **Crash collection:** stays on for now, without an off switch.
 
 ## Staged plan
 

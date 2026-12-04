@@ -14,6 +14,8 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
 import static org.robolectric.util.ReflectionHelpers.callInstanceMethod;
+import static org.robolectric.util.ReflectionHelpers.getStaticField;
+import static org.robolectric.util.ReflectionHelpers.setStaticField;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;
@@ -93,6 +95,13 @@ public class SponsorBlockRevisitTest {
     @Before
     public void setUp() throws Exception {
         var app = RuntimeEnvironment.getApplication();
+        // Reseam keeps the first application and its loaded string tables for the whole Robolectric sandbox, so an
+        // earlier test class would otherwise hide the YouTube strings installed below.
+        Map<?, ?> bundles = getStaticField(Reseam.class, "bundles");
+        bundles.clear();
+        setStaticField(Reseam.class, "app", null);
+        Map<?, ?> stringTables = getStaticField(Class.forName("app.reseam.runtime.StringTableKt"), "stringTables");
+        stringTables.clear();
         SettingsMigrationTest.installSettingsAssets(app);
         installYouTubeSettingsStrings(app);
         Reseam.init(app);

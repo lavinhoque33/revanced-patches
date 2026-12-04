@@ -1,6 +1,7 @@
 // Modified by lavinhoque33, 2026-12-04
 package app.morphe.patches.shared.layout.branding
 
+import app.morphe.patches.shared.settings.resolvePreferenceIconKey
 import app.reseam.patch.PatchRuntime
 import org.w3c.dom.Element
 import java.io.StringWriter
@@ -9,20 +10,9 @@ import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 
-private val pathDataStart = Regex("^[Mm][\\d\\s.,-]")
-
 fun Map<String, String>.resolvePreferenceIconKeys(): Map<String, String> = buildMap {
     for (key in this@resolvePreferenceIconKeys.keys) {
-        var current = key
-        val visited = mutableSetOf<String>()
-        while (visited.add(current)) {
-            val value = this@resolvePreferenceIconKeys[current] ?: break
-            if (pathDataStart.containsMatchIn(value)) {
-                put(key, current)
-                break
-            }
-            current = value
-        }
+        this@resolvePreferenceIconKeys.resolvePreferenceIconKey(key)?.let { put(key, it) }
     }
 }
 

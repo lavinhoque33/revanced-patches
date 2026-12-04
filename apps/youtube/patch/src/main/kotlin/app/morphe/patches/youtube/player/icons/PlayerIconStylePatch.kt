@@ -174,6 +174,7 @@ private fun PatchRuntime.wrapFullscreenIcons() {
     )
     for ((suffix, clazz) in layouts) {
         val name = "yt_outline_experimental_player_full_enter${suffix}_vd_theme_24"
+        if (!resources.exists("drawable", name)) continue
         val file = resources.files("drawable", name).firstOrNull { it.qualifiers.isEmpty() } ?: continue
         val bytes = files.read(file.path) ?: continue
         val original = "morphe_yt_player_full_enter$suffix"

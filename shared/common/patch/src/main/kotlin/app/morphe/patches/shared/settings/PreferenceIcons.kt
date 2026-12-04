@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 @file:Suppress("INVISIBLE_REFERENCE")
 
 package app.morphe.patches.shared.settings
@@ -42,27 +42,14 @@ fun PatchRuntime.applyPreferenceIcons() {
         val path = paths[key]
         when {
             path == null && key in emptyKeys -> row.add("icon", emptyIcon)
-            path != null && path in paths -> {
-                val resolved = resolveAlias(path, paths, shown)
+            path != null && !path.isPreferenceIconPath() -> {
+                val resolved = paths.resolvePreferenceIconKey(key, shown)?.let(paths::getValue)
                 if (resolved == null) row.add("icon", emptyIcon)
                 else if (row.get("icon")?.isJsonObject != true) row.add("icon", vector(resolved))
             }
         }
     }
     files.write(SETTINGS_SCHEMA, schema.toString().encodeToByteArray())
-}
-
-/** A visible intermediate alias already represents the shared icon on the screen. */
-private fun resolveAlias(key: String, paths: Map<String, String>, shown: Set<String>): String? {
-    var current = key
-    val visited = mutableSetOf<String>()
-    while (visited.add(current)) {
-        val next = paths[current] ?: return null
-        if (next !in paths) return next
-        if (current in shown) return null
-        current = next
-    }
-    return null
 }
 
 private val emptyIcon = vector()

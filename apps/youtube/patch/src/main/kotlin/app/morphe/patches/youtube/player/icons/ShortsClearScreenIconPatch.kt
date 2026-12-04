@@ -38,9 +38,11 @@ internal val shortsClearScreenIconResourcePatch = patch {
         if (!is_21_39_or_greater) return@execute
         for (component in resources.components()) {
             val scope = resources.component(component)
+            if (!scope.exists("drawable", STOCK_GLYPH)) continue
             for (file in scope.files("drawable", STOCK_GLYPH)) {
                 val suffix = file.path.substringAfterLast('.', "png")
-                val path = "${file.path.substringBeforeLast('/')}/$SHORTS_GLYPH.$suffix"
+                val directory = if (file.qualifiers.isEmpty()) "drawable" else "drawable-${file.qualifiers}"
+                val path = "res/$directory/$SHORTS_GLYPH.$suffix"
                 val bytes = files.component(component).read(file.path) ?: continue
                 resources.addFile("drawable", SHORTS_GLYPH, path, bytes, file.qualifiers)
             }

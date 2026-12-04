@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/3579
@@ -43,6 +45,11 @@ public final class CustomSeekbarThumbPicker {
             PlayerSeekbarSettings.customSeekbarThumbFile.setValue(fileName);
             CustomSeekbarThumbPatch.reloadThumb();
         });
+    }
+
+    @Export
+    public static void reset(Activity activity) {
+        CustomSeekbarThumbPatch.resetThumb(activity);
     }
 
     /**

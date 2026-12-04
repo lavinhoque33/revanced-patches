@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -106,5 +108,9 @@ object PlayerSeekbarSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "morphe_seekbar_thumbnail_preview",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+    val customSeekbarThumbReset by action(
+        key = "morphe_custom_seekbar_thumb_reset",
+        icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),
+    )
     val customSeekbarThumbFilePicker by action(key = "morphe_custom_seekbar_thumb_file_picker")
 }

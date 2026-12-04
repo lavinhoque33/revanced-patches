@@ -5,7 +5,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 
@@ -107,6 +107,7 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
             "SETTINGS: SEEKBAR_COMPONENTS"
         )
         onAction(PlayerSeekbarSettings.customSeekbarThumbFilePicker) { CustomSeekbarThumbPicker.pick(activity) }
+        onAction(PlayerSeekbarSettings.customSeekbarThumbReset) { CustomSeekbarThumbPicker.reset(activity) }
         onSummary(PlayerSeekbarSettings.customSeekbarThumbFilePicker) { returnValue(CustomSeekbarThumbPicker.summary()) }
 
         // The seekbar preview hook on the time bar's touch handler runs before the hooks below

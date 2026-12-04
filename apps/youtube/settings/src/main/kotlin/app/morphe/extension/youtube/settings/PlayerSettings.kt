@@ -90,4 +90,30 @@ object PlayerSettings : SettingsGroup(YouTubeSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
         )
     val hideRelatedVideos by toggle(default = false, key = "revanced_hide_related_videos")
+
+    // Media notification controls
+    val disableNotificationMediaSeekbar by toggle(
+        default = false, key = "morphe_disable_notification_media_seekbar",
+        icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),
+    )
+    val hideNotificationMediaPrevNext by toggle(
+        default = false, key = "morphe_hide_notification_media_prev_next",
+        icon = PreferenceIcons.icon("revanced_preference_screen_player_buttons"),
+    )
+    val seekNotificationMediaPrevNext by toggle(
+        default = false, key = "morphe_seek_notification_media_prev_next",
+        icon = PreferenceIcons.icon("revanced_preference_screen_player_buttons"),
+    )
+    val seekNotificationMediaRewindLength by number(
+        default = 10.0, key = "morphe_seek_notification_media_rewind_length",
+        slider = Slider(1.0, 3600.0, 1.0, "s"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),
+    )
+    val seekNotificationMediaFastForwardLength by number(
+        default = 10.0, key = "morphe_seek_notification_media_fast_forward_length",
+        slider = Slider(1.0, 3600.0, 1.0, "s"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),
+    )
 }

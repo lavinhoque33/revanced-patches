@@ -14,11 +14,23 @@ import app.morphe.patches.youtube.utils.patch.PatchList.OVERRIDE_YOUTUBE_MUSIC_B
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
+import app.reseam.patch.method
 import app.reseam.patch.patch
+import app.reseam.patch.point
+import app.reseam.patch.redirectTo
 
 private const val INTENT = "android.content.Intent"
 private const val ACTION_MAIN = "android.intent.action.MAIN"
 private const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
+
+private val appDeepLink = method("Music app deep link endpoint") {
+    returns("V")
+    paramCount(2)
+    param(1, "Ljava/util/Map;")
+    strings("com.google.android.libraries.youtube.innertube.endpoint.tag")
+    calls { owner("Landroid/content/pm/PackageManager;"); name("getApplicationInfo"); params("Ljava/lang/String;", "I") }
+    calls { owner("Landroid/content/pm/PackageManager;"); name("getLaunchIntentForPackage") }
+}
 
 private val rows = SettingsRows()
 
@@ -59,6 +71,11 @@ val overrideYouTubeMusicButtonsPatch = patch(OVERRIDE_YOUTUBE_MUSIC_BUTTONS.titl
             )
         )
         OVERRIDE_YOUTUBE_MUSIC_BUTTONS.markIncluded()
+
+        val packageLookup = appDeepLink.point {
+            invoke { owner("Landroid/content/pm/PackageManager;"); name("getApplicationInfo"); params("Ljava/lang/String;", "I") }
+        }
+        packageLookup.redirectTo(OverrideYouTubeMusicButtonsPatch.getApplicationInfo)
 
         bytecode.redirectCalls(INTENT, "setPackage", OverrideYouTubeMusicButtonsPatch.overrideSetPackage)
         bytecode.redirectCalls(INTENT, "setData", OverrideYouTubeMusicButtonsPatch.overrideSetData)

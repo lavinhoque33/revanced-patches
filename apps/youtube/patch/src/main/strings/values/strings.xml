@@ -370,4 +370,10 @@
     <string name="restore_cast_play_queue_description">Adds an option to restore the Play/Queue prompt when selecting another video during an active Cast session.</string>
     <string name="channel_search">Channel search</string>
     <string name="channel_search_description">Adds an option to search inside the channel that is currently open instead of searching all of YouTube.</string>
+    <string name="add_to_queue">Add to queue</string>
+    <string name="add_to_queue_description">Overrides the feed flyout \'Play next in queue\' with the RVX video queue.</string>
+    <string name="video_delay">Video delay</string>
+    <string name="video_delay_description">Adds an option to delay the video, to keep it in sync with laggy Bluetooth audio.</string>
+    <string name="video_delay_automation">Video delay automation</string>
+    <string name="video_delay_automation_description">Lets automation apps set video delay by broadcast. Install builds only; manual delay works in mount builds.</string>
 </resources>

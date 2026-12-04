@@ -101,6 +101,7 @@ public final class LocalQueuePatch {
         return false; // Modified during patching.
     }
 
+    @Export
     public static boolean isEnabled() {
         return isPatchIncluded() && FeedVideoActionsSettings.localQueue.getValue();
     }
@@ -296,7 +297,7 @@ public final class LocalQueuePatch {
      *
      * @return If the end of the video was handled by starting the next queued video.
      */
-    @Export
+    @Export(name = "shouldCancelPlayerEnded")
     public static boolean shouldCancelEndOfVideo(Enum<?> playerStatus) {
         if (playerStatus == null || !"ENDED".equals(playerStatus.name())) {
             return false;

@@ -10,6 +10,7 @@ package app.morphe.patches.youtube.video.delay
 import app.morphe.extension.youtube.patches.bindings.VideoDelayPatch
 import app.morphe.extension.youtube.videoplayer.bindings.VideoDelayDialogButton
 import app.morphe.patches.shared.copyResources
+import app.morphe.patches.youtube.YouTubePatchStrings
 import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
@@ -48,8 +49,8 @@ private fun rendererPosition(tag: String) = method("$tag clock position") {
 }
 
 @Suppress("unused")
-val videoDelayPatch = patch("Video delay") {
-    description("Delays video to compensate for audio output latency.")
+val videoDelayPatch = patch(YouTubePatchStrings.videoDelay) {
+    description(YouTubePatchStrings.videoDelayDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE)
     dependsOn(sharedExtensionPatch, settingsPatch, playerControlsPatch, downloadActionsPatch)
     settings(youtubeSettings) { rows.sections() }
@@ -75,8 +76,8 @@ val videoDelayPatch = patch("Video delay") {
 
 /** Install-only: the mount engine excludes manifest changes without disabling delay itself. */
 @Suppress("unused")
-val videoDelayAutomationPatch = patch("Video delay automation") {
-    description("Lets automation apps set video delay by broadcast. Install builds only; manual delay works in mount builds.")
+val videoDelayAutomationPatch = patch(YouTubePatchStrings.videoDelayAutomation) {
+    description(YouTubePatchStrings.videoDelayAutomationDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE)
     dependsOn(videoDelayPatch)
     execute {

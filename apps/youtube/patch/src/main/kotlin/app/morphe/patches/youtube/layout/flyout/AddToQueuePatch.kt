@@ -14,6 +14,7 @@ import app.morphe.patches.shared.mapping.ResourceType
 import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.patches.shared.paramsLike
+import app.morphe.patches.youtube.YouTubePatchStrings
 import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch7
 import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch8
 import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
@@ -43,7 +44,6 @@ import app.reseam.patch.RunList
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
-import app.reseam.patch.callee
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
@@ -66,7 +66,7 @@ private val thumbnailHookInstalled = RunList<Unit>()
 private val contextualMenuClass = classTarget("contextual queue row builder class") {
     methods("contextual queue row dimensions") {
         literals(getResourceId(ResourceType.DIMEN, "poster_art_width_default"))
-    }.all.map { it.method.classDef }.distinctBy { it.type }.single()
+    }.all.map { it.method.owner }.distinct().single().let { checkNotNull(bytecode.findClass(it)) }
 }
 private val contextualMenuBuilder = method("contextual queue row builder") {
     inClass(contextualMenuClass)
@@ -97,8 +97,8 @@ private val sleepTimerEndEvent = method("sleep timer end-of-video event") {
 }
 
 @Suppress("unused")
-val addToQueuePatch = patch("Add to queue") {
-    description("Adds queue actions to video menus and an optional on-device playback queue.")
+val addToQueuePatch = patch(YouTubePatchStrings.addToQueue) {
+    description(YouTubePatchStrings.addToQueueDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE)
     dependsOn(settingsPatch, downloadActionsPatch, loadVideoHookPatch, resourceMappingPatch,
         versionCheckPatch, videoInformationPatch, dismissPlayerHookPatch, videoIdPatch, elementProtoParserHookPatch)
@@ -119,7 +119,7 @@ val addToQueuePatch = patch("Add to queue") {
         }
         if (is_21_13_or_greater) {
             playerStatusMethod.point { opcode(Opcode.SGET_OBJECT) }.before {
-                whenTrue(LocalQueuePatch.shouldCancelEndOfVideo(param(0))) { returnVoid() }
+                whenTrue(LocalQueuePatch.shouldCancelPlayerEnded(param(0))) { returnVoid() }
             }
         } else {
             videoEndMethod.before {

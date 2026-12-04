@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.patches.youtube.utils.playercontrols
 
 import app.morphe.extension.youtube.patches.dearrow.bindings.DeArrowVoteButton
@@ -23,6 +25,7 @@ import app.morphe.extension.youtube.videoplayer.bindings.GhostPlayButton
 import app.morphe.extension.youtube.videoplayer.bindings.PictureinPictureButton
 import app.morphe.extension.youtube.videoplayer.bindings.ReloadVideoButton
 import app.morphe.extension.youtube.videoplayer.bindings.SaveToWatchLaterButton
+import app.morphe.extension.youtube.videoplayer.bindings.VideoDelayDialogButton
 import app.morphe.patches.shared.bundledResource
 import app.morphe.patches.shared.declareIds
 import app.morphe.patches.shared.inMorpheOrder
@@ -88,6 +91,7 @@ private val topControlOrder = listOf(
     "youtube/savetowatchlaterbutton/shared",
     "youtube/reloadbutton/shared",
     "youtube/pictureinpicturebutton",
+    "youtube/videodelaybutton",
 )
 
 private fun PatchRuntime.insertTopControls() =
@@ -179,6 +183,7 @@ private val controlOrder = listOf(
     MuteVolumeButton.setVisibility,
     PlayAllButton.setVisibility,
     PlaybackSpeedDialogButton.setVisibility,
+    VideoDelayDialogButton.setVisibility,
     VoiceOverTranslationButton.setVisibility,
     WhitelistButton.setVisibility,
     FullscreenVideoScaleButton.setVisibility,

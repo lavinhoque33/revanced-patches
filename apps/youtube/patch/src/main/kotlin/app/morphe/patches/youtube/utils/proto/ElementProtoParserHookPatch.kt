@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -9,12 +11,14 @@ package app.morphe.patches.youtube.utils.proto
 import app.morphe.extension.youtube.patches.bindings.InAppDownloadsPatch
 import app.morphe.extension.youtube.patches.bindings.PostImageDownloadPatch
 import app.morphe.extension.youtube.patches.bindings.RestoreOldVideoActionBarPatch
+import app.morphe.extension.youtube.patches.components.bindings.ActionButtonsFilter
 import app.morphe.extension.youtube.patches.components.bindings.AdsFilter
 import app.morphe.extension.youtube.patches.components.bindings.CommentsFilter
 import app.morphe.extension.youtube.patches.components.bindings.FeedComponentsFilter
 import app.morphe.extension.youtube.patches.components.bindings.LayoutComponentsFilter
 import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOriginalTitlesPatch
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
+import app.morphe.extension.youtube.patches.queue.bindings.ThumbnailQueuePatch
 import app.morphe.extension.youtube.patches.utils.bindings.FeedVideoCards
 import app.morphe.patches.shared.inMorpheOrder
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
@@ -28,6 +32,7 @@ private val elementHooks = RunList<ExtMethod>()
 
 private val morpheOrder = listOf(
     RestoreOldVideoActionBarPatch.setVideoActionBarLayout,
+    ActionButtonsFilter.hideActionButtons,
     RestoreOldVideoActionBarPatch.removeSubtitleChannelCommand,
     RestoreOriginalTitlesPatch.restoreOriginalElementTitle,
     InAppDownloadsPatch.addPlaylistDownloadButton,
@@ -38,6 +43,7 @@ private val morpheOrder = listOf(
     FeedComponentsFilter.hidePageHeaderButtons,
     LayoutComponentsFilter.setPostButtons,
     PlayerPatch.hideNativeBottomSheetHeader,
+    ThumbnailQueuePatch.markCard,
 )
 
 val elementProtoParserHookPatch = patch {

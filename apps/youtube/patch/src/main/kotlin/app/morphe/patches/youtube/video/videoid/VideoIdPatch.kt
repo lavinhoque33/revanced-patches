@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.patches.youtube.video.videoid
 
 import app.morphe.extension.youtube.patches.bindings.CaptionTracks
@@ -10,6 +12,7 @@ import app.morphe.extension.youtube.patches.utils.bindings.FeedVideoCards
 import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeDislikePatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.GoogleVoiceOverTranslationPatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.TranslationPlaybackController
+import app.morphe.extension.youtube.patches.queue.bindings.ThumbnailQueuePatch
 import app.morphe.extension.youtube.shared.bindings.VideoInformation
 import app.morphe.patches.shared.inMorpheOrder
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
@@ -78,6 +81,7 @@ private val videoIdHookOrder = listOf(
     CaptionViewportPatch.onVideoId,
     RestoreOriginalTitlesPatch.newVideoLoaded,
     FeedVideoCards.onVideoLoaded,
+    ThumbnailQueuePatch.onVideoLoaded,
     ReturnYouTubeDislikePatch.newVideoLoaded,
     ChaptersHookPatch.newVideoLoaded,
     UngroupNotificationsPatch.onVideoLoaded,

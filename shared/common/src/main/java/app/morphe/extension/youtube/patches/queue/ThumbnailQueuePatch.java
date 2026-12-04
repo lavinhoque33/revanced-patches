@@ -184,21 +184,6 @@ public final class ThumbnailQueuePatch {
                                         accessibility.toBuilder().setLabel(marked))))))).build();
     }
 
-    /** The Classic conversion can lose both the content ID and the direct watch endpoint. */
-    public static String markConvertedClassicLabel(LockupViewModel source, String label) {
-        if (!isEnabled()) {
-            return label;
-        }
-
-        Queue selected = queue(false);
-        try {
-            return markLockupLabel(source, label, selected != Queue.UNAVAILABLE, mayUseStockQueue(selected));
-        } catch (IllegalArgumentException ex) {
-            Logger.printDebug(() -> "Invalid queue menu on a converted card: " + ex.getMessage());
-            return label;
-        }
-    }
-
     static String markLockupLabel(LockupViewModel video, String label, boolean queueAvailable, boolean checkStockQueue) {
         var image = video.getContentImage();
         if (video.getContentType() != VIDEO_CONTENT_TYPE || image.hasCollectionThumbnailViewModel()

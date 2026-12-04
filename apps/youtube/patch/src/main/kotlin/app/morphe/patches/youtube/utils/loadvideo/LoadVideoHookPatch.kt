@@ -8,7 +8,6 @@
 package app.morphe.patches.youtube.utils.loadvideo
 
 import app.morphe.extension.youtube.patches.bindings.LoadVideoPatch
-import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.youtube.interaction.reload.MiniAppOpenYtContentCommandEndpointFingerprint
 import app.morphe.patches.youtube.interaction.reload.MiniAppOpenYtContentCommandEndpointFingerprintMatch2
 import app.morphe.patches.youtube.interaction.reload.MiniAppOpenYtContentCommandEndpointFingerprint2139Match8
@@ -34,7 +33,6 @@ private const val MAIN_ACTIVITY = "Lcom/google/android/apps/youtube/app/watchwhi
 private val intentParcelable = method("load new video from intent") {
     flags(AccessFlags.PUBLIC or AccessFlags.STATIC or AccessFlags.FINAL)
     params(INTENT)
-    paramsLike(INTENT)
     strings("android.intent.extra.inventory_identifier", "http", "vnd.youtube", "No video id in the Uri: ")
 }
 
@@ -51,7 +49,7 @@ internal val loadVideoHookPatch = patch {
         val factory = intentParcelable.method
         player.classDef.addInterface(PLAYER)
         player.addMethod("patch_getIntentParcelable", "($INTENT)$PARCELABLE") {
-            returnValue(callStatic(factory.definingClass, factory.name, "($INTENT)${factory.returnType}", param(0)))
+            returnValue(callStatic(factory.owner, factory.name, "($INTENT)${factory.returnType}", param(0)))
         }
         player.method("<init>").after { LoadVideoPatch.initialize(thisObject) }
 

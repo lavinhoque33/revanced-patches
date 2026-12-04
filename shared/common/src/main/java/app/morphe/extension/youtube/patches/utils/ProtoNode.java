@@ -57,7 +57,7 @@ public final class ProtoNode {
      */
     private final int valueStart;
     private final int valueEnd;
-    private final boolean lengthDelimited;
+    private final int wireType;
 
     @Nullable
     public List<ProtoNode> children;
@@ -76,14 +76,14 @@ public final class ProtoNode {
     private boolean modified;
 
     private ProtoNode(@Nullable ProtoNode parent, int fieldNumber, byte[] bytes,
-                      int tagStart, int valueStart, int valueEnd, boolean lengthDelimited) {
+                      int tagStart, int valueStart, int valueEnd, int wireType) {
         this.parent = parent;
         this.fieldNumber = fieldNumber;
         this.bytes = bytes;
         this.tagStart = tagStart;
         this.valueStart = valueStart;
         this.valueEnd = valueEnd;
-        this.lengthDelimited = lengthDelimited;
+        this.wireType = wireType;
     }
 
     /**
@@ -128,7 +128,7 @@ public final class ProtoNode {
                 final int valueEnd = start + input.getTotalBytesRead();
 
                 ProtoNode node = new ProtoNode(parent, WireFormat.getTagFieldNumber(tag), bytes,
-                        tagStart, valueStart, valueEnd, lengthDelimited);
+                        tagStart, valueStart, valueEnd, wireType);
                 if (lengthDelimited) {
                     node.text = decodeText(bytes, valueStart, valueEnd, false);
                     if (node.text == null) {
@@ -224,7 +224,7 @@ public final class ProtoNode {
         if (text != null) {
             return text;
         }
-        if (!lengthDelimited) {
+        if (!isLengthDelimited()) {
             return null;
         }
         return payload != null
@@ -279,7 +279,7 @@ public final class ProtoNode {
      */
     @Nullable
     public Long getVarint() {
-        if (varint == null && !lengthDelimited && valueEnd - valueStart <= 10) {
+        if (varint == null && wireType == WireFormat.WIRETYPE_VARINT) {
             try {
                 varint = CodedInputStream.newInstance(bytes, valueStart, valueEnd - valueStart)
                         .readRawVarint64();
@@ -388,7 +388,7 @@ public final class ProtoNode {
     }
 
     public boolean isLengthDelimited() {
-        return lengthDelimited;
+        return wireType == WireFormat.WIRETYPE_LENGTH_DELIMITED;
     }
 
     public boolean hasPayload() {

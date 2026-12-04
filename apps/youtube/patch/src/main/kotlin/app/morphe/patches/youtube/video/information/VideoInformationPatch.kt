@@ -65,6 +65,7 @@ import app.morphe.extension.youtube.shared.bindings.VideoInformationActions
 import app.morphe.extension.youtube.sponsorblock.bindings.SegmentPlaybackController
 import app.morphe.patches.shared.FIXED_RESOLUTION_STRING
 import app.morphe.patches.shared.addInMorpheOrder
+import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.fieldFromToString
 import app.morphe.patches.shared.inMorpheOrder
 import app.morphe.patches.shared.methodFromToString
@@ -239,6 +240,7 @@ val videoInformationPatch = patch {
         val pauseBackend = if (nativePause == null || medialib == null) null else {
             methods("medialib pause facade") {
                 inClass(klass(medialib.owner))
+                exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
                 params("I")
                 returns("V")
                 calls { name(nativePause.name); params("I"); returns("V") }
@@ -246,6 +248,8 @@ val videoInformationPatch = patch {
         }
         val pauseController = if (pauseBackend == null) null else {
             playerClass.methods("native pause on the current controller") {
+                // The private stop handler also calls Pause. Use the public controller entry point.
+                exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
                 params("I")
                 returns("V")
                 calls { owner(pauseBackend.owner); name(pauseBackend.name); params("I"); returns("V") }
@@ -253,6 +257,7 @@ val videoInformationPatch = patch {
         }
         if (pauseController != null) {
             VideoInformation.pauseVideo.target.replace {
+                callStatic("Lapp/morphe/extension/shared/utils/Utils;", "verifyOnMainThread", "()V")
                 val controller = staticField(VideoInformation.videoInformationClass)
                 whenNotNull(controller) {
                     controller.cast(playerClass.descriptor).callVirtual(
@@ -263,8 +268,15 @@ val videoInformationPatch = patch {
                 returnFalse()
             }
             VideoInformation.isPauseVideoSupported.target.replace { returnTrue() }
+            log.info("Native video pause: ${pauseController.owner}->${pauseController.name}(I)V")
         } else {
-            log.warn("Native video pause is unavailable on this version")
+            val missing = when {
+                nativePause == null -> "native pause implementation"
+                medialib == null -> "Medialib player"
+                pauseBackend == null -> "Medialib pause facade"
+                else -> "public player controller pause entry point"
+            }
+            log.warn("Native video pause unavailable: could not uniquely resolve the $missing")
         }
         mdxPlayerClass.onConstructed { setStatic(VideoInformation.videoInformationMDXClass, it) }
 

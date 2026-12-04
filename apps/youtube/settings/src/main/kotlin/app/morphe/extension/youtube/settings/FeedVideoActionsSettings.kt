@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -11,6 +13,31 @@ import app.reseam.patch.settings.text
 import app.reseam.patch.settings.toggle
 
 object FeedVideoActionsSettings : SettingsGroup(YouTubeSettingsStrings) {
+    val localQueue by toggle(
+        default = false, key = "morphe_local_queue",
+        takesEffect = TakesEffect.IMMEDIATELY, icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val localQueueItems by text(default = "", key = "morphe_local_queue_items")
+    val queueOverrideFlyoutMenu by toggle(
+        default = true, key = "morphe_queue_override_flyout_menu",
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val queueAddFlyoutMenu by toggle(
+        default = true, key = "morphe_queue_add_flyout_menu",
+        takesEffect = TakesEffect.IMMEDIATELY, icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val queueThumbnailButton by toggle(
+        default = false, key = "morphe_queue_thumbnail_button",
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val videoDelayOverlayButton by toggle(
+        default = false, key = "morphe_video_delay_button_overlay", takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("revanced_overlay_button_loop_segment"),
+    )
+    val videoDelayFlyoutButton by toggle(
+        default = false, key = "morphe_video_delay_button_flyout", takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("revanced_overlay_button_loop_segment"),
+    )
     val feedLongPressMenu by toggle(default = false, key = "morphe_feed_long_press_menu")
     val feedWatchLaterButton by toggle(default = false, key = "morphe_feed_watch_later_button")
     val feedMenuButtonDescription by

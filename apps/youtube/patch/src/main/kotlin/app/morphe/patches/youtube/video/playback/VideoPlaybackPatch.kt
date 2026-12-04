@@ -8,7 +8,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
- * Modified by lavinhoque33, 2026-10-13.
+ * Modified by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-03.
  */
 
@@ -404,7 +404,9 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
 
         // endregion
 
-        // region Disable audio offload if audio pitch controls are enabled.
+        hookSoftwarePlaybackSpeed()
+
+        // region Disable audio offload when custom rates or pitch require software audio.
 
         // With audio offload, the device hardware decodes the audio
         // and usually does not support changing the pitch, so the selected pitch is ignored.

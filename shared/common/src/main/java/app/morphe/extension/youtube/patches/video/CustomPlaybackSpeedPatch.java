@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.patches.video;
 
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
@@ -163,28 +165,8 @@ public class CustomPlaybackSpeedPatch {
                 return;
             }
 
-            String[] speedStrings = VideoPlaybackSpeedSettings.customPlaybackSpeeds.getValue().split("\\s+");
-            Arrays.sort(speedStrings);
-            if (speedStrings.length == 0) {
-                throw new IllegalArgumentException();
-            }
-            customPlaybackSpeeds = new float[speedStrings.length];
-            int i = 0;
-            for (String speedString : speedStrings) {
-                final float speedFloat = Float.parseFloat(speedString);
-                if (speedFloat <= 0 || ArrayUtils.contains(customPlaybackSpeeds, speedFloat)) {
-                    throw new IllegalArgumentException();
-                }
-
-                if (speedFloat > PLAYBACK_SPEED_MAXIMUM) {
-                    resetCustomSpeeds(YouTubeSettingsStrings.INSTANCE.revancedCustomPlaybackSpeedsInvalid(String.valueOf(PLAYBACK_SPEED_MAXIMUM)));
-                    loadCustomSpeeds();
-                    return;
-                }
-
-                customPlaybackSpeeds[i] = speedFloat;
-                i++;
-            }
+            customPlaybackSpeeds = PlaybackSpeedValues.parsePresets(
+                    VideoPlaybackSpeedSettings.customPlaybackSpeeds.getValue());
 
             if (customSpeedEntries != null) return;
 
@@ -193,7 +175,7 @@ public class CustomPlaybackSpeedPatch {
             customSpeedEntries[0] = getString("quality_auto");
             customSpeedEntryValues[0] = "-2.0";
 
-            i = 1;
+            int i = 1;
             for (float speed : customPlaybackSpeeds) {
                 String speedString = String.valueOf(speed);
                 customSpeedEntries[i] = speed != 1.0f
@@ -202,7 +184,11 @@ public class CustomPlaybackSpeedPatch {
                 customSpeedEntryValues[i] = speedString;
                 i++;
             }
-        } catch (Exception ex) {
+        } catch (PlaybackSpeedValues.SpeedTooHighException ex) {
+            resetCustomSpeeds(YouTubeSettingsStrings.INSTANCE.revancedCustomPlaybackSpeedsInvalid(
+                    String.valueOf(PLAYBACK_SPEED_MAXIMUM)));
+            loadCustomSpeeds();
+        } catch (IllegalArgumentException ex) {
             Logger.printInfo(() -> "Parse error", ex);
             resetCustomSpeeds(YouTubeSettingsStrings.INSTANCE.getRevancedCustomPlaybackSpeedsParseException());
             loadCustomSpeeds();
@@ -306,7 +292,18 @@ public class CustomPlaybackSpeedPatch {
      * With audio offload the device hardware decodes the audio, and usually does not support changing the pitch.
      */
     @Export
+    public static boolean usePlatformPlaybackRate(boolean supported) {
+        return supported && !VideoPlaybackSpeedSettings.enableCustomPlaybackSpeed.getValue();
+    }
+
+    @Export
+    public static float limitSoftwareSpeed(float speed, float stockMinimum, float stockMaximum) {
+        return PlaybackSpeedValues.limitSoftwareSpeed(
+                speed, stockMinimum, stockMaximum, VideoPlaybackSpeedSettings.enableCustomPlaybackSpeed.getValue());
+    }
+
+    @Export
     public static boolean disableAudioOffload(boolean original) {
-        return original && !VideoPlaybackSpeedSettings.enablePlaybackAudioPitch.getValue();
+        return usePlatformPlaybackRate(original) && !VideoPlaybackSpeedSettings.enablePlaybackAudioPitch.getValue();
     }
 }

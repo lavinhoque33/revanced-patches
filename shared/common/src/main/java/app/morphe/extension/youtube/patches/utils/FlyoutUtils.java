@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright (C) 2026 anddea
  * https://github.com/anddea/revanced-patches
@@ -256,6 +258,16 @@ public final class FlyoutUtils {
 
         final String flyoutVideoId = DownloadActionsPatch.getFlyoutVideoId();
 
+        if (!flyoutVideoId.isEmpty()) {
+            nextButtonIndex = app.morphe.extension.youtube.patches.AddToQueuePatch.addFlyoutButton(
+                    flyoutPanel, nextButtonIndex, flyoutVideoId);
+        }
+
+        if (app.morphe.extension.youtube.patches.VideoDelayPatch.isPatchIncluded()) {
+            nextButtonIndex = app.morphe.extension.youtube.videoplayer.VideoDelayDialogButton.addFlyoutButton(
+                    flyoutPanel, nextButtonIndex, PlayerFlyoutMenuFilter.getTopFlyoutMenuVisible());
+        }
+
         // Only added to the menus of posts with images.
         if (PostImageDownloadPatch.ENABLED) {
             nextButtonIndex = PostImageDownloadPatch.addFlyoutButton(
@@ -381,6 +393,7 @@ public final class FlyoutUtils {
                 return;
             }
 
+            app.morphe.extension.youtube.patches.AddToQueuePatch.onListBound(itemList);
             copyListItemTypeface(itemList, menuContainer);
         } catch (Exception ex) {
             Logger.printException(() -> "onFlyoutListBound failure", ex);

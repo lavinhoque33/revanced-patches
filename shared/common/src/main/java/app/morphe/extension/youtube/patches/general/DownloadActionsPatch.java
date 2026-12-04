@@ -9,7 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -411,11 +411,28 @@ public final class DownloadActionsPatch {
                 : icon;
     }
 
+    // Add to queue
+    public static String getCurrentButtonName() {
+        return currentFlyoutButtonName;
+    }
+
+    private static Runnable queueButtonRunnable(Runnable original) {
+        return app.morphe.extension.youtube.patches.AddToQueuePatch.replaceButtonRunnable(original);
+    }
+
+    private static boolean onQueueItemClick(int index) {
+        return app.morphe.extension.youtube.patches.AddToQueuePatch.isPatchIncluded()
+                && app.morphe.extension.youtube.patches.AddToQueuePatch.replaceOnItemClick(index);
+    }
+
     /**
      * Injection point for flyout implementations backed by a Runnable.
      */
     @Export
     public static Runnable replaceQueueButtonRunnable(Runnable original) {
+        Runnable queueAction = queueButtonRunnable(original);
+        if (queueAction != original) return queueAction;
+
         if (!OVERRIDE_PLAY_NEXT_IN_QUEUE || flyoutVideoId.isEmpty()) {
             return original;
         }
@@ -435,6 +452,8 @@ public final class DownloadActionsPatch {
      */
     @Export
     public static boolean replaceQueueOnItemClick(int index) {
+        if (onQueueItemClick(index)) return true;
+
         if (!OVERRIDE_PLAY_NEXT_IN_QUEUE || flyoutVideoId.isEmpty()) {
             return false;
         }

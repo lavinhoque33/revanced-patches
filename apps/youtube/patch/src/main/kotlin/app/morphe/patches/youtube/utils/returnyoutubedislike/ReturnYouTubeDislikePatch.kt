@@ -9,7 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-13.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -43,6 +43,8 @@
 package app.morphe.patches.youtube.utils.returnyoutubedislike
 
 import app.morphe.extension.shared.settings.preference.bindings.UrlLink
+import app.morphe.patches.shared.litho.relayout.lithoRelayoutPatch
+import app.reseam.patch.redirectTo
 import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeDislikePatch
 import app.morphe.extension.youtube.settings.ReturnYouTubeDislikeSettings
 import app.morphe.patches.shared.overrideLiteralResult
@@ -69,6 +71,9 @@ import app.morphe.patches.youtube.player.action.restoreOldVideoActionBarPatch
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.dex.opcode
+import app.reseam.patch.reserveLocal
 import app.reseam.patch.dex.invokeRegisters
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
@@ -92,14 +97,23 @@ internal val returnYouTubeDislikeRollingNumberPatch = patch {
         val rollingNumberClass = RollingNumberSetterFingerprintMatch0.instruction.typeRef!!
         val charSequenceField = methodTarget("rollingNumberConstructor") {
             bytecode.findClass(rollingNumberClass)!!.directMethods.first { it.name == "<init>" }
-        }.point { opcode(Opcode.IPUT_OBJECT) }.field("charSequenceField")
+        }.point { opcode(Opcode.IPUT_OBJECT) }.instruction.fieldRef
+        // Preserve the conversion context before the stock method reuses its parameter register.
+        val context = RollingNumberSetterFingerprint.reserveLocal("rydContext", "Ljava/lang/Object;")
+        RollingNumberSetterFingerprint.before { local(context).assign(param(1)) }
+        RollingNumberSetterFingerprintMatch0.next {
+            where { opcode == Opcode.IGET_OBJECT && fieldRef == charSequenceField }
+        }.captureAs("countText", "Ljava/lang/String;").after {
+            capture("countText").assign(ReturnYouTubeDislikePatch.onRollingNumberLoaded(
+                local(context), capture("countText"),
+            ))
+        }
 
-        RollingNumberSetterFingerprintMatch0.captureAs("rollingNumber").after {
-            val rollingNumber = capture("rollingNumber")
-            rollingNumber.set(
-                charSequenceField,
-                ReturnYouTubeDislikePatch.onRollingNumberLoaded(param(1), rollingNumber.field(charSequenceField)),
-            )
+        for (target in arrayOf(RollingNumberMeasureAnimatedTextFingerprint, RollingNumberMeasureStaticLabelFingerprint)) {
+            target.before {
+                val text = paramOfType("Ljava/lang/String;")
+                text.assign(ReturnYouTubeDislikePatch.rollingNumberTextForMeasure(text))
+            }
         }
 
         // Rolling Number text views use the measured width of the raw string for layout.
@@ -129,29 +143,13 @@ internal val returnYouTubeDislikeRollingNumberPatch = patch {
 
         // The rolling number Span is missing styling since it's initially set as a String.
         // Modify the UI text view and use the styled like/dislike Span.
-        arrayOf(
-            // Initial TextView is set in this method.
-            rollingNumberTextViewFingerprint,
-
-            // Video less than 24 hours after uploaded, like counts will be updated in real time.
-            // Whenever like counts are updated, TextView is set in this method.
-            rollingNumberTextViewAnimationUpdateFingerprint
-        ).forEach { method ->
-            // YouTube 21.39 added a two-line branch with its own setText before the bitmap
-            // ImageSpan setText, so hooking only the first call left the regular path showing
-            // YouTube's bitmap of the raw text (separator placeholder visible).
-            // Hook every setText.
-            method.points { where { methodRef?.name == "setText" } }.all
-                .also { check(it.isNotEmpty()) { "No setText call in $method" } }
-                .forEach { setText ->
-                    setText.captureArgumentAs("textView", 0)
-                        .captureArgumentAs("textSpan", 1)
-                        .before {
-                            capture("textSpan").assign(
-                                ReturnYouTubeDislikePatch.updateRollingNumber(capture("textView"), capture("textSpan")),
-                            )
-                        }
-                }
+        for ((target, renderer) in arrayOf(
+            rollingNumberTextViewFingerprint to ReturnYouTubeDislikePatch.bindRollingNumber,
+            rollingNumberTextViewAnimationUpdateFingerprint to ReturnYouTubeDislikePatch.updateRollingNumber,
+        )) {
+            target.points { invokeVirtual { name("setText"); params("Ljava/lang/CharSequence;") } }.all
+                .also { check(it.isNotEmpty()) { "No rolling number setText call in $target" } }
+                .forEach { it.redirectTo(renderer) }
         }
     }
 }
@@ -168,6 +166,7 @@ val returnYouTubeDislikePatch = patch(RETURN_YOUTUBE_DISLIKE.title) {
         returnYouTubeDislikeRollingNumberPatch,
         textComponentPatch,
         lithoLayoutPatch,
+        lithoRelayoutPatch,
         restoreOldVideoActionBarPatch,
         videoInformationPatch,
         lazilyConvertedElementHookPatch,
@@ -195,6 +194,8 @@ val returnYouTubeDislikePatch = patch(RETURN_YOUTUBE_DISLIKE.title) {
             )
         }
 
+        hookDislikePill()
+        hookSegmentedCountResolution()
         hookTextComponent(ReturnYouTubeDislikePatch.onLithoTextLoaded)
         hookElementList(ReturnYouTubeDislikePatch.onLazilyConvertedElementLoaded)
 

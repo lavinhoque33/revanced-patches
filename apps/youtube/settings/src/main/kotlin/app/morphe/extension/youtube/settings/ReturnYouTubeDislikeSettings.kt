@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -18,6 +20,10 @@ object ReturnYouTubeDislikeSettings : SettingsGroup(YouTubeSettingsStrings) {
         )
     val rydCompactLayout by
         toggle(default = false, key = "ryd_compact_layout", takesEffect = TakesEffect.IMMEDIATELY)
+    val rydMorpheDislikePill by toggle(
+        default = false, key = "ryd_morphe_dislike_pill",
+        icon = PreferenceIcons.icon("revanced_hide_dislike_button"),
+    )
     val rydEstimatedLike by toggle(default = true, key = "ryd_estimated_like")
     val rydToastOnConnectionError by
         toggle(

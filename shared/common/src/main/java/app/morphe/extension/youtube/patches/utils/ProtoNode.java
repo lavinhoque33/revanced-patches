@@ -25,8 +25,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import app.morphe.extension.shared.utils.Logger;
-
 /**
  * Field of a proto message parsed without a schema.
  * <p>
@@ -173,8 +171,6 @@ public final class ProtoNode {
             }
             return text;
         } catch (CharacterCodingException ex) {
-            Logger.printDebug(() -> "Could not decode bytes: " +
-                    Arrays.toString(Arrays.copyOfRange(bytes, start, end)), ex);
             return null;
         }
     }
@@ -264,6 +260,14 @@ public final class ProtoNode {
                 : Arrays.copyOfRange(bytes, valueStart, valueEnd);
     }
 
+    public boolean isLengthDelimited() {
+        return wireType == WireFormat.WIRETYPE_LENGTH_DELIMITED;
+    }
+
+    public boolean hasPayload() {
+        return payload != null ? payload.length != 0 : valueStart != valueEnd;
+    }
+
     /**
      * Replaces the bytes of a length delimited field, such as with a modified message.
      */
@@ -351,13 +355,12 @@ public final class ProtoNode {
         return encode(output -> write(message, output));
     }
 
+    @FunctionalInterface
     public interface Writer {
         void write(CodedOutputStream output) throws IOException;
     }
 
-    /**
-     * @return The encoded fields, such as fields to add to a message that is kept as bytes.
-     */
+    /** Encodes fields to add to a message. */
     public static byte[] encode(Writer writer) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         CodedOutputStream output = CodedOutputStream.newInstance(bytes);
@@ -385,14 +388,6 @@ public final class ProtoNode {
         for (ProtoNode node : message) {
             node.writeTo(output);
         }
-    }
-
-    public boolean isLengthDelimited() {
-        return wireType == WireFormat.WIRETYPE_LENGTH_DELIMITED;
-    }
-
-    public boolean hasPayload() {
-        return payload != null ? payload.length != 0 : valueStart != valueEnd;
     }
 
     /** Writes this field, preserving its original encoding if unchanged. */

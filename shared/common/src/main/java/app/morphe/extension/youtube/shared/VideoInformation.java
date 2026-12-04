@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright (C) 2026 anddea
  *
@@ -197,6 +199,31 @@ public final class VideoInformation {
     private static float playbackAudioPitch = DEFAULT_PLAYBACK_AUDIO_PITCH;
     private static String playbackAudioPitchFormattedString = "1.0x (0.0st)";
 
+    @Nullable
+    private static volatile Runnable displayMetadataListener;
+
+    /** Listen for display metadata while the player UI is visible. */
+    public static void setDisplayMetadataListener(@Nullable Runnable listener) {
+        displayMetadataListener = listener;
+    }
+
+    private static void notifyDisplayMetadataChanged() {
+        Runnable listener = displayMetadataListener;
+        if (listener != null) Utils.runOnMainThreadNowOrLater(listener);
+    }
+
+    /** Whether patching located the native controller's pause path. */
+    @Export
+    public static boolean isPauseVideoSupported() {
+        return false;
+    }
+
+    /** Pause through the native controller so its cached play intent stays in sync. */
+    @Export
+    public static boolean pauseVideo() {
+        return false;
+    }
+
     private static final List<Runnable> playbackSpeedChangeListeners = new CopyOnWriteArrayList<>();
     private static final List<Consumer<Float>> playbackAudioPitchChangeListeners = new CopyOnWriteArrayList<>();
     private static WeakReference<ExoPlayerImpl> exoPlayerImplRef = new WeakReference<>(null);
@@ -381,6 +408,7 @@ public final class VideoInformation {
     @Export
     public static void setChannelName(@Nullable String newlyLoadedChannelName) {
         channelName = newlyLoadedChannelName != null ? newlyLoadedChannelName : "";
+        notifyDisplayMetadataChanged();
     }
 
     /**
@@ -389,6 +417,7 @@ public final class VideoInformation {
     @Export
     public static void setVideoTitle(@Nullable String newlyLoadedVideoTitle) {
         videoTitle = newlyLoadedVideoTitle != null ? newlyLoadedVideoTitle : "";
+        notifyDisplayMetadataChanged();
         Logger.printDebug(() -> "Extracted Video Title: " + videoTitle);
     }
 
@@ -420,6 +449,7 @@ public final class VideoInformation {
         videoTitle = newlyLoadedVideoTitle;
         videoLength = newlyLoadedVideoLength;
         videoIsLiveStream = newlyLoadedLiveStreamValue;
+        notifyDisplayMetadataChanged();
 
         if (!videoChanged)
             return;

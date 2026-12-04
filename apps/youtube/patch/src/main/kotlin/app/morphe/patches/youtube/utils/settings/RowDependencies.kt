@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 
 package app.morphe.patches.youtube.utils.settings
 
@@ -158,6 +158,7 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(GeneralSettings.transcriptCookies, GeneralSettings.setTranscriptCookies)
     enabledWhile(GeneralSettings.transcriptCookiesAbout, GeneralSettings.setTranscriptCookies)
     enabledWhile(MiscellaneousSettings.watchNextProcessingDelay, MiscellaneousSettings.enableWatchNextProcessingDelay)
+    enabledWhile(ReturnYouTubeDislikeSettings.rydMorpheDislikePill, ReturnYouTubeDislikeSettings.rydEnabled)
     enabledWhile(ReturnYouTubeDislikeSettings.rydCompactLayout, ReturnYouTubeDislikeSettings.rydEnabled)
     enabledWhile(ReturnYouTubeDislikeSettings.rydDislikePercentage, ReturnYouTubeDislikeSettings.rydEnabled)
     enabledWhile(ReturnYouTubeDislikeSettings.rydEstimatedLike, ReturnYouTubeDislikeSettings.rydEnabled)

@@ -11,7 +11,7 @@
  * - Jav1x (https://github.com/Jav1x)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -118,6 +118,7 @@ import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methodTarget
 import app.reseam.patch.methods
+import app.reseam.patch.replace
 import app.reseam.patch.patch
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.point
@@ -225,6 +226,46 @@ val videoInformationPatch = patch {
 
     execute {
         playerClass.onConstructed { setStatic(VideoInformation.videoInformationClass, it) }
+        val nativePause = methods("native video pause") {
+            params("I")
+            returns("V")
+            strings("pauseVideo.")
+        }.all.singleOrNull()
+        val medialib = methods("medialib player stop") {
+            params("I")
+            returns("V")
+            strings("MedialibPlayer.stopVideo(), %s")
+        }.all.singleOrNull()
+        val pauseBackend = if (nativePause == null || medialib == null) null else {
+            methods("medialib pause facade") {
+                inClass(klass(medialib.owner))
+                params("I")
+                returns("V")
+                calls { name(nativePause.name); params("I"); returns("V") }
+            }.all.singleOrNull()
+        }
+        val pauseController = if (pauseBackend == null) null else {
+            playerClass.methods("native pause on the current controller") {
+                params("I")
+                returns("V")
+                calls { owner(pauseBackend.owner); name(pauseBackend.name); params("I"); returns("V") }
+            }.all.singleOrNull()
+        }
+        if (pauseController != null) {
+            VideoInformation.pauseVideo.target.replace {
+                val controller = staticField(VideoInformation.videoInformationClass)
+                whenNotNull(controller) {
+                    controller.cast(playerClass.descriptor).callVirtual(
+                        pauseController.owner, pauseController.name, "(I)V", int(1),
+                    )
+                    returnTrue()
+                }
+                returnFalse()
+            }
+            VideoInformation.isPauseVideoSupported.target.replace { returnTrue() }
+        } else {
+            log.warn("Native video pause is unavailable on this version")
+        }
         mdxPlayerClass.onConstructed { setStatic(VideoInformation.videoInformationMDXClass, it) }
 
         // hook the player controller for use through extension

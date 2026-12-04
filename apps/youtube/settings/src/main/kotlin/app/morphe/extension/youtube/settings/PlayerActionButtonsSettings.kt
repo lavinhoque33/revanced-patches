@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -16,6 +18,14 @@ object PlayerActionButtonsSettings : SettingsGroup(YouTubeSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
         )
     val hideActionBar by toggle(default = false, key = "revanced_hide_action_bar")
+    val hideChannelProfileButton by toggle(
+        default = false, key = "revanced_hide_channel_profile_button",
+        icon = PreferenceIcons.icon("revanced_preference_screen_channel_bar"),
+    )
+    val hideChannelProfileSubscribeButton by toggle(
+        default = false, key = "revanced_hide_channel_profile_subscribe_button",
+        icon = PreferenceIcons.icon("revanced_preference_screen_channel_bar"),
+    )
     val hideAskButton by
         toggle(
             default = false,

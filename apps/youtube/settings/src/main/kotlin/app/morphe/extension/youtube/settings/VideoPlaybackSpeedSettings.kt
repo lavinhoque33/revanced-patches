@@ -1,7 +1,11 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
 import app.reseam.patch.settings.SettingsGroup
+import app.reseam.patch.settings.Slider
+import app.reseam.patch.settings.number
 import app.reseam.patch.settings.TakesEffect
 import app.reseam.patch.settings.action
 import app.reseam.patch.settings.choice
@@ -9,6 +13,13 @@ import app.reseam.patch.settings.text
 import app.reseam.patch.settings.toggle
 
 object VideoPlaybackSpeedSettings : SettingsGroup(YouTubeSettingsStrings) {
+    val videoDelay by number(
+        default = 0.0, key = "morphe_video_delay", slider = Slider(0.0, 5000.0, 25.0, "ms"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+    )
+    val videoDelayBluetoothOnly by toggle(
+        default = true, key = "morphe_video_delay_bluetooth_only", takesEffect = TakesEffect.IMMEDIATELY,
+    )
     val defaultPlaybackSpeed by
         text(default = "-2.0", key = "revanced_default_playback_speed", takesEffect = TakesEffect.IMMEDIATELY)
     val defaultPlaybackSpeedDialog by action(key = "revanced_default_playback_speed_dialog", icon = PreferenceIcons.icon("revanced_overlay_button_speed_dialog"))

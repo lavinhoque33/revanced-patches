@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -26,6 +28,7 @@ import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.methods
 import app.reseam.patch.patch
+import app.reseam.patch.replace
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.settings.whenEnabled
 
@@ -42,6 +45,7 @@ val unlockQueuePatch = patch(UNLOCK_QUEUE.title) {
     settings(youtubeSettings) { rows.sections() }
 
     execute {
+        QueuePatch.isPatchIncluded.target.replace { returnTrue() }
         if (!is_20_21_or_greater) {
             log.warn("\"Unlock queue\" is not supported in this version. Use YouTube 20.21 or greater.")
             return@execute

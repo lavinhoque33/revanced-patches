@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
@@ -13,7 +15,6 @@ import app.morphe.extension.youtube.settings.PlayerActionButtonsSettings
 import app.morphe.extension.youtube.patches.bindings.RestoreOldVideoActionBarPatch
 import app.morphe.extension.youtube.patches.components.bindings.ActionButtonsFilter
 import app.morphe.extension.youtube.patches.general.bindings.GeneralPatch
-import app.morphe.extension.youtube.patches.player.bindings.ActionButtonsPatch
 import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.CLIENT_INFO_CLASS_DESCRIPTOR
 import app.morphe.patches.shared.insertLiteralOverride
@@ -34,8 +35,6 @@ import app.morphe.patches.youtube.shared.WatchNextResponseParserFingerprintMatch
 import app.morphe.patches.youtube.utils.auth.authHookPatch
 import app.morphe.patches.youtube.utils.commandrouter.parseProto
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
-import app.morphe.patches.youtube.utils.componentlist.hookElementList
-import app.morphe.patches.youtube.utils.componentlist.lazilyConvertedElementHookPatch
 import app.morphe.patches.youtube.utils.extension.Constants.COMPONENTS_PATH
 import app.morphe.patches.youtube.utils.fix.hype.hypeButtonIconPatch
 import app.morphe.patches.youtube.utils.fix.litho.lithoLayoutPatch
@@ -50,7 +49,6 @@ import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.morphe.patches.youtube.video.information.videoInformationPatch
-import app.morphe.patches.youtube.video.videoid.hookPlayerResponseVideoId
 import app.morphe.patches.youtube.video.videoid.videoIdPatch
 import app.reseam.patch.ClassTarget
 import app.reseam.patch.addMethod
@@ -283,7 +281,7 @@ val actionButtonsPatch = patch(HIDE_ACTION_BUTTONS.title) {
         settingsPatch,
         lithoFilterPatch,
         lithoLayoutPatch,
-        lazilyConvertedElementHookPatch,
+        elementProtoParserHookPatch,
         fixProtoLibraryPatch,
         restoreOldVideoActionBarPatch,
         videoInformationPatch,
@@ -296,14 +294,7 @@ val actionButtonsPatch = patch(HIDE_ACTION_BUTTONS.title) {
 
     execute {
         addLithoFilter(FILTER_CLASS_DESCRIPTOR)
-        hookElementList(ActionButtonsFilter.onLazilyConvertedElementLoaded)
-
-        // region patch for hide action buttons by index
-
-        hookPlayerResponseVideoId(ActionButtonsPatch.fetchRequest)
-        hookElementList(ActionButtonsPatch.hideActionButtonByIndex)
-
-        // endregion
+        hookElement(ActionButtonsFilter.hideActionButtons)
 
         WatchNextResponseParserFingerprintMatch5.captureAs("singleColumnWatchNextResults").after {
             ActionButtonsFilter.onSingleColumnWatchNextResultsLoaded(capture("singleColumnWatchNextResults"))

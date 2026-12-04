@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/4494
@@ -178,6 +180,7 @@ public final class CustomSeekbarThumbPatch {
             animatable.stop();
         }
 
+        if (thumbDrawable != null) thumbDrawable.setCallback(null);
         thumbDrawable = drawable;
 
         if (drawable != null) {
@@ -292,11 +295,23 @@ public final class CustomSeekbarThumbPatch {
         }
     }
 
+    /** Remove the saved thumb and stop any ongoing animation. */
+    public static void resetThumb(Context context) {
+        setThumbDrawable(null);
+        getThumbFile(context).delete();
+        PlayerSeekbarSettings.customSeekbarThumbFile.reset();
+        reloadThumb();
+    }
+
     /**
      * Loads the thumb file again on the next draw.
      */
     public static void reloadThumb() {
         loadedFileName = null;
+        if (!PlayerSeekbarSettings.customSeekbarThumb.getValue()
+                || PlayerSeekbarSettings.customSeekbarThumbFile.getValue().isEmpty()) {
+            setThumbDrawable(null);
+        }
 
         View view = seekbarViewRef.get();
         if (view != null) {

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -68,8 +70,19 @@ public final class QueuePatch {
     private static final LruCache<String, QueueItem> queueItems = new LruCache<>(TRACKED_VIDEOS);
 
     @Export
+    public static boolean isEnabled() {
+        return isPatchIncluded() && PlayerMoreButtonsSettings.unlockQueue.getValue()
+                && !app.morphe.extension.youtube.patches.LocalQueuePatch.isEnabled();
+    }
+
+    @Export
+    public static boolean isPatchIncluded() {
+        return false; // Replaced when the native queue hooks are installed.
+    }
+
+    @Export
     public static MessageLite unlockMenu(MessageLite command) {
-        if (!PlayerMoreButtonsSettings.unlockQueue.getValue()) return command;
+        if (!isEnabled()) return command;
         try {
             byte[] bytes = command.toByteArray();
             String videoId = menuVideoId(bytes);
@@ -140,7 +153,7 @@ public final class QueuePatch {
 
     @Export
     public static ListenableFuture<Object> wrap(ListenableFuture<Object> response, String params) {
-        if (!PlayerMoreButtonsSettings.unlockQueue.getValue()) return response;
+        if (!isEnabled()) return response;
         byte[] command = queueCommand(params);
         return command == null ? response : new QueueResponse(response, command);
     }
@@ -222,7 +235,7 @@ public final class QueuePatch {
 
     @Export
     public static void watched(MessageLite currentVideo) {
-        if (!PlayerMoreButtonsSettings.unlockQueue.getValue() || currentVideo == null) return;
+        if (!isEnabled() || currentVideo == null) return;
         byte[] endpoint = Proto.bytes(currentVideo.toByteArray(), WATCH);
         if (endpoint == null) return;
         String videoId = Proto.string(endpoint, WATCH_VIDEO_ID);
@@ -238,7 +251,7 @@ public final class QueuePatch {
 
     @Export
     public static byte[] complete(byte[] current) {
-        if (!PlayerMoreButtonsSettings.unlockQueue.getValue()) return null;
+        if (!isEnabled()) return null;
         String videoId = VideoInformation.getVideoId();
         if (videoId.isEmpty()) return null;
         boolean hasVideo = current != null && Proto.bytes(current, CONTEXT_VIDEO) != null;

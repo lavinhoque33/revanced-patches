@@ -391,7 +391,42 @@ object YouTubeSettingsLayout {
     val VIDEO_ACTION_BAR_LAYOUT: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.actionButtons, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryActionButtons, PlayerActionButtonsSettings.videoActionBarLayout),
     )
+    val VIDEO_DELAY: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.video,
+            YouTubeSettingsStrings.sectionRevancedPreferenceScreenVideoTitle,
+            VideoPlaybackSpeedSettings.videoDelay,
+            VideoPlaybackSpeedSettings.videoDelayBluetoothOnly,
+        ),
+        section(
+            YouTubeSettingsPages.playerButtons,
+            YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle,
+            FeedVideoActionsSettings.videoDelayOverlayButton,
+        ),
+        section(
+            YouTubeSettingsPages.playerFlyoutMenu,
+            YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedFlyoutMenuTitle,
+            FeedVideoActionsSettings.videoDelayFlyoutButton,
+        ),
+    )
+
+    val ADD_TO_QUEUE: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.feed,
+            YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+            FeedVideoActionsSettings.localQueue,
+            FeedVideoActionsSettings.queueOverrideFlyoutMenu,
+            FeedVideoActionsSettings.queueAddFlyoutMenu,
+        ),
+    )
+
     val HIDE_ACTION_BUTTONS: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.actionButtons,
+            YouTubeSettingsStrings.sectionRevancedPreferenceCategoryActionButtons,
+            PlayerActionButtonsSettings.hideChannelProfileButton,
+            PlayerActionButtonsSettings.hideChannelProfileSubscribeButton,
+        ),
         section(YouTubeSettingsPages.actionButtons, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryActionButtons, PlayerActionButtonsSettings.hideActionBar, PlayerActionButtonsSettings.hideLikeDislikeButton, PlayerActionButtonsSettings.disableLikeDislikeGlow, PlayerActionButtonsSettings.hideLikeButton, PlayerActionButtonsSettings.hideDislikeButton, PlayerActionButtonsSettings.hideShareButton, PlayerActionButtonsSettings.hidePlaylistButton, PlayerActionButtonsSettings.hideRemixButton, PlayerActionButtonsSettings.hideDownloadButton, PlayerActionButtonsSettings.hideCommentsButton, PlayerActionButtonsSettings.hideConnectButton, PlayerActionButtonsSettings.hideStopAdsButton, PlayerActionButtonsSettings.hideAskButton, PlayerActionButtonsSettings.hideHypeButton, PlayerActionButtonsSettings.hideMoreButton, PlayerActionButtonsSettings.hidePromoteButton, PlayerActionButtonsSettings.hideThanksButton, PlayerActionButtonsSettings.hideClipButton, PlayerActionButtonsSettings.hideReportButton, PlayerActionButtonsSettings.hideRewardsButton, PlayerActionButtonsSettings.hideShopButton, PlayerActionButtonsSettings.hideActionButtonIndex, PlayerActionButtonsSettings.remixButtonIndex),
     )
     val AMBIENT_MODE_CONTROLS: Array<SettingsSection> = arrayOf(
@@ -610,7 +645,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.video, YouTubeSettingsStrings.sectionRevancedPreferenceScreenVideoTitle, YouTubeSharedSettings.skipSilence, YouTubeSharedSettings.skipSilenceMinimumPause),
     )
     val SCREEN_RETURN_YOUTUBE_DISLIKE: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.ryd, YouTubeSettingsStrings.sectionRevancedPreferenceScreenRydTitle, ReturnYouTubeDislikeSettings.rydEnabled, ReturnYouTubeDislikeSettings.rydDislikePercentage, ReturnYouTubeDislikeSettings.rydCompactLayout, ReturnYouTubeDislikeSettings.rydEstimatedLike, ReturnYouTubeDislikeSettings.rydToastOnConnectionError),
+        section(YouTubeSettingsPages.ryd, YouTubeSettingsStrings.sectionRevancedPreferenceScreenRydTitle, ReturnYouTubeDislikeSettings.rydEnabled, ReturnYouTubeDislikeSettings.rydDislikePercentage, ReturnYouTubeDislikeSettings.rydCompactLayout, ReturnYouTubeDislikeSettings.rydMorpheDislikePill, ReturnYouTubeDislikeSettings.rydEstimatedLike, ReturnYouTubeDislikeSettings.rydToastOnConnectionError),
         section(YouTubeSettingsPages.ryd, YouTubeSettingsStrings.sectionAboutTitle, ReturnYouTubeDislikeSettings.rydAttribution),
     )
     val SCREEN_RETURN_YOUTUBE_USERNAME: Array<SettingsSection> = arrayOf(
@@ -750,6 +785,8 @@ object YouTubeSettingsLayout {
         "SETTINGS: OVERLAY_BUTTONS" to OVERLAY_BUTTONS,
         "SETTINGS: FULLSCREEN_VIDEO_SCALE" to FULLSCREEN_VIDEO_SCALE,
         "SETTINGS: VIDEO_ACTION_BAR_LAYOUT" to VIDEO_ACTION_BAR_LAYOUT,
+        "SETTINGS: VIDEO_DELAY" to VIDEO_DELAY,
+        "SETTINGS: ADD_TO_QUEUE" to ADD_TO_QUEUE,
         "SETTINGS: HIDE_ACTION_BUTTONS" to HIDE_ACTION_BUTTONS,
         "SETTINGS: AMBIENT_MODE_CONTROLS" to AMBIENT_MODE_CONTROLS,
         "SETTINGS: BILINGUAL_CAPTIONS" to BILINGUAL_CAPTIONS,

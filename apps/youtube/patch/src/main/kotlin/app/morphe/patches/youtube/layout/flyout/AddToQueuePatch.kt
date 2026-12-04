@@ -1,0 +1,161 @@
+/*
+ * Copyright 2026 Morphe.
+ * https://github.com/MorpheApp/morphe-patches/pull/1837
+ * See NOTICE for the GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
+ */
+
+package app.morphe.patches.youtube.layout.flyout
+
+import app.morphe.extension.youtube.patches.bindings.AddToQueuePatch
+import app.morphe.extension.youtube.patches.bindings.LocalQueuePatch
+import app.morphe.extension.youtube.patches.general.bindings.DownloadActionsPatch
+import app.morphe.extension.youtube.settings.FeedVideoActionsSettings
+import app.morphe.extension.youtube.settings.YouTubeSettingsStrings
+import app.morphe.patches.shared.mapping.ResourceType
+import app.morphe.patches.shared.mapping.resourceLiteral
+import app.morphe.patches.shared.mapping.resourceMappingPatch
+import app.morphe.patches.shared.paramsLike
+import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch7
+import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch8
+import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+import app.morphe.patches.youtube.layout.playlistautoplay.NavigationIntentEnumFingerprint
+import app.morphe.patches.youtube.layout.playlistautoplay.navigationIntentHandlerFingerprint
+import app.morphe.patches.youtube.layout.playlistautoplay.navigationIntentWrapperClass
+import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
+import app.morphe.patches.youtube.utils.loadvideo.loadVideoHookPatch
+import app.morphe.patches.youtube.utils.playservice.is_21_05_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_13_or_greater
+import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.morphe.patches.youtube.utils.settings.SettingsRows
+import app.morphe.patches.youtube.utils.settings.YouTubeSettingsPages
+import app.morphe.patches.youtube.utils.settings.settingsPatch
+import app.morphe.patches.youtube.utils.settings.youtubeSettings
+import app.morphe.patches.youtube.video.information.playerStatusMethod
+import app.morphe.patches.youtube.video.information.videoEndMethod
+import app.morphe.patches.youtube.video.information.videoInformationPatch
+import app.reseam.patch.PatchRuntime
+import app.reseam.patch.addMethod
+import app.reseam.patch.after
+import app.reseam.patch.before
+import app.reseam.patch.callee
+import app.reseam.patch.classTarget
+import app.reseam.patch.dex.AccessFlags
+import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.methodRef
+import app.reseam.patch.field
+import app.reseam.patch.fieldOfType
+import app.reseam.patch.klass
+import app.reseam.patch.method
+import app.reseam.patch.patch
+import app.reseam.patch.point
+import app.reseam.patch.replace
+
+private const val SLEEP_TIMER = "Lapp/morphe/extension/youtube/patches/LocalQueuePatch\$SleepTimerController;"
+private const val TEXT_VIEW = "Landroid/widget/TextView;"
+private const val CHAR_SEQUENCE = "Ljava/lang/CharSequence;"
+private val rows = SettingsRows()
+
+private val contextualMenuClass = classTarget("contextual queue row builder class") {
+    klass("contextual queue row builder class") {
+        methods { resourceLiteral(ResourceType.DIMEN, "poster_art_width_default") }
+    }.classDef
+}
+private val contextualMenuBuilder = method("contextual queue row builder") {
+    inClass(contextualMenuClass)
+    flags(AccessFlags.PUBLIC or AccessFlags.FINAL or AccessFlags.SYNTHETIC)
+    returns("V")
+    paramsLike("L", "L")
+    calls { owner(TEXT_VIEW); name("setText"); params(CHAR_SEQUENCE) }
+}
+private val contextualMenuClick = method("contextual queue row click") {
+    inClass(contextualMenuClass)
+    name("onClick")
+    params("Landroid/view/View;")
+}
+private val cancelSleepTimer = method("cancel sleep timer") {
+    flags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    params("Z")
+    returns("V")
+    resourceLiteral(ResourceType.STRING, "sleeptimer_snackbar_canceled_text")
+}
+private val sleepTimerClass = classTarget("sleep timer controller") { cancelSleepTimer.method.classDef }
+private val sleepTimerEndEvent = method("sleep timer end-of-video event") {
+    inClass(sleepTimerClass)
+    flags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    params("I", "Z")
+    returns("V")
+    opcode(Opcode.IGET_OBJECT)
+    opcode(Opcode.SGET_OBJECT)
+}
+
+@Suppress("unused")
+val addToQueuePatch = patch("Add to queue") {
+    description("Adds queue actions to video menus and an optional on-device playback queue.")
+    compatibleWith(COMPATIBILITY_YOUTUBE)
+    dependsOn(settingsPatch, downloadActionsPatch, loadVideoHookPatch, resourceMappingPatch,
+        versionCheckPatch, videoInformationPatch)
+    settings(youtubeSettings) { rows.sections() }
+
+    execute {
+        if (!is_21_05_or_greater) return@execute
+        rows.addPreference(arrayOf("PREFERENCE_SCREEN: FEED", "SETTINGS: ADD_TO_QUEUE"))
+        hookContextualMenu()
+        val navigation = navigationIntentWrapperClass.fieldOfType(NavigationIntentEnumFingerprint.owner)
+        navigationIntentHandlerFingerprint.forEach {
+            before {
+                whenTrue(LocalQueuePatch.shouldCancelNavigation(param(0).field(navigation))) { returnVoid() }
+            }
+        }
+        if (is_21_13_or_greater) {
+            playerStatusMethod.point { opcode(Opcode.SGET_OBJECT) }.before {
+                whenTrue(LocalQueuePatch.shouldCancelEndOfVideo(param(0))) { returnVoid() }
+            }
+        } else {
+            videoEndMethod.before {
+                whenTrue(LocalQueuePatch.shouldCancelEndOfVideo()) { returnVoid() }
+            }
+        }
+        hookSleepTimer()
+        AddToQueuePatch.isPatchIncluded.target.replace { returnTrue() }
+        LocalQueuePatch.isPatchIncluded.target.replace { returnTrue() }
+    }
+}
+
+private fun PatchRuntime.hookContextualMenu() {
+    val enumInt = FeedFlyoutButtonsInitializerFingerprintMatch7.field("queue enum value")
+    val enumName = FeedFlyoutButtonsInitializerFingerprintMatch8.callee("queue button enum")
+    val buttonInfo = contextualMenuBuilder.point { invokeStatic { returns(CHAR_SEQUENCE) } }
+        .captureArgumentAs("buttonInfo", 0)
+    val tagReader = buttonInfo.next { invokeStatic { returns("I") } }
+        .instruction.methodRef!!
+    val infoReader = buttonInfo.callee("contextual button info")
+
+    contextualMenuBuilder.point { invokeVirtual { owner(TEXT_VIEW); name("setText"); params(CHAR_SEQUENCE) } }
+        .captureArgumentAs("rowText", 1).before {
+            val button = call(enumName, call(infoReader, capture("buttonInfo")).field(enumInt))
+            DownloadActionsPatch.setCurrentFlyoutButton(button, capture("rowText"))
+        }
+    // This callback also binds images; only intercept the cast in the menu-item branch.
+    contextualMenuClick.point {
+        opcode(Opcode.IGET_OBJECT)
+        field { owner(contextualMenuClass.descriptor) }
+        then { opcode(Opcode.CHECK_CAST) }
+        then { invokeStatic { owner(tagReader.definingClass) } }
+    }.captureAs("clickedInfo").after {
+        val button = call(enumName, call(infoReader, capture("clickedInfo")).field(enumInt))
+        val name = button.callVirtual("Ljava/lang/Enum;", "name", "()Ljava/lang/String;")
+        whenTrue(AddToQueuePatch.replaceOnItemClick(name)) { returnVoid() }
+    }
+}
+
+private fun PatchRuntime.hookSleepTimer() {
+    val state = cancelSleepTimer.point { opcode(Opcode.IGET_OBJECT) }.field("sleep timer state")
+    val end = sleepTimerEndEvent.point { opcode(Opcode.SGET_OBJECT) }.field("sleep timer end state")
+    sleepTimerClass.classDef.addInterface(SLEEP_TIMER)
+    sleepTimerClass.addMethod("patch_isSetToEndOfVideo", "()Z") {
+        whenEqual(thisObject.field(state), staticField(end)) { returnTrue() }
+        returnFalse()
+    }
+    sleepTimerClass.method("<init>").after { LocalQueuePatch.setSleepTimerController(thisObject.cast(SLEEP_TIMER)) }
+}

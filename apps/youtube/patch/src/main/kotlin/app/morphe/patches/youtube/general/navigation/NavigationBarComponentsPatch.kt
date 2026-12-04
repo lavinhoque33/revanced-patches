@@ -553,7 +553,9 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
                         )
                         val item = call(PivotBarRendererFingerprint, proto)
                             .callVirtual(PivotBarRendererFingerprint.returnType, "orElse", "(Ljava/lang/Object;)Ljava/lang/Object;", nullObject)
-                        items.assign(ClassicSubscriptionsLayoutPatch.addSubscriptionsPivotBarItem(items, item).cast(itemsType))
+                        // The extension returns a mutable copy, so it is rebuilt as the app's list type.
+                        val withItem = ClassicSubscriptionsLayoutPatch.addSubscriptionsPivotBarItem(items, item)
+                        items.assign(call(protoListBuilder, withItem))
                     }
                 }
             }

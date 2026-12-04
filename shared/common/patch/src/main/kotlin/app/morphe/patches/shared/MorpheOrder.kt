@@ -5,6 +5,7 @@ import app.morphe.extension.music.patches.bindings.ForceOriginalAudioPatch as Mu
 import app.morphe.extension.music.patches.bindings.MusicGlassMiniplayer
 import app.morphe.extension.music.patches.downloads.bindings.LocalDownloadManager
 import app.morphe.extension.music.patches.flyout.bindings.FlyoutPatch
+import app.morphe.extension.music.patches.general.bindings.ForcePortraitOrientationPatch
 import app.morphe.extension.music.patches.applemusicartwork.bindings.AppleMusicArtworkPatch
 import app.morphe.extension.music.patches.lyrics.bindings.LockScreenLyrics
 import app.morphe.extension.music.patches.lyrics.bindings.LyricsPatch
@@ -87,6 +88,7 @@ private val placedOrder = listOf(
     CustomBrandingPatch.applySplashAnimation,
     AppRefreshRatePatch.initialize,
     InitializationPatch.onCreate,
+    ForcePortraitOrientationPatch.setRequestedOrientation,
     AutoCaptionsPatch.videoInformationLoaded,
     AutoCaptionsPatch.setCaptionsButtonStatus,
     PreferredCaptionLanguagePatch.videoInformationLoaded,

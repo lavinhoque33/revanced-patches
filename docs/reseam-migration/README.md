@@ -2,7 +2,7 @@
 
 Modified by lavinhoque33, 2026-12-04.
 
-**Status: revived by the owner on 2026-12-03; stages 0 and 1 done; stage 2 is next.** The fork's releases
+**Status: revived by the owner on 2026-12-03; stages 0–2 done; stage 3 is next.** The fork's releases
 stay on Morphe (`rvx-latest`). Never merge this branch into `rvx-latest`, and never publish a bundle, tag or release
 from it until the owner approves the cutover.
 
@@ -201,6 +201,85 @@ Owner decisions (2026-12-04):
 2. **Catalog:** stable versions only. YouTube 21.45.90 and Music 9.45.51 stay reachable with `--ignore-versions`
    (or "any version" in a manager).
 3. **Crash collection:** stays on for now, without an off switch.
+
+## Stage 2 result
+
+Ported:
+- **Branding and icons:** app name and launcher icon variants, splash packs, player icon styles (Automatic, Thin,
+  Bold, Fluent, Phosphor) chosen at runtime, settings icon styles, and the comment GIF and live chat gift icons.
+- **SponsorBlock:** segment alignment that applies live, skip behavior shown in each category summary, a cache of
+  revisited segments, and offline segments kept in one store.
+- **Music chrome:** the Search and Settings tabs, the toolbar Samples button, a Premium footer label that can be
+  turned back on, the overlay filters, feed filters, the Library New button, force portrait, media notification
+  controls, Don't recommend artist, album song matching, and the navigation icons without the old theme hook.
+- **YouTube account, privacy and system chrome:** Ghost mode, request privacy, individual inbox notifications,
+  native Cast and playback controls, the account picker, status bar, system font, animations, form factor, PiP
+  dismiss, and pause on audio interruption.
+- **YouTube interaction:** comment and description filters, search within channels, the thumbnail queue button,
+  Local queue, the Video delay button and dialog, the seekbar thumb reset, Return YouTube Dislike counts, and pages
+  in settings search results.
+
+Decisions made during the port:
+- Custom branding icons come from a folder option, because Reseam has no ZIP option.
+- Video delay automation is its own patch for normal installs and is on by default. Root mount builds keep the
+  manual delay.
+- The Music overlay filter patches are on by default; each filter has a setting.
+- Hide status bar keeps the fork's setting key.
+- The Music Premium menu promotion is not ported, because Music has no element-proto parser yet.
+
+Host results (test bundle `v0.0.0-stage2-int`): 2,937 tests with no failures.
+
+| App | Versions | Normal install | Mount |
+|---|---|---|---|
+| YouTube | 21.39.525, 21.13.164, 20.05.46, 21.45.90 | 102 | 97 |
+| YouTube Music | 9.40.51, 9.15.51, 9.45.51, 6.20.51 (forced) | 50 | 47 |
+| YouTube Music | 8.30.54, 8.28.54, 8.12.54 | 49 (lyrics skipped) | 46 |
+
+Mount manifests are byte-identical to stock.
+
+Emulator results (Android 14, Magisk, signed out, four rounds):
+- **ART verify scan:** no hard failures.
+- **Updates and migration:**
+  - Updating from stage 1 keeps every setting.
+  - Migration from a v1.59.0 Morphe build moves the stage 2 settings, including hide status bar, Ghost mode, Video
+    delay, Local queue and the compact like button.
+- **Branding:** Music shows the chosen splash pack on every cold start. The Morphe build shows the stock splash
+  first.
+- **Player controls:** every icon style renders on YouTube 21.39.525 and 21.45.90 and on the root mount, including
+  the mute button and the swipe control icons.
+- **SponsorBlock:** dragging, alignment changes, turning it off with the player open, category summaries and
+  skipping work.
+- **Interaction:** these work:
+  - channel search and settings search;
+  - the Video delay button (tap opens the dialog, long press resets) and the automation broadcast;
+  - adding a thumbnail to the queue, 0.05× speed, the thumb reset, dislike counts and Hide Share.
+- **Music 6.20.51:** the old navigation-theme hook is gone.
+- **Settings host:** after 20 page cycles, no stacked windows.
+
+Found and fixed during the rounds:
+- A class name with a stray backslash crashed YouTube at launch.
+- ART rejected two hooks: the settings icon hook and a Ghost mode guard.
+- The mute button crashed the player controls: first a bitmap tag around vector glyphs, then, with the Automatic
+  style, empty icon wrappers.
+- The Video delay setting had no slider range, so every audio frame logged an error.
+
+Known gaps:
+- **Local queue:** pressing Next plays YouTube's recommendation and leaves the queued videos waiting. The Morphe
+  v1.59.0 build does the same, so this is not a port regression.
+- **Not proven yet (needs sign-in or the Moto):**
+  - Ghost mode, the account picker and ungrouped notifications;
+  - Cast Play, Queue and Companion, and server queue precedence;
+  - the Music bottom-bar items (signed-out Music has no bottom bar);
+  - pause on audio interruption, and the thumbnail accessibility action;
+  - Music 6.20.51 on ARM.
+- **Carried to stage 3:**
+  - Shorts speed education;
+  - the Watch Later overlay queue glyph, Minimal Miniplayer styling and the Always Repeat glyph;
+  - the fork's rounded overlay icons;
+  - the Music playlist request identity, the album music video delta and the Light theme preview colors;
+  - the Premium menu promotion.
+- **Carried to stage 6:** removal of the v5 download code and protos, the offline loop glyph, and the offline
+  SponsorBlock picker.
 
 ## Staged plan
 

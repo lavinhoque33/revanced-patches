@@ -3,7 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4316
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.request
@@ -44,7 +44,7 @@ private fun ClassTarget.addRequestCopy(
 /**
  * Lets the extension read the media requests that native code starts, and replace them.
  */
-internal val mediaRequestPatch = patch {
+val mediaRequestPatch = patch {
     execute {
         klass(HTTP_REQUEST_CLASS_TYPE).apply {
             classDef.addInterface(MediaHttpRequest.descriptor)
@@ -67,6 +67,8 @@ internal val mediaRequestPatch = patch {
 }
 
 /** A body-only request override remains available on versions without the headers bridge. */
+fun hasNativeMediaRequestHook() = runCatching { NetFetchStartFetchTaskFingerprint.method }.isSuccess
+
 fun PatchRuntime.hasNativeMediaHeaderBridge() =
     bytecode.findClass(HTTP_HEADER_CLASS_TYPE) != null &&
         HttpHeaderConstructorFingerprints.all.size == 1 &&
@@ -84,7 +86,7 @@ internal fun PatchRuntime.enableMobileWebMediaBridge() {
  * @param replacesRequest If the method returns the request to start instead,
  *                        which can be a copy made by the extension.
  */
-internal fun hookMediaRequest(hook: ExtMethod, replacesRequest: Boolean = false) =
+fun hookMediaRequest(hook: ExtMethod, replacesRequest: Boolean = false) =
     NetFetchStartFetchTaskFingerprint.before {
         if (replacesRequest) {
             param(0).assign(call(hook, param(0), param(1)).cast(HTTP_REQUEST_CLASS_TYPE))

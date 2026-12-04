@@ -3,17 +3,22 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4148
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.utils.commandrouter
 
 import app.morphe.extension.youtube.patches.bindings.CommandRouterPatch
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
+import app.reseam.patch.RunList
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.classTarget
 import app.reseam.patch.patch
 import app.reseam.patch.point
+
+private val installed = RunList<Boolean>()
+internal val commandRouterHookInstalled get() = installed.values.isNotEmpty()
 
 private const val EXTENSION_COMMAND_ROUTER_INTERFACE =
     $$"Lapp/morphe/extension/youtube/patches/CommandRouterPatch$CommandRouter;"
@@ -26,6 +31,11 @@ internal val commandRouterHookPatch = patch {
     dependsOn(sharedExtensionPatch)
 
     execute {
+        if (runCatching { CommandRouterConstructorFingerprint.method; CommandRouterExecuteCommandFingerprint.method }
+                .isFailure) {
+            log.warn("Native command router is unavailable: activity router hook not found.")
+            return@execute
+        }
         val routerClass = classTarget("commandRouterClass") { CommandRouterConstructorFingerprint.method.classDef }
         val commandClass = CommandRouterExecuteCommandFingerprint.parameterTypes.first()
 
@@ -40,5 +50,6 @@ internal val commandRouterHookPatch = patch {
             .after {
                 CommandRouterPatch.setCommandRouter(thisObject.cast(EXTENSION_COMMAND_ROUTER_INTERFACE), param(0))
             }
+        installed.add(true)
     }
 }

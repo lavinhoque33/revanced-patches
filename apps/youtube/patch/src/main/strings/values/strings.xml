@@ -352,4 +352,20 @@
     <string name="player_icon_style_custom_icons">Custom icons</string>
     <string name="player_icon_style_custom_icons_description">Select a folder containing vector XML files, white square PNG files, or a ZIP of either. Name files after the player icons they replace. Missing variants keep their automatic style.</string>
     <string name="visual_preferences_icons_stock_glyphs">Use matching YouTube icons</string>
+    <string name="hide_status_bar">Hide status bar</string>
+    <string name="hide_status_bar_description">Adds an option to hide the system status bar. Swipe down from the top edge to show it for a moment.</string>
+    <string name="force_system_font">Force system font</string>
+    <string name="force_system_font_description">Adds an option to show the app with the device system font instead of YouTube Sans.</string>
+    <string name="force_animations">Force animations</string>
+    <string name="force_animations_description">Adds an option to always turn on or off the app animations that YouTube can turn off, such as the player transitions.</string>
+    <string name="media_notification_controls">Media notification controls</string>
+    <string name="media_notification_controls_description">Adds options to disable the seekbar, hide the previous/next buttons, or make them seek in the media notification and headphone controls.</string>
+    <string name="ghost_play">Ghost mode</string>
+    <string name="ghost_play_description">Adds session and per-video controls to suppress supported YouTube watch-history signals.</string>
+    <string name="pause_on_audio_interrupt">Pause on audio interruptions</string>
+    <string name="pause_on_audio_interrupt_description">Adds an option to pause YouTube instead of lowering the volume during short audio interruptions.</string>
+    <string name="shorts_widget">Hide Shorts in the Quick Actions widget</string>
+    <string name="shorts_widget_description">Remove the Shorts button from the two-row home screen widget.</string>
+    <string name="restore_cast_play_queue">Restore Cast Play/Queue</string>
+    <string name="restore_cast_play_queue_description">Adds an option to restore the Play/Queue prompt when selecting another video during an active Cast session.</string>
 </resources>

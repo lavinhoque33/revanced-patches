@@ -111,6 +111,31 @@ public class StagedSettingsMigrationTest {
     }
 
     @Test
+    public void firstLaunchRestoresGhostModeAndHistoryLimitFromMorphe() throws Exception {
+        String enabled = "morphe_ghost_play_enabled";
+        String active = "morphe_ghost_play_mode_active";
+        String persist = "morphe_ghost_play_persist_mode";
+        String limit = "morphe_ghost_play_history_limit";
+        var history = new org.json.JSONObject(number(limit));
+        history.getJSONObject("slider").put("min", 50).put("max", 5000);
+        var build = build(new org.json.JSONArray().put(new org.json.JSONObject(toggle(active))),
+                toggle(enabled), toggle(persist), history.toString());
+        oldStore.edit().putBoolean(enabled, true).putBoolean(active, true).putBoolean(persist, true)
+                .putInt(limit, 725).apply();
+
+        SettingsMigration.moveMorpheYouTubeSettings(build);
+
+        assertTrue(newStore.getBoolean(enabled, false));
+        assertTrue(newStore.getBoolean(active, false));
+        assertTrue(newStore.getBoolean(persist, false));
+        assertEquals("725", newStore.getString(limit, null));
+        newStore.edit().putBoolean(active, false).putString(limit, "900").apply();
+        SettingsMigration.moveMorpheYouTubeSettings(build);
+        assertFalse(newStore.getBoolean(active, true));
+        assertEquals("900", newStore.getString(limit, null));
+    }
+
+    @Test
     public void stageZeroUsersKeepResetsAndWrongPrimitiveTypesBecomeReadable() throws Exception {
         oldStore.edit().putBoolean("reseam_settings_moved", true).putBoolean(CONTINUE, true)
                 .putString(DOWNLOADED_PLAYLISTS, "False").apply();
@@ -202,13 +227,17 @@ public class StagedSettingsMigrationTest {
     }
 
     private Context build(String... settings) throws Exception {
+        return build(new org.json.JSONArray(), settings);
+    }
+
+    private Context build(org.json.JSONArray stored, String... settings) throws Exception {
         Path archive = Files.createTempFile(app.getCacheDir().toPath(), "staged-schema", ".zip");
         try (var zip = new ZipOutputStream(Files.newOutputStream(archive))) {
             zip.putNextEntry(new ZipEntry("assets/reseam/rvx-lavin/settings.json"));
             var rows = new org.json.JSONArray();
             for (String setting : settings) rows.put(new org.json.JSONObject(setting));
             var section = new org.json.JSONObject().put("settings", rows);
-            var schema = new org.json.JSONObject().put("stored", new org.json.JSONArray())
+            var schema = new org.json.JSONObject().put("stored", stored)
                     .put("sections", new org.json.JSONArray().put(section));
             zip.write(schema.toString().getBytes(StandardCharsets.UTF_8));
         }

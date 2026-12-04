@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.request
@@ -10,6 +11,7 @@ package app.morphe.patches.shared.misc.request
 import app.morphe.extension.shared.innertube.utils.bindings.AuthUtils
 import app.morphe.extension.shared.spoof.bindings.SpoofVideoStreamsPatch
 import app.morphe.extension.youtube.patches.general.bindings.GeneralPatch
+import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayPatch
 import app.morphe.extension.youtube.patches.general.bindings.TranscriptCookiePatch
 import app.morphe.patches.shared.inMorpheOrder
 import app.reseam.patch.CodeScope
@@ -23,6 +25,7 @@ private class RequestHook(val hook: ExtMethod, val code: CodeScope.() -> Unit)
 private val requestHooks = RunList<RequestHook>()
 
 private val morpheOrder = listOf(
+    GhostPlayPatch.overrideRequestHeaders,
     GeneralPatch.fixVideoActionBarHeaders,
     SpoofVideoStreamsPatch.fetchStreams,
     AuthUtils.setRequestHeaders,
@@ -49,6 +52,7 @@ fun hookBuildRequest(
     includeBody: Boolean = false,
 ) = requestHooks.add(RequestHook(hook) {
     when {
+        hookHeader && includeBody -> param(1).assign(call(hook, capture("url"), param(1), param(2)))
         hookHeader -> param(1).assign(call(hook, capture("url"), param(1)))
         includeBody -> call(hook, capture("url"), param(1), param(2))
         else -> call(hook, capture("url"), param(1))

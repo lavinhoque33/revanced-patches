@@ -1,3 +1,4 @@
+/* Modified by lavinhoque33, 2026-12-04. */
 syntax = "proto3";
 
 import "app/morphe/extension/youtube/innertube/icon.proto";
@@ -154,6 +155,13 @@ message NavigationEndpoint {
     optional CreationEntrySheetEndpoint creationEntrySheetEndpoint = 144891985;
     optional ShortsCreationEndpoint shortsCreationEndpoint = 307460408;
     optional CreationModesCommand creationModesCommand = 469274066;
+    optional SignInEndpoint signInEndpoint = 49706687;
+}
+
+// Native account dialog command, from MorpheApp/morphe-patches#5255.
+message SignInEndpoint {
+    // Only set on 21.35+: the lite sheet closes on 21.30–34 and older builds use Google sign-in.
+    bool useAccountSwitcher = 15;
 }
 
 message CreationEntryEndpoint {

@@ -57,6 +57,7 @@ import app.reseam.patch.patch
 import app.reseam.patch.methods
 import app.reseam.patch.point
 import app.reseam.patch.replace
+import app.reseam.patch.reserveLocal
 
 private const val SLEEP_TIMER = "Lapp/morphe/extension/youtube/patches/LocalQueuePatch\$SleepTimerController;"
 private const val TEXT_VIEW = "Landroid/widget/TextView;"

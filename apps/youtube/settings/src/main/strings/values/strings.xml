@@ -3704,9 +3704,11 @@ Authorization is required to request translation with live voices for videos tha
     <string name="morphe_video_delay_summary">Delays the video to keep it in sync with laggy audio, such as Bluetooth headphones (0-5000 ms)</string>
     <string name="morphe_video_delay_title">Video delay</string>
     <string name="video_delay_bluetooth_only">Only delay with Bluetooth audio</string>
-    <string name="video_delay_button_flyout">Show Video delay menu</string>
-    <string name="video_delay_button_overlay">Show Video delay button</string>
+    <string name="video_delay_flyout_button">Show Video delay menu</string>
+    <string name="video_delay_overlay_button">Show Video delay button</string>
     <string name="video_delay">Video delay</string>
     <string name="playback_in_feeds_imported">Playback in feeds import pending</string>
     <string name="local_queue_items">Local queue entries</string>
+    <string name="custom_seekbar_thumb_reset">Reset seekbar thumb</string>
+    <string name="video_delay_overlay_button_summary">Tap and hold to reset the delay to 0 ms</string>
 </resources>

@@ -14,6 +14,8 @@ import app.morphe.extension.youtube.settings.ExploreMenuComponentsSettings
 import app.morphe.extension.youtube.settings.FeedChannelPageSettings
 import app.morphe.extension.youtube.settings.FeedFlyoutMenuSettings
 import app.morphe.extension.youtube.settings.FeedSettings
+import app.morphe.extension.youtube.patches.bindings.LocalQueuePatch
+import app.morphe.extension.youtube.patches.queue.bindings.QueuePatch
 import app.morphe.extension.youtube.settings.FeedVideoActionsSettings
 import app.morphe.extension.youtube.settings.FeedVideoFilterSettings
 import app.morphe.extension.youtube.settings.GeminiSettings
@@ -62,6 +64,7 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(ProxySettings.proxyAllowDirectFallback, ProxySettings.proxyEnabled)
     enabledWhile(AdsSettings.adsChannelWhitelist, AdsSettings.hideVideoAds)
     enabledWhile(AisListSettings.aislistSubmitUsername, AisListSettings.aislistSubmitFlyoutMenu)
+    enabledWhile(PlayerSeekbarSettings.customSeekbarThumbReset, PlayerSeekbarSettings.customSeekbarThumb)
     enabledWhile(PlayerSeekbarSettings.customSeekbarThumbFilePicker, PlayerSeekbarSettings.customSeekbarThumb)
     enabledWhile(PlayerSeekbarSettings.customSeekbarThumbScaleType, PlayerSeekbarSettings.customSeekbarThumb)
     enabledWhile(AlternativeThumbnailsSettings.dearrowCasualMode, AlternativeThumbnailsSettings.dearrowTitles)
@@ -139,7 +142,6 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(VideoPlaybackSpeedSettings.rememberPlaybackSpeedShortsLastSelectedToast, VideoPlaybackSpeedSettings.rememberPlaybackSpeedShortsLastSelected)
     enabledWhile(VideoQualitySettings.rememberVideoQualityLastSelectedToast, VideoQualitySettings.rememberVideoQualityLastSelected)
     enabledWhile(VideoQualitySettings.rememberVideoQualityShortsLastSelectedToast, VideoQualitySettings.rememberVideoQualityShortsLastSelected)
-    enabledWhile(PlayerActionButtonsSettings.remixButtonIndex, PlayerActionButtonsSettings.hideActionButtonIndex)
     enabledWhile(GeneralOverrideButtonsSettings.replaceDownloadsPage, GeneralOverrideButtonsSettings.inAppDownloader)
     enabledWhile(PlayerSeekbarSettings.replaceTimeStampAction, PlayerSeekbarSettings.appendTimeStampInformation)
     enabledWhile(BaseAppSettings.returnYoutubeUsernameDisplayFormat, BaseAppSettings.returnYoutubeUsernameEnabled)
@@ -450,8 +452,15 @@ internal fun enableRowsLikeRvx() {
     onEnabled(GeminiSettings.geminiTranscribeSubtitlesFontSize) {
         returnValue(RowAvailability.isEnabled(string("revanced_gemini_transcribe_subtitles_font_size")))
     }
-    onEnabled(PlayerActionButtonsSettings.hideActionButtonIndex) {
-        returnValue(RowAvailability.isEnabled(string("revanced_hide_action_button_index")))
+    // Add to queue
+    onEnabled(FeedVideoActionsSettings.queueOverrideFlyoutMenu) {
+        whenTrue(LocalQueuePatch.isEnabled()) { returnFalse() }
+        whenTrue(QueuePatch.isEnabled()) { returnFalse() }
+        returnTrue()
+    }
+    onEnabled(FeedVideoActionsSettings.queueAddFlyoutMenu) {
+        whenTrue(LocalQueuePatch.isEnabled()) { returnFalse() }
+        returnTrue()
     }
     onEnabled(PlayerActionButtonsSettings.hideAskButton) {
         returnValue(RowAvailability.isEnabled(string("revanced_hide_ask_button")))

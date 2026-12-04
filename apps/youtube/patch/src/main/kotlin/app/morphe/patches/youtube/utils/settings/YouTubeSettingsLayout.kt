@@ -337,7 +337,8 @@ object YouTubeSettingsLayout {
     val HIDE_FEED_FLYOUT_MENU: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.feedFlyoutMenu, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedFlyoutMenuTitle, FeedFlyoutMenuSettings.hideFeedFlyoutMenu, FeedFlyoutMenuSettings.hideFeedFlyoutMenuFilterType, FeedFlyoutMenuSettings.hideFeedFlyoutMenuFilterStrings),
     )
-    val PLAYBACK_IN_FEEDS: Array<SettingsSection> = arrayOf(
+    val PLAYBACK_IN_FEEDS: Array<SettingsContribution> = arrayOf(
+        stored(FeedSettings.playbackInFeedsImported),
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, FeedSettings.playbackInFeeds),
     )
     val UNGROUP_NOTIFICATIONS: Array<SettingsSection> = arrayOf(
@@ -410,7 +411,16 @@ object YouTubeSettingsLayout {
         ),
     )
 
-    val ADD_TO_QUEUE: Array<SettingsSection> = arrayOf(
+    val QUEUE_THUMBNAIL_BUTTON: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.feed,
+            YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+            FeedVideoActionsSettings.queueThumbnailButton,
+        ),
+    )
+
+    val ADD_TO_QUEUE: Array<SettingsContribution> = arrayOf(
+        stored(FeedVideoActionsSettings.localQueueItems),
         section(
             YouTubeSettingsPages.feed,
             YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
@@ -427,7 +437,7 @@ object YouTubeSettingsLayout {
             PlayerActionButtonsSettings.hideChannelProfileButton,
             PlayerActionButtonsSettings.hideChannelProfileSubscribeButton,
         ),
-        section(YouTubeSettingsPages.actionButtons, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryActionButtons, PlayerActionButtonsSettings.hideActionBar, PlayerActionButtonsSettings.hideLikeDislikeButton, PlayerActionButtonsSettings.disableLikeDislikeGlow, PlayerActionButtonsSettings.hideLikeButton, PlayerActionButtonsSettings.hideDislikeButton, PlayerActionButtonsSettings.hideShareButton, PlayerActionButtonsSettings.hidePlaylistButton, PlayerActionButtonsSettings.hideRemixButton, PlayerActionButtonsSettings.hideDownloadButton, PlayerActionButtonsSettings.hideCommentsButton, PlayerActionButtonsSettings.hideConnectButton, PlayerActionButtonsSettings.hideStopAdsButton, PlayerActionButtonsSettings.hideAskButton, PlayerActionButtonsSettings.hideHypeButton, PlayerActionButtonsSettings.hideMoreButton, PlayerActionButtonsSettings.hidePromoteButton, PlayerActionButtonsSettings.hideThanksButton, PlayerActionButtonsSettings.hideClipButton, PlayerActionButtonsSettings.hideReportButton, PlayerActionButtonsSettings.hideRewardsButton, PlayerActionButtonsSettings.hideShopButton, PlayerActionButtonsSettings.hideActionButtonIndex, PlayerActionButtonsSettings.remixButtonIndex),
+        section(YouTubeSettingsPages.actionButtons, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryActionButtons, PlayerActionButtonsSettings.hideActionBar, PlayerActionButtonsSettings.hideLikeDislikeButton, PlayerActionButtonsSettings.disableLikeDislikeGlow, PlayerActionButtonsSettings.hideLikeButton, PlayerActionButtonsSettings.hideDislikeButton, PlayerActionButtonsSettings.hideShareButton, PlayerActionButtonsSettings.hidePlaylistButton, PlayerActionButtonsSettings.hideRemixButton, PlayerActionButtonsSettings.hideDownloadButton, PlayerActionButtonsSettings.hideCommentsButton, PlayerActionButtonsSettings.hideConnectButton, PlayerActionButtonsSettings.hideStopAdsButton, PlayerActionButtonsSettings.hideAskButton, PlayerActionButtonsSettings.hideHypeButton, PlayerActionButtonsSettings.hideMoreButton, PlayerActionButtonsSettings.hidePromoteButton, PlayerActionButtonsSettings.hideThanksButton, PlayerActionButtonsSettings.hideClipButton, PlayerActionButtonsSettings.hideReportButton, PlayerActionButtonsSettings.hideRewardsButton, PlayerActionButtonsSettings.hideShopButton),
     )
     val AMBIENT_MODE_CONTROLS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.ambientMode, YouTubeSettingsStrings.sectionRevancedPreferenceScreenAmbientModeTitle, PlayerAmbientModeSettings.enhancedAmbientMode, PlayerAmbientModeSettings.enhancedAmbientModeStrength, PlayerAmbientModeSettings.enhancedAmbientModeSmoothing, PlayerAmbientModeSettings.enhancedAmbientModeBlur, PlayerAmbientModeSettings.enhancedAmbientModeReadableText, PlayerAmbientModeSettings.enhancedAmbientModeDimWhileScrolling, PlayerAmbientModeSettings.enhancedAmbientModeDimDuration, PlayerAmbientModeSettings.bypassAmbientModeRestrictions, PlayerAmbientModeSettings.disableAmbientMode, PlayerAmbientModeSettings.disableAmbientModeInFullscreen),
@@ -549,7 +559,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.miniplayerWidthDip),
     )
     val SEEKBAR_COMPONENTS: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle, PlayerSeekbarSettings.appendTimeStampInformation, PlayerSeekbarSettings.appendTimeStampInformationType, PlayerSeekbarSettings.appendTimeStampInformationPlaybackSpeedMenuType, PlayerSeekbarSettings.appendTimeStampInformationVideoQualityMenuType, PlayerSeekbarSettings.replaceTimeStampAction, PlayerSeekbarSettings.disableSeekbarChapters, PlayerSeekbarSettings.enableCustomSeekbarColor, PlayerSeekbarSettings.customSeekbarColorPrimary, PlayerSeekbarSettings.fullscreenLargeSeekbar, PlayerSeekbarSettings.enableSeekbarTapping, PlayerSeekbarSettings.customSeekbarThumb, PlayerSeekbarSettings.customSeekbarThumbFilePicker, PlayerSeekbarSettings.customSeekbarThumbScaleType, PlayerSeekbarSettings.thumbnailPreview, PlayerSeekbarSettings.hideSeekbarChapterLabel, PlayerSeekbarSettings.hideTimeStamp, PlayerSeekbarSettings.hideSeekbar, PlayerSeekbarSettings.hideSeekbarThumbnail),
+        section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle, PlayerSeekbarSettings.appendTimeStampInformation, PlayerSeekbarSettings.appendTimeStampInformationType, PlayerSeekbarSettings.appendTimeStampInformationPlaybackSpeedMenuType, PlayerSeekbarSettings.appendTimeStampInformationVideoQualityMenuType, PlayerSeekbarSettings.replaceTimeStampAction, PlayerSeekbarSettings.disableSeekbarChapters, PlayerSeekbarSettings.enableCustomSeekbarColor, PlayerSeekbarSettings.customSeekbarColorPrimary, PlayerSeekbarSettings.fullscreenLargeSeekbar, PlayerSeekbarSettings.enableSeekbarTapping, PlayerSeekbarSettings.customSeekbarThumb, PlayerSeekbarSettings.customSeekbarThumbFilePicker, PlayerSeekbarSettings.customSeekbarThumbReset, PlayerSeekbarSettings.customSeekbarThumbScaleType, PlayerSeekbarSettings.thumbnailPreview, PlayerSeekbarSettings.hideSeekbarChapterLabel, PlayerSeekbarSettings.hideTimeStamp, PlayerSeekbarSettings.hideSeekbar, PlayerSeekbarSettings.hideSeekbarThumbnail),
     )
     val CUSTOM_SEEKBAR_COLOR_ACCENT: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle, PlayerSeekbarSettings.customSeekbarColorAccent, PlayerSeekbarSettings.gradientSeekbarPositions),
@@ -786,6 +796,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: FULLSCREEN_VIDEO_SCALE" to FULLSCREEN_VIDEO_SCALE,
         "SETTINGS: VIDEO_ACTION_BAR_LAYOUT" to VIDEO_ACTION_BAR_LAYOUT,
         "SETTINGS: VIDEO_DELAY" to VIDEO_DELAY,
+        "SETTINGS: QUEUE_THUMBNAIL_BUTTON" to QUEUE_THUMBNAIL_BUTTON,
         "SETTINGS: ADD_TO_QUEUE" to ADD_TO_QUEUE,
         "SETTINGS: HIDE_ACTION_BUTTONS" to HIDE_ACTION_BUTTONS,
         "SETTINGS: AMBIENT_MODE_CONTROLS" to AMBIENT_MODE_CONTROLS,

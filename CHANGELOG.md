@@ -6,6 +6,12 @@
 
 * **YouTube:** Adds Ghost playback, a long-press account picker on the You tab, individual notification inbox entries,
   Cast Play/Queue, and controls for the status bar, font, animations, and playback notification.
+* **YouTube – Queue:** Add videos from feed menus or thumbnail buttons, or use a local queue that works without
+  signing in.
+* **YouTube – Playback:** Adjust video delay for Bluetooth audio, use custom speeds below 0.1×, and reset the
+  custom seekbar thumb. The delay slider and buttons work in mount builds; automation broadcasts require an install build.
+* **YouTube – Return YouTube Dislike:** Counts update without reopening the video. An optional pill puts the count
+  beside the dislike icon.
 * **YouTube – Channel search:** Search a channel's videos without leaving its page.
 
 * **YouTube – Comments and descriptions:** Hide GIFs, images, gift buttons and animations, and the Ask Gemini

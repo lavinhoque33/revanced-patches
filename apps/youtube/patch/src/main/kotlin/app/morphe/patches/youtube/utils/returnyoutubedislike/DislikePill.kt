@@ -57,7 +57,7 @@ internal fun PatchRuntime.hookDislikePill() {
             whenTrue(DislikePill.isEnabled()) {
                 val marginValue = DislikePill.getMargin(capture("width"))
                 val edge = DislikePill.getMarginEdge(marginValue)
-                whenEqual(edge, int(-1)) { }.otherwise {
+                whenNotEqual(edge, int(-1)) {
                     callStatic(YOGA_NATIVE, SET_MARGIN, "(JIF)V", capture("node"), edge, marginValue)
                 }
             }

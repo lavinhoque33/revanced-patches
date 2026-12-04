@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <!--
     https://github.com/google/material-design-icons/blob/13d360945bfd12cdeec837adc14f82875410584b/symbols/android/timer/materialsymbolsrounded/timer_24px.xml
     Changes made: Removed the theme tint, added the tap animation, scaled up to match the size of the other buttons.

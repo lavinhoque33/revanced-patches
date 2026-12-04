@@ -57,15 +57,6 @@ val videoDelayPatch = patch("Video delay") {
     execute {
         rows.addPreference(arrayOf("PREFERENCE_SCREEN: VIDEO", "SETTINGS: VIDEO_DELAY"))
         resources.copyResources(CONTROLS, "drawable", "morphe_video_delay_button.xml", "morphe_video_delay_button_bold.xml")
-        manifest.edit {
-            findByTag("application").single().appendChild(createElement("receiver").apply {
-                this["android:name"] = RECEIVER
-                this["android:exported"] = "true"
-                appendChild(createElement("intent-filter").apply {
-                    appendChild(createElement("action").apply { this["android:name"] = ACTION })
-                })
-            })
-        }
         injectControl(
             VideoDelayDialogButton.initializeButton,
             VideoDelayDialogButton.setVisibility,
@@ -80,4 +71,23 @@ val videoDelayPatch = patch("Video delay") {
         VideoDelayPatch.isPatchIncluded.target.replace { returnTrue() }
     }
     afterDependents { addTopControl(CONTROLS, BUTTON, BUTTON) }
+}
+
+/** Install-only: the mount engine excludes manifest changes without disabling delay itself. */
+@Suppress("unused")
+val videoDelayAutomationPatch = patch("Video delay automation") {
+    description("Lets automation apps set video delay by broadcast. Install builds only; manual delay works in mount builds.")
+    compatibleWith(COMPATIBILITY_YOUTUBE)
+    dependsOn(videoDelayPatch)
+    execute {
+        manifest.edit {
+            findByTag("application").single().appendChild(createElement("receiver").apply {
+                this["android:name"] = RECEIVER
+                this["android:exported"] = "true"
+                appendChild(createElement("intent-filter").apply {
+                    appendChild(createElement("action").apply { this["android:name"] = ACTION })
+                })
+            })
+        }
+    }
 }

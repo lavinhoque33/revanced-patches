@@ -12,7 +12,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import app.reseam.runtime.Export;
+import app.reseam.runtime.Reseam;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.shared.settings.SeekBarRanges;
@@ -37,8 +37,10 @@ public class VideoDelayReceiver extends BroadcastReceiver {
 
             // Settings read their saved values from the context,
             // and the app may have been started only to deliver this broadcast.
-            if (!Utils.isContextSet()) {
-                Utils.setContext(context.getApplicationContext());
+            if (Utils.getContext() == null) {
+                Context application = context.getApplicationContext();
+                Reseam.init(application);
+                Utils.setContext(application);
             }
 
             Object extra = intent.getExtras() == null ? null : intent.getExtras().get(EXTRA_DELAY_MS);

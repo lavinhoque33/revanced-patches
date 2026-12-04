@@ -1,5 +1,5 @@
 {
-  "version": "v1.58.0",
+  "version": "v1.59.0",
   "patches": [
     {
       "name": "Add to queue",
@@ -2324,6 +2324,7 @@
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
+        "ResourcePatch",
         "ResourcePatch",
         "BytecodePatch"
       ],

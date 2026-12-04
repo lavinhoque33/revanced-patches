@@ -36,6 +36,7 @@ import app.morphe.extension.youtube.patches.general.bindings.DownloadActionsPatc
 import app.morphe.extension.youtube.patches.general.bindings.GeneralPatch
 import app.morphe.extension.youtube.patches.general.bindings.NavigationButtonsPatch
 import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineScreens
+import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayToolbarButton
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
 import app.morphe.extension.youtube.patches.shorts.bindings.CustomActionsPatch
 import app.morphe.extension.youtube.patches.shorts.bindings.ShortsPatch
@@ -124,6 +125,7 @@ private val placedOrder = listOf(
     GeneralPatch.setSearchBarBackButtonActive,
     PlaylistPatch.clearBrowseId,
     FeedComponentsFilter.clearBrowseId,
+    GhostPlayToolbarButton.clearBrowseId,
     NavigationButtonsPatch.watchSlimStatusBar,
     StatusBarPatch.apply,
     NavigationButtonsPatch.setNavigationBarOpaque,

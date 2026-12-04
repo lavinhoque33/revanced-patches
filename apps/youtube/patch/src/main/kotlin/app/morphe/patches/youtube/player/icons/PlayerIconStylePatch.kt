@@ -69,13 +69,9 @@ private val forkButtons = buildMap {
     fun button(name: String, directory: String, style: String = name) {
         put(name, style to directory)
     }
-    for ((name, directory) in listOf(
-        "morphe_reload_video" to "youtube/reloadbutton/default",
-        "morphe_pip_button" to "youtube/pictureinpicturebutton",
-        "morphe_save_to_watch_later_button" to "youtube/savetowatchlaterbutton/default",
-    )) {
-        button(name, directory)
-        button("${name}_bold", directory, name)
+    for (name in listOf("morphe_reload_video", "morphe_pip_button", "morphe_save_to_watch_later_button")) {
+        button(name, PLAYER_ICONS)
+        button("${name}_bold", PLAYER_ICONS, name)
     }
     button("revanced_playback_speed_dialog_button", PLAYER_ICONS, "morphe_player_speed")
     button("revanced_volume_muted_button", PLAYER_ICONS, "morphe_player_volume_muted")

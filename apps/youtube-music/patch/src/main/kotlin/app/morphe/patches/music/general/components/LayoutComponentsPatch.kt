@@ -258,10 +258,10 @@ val layoutComponentsPatch = patch(HIDE_LAYOUT_COMPONENTS.title) {
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_carousel_shelf")
         rows.addSwitchPreference(CategoryType.GENERAL, "revanced_hide_cast_button")
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_category_bar")
-        rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_horizontal_shelves")
-        rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_list_shelves")
+        rows.addSwitchPreference(CategoryType.FEED, "morphe_music_hide_horizontal_shelves")
+        rows.addSwitchPreference(CategoryType.FEED, "morphe_music_hide_list_shelves")
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_floating_button")
-        rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_new_from_shelf")
+        rows.addSwitchPreference(CategoryType.FEED, "morphe_music_hide_new_from_shelf")
         rows.addSwitchPreference(CategoryType.GENERAL, "revanced_hide_history_button")
         if (is_6_42_or_greater) {
             rows.addSwitchPreference(CategoryType.GENERAL, "revanced_hide_notification_button")

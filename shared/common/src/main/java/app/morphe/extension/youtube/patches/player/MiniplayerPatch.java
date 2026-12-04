@@ -4,6 +4,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -555,6 +556,12 @@ public final class MiniplayerPatch {
         }
 
         return original;
+    }
+
+    /** Injection point for the inlined dp conversion. */
+    @Export
+    public static float getMiniplayerDefaultSizeDp(float original) {
+        return getMiniplayerDefaultSize((int) original);
     }
 
     /**

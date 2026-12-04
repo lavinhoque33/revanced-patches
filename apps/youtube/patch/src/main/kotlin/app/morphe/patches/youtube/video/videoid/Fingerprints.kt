@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.patches.youtube.video.videoid
 
 import app.morphe.patches.shared.ANYWHERE
@@ -6,6 +8,7 @@ import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.shared.returnsLike
 import app.morphe.patches.youtube.utils.PLAYER_RESPONSE_MODEL_CLASS_DESCRIPTOR
 import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_45_or_greater
 import app.reseam.patch.points
 import app.reseam.patch.PointTarget
 import app.reseam.patch.classTarget
@@ -128,24 +131,55 @@ private val videoIdBackgroundPlayClass = classTarget("VideoIdBackgroundPlay clas
     }.method.classDef
 }
 
-// The class has several id setters; the hook goes on the first that reads a String, stores it and returns on two paths.
-internal val VideoIdBackgroundPlayFingerprint = methodTarget("VideoIdBackgroundPlayFingerprint") {
-    methods("VideoIdBackgroundPlay candidates") {
-        inClass(videoIdBackgroundPlayClass)
-        exactFlags(AccessFlags.DECLARED_SYNCHRONIZED or AccessFlags.FINAL or AccessFlags.PUBLIC)
-        returns("V")
-        paramsLike("L")
-        calls { returns("Ljava/lang/String;") }
-        firstInAppOrder()
-    }.points {
-        invoke { returns("Ljava/lang/String;") }
-        then(within = ANYWHERE) { opcode(Opcode.MOVE_RESULT_OBJECT) }
-        then(within = ANYWHERE) { opcode(Opcode.IPUT_OBJECT) }
-        then(within = ANYWHERE) { opcode(Opcode.MONITOR_EXIT) }
-        then(within = ANYWHERE) { opcode(Opcode.RETURN_VOID) }
-        then(within = ANYWHERE) { opcode(Opcode.MONITOR_EXIT) }
-        then(within = ANYWHERE) { opcode(Opcode.RETURN_VOID) }
-    }.all.first().method.method
+// Legacy setters use two separate return paths. 21.45 folds them into one.
+private val legacyBackgroundIdSetters = methods("Legacy VideoIdBackgroundPlay setters") {
+    inClass(videoIdBackgroundPlayClass)
+    exactFlags(AccessFlags.DECLARED_SYNCHRONIZED or AccessFlags.FINAL or AccessFlags.PUBLIC)
+    returns("V")
+    paramsLike("L")
+    calls { returns("Ljava/lang/String;") }
+    firstInAppOrder()
+}.points {
+    invoke { returns("Ljava/lang/String;") }
+    then(within = ANYWHERE) { opcode(Opcode.MOVE_RESULT_OBJECT) }
+    then(within = ANYWHERE) { opcode(Opcode.IPUT_OBJECT) }
+    then(within = ANYWHERE) { opcode(Opcode.MONITOR_EXIT) }
+    then(within = ANYWHERE) { opcode(Opcode.RETURN_VOID) }
+    then(within = ANYWHERE) { opcode(Opcode.MONITOR_EXIT) }
+    then(within = ANYWHERE) { opcode(Opcode.RETURN_VOID) }
 }
 
-internal val VideoIdBackgroundPlayFingerprintMatch0 = VideoIdBackgroundPlayFingerprint.point { invoke { returns("Ljava/lang/String;") } }
+private val modernBackgroundIdSetters = methods("Modern VideoIdBackgroundPlay setters") {
+    exactFlags(AccessFlags.DECLARED_SYNCHRONIZED or AccessFlags.FINAL or AccessFlags.PUBLIC)
+    returns("V")
+    paramsLike("L")
+    calls { returns("Ljava/lang/String;") }
+    custom { classDef.methods.size in 16..17 }
+    firstInAppOrder()
+}.points {
+    invokeInterface { params(); returns("Ljava/lang/String;") }
+    then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+    then { opcode(Opcode.IPUT_OBJECT); field { type("Ljava/lang/String;") } }
+    then(within = ANYWHERE) { opcode(Opcode.MONITOR_EXIT) }
+    then { opcode(Opcode.RETURN_VOID) }
+}
+
+internal val VideoIdBackgroundPlayFingerprint = methodTarget("VideoIdBackgroundPlayFingerprint") {
+    val setters = if (is_21_45_or_greater) modernBackgroundIdSetters else legacyBackgroundIdSetters
+    setters.all.first().method.method
+}
+
+internal val VideoIdBackgroundPlayFingerprintMatch0: PointTarget
+    get() = VideoIdBackgroundPlayFingerprint.point {
+        if (is_21_45_or_greater) {
+            invokeInterface { params(); returns("Ljava/lang/String;") }
+            then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+            then { opcode(Opcode.IPUT_OBJECT); field { type("Ljava/lang/String;") } }
+        } else {
+            invoke { returns("Ljava/lang/String;") }
+        }
+    }.let { read ->
+        if (!is_21_45_or_greater) read else read
+            .previous { opcode(Opcode.MOVE_RESULT_OBJECT) }
+            .previous { opcode(Opcode.INVOKE_INTERFACE) }
+    }

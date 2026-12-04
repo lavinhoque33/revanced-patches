@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3386
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.video.buffer
@@ -18,6 +19,10 @@ import app.reseam.patch.dex.opcode
 import app.reseam.patch.method
 import app.reseam.patch.point
 
+private fun app.reseam.patch.types.Instruction.scalesKilobytes() =
+    (opcode == Opcode.MUL_INT_LIT16 && literal == 1024L) ||
+        (opcode == Opcode.SHL_INT_LIT8 && literal == 10L)
+
 /**
  * The player load control's shouldContinueLoading.
  */
@@ -26,12 +31,14 @@ internal val ShouldContinueLoadingFingerprint = method("ShouldContinueLoadingFin
     returns("Z")
     paramsLike("L")
     opcode(Opcode.IGET_WIDE)
-    literals(500000L, 120000L, 15000L)
+    literals(120000L, 15000L)
 }
 
-internal val ShouldContinueLoadingFingerprintMatch0 = ShouldContinueLoadingFingerprint.point {
+internal val shouldContinueLoadingDuration = ShouldContinueLoadingFingerprint.point {
     opcode(Opcode.IGET_WIDE)
-}
+    field { type("J") }
+    then(within = 4) { opcode(Opcode.CMP_LONG) }
+}.previous { opcode(Opcode.IGET_WIDE); field { type("J") } }
 
 /**
  * The player load control's onTracksSelected, where the memory limit is calculated.
@@ -41,14 +48,11 @@ internal val TracksSelectedFingerprint = method("TracksSelectedFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     literals(389L, 38L)
-    custom { instructions.any { it.opcode == Opcode.MUL_INT_LIT16 && it.literal == 1024L } }
+    custom { instructions.any { it.scalesKilobytes() } }
 }
 
 internal val TracksSelectedFingerprintMatch2 = TracksSelectedFingerprint.point {
     literal(389L)
     then(within = ANYWHERE) { literal(38L) }
-    then(within = ANYWHERE) {
-        opcode(Opcode.MUL_INT_LIT16)
-        literal(1024L)
-    }
+    then(within = ANYWHERE) { where { scalesKilobytes() } }
 }

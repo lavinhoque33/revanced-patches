@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03.
+
 package app.morphe.patches.youtube.shorts.components
 
 import app.morphe.patches.shared.ANYWHERE
@@ -50,6 +52,8 @@ internal val ReelPlaybackRepeatFingerprint = method("ReelPlaybackRepeatFingerpri
     inClass(ReelPlaybackRepeatParentFingerprint)
     returns("V")
     paramsLike("L")
+    // The other modern event handler also uses Optional.ofNullable but never reads a repeat behavior.
+    calls { returns(ReelEnumConstructorFingerprint.owner) }
     custom {
         instructions.any {
             val call = it.methodRef?.descriptor

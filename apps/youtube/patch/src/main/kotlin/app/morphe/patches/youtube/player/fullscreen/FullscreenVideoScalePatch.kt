@@ -3,6 +3,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.player.fullscreen
@@ -17,15 +18,19 @@ import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.FULLSCREEN_VIDEO_SCALE
 import app.morphe.patches.youtube.utils.playercontrols.injectControl
 import app.morphe.patches.youtube.utils.playercontrols.playerControlsPatch
+import app.morphe.patches.youtube.utils.playservice.is_21_41_or_greater
+import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.playertype.PlayerTypeEnumFingerprint
 import app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
+import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
@@ -64,6 +69,13 @@ private val youTubePlayerOverlaysLayoutPlayerTypeFingerprint = method("youTubePl
     params(PlayerTypeEnumFingerprint.descriptor)
 }
 
+private val playerViewTypeChanged = method("fullscreen player view state") {
+    inClass(klass("Lcom/google/android/apps/youtube/app/player/YouTubePlayerViewNotForReflection;"))
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("V")
+    params(PlayerTypeEnumFingerprint.descriptor)
+}
+
 @Suppress("unused")
 val fullscreenVideoScalePatch = patch(FULLSCREEN_VIDEO_SCALE.title) {
     description(FULLSCREEN_VIDEO_SCALE.summary)
@@ -72,6 +84,7 @@ val fullscreenVideoScalePatch = patch(FULLSCREEN_VIDEO_SCALE.title) {
         playerTypeHookPatch,
         playerControlsPatch,
         fullscreenVideoScaleResourcePatch,
+        versionCheckPatch,
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE)
@@ -85,9 +98,12 @@ val fullscreenVideoScalePatch = patch(FULLSCREEN_VIDEO_SCALE.title) {
             topControl = false,
         )
 
-        addInMorpheOrder(youTubePlayerOverlaysLayoutPlayerTypeFingerprint, FullscreenVideoScalePatch.attachPlayerOverlay) {
-            youTubePlayerOverlaysLayoutPlayerTypeFingerprint.before {
-                FullscreenVideoScalePatch.attachPlayerOverlay(thisObject)
+        if (is_21_41_or_greater) {
+            playerViewTypeChanged.after { FullscreenVideoScalePatch.onPlayerViewLayout(thisObject) }
+        } else {
+            val playerType = youTubePlayerOverlaysLayoutPlayerTypeFingerprint
+            addInMorpheOrder(playerType, FullscreenVideoScalePatch.attachPlayerOverlay) {
+                playerType.before { FullscreenVideoScalePatch.attachPlayerOverlay(thisObject) }
             }
         }
 

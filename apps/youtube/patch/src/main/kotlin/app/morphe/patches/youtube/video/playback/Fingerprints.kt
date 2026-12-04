@@ -7,6 +7,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.video.playback
@@ -259,69 +260,17 @@ internal val ModernLoadPlaybackSpeedFingerprint = method("ModernLoadPlaybackSpee
 /**
  * Checks if the audio offload supports changing the playback speed.
  */
-internal val AudioOffloadVariableRateSupportedFingerprint = klass("AudioOffloadVariableRateSupportedFingerprint") {
+private val audioOffloadVariableRateSupported = method("AudioOffloadVariableRateSupportedFingerprint") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("Z")
+    params()
     strings("offloadVariableRateSupported")
-    custom {
-        methods.any {
-            it.info.accessFlags.toInt() == (AccessFlags.PUBLIC or AccessFlags.FINAL) &&
-                    it.returnType == "Z" &&
-                    it.parameterTypes.isEmpty() &&
-                    it.indexOfFirstString("offloadVariableRateSupported") != null
-        }
-    }
 }
 
-/**
- * Checks if the audio offload is enabled.
- */
-internal val AudioOffloadEnabledFingerprint = methods("AudioOffloadEnabledFingerprint") {
-    inClass(AudioOffloadVariableRateSupportedFingerprint)
-    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
-    returns("Z")
-    params()
-    opcodeSequence(
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT_OBJECT,
-        Opcode.IGET_BOOLEAN,
-        Opcode.CONST_4,
-        Opcode.IF_NEZ,
-        Opcode.IGET_BOOLEAN,
-        Opcode.CONST_4,
-        Opcode.IF_NEZ,
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT_OBJECT,
-        Opcode.IGET_BOOLEAN,
-        Opcode.IF_NEZ,
-        Opcode.RETURN,
-        Opcode.RETURN,
-        Opcode.RETURN
-    )
-}
-
-/**
- * Older audio offload checks merge the false result before returning instead of using three returns.
- */
-internal val LegacyAudioOffloadEnabledFingerprint = method("LegacyAudioOffloadEnabledFingerprint") {
-    inClass(AudioOffloadVariableRateSupportedFingerprint)
-    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
-    returns("Z")
-    params()
-    opcodeSequence(
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT_OBJECT,
-        Opcode.IGET_BOOLEAN,
-        Opcode.CONST_4,
-        Opcode.IF_NEZ,
-        Opcode.IGET_BOOLEAN,
-        Opcode.CONST_4,
-        Opcode.IF_NEZ,
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT_OBJECT,
-        Opcode.IGET_BOOLEAN,
-        Opcode.IF_NEZ,
-        Opcode.GOTO,
-        Opcode.RETURN,
-        Opcode.MOVE,
-        Opcode.RETURN
-    )
+/** The gate called by the variable-rate capability check, including when its body uses shared returns. */
+internal val audioOffloadEnabledCall = audioOffloadVariableRateSupported.point {
+    invokeVirtual { owner(audioOffloadVariableRateSupported.owner); params(); returns("Z") }
+    then(within = app.morphe.patches.shared.ANYWHERE) { string("offloadVariableRateSupported") }
+}.previous {
+    invokeVirtual { owner(audioOffloadVariableRateSupported.owner); params(); returns("Z") }
 }

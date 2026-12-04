@@ -6,6 +6,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.general.formfactor
@@ -13,6 +14,7 @@ package app.morphe.patches.youtube.general.formfactor
 import app.morphe.patches.shared.exactFlags
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.method
 import app.reseam.patch.point
 import app.reseam.patch.types.MethodRef
@@ -38,7 +40,18 @@ private val widthDpUIOpcodes = listOf(
 internal val widthDpUIFingerprint = method("widthDpUIFingerprint") {
     returns("I")
     exactFlags(AccessFlags.PUBLIC or AccessFlags.STATIC)
-    opcodeSequence(*widthDpUIOpcodes.toTypedArray())
+    params("I")
+    custom {
+        instructions.indices.any { start ->
+            start + widthDpUIOpcodes.size <= instructions.size &&
+                widthDpUIOpcodes.indices.all { offset ->
+                    val actual = instructions[start + offset].opcode
+                    val expected = widthDpUIOpcodes[offset]
+                    actual == expected || expected == Opcode.RETURN &&
+                        offset != widthDpUIOpcodes.lastIndex && actual == Opcode.GOTO
+                }
+        }
+    }
     literals(480L, 600L, 720L)
 }
 

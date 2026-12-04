@@ -9,6 +9,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-13.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.video.playback
@@ -407,7 +408,7 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
 
         // With audio offload, the device hardware decodes the audio
         // and usually does not support changing the pitch, so the selected pitch is ignored.
-        (if (AudioOffloadEnabledFingerprint.all.isNotEmpty()) AudioOffloadEnabledFingerprint.single() else LegacyAudioOffloadEnabledFingerprint)
+        audioOffloadEnabledCall.callee()
             .after { returnValue(CustomPlaybackSpeedPatch.disableAudioOffload(result)) }
 
         // endregion

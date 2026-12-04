@@ -9,12 +9,15 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.misc.backgroundplayback
 
 import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.exactFlags
+import app.morphe.patches.shared.mapping.ResourceType
+import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.youtube.utils.resourceid.backgroundCategory
 import app.reseam.patch.MethodTarget
@@ -22,6 +25,8 @@ import app.reseam.patch.MethodsTarget
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.types.FieldRef
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methods
@@ -98,6 +103,24 @@ internal val BackgroundPlaybackSettingsFingerprint = method("BackgroundPlaybackS
     literals(backgroundCategory)
 }
 
+// The reactive settings title replaces the synchronous getter in 21.45.
+private val backgroundSettingsCapability = method("BackgroundPlaybackSettingsModernFingerprint") {
+    returns("Ljava/lang/Object;")
+    params("Ljava/lang/Object;")
+    literals(backgroundCategory, getResourceId(ResourceType.STRING, "pref_background_category"))
+    calls { owner("Ljava/lang/Boolean;"); name("booleanValue"); params(); returns("Z") }
+}
+
+internal val backgroundSettingsModernCapabilityCall = backgroundSettingsCapability.point {
+    invokeVirtual { params(); returns("Z") }
+    then(within = 3) { invokeVirtual { owner("Ljava/lang/Boolean;"); name("booleanValue"); params(); returns("Z") } }
+    then(within = 11) { literal(backgroundCategory) }
+}.previous {
+    invokeVirtual { owner("Ljava/lang/Boolean;"); name("booleanValue"); params(); returns("Z") }
+}.previous {
+    invokeVirtual { params(); returns("Z") }
+}
+
 internal val BackgroundPlaybackManagerShortsFingerprint = method("BackgroundPlaybackManagerShortsFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.STATIC)
     returns("Z")
@@ -117,6 +140,26 @@ internal val BackgroundPlaybackManagerCairoFragmentParentFingerprint = method("B
 private val backgroundPlaybackManagerCairoFragmentParentClass =
     classTarget("BackgroundPlaybackManagerCairoFragmentParentFingerprint class") {
         BackgroundPlaybackManagerCairoFragmentParentFingerprint.method.classDef
+    }
+
+internal val cairoCloseCallback = BackgroundPlaybackManagerCairoFragmentParentFingerprint.point {
+    opcode(Opcode.IGET_OBJECT)
+    then { opcode(Opcode.CONST_4) }
+    then { opcode(Opcode.IPUT_OBJECT); field { type("Ljava/lang/Object;") } }
+}
+
+/** 21.41+ wires the active Cairo fragment unconditionally in two lifecycle methods. */
+internal fun cairoLifecycleStores(manager: FieldRef, activeFragment: FieldRef) =
+    methods("Cairo fragment registration lifecycle") {
+        inClass(backgroundPlaybackManagerCairoFragmentParentClass)
+        exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+        returns("V")
+        params()
+        opcode(Opcode.INVOKE_SUPER, Opcode.IGET_OBJECT, Opcode.IPUT_OBJECT)
+    }.points {
+        opcode(Opcode.INVOKE_SUPER)
+        then { opcode(Opcode.IGET_OBJECT); where { fieldRef == manager } }
+        then(within = 3) { opcode(Opcode.IPUT_OBJECT); where { fieldRef == activeFragment } }
     }
 
 /**

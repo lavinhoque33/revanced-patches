@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 @file:Suppress("SpellCheckingInspection")
@@ -18,6 +19,7 @@ import app.morphe.patches.shared.mapping.ResourceType
 import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.shared.returnsLike
+import app.morphe.patches.youtube.utils.playservice.is_21_41_or_greater
 import app.morphe.patches.youtube.utils.resourceid.floatyBarTopMargin
 import app.morphe.patches.youtube.utils.resourceid.miniplayerMaxSize
 import app.reseam.patch.MethodTarget
@@ -406,10 +408,18 @@ private val miniplayerRoundedCornersClassFingerprint = method("MiniplayerRounded
 // a view to an outline and sets the outline provider, `(View, L)V` (the sibling with the same signature
 // does not call these directly).
 internal val MiniplayerRoundedCornersFingerprint = methods("MiniplayerRoundedCornersFingerprint") {
-    inClass(classTarget("MiniplayerRoundedCornersFingerprint class") { miniplayerRoundedCornersClassFingerprint.method.classDef })
-    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    if (is_21_41_or_greater) {
+        // The outline setter now takes the transition state as two booleans.
+        exactFlags(AccessFlags.PRIVATE or AccessFlags.FINAL)
+        params("Landroid/view/View;", "Z", "Z")
+    } else {
+        inClass(classTarget("MiniplayerRoundedCornersFingerprint class") {
+            miniplayerRoundedCornersClassFingerprint.method.classDef
+        })
+        exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+        paramsLike("Landroid/view/View;", "L")
+    }
     returns("V")
-    paramsLike("Landroid/view/View;", "L")
     calls { owner("Landroid/view/View;"); name("setClipToOutline"); params("Z"); returns("V") }
     calls { owner("Landroid/view/View;"); name("setOutlineProvider"); params("Landroid/view/ViewOutlineProvider;"); returns("V") }
     firstInAppOrder()

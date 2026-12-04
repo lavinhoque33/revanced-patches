@@ -112,14 +112,19 @@ internal val speedOverlayPatch = patch {
 
         // region patch for Disable speed overlay (Enable slide to seek)
 
-        nextGenWatchLayoutFingerprint.apply {
-            val booleanValue = point { invoke { name("booleanValue") } }
+        val legacyWatchLayout = nextGenWatchLayoutFingerprint.all.singleOrNull()
+        if (legacyWatchLayout != null) {
+            val booleanValue = legacyWatchLayout.point { invoke { name("booleanValue") } }
             val ownFieldRead: app.reseam.patch.PointMatch.() -> Unit = {
                 opcode(Opcode.IGET_OBJECT)
-                field { owner(nextGenWatchLayoutFingerprint.owner) }
+                field { owner(legacyWatchLayout.owner) }
             }
-            val insert = points(block = ownFieldRead).all.first { it.index >= booleanValue.index - 10 }
+            val insert = legacyWatchLayout.points(block = ownFieldRead).all.first { it.index >= booleanValue.index - 10 }
             insert.after { whenFalse(PlayerPatch.disableSpeedOverlay()) { jumpTo(booleanValue.next(block = ownFieldRead)) } }
+        } else {
+            // Leave the following gesture-state and player/layout eligibility checks intact.
+            val gesture = nextGenWatchLayoutGestureState
+            gesture.previous { opcode(Opcode.IGET_OBJECT) }.hookSpeedOverlay(gesture)
         }
 
         val slideToSeekBooleanMethod = slideToSeekMotionEventFingerprintMatch0.next { }.callee()

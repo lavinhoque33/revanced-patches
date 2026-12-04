@@ -8,6 +8,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.video.information
@@ -293,20 +294,20 @@ internal val playbackSpeedClassFingerprint = method("playbackSpeedClassFingerpri
     strings("PLAYBACK_RATE_MENU_BOTTOM_SHEET_FRAGMENT")
 }
 
+private val progressPayloadParameters = listOf("J", "J", "J", "J", "J", "J", "J", "Z", "Ljava/lang/String;")
+
 internal val playerControllerSetTimeReferenceFingerprint = method("playerControllerSetTimeReferenceFingerprint") {
-    opcodeSequence(
-        Opcode.INVOKE_DIRECT_RANGE,
-        Opcode.IGET_OBJECT
-    )
+    calls { name("<init>"); params(*progressPayloadParameters.toTypedArray()); returns("V") }
     // 21.39: the message became "Media progress reported outside media playback: %s" (format string
     // instead of concatenation), so the string is matched by prefix instead of exactly.
     stringsStartingWith("Media progress reported outside media playback: ")
 }
 
 internal val playerControllerSetTimeReferenceFingerprintMatch0 = playerControllerSetTimeReferenceFingerprint.point {
-    opcode(Opcode.INVOKE_DIRECT_RANGE)
-    then { opcode(Opcode.IGET_OBJECT) }
-}.previous { opcode(Opcode.INVOKE_DIRECT_RANGE) }
+    invoke(Opcode.INVOKE_DIRECT_RANGE) {
+        name("<init>"); params(*progressPayloadParameters.toTypedArray()); returns("V")
+    }
+}
 
 internal val seekRelativeFingerprint = method("seekRelativeFingerprint") {
     inClass(classTarget("videoEndFingerprint class") { videoEndFingerprint.method.classDef })

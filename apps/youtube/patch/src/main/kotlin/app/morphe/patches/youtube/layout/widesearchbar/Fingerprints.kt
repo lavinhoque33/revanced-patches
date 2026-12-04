@@ -3,6 +3,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.layout.widesearchbar
@@ -14,7 +15,6 @@ import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.method
-import app.reseam.patch.point
 
 private const val IMAGE_VIEW = "Landroid/widget/ImageView;"
 
@@ -33,25 +33,6 @@ internal val ActionbarRingoViewFingerprint = method("ActionbarRingoViewFingerpri
     calls { owner(IMAGE_VIEW); name("setContentDescription"); params("Ljava/lang/CharSequence;"); returns("V") }
     calls { owner(IMAGE_VIEW); name("setOnClickListener"); params($$"Landroid/view/View$OnClickListener;"); returns("V") }
     calls { owner(IMAGE_VIEW); name("setClickable"); params("Z"); returns("V") }
-}
-
-internal val ActionbarRingoViewFingerprintMatch1 = ActionbarRingoViewFingerprint.point {
-    invoke(Opcode.INVOKE_VIRTUAL) {
-        owner(IMAGE_VIEW); name("setContentDescription"); params("Ljava/lang/CharSequence;"); returns("V")
-    }
-    then { opcode(Opcode.RETURN_OBJECT) }
-}
-
-internal val ActionbarRingoViewFingerprintMatch3 = ActionbarRingoViewFingerprintMatch1.next {
-    invoke(Opcode.INVOKE_VIRTUAL) {
-        owner(IMAGE_VIEW); name("setOnClickListener"); params($$"Landroid/view/View$OnClickListener;"); returns("V")
-    }
-    then { opcode(Opcode.RETURN_OBJECT) }
-}
-
-internal val ActionbarRingoViewFingerprintMatch5 = ActionbarRingoViewFingerprintMatch3.next {
-    invoke(Opcode.INVOKE_VIRTUAL) { owner(IMAGE_VIEW); name("setClickable"); params("Z"); returns("V") }
-    then { opcode(Opcode.RETURN_OBJECT) }
 }
 
 internal val YouActionBarViewFingerprint2031 = method("YouActionBarViewFingerprint2031") {

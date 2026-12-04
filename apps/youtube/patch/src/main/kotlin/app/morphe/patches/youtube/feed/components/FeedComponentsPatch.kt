@@ -13,6 +13,7 @@
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.feed.components
@@ -43,6 +44,7 @@ import app.morphe.patches.youtube.utils.playservice.is_20_10_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_26_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_28_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_13_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_41_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.proto.elementProtoParserHookPatch
 import app.morphe.patches.youtube.utils.proto.hookElement
@@ -56,6 +58,7 @@ import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
+import app.reseam.patch.CodeScope
 import app.reseam.patch.ExtMethod
 import app.reseam.patch.MethodTarget
 import app.reseam.patch.after
@@ -217,10 +220,15 @@ val feedComponentsPatch = patch(HIDE_FEED_COMPONENTS.title) {
 
         val emptyComponent = ParseElementFromBufferFingerprintMatch4
         val emptyComponentField = emptyComponent.next { opcode(Opcode.IGET_OBJECT) }.field()
-        ParseElementFromBufferFingerprintMatch0.before {
+        val returnEmptyMix: CodeScope.() -> Unit = {
             whenTrue(FeedComponentsFilter.filterMixPlaylists(param(2))) {
                 returnValue(call(emptyComponent.callee(), param(0)).field(emptyComponentField))
             }
+        }
+        if (is_21_41_or_greater) {
+            ParseElementFromBufferFingerprint.before(block = returnEmptyMix)
+        } else {
+            ParseElementFromBufferFingerprintMatch0.before(block = returnEmptyMix)
         }
 
         // endregion

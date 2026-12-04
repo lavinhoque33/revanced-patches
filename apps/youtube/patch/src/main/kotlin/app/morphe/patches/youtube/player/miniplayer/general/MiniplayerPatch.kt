@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.player.miniplayer.general
@@ -36,12 +37,14 @@ import app.reseam.patch.PointTarget
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
+import app.reseam.patch.dex.literal
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.buildInstructions
 import app.reseam.patch.dex.isSet
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.regA
+import app.reseam.patch.dex.regB
 import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.method
@@ -182,10 +185,25 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
                 log.warn("\"Initial size\" is not supported in this version. Use YouTube versions up to 21.39.")
             } else {
                 val minimum = sizeConstructor.modernMiniplayerMinimumSize()
-                minimum.next { opcode(Opcode.INVOKE_STATIC) }.next { opcode(Opcode.INVOKE_STATIC) }
-                    .captureArgumentAs("initialSize", 1)
-                    .before { capture("initialSize").assign(MiniplayerPatch.getMiniplayerDefaultSize(int(192))) }
-                minimum.replaceConstant(170)
+                if (minimum.instruction.literal == 192.0f.toRawBits().toLong()) {
+                    // 21.45 inlines both dp conversions, sharing their float multiplier.
+                    val widthRegister = minimum.instruction.regA
+                    val widthMultiply: app.reseam.patch.PointMatch.() -> Unit = {
+                        opcode(Opcode.MUL_FLOAT_2ADDR)
+                        where { regB == widthRegister }
+                    }
+                    minimum.next(block = widthMultiply).next(block = widthMultiply)
+                        .captureArgumentAs("initialSize", 1, "F")
+                        .before {
+                            capture("initialSize").assign(MiniplayerPatch.getMiniplayerDefaultSizeDp(float(192f)))
+                        }
+                    minimum.replaceConstant(170f.toRawBits())
+                } else {
+                    minimum.next { opcode(Opcode.INVOKE_STATIC) }.next { opcode(Opcode.INVOKE_STATIC) }
+                        .captureArgumentAs("initialSize", 1)
+                        .before { capture("initialSize").assign(MiniplayerPatch.getMiniplayerDefaultSize(int(192))) }
+                    minimum.replaceConstant(170)
+                }
 
                 settingArray += "SETTINGS: MINIPLAYER_WIDTH_DIP"
             }

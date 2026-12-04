@@ -2,7 +2,7 @@
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
- *
+ * Modified by lavinhoque33, 2026-12-03.
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  */
 
@@ -45,13 +45,37 @@ internal val horizontalTouchOffsetConstructorFingerprint = method("horizontalTou
     literals(seekEasyHorizontalTouchOffsetToStartScrubbing)
 }
 
-internal val nextGenWatchLayoutFingerprint = method("nextGenWatchLayoutFingerprint") {
+internal val nextGenWatchLayoutFingerprint = methods("nextGenWatchLayoutFingerprint") {
     inClass(klass("Lcom/google/android/apps/youtube/app/watch/nextgenwatch/ui/NextGenWatchLayout;"))
     returns("Z")
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     params()
     calls { name("booleanValue") }
 }
+
+/** The speed-overlay Boolean check moved out of NextGenWatchLayout on 21.42+. */
+internal val nextGenWatchLayoutSpeedStateFingerprint = method("nextGenWatchLayoutSpeedStateFingerprint") {
+    inClass(klass("Lcom/google/android/apps/youtube/app/watch/nextgenwatch/ui/NextGenWatchLayout;"))
+    returns("Z")
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    params()
+    literals(45798911L, 45783248L)
+    opcodeSequence(
+        Opcode.IGET_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT, Opcode.IF_NEZ,
+        Opcode.IGET_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT, Opcode.IF_NEZ,
+    )
+}
+
+internal val nextGenWatchLayoutGestureState = nextGenWatchLayoutSpeedStateFingerprint.point {
+    opcode(Opcode.IGET_OBJECT)
+    then { invokeVirtual { params(); returns("Z") } }
+    then { opcode(Opcode.MOVE_RESULT) }
+    then { opcode(Opcode.IF_NEZ) }
+    then { opcode(Opcode.IGET_OBJECT) }
+    then { invokeVirtual { params(); returns("Z") } }
+    then { opcode(Opcode.MOVE_RESULT) }
+    then { opcode(Opcode.IF_NEZ) }
+}.previous { opcode(Opcode.IGET_OBJECT) }
 
 internal const val RESTORE_SLIDE_TO_SEEK_FEATURE_FLAG = 45411329L
 

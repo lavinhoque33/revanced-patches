@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-03.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -48,6 +49,7 @@ import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.shared.typeMatches
 import app.morphe.patches.youtube.utils.YOUTUBE_PIVOT_BAR_CLASS_TYPE
+import app.morphe.patches.youtube.utils.playservice.is_21_45_or_greater
 import app.morphe.patches.youtube.utils.resourceid.actionBarSearchResultsViewMic
 import app.morphe.patches.youtube.utils.resourceid.newContentCount
 import app.morphe.patches.youtube.utils.resourceid.newContentDot
@@ -170,7 +172,13 @@ internal val PivotBarIconOnlyRendererFingerprintMatch4 = PivotBarIconOnlyRendere
 internal val PivotBarRendererListFingerprint = method("PivotBarRendererListFingerprint") {
     paramsLike("L")
     returns("V")
-    literals(45633821L)
+    if (is_21_45_or_greater) {
+        // The flag is gone, but YouTube still compares the new items with the previous renderer list.
+        calls(MethodRef("Ljava/lang/Class;", "isInstance", "(Ljava/lang/Object;)Z"))
+        opcodeSequence(Opcode.IGET_OBJECT, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT, Opcode.IPUT_OBJECT)
+    } else {
+        literals(45633821L)
+    }
     callsMethod { parameterTypes.size == 1 && typeMatches(parameterTypes[0], "L") && typeMatches(returnType, "L") }
     custom {
         fun accessesOwnObjectField(opcode: Opcode) = instructions.any {
@@ -185,13 +193,15 @@ internal val PivotBarRendererListFingerprintMatch2 = PivotBarRendererListFingerp
     val owner = PivotBarRendererListFingerprint.owner
     opcode(Opcode.IGET_OBJECT)
     where { fieldRef?.let { it.definingClass == owner && typeMatches(it.fieldType, "L") } == true }
-    then(within = ANYWHERE) {
+    val gap = if (is_21_45_or_greater) 1 else ANYWHERE
+    then(within = gap) {
         invoke(Opcode.INVOKE_STATIC) { paramCount(1) }
         where {
             methodRef?.let { typeMatches(it.parameterTypes[0], "L") && typeMatches(it.returnType, "L") } == true
         }
     }
-    then(within = ANYWHERE) {
+    if (is_21_45_or_greater) then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+    then(within = gap) {
         opcode(Opcode.IPUT_OBJECT)
         where { fieldRef?.let { it.definingClass == owner && typeMatches(it.fieldType, "L") } == true }
     }

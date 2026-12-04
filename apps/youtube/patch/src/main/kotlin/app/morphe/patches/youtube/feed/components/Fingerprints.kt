@@ -6,6 +6,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.feed.components
@@ -13,6 +14,7 @@ package app.morphe.patches.youtube.feed.components
 import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.paramsLike
+import app.morphe.patches.youtube.utils.playservice.is_21_41_or_greater
 import app.morphe.patches.youtube.utils.resourceid.bar
 import app.morphe.patches.youtube.utils.resourceid.barContainerHeight
 import app.morphe.patches.youtube.utils.resourceid.captionToggleContainer
@@ -117,7 +119,11 @@ private fun MethodRef.selectsChannelTab() = returnType == "V" && parameterTypes 
 internal val channelTabRendererFingerprint = method("channelTabRendererFingerprint") {
     returns("V")
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
-    paramsLike("L", "Ljava/util/List;", "I")
+    custom {
+        parameterTypes.size in 3..4 && parameterTypes[0].startsWith("L") &&
+            parameterTypes[1] == "Ljava/util/List;" && parameterTypes[2] == "I" &&
+            (parameterTypes.size == 3 || parameterTypes[3].startsWith("L"))
+    }
     opcode(Opcode.IF_EQ, Opcode.RETURN_VOID)
     callsMethod { selectsChannelTab() }
     strings("TabRenderer.content contains SectionListRenderer but the tab does not have a section list controller.")
@@ -137,8 +143,6 @@ internal val channelTabRendererFingerprintMatch1 = channelTabRendererFingerprint
 
 internal val contentPillFingerprint = method("contentPillFingerprint") {
     returns("V")
-    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
-    paramsLike("L", "Z")
     literals(contentPill)
 }
 
@@ -148,8 +152,11 @@ private fun MethodRef.buildsElement() =
 internal val ParseElementFromBufferFingerprint = method("ParseElementFromBufferFingerprint") {
     paramsLike("L", "L", "[B", "L", "L")
     opcode(Opcode.IGET_OBJECT, Opcode.RETURN_OBJECT)
-    // IGET_BOOLEAN // 20.07+
-    opcodeSequence(Opcode.INVOKE_INTERFACE, Opcode.MOVE_RESULT_OBJECT)
+    if (is_21_41_or_greater) {
+        exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    } else {
+        opcodeSequence(Opcode.INVOKE_INTERFACE, Opcode.MOVE_RESULT_OBJECT)
+    }
     stringsStartingWith("Failed to parse Element")
     callsMethod { buildsElement() }
 }
@@ -161,10 +168,14 @@ internal val ParseElementFromBufferFingerprintMatch0 = ParseElementFromBufferFin
 }.previous { opcode(Opcode.IGET_OBJECT) }
 
 internal val ParseElementFromBufferFingerprintMatch4 = ParseElementFromBufferFingerprint.point {
-    opcode(Opcode.IGET_OBJECT)
-    then(within = 2) { opcode(Opcode.INVOKE_INTERFACE) }
-    then { opcode(Opcode.MOVE_RESULT_OBJECT) }
-    then(within = ANYWHERE) { where { stringValue?.startsWith("Failed to parse Element") == true } }
+    if (!is_21_41_or_greater) {
+        opcode(Opcode.IGET_OBJECT)
+        then(within = 2) { opcode(Opcode.INVOKE_INTERFACE) }
+        then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+        then(within = ANYWHERE) { where { stringValue?.startsWith("Failed to parse Element") == true } }
+    } else {
+        where { stringValue?.startsWith("Failed to parse Element") == true }
+    }
     then(within = ANYWHERE) {
         opcode(Opcode.INVOKE_STATIC)
         where { methodRef?.buildsElement() == true }

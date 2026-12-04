@@ -9,6 +9,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.misc.backgroundplayback
@@ -26,6 +27,9 @@ import app.morphe.patches.youtube.utils.playservice.is_20_49_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_51_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_15_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_30_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_39_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_41_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_45_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
@@ -35,6 +39,8 @@ import app.morphe.patches.youtube.video.information.videoInformationPatch
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.buildInstructions
+import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.literal
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.returnType
@@ -69,9 +75,12 @@ val backgroundPlaybackPatch = patch(REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS.titl
         }
 
         // Enable background playback option in YouTube settings
-        BackgroundPlaybackSettingsFingerprint.points { where { methodRef?.returnType == "Z" } }.all[1]
-            .callee()
-            .alwaysReturn(true)
+        val capability = if (is_21_45_or_greater) {
+            backgroundSettingsModernCapabilityCall
+        } else {
+            BackgroundPlaybackSettingsFingerprint.points { where { methodRef?.returnType == "Z" } }.all[1]
+        }
+        capability.callee().alwaysReturn(true)
 
         // Force allowing background play for Shorts.
         ShortsBackgroundPlaybackFeatureFlagFingerprint.point { literal(SHORTS_BACKGROUND_PLAYBACK_FEATURE_FLAG) }
@@ -79,12 +88,22 @@ val backgroundPlaybackPatch = patch(REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS.titl
 
         // Fix PiP mode issue.
         if (is_19_34_or_greater) {
-            // 21.39 inlines the flag getter into the two fragment lifecycle methods.
-            // Force the flag to false in each of them; otherwise use the legacy fingerprints.
-            val inlinedFlagReads = BackgroundPlaybackManagerCairoFragmentInlinedFlagFingerprintMatch1.all
-
-            if (inlinedFlagReads.isNotEmpty()) {
-                inlinedFlagReads.forEach { it.insertLiteralOverride(false) }
+            if (is_21_41_or_greater) {
+                val activeFragment = checkNotNull(cairoCloseCallback.instruction.fieldRef)
+                val manager = checkNotNull(cairoCloseCallback.previous { opcode(Opcode.IGET_OBJECT) }.instruction.fieldRef)
+                val stores = cairoLifecycleStores(manager, activeFragment).all
+                check(stores.size == 2) { "Expected two Cairo lifecycle manager writes, found ${stores.size}" }
+                val nop = buildInstructions { nop() }.single()
+                stores.forEach { store ->
+                    val read = store.previous { opcode(Opcode.IGET_OBJECT); where { fieldRef == manager } }
+                    store.method.method.replaceInstruction(store.index, nop)
+                    read.method.method.replaceInstruction(read.index, nop)
+                }
+            } else if (is_21_39_or_greater) {
+                // 21.39 inlines the flag into the two fragment lifecycle methods.
+                BackgroundPlaybackManagerCairoFragmentInlinedFlagFingerprintMatch1.forEach {
+                    insertLiteralOverride(false)
+                }
             } else {
                 arrayOf(
                     BackgroundPlaybackManagerCairoFragmentPrimaryFingerprintMatch0,

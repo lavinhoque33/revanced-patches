@@ -1,5 +1,3 @@
-// Modified by lavinhoque33, 2026-12-03
-
 /*
  * Copyright (C) 2024-2026 anddea
  *
@@ -13,6 +11,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-03.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -325,7 +324,7 @@ internal val shortsCustomActionsPatch = patch {
         val itemBuilderMethod = bottomSheetMenuItemBuilderFingerprint
         val runnableField = itemBuilderMethod.point {
             opcode(Opcode.IPUT_OBJECT)
-            field { name("j"); type("Ljava/lang/Runnable;") }
+            field { type("Ljava/lang/Runnable;") }
         }.field("runnableField")
         val iconField = itemBuilderMethod.point {
             opcode(Opcode.IPUT_OBJECT)

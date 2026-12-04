@@ -148,7 +148,8 @@ public abstract class AppPlayerIconDrawable extends DrawableWrapper {
             String base = entry.substring(0, entry.indexOf("_player_style_fallback_"));
             String selected = PlayerIcons.name(base);
             int replacement = getForkButtonArtwork(resources, resources.getResourcePackageName(id), selected);
-            if (replacement != 0 && replacement != id) setDrawable(resources.getDrawable(replacement, theme));
+            // A wrapper built in code has no state, so DrawableWrapper never reads android:drawable itself.
+            setDrawable(resources.getDrawable(replacement != 0 ? replacement : id, theme));
         }
     }
 

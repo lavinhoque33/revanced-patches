@@ -1,10 +1,10 @@
-# Reseam migration: experimental branch (tabled)
+# Reseam migration: experimental branch
 
 Modified by lavinhoque33, 2026-12-03.
 
-**Status: tabled by the owner on 2026-12-03.** This branch only holds the plan for a possible move from the Morphe
-patcher to the Reseam patcher. The fork's releases stay on Morphe (`rvx-latest`). Never merge this branch into
-`rvx-latest`, and never publish a bundle, tag or release from it unless the owner revives the move.
+**Status: revived by the owner on 2026-12-03; stage 0 done, waiting for the owner's go/no-go.** The fork's releases
+stay on Morphe (`rvx-latest`). Never merge this branch into `rvx-latest`, and never publish a bundle, tag or release
+from it until the owner approves the cutover.
 
 - **Branch base:** anddea v5.0.0-dev.1 `3c2620137`, the first anddea release on Reseam. The migration commit is
   `9d2d12975` "refactor: Migrate to Reseam patcher": 4,826 files, +175k / −202k lines.
@@ -106,6 +106,40 @@ Lost or harder:
 - Ports of Morphe features need a translation to the Reseam API. The owner's policy is to port Morphe feature
   candidates.
 - Morphe Manager users have to move.
+
+## Stage 0 result
+
+Owner decisions: bundle `rvx-lavin`, engine, CLI and Gradle plugin 1.4.0, crash collection kept for the pilot (to be
+decided before any public release), test keys now and the production key at cutover, package names `anddea.youtube`
+and `anddea.youtube.music` kept for in-place updates. Root is proven on a Magisk emulator first, the Moto later.
+
+Ported: a mount-safe YouTube settings host (stock settings row opens the Reseam panel, no manifest edits), the
+offline player host moved out of the settings dependency, YouTube Disable "Continue watching?" prompt and Hide Shorts
+dimming, Music Settings shortcut and Disable audio ducking, and a one-time migration of those four settings from
+`revanced.xml`.
+
+Host results (test bundle `v0.0.0-stage0-int`, 2,604 `shared/common` tests passing):
+
+| App and version | Normal install | Mount |
+|---|---|---|
+| YouTube 21.39.525 | 90 | 86 (was 0) |
+| YouTube 20.05.46 | 90 | 86 |
+| YouTube Music 9.40.51 | 47 | 44 |
+| YouTube Music 8.30.54 | 46 | 43 |
+
+Mount builds keep the stock manifest byte for byte. Left out of mount builds only: GmsCore support, Custom branding,
+PoToken provider and, on YouTube, Override YouTube Music buttons.
+
+Emulator results (Android 14, Magisk 26.4):
+- Settings migration from a v1.59.0 Morphe build: both apps, once, no re-copy.
+- Normal installs from the CLI, Reseam Manager 1.5.0 (90 and 47 applied) and UP Manager 2.2.0-dev.2 with runtime
+  1.0.12 (90/90): the apps start and the RVX settings open.
+- Mount from the CLI and from Reseam Manager 1.5.0 (86 applied); survives a reboot; unmount restores stock.
+- Reseam Manager 1.4.0 loads the bundle and completes a run.
+- Not proven at runtime: Continue watching prompt and audio ducking (no controllable trigger on the emulator).
+
+Still open before a cutover: the Moto (KernelSU) mount, the API-21 legacy-theme path, signed-in testing, and the
+fork's newer app versions (YouTube 21.45.90, Music 9.45.51).
 
 ## Staged plan
 

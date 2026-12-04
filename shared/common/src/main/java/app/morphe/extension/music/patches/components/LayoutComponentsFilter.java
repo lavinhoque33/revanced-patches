@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.components;
@@ -25,6 +26,9 @@ import app.morphe.extension.shared.patches.components.StringFilterGroup;
 
 @SuppressWarnings("unused")
 public final class LayoutComponentsFilter extends Filter {
+    private static final String LIST_ITEM_EXTRA_DETAILS_PATH = "music_list_item_extra_details.";
+
+    private final StringFilterGroup podcastEpisodeDownloadButton;
 
     /**
      * Resource id of the search box, resolved on first use.
@@ -58,43 +62,76 @@ public final class LayoutComponentsFilter extends Filter {
                 "music_downloads_shelf.e"
         );
 
-        addPathCallbacks(yourDownloadsShelf);
+        final StringFilterGroup horizontalShelves = new StringFilterGroup(
+                GeneralSettings.hideHorizontalShelves,
+                "music_horizontal_shelf.e"
+        );
+
+        final StringFilterGroup listShelves = new StringFilterGroup(
+                GeneralSettings.hideListShelves,
+                "music_list_item_carousel.e"
+        );
+
+        final StringFilterGroup newFromShelf = new StringFilterGroup(
+                GeneralSettings.hideNewFromShelf,
+                "music_action_card_shelf.e"
+        );
+
+        addPathCallbacks(
+                horizontalShelves,
+                listShelves,
+                newFromShelf,
+                yourDownloadsShelf
+        );
+
+        // Download button under the description of a podcast episode in episode lists.
+        podcastEpisodeDownloadButton = new StringFilterGroup(
+                GeneralSettings.hidePodcastEpisodeDownloadButton,
+                "music_download_button."
+        );
 
         addIdentifierCallbacks(
                 buttonShelf,
                 carouselShelf,
                 playlistCardShelf,
+                podcastEpisodeDownloadButton,
                 sampleShelf
         );
     }
+
     /**
-     * Injection point.
-     * Called before the search suggestions response is shown.
+     * Only remove suggested-search shelves before typing. If the query cannot be read,
+     * leave the response untouched rather than risk hiding typed-query suggestions.
      *
      * @param suggestionsList The search suggestions list.
      * @return If shelves that only hold suggested searches ('You may also like') should be removed.
      */
     public static boolean hideYouMayAlsoLikeSection(@Nullable View suggestionsList) {
-        if (!GeneralSettings.hideYouMayAlsoLikeSection.getValue()) {
+        if (!GeneralSettings.hideYouMayAlsoLikeSection.getValue() || suggestionsList == null) {
             return false;
         }
 
         try {
-            // The section is only shown before a query is typed.
-            // Suggestions for a typed query are never changed.
-            if (suggestionsList != null) {
-                if (searchEditTextId == 0) {
-                    searchEditTextId = ResourceUtils.getIdentifier(ResourceType.ID, "search_edit_text");
-                }
+            if (searchEditTextId == 0) {
+                searchEditTextId = ResourceUtils.getIdentifier(ResourceType.ID, "search_edit_text");
+            }
 
-                View searchEditText = suggestionsList.getRootView().findViewById(searchEditTextId);
-                if (searchEditText instanceof TextView textView) {
-                    CharSequence query = textView.getText();
-                    return TextUtils.isEmpty(textView.getText());
-                }
+            View searchEditText = suggestionsList.getRootView().findViewById(searchEditTextId);
+            if (searchEditText instanceof TextView textView) {
+                return TextUtils.isEmpty(textView.getText());
             }
         } catch (Exception ex) {
             Logger.printException(() -> "hideYouMayAlsoLikeSection failure", ex);
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean isFiltered(String path, String identifier, String allValue, byte[] buffer,
+                              StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
+        if (matchedGroup == podcastEpisodeDownloadButton) {
+            return path.contains(LIST_ITEM_EXTRA_DETAILS_PATH);
         }
 
         return true;

@@ -72,6 +72,10 @@ import app.reseam.patch.MethodTarget
 import app.reseam.patch.PointsTarget
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.ValueRef
+import app.morphe.patches.music.utils.playservice.is_8_12_or_greater
+import app.morphe.patches.shared.mapping.ResourceType
+import app.morphe.patches.shared.mapping.getResourceId
+import app.morphe.patches.shared.mapping.hasResourceId
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
@@ -90,6 +94,9 @@ import app.reseam.patch.redirectTo
 
 private const val CUSTOM_FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/CustomFilter;"
+private const val SPEED_DIAL_SHELF_FILTER_CLASS_DESCRIPTOR =
+    "$COMPONENTS_PATH/SpeedDialShelfFilter;"
+
 private const val LAYOUT_COMPONENTS_FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/LayoutComponentsFilter;"
 
@@ -136,6 +143,17 @@ val layoutComponentsPatch = patch(HIDE_LAYOUT_COMPONENTS.title) {
 
         floatingButtonFingerprint.point { }.after {
             whenTrue(GeneralPatch.hideFloatingButton()) { returnVoid() }
+        }
+
+        // The Library "New" button is a view bound by id, so the same setting hides the view itself.
+        // Other fragments bind a view of that id as another class, so only the extended button is hooked.
+        if (hasResourceId(ResourceType.ID, "floating_action_button")) {
+            LibraryNewButtonFingerprint.all.forEach { method ->
+                method.point { literal(getResourceId(ResourceType.ID, "floating_action_button")) }
+                    .next { opcode(Opcode.MOVE_RESULT_OBJECT) }
+                    .captureAs("floatingButton")
+                    .after { GeneralPatch.hideFloatingButtonView(capture("floatingButton")) }
+            }
         }
 
         // endregion
@@ -226,18 +244,30 @@ val layoutComponentsPatch = patch(HIDE_LAYOUT_COMPONENTS.title) {
         addLithoFilter(CUSTOM_FILTER_CLASS_DESCRIPTOR)
         addLithoFilter(LAYOUT_COMPONENTS_FILTER_CLASS_DESCRIPTOR)
 
+        // The Speed dial shelf exists from YouTube Music 8.12.
+        if (is_8_12_or_greater) {
+            addLithoFilter(SPEED_DIAL_SHELF_FILTER_CLASS_DESCRIPTOR)
+        } else {
+            log.warn("Hide Speed dial shelf is only supported on YouTube Music 8.12 or newer.")
+        }
+
         rows.addSwitchPreference(CategoryType.GENERAL, "revanced_custom_filter")
         rows.addTextPreference(CategoryType.GENERAL, "revanced_custom_filter_strings")
+        rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_podcast_episode_download_button")
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_button_shelf")
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_carousel_shelf")
         rows.addSwitchPreference(CategoryType.GENERAL, "revanced_hide_cast_button")
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_category_bar")
+        rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_horizontal_shelves")
+        rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_list_shelves")
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_floating_button")
+        rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_new_from_shelf")
         rows.addSwitchPreference(CategoryType.GENERAL, "revanced_hide_history_button")
         if (is_6_42_or_greater) {
             rows.addSwitchPreference(CategoryType.GENERAL, "revanced_hide_notification_button")
         }
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_samples_shelf")
+        if (is_8_12_or_greater) rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_speed_dial_shelf")
         rows.addSwitchPreference(CategoryType.GENERAL, "revanced_hide_search_button")
         if (is_6_48_or_greater) {
             rows.addSwitchPreference(CategoryType.GENERAL, "revanced_hide_sound_search_button")

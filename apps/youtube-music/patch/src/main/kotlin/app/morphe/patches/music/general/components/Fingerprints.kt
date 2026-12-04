@@ -9,7 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -63,6 +63,7 @@ import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.descriptor
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
+import app.reseam.patch.dex.typeRef
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
@@ -291,4 +292,18 @@ internal val topBarMenuItemImageViewFingerprint = method("topBarMenuItemImageVie
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     params()
     literals(topBarMenuItemImageView)
+}
+
+/**
+ * The Library tab binds its floating button as an ExtendedFloatingActionButton, other fragments bind a view with the
+ * same id as a different class.
+ */
+internal val LibraryNewButtonFingerprint = methods("LibraryNewButtonFingerprint") {
+    literals(getResourceId(ResourceType.ID, "floating_action_button"))
+    custom {
+        instructions.any {
+            it.opcode == Opcode.CHECK_CAST &&
+                it.typeRef == "Lcom/google/android/material/floatingactionbutton/ExtendedFloatingActionButton;"
+        }
+    }
 }

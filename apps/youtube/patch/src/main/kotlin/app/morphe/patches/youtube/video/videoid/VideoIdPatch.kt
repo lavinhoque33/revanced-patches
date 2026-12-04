@@ -4,6 +4,7 @@ import app.morphe.extension.youtube.patches.bindings.CaptionTracks
 import app.morphe.extension.youtube.patches.bindings.CaptionViewportPatch
 import app.morphe.extension.youtube.patches.bindings.ChaptersHookPatch
 import app.morphe.extension.youtube.patches.bindings.UngroupNotificationsPatch
+import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayPatch
 import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOriginalTitlesPatch
 import app.morphe.extension.youtube.patches.utils.bindings.FeedVideoCards
 import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeDislikePatch
@@ -72,6 +73,7 @@ internal fun hookVideoId(hook: ExtMethod) = videoIdHooks.add(hook)
 // VideoInformation's id comes first, which the others read.
 private val videoIdHookOrder = listOf(
     VideoInformation.setVideoId,
+    GhostPlayPatch.onVideoStarted,
     CaptionTracks.onVideoId,
     CaptionViewportPatch.onVideoId,
     RestoreOriginalTitlesPatch.newVideoLoaded,

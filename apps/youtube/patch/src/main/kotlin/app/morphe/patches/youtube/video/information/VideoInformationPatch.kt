@@ -48,6 +48,7 @@ import app.morphe.extension.shared.patches.bindings.AutoCaptionsPatch
 import app.morphe.extension.youtube.ambientlight.bindings.AmbientLightController
 import app.morphe.extension.youtube.patches.bindings.PreferredCaptionLanguagePatch
 import app.morphe.extension.youtube.patches.components.bindings.ShortsCustomActionsFilter
+import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayPatch
 import app.morphe.extension.youtube.patches.misc.bindings.BackgroundPlaybackPatch
 import app.morphe.extension.youtube.patches.overlaybutton.bindings.LoopSegmentButton
 import app.morphe.extension.youtube.patches.playback.livestreams.bindings.RememberLivestreamPositionPatch
@@ -624,6 +625,7 @@ private fun ValueRef.invoke(reference: MethodRef, vararg args: ValueRef) =
 private val videoInformationHookOrder = listOf(
     VideoInformation.setVideoInformation,
     VideoInformation.newVideoStarted,
+    GhostPlayPatch.onVideoMetadata,
     OpenVideosFullscreenHookPatch.enterFullscreen,
     ShortsCustomActionsFilter.newShortsVideoStarted,
     ReturnYouTubeChannelNamePatch.newShortsVideoStarted,

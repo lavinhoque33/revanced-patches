@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.patches.music.utils.settings
 
 import app.morphe.extension.music.settings.AccountSettings
@@ -13,12 +15,20 @@ import app.morphe.extension.music.settings.SbSettings
 import app.morphe.extension.music.settings.VideoSettings
 import app.morphe.extension.music.settings.bindings.RowAvailability
 import app.morphe.extension.shared.settings.BaseAppSettings
+import app.morphe.extension.shared.settings.ProxySettings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 import app.reseam.patch.settings.enabledWhile
 import app.reseam.patch.settings.onEnabled
 
 /** When RVX let each row take changes: while another switch was on, or by its own condition. */
 internal fun enableRowsLikeRvx() {
+    enabledWhile(ProxySettings.proxyHost, ProxySettings.proxyEnabled)
+    enabledWhile(ProxySettings.proxyPort, ProxySettings.proxyEnabled)
+    enabledWhile(ProxySettings.proxyHttps, ProxySettings.proxyEnabled)
+    enabledWhile(ProxySettings.proxyAuthEnabled, ProxySettings.proxyEnabled)
+    enabledWhile(ProxySettings.proxyAuthUsername, ProxySettings.proxyAuthEnabled)
+    enabledWhile(ProxySettings.proxyAuthPassword, ProxySettings.proxyAuthEnabled)
+    enabledWhile(ProxySettings.proxyAllowDirectFallback, ProxySettings.proxyEnabled)
     enabledWhile(AccountSettings.hideAccountMenuEmptyComponent, AccountSettings.hideAccountMenu)
     enabledWhile(AccountSettings.hideAccountMenuFilterStrings, AccountSettings.hideAccountMenu)
     enabledWhile(ActionBarSettings.replaceActionButtonLikeType, ActionBarSettings.replaceActionButtonLike)

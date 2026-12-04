@@ -356,4 +356,22 @@ If you are a YouTube Premium user, this setting may not be required"</string>
     <string name="watch_history_type_summary">"• Original: Follows the watch history settings of Google account, but watch history may not work due to DNS or VPN
 • Replace domain: Follows the watch history settings of Google account
 • Block watch history: Watch history is blocked"</string>
+    <!-- Network proxy: modified by lavinhoque33, 2026-12-03 -->
+    <string name="proxy_title">Network proxy</string>
+    <string name="proxy_allow_direct_fallback">Allow direct fallback</string>
+    <string name="proxy_allow_direct_fallback_summary">Connect directly if the proxy fails</string>
+    <string name="proxy_auth_enabled">Proxy authentication</string>
+    <string name="proxy_auth_enabled_summary">Sends Basic authentication with proxy requests</string>
+    <string name="proxy_auth_password">Proxy password</string>
+    <string name="proxy_auth_password_summary">Password for Basic proxy authentication</string>
+    <string name="proxy_auth_username">Proxy username</string>
+    <string name="proxy_auth_username_summary">Username for Basic proxy authentication</string>
+    <string name="proxy_enabled">Enable proxy</string>
+    <string name="proxy_enabled_summary">Routes supported network requests through a configured HTTP or HTTPS proxy</string>
+    <string name="proxy_host">Proxy host</string>
+    <string name="proxy_host_summary">Hostname or IP address of the proxy server</string>
+    <string name="proxy_https">Use HTTPS proxy</string>
+    <string name="proxy_https_summary">Use HTTPS to connect to the proxy server instead of HTTP</string>
+    <string name="proxy_port">Proxy port</string>
+    <string name="proxy_port_summary">Port of the proxy server</string>
 </resources>

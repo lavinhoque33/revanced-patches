@@ -1,6 +1,9 @@
+// Modified by lavinhoque33, 2026-12-03
+
 package app.morphe.patches.youtube.utils.settings
 
 import app.morphe.extension.shared.settings.BaseAppSettings
+import app.morphe.extension.shared.settings.ProxySettings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 import app.morphe.extension.youtube.settings.AdsSettings
 import app.morphe.extension.youtube.settings.AisListSettings
@@ -50,6 +53,13 @@ import app.reseam.patch.settings.onEnabled
 
 /** When RVX let each row take changes: while another switch was on, or by its own condition. */
 internal fun enableRowsLikeRvx() {
+    enabledWhile(ProxySettings.proxyHost, ProxySettings.proxyEnabled)
+    enabledWhile(ProxySettings.proxyPort, ProxySettings.proxyEnabled)
+    enabledWhile(ProxySettings.proxyHttps, ProxySettings.proxyEnabled)
+    enabledWhile(ProxySettings.proxyAuthEnabled, ProxySettings.proxyEnabled)
+    enabledWhile(ProxySettings.proxyAuthUsername, ProxySettings.proxyAuthEnabled)
+    enabledWhile(ProxySettings.proxyAuthPassword, ProxySettings.proxyAuthEnabled)
+    enabledWhile(ProxySettings.proxyAllowDirectFallback, ProxySettings.proxyEnabled)
     enabledWhile(AdsSettings.adsChannelWhitelist, AdsSettings.hideVideoAds)
     enabledWhile(AisListSettings.aislistSubmitUsername, AisListSettings.aislistSubmitFlyoutMenu)
     enabledWhile(PlayerSeekbarSettings.customSeekbarThumbFilePicker, PlayerSeekbarSettings.customSeekbarThumb)

@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-03
 package app.morphe.patches.music.utils.settings
 
 import app.morphe.extension.music.settings.MusicSettingsStrings
@@ -193,6 +194,7 @@ internal object MusicSettingsLayout {
         "morphe_notification_dot_color" to GeneralSettings.notificationDotColor,
         "revanced_change_start_page" to GeneralSettings.changeStartPage,
         "revanced_disable_cairo_splash_animation" to GeneralSettings.disableCairoSplashAnimation,
+        "revanced_settings_shortcut" to GeneralSettings.settingsShortcut,
         "revanced_disable_dislike_redirection" to GeneralSettings.disableDislikeRedirection,
         "revanced_enable_landscape_mode" to GeneralSettings.enableLandscapeMode,
         "revanced_custom_filter" to GeneralSettings.customFilter,
@@ -248,6 +250,7 @@ internal object MusicSettingsLayout {
         "revanced_replace_navigation_button_about" to NavigationBarSettings.replaceNavigationButtonAbout,
         "revanced_add_miniplayer_next_button" to PlayerSettings.addMiniplayerNextButton,
         "revanced_add_miniplayer_previous_button" to PlayerSettings.addMiniplayerPreviousButton,
+        "morphe_music_disable_audio_ducking" to PlayerSettings.disableAudioDucking,
         "morphe_music_miniplayer_glass" to PlayerSettings.miniplayerGlass,
         "morphe_music_miniplayer_glass_opacity" to PlayerSettings.miniplayerGlassOpacity,
         "morphe_music_miniplayer_glass_blur" to PlayerSettings.miniplayerGlassBlur,

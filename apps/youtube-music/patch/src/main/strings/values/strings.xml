@@ -60,6 +60,8 @@
     <string name="dark_theme_description">Changes the app\'s dark theme to the values specified in patch options</string>
     <string name="dark_theme_precompile_legacy_themes">Precompile legacy themes (Android 8–10)</string>
     <string name="dark_theme_precompile_legacy_themes_description">Precompile 15 theme palettes into resources for Android 8–10 devices. Required for theme presets on Android 8–10. On Android 11+, leave this disabled to speed up patching and reduce APK size</string>
+    <string name="disable_audio_ducking">Disable audio ducking</string>
+    <string name="disable_audio_ducking_description">Adds an option to keep the volume unchanged when another app plays a short sound, such as a notification.</string>
     <string name="disable_cairo_splash_animation">Disable Cairo splash animation</string>
     <string name="disable_cairo_splash_animation_description">Adds an option to disable Cairo splash animation</string>
     <string name="disable_dislike_redirection">Disable dislike redirection</string>
@@ -141,6 +143,8 @@
     <string name="settings_insert_position_recommendations">Recommendations</string>
     <string name="settings_menu_filter">Settings menu filter</string>
     <string name="settings_menu_filter_description">Adds an option to hide items on the standard YouTube Music settings screen by their visible name</string>
+    <string name="settings_shortcut">Settings shortcut</string>
+    <string name="settings_shortcut_description">Adds an optional toolbar settings button. Tap for YouTube Music settings; hold for RVX settings.</string>
     <string name="skip_silence">Skip silence</string>
     <string name="skip_silence_description">Adds an option to automatically skip silent pauses in audio playback</string>
     <string name="sponsorblock" translatable="false">SponsorBlock</string>

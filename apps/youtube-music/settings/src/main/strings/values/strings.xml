@@ -87,6 +87,8 @@ Use dark colors if possible, as the app does not support light themes"</string>
     <string name="default_playback_speed">Default playback speed</string>
     <string name="default_video_quality_mobile">Default video quality on mobile network</string>
     <string name="default_video_quality_wifi">Default video quality on Wi-Fi network</string>
+    <string name="disable_audio_ducking">Disable audio ducking</string>
+    <string name="disable_audio_ducking_summary">Volume is not lowered when another app plays a short sound, such as a notification</string>
     <string name="disable_cairo_splash_animation">Disable Cairo splash animation</string>
     <string name="disable_cairo_splash_animation_summary">Disables Cairo splash animation when the app starts up</string>
     <string name="disable_dislike_redirection">Disable dislike redirection</string>
@@ -927,6 +929,9 @@ Some features may not work properly in the old player layout"</string>
     <string name="settings_menu_filter_screen">Settings menu filter</string>
     <string name="settings_menu_filter_screen_summary">Hide items on the standard app settings screen by their visible name</string>
     <string name="settings_menu_filter_strings">Settings menu filter</string>
+    <string name="settings_shortcut">Show settings shortcut</string>
+    <string name="settings_shortcut_long_click">Open RVX settings</string>
+    <string name="settings_shortcut_summary">Show a settings button next to your profile. Tap for YouTube Music settings; touch and hold for RVX settings.</string>
     <string name="spoof_app_version">Spoof app version</string>
     <string name="spoof_app_version_for_lyrics">Spoof app version for lyrics</string>
     <string name="spoof_app_version_for_lyrics_summary">Spoofs the client version used in the lyrics to an older version</string>

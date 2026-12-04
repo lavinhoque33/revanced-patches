@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-03
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.Choice
@@ -200,6 +201,12 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_custom_player_background_color_secondary",
         )
     val changeSeekBarPosition by toggle(default = false, key = "revanced_change_seekbar_position")
+    val disableAudioDucking by
+        toggle(
+            default = false,
+            key = "morphe_music_disable_audio_ducking",
+            icon = PreferenceIcons.icon("morphe_music_disable_audio_ducking"),
+        )
     val disableMiniplayerGesture by
         toggle(default = false, key = "revanced_disable_miniplayer_gesture")
     val disablePlayerGesture by toggle(default = false, key = "revanced_disable_player_gesture")

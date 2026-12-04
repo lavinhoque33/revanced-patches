@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-03
 package app.morphe.patches.music.utils.patch
 
 import app.morphe.patches.music.MusicPatchStrings
@@ -16,6 +17,7 @@ internal enum class PatchList(
     CHANGE_START_PAGE(MusicPatchStrings.changeStartPage, MusicPatchStrings.changeStartPageDescription),
     CUSTOM_BRANDING_FOR_YOUTUBE_MUSIC(MusicPatchStrings.customBrandingForYoutubeMusic, MusicPatchStrings.customBrandingForYoutubeMusicDescription),
     DARK_THEME(MusicPatchStrings.darkTheme, MusicPatchStrings.darkThemeDescription),
+    DISABLE_AUDIO_DUCKING(MusicPatchStrings.disableAudioDucking, MusicPatchStrings.disableAudioDuckingDescription),
     DISABLE_CAIRO_SPLASH_ANIMATION(MusicPatchStrings.disableCairoSplashAnimation, MusicPatchStrings.disableCairoSplashAnimationDescription),
     DISABLE_FORCED_AUTO_CAPTIONS(MusicPatchStrings.disableForcedAutoCaptions, MusicPatchStrings.disableForcedAutoCaptionsDescription),
     DISABLE_DISLIKE_REDIRECTION(MusicPatchStrings.disableDislikeRedirection, MusicPatchStrings.disableDislikeRedirectionDescription),
@@ -44,6 +46,7 @@ internal enum class PatchList(
     SANITIZE_SHARING_LINKS(MusicPatchStrings.sanitizeSharingLinks, MusicPatchStrings.sanitizeSharingLinksDescription),
     SETTINGS_FOR_YOUTUBE_MUSIC(MusicPatchStrings.settingsForYoutubeMusic, MusicPatchStrings.settingsForYoutubeMusicDescription),
     SETTINGS_MENU_FILTER(MusicPatchStrings.settingsMenuFilter, MusicPatchStrings.settingsMenuFilterDescription),
+    SETTINGS_SHORTCUT(MusicPatchStrings.settingsShortcut, MusicPatchStrings.settingsShortcutDescription),
     SKIP_SILENCE(MusicPatchStrings.skipSilence, MusicPatchStrings.skipSilenceDescription),
     SPONSORBLOCK(MusicPatchStrings.sponsorblock, MusicPatchStrings.sponsorblockDescription),
     SPOOF_APP_VERSION(MusicPatchStrings.spoofAppVersion, MusicPatchStrings.spoofAppVersionDescription),

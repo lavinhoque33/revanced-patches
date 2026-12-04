@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-03
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.Choice
@@ -87,6 +88,12 @@ object GeneralSettings : SettingsGroup(MusicSettingsStrings) {
             default = false,
             key = "revanced_enable_landscape_mode",
             icon = PreferenceIcons.icon("revanced_enable_landscape_mode"),
+        )
+    val settingsShortcut by
+        toggle(
+            default = false,
+            key = "revanced_settings_shortcut",
+            icon = PreferenceIcons.icon("revanced_settings_shortcut"),
         )
     val customFilter by
         toggle(

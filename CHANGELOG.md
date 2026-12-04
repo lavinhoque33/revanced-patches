@@ -1,3 +1,16 @@
+## Unreleased
+
+### Features
+
+* **YouTube Music – Settings shortcut:** New **Show settings shortcut** setting in **RVX → General**, off by default,
+  adds a settings button next to your profile picture. Tap it for the YouTube Music settings; touch and hold it for the
+  RVX settings. The button draws the same gear as the app, in the Regular or Bold icon style. The shortcut changes no
+  manifest entries, so it also works in root (mount) installs.
+* **YouTube Music – Disable audio ducking:** New **Disable audio ducking** setting in **RVX → Player**, off by default
+  and applied after a restart, keeps the volume unchanged when another app plays a short sound, such as a notification.
+  Spoken content still pauses, and a permanent loss of audio focus still stops playback. Music versions with an
+  unsupported audio focus implementation skip the patch with a warning.
+
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 
 

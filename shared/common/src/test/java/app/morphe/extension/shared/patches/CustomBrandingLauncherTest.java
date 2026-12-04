@@ -137,7 +137,10 @@ public class CustomBrandingLauncherTest {
         installBrandingSettings();
         Reseam.init(context);
         Utils.setContext(context);
-        context.getSharedPreferences("reseam.rvx-lavin", Context.MODE_PRIVATE).edit().clear().apply();
+        YouTubeSharedSettings.customBrandingIcon.reset();
+        YouTubeSharedSettings.customBrandingName.reset();
+        YouTubeSharedSettings.customBrandingUseAsSystemSplash.reset();
+        YouTubeSharedSettings.customBrandingSplashIcon.reset();
         install(HOST_ACTIVITY, null, true, false);
     }
 

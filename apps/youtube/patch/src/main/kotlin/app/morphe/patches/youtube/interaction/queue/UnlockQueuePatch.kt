@@ -7,7 +7,6 @@ package app.morphe.patches.youtube.interaction.queue
 
 import app.morphe.extension.youtube.patches.queue.bindings.QueuePatch
 import app.morphe.extension.youtube.patches.queue.bindings.QueueProtos
-import app.morphe.extension.youtube.settings.PlayerMoreButtonsSettings
 import app.morphe.patches.shared.misc.fix.proto.ProtobufClassParseByteArrayWithRegistryFingerprint
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
@@ -30,7 +29,6 @@ import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.replace
 import app.reseam.patch.reserveLocal
-import app.reseam.patch.settings.whenEnabled
 
 private const val MESSAGE = "Lcom/google/protobuf/MessageLite;"
 
@@ -45,12 +43,12 @@ val unlockQueuePatch = patch(UNLOCK_QUEUE.title) {
     settings(youtubeSettings) { rows.sections() }
 
     execute {
-        QueuePatch.isPatchIncluded.target.replace { returnTrue() }
         if (!is_20_21_or_greater) {
             log.warn("\"Unlock queue\" is not supported in this version. Use YouTube 20.21 or greater.")
             return@execute
         }
 
+        QueuePatch.isPatchIncluded.target.replace { returnTrue() }
         rows.addPreference(arrayOf("PREFERENCE_SCREEN: VIDEO", "SETTINGS: UNLOCK_QUEUE"))
         UNLOCK_QUEUE.markIncluded()
 
@@ -102,7 +100,7 @@ val unlockQueuePatch = patch(UNLOCK_QUEUE.title) {
 
         val current = QueueInsertResolverFingerprint.reserveLocal("queue context", "[B")
         QueueInsertResolverFingerprint.before {
-            whenEnabled(PlayerMoreButtonsSettings.unlockQueue) {
+            whenTrue(QueuePatch.isEnabled()) {
                 val receiver = thisObject.field(queueStateField)
                 whenInstanceOf(receiver, queueState) {
                     val state = receiver.cast(queueState)

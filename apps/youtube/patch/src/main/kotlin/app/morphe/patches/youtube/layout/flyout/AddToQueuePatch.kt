@@ -39,6 +39,7 @@ import app.morphe.patches.youtube.video.information.playerStatusMethod
 import app.morphe.patches.youtube.video.information.videoEndMethod
 import app.morphe.patches.youtube.video.information.videoInformationPatch
 import app.reseam.patch.PatchRuntime
+import app.reseam.patch.RunList
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
@@ -60,7 +61,7 @@ private const val SLEEP_TIMER = "Lapp/morphe/extension/youtube/patches/LocalQueu
 private const val TEXT_VIEW = "Landroid/widget/TextView;"
 private const val CHAR_SEQUENCE = "Ljava/lang/CharSequence;"
 private val rows = SettingsRows()
-private var thumbnailHookInstalled = false
+private val thumbnailHookInstalled = RunList<Unit>()
 
 private val contextualMenuClass = classTarget("contextual queue row builder class") {
     methods("contextual queue row dimensions") {
@@ -104,7 +105,6 @@ val addToQueuePatch = patch("Add to queue") {
     settings(youtubeSettings) { rows.sections() }
 
     execute {
-        thumbnailHookInstalled = false
         if (!is_21_05_or_greater) {
             log.warn("Add to queue requires YouTube 21.05 or later")
             return@execute
@@ -129,8 +129,8 @@ val addToQueuePatch = patch("Add to queue") {
         hookSleepTimer()
         AddToQueuePatch.isPatchIncluded.target.replace { returnTrue() }
         LocalQueuePatch.isPatchIncluded.target.replace { returnTrue() }
-        thumbnailHookInstalled = hookThumbnailQueueAccessibility()
-        if (thumbnailHookInstalled) {
+        if (hookThumbnailQueueAccessibility()) {
+            thumbnailHookInstalled.add(Unit)
             rows.addPreference(arrayOf("SETTINGS: QUEUE_THUMBNAIL_BUTTON"))
             ThumbnailQueuePatch.isPatchIncluded.target.replace { returnTrue() }
             hookDismissObserver(ThumbnailQueuePatch.onPlayerDismissed)
@@ -139,7 +139,7 @@ val addToQueuePatch = patch("Add to queue") {
     }
 
     afterDependents {
-        if (is_21_05_or_greater && thumbnailHookInstalled) hookElement(ThumbnailQueuePatch.markCard)
+        if (thumbnailHookInstalled.values.isNotEmpty()) hookElement(ThumbnailQueuePatch.markCard)
     }
 }
 

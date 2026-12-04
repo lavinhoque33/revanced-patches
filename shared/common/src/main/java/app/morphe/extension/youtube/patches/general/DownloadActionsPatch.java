@@ -417,6 +417,10 @@ public final class DownloadActionsPatch {
         return currentFlyoutButtonName;
     }
 
+    public static void resetCurrentButtonIndex() {
+        currentFlyoutButtonIndex = 0;
+    }
+
     private static Runnable queueButtonRunnable(Runnable original) {
         return AddToQueuePatch.replaceButtonRunnable(original);
     }

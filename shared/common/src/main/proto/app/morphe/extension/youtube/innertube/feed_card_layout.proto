@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 syntax = "proto3";
 
 package app.morphe.extension.youtube.innertube.feedcards;
@@ -218,6 +220,8 @@ message VideoThumbnail {
     CollectionStackColors stackColors = 55;
     string timestampAccessibilityText = 11;
     string badgeIcon = 19; // Drawable name, such as the live icon.
+    // The classic thumbnail template passes these overlays through to thumbnail.eml.
+    repeated ThumbnailOverlay overlays = 59;
 }
 
 message CollectionStackColors {
@@ -440,6 +444,8 @@ message ThumbnailOverlayBadgeViewModel {
 
 message ThumbnailBadge {
     ThumbnailBadgeViewModel thumbnailBadgeViewModel = 1128;
+    // thumbnail_overlay_button.eml renders the first item as a ButtonViewModel.
+    ButtonViewModel buttonViewModel = 461054335;
 }
 
 message ThumbnailBadgeViewModel {
@@ -621,12 +627,27 @@ message AddToPlaylistButtonViewModel {
 
 message InnertubeCommandHolder {
     InnertubeCommand innertubeCommand = 169495254;
+    QueueThumbnailSerialCommand serialCommand = 170382688;
 }
 
 message InnertubeCommand {
     BrowseEndpoint browseEndpoint = 48687626;
     LikeEndpoint likeEndpoint = 63158558;
+    QueueThumbnailInsertCommand queueThumbnailInsertCommand = 465666947;
+    WatchEndpoint watchEndpoint = 48687757;
     OpenPopupAction openPopupAction = 98150882;
+}
+
+message QueueThumbnailSerialCommand {
+    repeated InnertubeCommandHolder commands = 1;
+}
+
+message QueueThumbnailInsertCommand {
+    string params = 1;
+}
+
+message WatchEndpoint {
+    string videoId = 1;
 }
 
 // Command of the menu button of the feed videos.

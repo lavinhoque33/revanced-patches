@@ -131,10 +131,7 @@ public class CustomBrandingLauncherTest {
         SettingsMigrationTest.installSettingsAssets(context);
         Reseam.init(context);
         Utils.setContext(context);
-        YouTubeSharedSettings.customBrandingIcon.setValue(YouTubeSharedSettings.customBrandingIcon.getDefaultValue());
-        YouTubeSharedSettings.customBrandingName.setValue(YouTubeSharedSettings.customBrandingName.getDefaultValue());
-        YouTubeSharedSettings.customBrandingUseAsSystemSplash.setValue(YouTubeSharedSettings.customBrandingUseAsSystemSplash.getDefaultValue());
-        YouTubeSharedSettings.customBrandingSplashIcon.setValue(YouTubeSharedSettings.customBrandingSplashIcon.getDefaultValue());
+        context.getSharedPreferences("reseam.rvx-lavin", Context.MODE_PRIVATE).edit().clear().apply();
         install(HOST_ACTIVITY, null, true, false);
     }
 
@@ -165,7 +162,7 @@ public class CustomBrandingLauncherTest {
         assertSwitch(SYSTEM_ALIAS, STOCK_ALIAS);
         assertLaunchers(SYSTEM_ALIAS);
 
-        YouTubeSharedSettings.customBrandingSplashIcon.setValue(YouTubeSharedSettings.customBrandingSplashIcon.getDefaultValue());
+        YouTubeSharedSettings.customBrandingSplashIcon.setValue("same");
         startBranding();
         assertSwitch(PRESET_ALIAS, SYSTEM_ALIAS);
         assertLaunchers(PRESET_ALIAS);

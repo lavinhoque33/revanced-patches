@@ -21,9 +21,19 @@ import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.WireFormat;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.*;
+import app.morphe.extension.youtube.patches.RestoreOldVideoActionBarPatch.VideoActionBarLayout;
 import app.morphe.extension.youtube.patches.components.VideoActionBarButtons.ActionButton;
 
 public class VideoActionBarButtonsTest {
+    @Test
+    public void voteCountsFollowTheRenderedLayoutRatherThanOnlyTheServerButtons() {
+        assertFalse(VideoActionBarLayout.DEFAULT.usesSegmentedCounts(false));
+        assertTrue(VideoActionBarLayout.DEFAULT.usesSegmentedCounts(true));
+        assertTrue(VideoActionBarLayout.CLASSIC.usesSegmentedCounts(false));
+        assertTrue(VideoActionBarLayout.CLASSIC_TWO_ROWS.usesSegmentedCounts(false));
+        assertFalse(VideoActionBarLayout.MINIMAL.usesSegmentedCounts(true));
+    }
+
     @Test
     public void hidesNonPlainAskButtonByItsPanelCommand() throws Exception {
         VideoActionBarItemContent ask = VideoActionBarItemContent.newBuilder()

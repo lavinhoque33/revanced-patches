@@ -51,6 +51,7 @@ import app.morphe.extension.shared.settings.SettingsMigrationTest;
 import app.reseam.runtime.Reseam;
 import app.morphe.extension.youtube.returnyoutubedislike.ReturnYouTubeDislike;
 import app.morphe.extension.youtube.settings.GeneralSettings;
+import app.morphe.extension.youtube.settings.PlayerActionButtonsSettings;
 import app.morphe.extension.youtube.settings.ReturnYouTubeDislikeSettings;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.utils.ThemeUtils;
@@ -101,6 +102,7 @@ public class WatchVoteLabelPlacementTest {
         RuntimeEnvironment.setFontScale(1f);
         ReturnYouTubeDislikeSettings.rydEnabled.setValue(true);
         GeneralSettings.disableLayoutUpdates.setValue(false);
+        PlayerActionButtonsSettings.videoActionBarLayout.setValue("DEFAULT");
         ThemeUtils.updateLightDarkModeStatus(1);
         PlayerType.setFromString(PlayerType.WATCH_WHILE_MAXIMIZED.name());
         activity = Robolectric.buildActivity(Activity.class).setup().visible();

@@ -3,7 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 package app.morphe.extension.youtube.patches;
 
@@ -82,7 +82,15 @@ public class RestoreOldVideoActionBarPatch {
         /**
          * Buttons with an icon above their text, and the other buttons in a menu.
          */
-        MINIMAL
+        MINIMAL;
+
+        public boolean usesSegmentedCounts(boolean serverHasSegmentedButton) {
+            return switch (this) {
+                case CLASSIC, CLASSIC_TWO_ROWS -> true;
+                case MINIMAL -> false;
+                case DEFAULT -> serverHasSegmentedButton;
+            };
+        }
     }
 
     /**
@@ -793,6 +801,10 @@ public class RestoreOldVideoActionBarPatch {
                         .setToggledButtonViewModel(toggleButton.getToggledButtonViewModel().toBuilder()
                                 .setButtonViewModel(layoutButton(toggleButton.getToggledButtonViewModel().getButtonViewModel(), minimal))))
                 .build();
+    }
+
+    public static boolean usesSegmentedCounts(boolean serverHasSegmentedButton) {
+        return LAYOUT.usesSegmentedCounts(serverHasSegmentedButton);
     }
 
     /** Whether the chosen layout needs the existing cold-config override. */

@@ -71,6 +71,7 @@ import app.morphe.extension.shared.settings.SettingsMigrationTest;
 import app.reseam.runtime.Reseam;
 import app.morphe.extension.youtube.patches.utils.ReturnYouTubeDislikePatch;
 import app.morphe.extension.youtube.settings.GeneralSettings;
+import app.morphe.extension.youtube.settings.PlayerActionButtonsSettings;
 import app.morphe.extension.youtube.settings.ReturnYouTubeDislikeSettings;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.VideoInformation;
@@ -122,6 +123,7 @@ public class AsyncVoteCountsTest {
         ReturnYouTubeDislikeSettings.rydDislikePercentage.setValue(false);
         ReturnYouTubeDislikeSettings.rydMorpheDislikePill.setValue(false);
         GeneralSettings.disableLayoutUpdates.setValue(false);
+        PlayerActionButtonsSettings.videoActionBarLayout.setValue("DEFAULT");
 
         activity = Robolectric.buildActivity(Activity.class).setup().visible();
         Utils.setActivity(activity.get());

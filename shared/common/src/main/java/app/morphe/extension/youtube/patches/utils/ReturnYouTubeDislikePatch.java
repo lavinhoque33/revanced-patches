@@ -426,9 +426,9 @@ public class ReturnYouTubeDislikePatch {
      */
     private static boolean regularActionButtonCountOverlaysAreUnsupported() {
         return GeneralSettings.disableLayoutUpdates.getValue()
-                // The stock row can use segmented buttons even without the classic layout.
-                || RestoreOldVideoActionBarPatch.usesClassicLayout()
-                || ActionButtonsFilter.hasCurrentVideoSegmentedButton();
+                // Minimal splits combined vote buttons into separate count anchors.
+                || RestoreOldVideoActionBarPatch.usesSegmentedCounts(
+                        ActionButtonsFilter.hasCurrentVideoSegmentedButton());
     }
 
     /**

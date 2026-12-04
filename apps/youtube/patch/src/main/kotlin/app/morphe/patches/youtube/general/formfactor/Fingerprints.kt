@@ -12,6 +12,7 @@
 package app.morphe.patches.youtube.general.formfactor
 
 import app.morphe.patches.shared.exactFlags
+import app.morphe.patches.youtube.utils.playservice.is_21_45_or_greater
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.opcode
@@ -40,17 +41,22 @@ private val widthDpUIOpcodes = listOf(
 internal val widthDpUIFingerprint = method("widthDpUIFingerprint") {
     returns("I")
     exactFlags(AccessFlags.PUBLIC or AccessFlags.STATIC)
-    params("I")
-    custom {
-        instructions.indices.any { start ->
-            start + widthDpUIOpcodes.size <= instructions.size &&
-                widthDpUIOpcodes.indices.all { offset ->
-                    val actual = instructions[start + offset].opcode
-                    val expected = widthDpUIOpcodes[offset]
-                    actual == expected || expected == Opcode.RETURN &&
-                        offset != widthDpUIOpcodes.lastIndex && actual == Opcode.GOTO
-                }
+    if (is_21_45_or_greater) {
+        params("I")
+        custom {
+            instructions.indices.any { start ->
+                start + widthDpUIOpcodes.size <= instructions.size &&
+                    widthDpUIOpcodes.indices.all { offset ->
+                        val actual = instructions[start + offset].opcode
+                        val expected = widthDpUIOpcodes[offset]
+                        actual == expected || expected == Opcode.RETURN &&
+                            offset != widthDpUIOpcodes.lastIndex && actual == Opcode.GOTO
+                    }
+            }
         }
+    } else {
+        // 20.05 reads the width from a Context rather than taking it as the argument.
+        opcodeSequence(*widthDpUIOpcodes.toTypedArray())
     }
     literals(480L, 600L, 720L)
 }

@@ -3,157 +3,248 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4896
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches;
 
-import app.reseam.runtime.Export;
-
-import app.morphe.extension.youtube.settings.FeedSettings;
 import androidx.annotation.Nullable;
 
-import com.google.protobuf.CodedInputStream;
+import app.reseam.runtime.Export;
+
 import com.google.protobuf.WireFormat;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
+import java.util.function.IntSupplier;
 
-import app.morphe.extension.shared.utils.ByteTrieSearch;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.youtube.patches.notifications.InboxResponseFlattener;
 import app.morphe.extension.youtube.patches.notifications.PlayedVideoTracker;
+import app.morphe.extension.youtube.settings.FeedSettings;
 
 @SuppressWarnings("unused")
 public final class UngroupNotificationsPatch {
-
-    /**
-     * The inbox response starts with its response context, which names the inbox request.
-     */
-    private static final ByteTrieSearch INBOX_REQUEST = new ByteTrieSearch(
-            ByteTrieSearch.convertStringsToBytes("GetNotificationsInbox"));
-    private static final byte RESPONSE_CONTEXT_TAG = 1 << 3 | WireFormat.WIRETYPE_LENGTH_DELIMITED;
-    /**
-     * Tag byte and the longest length varint.
-     */
-    private static final int RESPONSE_CONTEXT_HEADER_LENGTH = 6;
+    private static final byte[] INBOX_REQUEST = "GetNotificationsInbox".getBytes(StandardCharsets.US_ASCII);
+    private static final int RESPONSE_CONTEXT_TAG = 1 << 3 | WireFormat.WIRETYPE_LENGTH_DELIMITED;
     private static final int MAX_RESPONSE_CONTEXT_LENGTH = 64 * 1024;
+    private static final int MAX_CONTEXT_PARTS = MAX_RESPONSE_CONTEXT_LENGTH + 6;
 
-    /**
-     * Injection point.
-     */
+    /** Injection point for regular and background playback. */
     @Export
     public static void onVideoLoaded(String videoId) {
         try {
-            if (FeedSettings.ungroupNotifications.getValue()) {
+            if (enabled()) {
                 PlayedVideoTracker.onVideoLoaded(videoId);
             }
-        } catch (Throwable ex) {
-            Logger.printException(() -> "onVideoLoaded failure", ex);
+        } catch (RuntimeException | LinkageError ex) {
+            Logger.printDebug(() -> "Could not track notification playback");
         }
     }
 
-    /**
-     * Injection point. Raw body of a network response.
-     */
+    /** Injection point for a network response delivered as an array. */
     @Nullable
     @Export(name = "ungroupNotificationBytes")
     public static byte[] ungroupNotifications(@Nullable byte[] body) {
-        try {
-            if (body != null && FeedSettings.ungroupNotifications.getValue() && isInboxResponse(body)) {
-                return InboxResponseFlattener.flatten(body);
-            }
-        } catch (Throwable ex) {
-            Logger.printException(() -> "ungroupNotifications failure", ex);
-        }
-        return body;
+        return ungroupNotifications(body, enabled());
     }
 
-    /**
-     * Injection point. Raw body of a network response that arrived in parts.
-     */
+    @Nullable
+    static byte[] ungroupNotifications(@Nullable byte[] body, boolean enabled) {
+        if (!enabled || body == null || body.length == 0 || body[0] != RESPONSE_CONTEXT_TAG) {
+            return body;
+        }
+
+        if (!isInboxResponse(new IntSupplier() {
+            private int index = 1;
+
+            @Override
+            public int getAsInt() {
+                return index < body.length ? body[index++] & 0xff : -1;
+            }
+        })) {
+            return body;
+        }
+        return flatten(body);
+    }
+
+    /** Injection point for a network response delivered in buffers. */
     @Nullable
     @Export(name = "ungroupNotificationBuffers")
     public static Iterable<?> ungroupNotifications(@Nullable Iterable<?> parts) {
-        try {
-            if (parts == null || !FeedSettings.ungroupNotifications.getValue()) {
-                return parts;
-            }
-            byte[] header = bytes(parts, RESPONSE_CONTEXT_HEADER_LENGTH);
-            int contextEnd = header == null ? 0 : responseContextEnd(header);
-            if (contextEnd == 0) {
-                return parts;
-            }
-            byte[] start = bytes(parts, contextEnd);
-            if (start == null || !isInboxResponse(start)) {
-                return parts;
-            }
-            byte[] body = bytes(parts, Integer.MAX_VALUE);
-            if (body == null) {
-                return parts;
-            }
-            byte[] flattened = InboxResponseFlattener.flatten(body);
-            if (flattened != body) {
-                return List.of(ByteBuffer.wrap(flattened));
-            }
-        } catch (Throwable ex) {
-            Logger.printException(() -> "ungroupNotifications failure", ex);
-        }
-        return parts;
+        return ungroupNotifications(parts, enabled());
     }
 
-    /**
-     * @param body The response, or its start.
-     */
-    private static boolean isInboxResponse(byte[] body) {
-        int contextEnd = Math.min(responseContextEnd(body), body.length);
-        return contextEnd > 0 && INBOX_REQUEST.matches(body, 0, contextEnd);
-    }
-
-    /**
-     * @param start The start of the response, at least {@link #RESPONSE_CONTEXT_HEADER_LENGTH}
-     *              bytes if the response is that long.
-     * @return The end of the response context at the start of the response, up to the maximum length,
-     *         or 0 if the response doesn't start with it. Can be past the end of the given bytes.
-     */
-    private static int responseContextEnd(byte[] start) {
-        if (start.length == 0 || start[0] != RESPONSE_CONTEXT_TAG) {
-            return 0;
-        }
-        try {
-            CodedInputStream input = CodedInputStream.newInstance(start, 1, start.length - 1);
-            int contextLength = input.readRawVarint32();
-            if (contextLength <= 0) {
-                return 0;
-            }
-            long end = 1L + input.getTotalBytesRead() + contextLength;
-            return (int) Math.min(end, MAX_RESPONSE_CONTEXT_LENGTH);
-        } catch (IOException ex) {
-            Logger.printDebug(() -> "Response does not start with a response context", ex);
-            return 0;
-        }
-    }
-
-    /**
-     * @return The first bytes of the parts, up to the length,
-     *         or null if a part is not a byte buffer.
-     */
     @Nullable
-    private static byte[] bytes(Iterable<?> parts, int maxLength) {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        for (Object part : parts) {
-            if (!(part instanceof ByteBuffer)) {
-                return null;
+    static Iterable<?> ungroupNotifications(@Nullable Iterable<?> parts, boolean enabled) {
+        if (!enabled || parts == null) {
+            return parts;
+        }
+
+        return rewriteParts(parts);
+    }
+
+    private static <T> Iterable<?> rewriteParts(Iterable<T> parts) {
+        ResponseParts<T> response;
+        try {
+            response = new ResponseParts<>(parts.iterator());
+        } catch (RuntimeException ex) {
+            return parts;
+        }
+
+        try {
+            if (response.getAsInt() == RESPONSE_CONTEXT_TAG && isInboxResponse(response)) {
+                byte[] body = response.body();
+                if (body != null) {
+                    byte[] flattened = flatten(body);
+                    if (flattened != body) {
+                        return List.of(ByteBuffer.wrap(flattened));
+                    }
+                }
             }
-            ByteBuffer buffer = ((ByteBuffer) part).duplicate();
-            byte[] chunk = new byte[Math.min(buffer.remaining(), maxLength - out.size())];
-            buffer.get(chunk);
-            out.write(chunk, 0, chunk.length);
-            if (out.size() == maxLength) {
+        } catch (RuntimeException ex) {
+            Logger.printDebug(() -> "Could not read notification inbox response parts");
+        }
+        // A general Iterable can hand out the very same iterator (or permit only one call).
+        return parts instanceof Collection<?> ? parts : response.replay(parts);
+    }
+
+    private static boolean enabled() {
+        try {
+            return FeedSettings.ungroupNotifications.getValue();
+        } catch (RuntimeException | LinkageError ex) {
+            return false;
+        }
+    }
+
+    private static byte[] flatten(byte[] body) {
+        try {
+            return InboxResponseFlattener.flatten(body);
+        } catch (IOException | RuntimeException | LinkageError ex) {
+            Logger.printDebug(() -> "Could not ungroup notification inbox response");
+            return body;
+        }
+    }
+
+    /** Reads only the length and bytes of the first field, after its tag has been checked. */
+    private static boolean isInboxResponse(IntSupplier bytes) {
+        int length = 0;
+        for (int shift = 0; ; shift += 7) {
+            int next = bytes.getAsInt();
+            if (next < 0 || shift > 14) {
+                return false;
+            }
+            length |= (next & 0x7f) << shift;
+            if ((next & 0x80) == 0) {
                 break;
             }
         }
-        return out.toByteArray();
+        if (length < INBOX_REQUEST.length || length > MAX_RESPONSE_CONTEXT_LENGTH) {
+            return false;
+        }
+
+        int matched = 0;
+        boolean found = false;
+        for (int remaining = length; remaining > 0; remaining--) {
+            int next = bytes.getAsInt();
+            if (next < 0) {
+                return false;
+            }
+            if (!found) {
+                // The initial 'G' occurs only at the start of this marker.
+                matched = next == INBOX_REQUEST[matched] ? matched + 1 : next == INBOX_REQUEST[0] ? 1 : 0;
+                found = matched == INBOX_REQUEST.length;
+            }
+        }
+        return found;
+    }
+
+    private static final class ResponseParts<T> implements IntSupplier {
+        private final Iterator<T> remaining;
+        private final List<T> prefix = new ArrayList<>();
+        @Nullable
+        private ByteBuffer current;
+        private int index;
+        private int size;
+
+        ResponseParts(Iterator<T> remaining) {
+            this.remaining = remaining;
+        }
+
+        @Override
+        public int getAsInt() {
+            while (current == null || index == current.limit()) {
+                if (prefix.size() == MAX_CONTEXT_PARTS || !remaining.hasNext() || !readPart()) {
+                    return -1;
+                }
+                index = current.position();
+            }
+            return current.get(index++) & 0xff;
+        }
+
+        private boolean readPart() {
+            T part = remaining.next();
+            prefix.add(part);
+            if (!(part instanceof ByteBuffer buffer) || buffer.remaining() > Integer.MAX_VALUE - size) {
+                return false;
+            }
+            current = buffer;
+            size += buffer.remaining();
+            return true;
+        }
+
+        @Nullable
+        byte[] body() {
+            while (remaining.hasNext()) {
+                if (!readPart()) {
+                    return null;
+                }
+            }
+            if (prefix.size() == 1 && current != null && current.hasArray()
+                    && current.position() + current.arrayOffset() == 0 && current.array().length == size) {
+                return current.array();
+            }
+
+            byte[] body = new byte[size];
+            int offset = 0;
+            for (Object part : prefix) {
+                ByteBuffer buffer = ((ByteBuffer) part).duplicate();
+                int length = buffer.remaining();
+                buffer.get(body, offset, length);
+                offset += length;
+            }
+            return body;
+        }
+
+        Iterable<T> replay(Iterable<T> original) {
+            return new Iterable<T>() {
+                private boolean replayed;
+
+                @Override
+                public synchronized Iterator<T> iterator() {
+                    if (replayed) {
+                        return original.iterator();
+                    }
+                    replayed = true;
+                    Iterator<T> consumed = prefix.iterator();
+                    return new Iterator<T>() {
+                        @Override
+                        public boolean hasNext() {
+                            return consumed.hasNext() || remaining.hasNext();
+                        }
+
+                        @Override
+                        public T next() {
+                            return consumed.hasNext() ? consumed.next() : remaining.next();
+                        }
+                    };
+                }
+            };
+        }
     }
 }

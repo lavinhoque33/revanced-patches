@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3384
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.utils;
@@ -382,18 +383,30 @@ public final class ProtoNode {
 
     private static void write(List<ProtoNode> message, CodedOutputStream output) throws IOException {
         for (ProtoNode node : message) {
-            List<ProtoNode> children = node.children;
-            if (!node.modified) {
-                output.writeRawBytes(node.bytes, node.tagStart, node.valueEnd - node.tagStart);
-            } else if (node.payload != null) {
-                output.writeByteArray(node.fieldNumber, node.payload);
-            } else if (children != null) {
-                output.writeByteArray(node.fieldNumber, write(children));
-            } else if (node.text != null) {
-                output.writeString(node.fieldNumber, node.text);
-            } else if (node.varint != null) {
-                output.writeUInt64(node.fieldNumber, node.varint);
-            }
+            node.writeTo(output);
+        }
+    }
+
+    public boolean isLengthDelimited() {
+        return lengthDelimited;
+    }
+
+    public boolean hasPayload() {
+        return payload != null ? payload.length != 0 : valueStart != valueEnd;
+    }
+
+    /** Writes this field, preserving its original encoding if unchanged. */
+    public void writeTo(CodedOutputStream output) throws IOException {
+        if (!modified) {
+            output.writeRawBytes(bytes, tagStart, valueEnd - tagStart);
+        } else if (payload != null) {
+            output.writeByteArray(fieldNumber, payload);
+        } else if (children != null) {
+            output.writeByteArray(fieldNumber, write(children));
+        } else if (text != null) {
+            output.writeString(fieldNumber, text);
+        } else if (varint != null) {
+            output.writeUInt64(fieldNumber, varint);
         }
     }
 

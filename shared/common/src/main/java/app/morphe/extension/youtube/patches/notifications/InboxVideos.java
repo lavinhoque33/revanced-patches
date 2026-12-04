@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4896
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.notifications;
@@ -12,11 +13,8 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The videos of the notifications of one notifications response, and which of them are seen.
- */
+/** The video rows actually displayed from one notifications response. */
 final class InboxVideos {
-
     private final List<String> videoIds = new ArrayList<>();
     private final List<String> seenVideoIds = new ArrayList<>();
     private final List<String> unseenVideoIds = new ArrayList<>();
@@ -29,7 +27,9 @@ final class InboxVideos {
         (unseen ? unseenVideoIds : seenVideoIds).add(videoId);
     }
 
-    void saveInBackground() {
-        SeenVideos.updateInBackground(videoIds, seenVideoIds, unseenVideoIds);
+    void save() {
+        if (!videoIds.isEmpty()) {
+            SeenVideos.update(videoIds, seenVideoIds, unseenVideoIds);
+        }
     }
 }

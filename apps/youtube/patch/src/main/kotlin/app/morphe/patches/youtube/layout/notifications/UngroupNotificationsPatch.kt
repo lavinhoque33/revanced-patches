@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4896
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.layout.notifications
@@ -12,10 +13,6 @@ import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YO
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.UNGROUP_NOTIFICATIONS
 import app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch
-import app.morphe.patches.youtube.utils.playservice.is_20_05_or_greater
-import app.morphe.patches.youtube.utils.playservice.is_20_21_or_greater
-import app.morphe.patches.youtube.utils.playservice.is_21_40_or_greater
-import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
@@ -34,7 +31,6 @@ val ungroupNotificationsPatch = patch(UNGROUP_NOTIFICATIONS.title) {
     dependsOn(
         sharedExtensionPatch,
         settingsPatch,
-        versionCheckPatch,
         videoIdPatch,
         videoInformationPatch,
         playerTypeHookPatch,
@@ -45,29 +41,41 @@ val ungroupNotificationsPatch = patch(UNGROUP_NOTIFICATIONS.title) {
     settings(youtubeSettings) { rows.sections() }
 
     execute {
-        rows.addPreference(arrayOf("PREFERENCE_SCREEN: FEED", "SETTINGS: UNGROUP_NOTIFICATIONS"))
-        UNGROUP_NOTIFICATIONS.markIncluded()
-
-        hookVideoId(UngroupNotificationsPatch.onVideoLoaded)
-        hookBackgroundPlayVideoId(UngroupNotificationsPatch.onVideoLoaded)
-
-        val buffersConstructorFingerprint = if (is_21_40_or_greater) {
-            NetworkResponseBuffersConstructorFingerprint
-        } else {
-            NetworkResponseBuffersConstructorLegacyFingerprint
+        val constructors = when (val version = manifest.versionName) {
+            "20.05.46" -> listOf(
+                NetworkResponseBytesConstructorOldFingerprint to UngroupNotificationsPatch.ungroupNotificationBytes,
+            )
+            "21.13.164", "21.39.525" -> listOf(
+                NetworkResponseBytesConstructorFingerprint to UngroupNotificationsPatch.ungroupNotificationBytes,
+                NetworkResponseBuffersConstructorLegacyFingerprint to
+                    UngroupNotificationsPatch.ungroupNotificationBuffers,
+            )
+            "21.45.90" -> listOf(
+                NetworkResponseBytesConstructorFingerprint to UngroupNotificationsPatch.ungroupNotificationBytes,
+                NetworkResponseBuffersConstructorFingerprint to UngroupNotificationsPatch.ungroupNotificationBuffers,
+            )
+            else -> {
+                log.warn("Ungroup notifications: unsupported YouTube version $version.")
+                return@execute
+            }
         }
 
-        // The body is the second parameter of every supported constructor.
-        val constructors = if (is_20_21_or_greater) listOf(
-            NetworkResponseBytesConstructorFingerprint to UngroupNotificationsPatch.ungroupNotificationBytes,
-            buffersConstructorFingerprint to UngroupNotificationsPatch.ungroupNotificationBuffers,
-        ) else listOf(
-            (if (is_20_05_or_greater) NetworkResponseBytesConstructorOldFingerprint
-            else NetworkResponseBytesConstructorV1928Fingerprint) to UngroupNotificationsPatch.ungroupNotificationBytes
-        )
+        // Resolve both response routes before registering hooks or exposing the switch.
+        for ((constructor, _) in constructors) {
+            try {
+                constructor.method
+            } catch (_: IllegalStateException) {
+                log.warn("Ungroup notifications: a required response constructor was not found.")
+                return@execute
+            }
+        }
 
         constructors.forEach { (constructor, ungroup) ->
             constructor.before { param(1).assign(call(ungroup, param(1))) }
         }
+        hookVideoId(UngroupNotificationsPatch.onVideoLoaded)
+        hookBackgroundPlayVideoId(UngroupNotificationsPatch.onVideoLoaded)
+        rows.addPreference(arrayOf("PREFERENCE_SCREEN: FEED", "SETTINGS: UNGROUP_NOTIFICATIONS"))
+        UNGROUP_NOTIFICATIONS.markIncluded()
     }
 }

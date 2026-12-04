@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4896
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.notifications;
@@ -16,16 +17,8 @@ import java.util.List;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 
-/**
- * Videos of the notifications that were played or shown as seen.
- * A video of a group of notifications has no dot once it is in here, even if the group gets a new video.
- * Videos played before they show up in the notifications are kept for a short time, Shorts in a list of their own.
- */
-public final class SeenVideos {
-
-    /**
-     * Loaded on first use, which is never the main thread.
-     */
+/** Private local history of video IDs, never notification payloads or account identifiers. */
+final class SeenVideos {
     private static final class Store {
         private static final long DAY_MILLIS = 24L * 60 * 60 * 1000;
 
@@ -40,88 +33,101 @@ public final class SeenVideos {
         private static final TimedVideoIds shownUnseen = new TimedVideoIds(
                 "morphe_ungroup_notifications_unseen", 2000, 90 * DAY_MILLIS);
 
-        static {
-            Logger.printDebug(() -> "Loaded " + seen.size() + " seen videos of "
-                    + notificationVideos.size() + " notification videos");
-        }
-
         private static synchronized void update(Collection<String> videoIds, Collection<String> seenVideoIds,
                                                 Collection<String> unseenVideoIds) {
-            notificationVideos.addAll(videoIds);
-            seen.addAll(seenVideoIds);
-            shownUnseen.addAll(unseenVideoIds);
-            moveToSeen(recentlyPlayed, videoIds);
-            moveToSeen(recentlyPlayedShorts, videoIds);
+            long now = System.currentTimeMillis();
+            notificationVideos.addAll(videoIds, now);
+            seen.addAll(seenVideoIds, now);
+            shownUnseen.addAll(unseenVideoIds, now);
+            moveToSeen(recentlyPlayed, videoIds, now);
+            moveToSeen(recentlyPlayedShorts, videoIds, now);
         }
 
-        private static void moveToSeen(TimedVideoIds played, Collection<String> videoIds) {
+        private static void moveToSeen(TimedVideoIds played, Collection<String> videoIds, long now) {
             List<String> moved = new ArrayList<>();
             for (String videoId : videoIds) {
-                if (played.contains(videoId)) {
+                if (played.contains(videoId, now)) {
                     moved.add(videoId);
                 }
             }
             if (!moved.isEmpty()) {
-                seen.addAll(moved);
+                seen.addAll(moved, now);
                 played.removeAll(moved);
             }
         }
 
         private static synchronized void addPlayed(String videoId, boolean isShort) {
-            if (notificationVideos.contains(videoId)) {
-                seen.add(videoId);
-            } else {
-                (isShort ? recentlyPlayedShorts : recentlyPlayed).add(videoId);
-            }
+            long now = System.currentTimeMillis();
+            TimedVideoIds destination = notificationVideos.contains(videoId, now) ? seen
+                    : isShort ? recentlyPlayedShorts : recentlyPlayed;
+            destination.addAll(List.of(videoId), now);
+        }
+
+        private static synchronized boolean wasShownUnseen(String videoId) {
+            return shownUnseen.contains(videoId, System.currentTimeMillis());
+        }
+
+        private static synchronized boolean contains(String videoId) {
+            long now = System.currentTimeMillis();
+            return seen.contains(videoId, now) || recentlyPlayed.contains(videoId, now)
+                    || recentlyPlayedShorts.contains(videoId, now);
         }
     }
 
-    public static void addPlayedInBackground(@Nullable String videoId, boolean isShort) {
-        if (videoId == null || videoId.isEmpty()) {
+    static boolean isVideoId(@Nullable String videoId) {
+        if (videoId == null || videoId.length() != 11) {
+            return false;
+        }
+        for (int index = 0; index < videoId.length(); index++) {
+            char current = videoId.charAt(index);
+            if (!(current >= 'A' && current <= 'Z' || current >= 'a' && current <= 'z'
+                    || current >= '0' && current <= '9' || current == '-' || current == '_')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static void addPlayedInBackground(String videoId, boolean isShort) {
+        Utils.runOnBackgroundThread(() -> recordPlayed(videoId, isShort));
+    }
+
+    static void recordPlayed(String videoId, boolean isShort) {
+        if (!isVideoId(videoId) || Utils.getContext() == null) {
             return;
         }
-        runInBackground(() -> Store.addPlayed(videoId, isShort));
-    }
-
-    /**
-     * @param notificationVideoIds All videos of the notifications.
-     * @param seenVideoIds The videos of them that were shown as seen.
-     * @param unseenVideoIds The videos of them that were shown as unseen.
-     */
-    static void updateInBackground(Collection<String> notificationVideoIds, Collection<String> seenVideoIds,
-                                   Collection<String> unseenVideoIds) {
-        runInBackground(() -> Store.update(notificationVideoIds, seenVideoIds, unseenVideoIds));
-    }
-
-    /**
-     * @return Whether the video was shown as unseen in the notifications before.
-     */
-    static boolean wasShownUnseen(@Nullable String videoId) {
         try {
-            return videoId != null && Store.shownUnseen.contains(videoId);
-        } catch (Throwable ex) {
-            Logger.printException(() -> "SeenVideos failure", ex);
+            Store.addPlayed(videoId, isShort);
+        } catch (RuntimeException | LinkageError ex) {
+            Logger.printDebug(() -> "Could not save notification playback state");
+        }
+    }
+
+    static void update(Collection<String> notificationVideoIds, Collection<String> seenVideoIds,
+                       Collection<String> unseenVideoIds) {
+        if (Utils.getContext() == null) {
+            return;
+        }
+        try {
+            Store.update(notificationVideoIds, seenVideoIds, unseenVideoIds);
+        } catch (RuntimeException | LinkageError ex) {
+            Logger.printDebug(() -> "Could not save notification inbox state");
+        }
+    }
+
+    static boolean wasShownUnseen(String videoId) {
+        try {
+            return Utils.getContext() != null && Store.wasShownUnseen(videoId);
+        } catch (RuntimeException | LinkageError ex) {
             return false;
         }
     }
 
-    static boolean contains(@Nullable String videoId) {
+    static boolean contains(String videoId) {
         try {
-            return videoId != null && (Store.seen.contains(videoId) || Store.recentlyPlayed.contains(videoId)
-                    || Store.recentlyPlayedShorts.contains(videoId));
-        } catch (Throwable ex) {
-            Logger.printException(() -> "SeenVideos failure", ex);
+            return Utils.getContext() != null && Store.contains(videoId);
+        } catch (RuntimeException | LinkageError ex) {
             return false;
         }
-    }
-
-    private static void runInBackground(Runnable task) {
-        Utils.runOnBackgroundThread(() -> {
-            try {
-                task.run();
-            } catch (Throwable ex) {
-                Logger.printException(() -> "SeenVideos failure", ex);
-            }
-        });
     }
 }

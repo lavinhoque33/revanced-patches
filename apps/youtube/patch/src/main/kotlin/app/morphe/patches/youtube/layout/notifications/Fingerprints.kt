@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.layout.notifications
@@ -80,21 +81,4 @@ internal val NetworkResponseBytesConstructorOldFingerprint = method("NetworkResp
     inClass(networkResponseOldClass)
     name("<init>")
     params("I", "[B", "Ljava/util/Map;", "Ljava/util/List;")
-}
-
-private val NetworkResponseV1928HeadersFingerprint = method("NetworkResponseV1928HeadersFingerprint") {
-    name("<init>")
-    params("I", "[B", "Z", "J", "Ljava/util/List;")
-    buildsHeaderMap()
-}
-
-private val networkResponseV1928Class = classTarget("NetworkResponseV1928HeadersFingerprint class") {
-    NetworkResponseV1928HeadersFingerprint.method.classDef
-}
-
-/** YouTube 19.28 also carries cache status and network timing in its response. */
-internal val NetworkResponseBytesConstructorV1928Fingerprint = method("NetworkResponseBytesConstructorV1928Fingerprint") {
-    inClass(networkResponseV1928Class)
-    name("<init>")
-    params("I", "[B", "Ljava/util/Map;", "Ljava/util/List;", "Z", "J")
 }

@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4896
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.notifications;
@@ -11,21 +12,16 @@ import android.content.SharedPreferences;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import app.morphe.extension.shared.settings.preference.SharedPrefCategory;
 
-/**
- * Video ids with the time they were added, kept in their own preferences file.
- * Once there are more than the maximum, the oldest are removed down to 90% of it,
- * and none are kept longer than the maximum age.
- */
+/** A bounded, expiring set of video IDs. Access is serialized by {@link SeenVideos}. */
 final class TimedVideoIds {
-
     private final SharedPreferences prefs;
-    private final Map<String, Long> times = new ConcurrentHashMap<>();
+    private final Map<String, Long> times = new HashMap<>();
     private final int maxEntries;
     private final long maxAgeMillis;
 
@@ -34,38 +30,31 @@ final class TimedVideoIds {
         this.maxEntries = maxEntries;
         this.maxAgeMillis = maxAgeMillis;
         for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
-            if (entry.getValue() instanceof Long) {
-                times.put(entry.getKey(), (Long) entry.getValue());
+            if (entry.getValue() instanceof Long time && SeenVideos.isVideoId(entry.getKey())) {
+                times.put(entry.getKey(), time);
             }
         }
         trim(System.currentTimeMillis());
     }
 
-    boolean contains(String videoId) {
+    boolean contains(String videoId, long now) {
         Long time = times.get(videoId);
-        return time != null && System.currentTimeMillis() - time <= maxAgeMillis;
+        return time != null && now - time <= maxAgeMillis;
     }
 
-    int size() {
-        return times.size();
-    }
-
-    void add(String videoId) {
-        addAll(List.of(videoId));
-    }
-
-    synchronized void addAll(Collection<String> videoIds) {
-        long now = System.currentTimeMillis();
-        boolean added = false;
-        SharedPreferences.Editor editor = prefs.edit();
+    void addAll(Collection<String> videoIds, long now) {
+        SharedPreferences.Editor editor = null;
         for (String videoId : videoIds) {
-            if (videoId != null && !videoId.isEmpty() && !contains(videoId)) {
-                times.put(videoId, now);
-                editor.putLong(videoId, now);
-                added = true;
+            if (contains(videoId, now)) {
+                continue;
             }
+            if (editor == null) {
+                editor = prefs.edit();
+            }
+            times.put(videoId, now);
+            editor.putLong(videoId, now);
         }
-        if (added) {
+        if (editor != null) {
             editor.apply();
             if (times.size() > maxEntries) {
                 trim(now);
@@ -73,31 +62,35 @@ final class TimedVideoIds {
         }
     }
 
-    synchronized void removeAll(Collection<String> videoIds) {
-        SharedPreferences.Editor editor = prefs.edit();
-        boolean removed = false;
+    void removeAll(Collection<String> videoIds) {
+        SharedPreferences.Editor editor = null;
         for (String videoId : videoIds) {
-            if (times.remove(videoId) != null) {
-                editor.remove(videoId);
-                removed = true;
+            if (times.remove(videoId) == null) {
+                continue;
             }
+            if (editor == null) {
+                editor = prefs.edit();
+            }
+            editor.remove(videoId);
         }
-        if (removed) {
+        if (editor != null) {
             editor.apply();
         }
     }
 
-    private synchronized void trim(long now) {
-        List<Map.Entry<String, Long>> entries = new ArrayList<>(times.entrySet());
-        entries.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));
-        int keptEntries = entries.size() > maxEntries ? maxEntries * 9 / 10 : entries.size();
-        List<String> removed = new ArrayList<>();
-        for (int i = 0; i < entries.size(); i++) {
-            Map.Entry<String, Long> entry = entries.get(i);
-            if (i >= keptEntries || now - entry.getValue() > maxAgeMillis) {
-                removed.add(entry.getKey());
+    private void trim(long now) {
+        List<String> expired = new ArrayList<>();
+        for (Map.Entry<String, Long> entry : times.entrySet()) {
+            if (now - entry.getValue() > maxAgeMillis) {
+                expired.add(entry.getKey());
             }
         }
-        removeAll(removed);
+        removeAll(expired);
+
+        if (times.size() > maxEntries) {
+            List<String> newestFirst = new ArrayList<>(times.keySet());
+            newestFirst.sort((left, right) -> Long.compare(times.get(right), times.get(left)));
+            removeAll(newestFirst.subList(maxEntries * 9 / 10, newestFirst.size()));
+        }
     }
 }

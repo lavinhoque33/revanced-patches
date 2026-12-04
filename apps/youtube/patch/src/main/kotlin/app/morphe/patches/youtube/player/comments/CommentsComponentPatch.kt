@@ -43,7 +43,6 @@ import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
-import app.reseam.patch.methodTarget
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
@@ -108,7 +107,7 @@ val commentsComponentPatch = patch(HIDE_COMMENTS_COMPONENTS.title) {
         // endregion
 
         for (getter in liveChatGiftContainers.all) {
-            methodTarget("live chat gift button container") { getter }.after {
+            getter.after {
                 CommentsFilter.hideLiveChatGiftButton(result)
             }
         }
@@ -119,8 +118,7 @@ val commentsComponentPatch = patch(HIDE_COMMENTS_COMPONENTS.title) {
         val scrollButtons = liveChatScrollToBottomGetters.all
         if (scrollButtons.isEmpty()) log.warn("Live chat scroll to bottom button not found")
         for (getter in scrollButtons) {
-            methodTarget("live chat scroll to bottom button") { getter }
-                .point { invokeVirtual { name("findViewById") } }
+            getter.point { invokeVirtual { name("findViewById") } }
                 .next { resultOf() }
                 .captureAs("button")
                 .after { CommentsFilter.hideLiveChatScrollToBottomButton(capture("button")) }

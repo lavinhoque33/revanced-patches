@@ -368,4 +368,6 @@
     <string name="shorts_widget_description">Remove the Shorts button from the two-row home screen widget.</string>
     <string name="restore_cast_play_queue">Restore Cast Play/Queue</string>
     <string name="restore_cast_play_queue_description">Adds an option to restore the Play/Queue prompt when selecting another video during an active Cast session.</string>
+    <string name="channel_search">Channel search</string>
+    <string name="channel_search_description">Adds an option to search inside the channel that is currently open instead of searching all of YouTube.</string>
 </resources>

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -55,6 +57,14 @@ object GeneralToolbarSettings : SettingsGroup(YouTubeSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("revanced_preference_screen_alt_thumbnails"),
         )
+    // Search within a channel.
+    val channelSearch by toggle(
+        default = false,
+        key = "morphe_channel_search",
+        icon = PreferenceIcons.icon("revanced_hide_shorts_shelf_search"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+    )
+
     val searchInChannelUseWebview by
         toggle(
             default = true,

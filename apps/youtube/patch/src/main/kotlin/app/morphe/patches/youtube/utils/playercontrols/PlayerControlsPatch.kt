@@ -19,6 +19,7 @@ import app.morphe.extension.youtube.sponsorblock.bindings.SegmentPlaybackControl
 import app.morphe.extension.youtube.sponsorblock.ui.bindings.CreateSegmentButton
 import app.morphe.extension.youtube.sponsorblock.ui.bindings.VotingButton
 import app.morphe.extension.youtube.videoplayer.bindings.FullscreenVideoScaleButton
+import app.morphe.extension.youtube.videoplayer.bindings.GhostPlayButton
 import app.morphe.extension.youtube.videoplayer.bindings.PictureinPictureButton
 import app.morphe.extension.youtube.videoplayer.bindings.ReloadVideoButton
 import app.morphe.extension.youtube.videoplayer.bindings.SaveToWatchLaterButton
@@ -187,6 +188,7 @@ private val controlOrder = listOf(
     CreateSegmentButton.setVisibility,
     VotingButton.setVisibility,
     SegmentPlaybackController.setVisibility,
+    GhostPlayButton.setVisibility,
 )
 
 private fun injectControls() {

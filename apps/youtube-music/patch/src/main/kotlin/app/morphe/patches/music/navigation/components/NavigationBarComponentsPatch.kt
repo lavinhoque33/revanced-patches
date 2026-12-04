@@ -66,6 +66,7 @@ import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
 import app.morphe.patches.shared.insertLiteralOverride
+import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
 import app.morphe.patches.shared.morpheOrderPatch
@@ -134,7 +135,9 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
         navigationBarComponentsResourcePatch,
         sharedResourceIdPatch,
         settingsPatch,
-        versionCheckPatch,        morpheOrderPatch,
+        versionCheckPatch,
+        morpheOrderPatch,
+        fixProtoLibraryPatch,
     )
 
     settings(musicSettings) { rows.sections() }
@@ -245,13 +248,30 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
             }
         }
 
+        // The tabs the extension adds are built by the pivot item class the list holds, so every installer
+        // depends on the search tab hook finding that class. The edits of the renderer come last.
+        val pivotRenderer = if (is_8_51_or_greater) TabLayoutTextFingerprint.method else legacyTabLayoutTextFingerprint.method
+        val pivotItem = installSearchTabFilter(pivotRenderer)
+        if (pivotItem == null) {
+            log.warn("Hide Search tab: native Search pivot hook unavailable on ${manifest.versionName}.")
+        }
+        val pivotTabFactory = pivotItem != null && installPivotTabFactory(pivotItem)
+        val samplesTabRestorable = pivotTabFactory && supportsSamplesTab()
+        // The Settings button is told apart by the icon type the renderer records for each tab.
+        val settingsButtonAvailable = pivotTabFactory
+        val toolbarSamplesButtonHidden = installToolbarSamplesButtonHook()
+
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_swipe_navigation")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_enable_custom_navigation_bar_color")
         rows.addTextPreference(CategoryType.NAVIGATION, "revanced_custom_navigation_bar_color_value")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_home_button")
+        if (samplesTabRestorable) rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_restore_navigation_samples_tab")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_samples_button")
+        if (toolbarSamplesButtonHidden) rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_toolbar_samples_button")
+        if (pivotItem != null) rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_search_tab")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_explore_button")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_library_button")
+        if (settingsButtonAvailable) rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_show_navigation_settings_button")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_upgrade_button")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_replace_navigation_samples_button")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_replace_navigation_upgrade_button")

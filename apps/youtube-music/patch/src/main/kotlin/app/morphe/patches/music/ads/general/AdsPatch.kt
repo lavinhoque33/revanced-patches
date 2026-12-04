@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.patches.music.ads.general
 
 import app.morphe.extension.music.patches.ads.bindings.MusicAdsPatch
@@ -118,12 +119,24 @@ val adsPatch = adsPatch(
         // get premium button at the bottom of the account switching menu
         val footerLiteral = accountMenuFooterFingerprint.point { literal(privacyTosFooter) }
         val footerView = requireNotNull(footerLiteral.next { opcode(Opcode.IGET_OBJECT) }.instruction.fieldRef)
-        val footerNullCheck = footerLiteral.next { opcode(Opcode.INVOKE_VIRTUAL) }
+        // The walker method reads the panel and sets its visibility. The extension gives the visibility, so the
+        // setting works in both directions instead of the stock check being removed.
+        footerLiteral.next { opcode(Opcode.INVOKE_VIRTUAL) }
             .next { opcode(Opcode.INVOKE_VIRTUAL) }
             .callee()
             .point { field { owner(footerView.definingClass); name(footerView.name); type(footerView.fieldType) } }
-            .next { opcode(Opcode.IF_NEZ) }
-        footerNullCheck.captureAs("showGetPremium", "Z").before { capture("showGetPremium").assign(bool(false)) }
+            .next { invokeVirtual { owner("Landroid/view/View;"); name("setVisibility"); params("I") } }
+            .captureArgumentAs("panel", 0)
+            .captureArgumentAs("visibility", 1, "I")
+            .before {
+                capture("visibility").assign(
+                    MusicAdsPatch.getPremiumLabelVisibility(capture("panel"), capture("visibility"))
+                )
+            }
+
+        // The Download item of a menu offers Premium under its title. The offer is a Litho element whose proto
+        // classes and element parser hook are not part of this build yet, so the setting stays hidden.
+        log.warn("Hide Premium offer in menus: skipped, this version has no element proto parser.")
 
         addLithoFilter(ADS_FILTER_CLASS_DESCRIPTOR)
 
@@ -132,6 +145,7 @@ val adsPatch = adsPatch(
         listOf(
             "revanced_hide_fullscreen_ads",
             "revanced_hide_general_ads",
+            "morphe_music_hide_get_premium_label",
             "revanced_hide_music_ads",
             "revanced_hide_paid_promotion_label",
             "revanced_hide_premium_promotion",

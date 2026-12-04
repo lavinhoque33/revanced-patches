@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.extension.music.patches.ads;
 
 import app.reseam.runtime.Export;
@@ -11,6 +12,7 @@ import app.morphe.extension.shared.utils.Logger;
 @SuppressWarnings("unused")
 public class MusicAdsPatch {
     private static final boolean HIDE_MUSIC_ADS = AdsSettings.hideMusicAds.getValue();
+    private static final boolean HIDE_GET_PREMIUM_LABEL = AdsSettings.hideGetPremiumLabel.getValue();
 
     @Export
     public static boolean hideMusicAds() {
@@ -20,6 +22,17 @@ public class MusicAdsPatch {
     @Export(name = "hideMusicAdsOverride")
     public static boolean hideMusicAds(boolean original) {
         return !HIDE_MUSIC_ADS && original;
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * The visibility the account menu gives the Get Premium panel at the bottom of the menu. The panel stays visible
+     * while the setting is off, so the setting can be turned off again.
+     */
+    @Export
+    public static int getPremiumLabelVisibility(View panel, int originalVisibility) {
+        return HIDE_GET_PREMIUM_LABEL ? View.GONE : originalVisibility;
     }
 
     /**

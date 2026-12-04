@@ -21,7 +21,7 @@
   size, YouTube). The icons follow the current light or dark theme.
   ([#118](https://github.com/lavinhoque33/revanced-patches/issues/118))
 * **YouTube – Shorts:** **Play & Pause button background opacity** is a new slider in **RVX → Shorts → Shorts player
-  components → Animation / Feedback**. It sets how dark the circle behind the icon that shows when you tap a Short
+  → Animation / Feedback**. It sets how dark the circle behind the icon that shows when you tap a Short
   is, from 0% to 100%. The default of 60% is how YouTube looks. The slider is turned off while **Hide Play & Pause
   button background** is on. **Hide Play & Pause button background** now also works on the newer YouTube versions,
   where it did nothing before, and hides only the circle: the play or pause icon still shows. Restart the app after
@@ -30,7 +30,7 @@
 * **YouTube – Shorts:** **Hide Lens button** hides only the Lens button that shows while a Short is paused, so you
   do not need to hide all paused overlay buttons for it. It is off by default.
   ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
-* **YouTube – Shorts:** A new **Menu items** list in **RVX → Shorts → Shorts player components** hides **Report**,
+* **YouTube – Shorts:** A new **Menu items** section in **RVX → Shorts → Shorts player** hides **Report**,
   **Send feedback** and **Stats for nerds** in the three-dot menu of a Short one by one. They are off by default and
   do not change the menu of the regular video player.
   ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))

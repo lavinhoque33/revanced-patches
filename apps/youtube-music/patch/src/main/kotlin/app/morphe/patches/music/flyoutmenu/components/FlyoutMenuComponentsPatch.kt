@@ -11,7 +11,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -71,9 +71,13 @@ import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.insertLiteralOverride
 import app.morphe.patches.shared.litho.addLithoFilter
+import app.morphe.patches.shared.mapping.ResourceType
+import app.morphe.patches.shared.mapping.hasResourceId
+import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.patches.shared.morpheOrderPatch
 import app.morphe.patches.shared.overrideResult
 import app.morphe.patches.shared.paramsLike
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
@@ -82,9 +86,11 @@ import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.returnType
+import app.reseam.patch.dex.stringValue
 import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
+import app.reseam.patch.types.MethodRef
 
 private val resourceFileArray = arrayOf(
     "yt_bold_play_arrow_half_circle_black_24.png",
@@ -129,6 +135,7 @@ val flyoutMenuComponentsPatch = patch(FLYOUT_MENU_COMPONENTS.title) {
         flyoutMenuComponentsResourcePatch,
         flyoutMenuHookPatch,
         lithoFilterPatch,
+        resourceMappingPatch,
         sharedResourceIdPatch,
         versionCheckPatch,
         videoInformationPatch,
@@ -195,7 +202,33 @@ val flyoutMenuComponentsPatch = patch(FLYOUT_MENU_COMPONENTS.title) {
 
         // region patch for hide flyout menu components and replace menu
 
-        if ((manifest.versionName ?: error("The APK has no versionName")) >= "9.44.00") {
+        val splitMenuItem = (manifest.versionName ?: error("The APK has no versionName")) >= "9.44.00"
+        val iconTypeResolverRef = if (splitMenuItem) {
+            checkNotNull(splitMenuItemBinder.method.instructions[splitMenuItemIconEnum.index - 1].methodRef)
+        } else {
+            checkNotNull(
+                menuItemViews.next {
+                    invokeStatic { params("I") }
+                    where { methodRef?.returnType?.startsWith("L") == true }
+                }.instruction.methodRef
+            )
+        }
+
+        // A shared enum entry alone does not mean this Music target can render the menu icon.
+        val artistIconSupported = hasResourceId(
+            ResourceType.DRAWABLE,
+            "yt_outline_experimental_person_circle_slash_vd_theme_24",
+        ) && hasArtistExclusionIcon(iconTypeResolverRef)
+        val hideComponents = if (artistIconSupported) {
+            FlyoutPatch.hideComponentsWithArtistRule
+        } else {
+            log.warn(
+                "Hide Don't recommend artist: native Music menu icon unavailable on ${manifest.versionName}."
+            )
+            FlyoutPatch.hideComponents
+        }
+
+        if (splitMenuItem) {
             val iconIndex = splitMenuItemIconEnum.index
             val code = splitMenuItemBinder.method.instructions
             val rendererField = checkNotNull(code[iconIndex - 5].fieldRef)
@@ -214,7 +247,7 @@ val flyoutMenuComponentsPatch = patch(FLYOUT_MENU_COMPONENTS.title) {
                         iconTypeResolver.definingClass, iconTypeResolver.name, iconTypeResolver.proto,
                         renderer.field(iconTypeField)
                     )
-                    whenTrue(FlyoutPatch.hideComponents(icon)) { returnVoid() }
+                    whenTrue(call(hideComponents, icon)) { returnVoid() }
                 }
             }
 
@@ -241,7 +274,7 @@ val flyoutMenuComponentsPatch = patch(FLYOUT_MENU_COMPONENTS.title) {
                 .captureAs("enum")
                 .after {
                     FlyoutPatch.replaceComponents(capture("enum"), capture("textView"), capture("imageView"))
-                    whenTrue(FlyoutPatch.hideComponents(capture("enum"))) { returnVoid() }
+                    whenTrue(call(hideComponents, capture("enum"))) { returnVoid() }
                 }
         }
 
@@ -316,6 +349,9 @@ val flyoutMenuComponentsPatch = patch(FLYOUT_MENU_COMPONENTS.title) {
             "subscribe",
             "view_song_credit",
         ).forEach { rows.addSwitchPreference(CategoryType.FLYOUT, "revanced_hide_flyout_menu_$it") }
+        if (artistIconSupported) {
+            rows.addSwitchPreference(CategoryType.FLYOUT, "revanced_hide_flyout_menu_dont_recommend_artist")
+        }
         listOf(
             "dismiss_queue",
             "dismiss_queue_continue_watch",
@@ -326,4 +362,13 @@ val flyoutMenuComponentsPatch = patch(FLYOUT_MENU_COMPONENTS.title) {
         FLYOUT_MENU_COMPONENTS.markIncluded()
 
     }
+}
+
+/** Whether the icon enum of the menu knows the Don't recommend artist icon, so the item can be told apart. */
+private fun PatchRuntime.hasArtistExclusionIcon(resolver: MethodRef): Boolean {
+    val iconEnum = bytecode.findClass(resolver.proto.substringAfterLast(')')) ?: return false
+    if ((iconEnum.info.accessFlags.toInt() and AccessFlags.ENUM) == 0) return false
+
+    val initializer = iconEnum.methods.firstOrNull { it.name == "<clinit>" } ?: return false
+    return initializer.instructions.any { it.stringValue == "PERSON_CIRCLE_SLASH" }
 }

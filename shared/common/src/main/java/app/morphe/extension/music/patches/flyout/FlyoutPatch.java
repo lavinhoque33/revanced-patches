@@ -10,7 +10,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -325,11 +325,25 @@ public class FlyoutPatch {
 
     @Export
     public static boolean hideComponents(@Nullable Enum<?> flyoutMenuEnum) {
+        return hideComponents(flyoutMenuEnum, false);
+    }
+
+    /**
+     * Same as {@link #hideComponents(Enum)} for a Music version whose menu can render the Don't recommend artist item,
+     * so its setting hides it too.
+     */
+    @Export
+    public static boolean hideComponentsWithArtistRule(@Nullable Enum<?> flyoutMenuEnum) {
+        return hideComponents(flyoutMenuEnum, true);
+    }
+
+    private static boolean hideComponents(@Nullable Enum<?> flyoutMenuEnum, boolean artistRuleAvailable) {
         if (flyoutMenuEnum != null) {
             final String flyoutMenuName = flyoutMenuEnum.name();
             for (FlyoutPanelComponent component : FlyoutPanelComponent.values()) {
                 if (component.name().equals(flyoutMenuName)) {
-                    final boolean hidden = component.shouldHide();
+                    final boolean hidden = (artistRuleAvailable || component != FlyoutPanelComponent.PERSON_CIRCLE_SLASH)
+                            && component.shouldHide();
                     Logger.printDebug(() -> "flyoutMenu loaded: " + flyoutMenuName +
                             ", hidden: " + hidden);
                     return hidden;
@@ -434,6 +448,7 @@ public class FlyoutPatch {
         MOON_Z(FlyoutMenuSettings.hideFlyoutMenuSleepTimer),
         OFFLINE_DOWNLOAD(FlyoutMenuSettings.hideFlyoutMenuDownload),
         PEOPLE_GROUP(FlyoutMenuSettings.hideFlyoutMenuViewSongCredit),
+        PERSON_CIRCLE_SLASH(FlyoutMenuSettings.hideFlyoutMenuDontRecommendArtist),
         PIN_OFF_OUTLINE(FlyoutMenuSettings.hideFlyoutMenuUnpinFromSpeedDial),
         PIN_OUTLINE(FlyoutMenuSettings.hideFlyoutMenuPinToSpeedDial),
         PLANNER_REVIEW(FlyoutMenuSettings.hideFlyoutMenuStatsForNerds),

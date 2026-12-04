@@ -185,7 +185,6 @@ internal val changeHeaderBytecodePatch = patch {
                     capture("drawableId").assign(GeneralPatch.getHeaderDrawableId(capture("drawableId")))
                 }
             }
-        }
     }
 }
 

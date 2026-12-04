@@ -15,6 +15,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
+import static org.robolectric.util.ReflectionHelpers.callInstanceMethod;
 
 import android.content.ComponentName;
 import android.content.Context;
@@ -40,12 +42,16 @@ import org.robolectric.annotation.Implements;
 import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowApplicationPackageManager;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import app.morphe.extension.shared.settings.SettingValues;
 import app.morphe.extension.shared.settings.SettingsMigration;
-import app.morphe.extension.shared.settings.SettingsMigrationTest;
 import app.reseam.runtime.Reseam;
 import org.json.JSONObject;
 import app.morphe.extension.shared.settings.YouTubeSharedSettings;
@@ -128,11 +134,48 @@ public class CustomBrandingLauncherTest {
                 return brandingResources;
             }
         };
-        SettingsMigrationTest.installSettingsAssets(context);
+        installBrandingSettings();
         Reseam.init(context);
         Utils.setContext(context);
         context.getSharedPreferences("reseam.rvx-lavin", Context.MODE_PRIVATE).edit().clear().apply();
         install(HOST_ACTIVITY, null, true, false);
+    }
+
+    private void installBrandingSettings() throws Exception {
+        String root = "reseam/rvx-lavin";
+        String schemaPath = root + "/settings.json";
+        var schema = new JSONObject(Files.readString(Path.of("build/reseam/test/settings", schemaPath)));
+        var sections = schema.getJSONArray("sections");
+        for (int i = 0; i < sections.length(); i++) {
+            var settings = sections.getJSONObject(i).getJSONArray("settings");
+            for (int j = 0; j < settings.length(); j++) {
+                var setting = settings.getJSONObject(j);
+                String[] values = switch (setting.getString("key")) {
+                    case "morphe_custom_branding_icon" -> new String[]{"preset", "custom"};
+                    case "morphe_custom_branding_name" -> new String[]{"5"};
+                    case "morphe_custom_branding_splash_icon" -> new String[]{"preset"};
+                    default -> null;
+                };
+                if (values == null) continue;
+                var choices = setting.getJSONArray("choices");
+                for (String value : values) {
+                    choices.put(new JSONObject().put("value", value).put("title", new JSONObject().put("text", value)));
+                }
+            }
+        }
+
+        Path assets = Files.createTempFile(context.getCacheDir().toPath(), "branding-settings", ".zip");
+        try (var zip = new ZipOutputStream(Files.newOutputStream(assets))) {
+            zip.putNextEntry(new ZipEntry("assets/" + schemaPath));
+            zip.write(schema.toString().getBytes(StandardCharsets.UTF_8));
+            String strings = "/strings/SharedSettingsStrings/default.json";
+            zip.putNextEntry(new ZipEntry("assets/" + root + strings));
+            Files.copy(Path.of("settings/build/generated/reseam/strings/json/reseam" + strings), zip);
+            zip.putNextEntry(new ZipEntry("assets/reseam/runtime/strings/default.json"));
+            zip.write("{\"engine\":\"Powered by %s\"}".getBytes(StandardCharsets.UTF_8));
+        }
+        int cookie = callInstanceMethod(context.getAssets(), "addAssetPath", from(String.class, assets.toString()));
+        assertTrue("Launcher settings assets could not be loaded", cookie > 0);
     }
 
     @Test

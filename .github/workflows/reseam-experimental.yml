@@ -1,0 +1,27 @@
+# Modified by lavinhoque33, 2026-12-03
+name: Reseam experimental checks
+
+on:
+  push:
+    branches: [exp/reseam]
+  pull_request:
+    branches: [exp/reseam]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install the Reseam CLI
+        uses: ./.github/actions/reseam-cli
+      - name: Run ported tests and package an unsigned bundle
+        run: ./gradlew portedTest unsignedBundle --no-daemon

@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-03
 package app.morphe.patches.shared.layout.branding;
 
 import org.junit.Test;
@@ -77,9 +78,7 @@ public class NotificationIconTest {
     }
 
     @Test public void normalizesEveryBundledMonochromeWithoutChangingPaths() throws Exception {
-        // The icons belong to the app modules; tests run in this module's directory.
-        Path root = Path.of("").toAbsolutePath();
-        while (!Files.exists(root.resolve("settings.gradle.kts"))) root = root.getParent();
+        Path root = Path.of(System.getProperty("rvx.projectDir"));
         int count = 0;
         try (var files = Files.walk(root.resolve("apps"))) {
             for (Path file : files.filter(p -> p.toString().contains("/src/main/resources/")

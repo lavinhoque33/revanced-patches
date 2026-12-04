@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-03
 @file:Suppress("INVISIBLE_REFERENCE")
 
 package app.morphe.patches.shared.settings
@@ -14,7 +15,7 @@ private data class PreferenceIcons(val paths: Map<String, String>, val emptyKeys
 private val icons = RunList<PreferenceIcons>()
 
 // Reseam names this asset after the bundle in manifest.toml.
-private const val SETTINGS_SCHEMA = "assets/reseam/rvx-patches/settings.json"
+private const val SETTINGS_SCHEMA = "assets/reseam/rvx-lavin/settings.json"
 
 fun registerPreferenceIcons(paths: Map<String, String>, emptyKeys: Set<String>) {
     icons.add(PreferenceIcons(paths, emptyKeys))

@@ -19,7 +19,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "sed -i 's/^version = .*/version = ${nextRelease.version}/' gradle.properties && ./gradlew bundle -PreleaseTag=v${nextRelease.version} --no-daemon && \"$RESEAM_BIN\" bundle list --json build/reseam/rvx-patches.reseam > build/patch-list.json && node .github/scripts/patch-list.mjs build/patch-list.json README-template.md README.md"
+        "prepareCmd": "sed -i 's/^version = .*/version = ${nextRelease.version}/' gradle.properties && ./gradlew bundle -PreleaseTag=v${nextRelease.version} --no-daemon && \"$RESEAM_BIN\" bundle list --json build/reseam/rvx-lavin.reseam > build/patch-list.json && node .github/scripts/patch-list.mjs build/patch-list.json README-template.md README.md"
       }
     ],
     "./.github/scripts/publish-reseam.mjs",

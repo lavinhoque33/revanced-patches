@@ -1,6 +1,7 @@
+# Modified by lavinhoque33, 2026-12-03
 [bundle]
-name = "rvx-patches"
-author = "anddea"
-description = "ReVanced Extended patches for YouTube and YouTube Music"
+name = "rvx-lavin"
+author = "lavinhoque33"
+description = "lavinhoque33's fork of ReVanced Extended: patches for YouTube and YouTube Music"
 license = "GPL-3.0"
 format_version = 1

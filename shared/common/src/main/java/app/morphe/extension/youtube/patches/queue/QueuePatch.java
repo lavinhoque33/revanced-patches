@@ -197,6 +197,46 @@ public final class QueuePatch {
         return value == null ? null : Proto.string(value, WATCH_VIDEO_ID);
     }
 
+    static byte[] thumbnailInsertCommand(String videoId) {
+        return new Proto.Writer()
+                .message(QUEUE_INSERT, new Proto.Writer().string(1, token(videoId, POSITION_LAST)))
+                .toByteArray();
+    }
+
+    /** Opens the selected video when there is no watch session to receive an insert. */
+    static byte[] thumbnailWatchCommand(String videoId) {
+        return new Proto.Writer().message(WATCH, new Proto.Writer().string(WATCH_VIDEO_ID, videoId)).toByteArray();
+    }
+
+    /** The card opted into stock queueing only if its own menu contains an actual insert for this video. */
+    static boolean hasStockThumbnailInsert(byte[] menu, String videoId) {
+        for (byte[] item : menuEntries(menu, 0)) {
+            byte[] command = Proto.bytes(item, ITEM_COMMAND);
+            if (command == null) continue;
+
+            byte[] state = Proto.bytes(command, PLAYER_STATE_COMMAND);
+            if (state != null) {
+                command = Proto.bytes(state, 1);
+                if (command == null) continue;
+            }
+
+            byte[] insert = Proto.bytes(command, QUEUE_INSERT);
+            if (insert == null) continue;
+
+            String encodedToken = Proto.string(insert, 1);
+            if (encodedToken == null) continue;
+
+            byte[] token = Base64.decode(Uri.decode(encodedToken), Base64.URL_SAFE);
+            byte[] queue = Proto.bytes(token, QUEUE_TOKEN);
+            byte[] target = queue == null ? null : Proto.bytes(queue, 1);
+            if (target != null && videoId.equals(Proto.string(target, 1))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The video a player state command shaped like {@link #playerStateCommand}'s plays minimized. */
     private static String token(String videoId, long position) {
         byte[] token = new Proto.Writer().message(QUEUE_TOKEN,
                 new Proto.Writer().message(1, new Proto.Writer().string(1, videoId).number(3, position))).toByteArray();

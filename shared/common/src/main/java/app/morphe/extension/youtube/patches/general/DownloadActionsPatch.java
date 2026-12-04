@@ -67,6 +67,7 @@ import java.util.Map;
 
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.youtube.patches.InAppDownloadsPatch;
+import app.morphe.extension.youtube.patches.AddToQueuePatch;
 import app.morphe.extension.youtube.patches.utils.FlyoutUtils;
 import app.morphe.extension.youtube.patches.utils.PlaylistPatch;
 import app.morphe.extension.youtube.patches.FeedVideoActionsPatch;
@@ -417,12 +418,12 @@ public final class DownloadActionsPatch {
     }
 
     private static Runnable queueButtonRunnable(Runnable original) {
-        return app.morphe.extension.youtube.patches.AddToQueuePatch.replaceButtonRunnable(original);
+        return AddToQueuePatch.replaceButtonRunnable(original);
     }
 
     private static boolean onQueueItemClick(int index) {
-        return app.morphe.extension.youtube.patches.AddToQueuePatch.isPatchIncluded()
-                && app.morphe.extension.youtube.patches.AddToQueuePatch.replaceOnItemClick(index);
+        return AddToQueuePatch.isPatchIncluded()
+                && AddToQueuePatch.replaceOnItemClick(index);
     }
 
     /**

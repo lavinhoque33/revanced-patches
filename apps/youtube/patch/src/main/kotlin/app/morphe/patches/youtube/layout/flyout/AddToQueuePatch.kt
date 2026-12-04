@@ -10,16 +10,21 @@ package app.morphe.patches.youtube.layout.flyout
 import app.morphe.extension.youtube.patches.bindings.AddToQueuePatch
 import app.morphe.extension.youtube.patches.bindings.LocalQueuePatch
 import app.morphe.extension.youtube.patches.general.bindings.DownloadActionsPatch
-import app.morphe.extension.youtube.settings.FeedVideoActionsSettings
-import app.morphe.extension.youtube.settings.YouTubeSettingsStrings
 import app.morphe.patches.shared.mapping.ResourceType
-import app.morphe.patches.shared.mapping.resourceLiteral
+import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch7
 import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch8
 import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+import app.morphe.extension.youtube.patches.queue.bindings.ThumbnailQueuePatch
 import app.morphe.patches.youtube.layout.playlistautoplay.NavigationIntentEnumFingerprint
+import app.morphe.patches.youtube.utils.dismiss.dismissPlayerHookPatch
+import app.morphe.patches.youtube.utils.dismiss.hookDismissObserver
+import app.morphe.patches.youtube.utils.proto.elementProtoParserHookPatch
+import app.morphe.patches.youtube.utils.proto.hookElement
+import app.morphe.patches.youtube.video.videoid.hookVideoId
+import app.morphe.patches.youtube.video.videoid.videoIdPatch
 import app.morphe.patches.youtube.layout.playlistautoplay.navigationIntentHandlerFingerprint
 import app.morphe.patches.youtube.layout.playlistautoplay.navigationIntentWrapperClass
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
@@ -28,7 +33,6 @@ import app.morphe.patches.youtube.utils.playservice.is_21_05_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_13_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
-import app.morphe.patches.youtube.utils.settings.YouTubeSettingsPages
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.morphe.patches.youtube.video.information.playerStatusMethod
@@ -48,6 +52,7 @@ import app.reseam.patch.fieldOfType
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
+import app.reseam.patch.methods
 import app.reseam.patch.point
 import app.reseam.patch.replace
 
@@ -55,11 +60,12 @@ private const val SLEEP_TIMER = "Lapp/morphe/extension/youtube/patches/LocalQueu
 private const val TEXT_VIEW = "Landroid/widget/TextView;"
 private const val CHAR_SEQUENCE = "Ljava/lang/CharSequence;"
 private val rows = SettingsRows()
+private var thumbnailHookInstalled = false
 
 private val contextualMenuClass = classTarget("contextual queue row builder class") {
-    klass("contextual queue row builder class") {
-        methods { resourceLiteral(ResourceType.DIMEN, "poster_art_width_default") }
-    }.classDef
+    methods("contextual queue row dimensions") {
+        literals(getResourceId(ResourceType.DIMEN, "poster_art_width_default"))
+    }.all.map { it.method.classDef }.distinctBy { it.type }.single()
 }
 private val contextualMenuBuilder = method("contextual queue row builder") {
     inClass(contextualMenuClass)
@@ -77,7 +83,7 @@ private val cancelSleepTimer = method("cancel sleep timer") {
     flags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     params("Z")
     returns("V")
-    resourceLiteral(ResourceType.STRING, "sleeptimer_snackbar_canceled_text")
+    literals(getResourceId(ResourceType.STRING, "sleeptimer_snackbar_canceled_text"))
 }
 private val sleepTimerClass = classTarget("sleep timer controller") { cancelSleepTimer.method.classDef }
 private val sleepTimerEndEvent = method("sleep timer end-of-video event") {
@@ -94,11 +100,15 @@ val addToQueuePatch = patch("Add to queue") {
     description("Adds queue actions to video menus and an optional on-device playback queue.")
     compatibleWith(COMPATIBILITY_YOUTUBE)
     dependsOn(settingsPatch, downloadActionsPatch, loadVideoHookPatch, resourceMappingPatch,
-        versionCheckPatch, videoInformationPatch)
+        versionCheckPatch, videoInformationPatch, dismissPlayerHookPatch, videoIdPatch, elementProtoParserHookPatch)
     settings(youtubeSettings) { rows.sections() }
 
     execute {
-        if (!is_21_05_or_greater) return@execute
+        thumbnailHookInstalled = false
+        if (!is_21_05_or_greater) {
+            log.warn("Add to queue requires YouTube 21.05 or later")
+            return@execute
+        }
         rows.addPreference(arrayOf("PREFERENCE_SCREEN: FEED", "SETTINGS: ADD_TO_QUEUE"))
         hookContextualMenu()
         val navigation = navigationIntentWrapperClass.fieldOfType(NavigationIntentEnumFingerprint.owner)
@@ -119,6 +129,17 @@ val addToQueuePatch = patch("Add to queue") {
         hookSleepTimer()
         AddToQueuePatch.isPatchIncluded.target.replace { returnTrue() }
         LocalQueuePatch.isPatchIncluded.target.replace { returnTrue() }
+        thumbnailHookInstalled = hookThumbnailQueueAccessibility()
+        if (thumbnailHookInstalled) {
+            rows.addPreference(arrayOf("SETTINGS: QUEUE_THUMBNAIL_BUTTON"))
+            ThumbnailQueuePatch.isPatchIncluded.target.replace { returnTrue() }
+            hookDismissObserver(ThumbnailQueuePatch.onPlayerDismissed)
+            hookVideoId(ThumbnailQueuePatch.onVideoLoaded)
+        }
+    }
+
+    afterDependents {
+        if (is_21_05_or_greater && thumbnailHookInstalled) hookElement(ThumbnailQueuePatch.markCard)
     }
 }
 

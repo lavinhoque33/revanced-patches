@@ -66,9 +66,9 @@ import org.apache.commons.collections4.bidimap.DualHashBidiMap;
 import org.apache.commons.lang3.BooleanUtils;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -214,6 +214,43 @@ public class PlaylistPatch {
         }
     }
 
+    private static Set<String> pendingThumbnailAdds;
+
+    /** Uses the same temporary playlist as the queue manager, without opening it or starting playback. */
+    public static void appendFromThumbnail(String videoId) {
+        if (AuthUtils.isNotLoggedIn()) {
+            handleCheckError(checkFailedAuth);
+            return;
+        }
+
+        synchronized (lastVideoIds) {
+            if (lastVideoIds.containsKey(videoId)) {
+                return;
+            }
+            if (pendingThumbnailAdds != null) {
+                pendingThumbnailAdds.add(videoId);
+                return;
+            }
+
+            boolean creatingQueue = playlistId.isEmpty();
+            if (creatingQueue) {
+                pendingThumbnailAdds = new LinkedHashSet<>();
+            }
+            fetchQueue(videoId, false, false, false, false, creatingQueue);
+        }
+    }
+
+    private static void finishThumbnailQueueCreation(boolean succeeded) {
+        Set<String> pending;
+        synchronized (lastVideoIds) {
+            pending = pendingThumbnailAdds;
+            pendingThumbnailAdds = null;
+        }
+        if (succeeded && pending != null) {
+            pending.forEach(PlaylistPatch::appendFromThumbnail);
+        }
+    }
+
     /**
      * Creates a fresh temporary queue from the supplied videos and opens it.
      *
@@ -292,9 +329,13 @@ public class PlaylistPatch {
 
     private static void fetchQueue(boolean remove, boolean openPlaylist,
                                    boolean openVideo, boolean reload) {
+        fetchQueue(videoId, remove, openPlaylist, openVideo, reload, false);
+    }
+
+    private static void fetchQueue(String currentVideoId, boolean remove, boolean openPlaylist,
+                                   boolean openVideo, boolean reload, boolean creatingThumbnailQueue) {
         try {
             String currentPlaylistId = playlistId;
-            String currentVideoId = videoId;
             Logger.printDebug(() -> "fetchQueue called: remove=" + remove
                     + ", openPlaylist=" + openPlaylist
                     + ", openVideo=" + openVideo
@@ -325,10 +366,12 @@ public class PlaylistPatch {
                                     if (openPlaylist) {
                                         openQueue(currentVideoId, openVideo, reload);
                                     }
+                                    if (creatingThumbnailQueue) finishThumbnailQueueCreation(true);
                                     return;
                                 }
                             }
                         }
+                        if (creatingThumbnailQueue) finishThumbnailQueueCreation(false);
                         Logger.printInfo(() -> "fetchQueue delayed callback (create): failed to create queue. request=" + request);
                         showToast(fetchFailedCreate);
                     }, DELAY_MILLISECONDS);
@@ -374,6 +417,7 @@ public class PlaylistPatch {
                 }
             }
         } catch (Exception ex) {
+            if (creatingThumbnailQueue) finishThumbnailQueueCreation(false);
             Logger.printException(() -> "fetchQueue failure", ex);
         }
     }
@@ -577,7 +621,7 @@ public class PlaylistPatch {
         Utils.showToastShort(reason);
     }
 
-    private enum QueueManager {
+    public enum QueueManager {
         ADD_TO_QUEUE(
                 YouTubeSettingsStrings.INSTANCE::getRevancedQueueManagerAddToQueue,
                 "yt_outline_list_add_black_24",

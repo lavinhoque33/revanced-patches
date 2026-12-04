@@ -21,6 +21,7 @@ public class DisablePlaylistAutoplayPatch {
      */
     @Export
     public static boolean shouldSkipPlaylistAutoplay(Enum<?> navigationIntent) {
-        return PlayerSettings.disablePlaylistAutoplay.getValue() && "AUTOPLAY".equals(navigationIntent.name());
+        return PlayerSettings.disablePlaylistAutoplay.getValue() && "AUTOPLAY".equals(navigationIntent.name())
+                && !LocalQueuePatch.hasQueuedVideos();
     }
 }

@@ -6,6 +6,7 @@
 
 * **YouTube:** Adds Ghost playback, a long-press account picker on the You tab, individual notification inbox entries,
   Cast Play/Queue, and controls for the status bar, font, animations, and playback notification.
+* **YouTube – Channel search:** Search a channel's videos without leaving its page.
 
 * **YouTube – Comments and descriptions:** Hide GIFs, images, gift buttons and animations, and the Ask Gemini
   promotion independently.

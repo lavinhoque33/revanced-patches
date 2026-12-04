@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright (C) 2024-2026 anddea
  *
@@ -135,6 +137,7 @@ import app.morphe.extension.youtube.innertube.ConfigResponseOuterClass.ConfigRes
 import app.morphe.extension.youtube.patches.utils.PlaylistPatch;
 import app.morphe.extension.youtube.patches.utils.ReturnYouTubeChannelNamePatch;
 import app.morphe.extension.youtube.settings.GeneralAccountMenuSettings;
+import app.morphe.extension.youtube.patches.ChannelSearchPatch;
 import app.morphe.extension.youtube.settings.GeneralSettings;
 import app.morphe.extension.youtube.settings.GeneralToolbarSettings;
 import app.morphe.extension.youtube.settings.PlayerActionButtonsSettings;
@@ -1139,7 +1142,8 @@ public class GeneralPatch {
 
     private static void openSearchInChannel(View view) {
         String channelId = RootView.getBrowseId();
-        if (!isChannelBrowseId(channelId)) {
+        // The dedicated channel button presses the stock search button to open its search box.
+        if (!isChannelBrowseId(channelId) || ChannelSearchPatch.isChannelSearchPending()) {
             openSearchBar(view);
             return;
         }

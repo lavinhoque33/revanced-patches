@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">einen mini Player hinzufügen mit weiter Button</string>
     <string name="add_miniplayer_next_button_summary">Fügt dem Miniplayer eine Schaltfläche für den nächsten Titel hinzu</string>
@@ -627,4 +628,6 @@ Die ID des Videos, das du dir ansiehst, wird an die Return YouTube Dislike-API g
     <string name="theme_entry_material_you_primary">Material You - Primär</string>
     <string name="theme_entry_material_you_secondary">Material You - Sekundär</string>
     <string name="theme_entry_modern_youtube">Modernes YouTube</string>
+    <string name="auto_song_version">Immer die Songversion abspielen</string>
+    <string name="auto_song_version_summary">Ersetzt offizielle Musikvideos in der Warteschlange durch den passenden Song. Erfordert die App-Einstellung „Keine Musikvideos abspielen“. Titel ohne exakte Übereinstimmung bleiben unverändert</string>
 </resources>

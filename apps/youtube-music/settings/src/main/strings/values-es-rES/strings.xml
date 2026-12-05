@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Añade un botón de siguiente al minireproductor</string>
     <string name="add_miniplayer_next_button_summary">Añade un botón de siguiente pista al minireproductor</string>
@@ -905,4 +906,6 @@ El ID del vídeo que ves se envía a la API de Return YouTube Dislike, y tus me 
     <string name="theme_entry_material_you_secondary">Material You - Secundario</string>
     <string name="theme_entry_material_you_tertiary">Material You - Terciario</string>
     <string name="theme_entry_modern_youtube">Youtube moderno</string>
+    <string name="auto_song_version">Reproducir siempre la versión de la canción</string>
+    <string name="auto_song_version_summary">Reemplaza los vídeos musicales oficiales de la cola por la canción correspondiente. Requiere activar «No reproducir vídeos musicales» en la aplicación. Las pistas sin coincidencia exacta no cambian</string>
 </resources>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Adicionar o botão próximo ao mini reprodutor</string>
     <string name="add_miniplayer_next_button_summary">Adiciona o botão próxima faixa ao mini reprodutor</string>
@@ -903,4 +904,6 @@ O ID do vídeo que você assiste é enviado para a API do Return YouTube Dislike
     <string name="theme_entry_material_you_secondary">Material Você - Secundário</string>
     <string name="theme_entry_material_you_tertiary">Material Você - Ensino Superior</string>
     <string name="theme_entry_modern_youtube">YouTube moderno</string>
+    <string name="auto_song_version">Sempre reproduzir a versão da música</string>
+    <string name="auto_song_version_summary">Substitui os videoclipes oficiais na fila pela música correspondente. Requer ativar a opção Não reproduzir videoclipes nas configurações do app. Faixas sem correspondência exata permanecem inalteradas</string>
 </resources>

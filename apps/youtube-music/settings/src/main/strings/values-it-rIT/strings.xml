@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Aggiungi il pulsante successivo nel miniplayer</string>
     <string name="add_miniplayer_next_button_summary">Aggiunge un pulsante traccia successiva al miniplayer</string>
@@ -911,4 +912,6 @@ L\'ID del video che guardi viene inviato all\'API di Return YouTube Dislike, e i
     <string name="theme_entry_material_you_secondary">Material You - Secondario</string>
     <string name="theme_entry_material_you_tertiary">Material You - Terziario</string>
     <string name="theme_entry_modern_youtube">YouTube moderno</string>
+    <string name="auto_song_version">Riproduci sempre la versione brano</string>
+    <string name="auto_song_version_summary">Sostituisce i video musicali ufficiali in coda con il brano corrispondente. Richiede di attivare «Non riprodurre video musicali» nelle impostazioni dell’app. I brani senza corrispondenza esatta restano invariati</string>
 </resources>

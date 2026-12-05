@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Mini oynatıcı ekle sonraki düğmesi</string>
     <string name="add_miniplayer_next_button_summary">Mini çalara bir sonraki parça düğmesi ekler</string>
@@ -899,4 +900,6 @@ Eski oynatıcı düzeninde bazı ayarlar düzgün çalışmayabilir"</string>
     <string name="theme_entry_dark_red">Koyu Kırmızı</string>
     <string name="theme_entry_dark_yellow">Koyu Sarı</string>
     <string name="theme_entry_material_you_neutral">Material You (Natural)</string>
+    <string name="auto_song_version">Her zaman şarkı sürümünü çal</string>
+    <string name="auto_song_version_summary">Sıradaki resmî müzik videolarını eşleşen şarkıyla değiştirir. Uygulamanın Müzik videolarını oynatma ayarı açık olmalıdır. Tam eşleşmesi olmayan parçalar değiştirilmez</string>
 </resources>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Dodaj przycisk do następnego utworu w miniodtwarzaczu</string>
     <string name="add_miniplayer_next_button_summary">Dodaje przycisk do następnego utworu w miniodtwarzaczu</string>
@@ -912,4 +913,6 @@ Identyfikator oglądanego filmu jest wysyłany do API Return YouTube Dislike, a 
     <string name="theme_entry_material_you_secondary">Material You - Średni</string>
     <string name="theme_entry_material_you_tertiary">Material You - Trzeciorzędny</string>
     <string name="theme_entry_modern_youtube">Nowoczesny YouTube</string>
+    <string name="auto_song_version">Zawsze odtwarzaj wersję utworu</string>
+    <string name="auto_song_version_summary">Zastępuje oficjalne teledyski w kolejce pasującymi utworami. Wymaga włączenia opcji „Nie odtwarzaj teledysków” w aplikacji. Utwory bez dokładnego dopasowania pozostają bez zmian</string>
 </resources>

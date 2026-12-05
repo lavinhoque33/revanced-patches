@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">「次の曲に進むボタン」を表示</string>
     <string name="add_miniplayer_next_button_summary">ミニプレイヤーに「次の曲に進むボタン」を表示します。</string>
@@ -878,4 +879,6 @@ YouTube Music の検索や設定などのアクティビティは公開されて
     <string name="theme_entry_material_you_secondary">Material You - Secondary</string>
     <string name="theme_entry_material_you_tertiary">Material You - Tertiary</string>
     <string name="theme_entry_modern_youtube">Modern YouTube</string>
+    <string name="auto_song_version">常に楽曲バージョンを再生</string>
+    <string name="auto_song_version_summary">キュー内の公式ミュージックビデオを一致する楽曲に置き換えます。アプリの「ミュージックビデオを再生しない」をオンにする必要があります。完全に一致する楽曲がない場合は変更しません</string>
 </resources>

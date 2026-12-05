@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Minilejátszó következő gomb engedélyezése</string>
     <string name="add_miniplayer_next_button_summary">Hozzáad egy következő szám gombot a minilejátszóhoz</string>
@@ -882,4 +883,6 @@ A megtekintett videó azonosítóját elküldjük a Return YouTube Dislike API-n
     <string name="theme_entry_dark_pink">"Pink gelap"</string>
     <string name="theme_entry_dark_red">"Merah gelap"</string>
     <string name="theme_entry_dark_yellow">"Kuning gelap"</string>
+    <string name="auto_song_version">Mindig a dalverzió lejátszása</string>
+    <string name="auto_song_version_summary">A sorban lévő hivatalos zenei videókat a megfelelő dalra cseréli. A „Ne játsszon le zenei videókat” alkalmazásbeállítás bekapcsolása szükséges. Pontos egyezés nélkül a számok változatlanok maradnak</string>
 </resources>

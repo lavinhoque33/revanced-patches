@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">إضافة زر المسار التالي إلى المشغل المصغّر</string>
     <string name="add_miniplayer_next_button_summary">إضافة زر المسار التالي إلى المشغل المصغّر</string>
@@ -878,4 +879,6 @@
     <string name="theme_entry_material_you_secondary">مخصص ثانوي</string>
     <string name="theme_entry_material_you_tertiary">أنت المادة - المرحلة الثالثة</string>
     <string name="theme_entry_modern_youtube">الأحدث</string>
+    <string name="auto_song_version">تشغيل نسخة الأغنية دائمًا</string>
+    <string name="auto_song_version_summary">يستبدل الفيديوهات الموسيقية الرسمية في قائمة الانتظار بالأغنية المطابقة. يتطلب تفعيل إعداد التطبيق «عدم تشغيل الفيديوهات الموسيقية». تبقى المقاطع التي لا يوجد لها تطابق تام دون تغيير</string>
 </resources>

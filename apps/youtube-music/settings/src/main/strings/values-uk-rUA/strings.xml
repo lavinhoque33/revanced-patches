@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Додати кнопку наступне у мініплеєр</string>
     <string name="add_miniplayer_next_button_summary">Додає кнопку наступного треку у мініплеєр</string>
@@ -896,4 +897,6 @@
     <string name="theme_entry_material_you_secondary">Material You - Вторинний</string>
     <string name="theme_entry_material_you_tertiary">Material You - Третинний</string>
     <string name="theme_entry_modern_youtube">Сучасний YouTube</string>
+    <string name="auto_song_version">Завжди відтворювати версію пісні</string>
+    <string name="auto_song_version_summary">Замінює офіційні кліпи в черзі відповідними піснями. Потрібно ввімкнути налаштування додатка «Не відтворювати музичні відео». Треки без точного збігу залишаються без змін</string>
 </resources>

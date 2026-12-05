@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Ajouter un bouton \'Suivant\' sur le minilecteur</string>
     <string name="add_miniplayer_next_button_summary">Ajoute le bouton \'Suivant\' sur le minilecteur</string>
@@ -893,4 +894,6 @@ L\'identifiant de la vidéo que vous regardez est envoyé à l\'API de Return Yo
     <string name="theme_entry_material_you_secondary">Ton matériel - secondaire</string>
     <string name="theme_entry_material_you_tertiary">Ton matériel-tertiaire</string>
     <string name="theme_entry_modern_youtube">YouTube Moderne</string>
+    <string name="auto_song_version">Toujours lire la version chanson</string>
+    <string name="auto_song_version_summary">Remplace les clips officiels dans la file par la chanson correspondante. Nécessite d’activer « Ne pas lire les clips musicaux » dans l’application. Les titres sans correspondance exacte restent inchangés</string>
 </resources>

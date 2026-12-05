@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">미니 플레이어 다음 재생 버튼 추가</string>
     <string name="add_miniplayer_next_button_summary">미니 플레이어에 다음 트랙 재생 버튼을 추가합니다</string>
@@ -908,4 +909,6 @@ YouTube Music의 검색 및 설정과 같은 활동은 공개되지 않으므로
     <string name="theme_entry_material_you_secondary">Material You - 2차</string>
     <string name="theme_entry_material_you_tertiary">Material You - 3차</string>
     <string name="theme_entry_modern_youtube">모던 스타일 YouTube</string>
+    <string name="auto_song_version">항상 노래 버전 재생</string>
+    <string name="auto_song_version_summary">대기열의 공식 뮤직 비디오를 일치하는 노래로 바꿉니다. 앱의 뮤직 비디오 재생 안 함 설정을 켜야 합니다. 정확히 일치하는 노래가 없으면 변경하지 않습니다</string>
 </resources>

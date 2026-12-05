@@ -200,7 +200,10 @@ val snackBarComponentsPatch = patch(SNACK_BAR_COMPONENTS.title) {
             </drawable>""".trimIndent().encodeToByteArray(),
         )
         runtimePlaylistShape("playlist_entry_point_corner_drawable", "Playlist")
-        runtimePlaylistShape("playlist_entry_point_rounded_drawable", "RoundedPlaylist")
+        val roundedPlaylist = "playlist_entry_point_rounded_drawable"
+        if (resources.exists("drawable", roundedPlaylist)) {
+            runtimePlaylistShape(roundedPlaylist, "RoundedPlaylist")
+        }
         if (resources.exists("drawable", "media_picker_snackbar_rounded_corners_background")) {
             resources.editXml("drawable", "media_picker_snackbar_rounded_corners_background") {
                 val shape = findByTag("shape").single()

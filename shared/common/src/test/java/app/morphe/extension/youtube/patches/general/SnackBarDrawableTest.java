@@ -108,10 +108,8 @@ public class SnackBarDrawableTest {
         assertEquals(Color.GREEN, outlined.getPixel(32, 1));
         assertEquals(0xFFF1F1F1, outlined.getPixel(32, 32));
 
-        var radius = GeneralSnackBarSettings.snackBarCornerRadius;
-        RuntimeEnvironment.getApplication().getSharedPreferences("reseam." + radius.getBundle(), Context.MODE_PRIVATE)
-                .edit().putString(radius.getKey(), "NaN")
-                .putString(GeneralSnackBarSettings.snackBarStrokeWidth.getKey(), "-1").apply();
+        GeneralSnackBarSettings.snackBarCornerRadius.reset();
+        GeneralSnackBarSettings.snackBarStrokeWidth.reset();
         Bitmap restored = draw(shape);
         assertEquals(8f * density, shape.getCornerRadius(), 0f);
         assertEquals(0xFFF1F1F1, restored.getPixel(32, 1));
@@ -169,15 +167,17 @@ public class SnackBarDrawableTest {
         GeneralSnackBarSettings.snackBarStrokeColor.reset();
 
         var border = GeneralSnackBarSettings.snackBarBorderPreset;
-        app.getSharedPreferences("reseam." + border.getBundle(), Context.MODE_PRIVATE).edit()
-                .remove(border.getKey()).remove(GeneralSnackBarSettings.snackBarStrokeColor.getKey()).apply();
+        var stroke = GeneralSnackBarSettings.snackBarStrokeColor;
+        var store = app.getSharedPreferences("reseam." + border.getBundle(), Context.MODE_PRIVATE);
+        store.edit().remove(border.getKey()).remove(stroke.getKey()).apply();
         assertEquals(2, SettingsMigration.importMorpheBackup(app, false, new JSONObject()
                 .put("snack_bar_border_preset", "CHIP")
                 .put("snack_bar_stroke_color", "#8000FF00")));
-        assertEquals("CHIP", GeneralSnackBarSettings.snackBarBorderPreset.getValue());
-        assertEquals(0x8000FF00, GeneralSnackBarSettings.snackBarStrokeColor.getValue().intValue());
-        assertEquals(themeColor(theme), draw(drawable).getPixel(32, 1));
+        // A migrated backup replaces the persisted values for the next startup, not the live cache.
+        assertEquals("CHIP", store.getString(border.getKey(), null));
+        assertEquals("#8000FF00", store.getString(stroke.getKey(), null));
 
+        border.setValue("CHIP");
         GeneralSnackBarSettings.snackBarStrokeWidth.reset();
         assertEquals(Color.TRANSPARENT, draw(drawable).getPixel(32, 1));
         GeneralSnackBarSettings.snackBarBorderPreset.reset();

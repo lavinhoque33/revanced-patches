@@ -1,3 +1,18 @@
+## Unreleased
+
+### Features
+
+* **YouTube – Video effects:** The new **Video effects** patch, on by default, changes the colors of videos or adds
+  visual effects. Pick an effect in the new **Video effect** row of the player's gear menu or in **RVX → Video →
+  Video effects**: **Enhance** in three strengths, more contrast, sharpen, black and white, color blind assist,
+  and fun effects such as VHS tape, thermal camera and tiny planet. The effect is drawn on the video by the app's
+  own OpenGL video renderer, and choosing **Off** restores the original picture. **Edit video effects** changes
+  or deletes the effects and adds your own effects written in GLSL, and a broken effect shows the compiler errors
+  instead of changing the video. HDR videos keep their brightness, and videos with DRM are not changed. The gear
+  menu row can be hidden with **Show Video effect menu** in the player's flyout menu settings. This patch works
+  with YouTube 20.51 and newer and is skipped on older versions.
+  ([#132](https://github.com/lavinhoque33/revanced-patches/issues/132))
+
 ## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
 
 ### Features

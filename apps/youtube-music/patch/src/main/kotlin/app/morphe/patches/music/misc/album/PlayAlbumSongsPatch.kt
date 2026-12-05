@@ -20,13 +20,13 @@ import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.video.playerresponse.Hook
 import app.morphe.patches.music.video.playerresponse.addPlayerResponseMethodHook
 import app.morphe.patches.music.video.playerresponse.playerResponseMethodHookPatch
+import app.morphe.patches.shared.makePublic
 import app.morphe.patches.shared.misc.spoof.CreateStreamingDataFingerprintMatch5
-import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.ref
+import app.reseam.patch.field
 import app.reseam.patch.patch
 import app.reseam.patch.settings.enabledWhile
-import app.reseam.patch.types.FieldRef
 
 private val rows = SettingsRows()
 
@@ -42,18 +42,12 @@ val playAlbumSongsPatch = patch(MusicPatchStrings.playAlbumSongs) {
             log.warn("Play albums songs: no video-details duration field on this Music version. Skipping.")
             return@execute
         }
-        val id = FieldRef(details.type, "c", "Ljava/lang/String;")
-        // Run after the spoof dispatcher has waited on the replacement streams and resolved the song duration.
-        CreateStreamingDataFingerprintMatch5.next {
-            invokeStatic {
-                name("setStreamingData")
-                owner("Lapp/morphe/extension/shared/spoof/SpoofVideoStreamsPatch;")
-            }
-        }.after {
-            val video = thisObject.field(details)
-            whenNotNull(video) {
-                video.set(length, SpoofVideoStreamsPatch.resolvePlaybackLength(video.field(id), video.field(length)))
-            }
+        // Only the spoof dispatcher knows whether its replacement streams reached the player.
+        val duration = field(details.type, length.name, "J")
+        makePublic(duration)
+        SpoofVideoStreamsPatch.setPlaybackLength.implement {
+            param(0).cast(details.type).set(duration, param(1))
+            returnVoid()
         }
         SharedPreferencesGetBooleanFingerprint.before {
             whenTrue(PlayAlbumSongsPatch.ignoreDontPlayMusicVideoSetting(param(0))) { returnFalse() }

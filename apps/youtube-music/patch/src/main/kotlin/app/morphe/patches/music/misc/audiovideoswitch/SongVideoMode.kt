@@ -12,15 +12,13 @@ import app.reseam.patch.PatchRuntime
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
-import app.reseam.patch.dex.Opcode
-import app.reseam.patch.dex.descriptor
 import app.reseam.patch.dex.methodRef
-import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.point
+import app.reseam.patch.reserveLocal
 
 private const val HOLDER = $$"Lapp/morphe/extension/music/patches/misc/EnableAudioVideoSwitchPatch$ModeHolder;"
 private const val OBJECT = "Ljava/lang/Object;"
@@ -37,19 +35,15 @@ private val press = method("Music Song/Video owner press") {
 
 internal fun PatchRuntime.prepareSongVideoMode(): () -> Unit {
     val type = modeEnum.owner
-    val setter = method("Music live Song/Video mode setter") {
-        params(type)
-        returns("V")
-        custom {
-            !isStatic && classDef.descriptor != type && instructions.size <= 16 &&
-                instructions.filter { it.opcode == Opcode.INVOKE_VIRTUAL || it.opcode == Opcode.INVOKE_INTERFACE }
-                    .singleOrNull()?.methodRef?.let { it.parameterTypes == listOf(OBJECT) && it.returnType == "V" } == true &&
-                classDef.methods.any { !it.isStatic && it.parameterTypes.isEmpty() && it.returnType == type }
-        }
+    val pressBody = press.method
+    val setter = pressBody.instructions.mapNotNull { it.methodRef }.single {
+        it.parameterTypes == listOf(type) && it.returnType == "V"
     }
-    val holder = klass(setter.owner)
-    val getter = holder.classDef.methods.single { !it.isStatic && it.parameterTypes.isEmpty() && it.returnType == type }
-    val nativeGate = checkNotNull(press.method.instructions.first().methodRef)
+    val getter = pressBody.instructions.mapNotNull { it.methodRef }.single {
+        it.definingClass == setter.definingClass && it.parameterTypes.isEmpty() && it.returnType == type
+    }
+    val holder = klass(setter.definingClass)
+    val nativeGate = checkNotNull(pressBody.instructions.first().methodRef)
     check(nativeGate.definingClass == press.owner && nativeGate.proto == "()Z")
     val owner = klass(press.owner)
     val gate = owner.method(nativeGate.name, nativeGate.proto)
@@ -60,31 +54,35 @@ internal fun PatchRuntime.prepareSongVideoMode(): () -> Unit {
         calls { owner(press.owner); name(press.method.name); params(); returns("V") }
         custom { $$"Landroid/view/View$OnClickListener;" in classDef.interfaces }
     }
-    val ownerRead = listener.point {
-        opcode(Opcode.IGET_OBJECT)
-        field { type(press.owner) }
+    val nativePress = listener.point {
+        invokeVirtual { owner(press.owner); name(pressBody.name); params(); returns("V") }
     }
-    ownerRead.index
+    nativePress.index
     return {
         holder.classDef.addInterface(HOLDER)
-        holder.addMethod("rvxMode", "()$OBJECT") { returnValue(thisObject.call(getter.target())) }
+        holder.addMethod("rvxMode", "()$OBJECT") {
+            returnValue(thisObject.call(holder.method(getter.name, getter.proto)))
+        }
         holder.addMethod("rvxSetMode", "($OBJECT)V") {
-            thisObject.call(setter, param(0).cast(type))
+            thisObject.call(holder.method(setter.name, setter.proto), param(0).cast(type))
             returnVoid()
         }
         holder.classDef.methods.singleOrNull { it.name == "<init>" }?.target()?.after {
             EnableAudioVideoSwitchPatch.captureModeHolder(thisObject)
         }
-        setter.before { EnableAudioVideoSwitchPatch.captureModeHolder(thisObject) }
+        holder.method(setter.name, setter.proto).before {
+            EnableAudioVideoSwitchPatch.captureModeHolder(thisObject)
+        }
 
         val bridge = owner.addMethod("rvxNativeSongVideoSwitchAvailable", "()Z") {
             returnValue(thisObject.call(gate))
         }
-        val viewType = ownerRead.field().owner
-        ownerRead.captureArgumentAs("pill", 1, viewType).captureAs("owner", press.owner).after {
+        val pill = listener.reserveLocal("songVideoPill", VIEW)
+        listener.before { local(pill).assign(param(0)) }
+        nativePress.captureArgumentAs("owner", 0, press.owner).before {
             whenTrue(EnableAudioVideoSwitchPatch.enabled()) {
                 val nativeAvailable = capture("owner").call(bridge)
-                whenTrue(EnableAudioVideoSwitchPatch.onPillClick(capture("pill").cast(VIEW), nativeAvailable)) {
+                whenTrue(EnableAudioVideoSwitchPatch.onPillClick(local(pill), nativeAvailable)) {
                     returnVoid()
                 }
             }

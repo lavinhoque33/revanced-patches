@@ -30,6 +30,7 @@ import app.reseam.patch.klass
 import app.reseam.patch.methodTarget
 import app.reseam.patch.point
 import app.reseam.patch.points
+import app.reseam.patch.reserveLocal
 
 private const val FORMAT_BRIDGE = "Lapp/morphe/extension/music/patches/MusicDrcSelection\$Format;"
 private const val LIST = "Ljava/util/List;"
@@ -139,19 +140,23 @@ private fun PatchRuntime.prepareSelector(abi: MusicDrcAbi): () -> Unit {
         return { filter.insertDrcCall(gate + 2, MusicDrcSelection.useStockFilter, list, stockEnabled) }
     }
 
-    // 9.45 has two eligibility paths; apply our policy after the final selector in either branch.
+    // In 9.45 each branch arrives at the same continuation with its final eligible list.
     val caller = selector.methods.single { m -> m.instructions.any { it.methodRef?.descriptor == filter.descriptor } }
-    val calls = methodTarget("expanded audio selector") { caller }.points {
-        where { methodRef?.descriptor == filter.descriptor }
-    }.all
-    check(calls.size == 2)
+    val expanded = methodTarget("expanded audio selector") { caller }
+    val calls = expanded.points { where { methodRef?.descriptor == filter.descriptor } }.all
+    check(calls.size == 2 && list == filter.registersSize - 3)
+    val join = calls.last().next { where { true } }
+    val jump = join.jumpSource()
+    check(jump.index in calls.first().index + 1 until calls.last().index &&
+        jump.instruction.opcode in setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32) &&
+        calls.first().instruction.invokeRegisters[1] == calls.last().instruction.invokeRegisters[1])
     return {
         filter.insertDrcCall(gate + 2, MusicDrcSelection.useStockDrcGate, stockEnabled)
+        val eligible = expanded.reserveLocal("eligibleAudioFormats", LIST)
         calls.forEach {
-            it.captureArgumentAs("eligible", 1, LIST).after {
-                MusicDrcSelection.selectEligibleFormats(capture("eligible"))
-            }
+            it.captureArgumentAs("eligible", 1, LIST).before { local(eligible).assign(capture("eligible")) }
         }
+        join.before { MusicDrcSelection.selectEligibleFormats(local(eligible)) }
     }
 }
 

@@ -285,8 +285,7 @@ public class SpoofVideoStreamsPatch {
         }
     }
 
-    @Export
-    public static long resolvePlaybackLength(String videoId, long stockLengthSeconds) {
+    private static long resolvePlaybackLength(String videoId, long stockLengthSeconds) {
         return resolvePlaybackLength(videoId, stockLengthSeconds, IS_YOUTUBE_MUSIC);
     }
 
@@ -295,6 +294,10 @@ public class SpoofVideoStreamsPatch {
         long length = getVideoLengthSeconds(videoId);
         return length > 0 ? length : stockLengthSeconds;
     }
+
+    /** Implemented by the Music patch on apps with a native video-details length field. */
+    @Export
+    public static void setPlaybackLength(Object videoDetails, long seconds) {}
 
     /** Whether the spoofing row takes changes: the built-in PoToken provider excludes it. */
     public static boolean isSpoofingAvailable() {
@@ -418,6 +421,8 @@ public class SpoofVideoStreamsPatch {
                 Objects.requireNonNull(StreamingDataFields.parsePlayerResponse(streamingData)));
         if (spoofedStreamingData == null) return;
         StreamingDataFields.setStreamingData(streamingDataHolder, spoofedStreamingData);
+        long length = resolvePlaybackLength(videoId, 0);
+        if (length > 0) setPlaybackLength(videoDetails, length);
 
         // The app player config tells how the video is played inline.
         Object appPlayerConfig = StreamingDataFields.playerConfig(playerResponse);

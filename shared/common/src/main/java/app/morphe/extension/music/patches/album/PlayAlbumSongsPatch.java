@@ -17,7 +17,6 @@ import androidx.annotation.GuardedBy;
 import androidx.annotation.Nullable;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -48,9 +47,16 @@ public class PlayAlbumSongsPatch {
     }
 
     /**
-     * An album track, identified the same way the player response identifies it.
+     * The album context for an ID and the recording resolved for that context.
+     * Access is guarded by {@link #albumTracks}.
      */
-    private record AlbumTrack(String playlistId) {
+    private static final class AlbumTrack {
+        final String playlistId;
+        @Nullable Song song;
+
+        AlbumTrack(String playlistId) {
+            this.playlistId = playlistId;
+        }
     }
 
     // YouTube Music album playlist ids share a stable "OLAK" prefix.
@@ -70,13 +76,7 @@ public class PlayAlbumSongsPatch {
     public static final long MAX_MILLISECONDS_TO_WAIT_FOR_ALBUM = 5000;
 
     /**
-     * Album track the song streams of each music video came from.
-     */
-    private static final Map<String, Song> songs = Collections.synchronizedMap(
-            Utils.createSizeRestrictedMap(NUMBER_OF_LAST_VIDEO_IDS_TO_TRACK));
-
-    /**
-     * Album position of the videos of the most recent player responses.
+     * Album context of the videos of the most recent player responses.
      */
     @GuardedBy("itself")
     private static final Map<String, AlbumTrack> albumTracks
@@ -85,7 +85,7 @@ public class PlayAlbumSongsPatch {
     private static final Collection<SubstitutionListener> substitutionListeners =
             new CopyOnWriteArrayList<>();
 
-    private static void ensureInstalled() {
+    static {
         StreamOrDetailsDataRequest.setVideoIdResolver(PlayAlbumSongsPatch::resolveVideoIdToFetch);
         SpoofVideoStreamsPatch.setVideoLengthResolver(PlayAlbumSongsPatch::songLengthSeconds);
     }
@@ -111,19 +111,17 @@ public class PlayAlbumSongsPatch {
     public static void newPlayerResponse(String videoId, String playlistId, int playlistIndex) {
         try {
             if (!isEnabled()) return;
-            ensureInstalled();
             if (playlistId == null || !playlistId.startsWith(YOUTUBE_MUSIC_ALBUM_PREFIX)) {
-                forgetSubstitution(videoId, playlistId);
+                forgetSubstitution(videoId);
                 return;
             }
 
-            AlbumTrack track = new AlbumTrack(playlistId);
             synchronized (albumTracks) {
-                if (track.equals(albumTracks.get(videoId))) {
-                    return;
-                }
-                albumTracks.put(videoId, track);
+                AlbumTrack current = albumTracks.get(videoId);
+                if (current != null && current.playlistId.equals(playlistId)) return;
+                albumTracks.put(videoId, new AlbumTrack(playlistId));
             }
+            StreamOrDetailsDataRequest.discardMusicPlaybackRequest(videoId);
 
             // Runs before the app requests the streams of this video, which is what gives the
             // album fetch a head start and lets every later track of the album resolve instantly.
@@ -157,14 +155,11 @@ public class PlayAlbumSongsPatch {
      * Stops serving the song of an album to a video that is now played outside of that album,
      * which otherwise keeps the music video replaced until the app is restarted.
      */
-    private static void forgetSubstitution(String videoId, String playlistId) {
+    private static void forgetSubstitution(String videoId) {
         synchronized (albumTracks) {
-            AlbumTrack track = albumTracks.get(videoId);
-            // The same album can build the player parameter again without a position,
-            // and that is still the album playing rather than the music video itself.
-            if (track == null || track.playlistId().equals(playlistId)) return;
-            albumTracks.remove(videoId);
+            if (albumTracks.remove(videoId) == null) return;
         }
+        StreamOrDetailsDataRequest.discardMusicPlaybackRequest(videoId);
         Logger.printDebug(() -> "No longer playing the song version of: " + videoId);
     }
 
@@ -174,7 +169,10 @@ public class PlayAlbumSongsPatch {
     @Nullable
     public static Song getSong(@Nullable String videoId) {
         if (videoId == null || !isEnabled()) return null;
-        return songs.get(videoId);
+        synchronized (albumTracks) {
+            AlbumTrack track = albumTracks.get(videoId);
+            return track == null ? null : track.song;
+        }
     }
 
     /**
@@ -215,7 +213,7 @@ public class PlayAlbumSongsPatch {
         }
         if (track == null) return videoId;
 
-        Song song = AutoSongVersionPatch.resolveAlbumSong(videoId, track.playlistId());
+        Song song = AutoSongVersionPatch.resolveAlbumSong(videoId, track.playlistId);
         if (song == null) {
             Logger.printDebug(() -> "Official song not found, videoId: " + videoId);
             return videoId;
@@ -225,7 +223,10 @@ public class PlayAlbumSongsPatch {
             return videoId;
         }
 
-        songs.put(videoId, song);
+        synchronized (albumTracks) {
+            if (albumTracks.get(videoId) != track) return videoId;
+            track.song = song;
+        }
         return song.getVideoId();
     }
 }

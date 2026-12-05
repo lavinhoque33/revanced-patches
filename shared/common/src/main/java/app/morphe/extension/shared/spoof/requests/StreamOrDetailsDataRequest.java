@@ -389,6 +389,10 @@ public class StreamOrDetailsDataRequest {
         return resolveVideoIdToFetch(videoId);
     }
 
+    /** The same app video ID needs fresh streams when its Music album context changes. */
+    public static void discardMusicPlaybackRequest(String videoId) {
+        if (IS_YOUTUBE_MUSIC) streamCache.remove(videoId);
+    }
 
     private StreamOrDetailsDataRequest(@Nullable Route.CompiledRoute endpoint,
                                        String videoId, boolean isInline, Map<String, String> playerHeaders) {

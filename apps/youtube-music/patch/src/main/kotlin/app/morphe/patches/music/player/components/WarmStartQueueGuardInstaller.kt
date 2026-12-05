@@ -11,6 +11,7 @@ import app.morphe.patches.music.utils.queue.target
 import app.reseam.patch.CodeScope
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.ValueRef
+import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.AccessFlags
@@ -70,7 +71,7 @@ internal fun PatchRuntime.installWarmStartQueueGuard() {
             ?.fieldRef?.takeIf { it.fieldType == call.parameterTypes[0] } ?: return@mapNotNull null
         call to mode
     }.last()
-    val checkEmpty = resolveEmptyQueueCheck(responseType)
+    val checkEmpty = resolveEmptyQueueCheck(callback.descriptor, responseType)
 
     // Stock's finish helper clears its outstanding request before we start the paused local restore.
     val savedThis = finish.reserveLocal("queueRestoreReceiver", callback.descriptor)
@@ -105,7 +106,10 @@ internal fun PatchRuntime.installWarmStartQueueGuard() {
     }
 }
 
-private fun PatchRuntime.resolveEmptyQueueCheck(responseType: String): CodeScope.(ValueRef) -> ValueRef {
+private fun PatchRuntime.resolveEmptyQueueCheck(
+    callbackType: String,
+    responseType: String,
+): CodeScope.(ValueRef) -> ValueRef {
     val sites = emptyChecks.all.map { target ->
         val code = target.method.instructions
         code.take(code.indexOfFirst { it.stringValue == EMPTY })
@@ -133,9 +137,13 @@ private fun PatchRuntime.resolveEmptyQueueCheck(responseType: String): CodeScope
     val holder = (factoryIndex - 1 downTo 0).firstNotNullOf { code[it].fieldRef?.takeIf { f ->
         code[it].opcode == Opcode.IGET_OBJECT && f.definingClass == responseType
     } }
-    return { response ->
-        // The successful fetch callback only applies non-null response objects.
-        callStatic(factory.definingClass, factory.name, factory.proto, response.field(holder))
-            .field(entries).callInterface("Ljava/util/List;", "isEmpty", "()Z")
+    val helper = klass(callbackType).addMethod("rvxIsServerQueueEmpty", "($responseType)Z",
+        AccessFlags.PRIVATE or AccessFlags.STATIC) {
+        val response = param(0)
+        whenNull(response) { returnTrue() }
+        val queue = callStatic(factory.definingClass, factory.name, factory.proto, response.field(holder))
+        whenNull(queue) { returnTrue() }
+        returnValue(queue.field(entries).callInterface("Ljava/util/List;", "isEmpty", "()Z"))
     }
+    return { response -> call(helper, response) }
 }

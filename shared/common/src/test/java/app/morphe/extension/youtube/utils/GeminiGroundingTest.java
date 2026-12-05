@@ -6,7 +6,6 @@
  */
 package app.morphe.extension.youtube.utils;
 
-import app.morphe.extension.youtube.settings.GeminiSettings;
 import static org.junit.Assert.*;
 
 import android.content.pm.PackageInfo;
@@ -26,7 +25,10 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import app.morphe.extension.shared.settings.SettingsMigrationTest;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.settings.GeminiSettings;
+import app.reseam.runtime.Reseam;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 28)
@@ -34,6 +36,8 @@ public class GeminiGroundingTest {
     @Before
     public void setUp() throws Exception {
         var application = RuntimeEnvironment.getApplication();
+        SettingsMigrationTest.installSettingsAssets(application);
+        Reseam.init(application);
         PackageInfo packageInfo = new PackageInfo();
         packageInfo.packageName = application.getPackageName();
         packageInfo.versionName = "21.45.90";

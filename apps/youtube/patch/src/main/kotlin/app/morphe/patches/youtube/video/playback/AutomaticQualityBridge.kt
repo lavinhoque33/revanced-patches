@@ -59,13 +59,19 @@ internal fun ClassTarget.installAutomaticQualityBridge(fixedWrapper: MethodTarge
         } == true
     }
     val directCall = calls.singleOrNull { it.methodRef?.parameterTypes == listOf(presetEnum) }
-    val eventType = nativeMethod.instructions.firstNotNullOfOrNull { instruction ->
-        instruction.methodRef?.takeIf {
-            instruction.opcode == Opcode.INVOKE_DIRECT && it.name == "<init>" && it.parameterTypes == listOf(presetEnum)
-        }?.definingClass
+    // The queued path passes the constructed preset event through its common interface,
+    // not the concrete constructor type. Follow the event register to the dispatch.
+    val presetEvent = nativeMethod.instructions.singleOrNull { instruction ->
+        instruction.opcode == Opcode.INVOKE_DIRECT && instruction.methodRef?.let {
+            it.name == "<init>" && it.parameterTypes == listOf(presetEnum)
+        } == true
     }
-    val eventCall = eventType?.let { type -> calls.singleOrNull { it.methodRef?.parameterTypes == listOf(type) } }
-    val dispatch = directCall != null && if (eventType == null) calls.size == 1 else calls.size == 2 && eventCall != null
+    val eventRegister = presetEvent?.invokeRegisters?.firstOrNull()
+    val eventCall = eventRegister?.let { register ->
+        calls.singleOrNull { it != directCall && it.invokeRegisters?.getOrNull(1) == register }
+    }
+    val dispatch = directCall != null &&
+        if (presetEvent == null) calls.size == 1 else calls.size == 2 && eventCall != null
 
     if (native.descriptor !in observedPresetMethods.values) {
         observedPresetMethods.add(native.descriptor)

@@ -1,5 +1,5 @@
 /*
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
  *
@@ -166,12 +166,23 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
 
     private static final String SHORTS_PAUSED_STATE_BUTTON_PATH = "|ScrollableContainerType|ContainerType|button.e";
 
+    /**
+     * YouTube 21 shows each button of the paused state as its own element, a direct child of the scrolling
+     * carousel that holds the row. The path of such a button ends with the carousel's scroller. The path of
+     * the carousel itself and of the elements inside a button does not. The scroller path is also the path of
+     * one more element, whose buffer holds every button: see {@link #holdsOnePausedStateButton(byte[])}.
+     */
+    private static final String SHORTS_PAUSED_STATE_CAROUSEL_PATH = "|reel_carousel.";
+    private static final String SHORTS_PAUSED_STATE_SCROLLER_PATH_END = "|ScrollableContainerType|";
+
     private final StringFilterGroup autoDubbedLabel;
     private final StringFilterGroup subscribeButton;
     private final StringFilterGroup joinButton;
     private final StringFilterGroup pausedOverlayButtons;
+    private final StringFilterGroup lensPausedState;
     private final StringFilterGroup metaPanelButton;
     private final ByteArrayFilterGroupList pausedOverlayButtonsGroupList = new ByteArrayFilterGroupList();
+    private final ByteArrayFilterGroup pausedStateButtonElement = new ByteArrayFilterGroup(null, "button.e");
 
     private final StringFilterGroup suggestedAction;
     private final ByteArrayFilterGroupList suggestedActionsGroupList = new ByteArrayFilterGroupList();
@@ -198,8 +209,13 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
 
         pausedOverlayButtons = new StringFilterGroup(
                 null,
-                "lens_paused_state",
                 "shorts_paused_state"
+        );
+
+        // Newer versions show the Lens button as its own pill above the pause button.
+        lensPausedState = new StringFilterGroup(
+                null,
+                "lens_paused_state"
         );
 
         StringFilterGroup channelBar = new StringFilterGroup(
@@ -331,7 +347,7 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
         if (IS_20_22_OR_GREATER) {
             addPathCallbacks(
                     suggestedAction, joinButton, subscribeButton, metaPanelButton,
-                    pausedOverlayButtons, autoDubbedLabel, channelBar, videoLinkLabel,
+                    pausedOverlayButtons, lensPausedState, autoDubbedLabel, channelBar, videoLinkLabel,
                     videoTitle, reelSoundMetadata, infoPanel, liveHeader, livePreview,
                     previewComment, soundButton, stickers, likeButton, saveButton, shortsCommentsPanel,
                     likeFountain, shortsActionBar
@@ -339,7 +355,7 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
         } else {
             addPathCallbacks(
                     suggestedAction, actionButton, joinButton, subscribeButton, metaPanelButton,
-                    pausedOverlayButtons, autoDubbedLabel, channelBar, videoLinkLabel,
+                    pausedOverlayButtons, lensPausedState, autoDubbedLabel, channelBar, videoLinkLabel,
                     videoTitle, reelSoundMetadata, infoPanel, liveHeader, livePreview,
                     previewComment, soundButton, stickers, likeButton, saveButton, shortsCommentsPanel,
                     likeFountain, shortsActionBar
@@ -397,15 +413,19 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
         pausedOverlayButtonsGroupList.addAll(
                 new ByteArrayFilterGroup(
                         ShortsPlayerComponentsSettings.hideShortsTrendsButton,
+                        "id.ui.shorts_paused_state.trends_button",
+                        "yt_outline_experimental_trending_",
                         "yt_outline_fire_"
                 ),
                 new ByteArrayFilterGroup(
                         ShortsPlayerComponentsSettings.hideShortsShoppingButton,
+                        "yt_outline_experimental_bag_",
                         "yt_outline_bag_"
                 ),
                 // Lens is hidden by itself, independent of the setting that hides all paused overlay buttons.
                 new ByteArrayFilterGroup(
                         ShortsPlayerComponentsSettings.hideShortsLensButton,
+                        "id.ui.shorts_paused_state.lens_button",
                         "yt_outline_google_lens_",
                         "yt_outline_experimental_google_lens_",
                         "yt_outline_lens_"
@@ -485,6 +505,48 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
         return true;
     }
 
+    /**
+     * The Lens pill above the pause button is one element, so no buffer or path check is needed.
+     */
+    private static boolean isLensPausedStateFiltered() {
+        return ShortsPlayerComponentsSettings.hideShortsLensButton.getValue()
+                || ShortsPlayerComponentsSettings.hideShortsPausedOverlayButtons.getValue();
+    }
+
+    private static boolean isPausedStateScrollerPath(String path) {
+        return StringUtils.contains(path, SHORTS_PAUSED_STATE_CAROUSEL_PATH)
+                && StringUtils.endsWith(path, SHORTS_PAUSED_STATE_SCROLLER_PATH_END);
+    }
+
+    /**
+     * One element of the scroller holds the buffer of every button, and filtering it hides the whole row.
+     * Only the buffer of a single button, which has one button element, is searched.
+     */
+    private boolean holdsOnePausedStateButton(byte[] bytes) {
+        int first = pausedStateButtonElement.check(bytes).getMatchedIndex();
+
+        return first >= 0 && pausedStateButtonElement.check(bytes, first + 1).getMatchedIndex() < 0;
+    }
+
+    private boolean isPausedStateFiltered(String path, Buffer buffer) {
+        if (ShortsPlayerComponentsSettings.hideShortsPausedOverlayButtons.getValue()) {
+            return true;
+        }
+
+        if (StringUtils.contains(path, SHORTS_PAUSED_STATE_BUTTON_PATH)) {
+            return pausedOverlayButtonsGroupList.check(buffer.get()).isFiltered();
+        }
+
+        // The elements inside a button are already covered by the button.
+        if (!isPausedStateScrollerPath(path)) {
+            return false;
+        }
+
+        byte[] bytes = buffer.get();
+
+        return holdsOnePausedStateButton(bytes) && pausedOverlayButtonsGroupList.check(bytes).isFiltered();
+    }
+
     private boolean isActionBarButtonFiltered(String path, String buttonIdentity) {
         return shortsActionButton.check(path).isFiltered()
                 && shortsActionButtonGroupList.check(buttonIdentity).isFiltered();
@@ -526,13 +588,12 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
             return suggestedActionsGroupList.check(buffer.get()).isFiltered();
         }
 
+        if (matchedGroup == lensPausedState) {
+            return isLensPausedStateFiltered();
+        }
+
         if (matchedGroup == pausedOverlayButtons) {
-            if (ShortsPlayerComponentsSettings.hideShortsPausedOverlayButtons.getValue()) {
-                return true;
-            } else if (StringUtils.contains(path, SHORTS_PAUSED_STATE_BUTTON_PATH)) {
-                return pausedOverlayButtonsGroupList.check(buffer.get()).isFiltered();
-            }
-            return false;
+            return isPausedStateFiltered(path, buffer);
         }
 
         return true;
@@ -570,13 +631,12 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
             return suggestedActionsGroupList.check(buffer.get()).isFiltered();
         }
 
+        if (matchedGroup == lensPausedState) {
+            return isLensPausedStateFiltered();
+        }
+
         if (matchedGroup == pausedOverlayButtons) {
-            if (ShortsPlayerComponentsSettings.hideShortsPausedOverlayButtons.getValue()) {
-                return true;
-            } else if (StringUtils.contains(path, SHORTS_PAUSED_STATE_BUTTON_PATH)) {
-                return pausedOverlayButtonsGroupList.check(buffer.get()).isFiltered();
-            }
-            return false;
+            return isPausedStateFiltered(path, buffer);
         }
 
         return true;

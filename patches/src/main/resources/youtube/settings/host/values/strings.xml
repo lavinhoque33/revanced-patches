@@ -459,8 +459,8 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_live_chat_gift_animation_and_cards_summary_off">Gift animations and cards in live chat are shown</string>
     <string name="morphe_hide_live_chat_gift_animation_and_cards_summary_on">Gift animations and cards in live chat are hidden</string>
     <string name="morphe_hide_live_chat_gift_animation_and_cards_title">Hide gift animations and cards</string>
-    <string name="morphe_hide_live_chat_gift_button_summary_off">Gift button in live chat is shown</string>
-    <string name="morphe_hide_live_chat_gift_button_summary_on">Gift button in live chat is hidden</string>
+    <string name="morphe_hide_live_chat_gift_button_summary_off">Gift and Super Chat ($) buttons next to the live chat message box are shown</string>
+    <string name="morphe_hide_live_chat_gift_button_summary_on">Gift and Super Chat ($) buttons next to the live chat message box are hidden</string>
     <string name="morphe_hide_live_chat_gift_button_title">Hide gift button</string>
     <string name="morphe_hide_live_menu_title">Hide Live menu</string>
     <string name="morphe_hide_live_streams_summary">Hides videos that are live now in the home feed and search results</string>

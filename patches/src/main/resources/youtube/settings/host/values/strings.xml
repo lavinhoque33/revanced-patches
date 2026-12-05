@@ -767,6 +767,8 @@ Not used while Unlock queue or Premium-style queue is on"</string>
     <string name="morphe_settings_new_indicator_days_summary">Maximum number of days new settings and options are highlighted. Dots fade after viewing</string>
     <string name="morphe_settings_new_indicator_days_title">Highlight new settings</string>
     <string name="morphe_shorts_download_flyout_title">Download</string>
+    <string name="morphe_show_full_video_title_summary">Shows long video titles below the player on two lines instead of one</string>
+    <string name="morphe_show_full_video_title_title">Show full video title</string>
     <string name="morphe_skip_silence_minimum_pause_summary">Only pauses at least this long are shortened. Takes effect when the next video starts</string>
     <string name="morphe_skip_silence_minimum_pause_title">Minimum pause length</string>
     <string name="morphe_skip_silence_summary">Automatically skips silent pauses in video audio</string>

@@ -804,6 +804,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final EnumSetting<VideoActionBarLayout> VIDEO_ACTION_BAR_LAYOUT = new EnumSetting<>(
             "morphe_video_action_bar_layout", VideoActionBarLayout.DEFAULT, true,
             "morphe_video_action_bar_layout_user_dialog_message");
+    public static final BooleanSetting SHOW_FULL_VIDEO_TITLE = new BooleanSetting("morphe_show_full_video_title", FALSE);
     public static final StringSetting INNERTUBE_COLD_CONFIG_DATA = new StringSetting("revanced_innertube_cold_config_data", "", false, false);
     public static final StringSetting INNERTUBE_COLD_HASH_DATA = new StringSetting("revanced_innertube_cold_hash_data", "", false, false);
 

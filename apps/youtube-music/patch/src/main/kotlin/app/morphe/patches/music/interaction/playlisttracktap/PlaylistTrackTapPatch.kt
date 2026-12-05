@@ -68,11 +68,14 @@ val playlistTrackTapPatch = patch(MusicPatchStrings.playlistTrackTapAction) {
         val staticFields = code.drop(intWrites[1] + 1).filter { it.opcode == Opcode.SGET_OBJECT }
         val commandDefault = checkNotNull(staticFields[0].fieldRef)
         val watchExtension = checkNotNull(staticFields[1].fieldRef)
-        val set = code.asSequence().mapNotNull { it.methodRef }.single {
-            it.returnType == "V" && it.parameterTypes == listOf(watchExtension.fieldType, OBJECT)
+        // The generated extension field has a narrower type than the base descriptor
+        // accepted by the protobuf builder's get/set methods.
+        val set = code.drop(intWrites[1] + 1).asSequence().mapNotNull { it.methodRef }.single {
+            it.returnType == "V" && it.parameterTypes.size == 2 &&
+                it.parameterTypes[0].startsWith("L") && it.parameterTypes[1] == OBJECT
         }
         val get = klass(set.definingClass).classDef.methods.single {
-            it.info.proto == "(${watchExtension.fieldType})$OBJECT"
+            it.info.proto == "(${set.parameterTypes.first()})$OBJECT"
         }
         val instance = FieldRef(builderType, "instance", message)
         val add = if (is_7_25_or_greater) QueueAddEndpointCommandFingerprint else LegacyQueueAddEndpointCommandFingerprint

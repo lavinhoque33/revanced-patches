@@ -42,8 +42,12 @@ private val clockAbis = mapOf(
 )
 private val next = method("A–B repeat gapless advance") { returns("V"); params(); strings("gapless.seek.next") }
 private val load = method("A–B repeat load") { returns("V"); stringsStartingWith("MedialibPlayer.loadVideo(") }
-private val stop = method("A–B repeat stop") { strings("MedialibPlayer.stopVideo()") }
-private val skip = method("A–B repeat skip") { strings("MedialibPlayer.playNextInQueue()") }
+private val stop = method("A–B repeat stop") {
+    stringsStartingWith("MedialibPlayer.stopVideo()")
+}
+private val skip = method("A–B repeat skip") {
+    stringsStartingWith("MedialibPlayer.playNextInQueue()")
+}
 private val rows = SettingsRows()
 
 val repeatSectionPatch = patch(MusicPatchStrings.abRepeat) {

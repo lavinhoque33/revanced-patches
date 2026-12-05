@@ -67,7 +67,12 @@ internal fun PatchRuntime.resolveManualQueue(enqueue: Method, resolver: Method):
     val executorWord = checkNotNull(subscribe.instruction.invokeRegisters).lastIndex
     val success = callback.target()
     val commit = success.point {
-        invokeVirtual { owner(storage.laneType); name("addAll"); params("I", COLLECTION); returns("Z") }
+        where {
+            methodRef?.let {
+                it.definingClass == storage.laneType && it.name == "addAll" &&
+                    it.parameterTypes == listOf("I", COLLECTION) && it.returnType == "Z"
+            } == true
+        }
     }
     check(callback.instructions[commit.index + 1].opcode != Opcode.MOVE_RESULT)
     return ManualNativeQueue(mode) {

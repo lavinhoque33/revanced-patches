@@ -46,6 +46,7 @@ public final class ManualQueue {
 
     private ManualQueue() {}
 
+    @Export
     public static boolean enabled() {
         return PlayerSettings.fifoAddToQueue.getValue();
     }

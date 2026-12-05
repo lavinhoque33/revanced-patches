@@ -1,7 +1,7 @@
 /*
  * Copyright 2026 Morphe.
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.patches.youtube.misc.privacy.ghostplay
@@ -23,6 +23,7 @@ import app.morphe.patches.shared.misc.request.hasNativeMediaRequestHook
 import app.morphe.patches.shared.misc.request.hookBuildRequest
 import app.morphe.patches.shared.misc.request.hookMediaRequest
 import app.morphe.patches.shared.misc.request.mediaRequestPatch
+import app.morphe.patches.shared.settings.addTranslations
 import app.morphe.patches.shared.trackingurlhook.hookTrackingUrl
 import app.morphe.patches.shared.trackingurlhook.trackingUrlHookPatch
 import app.morphe.patches.youtube.YouTubePatchStrings
@@ -215,6 +216,8 @@ private fun PatchRuntime.addOverlayResources() {
     ).map { "morphe_ghost_play_$it.xml" }.toTypedArray())
     bundledResource("ghostplay", "strings.tsv").decodeToString().lineSequence().filter(String::isNotEmpty)
         .forEach { row -> resources.addString(row.substringBefore('	'), row.substringAfter('	')) }
+    // Languages with translated Ghost mode strings; they go in after the default strings they translate.
+    addTranslations("ghostplay", setOf("ja-rJP"))
     resources.addId("morphe_ghost_play_button")
     resources.addId("morphe_ghost_play_button_placeholder")
     fun id(type: String, name: String) = requireNotNull(resources.id(type, name))

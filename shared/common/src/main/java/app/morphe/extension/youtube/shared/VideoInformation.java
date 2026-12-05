@@ -311,6 +311,10 @@ public final class VideoInformation {
 
             // Try regular playback controller first, and it will not succeed if casting.
             if (overrideVideoTime(adjustedSeekTime)) {
+                if (adjustedSeekTime == 0 && videoLength - seekTime <= 500) {
+                    AlwaysRepeatPatch.pauseAfterRepeat();
+                }
+
                 GoogleVoiceOverTranslationPatch.onVideoSeeked();
                 return true;
             }

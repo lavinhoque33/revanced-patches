@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.patches.overlaybutton
 
 import app.morphe.extension.youtube.settings.PlayerButtonsSettings
@@ -5,14 +7,18 @@ import app.morphe.extension.youtube.settings.FeedVideoActionsSettings
 import android.graphics.ColorFilter
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.util.TypedValue
 import android.view.View
 import android.widget.ImageView
 import androidx.core.graphics.toColorInt
 import app.morphe.extension.shared.utils.Logger
+import app.morphe.extension.shared.utils.ResourceUtils
 import app.morphe.extension.shared.utils.Utils.showToastShort
+import app.morphe.extension.youtube.settings.PlayerIconSettings
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings
 import app.morphe.extension.youtube.shared.PlayerControlButton
 import app.morphe.extension.youtube.shared.RootView.isAdProgressTextVisible
+import app.morphe.extension.youtube.videoplayer.PlayerIcons
 import app.reseam.runtime.Export
 
 @Suppress("unused")
@@ -34,14 +40,23 @@ object AlwaysRepeatButton {
                 controlsViewGroup = controlsView,
                 imageViewButtonId = "revanced_always_repeat_button",
                 buttonVisibility = { isButtonEnabled() },
-                onClickListener = { view: View -> onClick(view) },
+                onClickListener = { view: View ->
+                    toggleRepeat()
+                    updateRepeatState(view as ImageView)
+                },
                 onLongClickListener = { view: View ->
-                    onLongClick(view)
+                    toggleRepeatPause()
+                    updateRepeatState(view as ImageView)
                     true
                 }
             )
-            instance?.changeSelected(selected = alwaysRepeat.value)
-            instance?.setColorFilter(selected = alwaysRepeatPause.value)
+            instance?.setStyledIcon(
+                iconName = "morphe_loop_video_button_off",
+                activatedIconName = "morphe_loop_video_button_on",
+                activatedState = android.R.attr.state_selected,
+                activatedTintColor = activatedTint(controlsView),
+            )
+            instance?.imageView()?.let(::updateRepeatState)
         } catch (ex: Exception) {
             Logger.printException({ "initializeButton failure" }, ex)
         }
@@ -79,45 +94,37 @@ object AlwaysRepeatButton {
                 && !isAdProgressTextVisible()
     }
 
-    private fun onClick(view: View) {
-        instance?.changeSelected(!view.isSelected)
+    @JvmStatic
+    fun activatedTint(view: View): Int? {
+        if (PlayerIconSettings.playerIconStyle.value == PlayerIcons.Style.CUSTOM.name) return null
+
+        val attr = ResourceUtils.getAttrIdentifier("ytCallToAction")
+        if (attr == 0) return null
+
+        val value = TypedValue()
+        if (!view.context.theme.resolveAttribute(attr, value, true)) return null
+        return value.data.takeIf { value.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT }
     }
 
-    private fun onLongClick(view: View) {
-        instance?.changeColorFilter()
-    }
-
-    private fun PlayerControlButton.changeColorFilter() {
-        val imageView: ImageView? = imageView()
-        if (imageView == null) return
-
-        imageView.isSelected = true
-        alwaysRepeat.value = true
-
-        val newValue: Boolean = !alwaysRepeatPause.value
-        alwaysRepeatPause.value = newValue
-        setColorFilter(imageView, newValue)
-    }
-
-    private fun PlayerControlButton.changeSelected(selected: Boolean) {
-        val imageView: ImageView? = imageView()
-        if (imageView == null) return
-
-        if (imageView.colorFilter === cf) {
+    @JvmStatic
+    fun toggleRepeat() {
+        if (alwaysRepeatPause.value) {
             showToastShort(YouTubeSettingsStrings.revancedOverlayButtonNotAllowedWarning)
             return
         }
-
-        imageView.isSelected = selected
-        alwaysRepeat.value = selected
+        alwaysRepeat.value = !alwaysRepeat.value
     }
 
-    private fun PlayerControlButton.setColorFilter(
-        imageView: ImageView? = imageView(),
-        selected: Boolean
-    ) {
-        if (selected) imageView?.colorFilter = cf
-        else imageView?.clearColorFilter()
+    @JvmStatic
+    fun toggleRepeatPause() {
+        alwaysRepeat.value = true
+        alwaysRepeatPause.value = !alwaysRepeatPause.value
+    }
+
+    @JvmStatic
+    fun updateRepeatState(imageView: ImageView) {
+        imageView.isSelected = alwaysRepeat.value
+        imageView.colorFilter = if (alwaysRepeatPause.value) cf else null
     }
 
 }

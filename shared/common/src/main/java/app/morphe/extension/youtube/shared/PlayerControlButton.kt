@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.shared
 
 import app.morphe.extension.youtube.settings.PlayerButtonsSettings
@@ -9,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.DrawableWrapper
+import android.graphics.drawable.StateListDrawable
 import android.view.View
 import android.widget.ImageView
 import app.morphe.extension.shared.utils.Logger
@@ -17,6 +20,7 @@ import app.morphe.extension.shared.utils.ResourceUtils
 import app.morphe.extension.shared.utils.Utils
 import app.morphe.extension.youtube.patches.player.PlayerPatch
 import app.morphe.extension.youtube.settings.YouTubeActivityHook
+import app.morphe.extension.youtube.videoplayer.PlayerIcons
 import java.lang.ref.WeakReference
 import androidx.core.graphics.createBitmap
 
@@ -109,6 +113,32 @@ class PlayerControlButton(
         imageView.setImageResource(
             ResourceUtils.getIdentifierOrThrow(selectedIconResourceName, ResourceType.DRAWABLE)
         )
+        applyIconShadow(imageView)
+    }
+
+    /** Changes the icon only when its configured style provides both requested glyphs. */
+    fun setStyledIcon(
+        iconName: String,
+        activatedIconName: String? = null,
+        activatedState: Int = android.R.attr.state_activated,
+        activatedTintColor: Int? = null,
+    ) {
+        Utils.verifyOnMainThread()
+        val imageView = activeButton() ?: return
+        val icon = PlayerIcons.styledDrawable(iconName) ?: return
+
+        if (activatedIconName == null) {
+            imageView.setImageDrawable(icon)
+        } else {
+            val activatedIcon = PlayerIcons.styledDrawable(activatedIconName)?.mutate() ?: return
+            if (activatedTintColor != null) activatedIcon.setTint(activatedTintColor)
+
+            imageView.setImageDrawable(StateListDrawable().apply {
+                addState(intArrayOf(activatedState), activatedIcon)
+                addState(intArrayOf(), icon)
+            })
+        }
+
         applyIconShadow(imageView)
     }
 

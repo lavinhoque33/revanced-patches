@@ -226,21 +226,26 @@ val snackBarComponentsPatch = patch(SNACK_BAR_COMPONENTS.title) {
 private const val SNACK_BAR_DRAWABLE = "app.morphe.extension.youtube.patches.general.SnackBarDrawable"
 
 private fun PatchRuntime.runtimePlaylistShape(name: String, subclass: String) {
-    // Copy the compiled children instead of rebuilding the host fill or geometry from guessed attributes.
+    val wrapper = """<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+        class="$SNACK_BAR_DRAWABLE\$$subclass"/>""".trimIndent().encodeToByteArray()
     for (file in resources.files("drawable", name)) {
         if (!file.path.endsWith(".xml")) continue
-        files.xml(file.path).use { stock ->
-            val rootAttrs = listOf("shape", "innerRadius", "innerRadiusRatio", "thickness", "thicknessRatio", "useLevel")
-            val wrapper = """<drawable xmlns:android="http://schemas.android.com/apk/res/android"
-                class="$SNACK_BAR_DRAWABLE\$$subclass"/>""".trimIndent()
-            resources.addFile("drawable", name, file.path, wrapper.encodeToByteArray(), file.qualifiers)
-            files.editXml(file.path) {
-                for (attribute in rootAttrs) {
-                    val key = "android:$attribute"
-                    stock.root[key]?.let { root[key] = it }
+        // XML handles are cached by path. Read the stock binary from a separate path before replacing it.
+        val stockPath = "${file.path}.rvx-stock"
+        files.copy(file.path, stockPath)
+        try {
+            files.xml(stockPath).use { stock ->
+                resources.addFile("drawable", name, file.path, wrapper, file.qualifiers)
+                files.editXml(file.path) {
+                    for (attribute in listOf("shape", "innerRadius", "innerRadiusRatio", "thickness", "thicknessRatio", "useLevel")) {
+                        val key = "android:$attribute"
+                        stock.root[key]?.let { root[key] = it }
+                    }
+                    for (child in stock.root.children) root.appendChild(adopt(child))
                 }
-                for (child in stock.root.children) root.appendChild(adopt(child))
             }
+        } finally {
+            files.delete(stockPath)
         }
     }
 }

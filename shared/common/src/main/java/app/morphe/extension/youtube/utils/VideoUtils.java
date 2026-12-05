@@ -390,7 +390,10 @@ public class VideoUtils extends IntentUtils {
                     mDialog.dismiss();
                 });
 
-        setAlertDialogThemeAndShow(builder);
+        AlertDialog dialog = setAlertDialogThemeAndShow(builder);
+
+        // The dialog is on screen but has not drawn yet; attach before the first frame.
+        if (GlassMenusPatch.isPatchIncluded()) GlassMenusPatch.onAlertDialog(dialog);
     }
 
     public static void showCustomLegacyPlaybackSpeedDialog(@NonNull Context context) {
@@ -673,8 +676,10 @@ public class VideoUtils extends IntentUtils {
                 // Append separator part with adjusted title color.
                 int separatorStart = spannableTitle.length();
                 spannableTitle.append(separatorPart);
+                // The dimmed color of an opaque dark menu vanishes on a bright video behind glass.
+                final float darkThemeFactor = GlassMenusPatch.isActive() ? 0.85f : 0.6f;
                 final int adjustedTitleForegroundColor = ThemeUtils.adjustColorBrightness(
-                        ThemeUtils.getAppForegroundColor(), 1.6f, 0.6f);
+                        ThemeUtils.getAppForegroundColor(), 1.6f, darkThemeFactor);
                 spannableTitle.setSpan(
                         new ForegroundColorSpan(adjustedTitleForegroundColor),
                         separatorStart,
@@ -834,7 +839,10 @@ public class VideoUtils extends IntentUtils {
                 }
             });
 
-            GlassMenusPatch.onSlideDialog(dialog);
+            if (GlassMenusPatch.isPatchIncluded()) {
+                GlassMenusPatch.onSlideDialog(dialog, mainLayout, context);
+            }
+
             dialog.show();
             return;
         } catch (Exception ex) {

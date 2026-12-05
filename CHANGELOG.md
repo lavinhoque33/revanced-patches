@@ -37,6 +37,8 @@
   message box, not only the gift button. It is in **RVX → Comments** (**RVX → Player → Comments** without
   **Settings sections**), off by default, and takes effect after a restart.
   ([#122](https://github.com/lavinhoque33/revanced-patches/issues/122))
+* **YouTube Music – Visual preferences icons:** The **Hide Explore shelf** row in **RVX → Feed** showed an empty
+  circle as its icon. It now shows the Explore compass, like **Hide Explore button**.
 
 ## [1.59.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.58.0...v1.59.0) (2026-12-03)
 

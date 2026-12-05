@@ -318,10 +318,12 @@ private fun hookShortsMenuItemFilter(): Boolean {
     if (iconRegister == titleRegister || iconRegister > 15 || titleRegister > 15) return false
 
     // The icon type number is the field that is read right before the icon type enum lookup.
-    val iconTypeFieldIndex = code.indexOfFirst {
-        it.opcode == Opcode.IGET && it.fieldRef?.let { field -> field.definingClass == iconType && field.fieldType == "I" } == true
-    }
-    if (iconTypeFieldIndex < 0 || code[iconTypeFieldIndex + 1].opcode != Opcode.INVOKE_STATIC) return false
+    // Other int fields of the icon, such as its presence bit field, are read by a different instruction.
+    val iconTypeFieldIndex = code.indices.firstOrNull { index ->
+        val isIconIntField = code[index].opcode == Opcode.IGET &&
+            code[index].fieldRef?.let { field -> field.definingClass == iconType && field.fieldType == "I" } == true
+        isIconIntField && code.getOrNull(index + 1)?.opcode == Opcode.INVOKE_STATIC
+    } ?: return false
     val iconTypeField = code[iconTypeFieldIndex].fieldRef ?: return false
 
     klass(iconType).apply {

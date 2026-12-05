@@ -310,6 +310,8 @@ private fun PatchRuntime.wrapAppIcons(icons: List<Pair<String, String>>) =
  * @return Whether the app has the icon. An icon the app does not have is left out.
  */
 private fun PatchRuntime.replaceAppIcon(appName: String, wrapper: String): Boolean {
+    if (!resources.exists("drawable", appName)) return false
+
     val iconFiles = resources.files("drawable", appName)
     if (iconFiles.isEmpty()) return false
 

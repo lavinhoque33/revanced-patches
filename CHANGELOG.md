@@ -27,6 +27,18 @@
   corners of the glass. The corners outside the rounded panel are clear now, with the live blur of the system, with
   the blurred copy of the screen when window blurs are off, and with the plain tint of Battery saver.
   ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
+* **YouTube – Settings sections:** In YouTube 21.45, the RVX row in YouTube's own settings now sits under its own
+  heading with the RVX name, as in the other versions. The heading was missing there, because that version builds
+  the headings of its settings from a class of its own.
+  ([#127](https://github.com/lavinhoque33/revanced-patches/issues/127))
+* **YouTube / YouTube Music – Settings sections:** The rows on the RVX main screen, such as **Comments** and
+  **Captions**, no longer show a summary below their title, like the other rows. The screens inside them keep
+  their summaries.
+  ([#127](https://github.com/lavinhoque33/revanced-patches/issues/127))
+* **YouTube / YouTube Music – Settings sections:** The search field that opens when you tap the search bar at the
+  top of the RVX settings now has the height and rounded corners of the bar, so the bar no longer gets shorter when
+  you tap it.
+  ([#127](https://github.com/lavinhoque33/revanced-patches/issues/127))
 
 ## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
 

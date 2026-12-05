@@ -2,7 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-02.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.misc;
@@ -122,7 +122,7 @@ final class SongVideoChooser {
             dialog.setOnDismissListener(ignored -> finished.countDown());
             shown.set(dialog);
             // The glass panel when glass menus are on, otherwise the dialog keeps its solid fill.
-            GlassMenusPatch.onSlideDialog(dialog);
+            if (GlassMenusPatch.isPatchIncluded()) GlassMenusPatch.onSlideDialog(dialog, layout, activity);
             dialog.show();
         } catch (Exception ex) {
             Logger.printException(() -> "Could not show the version chooser", ex);

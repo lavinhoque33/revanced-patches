@@ -8,7 +8,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.shared.patches.glassmenus;
@@ -219,31 +219,6 @@ public final class GlassMenusPatch {
                 || (attributes.gravity & Gravity.VERTICAL_GRAVITY_MASK) != Gravity.BOTTOM) return false;
 
         return GlassSurface.isThemeMenuColor(decor.getContext(), SolidColors.colorOf(decor.getBackground()));
-    }
-
-    public static void onSlideDialog(@Nullable Dialog dialog) {
-        if (dialog == null || !isActive()) return;
-
-        Window window = dialog.getWindow();
-        if (window == null) return;
-
-        View decor = window.getDecorView();
-        View panel = findSlidePanel(decor);
-        if (panel != null) onSlideDialog(dialog, panel, decor.getContext());
-    }
-
-    @Nullable
-    private static View findSlidePanel(View view) {
-        if (view.getBackground() instanceof android.graphics.drawable.ShapeDrawable shape
-                && Color.alpha(shape.getPaint().getColor()) == 255) return view;
-
-        if (view instanceof ViewGroup group) {
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View panel = findSlidePanel(group.getChildAt(i));
-                if (panel != null) return panel;
-            }
-        }
-        return null;
     }
 
     public static void onSlideDialog(@Nullable Dialog dialog, @Nullable View panel, Context context) {

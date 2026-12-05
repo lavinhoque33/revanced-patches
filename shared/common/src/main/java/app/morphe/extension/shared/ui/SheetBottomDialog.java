@@ -93,7 +93,7 @@ public class SheetBottomDialog {
         dialog.setAnimationDuration(animationDuration);
 
         if (GlassMenusPatch.isPatchIncluded()) {
-            GlassMenusPatch.onSlideDialog(dialog);
+            GlassMenusPatch.onSlideDialog(dialog, contentView, context);
         }
         return dialog;
     }

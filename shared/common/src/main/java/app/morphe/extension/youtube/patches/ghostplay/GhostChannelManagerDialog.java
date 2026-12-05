@@ -3,7 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/5197
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
@@ -90,7 +90,7 @@ public final class GhostChannelManagerDialog {
             Controller controller = new Controller(context, dialog);
             int insertIdx = Math.max(0, mainLayout.getChildCount() - 1);
             mainLayout.addView(controller.root, insertIdx);
-            GlassMenusPatch.onSlideDialog(dialog);
+            if (GlassMenusPatch.isPatchIncluded()) GlassMenusPatch.onSlideDialog(dialog, mainLayout, context);
             dialog.show();
         } catch (Exception ex) {
             Logger.printException(() -> "GhostChannelManagerDialog.show failure", ex);

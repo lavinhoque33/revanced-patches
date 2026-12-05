@@ -5,7 +5,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 
@@ -125,7 +125,9 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
             params("Landroid/graphics/Point;")
             returns("V")
         }.all.singleOrNull()
-        if (pointWriter != null) {
+        if (pointWriter == null) {
+            log.warn("Seekbar thumbnails: no concrete seekbar point writer; keeping native previews.")
+        } else {
             pointWriter.before { SeekbarThumbnailPreviewPatch.bindThumbnailCoordinates(thisObject, param(0)) }
             SeekbarHandlerOnTouchFingerprint.before {
                 val point = SeekbarThumbnailPreviewPatch.prepareThumbnailPreview(thisObject, param(0))

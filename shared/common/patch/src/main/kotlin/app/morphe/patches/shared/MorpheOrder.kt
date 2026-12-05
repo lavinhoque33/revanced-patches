@@ -45,7 +45,6 @@ import app.morphe.extension.youtube.patches.theme.bindings.StatusBarPatch
 import app.morphe.extension.youtube.patches.theme.bindings.ThemePatch
 import app.morphe.extension.youtube.patches.utils.bindings.FeedVideoCards
 import app.morphe.extension.youtube.patches.utils.bindings.PlayerTypeHookPatch
-import app.morphe.extension.youtube.patches.video.bindings.AdvancedVideoQualityMenuPatch
 import app.morphe.extension.youtube.patches.video.bindings.CustomPlaybackSpeedPatch
 import app.morphe.extension.youtube.patches.video.bindings.VideoQualityPatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.TranslationPlaybackController
@@ -119,7 +118,6 @@ private val placedOrder = listOf(
     PlayerPatch.onVideoDescriptionCreate,
     CustomActionsPatch.onFlyoutMenuCreate,
     CustomPlaybackSpeedPatch.onFlyoutMenuCreate,
-    AdvancedVideoQualityMenuPatch.onFlyoutMenuCreate,
     GeneralPatch.setSearchBarBackButtonActive,
     PlaylistPatch.clearBrowseId,
     FeedComponentsFilter.clearBrowseId,

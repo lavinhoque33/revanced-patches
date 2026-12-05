@@ -57,6 +57,7 @@ import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
 import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeChannelNamePatch
 import app.morphe.extension.youtube.patches.video.bindings.PlaybackSpeedPatch
 import app.morphe.extension.youtube.patches.video.bindings.VideoQualityPatch
+import app.morphe.patches.youtube.video.playback.installAutomaticQualityBridge
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.GoogleVoiceOverTranslationPatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.TranslationPlaybackController
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.VoiceOverTranslationPatch
@@ -784,6 +785,7 @@ private fun ClassTarget.implementVideoQualityMenuInterface(qualityType: String) 
         thisObject.call(setQualityMenuIndex, param(0).cast(qualityType))
         returnVoid()
     }
+    installAutomaticQualityBridge(setQualityMenuIndex)
 }
 
 /**

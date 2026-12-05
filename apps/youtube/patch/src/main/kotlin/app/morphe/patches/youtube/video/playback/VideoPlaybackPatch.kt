@@ -9,7 +9,6 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-12-04.
- * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.video.playback
@@ -40,7 +39,6 @@ import app.morphe.patches.youtube.layout.livering.clientSettingEndpointFingerpri
 import app.morphe.patches.youtube.utils.auth.authHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.Constants.COMPONENTS_PATH
-import app.morphe.patches.youtube.utils.extension.Constants.VIDEO_PATH
 import app.morphe.patches.youtube.utils.fix.litho.lithoLayoutPatch
 import app.morphe.patches.youtube.utils.fix.shortsplayback.shortsPlaybackPatch
 import app.morphe.patches.youtube.utils.flyoutmenu.flyoutMenuHookPatch
@@ -56,6 +54,8 @@ import app.morphe.patches.youtube.utils.playservice.is_21_11_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_17_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_20_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.morphe.patches.youtube.utils.proto.elementProtoParserHookPatch
+import app.morphe.patches.youtube.utils.proto.hookElement
 import app.morphe.patches.youtube.utils.recyclerview.recyclerViewTreeObserverHook
 import app.morphe.patches.youtube.utils.recyclerview.recyclerViewTreeObserverPatch
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
@@ -81,7 +81,6 @@ import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
-import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.descriptor
 import app.reseam.patch.field
@@ -93,11 +92,6 @@ import app.reseam.patch.points
 
 private const val PLAYBACK_SPEED_MENU_FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/PlaybackSpeedMenuFilter;"
-private const val VIDEO_QUALITY_MENU_FILTER_CLASS_DESCRIPTOR =
-    "$COMPONENTS_PATH/VideoQualityMenuFilter;"
-private const val EXTENSION_SHORTS_QUALITY_MENU_INTERFACE =
-    $$"$$VIDEO_PATH/AdvancedVideoQualityMenuPatch$ShortsQualityMenuInterface;"
-
 internal val opusCodecsPatch = baseOpusCodecsPatch()
 
 internal val customPlaybackSpeedHookPatch = customPlaybackSpeedPatch(
@@ -136,6 +130,7 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
         sharedResourceIdPatch,
         prioritizeVideoQualityPatch,
         fixProtoLibraryPatch,
+        elementProtoParserHookPatch,
         playbackStartDescriptorPatch,
     )
 
@@ -223,7 +218,7 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
         val videoQualitySettingMethod = getVideoQualitySettingFingerprint(VideoQualitySettingEnumFingerprint.owner)
         val advancedMenuField = VideoQualitySettingEnumFingerprintMatch1.field("advancedMenu")
         videoQualitySettingMethod.before {
-            whenTrue(VideoQualityPatch.useAdvancedVideoQualitySetting()) { returnValue(staticField(advancedMenuField)) }
+            whenTrue(VideoQualityPatch.useAdvancedVideoQualitySetting(param(0))) { returnValue(staticField(advancedMenuField)) }
         }
 
         // The server chooses the quality of SABR streams from the client ABR state sent with each request.
@@ -358,30 +353,57 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
             NewFlyoutMenuFeatureFlagFingerprint.forEach { point { literal(45712556L) }.insertLiteralOverride(false) }
         }
 
-        ShowVideoQualityQuickMenuFingerprint.forEach {
-            point {
-                opcode(Opcode.MOVE_RESULT)
-                then(within = 4) { opcode(Opcode.IF_NEZ) }
-                then(within = 4) { invoke(Opcode.INVOKE_VIRTUAL) { name("getSupportFragmentManager") } }
-            }.before {
-                whenTrue(AdvancedVideoQualityMenuPatch.showShortsQualityMenu()) { returnVoid() }
+        val qualityMenuInterface = AdvancedVideoQualityMenuPatch.QualityMenu.descriptor
+        val availableField = QualityMenuFingerprint.point {
+            opcode(Opcode.IGET_BOOLEAN)
+            field { owner(QualityMenuFingerprint.owner); type("Z") }
+        }.field()
+        QualityMenuClass.classDef.addInterface(qualityMenuInterface)
+        QualityMenuClass.addMethod("patch_isAvailable", "()Z") {
+            returnValue(thisObject.field(availableField))
+        }
+        QualityMenuClass.addMethod("patch_openAdvancedQualityMenu", "()V") {
+            thisObject.call(QualityMenuFingerprint, bool(true))
+            returnVoid()
+        }
+        QualityMenuFingerprint.before {
+            val menu = thisObject.cast(qualityMenuInterface)
+            whenTrue(AdvancedVideoQualityMenuPatch.openAvailableQualityMenu(menu, param(0))) { returnVoid() }
+            param(0).assign(AdvancedVideoQualityMenuPatch.openAdvancedQualityMenu(param(0)))
+        }
+        QualityMenuConstructor.point { invokeDirect { owner("Ljava/lang/Object;"); name("<init>") } }.after {
+            AdvancedVideoQualityMenuPatch.setQualityMenu(thisObject.cast(qualityMenuInterface), param(0))
+        }
+
+        hookElement(AdvancedVideoQualityMenuPatch.openQualityMenuOfPlayer)
+
+        val qualityList = QualityListStyle.all.singleOrNull()
+        if (qualityList == null) {
+            log.warn("The list of the video qualities keeps the style from the server: its code was not found.")
+        } else {
+            val ownerType = VideoQualityItemOnClickParentFingerprint.classDef.descriptor
+            qualityList.point {
+                opcode(Opcode.IPUT)
+                field { owner(ownerType); type("I") }
+            }.captureAs("qualityListStyle", "I").after {
+                val style = capture("qualityListStyle")
+                style.assign(AdvancedVideoQualityMenuPatch.getQualityListStyle(style))
             }
         }
 
-        val shortsQualityMenu = classTarget("ShortsQualityConstructorFingerprint class") {
-            ShortsQualityConstructorFingerprint.method.classDef
+        val qualityListView = QualityListMenuView.all.singleOrNull()
+        if (qualityListView == null) {
+            log.warn("The list of the video qualities has no drag handle: its code was not found.")
+        } else {
+            qualityListView.point {
+                invoke(Opcode.INVOKE_INTERFACE) {
+                    params("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", "Landroid/os/Bundle;")
+                    returns("Landroid/view/View;")
+                }
+            }.next { resultOf() }.captureAs("qualityListView").after {
+                AdvancedVideoQualityMenuPatch.addDragHandle(capture("qualityListView"))
+            }
         }
-        shortsQualityMenu.classDef.addInterface(EXTENSION_SHORTS_QUALITY_MENU_INTERFACE)
-        shortsQualityMenu.addMethod("patch_showShortsQualityMenu", "()V") {
-            thisObject.call(ShortsQualityMenuFingerprint, bool(true))
-            returnVoid()
-        }
-        ShortsQualityConstructorFingerprintMatch0.before {
-            AdvancedVideoQualityMenuPatch.initialize(thisObject.cast(EXTENSION_SHORTS_QUALITY_MENU_INTERFACE))
-        }
-
-        recyclerViewTreeObserverHook(AdvancedVideoQualityMenuPatch.onFlyoutMenuCreate)
-        addLithoFilter(VIDEO_QUALITY_MENU_FILTER_CLASS_DESCRIPTOR)
 
         // endregion
 

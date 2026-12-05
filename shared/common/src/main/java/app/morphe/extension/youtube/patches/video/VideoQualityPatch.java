@@ -813,8 +813,9 @@ public class VideoQualityPatch {
      * @return If the 'Advanced' video quality setting is used.
      */
     @Export
-    public static boolean useAdvancedVideoQualitySetting() {
-        return isDefaultQualitySet();
+    public static boolean useAdvancedVideoQualitySetting(@Nullable String videoId) {
+        return !(userSelectedQualityPreset && videoId != null && !videoId.isEmpty()
+                && videoId.equals(userSelectedQualityVideoId)) && isDefaultQualitySet();
     }
 
     /**

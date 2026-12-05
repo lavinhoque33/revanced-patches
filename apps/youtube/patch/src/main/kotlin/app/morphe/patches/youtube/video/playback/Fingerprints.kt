@@ -7,7 +7,6 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
- * Modified by lavinhoque33, 2026-12-03.
  */
 
 package app.morphe.patches.youtube.video.playback
@@ -150,55 +149,50 @@ internal val NewFlyoutMenuFeatureFlagFingerprint = methods("NewFlyoutMenuFeature
     literals(45712556L)
 }
 
-internal val NewFlyoutMenuFeatureFlagFingerprintMatch0 = NewFlyoutMenuFeatureFlagFingerprint.points {
-    literal(45712556L)
-}
+private const val ACTIVITY_TYPE = "Landroid/app/Activity;"
+private const val VIEW_TYPE = "Landroid/view/View;"
+private val qualityListViewParams =
+    arrayOf("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", "Landroid/os/Bundle;")
 
-internal val ShowVideoQualityQuickMenuFingerprint = methods("ShowVideoQualityQuickMenuFingerprint") {
-    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
-    returns("V")
-    strings("VIDEO_QUALITIES_QUICK_MENU_BOTTOM_SHEET_FRAGMENT")
-    opcode(Opcode.MOVE_RESULT, Opcode.IF_NEZ)
-    calls { name("getSupportFragmentManager") }
-    custom {
-        instructions.any {
-            it.opcode == Opcode.INVOKE_VIRTUAL && it.methodRef?.name == "getSupportFragmentManager"
-        } && instructions.any {
-            it.opcode == Opcode.INVOKE_VIRTUAL && it.methodRef?.let { call ->
-                call.returnType == "V" &&
-                        call.parameterTypes.size == 2 &&
-                        call.parameterTypes[0].startsWith("L") &&
-                        call.parameterTypes[1] == "Ljava/lang/String;"
-            } == true
-        }
-    }
-}
-
-internal val ShowVideoQualityQuickMenuFingerprintMatch2 = ShowVideoQualityQuickMenuFingerprint.points {
-    opcode(Opcode.MOVE_RESULT)
-    then(within = 4) { opcode(Opcode.IF_NEZ) }
-    then(within = 4) { invoke(Opcode.INVOKE_VIRTUAL) { name("getSupportFragmentManager") } }
-}
-
-internal val ShortsQualityMenuFingerprint = method("ShortsQualityMenuFingerprint") {
+/** Each kind of player has its own instance of this quality menu. */
+internal val QualityMenuFingerprint = method("quality menu") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     params("Z")
     returns("V")
     literals(getResourceId(STRING, "video_quality_unavailable_announcement"))
-}
-
-internal val ShortsQualityConstructorFingerprint = method("ShortsQualityConstructorFingerprint") {
-    inClass(classTarget("ShortsQualityMenuFingerprint class") { ShortsQualityMenuFingerprint.method.classDef })
-    name("<init>")
-    opcode(Opcode.IPUT_OBJECT)
+    opcode(Opcode.IGET_BOOLEAN)
     custom {
-        instructions.any { it.opcode == Opcode.IPUT_OBJECT && it.fieldRef?.definingClass == owner }
+        instructions.any { it.opcode == Opcode.IGET_BOOLEAN && it.fieldRef?.let { field ->
+            field.definingClass == owner && field.fieldType == "Z"
+        } == true }
     }
 }
 
-internal val ShortsQualityConstructorFingerprintMatch0 = ShortsQualityConstructorFingerprint.point {
-    opcode(Opcode.IPUT_OBJECT)
-    field { owner(ShortsQualityConstructorFingerprint.owner) }
+internal val QualityMenuClass = classTarget("quality menu class") { QualityMenuFingerprint.method.classDef }
+
+internal val QualityMenuConstructor = method("quality menu constructor") {
+    inClass(QualityMenuClass)
+    name("<init>")
+    param(0, ACTIVITY_TYPE)
+    calls { owner("Ljava/lang/Object;"); name("<init>"); params(); returns("V") }
+}
+
+internal val QualityListMenuView = methods("quality list view") {
+    inClass(VideoQualityItemOnClickParentFingerprint)
+    returns(VIEW_TYPE)
+    params(*qualityListViewParams)
+    calls { params(*qualityListViewParams); returns(VIEW_TYPE) }
+}
+
+internal val QualityListStyle = methods("quality list style") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("V")
+    paramsLike("[L", "I", "Z")
+    strings("menu_item_video_quality")
+    opcodeSequence(Opcode.IPUT, Opcode.IF_NE, Opcode.NEW_INSTANCE)
+    custom { instructions.any { it.opcode == Opcode.IPUT && it.fieldRef?.let { field ->
+        field.fieldType == "I" && field.definingClass == VideoQualityItemOnClickParentFingerprint.classDef.descriptor
+    } == true } }
 }
 
 internal val ShortsQualityChangeObserverPrimaryFeatureFlagFingerprint = methods("ShortsQualityChangeObserverPrimaryFeatureFlagFingerprint") {

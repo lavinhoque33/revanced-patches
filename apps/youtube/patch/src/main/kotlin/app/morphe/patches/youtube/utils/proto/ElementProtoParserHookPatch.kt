@@ -22,6 +22,7 @@ import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOrigi
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
 import app.morphe.extension.youtube.patches.queue.bindings.ThumbnailQueuePatch
 import app.morphe.extension.youtube.patches.utils.bindings.FeedVideoCards
+import app.morphe.extension.youtube.patches.video.bindings.AdvancedVideoQualityMenuPatch
 import app.morphe.patches.shared.inMorpheOrder
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
@@ -47,6 +48,7 @@ private val morpheOrder = listOf(
     FeedComponentsFilter.hidePageHeaderButtons,
     LayoutComponentsFilter.setPostButtons,
     PlayerPatch.hideNativeBottomSheetHeader,
+    AdvancedVideoQualityMenuPatch.openQualityMenuOfPlayer,
     ThumbnailQueuePatch.markCard,
 )
 

@@ -149,17 +149,25 @@ private fun PatchRuntime.prepareSelector(abi: MusicDrcAbi): () -> Unit {
     val expanded = methodTarget("expanded audio selector") { caller }
     val calls = expanded.points { where { methodRef?.descriptor == filter.descriptor } }.all
     check(calls.size == 2 && list == filter.registersSize - 3)
-    val join = calls.last().next { where { true } }
+    val lastFilter = calls.last()
+    val join = lastFilter.next { where { true } }
     val jump = join.jumpSource()
-    check(jump.index in calls.first().index + 1 until calls.last().index &&
+    val firstFinalSort = jump.previous {
+        invokeStatic { owner("Ljava/util/Collections"); name("sort"); params(LIST, "Ljava/util/Comparator;") }
+    }
+    check(firstFinalSort.index > calls.first().index && jump.index < lastFilter.index &&
         jump.instruction.opcode in setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32) &&
-        checkNotNull(calls.first().instruction.invokeRegisters)[1] ==
-        checkNotNull(calls.last().instruction.invokeRegisters)[1])
+        checkNotNull(firstFinalSort.instruction.invokeRegisters)[0] ==
+        checkNotNull(lastFilter.instruction.invokeRegisters)[1])
     return {
         filter.insertDrcCall(gate + 2, MusicDrcSelection.useStockDrcGate, stockEnabled)
         val eligible = expanded.reserveLocal("eligibleAudioFormats", LIST)
-        calls.forEach {
-            it.captureArgumentAs("eligible", 1, LIST).before { local(eligible).assign(capture("eligible")) }
+        // The experimental pass in the first branch returns a new list after the native filter.
+        firstFinalSort.captureArgumentAs("eligible", 0, LIST).before {
+            local(eligible).assign(capture("eligible"))
+        }
+        lastFilter.captureArgumentAs("eligible", 1, LIST).before {
+            local(eligible).assign(capture("eligible"))
         }
         join.before { MusicDrcSelection.selectEligibleFormats(local(eligible)) }
     }

@@ -4,7 +4,8 @@ import app.morphe.extension.youtube.patches.player.bindings.PlayerCastButtonPatc
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
 import app.morphe.extension.youtube.patches.utils.bindings.PatchStatus
 import app.morphe.patches.shared.insertLiteralOverride
-import app.morphe.patches.shared.overrideFeatureFlagAndInlinedReads
+import app.morphe.patches.shared.inlinedFeatureFlagReads
+import app.morphe.patches.shared.overrideResult
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.fix.bottomui.cfBottomUIPatch
 import app.morphe.patches.youtube.utils.inflateControlsGroupLayoutStubFingerprint
@@ -13,6 +14,7 @@ import app.morphe.patches.youtube.utils.patch.PatchList.HIDE_PLAYER_BUTTONS
 import app.morphe.patches.youtube.utils.playservice.is_18_31_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_19_26_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_28_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_30_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.autoNavToggle
 import app.morphe.patches.youtube.utils.resourceid.fullScreenButton
@@ -29,6 +31,9 @@ import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.literal
+import app.reseam.patch.methods
+import app.reseam.patch.types.MethodRef
 import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.patch
 import app.reseam.patch.point
@@ -79,18 +84,40 @@ val playerButtonsPatch = patch(HIDE_PLAYER_BUTTONS.title) {
 
         // region patch for hide cast button
 
-        MediaRouteButtonFingerprint.before {
-            param(0).assign(PlayerCastButtonPatch.hideCastButtonVisibility(param(0)))
+        val castLayout = resources.id("layout", "player_cast_media_route_button")
+        val castView = castLayout?.let { id ->
+            methods("player Cast button inflation") {
+                literals(id.toLong())
+                calls { owner("Landroid/view/LayoutInflater;"); name("inflate"); params("I", "Landroid/view/ViewGroup;") }
+            }.points {
+                literal(id.toLong())
+                then(within = 12) { invokeVirtual { owner("Landroid/view/LayoutInflater;"); name("inflate"); params("I", "Landroid/view/ViewGroup;") } }
+                then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+            }.all.singleOrNull()
+        }
+        if (castView != null) {
+            castView.captureAs("playerCastView").after { PlayerCastButtonPatch.markPlayerCastButton(capture("playerCastView")) }
+            MediaRouteButtonFingerprint.before {
+                param(0).assign(PlayerCastButtonPatch.hideCastButton(thisObject, param(0)))
+            }
+        } else {
+            log.warn("Player Cast button inflation was not found; leaving its view visibility unchanged.")
         }
 
         if (is_20_28_or_greater) {
-            // YouTube 21.39 also inlines both flags into the cast button callers.
-            mapOf(
-                CastButtonPlayerFeatureFlagFingerprintMatch0 to CAST_BUTTON_PLAYER_FEATURE_FLAG,
-                CastButtonActionFeatureFlagFingerprintMatch0 to CAST_BUTTON_ACTION_FEATURE_FLAG,
-            ).forEach { (getterLiteral, literal) ->
-                overrideFeatureFlagAndInlinedReads(listOf(getterLiteral), literal) {
-                    PlayerCastButtonPatch.getCastButtonOverride(it)
+            if (is_21_30_or_greater) {
+                inlinedFeatureFlagReads(CAST_BUTTON_PLAYER_FEATURE_FLAG).all
+                    .filter { point -> point.method.instructions.none { it.literal == CAST_BUTTON_ACTION_FEATURE_FLAG } }
+                    .forEach { point -> point.overrideResult { PlayerCastButtonPatch.getCastButtonOverride(it) } }
+            } else {
+                val playerGetter = CastButtonPlayerFeatureFlagFingerprintMatch0.method
+                val toolbarGetter = CastButtonActionFeatureFlagFingerprintMatch0.method
+                val playerFlag = MethodRef(playerGetter.owner, playerGetter.name, playerGetter.proto)
+                val toolbarFlag = MethodRef(toolbarGetter.owner, toolbarGetter.name, toolbarGetter.proto)
+                methods("player Cast flag consumers") { calls(playerFlag) }.forEach {
+                    if (method.instructions.none { it.methodRef == toolbarFlag }) {
+                        points { where { methodRef == playerFlag } }.forEach { insertLiteralOverride(PlayerCastButtonPatch.getCastButtonOverride) }
+                    }
                 }
             }
         }
@@ -135,7 +162,6 @@ val playerButtonsPatch = patch(HIDE_PLAYER_BUTTONS.title) {
                 }
                 .captureArgumentAs("parentView", 0)
                 .before {
-                    PlayerCastButtonPatch.hideCastButtonView(capture("parentView"))
                     PlayerPatch.hidePreviousNextButtons(capture("parentView"))
                 }
         } else {

@@ -3,9 +3,7 @@ package app.morphe.extension.youtube.patches.player;
 import app.morphe.extension.youtube.settings.PlayerButtonsSettings;
 import android.view.View;
 
-import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
-import app.morphe.extension.shared.utils.Utils;
 import app.reseam.runtime.Export;
 
 @SuppressWarnings("unused")
@@ -14,33 +12,24 @@ public final class PlayerCastButtonPatch {
     private PlayerCastButtonPatch() {
     }
 
-    /**
-     * Injection point.
-     */
-    @Export(name = "hideCastButtonVisibility")
-    public static int hideCastButton(int original) {
-        return PlayerButtonsSettings.hidePlayerCastButton.getValue() ? View.GONE : original;
+    private static final class CastLayout {
+        private static final int ID = ResourceUtils.getLayoutIdentifier("player_cast_media_route_button");
     }
 
-    /**
-     * Injection point. Removes cast buttons whose visibility is reset by the player layout.
-     */
-    @Export(name = "hideCastButtonView")
-    public static void hideCastButton(View parentView) {
-        if (!PlayerButtonsSettings.hidePlayerCastButton.getValue()) {
-            return;
-        }
+    @Export
+    public static void markPlayerCastButton(View view) {
+        int id = CastLayout.ID;
+        if (id == 0) return;
+        view.setTag(id, Boolean.TRUE);
+        if (PlayerButtonsSettings.hidePlayerCastButton.getValue()) view.setVisibility(View.GONE);
+    }
 
-        int resourceId = ResourceUtils.getIdIdentifier("media_route_button");
-        Utils.runOnMainThread(() -> {
-            View castButton = parentView.findViewById(resourceId);
-            if (castButton == null) {
-                Logger.printException(() -> "Could not find player button: R.id.media_route_button");
-                return;
-            }
-
-            Utils.hideViewByRemovingFromParentUnderCondition(true, castButton);
-        });
+    // The toolbar uses the same MediaRouteButton class. Its state must remain native.
+    @Export
+    public static int hideCastButton(View view, int original) {
+        int id = CastLayout.ID;
+        return id != 0 && PlayerButtonsSettings.hidePlayerCastButton.getValue()
+                && Boolean.TRUE.equals(view.getTag(id)) ? View.GONE : original;
     }
 
     /**

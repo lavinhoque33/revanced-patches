@@ -25,7 +25,7 @@ class RollingNumberSetTextTest {
             invokeVirtual(text, "setText", "(Ljava/lang/CharSequence;)V", 7, 0)
             returnVoid()
         }
-        assertEquals(4, indexOfRollingNumberSpanSetText(code, 2, ryd))
+        assertEquals(4, RollingNumberSetText.indexOf(code, 2, ryd))
     }
 
     @Test
@@ -40,7 +40,7 @@ class RollingNumberSetTextTest {
             invokeVirtual(text, "setText", "(Ljava/lang/CharSequence;)V", 7, 0)
             returnVoid()
         }
-        assertEquals(1, indexOfRollingNumberSpanSetText(redirected, 0, ryd))
-        assertEquals(1, indexOfRollingNumberSpanSetText(native, 0, ryd))
+        assertEquals(1, RollingNumberSetText.indexOf(redirected, 0, ryd))
+        assertEquals(1, RollingNumberSetText.indexOf(native, 0, ryd))
     }
 }

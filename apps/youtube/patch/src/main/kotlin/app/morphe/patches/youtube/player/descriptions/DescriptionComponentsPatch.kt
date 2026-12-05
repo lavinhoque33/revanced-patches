@@ -74,7 +74,7 @@ val descriptionComponentsPatch = patch(DESCRIPTION_COMPONENTS.title) {
                 // Recent versions also have a setText in a preceding text-only branch.
                 // That call's operand register still holds the bitmap on this path.
                 val instructions = method.instructions
-                val setTextInstruction = instructions[indexOfRollingNumberSpanSetText(
+                val setTextInstruction = instructions[RollingNumberSetText.indexOf(
                     instructions, span.index, ReturnYouTubeDislikePatch.updateRollingNumber.ref,
                 )]
                 val setText = span.next { where { this == setTextInstruction } }
@@ -119,12 +119,13 @@ val descriptionComponentsPatch = patch(DESCRIPTION_COMPONENTS.title) {
     }
 }
 
-internal fun indexOfRollingNumberSpanSetText(instructions: List<Instruction>, span: Int, rydSetter: MethodRef): Int =
-    (span + 1 until instructions.size).first { index ->
-        val instruction = instructions[index]
-        val ref = instruction.methodRef
-        ref == rydSetter || (instruction.opcode in setTextOpcodes &&
-            ref?.name == "setText" && ref.proto == "(Ljava/lang/CharSequence;)V")
-    }
-
-private val setTextOpcodes = setOf(Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE)
+internal object RollingNumberSetText {
+    fun indexOf(instructions: List<Instruction>, span: Int, rydSetter: MethodRef): Int =
+        (span + 1 until instructions.size).first { index ->
+            val instruction = instructions[index]
+            val ref = instruction.methodRef
+            ref == rydSetter ||
+                ((instruction.opcode == Opcode.INVOKE_VIRTUAL || instruction.opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                    ref?.name == "setText" && ref.proto == "(Ljava/lang/CharSequence;)V")
+        }
+}

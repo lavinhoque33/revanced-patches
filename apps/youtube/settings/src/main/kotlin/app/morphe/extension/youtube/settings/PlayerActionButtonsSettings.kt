@@ -149,7 +149,7 @@ object PlayerActionButtonsSettings : SettingsGroup(YouTubeSettingsStrings) {
         )
     val videoActionBarLayout by
         choice(
-            default = "CLASSIC",
+            default = "DEFAULT",
             choices =
                 listOf(
                     Choice("DEFAULT", YouTubeSettingsStrings.videoActionBarLayoutDefault),

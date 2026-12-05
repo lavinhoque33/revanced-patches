@@ -21,7 +21,7 @@ import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.WireFormat;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.*;
-import app.morphe.extension.youtube.patches.RestoreOldVideoActionBarPatch.VideoActionBarLayout;
+import app.morphe.extension.youtube.patches.VideoActionBarLayout;
 import app.morphe.extension.youtube.patches.components.VideoActionBarButtons.ActionButton;
 
 public class VideoActionBarButtonsTest {

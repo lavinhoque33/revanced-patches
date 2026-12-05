@@ -77,7 +77,7 @@ import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.components.ActionButtonsFilter;
-import app.morphe.extension.youtube.patches.RestoreOldVideoActionBarPatch;
+import app.morphe.extension.youtube.patches.VideoActionBarLayoutPatch;
 import app.reseam.runtime.Export;
 import app.morphe.extension.youtube.returnyoutubedislike.DislikePill;
 import app.morphe.extension.youtube.returnyoutubedislike.ReturnYouTubeDislike;
@@ -427,7 +427,7 @@ public class ReturnYouTubeDislikePatch {
     private static boolean regularActionButtonCountOverlaysAreUnsupported() {
         return GeneralSettings.disableLayoutUpdates.getValue()
                 // Minimal splits combined vote buttons into separate count anchors.
-                || RestoreOldVideoActionBarPatch.usesSegmentedCounts(
+                || VideoActionBarLayoutPatch.getLayout().usesSegmentedCounts(
                         ActionButtonsFilter.hasCurrentVideoSegmentedButton());
     }
 

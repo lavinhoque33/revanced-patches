@@ -384,7 +384,7 @@ public class GeneralPatch {
     private static final boolean DISABLE_LAYOUT_UPDATES =
             GeneralSettings.disableLayoutUpdates.getValue();
     private static final boolean FIX_VIDEO_ACTION_BAR =
-            app.morphe.extension.youtube.patches.RestoreOldVideoActionBarPatch.usesClassicLayout()
+            app.morphe.extension.youtube.patches.VideoActionBarLayoutPatch.getLayout().isClassic()
                     && !DISABLE_LAYOUT_UPDATES && !PackageUtils.isTablet();
     private static volatile boolean needFetch = true;
 

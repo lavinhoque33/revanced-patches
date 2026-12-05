@@ -10,7 +10,7 @@ package app.morphe.patches.youtube.utils.proto
 
 import app.morphe.extension.youtube.patches.bindings.InAppDownloadsPatch
 import app.morphe.extension.youtube.patches.bindings.PostImageDownloadPatch
-import app.morphe.extension.youtube.patches.bindings.RestoreOldVideoActionBarPatch
+import app.morphe.extension.youtube.patches.bindings.VideoActionBarLayoutPatch
 import app.morphe.extension.youtube.patches.components.bindings.ActionButtonsFilter
 import app.morphe.extension.youtube.patches.components.bindings.AdsFilter
 import app.morphe.extension.youtube.patches.components.bindings.CommentsFilter
@@ -33,9 +33,9 @@ import app.reseam.patch.patch
 private val elementHooks = RunList<ExtMethod>()
 
 private val morpheOrder = listOf(
-    RestoreOldVideoActionBarPatch.setVideoActionBarLayout,
+    VideoActionBarLayoutPatch.setVideoActionBarLayout,
     ActionButtonsFilter.hideActionButtons,
-    RestoreOldVideoActionBarPatch.removeSubtitleChannelCommand,
+    VideoActionBarLayoutPatch.removeSubtitleChannelCommand,
     RestoreOriginalTitlesPatch.restoreOriginalElementTitle,
     InAppDownloadsPatch.addPlaylistDownloadButton,
     HomeFeedChannelNamesPatch.onElementLoaded,

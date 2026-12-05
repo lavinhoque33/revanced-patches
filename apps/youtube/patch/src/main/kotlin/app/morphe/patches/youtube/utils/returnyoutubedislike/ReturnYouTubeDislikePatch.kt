@@ -67,7 +67,7 @@ import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.morphe.patches.youtube.video.information.videoInformationPatch
 import app.morphe.patches.youtube.video.videoid.hookPlayerResponseVideoId
 import app.morphe.patches.youtube.video.videoid.hookVideoId
-import app.morphe.patches.youtube.player.action.restoreOldVideoActionBarPatch
+import app.morphe.patches.youtube.player.action.videoActionBarLayoutPatch
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
@@ -76,7 +76,6 @@ import app.reseam.patch.dex.opcode
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.dex.invokeRegisters
 import app.reseam.patch.dex.methodRef
-import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.field
@@ -167,7 +166,7 @@ val returnYouTubeDislikePatch = patch(RETURN_YOUTUBE_DISLIKE.title) {
         textComponentPatch,
         lithoLayoutPatch,
         lithoRelayoutPatch,
-        restoreOldVideoActionBarPatch,
+        videoActionBarLayoutPatch,
         videoInformationPatch,
         lazilyConvertedElementHookPatch,
     )

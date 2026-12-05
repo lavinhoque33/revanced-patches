@@ -10,9 +10,7 @@
 
 package app.morphe.patches.youtube.player.action
 
-import app.morphe.patches.youtube.utils.playservice.is_21_36_or_greater
-import app.morphe.extension.youtube.settings.PlayerActionButtonsSettings
-import app.morphe.extension.youtube.patches.bindings.RestoreOldVideoActionBarPatch
+import app.morphe.extension.youtube.patches.bindings.VideoActionBarLayoutPatch
 import app.morphe.extension.youtube.patches.components.bindings.ActionButtonsFilter
 import app.morphe.extension.youtube.patches.general.bindings.GeneralPatch
 import app.morphe.patches.shared.ANYWHERE
@@ -27,9 +25,6 @@ import app.morphe.patches.shared.misc.request.hookBuildRequest
 import app.morphe.patches.shared.misc.spoof.BuildInnerTubeProtoRequestUriFingerprint
 import app.morphe.patches.shared.misc.spoof.addMediaSessionOverride
 import app.morphe.patches.shared.paramsLike
-import app.morphe.patches.youtube.general.spoofappversion.Endpoint
-import app.morphe.patches.youtube.general.spoofappversion.addClientVersionHook
-import app.morphe.patches.youtube.general.spoofappversion.clientContextHookPatch
 import app.morphe.patches.youtube.shared.WatchNextResponseParserFingerprintMatch2
 import app.morphe.patches.youtube.shared.WatchNextResponseParserFingerprintMatch5
 import app.morphe.patches.youtube.utils.auth.authHookPatch
@@ -119,39 +114,40 @@ private fun getConfigInfoFingerprintMatch1(fingerprint: MethodTarget, configInfo
     }
 }
 
-private val restoreOldVideoActionBarRows = SettingsRows()
+private val actionBarLayoutRows = SettingsRows()
 
-internal val restoreOldVideoActionBarPatch = patch {
+internal val videoActionBarLayoutPatch = patch {
     dependsOn(
         settingsPatch,
-        clientContextHookPatch,
         buildRequestPatch,
         elementProtoParserHookPatch,
         fixProtoLibraryPatch,
         versionCheckPatch,
     )
 
-    settings(youtubeSettings) { restoreOldVideoActionBarRows.sections() }
+    settings(youtubeSettings) { actionBarLayoutRows.sections() }
 
     execute {
-        restoreOldVideoActionBarRows.addPreference(
+        if (is_20_39_or_greater) {
+            addMediaSessionOverride(GeneralPatch.useMediaSessionFeatureFlag)
+        }
+        if (!is_20_30_or_greater) return@execute
+
+        actionBarLayoutRows.addPreference(
             arrayOf(
                 "PREFERENCE_SCREEN: PLAYER",
                 "PREFERENCE_SCREENS: PLAYER_BUTTONS",
                 "SETTINGS: VIDEO_ACTION_BAR_LAYOUT"
             )
         )
-        restoreOldVideoActionBarRows.show(
-            PlayerActionButtonsSettings.videoActionBarLayout.copy(default = if (is_21_36_or_greater) "DEFAULT" else "CLASSIC")
-        )
 
         // The layout of the action bar is a field of its element, so the Classic and Minimal layouts
         // do not depend on the layout that the server sends.
-        hookElement(RestoreOldVideoActionBarPatch.setVideoActionBarLayout)
+        hookElement(VideoActionBarLayoutPatch.setVideoActionBarLayout)
 
         // The channel name below the title of the watch page opens the channel
         // instead of the description, as the rest of the text below the title does.
-        hookElement(RestoreOldVideoActionBarPatch.removeSubtitleChannelCommand)
+        hookElement(VideoActionBarLayoutPatch.removeSubtitleChannelCommand)
 
         // The two rows of the Classic Two-Rows layout are two elements, and the server sends one.
         val sectionsType = immutableMethod.owner
@@ -168,7 +164,8 @@ internal val restoreOldVideoActionBarPatch = patch {
                 // The section of the channel and the buttons is the first section.
                 // The others may have been changed in place by 'Hide related videos',
                 // and cannot be serialized.
-                val twoRowsSection = RestoreOldVideoActionBarPatch.getTwoRowsSection(sections[int(0)].cast(MESSAGE_LITE))
+                val sectionProto = sections[int(0)].cast(MESSAGE_LITE)
+                val twoRowsSection = VideoActionBarLayoutPatch.getTwoRowsSection(sectionProto)
                 whenNotNull(twoRowsSection) {
                     val section = parseProto(sectionClass, twoRowsSection)
 
@@ -186,85 +183,70 @@ internal val restoreOldVideoActionBarPatch = patch {
             }
         }
 
-        if (is_20_39_or_greater) {
-            addMediaSessionOverride(GeneralPatch.useMediaSessionFeatureFlag)
+        hookBuildRequest(GeneralPatch.fixVideoActionBarHeaders, hookHeader = true)
+
+        // Comment requests use the same 'next' endpoint as watch page requests.
+        // Their config must not be overridden, so find out which requests are for the watch page.
+        // Some app versions build requests in more than one class (21.16 has two, and the watch
+        // page 'next' request uses the second one), so every request class is hooked.
+        val requestBodies = BuildInnerTubeProtoRequestUriFingerprint.all.flatMap { uri ->
+            // uri.buildUpon().appendEncodedPath("youtubei/v1").appendEncodedPath(this.request.endpoint)
+            val endpointRead = uri.points { invoke { name("appendEncodedPath") } }.all.last().writer(1)
+            val requestRegister = endpointRead.instruction.regB
+            val endpointField = endpointRead.field()
+            val requestField = endpointRead.previous {
+                opcode(Opcode.IGET_OBJECT)
+                where { regA == requestRegister }
+            }.field()
+
+            val requestClass = klass(uri.owner)
+            requestClass.classDef.addInterface(GeneralPatch.RequestInterface.descriptor)
+            requestClass.addMethod("patch_getEndpoint", "()Ljava/lang/String;") {
+                returnValue(thisObject.field(requestField).field(endpointField))
+            }
+
+            innerTubeRequestBodyFingerprint(requestClass).all
         }
 
-        if (is_20_30_or_greater) {
-            hookBuildRequest(GeneralPatch.fixVideoActionBarHeaders, hookHeader = true)
-
-            // Comment requests use the same 'next' endpoint as watch page requests.
-            // Their config must not be overridden, so find out which requests are for the watch page.
-            // Some app versions build requests in more than one class (21.16 has two, and the watch
-            // page 'next' request uses the second one), so every request class is hooked.
-            val requestBodies = BuildInnerTubeProtoRequestUriFingerprint.all.flatMap { uri ->
-                // uri.buildUpon().appendEncodedPath("youtubei/v1").appendEncodedPath(this.request.endpoint)
-                val endpointRead = uri.points { invoke { name("appendEncodedPath") } }.all.last().writer(1)
-                val requestRegister = endpointRead.instruction.regB
-                val endpointField = endpointRead.field()
-                val requestField = endpointRead.previous {
-                    opcode(Opcode.IGET_OBJECT)
-                    where { regA == requestRegister }
-                }.field()
-
-                val requestClass = klass(uri.owner)
-                requestClass.classDef.addInterface(GeneralPatch.RequestInterface.descriptor)
-                requestClass.addMethod("patch_getEndpoint", "()Ljava/lang/String;") {
-                    returnValue(thisObject.field(requestField).field(endpointField))
-                }
-
-                innerTubeRequestBodyFingerprint(requestClass).all
+        // Morphe hooked the config of the first request class only. Each class builds requests
+        // with its own body, so all of them are hooked, as on versions with one request class.
+        val configInfoWrites = requestBodies.map { body ->
+            body.point {
+                opcode(Opcode.IPUT_OBJECT)
+                field { owner(CLIENT_INFO_CLASS_DESCRIPTOR) }
             }
+        }
+        val configInfoClass = configInfoWrites.map { it.field().type }.distinct().single()
 
-            // Morphe hooked the config of the first request class only. Each class builds requests
-            // with its own body, so all of them are hooked, as on versions with one request class.
-            val configInfoWrites = requestBodies.map { body ->
-                body.point {
-                    opcode(Opcode.IPUT_OBJECT)
-                    field { owner(CLIENT_INFO_CLASS_DESCRIPTOR) }
+        val configInfo = getConfigInfoFingerprint(configInfoClass)
+        klass(configInfoClass).apply {
+            classDef.addInterface(GeneralPatch.ConfigInfoInterface.descriptor)
+
+            mapOf(
+                getConfigInfoFingerprintMatch0(configInfo, configInfoClass) to "patch_setColdConfigData",
+                getConfigInfoFingerprintMatch1(configInfo, configInfoClass) to "patch_setColdHashData",
+            ).forEach { (coldDataWrite, interfaceMethodName) ->
+                val coldDataField = coldDataWrite.field()
+                addMethod(interfaceMethodName, "(Ljava/lang/String;)V") {
+                    thisObject.set(coldDataField, param(0))
+                    returnVoid()
                 }
             }
-            val configInfoClass = configInfoWrites.map { it.field().type }.distinct().single()
+        }
 
-            val configInfo = getConfigInfoFingerprint(configInfoClass)
-            klass(configInfoClass).apply {
-                classDef.addInterface(GeneralPatch.ConfigInfoInterface.descriptor)
-
-                mapOf(
-                    getConfigInfoFingerprintMatch0(configInfo, configInfoClass) to "patch_setColdConfigData",
-                    getConfigInfoFingerprintMatch1(configInfo, configInfoClass) to "patch_setColdHashData",
-                ).forEach { (coldDataWrite, interfaceMethodName) ->
-                    val coldDataField = coldDataWrite.field()
-                    addMethod(interfaceMethodName, "(Ljava/lang/String;)V") {
-                        thisObject.set(coldDataField, param(0))
-                        returnVoid()
-                    }
-                }
+        requestBodies.forEach { it.after { GeneralPatch.onBuildRequestBody(result, thisObject) } }
+        configInfoWrites.forEach {
+            it.captureAs("configInfo", configInfoClass).before {
+                GeneralPatch.fixVideoActionBarConfig(capture("configInfo"))
             }
+        }
 
-            requestBodies.forEach { it.after { GeneralPatch.onBuildRequestBody(result, thisObject) } }
-            configInfoWrites.forEach {
-                it.captureAs("configInfo", configInfoClass).before {
-                    GeneralPatch.fixVideoActionBarConfig(capture("configInfo"))
-                }
-            }
-
-            listOf(
-                ModernRelateVideoOverlayFingerprint to 45614162L,
-                RelateVideoOverlayLayoutParamFingerprint to 45661108L,
-            ).forEach { (fingerprint, literal) ->
-                fingerprint.forEach {
-                    point { literal(literal) }.insertLiteralOverride(GeneralPatch.fixRelatedVideoOverlay)
-                }
-            }
-        } else {
-            // In YT 20.29 or earlier, there are no issues even if the app version is spoofed.
-            // Simply spoofing the app version (in the player).
-            setOf(
-                Endpoint.GET_WATCH,
-                Endpoint.NEXT,
-            ).forEach { endpoint ->
-                addClientVersionHook(endpoint, RestoreOldVideoActionBarPatch.getVideoActionBarAppVersionOverride)
+        listOf(
+            ModernRelateVideoOverlayFingerprint to 45614162L,
+            RelateVideoOverlayLayoutParamFingerprint to 45661108L,
+        ).forEach { (fingerprint, literal) ->
+            fingerprint.forEach {
+                point { literal(literal) }.insertLiteralOverride(GeneralPatch.fixRelatedVideoOverlay)
             }
         }
     }
@@ -283,7 +265,7 @@ val actionButtonsPatch = patch(HIDE_ACTION_BUTTONS.title) {
         lithoLayoutPatch,
         elementProtoParserHookPatch,
         fixProtoLibraryPatch,
-        restoreOldVideoActionBarPatch,
+        videoActionBarLayoutPatch,
         videoInformationPatch,
         videoIdPatch,
         authHookPatch,

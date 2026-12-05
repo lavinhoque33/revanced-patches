@@ -171,6 +171,7 @@ public class VideoActionBarLayoutPatchTest {
     public void replacesModernClassicDislikeIconsWithoutReplacingTextCommandsOrOtherFields() throws Exception {
         ButtonViewModel imageButton = ButtonViewModel.parseFrom(field(998, new byte[]{1}))
                 .toBuilder().mergeFrom(button("id.video.dislike.button", "Dislike").toBuilder()
+                        .clearIconName()
                         .setImage(ButtonImage.newBuilder().addSources(ButtonImageSource.getDefaultInstance()))
                         .setStyle(2).setState(1).build())
                 .setOnTap(InnertubeCommandHolder.newBuilder().setInnertubeCommand(InnertubeCommand.newBuilder()

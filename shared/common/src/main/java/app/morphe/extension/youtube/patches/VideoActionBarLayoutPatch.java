@@ -223,7 +223,7 @@ public final class VideoActionBarLayoutPatch {
 
         // Classic templates only read iconName. Use the native modern thumb glyph, not its thin predecessor,
         // both for modern image-only responses and for server-supplied legacy names.
-        return holder.toBuilder().setButtonViewModel(button.toBuilder().setIconName(modernIconName)).build();
+        return holder.toBuilder().setButtonViewModel(button.toBuilder().clearImage().setIconName(modernIconName)).build();
     }
 
     private static VideoActionBarViewModel.Builder toMinimal(

@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/1837
  * See NOTICE for the GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.patches.youtube.layout.flyout
@@ -26,6 +27,7 @@ import app.morphe.patches.youtube.utils.dismiss.dismissPlayerHookPatch
 import app.morphe.patches.youtube.utils.dismiss.hookDismissObserver
 import app.morphe.patches.youtube.utils.proto.elementProtoParserHookPatch
 import app.morphe.patches.youtube.utils.proto.hookElement
+import app.morphe.patches.youtube.video.videoid.hookPlayerResponseVideoId
 import app.morphe.patches.youtube.video.videoid.hookVideoId
 import app.morphe.patches.youtube.video.videoid.videoIdPatch
 import app.morphe.patches.youtube.layout.playlistautoplay.navigationIntentHandlerFingerprint
@@ -33,6 +35,7 @@ import app.morphe.patches.youtube.layout.playlistautoplay.navigationIntentWrappe
 import app.morphe.patches.youtube.layout.playlistautoplay.nextControlHook
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.loadvideo.loadVideoHookPatch
+import app.morphe.patches.youtube.utils.loadvideo.queuedVideoStartHook
 import app.morphe.patches.youtube.utils.playservice.is_21_05_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_13_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
@@ -137,6 +140,18 @@ val addToQueuePatch = patch(YouTubePatchStrings.addToQueue) {
             }
         }
         hookSleepTimer()
+
+        // Without the sequencer the queue cannot start a video in the background, so it leaves the Next button,
+        // the media controls and the end of the video to YouTube there and never loses a video.
+        if (queuedVideoStartHook()) {
+            hookPlayerResponseVideoId(LocalQueuePatch.onPlayerResponseVideoId)
+        } else {
+            log.warn(
+                "Add to queue: the playback sequencer was not found, " +
+                    "so the queue does not play the next video while the app is in the background."
+            )
+        }
+
         AddToQueuePatch.isPatchIncluded.target.replace { returnTrue() }
         LocalQueuePatch.isPatchIncluded.target.replace { returnTrue() }
         if (hookThumbnailQueueAccessibility()) {

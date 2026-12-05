@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavinhoque33, 2026-12-05.
 
 /*
  * Copyright (C) 2026 anddea
@@ -455,6 +456,7 @@ public final class VideoInformation {
         videoLength = newlyLoadedVideoLength;
         videoIsLiveStream = newlyLoadedLiveStreamValue;
         notifyDisplayMetadataChanged();
+        app.morphe.extension.youtube.patches.LocalQueuePatch.onVideoStarted(newlyLoadedVideoId);
 
         if (!videoChanged)
             return;

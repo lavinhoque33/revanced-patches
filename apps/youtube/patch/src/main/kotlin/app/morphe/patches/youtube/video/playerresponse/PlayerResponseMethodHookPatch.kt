@@ -1,7 +1,9 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavinhoque33, 2026-12-05.
 
 package app.morphe.patches.youtube.video.playerresponse
 
+import app.morphe.extension.youtube.patches.bindings.LocalQueuePatch
 import app.morphe.extension.youtube.patches.components.bindings.ShortsCustomActionsFilter
 import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayPatch
 import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeDislikePatch
@@ -77,6 +79,7 @@ private val videoIdHookOrder = listOf(
     ShortsCustomActionsFilter.newPlayerResponseVideoId,
     ReturnYouTubeDislikePatch.preloadVideoId,
     PlaybackSpeedPatch.fetchRequest,
+    LocalQueuePatch.onPlayerResponseVideoId,
 )
 
 sealed class Hook(val method: ExtMethod) {

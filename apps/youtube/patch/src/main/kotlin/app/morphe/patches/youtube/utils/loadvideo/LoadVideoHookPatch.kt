@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  * See NOTICE for the GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.patches.youtube.utils.loadvideo
@@ -25,12 +26,10 @@ import app.reseam.patch.patch
 
 private const val PACKAGE = "Lapp/morphe/extension/youtube/patches/LoadVideoPatch"
 private const val PLAYER = "$PACKAGE\$PlayerInterface;"
-private const val ACTIVITY = "$PACKAGE\$MainActivityInterface;"
 private const val INTENT = "Landroid/content/Intent;"
 private const val PARCELABLE = "Landroid/os/Parcelable;"
-private const val MAIN_ACTIVITY = "Lcom/google/android/apps/youtube/app/watchwhile/MainActivity;"
 
-private val intentParcelable = method("load new video from intent") {
+internal val intentParcelable = method("load new video from intent") {
     flags(AccessFlags.PUBLIC or AccessFlags.STATIC or AccessFlags.FINAL)
     params(INTENT)
     strings("android.intent.extra.inventory_identifier", "http", "vnd.youtube", "No video id in the Uri: ")
@@ -52,13 +51,5 @@ internal val loadVideoHookPatch = patch {
             returnValue(callStatic(factory.owner, factory.name, "($INTENT)${factory.returnType}", param(0)))
         }
         player.method("<init>").after { LoadVideoPatch.initialize(thisObject) }
-
-        klass(MAIN_ACTIVITY).let { activity ->
-            activity.classDef.addInterface(ACTIVITY)
-            activity.addMethod("patch_onNewIntent", "($INTENT)V") {
-                thisObject.callVirtual(MAIN_ACTIVITY, "onNewIntent", "($INTENT)V", param(0))
-                returnVoid()
-            }
-        }
     }
 }

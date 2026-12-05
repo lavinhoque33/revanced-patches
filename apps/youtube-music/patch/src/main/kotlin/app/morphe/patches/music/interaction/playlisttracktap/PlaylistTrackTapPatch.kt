@@ -34,6 +34,7 @@ import app.reseam.patch.types.FieldRef
 private const val COMMAND = $$"Lapp/morphe/extension/music/patches/PlaylistTrackTapPatch$Command;"
 private const val OBJECT = "Ljava/lang/Object;"
 private const val STRING = "Ljava/lang/String;"
+private const val LEGACY_QUEUE_ADD = $$"Lcom/google/protos/youtube/api/innertube/QueueAddEndpointOuterClass$QueueAddEndpoint;"
 private val rows = SettingsRows()
 
 val playlistTrackTapPatch = patch(MusicPatchStrings.playlistTrackTapAction) {
@@ -78,12 +79,15 @@ val playlistTrackTapPatch = patch(MusicPatchStrings.playlistTrackTapAction) {
             it.info.proto == "(${set.parameterTypes.first()})$OBJECT"
         }
         val instance = FieldRef(builderType, "instance", message)
-        val add = if (is_7_25_or_greater) QueueAddEndpointCommandFingerprint else LegacyQueueAddEndpointCommandFingerprint
-        val addExtension = add.method.instructions.firstNotNullOf { insn ->
-            insn.fieldRef?.takeIf {
-                insn.opcode == Opcode.SGET_OBJECT && it.fieldType == watchExtension.fieldType &&
-                    (is_7_25_or_greater || it.name == "queueAddEndpoint")
+        val addExtension = if (is_7_25_or_greater) {
+            QueueAddEndpointCommandFingerprint.method.instructions.firstNotNullOf { insn ->
+                insn.fieldRef?.takeIf { insn.opcode == Opcode.SGET_OBJECT && it.fieldType == watchExtension.fieldType }
             }
+        } else {
+            // Both legacy handlers read the same generated field; neither handler is needed as an anchor.
+            klass(LEGACY_QUEUE_ADD).classDef.staticFields.single {
+                it.name == "queueAddEndpoint" && it.fieldType == watchExtension.fieldType
+            }.ref
         }
         val addDefault = klass(addExtension.definingClass).classDef.staticFields.single {
             it.fieldType == addExtension.definingClass

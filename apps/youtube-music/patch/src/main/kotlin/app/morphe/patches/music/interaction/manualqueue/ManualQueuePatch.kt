@@ -163,13 +163,13 @@ private fun PatchRuntime.resolveQueueRoute(resolver: Method, enqueue: Method, mo
         }
         fastMove.before {
             whenTrue(local(source)) {
-                local(dispatch).assign(ManualQueue.prepare(capture("manager")))
+                local(dispatch).assign(ManualQueue.prepare(capture("manager").cast(ACCESS)))
                 whenNotNull(local(dispatch)) { jumpTo(slowCall) }
             }
         }
         slowCall.captureArgumentAs("manager", 0).captureArgumentAs("command", 1).before {
             whenNotNull(local(dispatch)) {
-                ManualQueue.dispatch(capture("manager"), capture("command"), local(dispatch))
+                ManualQueue.dispatch(capture("manager").cast(ACCESS), capture("command"), local(dispatch))
                 jumpTo(afterSlow)
             }
         }

@@ -43,11 +43,3 @@ internal val QueueAddEndpointCommandFingerprint = method("QueueAddEndpointComman
     strings("Move performed instead of add while casting.")
     custom { parameterTypes.first().startsWith("L") }
 }
-
-internal val LegacyQueueAddEndpointCommandFingerprint = method("LegacyQueueAddEndpointCommandFingerprint") {
-    returns("V")
-    paramCount(2)
-    param(1, "Ljava/util/Map;")
-    accesses { name("queueAddEndpoint") }
-    custom { parameterTypes.first().startsWith("L") }
-}

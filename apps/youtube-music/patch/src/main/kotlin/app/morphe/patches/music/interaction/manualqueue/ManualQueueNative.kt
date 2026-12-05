@@ -77,7 +77,7 @@ internal fun PatchRuntime.resolveManualQueue(enqueue: Method, resolver: Method):
     check(callback.instructions[commit.index + 1].opcode != Opcode.MOVE_RESULT)
     return ManualNativeQueue(mode) {
         manager.classDef.addInterface(ACCESS)
-        manager.addMethod("rvxManualQueue", "()$QUEUE") { returnValue(thisObject.field(storage.field)) }
+        manager.addMethod("rvxManualQueue", "()$QUEUE") { returnValue(thisObject.field(storage.field).cast(QUEUE)) }
         manager.addMethod("rvxManualDispatch", "($OBJECT)V") {
             thisObject.call(nativeEnqueue, param(0).cast(command))
             returnVoid()
@@ -156,7 +156,7 @@ private fun PatchRuntime.resolveStorageBridges(
             returnVoid()
         }
         store.addMethod("rvxManualLane", "()$LANE") {
-            returnValue(thisObject.call(storage.lane.target(), bool(false)))
+            returnValue(thisObject.call(storage.lane.target(), bool(false)).cast(LANE))
         }
         store.addMethod("rvxManualCurrent", "()I") { returnValue(thisObject.call(storage.currentIndex.target())) }
         store.addMethod("applyAsLong", "($OBJECT)J") {
@@ -174,13 +174,15 @@ private fun PatchRuntime.resolveStorageBridges(
             whenEqual(thisObject.call(shuffle), staticField(unshuffled)) { returnTrue() }
             returnFalse()
         }
-        resets.forEach { it.captureArgumentAs("store", 0).after { ManualQueue.replaced(capture("store")) } }
-        clear.before { ManualQueue.replaced(thisObject) }
+        resets.forEach {
+            it.captureArgumentAs("store", 0).after { ManualQueue.replaced(capture("store").cast(QUEUE)) }
+        }
+        clear.before { ManualQueue.replaced(thisObject.cast(QUEUE)) }
         if (result == "V") {
-            replace.after { ManualQueue.replaced(thisObject) }
+            replace.after { ManualQueue.replaced(thisObject.cast(QUEUE)) }
         } else {
             replace.next { opcode(Opcode.MOVE_RESULT) }.captureAs("updated", "Z").after {
-                whenTrue(capture("updated")) { ManualQueue.replaced(thisObject) }
+                whenTrue(capture("updated")) { ManualQueue.replaced(thisObject.cast(QUEUE)) }
             }
         }
     }

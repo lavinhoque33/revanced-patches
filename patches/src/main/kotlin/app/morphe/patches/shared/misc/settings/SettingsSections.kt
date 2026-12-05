@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.patches.shared.misc.settings
@@ -21,6 +22,7 @@ internal const val PRIVACY_SCREEN = "revanced_settings_screen_privacy_links"
 internal const val DOWNLOADS_SCREEN = "revanced_settings_screen_downloads"
 internal const val KEY_ATTRIBUTE = "android:key"
 internal const val TITLE_ATTRIBUTE = "android:title"
+internal const val SUMMARY_ATTRIBUTE = "android:summary"
 
 private const val CATEGORY_PACKAGE = "app.morphe.extension.shared.settings.preference"
 private const val CHAPTER_TAG = "$CATEGORY_PACKAGE.RvxChapterPreferenceCategory"
@@ -74,7 +76,11 @@ internal class SettingsSections(private val root: Element) {
             setAttribute("android:selectable", "false")
             setAttribute("android:persistent", "false")
             root.appendChild(this)
-            screens.forEach { appendChild(it) }
+            screens.forEach { screen ->
+                // The rows of the root screen are plain titles, whatever summary the screen has as a classic row.
+                screen.removeAttribute(SUMMARY_ATTRIBUTE)
+                appendChild(screen)
+            }
         }
     }
 

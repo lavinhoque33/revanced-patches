@@ -9,6 +9,7 @@
  * - kondratjev (https://github.com/kondratjev)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -1523,7 +1524,7 @@ public final class GeminiManager {
                     public void onSuccessWithModel(String result, @Nullable String model) {
                         ensureMainThread(() -> {
                             if (summarySheet == sheet && sheet.isShowing()) {
-                                sheet.commitPendingResponse(normalizeGeminiText(result));
+                                sheet.commitPendingResponse(result);
                             }
                             activeSummaryChatTask = null;
                         });
@@ -1725,8 +1726,8 @@ public final class GeminiManager {
     @MainThread
     private void showSummaryDialog(@NonNull Context context, @NonNull String summary, int seconds, @NonNull String videoUrl, @Nullable String usedModel) {
         String videoId = getVideoIdFromUrl(videoUrl);
-        String normalizedSummary = normalizeGeminiText(summary);
-        CharSequence formattedSummary = formatGeminiText(normalizedSummary, videoUrl);
+        // Citation segments use offsets in the original UTF-8 response.
+        CharSequence formattedSummary = formatGeminiText(summary, videoUrl);
         List<GeminiUtils.ChatMessage> cachedConversation = new ArrayList<>(
                 Objects.requireNonNull(summaryConversationCache.getOrDefault(videoId, Collections.emptyList()))
         );
@@ -1737,16 +1738,17 @@ public final class GeminiManager {
                 getVideoMetaText(videoUrl),
                 buildInfoText(seconds, usedModel),
                 formattedSummary,
-                normalizedSummary,
+                summary,
                 cachedConversation,
                 text -> formatGeminiText(text, videoUrl),
-                text -> setClipboard(context, normalizeGeminiText(GeminiGrounding.strip(text)), YouTubeSettingsStrings.INSTANCE.getRevancedGeminiCopySuccess()),
+                text -> setClipboard(context, normalizeGeminiText(GeminiGrounding.strip(text)),
+                        YouTubeSettingsStrings.INSTANCE.getRevancedGeminiCopySuccess()),
                 history -> summaryConversationCache.put(videoId, new ArrayList<>(history)),
                 () -> ensureMainThread(() -> {
                     cancelActiveSummaryChatTaskInternal();
                     summarySheet = null;
                 }),
-                (sheet, question) -> ensureMainThread(() -> handleSummaryChatSend(videoUrl, normalizedSummary, sheet))
+                (sheet, question) -> ensureMainThread(() -> handleSummaryChatSend(videoUrl, summary, sheet))
         );
     }
 

@@ -200,10 +200,14 @@ final class GeminiMathView extends FrameLayout {
                 htmlText.setSpan(new BulletSpan(), htmlText.getSpanStart(span), htmlText.getSpanEnd(span),
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
-            String html = Html.toHtml(htmlText, Html.TO_HTML_PARAGRAPH_LINES_INDIVIDUAL);
+            StringBuilder searchHtml = new StringBuilder(
+                    Html.toHtml(htmlText, Html.TO_HTML_PARAGRAPH_LINES_INDIVIDUAL));
             for (Annotation annotation : pendingText.getSpans(0, pendingText.length(), Annotation.class)) {
-                if (annotation.getKey().equals(GeminiGrounding.ANNOTATION)) html += annotation.getValue();
+                if (annotation.getKey().equals(GeminiGrounding.ANNOTATION)) {
+                    searchHtml.append(annotation.getValue());
+                }
             }
+            String html = searchHtml.toString();
             for (int i = 0; i < tokens.size(); i++) {
                 html = html.replace(tokens.get(i), "<span data-math=\"" + i + "\"></span>");
             }

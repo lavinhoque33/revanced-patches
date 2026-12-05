@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04
+// Modified by lavinhoque33, 2026-12-05
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.Choice
@@ -263,5 +263,43 @@ object GeneralSettings : SettingsGroup(MusicSettingsStrings) {
             default = false,
             key = "morphe_music_hide_new_from_shelf",
             icon = PreferenceIcons.icon("morphe_music_hide_new_from_shelf"),
+        )
+
+    // Feed shelves told apart by the title of their header. They need YouTube Music 7.25 or newer.
+    val hideAlbumsForYouShelf by
+        toggle(
+            default = false,
+            key = "morphe_music_hide_albums_for_you_shelf",
+            icon = PreferenceIcons.icon("morphe_music_hide_albums_for_you_shelf"),
+        )
+    val hideAskForMusicShelf by
+        toggle(
+            default = false,
+            key = "morphe_music_hide_ask_for_music_shelf",
+            icon = PreferenceIcons.icon("morphe_music_hide_ask_for_music_shelf"),
+        )
+    val hideKeepListeningShelf by
+        toggle(
+            default = false,
+            key = "morphe_music_hide_keep_listening_shelf",
+            icon = PreferenceIcons.icon("morphe_music_hide_keep_listening_shelf"),
+        )
+    val hideLivePerformancesShelf by
+        toggle(
+            default = false,
+            key = "morphe_music_hide_live_performances_shelf",
+            icon = PreferenceIcons.icon("morphe_music_hide_live_performances_shelf"),
+        )
+    val hideRecapsShelf by
+        toggle(
+            default = false,
+            key = "morphe_music_hide_recaps_shelf",
+            icon = PreferenceIcons.icon("morphe_music_hide_recaps_shelf"),
+        )
+    val hideShowsForYouShelf by
+        toggle(
+            default = false,
+            key = "morphe_music_hide_shows_for_you_shelf",
+            icon = PreferenceIcons.icon("morphe_music_hide_shows_for_you_shelf"),
         )
 }

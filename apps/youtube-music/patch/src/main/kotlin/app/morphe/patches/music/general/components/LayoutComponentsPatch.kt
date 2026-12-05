@@ -9,7 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -72,6 +72,7 @@ import app.reseam.patch.MethodTarget
 import app.reseam.patch.PointsTarget
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.ValueRef
+import app.morphe.patches.music.utils.playservice.is_7_25_or_greater
 import app.morphe.patches.music.utils.playservice.is_8_12_or_greater
 import app.morphe.patches.shared.mapping.ResourceType
 import app.morphe.patches.shared.mapping.getResourceId
@@ -96,6 +97,18 @@ private const val CUSTOM_FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/CustomFilter;"
 private const val SPEED_DIAL_SHELF_FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/SpeedDialShelfFilter;"
+private const val SHELF_TITLE_FILTER_CLASS_DESCRIPTOR =
+    "$COMPONENTS_PATH/MusicShelfTitleFilter;"
+
+/** Feed shelves that only the title of their header tells apart from other shelves. */
+private val SHELVES_BY_TITLE_KEYS = listOf(
+    "morphe_music_hide_albums_for_you_shelf",
+    "morphe_music_hide_ask_for_music_shelf",
+    "morphe_music_hide_keep_listening_shelf",
+    "morphe_music_hide_live_performances_shelf",
+    "morphe_music_hide_recaps_shelf",
+    "morphe_music_hide_shows_for_you_shelf",
+)
 
 private const val LAYOUT_COMPONENTS_FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/LayoutComponentsFilter;"
@@ -251,6 +264,16 @@ val layoutComponentsPatch = patch(HIDE_LAYOUT_COMPONENTS.title) {
             log.warn("Hide Speed dial shelf is only supported on YouTube Music 8.12 or newer.")
         }
 
+        // The shelves are found by the buffer of their root cell, which only the newer Litho hook provides.
+        if (is_7_25_or_greater) {
+            addLithoFilter(SHELF_TITLE_FILTER_CLASS_DESCRIPTOR)
+        } else {
+            log.warn(
+                "Hide Albums for you, Ask for music, Keep listening, Live performances, Recaps and " +
+                    "Shows for you shelves require YouTube Music 7.25 or newer."
+            )
+        }
+
         rows.addSwitchPreference(CategoryType.GENERAL, "revanced_custom_filter")
         rows.addTextPreference(CategoryType.GENERAL, "revanced_custom_filter_strings")
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_podcast_episode_download_button")
@@ -277,6 +300,9 @@ val layoutComponentsPatch = patch(HIDE_LAYOUT_COMPONENTS.title) {
         }
         rows.addSwitchPreference(CategoryType.GENERAL, "revanced_hide_voice_search_button")
         rows.addSwitchPreference(CategoryType.FEED, "revanced_hide_playlist_card_shelf")
+        if (is_7_25_or_greater) {
+            SHELVES_BY_TITLE_KEYS.forEach { rows.addSwitchPreference(CategoryType.FEED, it) }
+        }
 
         // region hide 'You may also like' section in search
         // Older search pages use a different renderer and do not expose these shelf fields.

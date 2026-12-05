@@ -188,6 +188,10 @@ Limitations: SponsorBlock segments are not shown in the seekbar"</string>
     <string name="hide_action_button_song_video">Hide Song / Video button</string>
     <string name="hide_action_button_song_video_summary">"Hides the Song / Video button
 (This button is only available to some users)"</string>
+    <string name="hide_albums_for_you_shelf">Hide Albums for you shelf</string>
+    <string name="hide_albums_for_you_shelf_summary">Hides the Albums for you shelf in the feed</string>
+    <string name="hide_ask_for_music_shelf">Hide \'Ask for music\' shelf</string>
+    <string name="hide_ask_for_music_shelf_summary">Hides the \'Ask for music\' shelf in the feed</string>
     <string name="hide_button_shelf">Hide Explore shelf</string>
     <string name="hide_button_shelf_summary">Hides the Explore shelf in the feed</string>
     <string name="hide_carousel_shelf">Hide grid shelves</string>
@@ -248,8 +252,12 @@ Limitations: SponsorBlock segments are not shown in the seekbar"</string>
     <string name="hide_history_button_summary">Hides the History button in the toolbar</string>
     <string name="hide_horizontal_shelves">Hide horizontal shelves</string>
     <string name="hide_horizontal_shelves_summary">Hides the horizontal shelves in the feed</string>
+    <string name="hide_keep_listening_shelf">Hide Keep listening shelf</string>
+    <string name="hide_keep_listening_shelf_summary">Hides the Keep listening shelf in the feed</string>
     <string name="hide_list_shelves">Hide list shelves</string>
     <string name="hide_list_shelves_summary">Hides the list shelves in the feed</string>
+    <string name="hide_live_performances_shelf">Hide Live performances shelf</string>
+    <string name="hide_live_performances_shelf_summary">Hides the Live performances shelf in the feed</string>
     <string name="hide_lyrics_share_button">Hide lyrics Share button</string>
     <string name="hide_lyrics_share_button_summary">Hides the Share button in lyrics</string>
     <string name="hide_music_ads">Hide media ads</string>
@@ -292,12 +300,16 @@ Limitations: SponsorBlock segments are not shown in the seekbar"</string>
     <string name="hide_premium_promotion_summary">Hides the premium promotion popups</string>
     <string name="hide_premium_renewal">Hide premium renewal banner</string>
     <string name="hide_premium_renewal_summary">Hides the premium renewal banner</string>
+    <string name="hide_recaps_shelf">Hide Recaps shelf</string>
+    <string name="hide_recaps_shelf_summary">Hides the Recaps shelf in the feed</string>
     <string name="hide_sample_shelf">Hide Samples shelf</string>
     <string name="hide_sample_shelf_summary">Hides the Samples shelf in the feed</string>
     <string name="hide_samples_shelf">Hide Samples shelf</string>
     <string name="hide_samples_shelf_summary">Hides the Samples shelf in the feed</string>
     <string name="hide_search_button">Hide search button</string>
     <string name="hide_search_button_summary">Hides the search button in the toolbar</string>
+    <string name="hide_shows_for_you_shelf">Hide Shows for you shelf</string>
+    <string name="hide_shows_for_you_shelf_summary">Hides the Shows for you shelf in the feed</string>
     <string name="hide_song_video_toggle">Hide Song / Video toggle</string>
     <string name="hide_song_video_toggle_summary">Hides the Song / Video toggle in the player</string>
     <string name="hide_sound_search_button">Hide sound search button</string>

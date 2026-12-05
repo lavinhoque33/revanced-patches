@@ -3,7 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.components;
@@ -77,7 +77,15 @@ public final class LayoutComponentsFilter extends Filter {
                 "music_action_card_shelf.e"
         );
 
+        // Ask for music: the template is named after its suggestion cards. The title filter holds the English
+        // title as a second way to find it.
+        final StringFilterGroup askForMusicShelf = new StringFilterGroup(
+                GeneralSettings.hideAskForMusicShelf,
+                "music_suggestion_card_carousel.e"
+        );
+
         addPathCallbacks(
+                askForMusicShelf,
                 horizontalShelves,
                 listShelves,
                 newFromShelf,

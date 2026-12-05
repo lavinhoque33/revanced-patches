@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04
+// Modified by lavinhoque33, 2026-12-05
 package app.morphe.patches.music.utils.settings
 
 import app.morphe.extension.music.settings.AccountSettings
@@ -30,7 +30,28 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
         section(MusicSettingsPages.account, AccountSettings.hideAccountMenu, AccountSettings.hideAccountMenuFilterStrings, AccountSettings.hideAccountMenuEmptyComponent, AccountSettings.hideHandle, AccountSettings.hideTermsContainer),
         section(MusicSettingsPages.actionBar, ActionBarSettings.hideActionButtonLikeDislike, ActionBarSettings.hideActionButtonLyrics, ActionBarSettings.hideActionButtonComment, ActionBarSettings.hideActionButtonAddToPlaylist, ActionBarSettings.hideActionButtonDetails, ActionBarSettings.hideActionButtonShare, ActionBarSettings.hideActionButtonDownload, ActionBarSettings.hideActionButtonRadio, ActionBarSettings.hideActionButtonLiveChatReplay, ActionBarSettings.hideActionButtonSongVideo, ActionBarSettings.hideActionButtonDisabled, ActionBarSettings.replaceActionButtonLike, ActionBarSettings.replaceActionButtonLikeType),
         section(MusicSettingsPages.ads, BaseAppSettings.hideFullscreenAds, AdsSettings.hideGeneralAds, AdsSettings.hideGetPremiumLabel, AdsSettings.hideMusicAds, AdsSettings.hidePaidPromotionLabel, AdsSettings.hidePremiumMenuPromotion, AdsSettings.hidePremiumPromotion, AdsSettings.hidePremiumRenewal, BaseAppSettings.hidePromotionAlertBanner),
-        section(MusicSettingsPages.feed, GeneralSettings.hidePodcastEpisodeDownloadButton, GeneralSettings.hideButtonShelf, GeneralSettings.hideCategoryBar, GeneralSettings.hideCarouselShelf, GeneralSettings.hideHorizontalShelves, GeneralSettings.hideListShelves, GeneralSettings.hideFloatingButton, GeneralSettings.hideNewFromShelf, GeneralSettings.hidePlaylistCardShelf, GeneralSettings.hideSampleShelf, GeneralSettings.hideSpeedDialShelf, GeneralSettings.hideYouMayAlsoLikeSection, GeneralSettings.hideYourDownloadsShelf),
+        section(
+            MusicSettingsPages.feed,
+            GeneralSettings.hideAlbumsForYouShelf,
+            GeneralSettings.hideAskForMusicShelf,
+            GeneralSettings.hidePodcastEpisodeDownloadButton,
+            GeneralSettings.hideButtonShelf,
+            GeneralSettings.hideCategoryBar,
+            GeneralSettings.hideCarouselShelf,
+            GeneralSettings.hideHorizontalShelves,
+            GeneralSettings.hideKeepListeningShelf,
+            GeneralSettings.hideListShelves,
+            GeneralSettings.hideLivePerformancesShelf,
+            GeneralSettings.hideFloatingButton,
+            GeneralSettings.hideNewFromShelf,
+            GeneralSettings.hidePlaylistCardShelf,
+            GeneralSettings.hideRecapsShelf,
+            GeneralSettings.hideSampleShelf,
+            GeneralSettings.hideShowsForYouShelf,
+            GeneralSettings.hideSpeedDialShelf,
+            GeneralSettings.hideYouMayAlsoLikeSection,
+            GeneralSettings.hideYourDownloadsShelf,
+        ),
         section(MusicSettingsPages.flyout, FlyoutMenuSettings.hideFlyoutMenu3ColumnComponent, FlyoutMenuSettings.hideFlyoutMenuLikeDislike, FlyoutMenuSettings.hideFlyoutMenuAddToQueue, FlyoutMenuSettings.hideFlyoutMenuCaptions, FlyoutMenuSettings.hideFlyoutMenuDeletePlaylist, FlyoutMenuSettings.hideFlyoutMenuDismissQueue, FlyoutMenuSettings.hideFlyoutMenuDontRecommendArtist, FlyoutMenuSettings.hideFlyoutMenuDownload, FlyoutMenuSettings.hideFlyoutMenuEditPlaylist, FlyoutMenuSettings.hideFlyoutMenuGoToAlbum, FlyoutMenuSettings.hideFlyoutMenuGoToArtist, FlyoutMenuSettings.hideFlyoutMenuGoToEpisode, FlyoutMenuSettings.hideFlyoutMenuGoToPodcast, FlyoutMenuSettings.hideFlyoutMenuHelp, FlyoutMenuSettings.hideFlyoutMenuNotInterested, FlyoutMenuSettings.hideFlyoutMenuPinToSpeedDial, FlyoutMenuSettings.hideFlyoutMenuUnpinFromSpeedDial, FlyoutMenuSettings.hideFlyoutMenuTasteMatch, FlyoutMenuSettings.hideFlyoutMenuPlayNext, FlyoutMenuSettings.hideFlyoutMenuQuality, FlyoutMenuSettings.hideFlyoutMenuRemoveFromLibrary, FlyoutMenuSettings.hideFlyoutMenuRemoveFromPlaylist, FlyoutMenuSettings.hideFlyoutMenuReport, FlyoutMenuSettings.hideFlyoutMenuSaveEpisodeForLaterSaveToLibrary, FlyoutMenuSettings.hideFlyoutMenuSaveToPlaylist, FlyoutMenuSettings.hideFlyoutMenuShare, FlyoutMenuSettings.hideFlyoutMenuShufflePlay, FlyoutMenuSettings.hideFlyoutMenuSleepTimer, FlyoutMenuSettings.hideFlyoutMenuStartRadio, FlyoutMenuSettings.hideFlyoutMenuStatsForNerds, FlyoutMenuSettings.hideFlyoutMenuSubscribe, FlyoutMenuSettings.hideFlyoutMenuViewSongCredit, FlyoutMenuSettings.replaceFlyoutMenuDismissQueue, FlyoutMenuSettings.replaceFlyoutMenuDismissQueueContinueWatch, FlyoutMenuSettings.replaceFlyoutMenuReport, FlyoutMenuSettings.replaceFlyoutMenuReportOnlyPlayer),
         section(MusicSettingsPages.lyrics, LyricsSettings.lyricsEnabled, LyricsSettings.lyricsWordSmoothSweep, LyricsSettings.lyricsRelaxScroll, LyricsSettings.lyricsBlurInactive, LyricsSettings.lyricsDuetOppositeSide),
         section(MusicSettingsPages.lyrics, MusicSettingsStrings.sectionMorpheMusicLyricsSourceTitle, LyricsSettings.lyricsSourceDialog, LyricsSettings.lyricsSourceAdvice, LyricsSettings.lyricsTranslationProvidersDialog, LyricsSettings.lyricsTranslationLanguageDialog, LyricsSettings.lyricsRomanizationProvidersDialog, LyricsSettings.lyricsRomanizeLanguageDialog, LyricsSettings.lyricsAllowTransliteration, LyricsSettings.lyricsClearCache),

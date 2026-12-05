@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04
+// Modified by lavinhoque33, 2026-12-05
 package app.morphe.patches.music.utils.settings
 
 import app.morphe.extension.music.settings.MusicSettingsStrings
@@ -441,6 +441,12 @@ internal object MusicSettingsLayout {
         "morphe_music_hide_horizontal_shelves" to GeneralSettings.hideHorizontalShelves,
         "morphe_music_hide_list_shelves" to GeneralSettings.hideListShelves,
         "morphe_music_hide_new_from_shelf" to GeneralSettings.hideNewFromShelf,
+        "morphe_music_hide_albums_for_you_shelf" to GeneralSettings.hideAlbumsForYouShelf,
+        "morphe_music_hide_ask_for_music_shelf" to GeneralSettings.hideAskForMusicShelf,
+        "morphe_music_hide_keep_listening_shelf" to GeneralSettings.hideKeepListeningShelf,
+        "morphe_music_hide_live_performances_shelf" to GeneralSettings.hideLivePerformancesShelf,
+        "morphe_music_hide_recaps_shelf" to GeneralSettings.hideRecapsShelf,
+        "morphe_music_hide_shows_for_you_shelf" to GeneralSettings.hideShowsForYouShelf,
         "revanced_hide_overlay_filter" to PlayerSettings.hideOverlayFilter,
         "revanced_hide_player_overlay_filter" to PlayerSettings.hidePlayerOverlayFilter,
         "revanced_disable_notification_media_seekbar" to PlayerSettings.disableNotificationMediaSeekbar,

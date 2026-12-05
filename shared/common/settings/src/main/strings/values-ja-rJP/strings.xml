@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <!-- Modified by lavinhoque33, 2026-12-05. -->
     <string name="settings_search_history_cancel">キャンセル</string>
     <string name="settings_search_history_clear_confirm">すべての検索履歴を消去してもよろしいですか？</string>
     <string name="settings_search_history_empty_title">検索履歴はありません</string>
@@ -70,14 +70,16 @@
     <string name="force_original_audio_summary">オリジナルの音声トラック (言語) を常に再生します。オートダビングを含む吹き替えの音声トラックは再生されなくなります</string>
     <string name="force_original_audio_summary_off">"オリジナルの音声トラック (言語) を使用します。\n\nオートダビングを含む吹き替えの音声トラックは使用されません。"</string>
     <string name="force_original_audio_summary_on">"オリジナルの音声トラック (言語) を使用します。\n\nオートダビングを含む吹き替えの音声トラックは使用されません。"</string>
-    <string name="glass_menus">グラスメニューを有効にする</string>
+    <string name="glass_menus">ガラス風メニューを有効化</string>
     <string name="glass_menus_blur">ぼかし</string>
     <string name="glass_menus_blur_summary">メニュー背後のコンテンツをどの程度ぼかすか</string>
     <string name="glass_menus_dim">調光</string>
     <string name="glass_menus_dim_summary">ボトムシート周囲の画面をどの程度暗くするか</string>
-    <string name="glass_menus_opacity">グラスの不透明度</string>
+    <string name="glass_menus_opacity">ガラスの不透明度</string>
     <string name="glass_menus_opacity_summary">メニューがぼかされたコンテンツをどの程度覆うか（0は透明、100は不透明）</string>
     <string name="glass_menus_summary">メニューとボトムシートを、背後のコンテンツがぼかされたすりガラスのように表示します。ぼかしは Android 12 以降で利用できます。システムとアプリ内のどちらのぼかしも利用できない場合、メニューはほぼ不透明になります。</string>
+    <string name="glass_snackbars">ガラス風のスナックバーを有効化</string>
+    <string name="glass_snackbars_summary">「後で見るに保存しました」などのスナックバーを、アプリのテーマカラーに合わせたすりガラス風のデザインで表示します。</string>
     <string name="gms_core_dialog_continue_text">続行</string>
     <string name="gms_core_dialog_dismiss_text">今後表示しない</string>
     <string name="gms_core_dialog_not_whitelisted_using_battery_optimizations_message">"問題を防ぐためには、GmsCore の電池の最適化を無効にする必要があります。
@@ -110,13 +112,13 @@ GmsCore の電池の最適化を無効にしても、バッテリーの使用に
     <string name="morphe_app_refresh_rate_default">"デフォルト"</string>
     <string name="morphe_app_refresh_rate_fps"><xliff:g id="arg1">%1$s</xliff:g> FPS</string>
     <string name="morphe_app_refresh_rate_title">アプリのリフレッシュレート</string>
-    <string name="morphe_glass_menus_screen_title">ガラスメニュー</string>
+    <string name="morphe_glass_menus_screen_title">ガラス風メニュー</string>
     <string name="morphe_hide_player_flyout_audio_track_not_available">"[音声トラック] メニューは表示されません。
 
 [音声トラック] メニューを表示するには、[動画ストリームを偽装] でクライアントを「Android Studio」および「Android VR Downgraded」を除く任意のクライアントに変更してください。"</string>
     <string name="morphe_live_chat_translate_max_length_no_limit">"制限なし"</string>
-    <string name="morphe_oauth2_connection_failure_auth_error">VR にログインできません: <xliff:g id="arg1">%1$s</xliff:g></string>
-    <string name="morphe_oauth2_connection_failure_auth_not_approved">VR にログインできません。ウェブサイトの認証が承認されませんでした。</string>
+    <string name="morphe_oauth2_connection_failure_auth_error">VR にログインできませんでした (<xliff:g id="arg1">%1$s</xliff:g>)。</string>
+    <string name="morphe_oauth2_connection_failure_auth_not_approved">VR にログインできませんでした。ウェブサイトでの認証が承認されませんでした。</string>
     <string name="morphe_oauth2_connection_failure_generic">OAuth2 は一時的に利用できません</string>
     <string name="morphe_oauth2_connection_failure_status">OAuth2 は一時的に利用できません (ステータス<xliff:g id="arg1">%1$d</xliff:g>)。</string>
     <string name="morphe_oauth2_connection_failure_status_400">Android VR へのログインが期限切れです。再度ログインしてください。</string>
@@ -132,7 +134,7 @@ YouTube Premium に加入している場合、この設定は必要ない可能�
 この機能を使用するには、「動画ストリームを偽装」をオフにしてください。"</string>
     <string name="morphe_settings_menu_filter_picker_empty">リストに情報を反映させるため、標準のアプリ設定画面を一度開いてください</string>
     <string name="morphe_settings_menu_filter_screen_title">設定メニューのフィルタリング</string>
-    <string name="morphe_spoof_video_streams_no_clients_toast">クライアントの動画ストリームを取得できませんでした</string>
+    <string name="morphe_spoof_video_streams_no_clients_toast">クライアントの動画ストリームを取得できませんでした。</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary">Android VR では別途ログインが必要です。続行するにはここをタップしてください。</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_disabled">この機能を使用するには、[偽装するクライアントを選択] で Android VR に変更してください</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_activation_code_dialog_message">"アクティベーションコード: <xliff:g id="arg1">%1$s</xliff:g>
@@ -154,7 +156,7 @@ YouTube Premium に加入している場合、この設定は必要ない可能�
 ・このアプリが 6 ヶ月間使用されなかった場合、Google はこの認証を削除します。
 ・Google アカウントのパスワードを変更するか、Google アカウントの設定からこのデバイスの登録を解除した場合は、再度ログインする必要があります。"</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_success_dialog_title">ログインに成功しました</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_toast_get_activation_code_failed">アクティベーションコードを発行できませんでした</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_toast_get_activation_code_failed">アクティベーション コードを発行できませんでした。</string>
     <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary">"必要に応じて YouTube のウェブサイトにログインし、自分のアカウントで動画を再生できます。続行するにはここをタップしてください。"</string>
     <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary_disabled">"この機能を使用するには、[デフォルトのクライアント] を「Mobile Web」に変更してください。"</string>
     <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary_signed_in">"現在 Mobile Web にログインしています。"</string>
@@ -196,7 +198,7 @@ API キーの発行方法については、ここをタップしてください�
     <string name="revanced_debug_logs_disabled">デバッグログは無効です。</string>
     <string name="revanced_debug_logs_export_success">ログをエクスポートしました。</string>
     <string name="revanced_debug_logs_failed_to_copy_to_clipboard">ログが大きすぎるため、コピーできません。</string>
-    <string name="revanced_debug_logs_failed_to_export">ログのエクスポートに失敗しました: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="revanced_debug_logs_failed_to_export">ログをエクスポートできませんでした (<xliff:g id="arg1">%1$s</xliff:g>)。</string>
     <string name="revanced_debug_logs_none_found">ログが見つかりません。</string>
     <string name="revanced_fullscreen_ads_closed_toast">全画面広告を閉じました。</string>
     <string name="revanced_language">ReVanced Extended 設定の言語</string>

@@ -41,10 +41,12 @@ public class InitializationPatch {
             // User logged in.
             if (dataSyncId != null && dataSyncId.contains("||")) {
                 SETTINGS_INITIALIZED.setValue(true);
-                Utils.runOnMainThreadDelayed(() ->
-                                showRestartDialog(activityRef.get(), MusicSettingsStrings.INSTANCE.getRevancedRestartFirstRun(), true),
-                        2000
-                );
+                Utils.runOnMainThreadDelayed(() -> {
+                    Activity activity = activityRef.get();
+                    if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+                        showRestartDialog(activity, MusicSettingsStrings.INSTANCE.getRevancedRestartFirstRun(), true);
+                    }
+                }, 2000);
             }
         }
     }

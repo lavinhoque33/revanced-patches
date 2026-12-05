@@ -128,7 +128,7 @@ public final class CustomSeekbarThumbPatch {
     @Export
     public static void drawCircle(Canvas canvas, float cx, float cy, float radius, Paint paint) {
         try {
-            if (radius < Dim.dp2) {
+            if (radius < Dim.dp(2)) {
                 View seekbar = seekbarViewRef.get();
                 if (seekbar != null && PlayerSeekbarSettings.enableCustomSeekbarColor.getValue()
                         && BufferedSeekbarPatch.isHiddenPortraitWatch(seekbar)) {

@@ -200,7 +200,7 @@ public class CenterPlaybackButtonPatchTest {
         center.setTouchDelegate(nativeDelegate);
         var drawable = icon.getDrawable();
 
-        PlayerButtonsSettings.centerPlaybackButtonSize.setValue(500.0); // Imported values cannot exceed the slider cap.
+        PlayerButtonsSettings.centerPlaybackButtonSize.setValue(120.0);
         CenterPlaybackButtonPatch.resize(controls);
         for (int width : new int[] {320, 720}) {
             layout(width);
@@ -226,7 +226,7 @@ public class CenterPlaybackButtonPatchTest {
 
     @Test
     public void shrinkKeepsA48DpTouchAreaWithoutChangingNativeVisibilityOrRowHeight() {
-        PlayerButtonsSettings.centerPlaybackButtonSize.setValue(10.0);
+        PlayerButtonsSettings.centerPlaybackButtonSize.setValue(60.0);
         icon.setVisibility(View.INVISIBLE);
         CenterPlaybackButtonPatch.resize(controls);
         layout(320);

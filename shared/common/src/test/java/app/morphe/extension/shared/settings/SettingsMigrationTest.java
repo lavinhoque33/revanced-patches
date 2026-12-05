@@ -60,6 +60,9 @@ public class SettingsMigrationTest {
             String strings = "/strings/SharedSettingsStrings/default.json";
             zip.putNextEntry(new ZipEntry("assets/reseam/rvx-lavin" + strings));
             Files.copy(Path.of("settings/build/generated/reseam/strings/json/reseam" + strings), zip);
+            String youtubeStrings = "/strings/YouTubeSettingsStrings/default.json";
+            zip.putNextEntry(new ZipEntry("assets/reseam/rvx-lavin" + youtubeStrings));
+            Files.copy(Path.of("../../apps/youtube/settings/build/generated/reseam/strings/json/reseam" + youtubeStrings), zip);
             zip.putNextEntry(new ZipEntry("assets/reseam/runtime/strings/default.json"));
             zip.write("{\"engine\":\"Powered by %s\"}".getBytes(StandardCharsets.UTF_8));
         }

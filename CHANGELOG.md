@@ -22,6 +22,11 @@
   autoplay play the next video in the background until the app restarts. Without the part of YouTube that plays a
   video in the background, the patch warns, YouTube's own Next and autoplay play there, and the queue keeps its
   videos for the next time the app is on screen.
+* **YouTube – Glass menus:** The highlight of the selected row of a menu that opens as a small
+  popup, such as **Sort comments** over a Short, no longer shows as a square, lighter rectangle past the rounded
+  corners of the glass. The corners outside the rounded panel are clear now, with the live blur of the system, with
+  the blurred copy of the screen when window blurs are off, and with the plain tint of Battery saver.
+  ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
 
 ## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
 

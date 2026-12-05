@@ -104,6 +104,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private final ViewTreeObserver.OnWindowFocusChangeListener focusListener = this::onWindowFocusChanged;
     private final Runnable liveVideoRefresh = this::refreshLiveVideo;
     private final SnapshotHold snapshotHold;
+    private final ContentClip contentClip;
     private final BroadcastReceiver powerReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -282,6 +283,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         menuColors = themeColors(view.getContext());
         overlayColor = overlayColor(view.getContext());
         snapshotHold = new SnapshotHold(view);
+        contentClip = new ContentClip(view);
     }
 
     private void prepareDimBeforeShow() {
@@ -696,6 +698,8 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
                 + (held ? ", held for the first snapshot" : "")
                 + (shape == Shape.SNACKBAR && backdrop == null ? ", without a backdrop" : ""));
         scheduleLiveVideoRefresh();
+        contentClip.update(ContentClip.isWanted(shape, panel, view.getWidth(), view.getHeight(), cornerRadius,
+                roundBottom));
         if (outlineChanged) {
             view.invalidateOutline();
         }
@@ -1161,6 +1165,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
 
     private void restore() {
         snapshotHold.release();
+        contentClip.release();
 
         if (!installed) return;
 

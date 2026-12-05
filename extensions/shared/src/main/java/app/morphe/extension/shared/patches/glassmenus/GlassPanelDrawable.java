@@ -229,8 +229,9 @@ final class GlassPanelDrawable extends Drawable implements Drawable.Callback {
         }
         boolean animating = advanceTint();
         if (stock != null && !getBounds().equals(panel)) {
+            // The stock panel only shows around the glass: none of it may show in the corners of the panel.
             int save = canvas.save();
-            canvas.clipOutPath(shape);
+            canvas.clipOutRect(panel);
             stock.draw(canvas);
             canvas.restoreToCount(save);
         }

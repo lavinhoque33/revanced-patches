@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-02.
  * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-11-29.
@@ -52,9 +53,16 @@ import app.morphe.patcher.patch.stringOption
 import app.morphe.patches.shared.layout.branding.installDynamicRvxSettingsIcon
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.utils.patch.PatchList.VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUSIC
+import app.morphe.patches.music.utils.settings.MUSIC_APPEARANCE
+import app.morphe.patches.music.utils.settings.MUSIC_BACKUP
+import app.morphe.patches.music.utils.settings.MUSIC_CAPTIONS
+import app.morphe.patches.music.utils.settings.MUSIC_DOWNLOADS_CATEGORY
 import app.morphe.patches.music.utils.settings.ResourceUtils.SETTINGS_HEADER_PATH
 import app.morphe.patches.music.utils.settings.ResourceUtils.updatePatchStatus
 import app.morphe.patches.music.utils.settings.settingsPatch
+import app.morphe.patches.shared.misc.settings.DOWNLOADS_SCREEN
+import app.morphe.patches.shared.misc.settings.KEY_ATTRIBUTE
+import app.morphe.patches.shared.misc.settings.PRIVACY_SCREEN
 import app.morphe.util.*
 import app.morphe.util.Utils.trimIndentMultiline
 import org.w3c.dom.Element
@@ -232,6 +240,29 @@ internal fun ResourcePatchContext.applyVisualPreferenceIcons() {
     }
 
     warnMissingPreferenceIcons(SETTINGS_HEADER_PATH)
+}
+
+private val sectionScreenIcons = mapOf(
+    MUSIC_APPEARANCE to "morphe_dark_theme",
+    MUSIC_BACKUP to "revanced_settings_import_export",
+    MUSIC_CAPTIONS to "revanced_disable_auto_captions",
+    MUSIC_DOWNLOADS_CATEGORY to "settings_header_downloads_and_storage",
+    DOWNLOADS_SCREEN to "settings_header_downloads_and_storage",
+    PRIVACY_SCREEN to "settings_header_privacy_and_location",
+    "revanced_preference_screen_navigation" to "revanced_preference_screen_navigation",
+    "revanced_preference_screen_player" to "revanced_preference_screen_player",
+)
+
+/** Decorate screens created after the stock XML has already had its icons applied. */
+internal fun ResourcePatchContext.applySectionScreenIcons(root: Element) {
+    root.doRecursively { node ->
+        if (node !is Element || node.tagName != "PreferenceScreen" || node.hasAttribute("android:icon")) {
+            return@doRecursively
+        }
+        val iconKey = sectionScreenIcons[node.getAttribute(KEY_ATTRIBUTE)] ?: return@doRecursively
+        node.setAttribute("android:icon", "@drawable/${resolvePreferenceIcon(iconKey)}")
+        setStockPreferenceIconLayout(node)
+    }
 }
 
 private fun ResourcePatchContext.resolvePreferenceIcon(title: String): String {

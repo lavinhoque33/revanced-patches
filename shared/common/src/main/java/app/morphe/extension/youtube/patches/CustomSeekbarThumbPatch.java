@@ -11,6 +11,7 @@ package app.morphe.extension.youtube.patches;
 
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
 import app.morphe.extension.youtube.settings.PlayerSeekbarSettings;
+import app.morphe.extension.youtube.patches.player.BufferedSeekbarPatch;
 import app.morphe.extension.shared.settings.SettingValues;
 
 import android.content.Context;
@@ -61,11 +62,6 @@ public final class CustomSeekbarThumbPatch {
      * Largest width and height of the thumb.
      */
     private static final int MAX_THUMB_SIZE_DP = 64;
-    /**
-     * The seekbar uses a radius of about 1dp while the player controls are hidden,
-     * which is only as thick as the seekbar line, so the thumb is not shown then.
-     */
-    private static final int MIN_RADIUS_DP = 2;
     /**
      * Gives a thumb height of 24dp while the player controls are shown,
      * and follows the radius as the seekbar animates.
@@ -119,7 +115,8 @@ public final class CustomSeekbarThumbPatch {
      */
     @Export
     public static void setSeekbarView(View view) {
-        if (PlayerSeekbarSettings.customSeekbarThumb.getValue() && seekbarViewRef.get() != view) {
+        if ((PlayerSeekbarSettings.customSeekbarThumb.getValue() || PlayerSeekbarSettings.enableCustomSeekbarColor.getValue())
+                && seekbarViewRef.get() != view) {
             seekbarViewRef = new WeakReference<>(view);
         }
     }
@@ -131,7 +128,14 @@ public final class CustomSeekbarThumbPatch {
     @Export
     public static void drawCircle(Canvas canvas, float cx, float cy, float radius, Paint paint) {
         try {
-            if (PlayerSeekbarSettings.customSeekbarThumb.getValue() && radius >= Dim.dp(MIN_RADIUS_DP)) {
+            if (radius < Dim.dp2) {
+                View seekbar = seekbarViewRef.get();
+                if (seekbar != null && PlayerSeekbarSettings.enableCustomSeekbarColor.getValue()
+                        && BufferedSeekbarPatch.isHiddenPortraitWatch(seekbar)) {
+                    // The stock dot would cover the accent at the end of the played gradient.
+                    return;
+                }
+            } else if (PlayerSeekbarSettings.customSeekbarThumb.getValue()) {
                 Drawable thumb = getThumbDrawable();
                 if (thumb != null) {
                     drawThumb(canvas, thumb, cx, cy, radius);

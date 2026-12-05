@@ -1547,32 +1547,22 @@ public class VideoUtils extends IntentUtils {
      * @param speed The playback speed value to format.
      * @return A string representation of the speed with 'x' (e.g. "1.25x" or "1.00x").
      */
-    /**
-     * @param speed The playback speed value to format.
-     * @return A string representation of the speed with 'x' (e.g. "1.25x" or "1.00x").
-     */
     public static String formatSpeedStringX(float speed, int minimumFractionDigits) {
+        return formatSpeed(speed, minimumFractionDigits) + 'x';
+    }
+
+    static String formatSpeed(float speed, int minimumFractionDigits) {
         synchronized (speedFormatter) {
             speedFormatter.setMinimumFractionDigits(minimumFractionDigits);
-            return speedFormatter.format(speed) + 'x';
+            return speedFormatter.format(speed);
         }
     }
 
     /**
-     * @return user speed converted to a value for {@link SeekBar#setProgress(int)}.
-     */
-    /**
-     * Rounds the given playback speed to the nearest 0.05 increment,
-     * unless the speed exactly matches a preset custom speed.
-     *
-     * @param speed The playback speed to round.
-     * @return The rounded speed, constrained to the specified bounds.
-     */
-    /**
      * Rounds the given audio pitch to the nearest 0.05 increment, within the valid pitch range.
      */
     private static float roundPitchToNearestIncrement(float pitch) {
-        // Double precision for the same reason as the speed rounding.
+        // Use double precision to avoid drift at half-step boundaries.
         final double roundedPitch = Math.round(pitch / PITCH_ADJUSTMENT_CHANGE) * PITCH_ADJUSTMENT_CHANGE;
         return clampPitch((float) roundedPitch);
     }

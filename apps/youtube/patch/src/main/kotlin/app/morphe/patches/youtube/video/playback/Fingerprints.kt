@@ -149,7 +149,7 @@ internal val NewFlyoutMenuFeatureFlagFingerprint = methods("NewFlyoutMenuFeature
     literals(45712556L)
 }
 
-private const val ACTIVITY_TYPE = "Landroid/app/Activity;"
+internal const val ACTIVITY_TYPE = "Landroid/app/Activity;"
 private const val VIEW_TYPE = "Landroid/view/View;"
 private val qualityListViewParams =
     arrayOf("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", "Landroid/os/Bundle;")
@@ -173,7 +173,8 @@ internal val QualityMenuClass = classTarget("quality menu class") { QualityMenuF
 internal val QualityMenuConstructor = method("quality menu constructor") {
     inClass(QualityMenuClass)
     name("<init>")
-    param(0, ACTIVITY_TYPE)
+    // The player uses an obfuscated Activity subtype on some releases.
+    custom { parameterTypes.firstOrNull()?.startsWith("L") == true }
     calls { owner("Ljava/lang/Object;"); name("<init>"); params(); returns("V") }
 }
 

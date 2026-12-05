@@ -372,7 +372,7 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
             param(0).assign(AdvancedVideoQualityMenuPatch.openAdvancedQualityMenu(param(0)))
         }
         QualityMenuConstructor.point { invokeDirect { owner("Ljava/lang/Object;"); name("<init>") } }.after {
-            AdvancedVideoQualityMenuPatch.setQualityMenu(thisObject.cast(qualityMenuInterface), param(0))
+            AdvancedVideoQualityMenuPatch.setQualityMenu(thisObject.cast(qualityMenuInterface), param(0).cast(ACTIVITY_TYPE))
         }
 
         hookElement(AdvancedVideoQualityMenuPatch.openQualityMenuOfPlayer)
@@ -385,7 +385,7 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
             qualityList.point {
                 opcode(Opcode.IPUT)
                 field { owner(ownerType); type("I") }
-            }.captureAs("qualityListStyle", "I").after {
+            }.captureAs("qualityListStyle", "I").before {
                 val style = capture("qualityListStyle")
                 style.assign(AdvancedVideoQualityMenuPatch.getQualityListStyle(style))
             }

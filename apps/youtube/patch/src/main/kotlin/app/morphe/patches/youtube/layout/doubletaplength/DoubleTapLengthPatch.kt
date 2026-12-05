@@ -40,7 +40,7 @@ val doubleTapLengthPatch = patch(CUSTOM_DOUBLE_TAP_LENGTH.title) {
         key = "doubleTapLengthArrays",
         title = YouTubePatchStrings.customDoubleTapLengthArrays,
         description = YouTubePatchStrings.customDoubleTapLengthArraysDescription,
-        default = "3, 5, 10, 15, 20, 30, 60, 120, 180",
+        default = PlayerSettings.DEFAULT_DOUBLE_TAP_LENGTHS,
         required = true,
     )
 

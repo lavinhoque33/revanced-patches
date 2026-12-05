@@ -7,17 +7,21 @@ import app.reseam.patch.settings.SettingsGroup
 import app.reseam.patch.settings.choice
 import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.TakesEffect
+import app.reseam.patch.settings.Verbatim
 import app.reseam.patch.settings.number
 import app.reseam.patch.settings.toggle
 
 object PlayerSettings : SettingsGroup(YouTubeSettingsStrings) {
-    private val nativeSeekLength = Choice("0", YouTubeSettingsStrings.revancedDoubleTapSeekLengthEntryYoutube)
+    const val DEFAULT_DOUBLE_TAP_LENGTHS = "3, 5, 10, 15, 20, 30, 60, 120, 180"
+    private val seekLengths =
+        listOf(Choice("0", YouTubeSettingsStrings.revancedDoubleTapSeekLengthEntryYoutube)) +
+            DEFAULT_DOUBLE_TAP_LENGTHS.split(", ").map { Choice(it, Verbatim("$it s")) }
     val doubleTapSeekBackward by choice(
-        default = "0", choices = listOf(nativeSeekLength), key = "revanced_double_tap_seek_backward",
+        default = "0", choices = seekLengths, key = "revanced_double_tap_seek_backward",
         takesEffect = TakesEffect.IMMEDIATELY, icon = PreferenceIcons.icon("revanced_seekbar_tapping"),
     )
     val doubleTapSeekForward by choice(
-        default = "0", choices = listOf(nativeSeekLength), key = "revanced_double_tap_seek_forward",
+        default = "0", choices = seekLengths, key = "revanced_double_tap_seek_forward",
         takesEffect = TakesEffect.IMMEDIATELY, icon = PreferenceIcons.icon("revanced_seekbar_tapping"),
     )
     val customPlayerOverlayOpacity by

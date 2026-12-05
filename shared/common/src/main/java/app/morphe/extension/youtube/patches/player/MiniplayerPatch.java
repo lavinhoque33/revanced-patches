@@ -410,14 +410,6 @@ public final class MiniplayerPatch {
     }
 
     /**
-     * Injection point.
-     */
-    @Export(name = "getRoundedCorners")
-    public static boolean getRoundedCorners() {
-        return !roundedCornersEnabled();
-    }
-
-    /**
      * The glass minimal bar rounds the bar and the video itself, to the corners of the glass.
      */
     private static boolean roundedCornersEnabled() {

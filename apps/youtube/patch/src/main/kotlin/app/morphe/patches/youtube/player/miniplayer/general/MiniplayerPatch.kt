@@ -64,7 +64,6 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.resourceRef
-import app.reseam.patch.skipWhen
 
 private val rows = SettingsRows()
 
@@ -236,7 +235,7 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
                 log.warn("\"Enable rounded corners\" is not supported in this version. Use YouTube versions up to 21.39.")
             } else {
                 roundedCorners.miniplayerRoundedCornersOutlineProvider().captureArgumentAs("outline", 1).before {
-                    whenTrue(MiniplayerPatch.getRoundedCorners()) {
+                    whenFalse(MiniplayerPatch.getRoundedCornersOverride(bool(true))) {
                         param(0).callVirtual("Landroid/view/View;", "setClipToOutline", "(Z)V", bool(false))
                         capture("outline").assign(staticField(nonRoundedProvider))
                     }

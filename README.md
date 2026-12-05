@@ -152,6 +152,7 @@ main/dev are Manager metadata mirrors, not source or release build branches.
 | `Set transcript cookies` | Adds an option to set Cookies in YouTube Transcript API requests. | 21.39.525 ~ 20.05.46 |
 | `Settings for YouTube` | Applies mandatory patches to implement ReVanced Extended settings into the application. | 21.39.525 ~ 20.05.46 |
 | `Settings menu filter` | Adds an option to hide items on the standard YouTube settings screen by their visible name. | 21.39.525 ~ 20.05.46 |
+| `Settings sections` | Organizes RVX settings into sections, with dedicated screens and a search bar. Exclude to keep the classic layout. | 21.39.525 ~ 20.05.46 |
 | `Shorts components` | Adds options to hide or change components related to YouTube Shorts. | 21.39.525 ~ 20.05.46 |
 | `Shorts icon style` | Adds an option to change the style of the Shorts action button icons. | 21.39.525 ~ 20.05.46 |
 | `Skip live Shorts` | Adds an option to automatically skip live streams that appear in the Shorts feed. | 21.39.525 ~ 20.05.46 |
@@ -233,6 +234,7 @@ main/dev are Manager metadata mirrors, not source or release build branches.
 | `Scrobbling` | Adds options to add played tracks to Last.fm and ListenBrainz. | 9.40.51 ~ 8.12.54 |
 | `Settings for YouTube Music` | Applies mandatory patches to implement ReVanced Extended settings into the application. | 9.40.51 ~ 8.12.54 |
 | `Settings menu filter` | Adds an option to hide items on the standard YouTube Music settings screen by their visible name. | 9.40.51 ~ 8.12.54 |
+| `Settings sections` | Organizes RVX settings into sections, with dedicated screens and a search bar. Exclude to keep the classic layout. | 9.40.51 ~ 8.12.54 |
 | `Settings shortcut` | Adds an optional toolbar settings button. Tap for YouTube Music settings; hold for RVX settings. | 9.40.51 ~ 8.12.54 |
 | `Skip silence` | Adds an option to automatically skip silent pauses in audio playback. | 9.40.51 ~ 8.12.54 |
 | `Smart Shuffle` | Long press playlist-header Shuffle to mix suggested songs into shuffled playlist playback. Suggestions can be kept or dismissed from the queue. | 9.40.51 ~ 8.12.54 |

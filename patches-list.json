@@ -1,5 +1,5 @@
 {
-  "version": "v1.59.0",
+  "version": "v1.60.0",
   "patches": [
     {
       "name": "Add to queue",
@@ -3766,6 +3766,42 @@
       "dependencies": [
         "ResourcePatch",
         "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.39.525",
+          "21.45.90",
+          "21.13.164",
+          "20.05.46"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Settings sections",
+      "description": "Organizes RVX settings into sections, with dedicated screens and a search bar. Exclude to keep the classic layout.",
+      "use": true,
+      "dependencies": [
+        "ResourcePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.apps.youtube.music": [
+          "9.40.51",
+          "9.45.51",
+          "9.15.51",
+          "8.30.54",
+          "8.28.54",
+          "8.12.54"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Settings sections",
+      "description": "Organizes RVX settings into sections, with dedicated screens and a search bar. Exclude to keep the classic layout.",
+      "use": true,
+      "dependencies": [
+        "ResourcePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [

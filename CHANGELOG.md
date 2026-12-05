@@ -1,4 +1,4 @@
-## Unreleased
+## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
 
 ### Features
 

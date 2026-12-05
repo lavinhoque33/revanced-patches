@@ -18,6 +18,7 @@ import app.reseam.patch.PatchRuntime
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
+import app.reseam.patch.method
 import app.reseam.patch.classTarget
 import app.reseam.patch.methods
 import app.reseam.patch.points

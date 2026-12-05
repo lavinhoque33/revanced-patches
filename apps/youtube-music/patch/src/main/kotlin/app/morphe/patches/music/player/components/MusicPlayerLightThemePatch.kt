@@ -19,6 +19,7 @@ import app.reseam.patch.RunList
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
+import app.reseam.patch.method
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.klass
 import app.reseam.patch.methods

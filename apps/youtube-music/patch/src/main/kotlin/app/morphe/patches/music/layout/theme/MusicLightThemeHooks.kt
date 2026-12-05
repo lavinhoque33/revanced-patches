@@ -17,6 +17,7 @@ import app.morphe.patches.music.utils.playservice.is_9_39_or_greater
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.after
 import app.reseam.patch.before
+import app.reseam.patch.method
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.types.FieldRef
 import app.reseam.patch.dex.AccessFlags

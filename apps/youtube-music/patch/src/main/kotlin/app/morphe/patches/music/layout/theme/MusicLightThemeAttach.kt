@@ -9,6 +9,7 @@ import app.morphe.extension.music.patches.utils.bindings.MusicLightTheme
 import app.morphe.patches.shared.mainactivity.mainActivityClass
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.before
+import app.reseam.patch.method
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.DexClass
 import app.reseam.patch.klass

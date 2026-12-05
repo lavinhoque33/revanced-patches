@@ -5,6 +5,7 @@
  * Original hard forked code:
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
+ * Modified by lavinhoque33, 2026-12-04.
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
 
@@ -33,6 +34,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import app.morphe.extension.shared.utils.Logger;
+import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.utils.PatchStatus;
 import app.morphe.extension.youtube.utils.VideoUtils;
@@ -58,6 +60,11 @@ public class VideoQualityPatch {
      */
     public interface VideoQualityMenuInterface {
         void patch_setQuality(VideoQualityInterface quality);
+    }
+
+    /** Implemented only on a menu with a matched native adaptive policy route. */
+    public interface AutomaticVideoQualityMenu extends VideoQualityMenuInterface {
+        void patch_setAutomaticQuality();
     }
 
     /**
@@ -88,10 +95,29 @@ public class VideoQualityPatch {
      */
     private static volatile String clearVideoBufferVideoId = "";
 
+    private static final String PRESET_NAME_AUTOMATIC = "VIDEO_QUALITY_SETTING_UNKNOWN";
+    private static final String PRESET_NAME_ADVANCED_MENU = "VIDEO_QUALITY_SETTING_ADVANCED_MENU";
+
+    /**
+     * If the quality selected by the user is one of the stock presets ('Auto', 'Higher picture quality'
+     * or 'Data saver') instead of a resolution, so YouTube must keep choosing the quality by the preset.
+     */
+    private static volatile boolean userSelectedQualityPreset;
+    @Nullable
+    private static volatile VideoQualityInterface overlayQualityChoice;
+
+    // Native preset dispatch is synchronous even when its playback work is queued.
+    @Nullable
+    private static volatile Thread overlayAutoDispatchThread;
+    private static boolean overlayAutoDispatched;
+
     private static void setUserSelectedQuality(int resolution) {
         userSelectedQualityResolution = resolution;
         userSelectedQualityVideoId = VideoInformation.getVideoId();
-        clearVideoBufferVideoId = userSelectedQualityVideoId;
+        overlayQualityChoice = null;
+        userSelectedQualityPreset = false;
+        // Do not force a live stream to catch up to the live edge.
+        clearVideoBufferVideoId = VideoInformation.getLiveStreamState() ? "" : userSelectedQualityVideoId;
     }
 
     /**
@@ -114,6 +140,8 @@ public class VideoQualityPatch {
      */
     @Nullable
     private static VideoQualityInterface currentQuality;
+    @Nullable
+    private static VideoQualityInterface effectiveQuality;
 
     /**
      * The current VideoQualityMenuInterface, set during setVideoQuality.
@@ -134,6 +162,171 @@ public class VideoQualityPatch {
     @Nullable
     public static VideoQualityMenuInterface getCurrentMenuInterface() {
         return currentMenuInterface;
+    }
+
+    @Nullable
+    public static VideoQualityInterface getEffectiveQuality() {
+        return effectiveQuality;
+    }
+
+    @Nullable
+    public static VideoQualityInterface getOverlayQualityChoice() {
+        return isQualitySelectedByUser() ? overlayQualityChoice : null;
+    }
+
+    /**
+     * Apply the selection only to the player and quality list that opened the dialog.
+     */
+    public static boolean applyOverlayQuality(
+            String videoId, VideoQualityInterface[] qualities, VideoQualityMenuInterface menu, int index) {
+        if (videoId.isEmpty() || !VideoInformation.getVideoId().equals(videoId)
+                || qualities != currentQualities || menu != currentMenuInterface
+                || index < 0 || index >= qualities.length) {
+            // The dialog can outlive a video or a replacement quality menu.
+            return false;
+        }
+
+        VideoQualityInterface selected = qualities[index];
+        int resolution = selected.patch_getResolution();
+        if (resolution == AUTOMATIC_VIDEO_QUALITY_VALUE) {
+            if (!(menu instanceof AutomaticVideoQualityMenu adaptiveMenu)
+                    || !applyOverlayAutomaticQuality(adaptiveMenu, selected)) {
+                return false;
+            }
+        } else if (resolution > 0) {
+            setUserSelectedQuality(resolution);
+            menu.patch_setQuality(selected);
+            if (!VideoInformation.getVideoId().equals(videoId) || currentMenuInterface != menu) {
+                return false;
+            }
+            overlayQualityChoice = selected;
+        } else {
+            return false;
+        }
+
+        if (shouldRememberVideoQuality()) {
+            saveDefaultQuality(resolution);
+        }
+        Logger.printDebug(() -> "Overlay video quality selected: " + resolution);
+        return true;
+    }
+
+    private static boolean applyOverlayAutomaticQuality(
+            AutomaticVideoQualityMenu menu, VideoQualityInterface auto) {
+        if (overlayAutoDispatchThread != null) {
+            return false;
+        }
+
+        String previousVideoId = userSelectedQualityVideoId;
+        int previousResolution = userSelectedQualityResolution;
+        boolean previousPreset = userSelectedQualityPreset;
+        String previousBufferVideoId = clearVideoBufferVideoId;
+        VideoQualityInterface previousChoice = overlayQualityChoice;
+
+        // Native code can query RVX policy during dispatch. Do not reapply the manual
+        // default there, and restore the previous selection if no preset was dispatched.
+        setUserSelectedQuality(AUTOMATIC_VIDEO_QUALITY_VALUE);
+        userSelectedQualityPreset = true;
+        overlayQualityChoice = auto;
+        overlayAutoDispatched = false;
+        overlayAutoDispatchThread = Thread.currentThread();
+        try {
+            menu.patch_setAutomaticQuality();
+            return overlayAutoDispatched && overlayQualityChoice == auto;
+        } finally {
+            overlayAutoDispatchThread = null;
+            if (!overlayAutoDispatched && overlayQualityChoice == auto) {
+                userSelectedQualityVideoId = previousVideoId;
+                userSelectedQualityResolution = previousResolution;
+                userSelectedQualityPreset = previousPreset;
+                clearVideoBufferVideoId = previousBufferVideoId;
+                overlayQualityChoice = previousChoice;
+            }
+        }
+    }
+
+    /** Injection point after stock dispatches a preset to the active playback engine. */
+    @Export
+    public static void onAutomaticQualityDispatched() {
+        if (overlayAutoDispatchThread == Thread.currentThread()) {
+            overlayAutoDispatched = true;
+        }
+    }
+
+    /**
+     * Injection point, when the player is asked to apply a quality preset of the stock quality menus:
+     * 'Auto', 'Higher picture quality' or 'Data saver'. The stock menus select presets with a stock
+     * command, so the hooks of the explicit resolutions never run for them.
+     * <p>
+     * Without a mark, the default quality takes the place of the preset as the quality last selected,
+     * and the 'Advanced' setting replaces the preset in the requests, so the default quality overrides the pick.
+     * The preset is the choice of the user for the current video only: the next video starts with
+     * the default quality again.
+     * <p>
+     * With 'Remember video quality changes' on, 'Auto' is saved as the default quality like it is
+     * when selected in the quality list. 'Higher picture quality' and 'Data saver' have no resolution
+     * to save, so they leave the saved default quality unchanged.
+     * <p>
+     * The preset is marked before the native code applies it, because the native code
+     * asks for the quality last selected while it applies the preset.
+     *
+     * @param preset Stock video quality setting the player applies.
+     */
+    @Export
+    public static void onPresetQualitySelected(Enum<?> preset) {
+        try {
+            if (overlayAutoDispatchThread == Thread.currentThread()) {
+                // The overlay dispatches 'Auto' itself and has marked it already.
+                return;
+            }
+
+            final String presetName = preset.name();
+            if (PRESET_NAME_ADVANCED_MENU.equals(presetName)) {
+                // 'Advanced' opens the quality list, the quality is selected there.
+                return;
+            }
+
+            setUserSelectedQuality(AUTOMATIC_VIDEO_QUALITY_VALUE);
+            userSelectedQualityPreset = true;
+            if (PRESET_NAME_AUTOMATIC.equals(presetName) && shouldRememberVideoQuality()) {
+                saveDefaultQuality(AUTOMATIC_VIDEO_QUALITY_VALUE);
+            }
+
+            Logger.printDebug(() -> "Quality preset selected: " + presetName);
+        } catch (Exception ex) {
+            Logger.printException(() -> "onPresetQualitySelected failure", ex);
+        }
+    }
+
+    /**
+     * Applies a quality picked in the custom quality menu, used by the timestamp and the Shorts quality menus.
+     * <p>
+     * The custom menu calls the native quality setter itself, so the hooks of the stock flyout items
+     * that mark a selection by the user never run. Without the mark, a default quality takes the place
+     * of the pick as the quality last selected, so the first pick has no effect until the stock menu is used.
+     * The pick is marked before the native call, because the native code asks for the quality last selected
+     * while it applies the pick.
+     *
+     * @param videoId Video the menu was opened for.
+     * @return If the quality was applied, false if the menu outlived its video.
+     */
+    public static boolean applyCustomMenuQuality(
+            String videoId, VideoQualityInterface selected, VideoQualityMenuInterface menu) {
+        if (!VideoInformation.getVideoId().equals(videoId)) {
+            // The qualities of the menu belong to a previous video.
+            return false;
+        }
+
+        final int resolution = selected.patch_getResolution();
+        setUserSelectedQuality(resolution);
+        if (shouldRememberVideoQuality()) {
+            saveDefaultQuality(resolution);
+        }
+
+        menu.patch_setQuality(selected);
+        setCurrentQuality(selected);
+        Logger.printDebug(() -> "Custom menu video quality selected: " + resolution);
+        return true;
     }
 
     public static void setCurrentQuality(VideoQualityInterface updatedCurrentQuality) {
@@ -189,8 +382,11 @@ public class VideoQualityPatch {
         }
         SettingValues.save(qualitySetting, qualityResolution);
 
-        if (VideoQualitySettings.rememberVideoQualityLastSelectedToast.getValue()) {
-            String qualityLabel = qualityResolution + "p";
+        ToggleValue showToast = shortPlayerOpen ? VideoQualitySettings.rememberVideoQualityShortsLastSelectedToast
+                : VideoQualitySettings.rememberVideoQualityLastSelectedToast;
+        if (showToast.getValue()) {
+            String qualityLabel = qualityResolution == AUTOMATIC_VIDEO_QUALITY_VALUE
+                    ? ResourceUtils.getString("video_quality_quick_menu_auto_toast") : qualityResolution + "p";
             Utils.showToastShort(shortPlayerOpen
                     ? YouTubeSettingsStrings.INSTANCE.revancedRememberVideoQualityToastShorts(networkTypeMessage, qualityLabel)
                     : YouTubeSettingsStrings.INSTANCE.revancedRememberVideoQualityToast(networkTypeMessage, qualityLabel));
@@ -211,6 +407,8 @@ public class VideoQualityPatch {
             // the video starts, so the quality selected for the current video
             // would otherwise be used when the other video starts.
             userSelectedQualityVideoId = "";
+            userSelectedQualityPreset = false;
+            overlayQualityChoice = null;
         }
         return false;
     }
@@ -431,6 +629,7 @@ public class VideoQualityPatch {
             // On extremely slow internet connections the index can initially be -1
             VideoQualityInterface updatedCurrentQuality = qualities[Math.max(0, originalQualityIndex)];
             if (updatedCurrentQuality.patch_getResolution() != AUTOMATIC_VIDEO_QUALITY_VALUE) {
+                effectiveQuality = updatedCurrentQuality;
                 setCurrentQuality(updatedCurrentQuality);
             }
         } catch (Exception ex) {
@@ -490,6 +689,7 @@ public class VideoQualityPatch {
         Logger.printDebug(() -> "newVideoStarted");
         currentQualities = null;
         currentQuality = null;
+        effectiveQuality = null;
         currentMenuInterface = null;
 
         // Hide the quality until playback starts and the qualities are available.

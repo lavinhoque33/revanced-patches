@@ -59,7 +59,6 @@ import static app.morphe.extension.youtube.patches.video.CustomPlaybackSpeedPatc
 import static app.morphe.extension.youtube.patches.video.CustomPlaybackSpeedPatch.SPEED_ADJUSTMENT_CHANGE;
 import static app.morphe.extension.youtube.patches.video.PlaybackSpeedPatch.userSelectedPlaybackSpeed;
 import static app.morphe.extension.youtube.patches.video.VideoQualityPatch.AUTOMATIC_VIDEO_QUALITY_VALUE;
-import static app.morphe.extension.youtube.patches.video.VideoQualityPatch.setCurrentQuality;
 import static app.morphe.extension.youtube.utils.ThemeUtils.getAdjustedBackgroundColor;
 
 import android.app.AlertDialog;
@@ -90,6 +89,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.Animation;
 import android.view.animation.TranslateAnimation;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
@@ -129,7 +129,9 @@ import app.morphe.extension.youtube.patches.video.CustomPlaybackAudioPitchPatch;
 import app.morphe.extension.youtube.patches.video.CustomPlaybackSpeedPatch;
 import app.morphe.extension.youtube.patches.video.CustomPlaybackSpeedPatch.PlaybackSpeedMenuType;
 import app.morphe.extension.youtube.patches.video.PlaybackSpeedPatch;
+import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch;
 import app.morphe.extension.youtube.patches.video.VideoQualityPatch;
+import app.morphe.extension.youtube.patches.video.VideoQualityPatch.AutomaticVideoQualityMenu;
 import app.morphe.extension.youtube.patches.video.VideoQualityPatch.VideoQualityInterface;
 import app.morphe.extension.youtube.patches.video.VideoQualityPatch.VideoQualityMenuInterface;
 import app.morphe.extension.youtube.patches.voiceovertranslation.VoiceOverTranslationPatch;
@@ -564,14 +566,24 @@ public class VideoUtils extends IntentUtils {
     }
 
     public static void showCustomVideoQualityFlyoutMenu(Context context) {
+        showVideoQualityDialog(context, false);
+    }
+
+    public static void showOverlayVideoQualityDialog(Context context) {
+        showVideoQualityDialog(context, true);
+    }
+
+    private static void showVideoQualityDialog(Context context, boolean fromOverlayButton) {
         try {
             VideoQualityInterface[] currentQualities = VideoQualityPatch.getCurrentQualities();
-            VideoQualityInterface currentQuality = VideoQualityPatch.getCurrentQuality();
-            if (currentQualities == null || currentQuality == null) {
+            VideoQualityInterface currentQuality = fromOverlayButton
+                    ? VideoQualityPatch.getEffectiveQuality()
+                    : VideoQualityPatch.getCurrentQuality();
+            if (currentQualities == null || (!fromOverlayButton && currentQuality == null)) {
                 Logger.printDebug(() -> "Cannot show qualities dialog, videoQualities is null");
                 return;
             }
-            if (currentQualities.length < 2) {
+            if (currentQualities.length < (fromOverlayButton ? 1 : 2)) {
                 // Should never happen.
                 Logger.printException(() -> "Cannot show qualities dialog, no qualities available");
                 return;
@@ -582,20 +594,31 @@ public class VideoUtils extends IntentUtils {
                 return;
             }
 
-            // -1 adjustment for automatic quality at first index.
-            int listViewSelectedIndex = -1;
-            for (VideoQualityInterface quality : currentQualities) {
-                if (quality.patch_getQualityName().equals(currentQuality.patch_getQualityName())) {
-                    break;
-                }
-                listViewSelectedIndex++;
-            }
+            boolean hasAutoEntry = currentQualities[0].patch_getResolution() == AUTOMATIC_VIDEO_QUALITY_VALUE;
+            boolean showAuto = fromOverlayButton && hasAutoEntry && menu instanceof AutomaticVideoQualityMenu;
+            int firstIndex = fromOverlayButton ? (hasAutoEntry && !showAuto ? 1 : 0) : 1;
+            if (firstIndex == currentQualities.length) return;
 
-            List<String> qualityLabels = new ArrayList<>(currentQualities.length - 1);
-            for (VideoQualityInterface availableQuality : currentQualities) {
-                if (availableQuality.patch_getResolution() != AUTOMATIC_VIDEO_QUALITY_VALUE) {
-                    qualityLabels.add(availableQuality.patch_getQualityName());
+            String videoId = VideoInformation.getVideoId();
+            if (fromOverlayButton && videoId.isEmpty()) return;
+            int listViewSelectedIndex = -1;
+            VideoQualityInterface selectedQuality = fromOverlayButton
+                    ? VideoQualityPatch.getOverlayQualityChoice() : currentQuality;
+            List<String> qualityLabels = new ArrayList<>(currentQualities.length - firstIndex);
+            for (int i = firstIndex; i < currentQualities.length; i++) {
+                VideoQualityInterface quality = currentQualities[i];
+                boolean isAuto = quality.patch_getResolution() == AUTOMATIC_VIDEO_QUALITY_VALUE;
+                if (isAuto && !fromOverlayButton) continue;
+
+                String label = isAuto ? getString("video_quality_quick_menu_auto_toast") : quality.patch_getQualityName();
+                boolean selected = selectedQuality != null && (fromOverlayButton
+                        ? selectedQuality.patch_getResolution() == quality.patch_getResolution()
+                            && (isAuto || label.equals(selectedQuality.patch_getQualityName()))
+                        : label.equals(selectedQuality.patch_getQualityName()));
+                if (selected && listViewSelectedIndex == -1) {
+                    listViewSelectedIndex = qualityLabels.size();
                 }
+                qualityLabels.add(label);
             }
 
             Dialog dialog = new Dialog(context);
@@ -634,11 +657,11 @@ public class VideoUtils extends IntentUtils {
             handleBar.setLayoutParams(handleParams);
             mainLayout.addView(handleBar);
 
-            if (!PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuQualityHeader.getValue()) {
+            if (currentQuality != null && !PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuQualityHeader.getValue()) {
                 // Create SpannableStringBuilder for formatted text.
                 SpannableStringBuilder spannableTitle = new SpannableStringBuilder();
-                String titlePart = ResourceUtils.getString("video_quality_quick_menu_title");
-                String separatorPart = ResourceUtils.getString("video_quality_title_seperator");
+                String titlePart = getString("video_quality_quick_menu_title");
+                String separatorPart = getString("video_quality_title_seperator");
 
                 // Append title part with default foreground color.
                 spannableTitle.append(titlePart);
@@ -687,24 +710,32 @@ public class VideoUtils extends IntentUtils {
             }
 
             ListView listView = new ListView(context);
-            ExtendedUtils.CustomAdapter adapter = new ExtendedUtils.CustomAdapter(context, qualityLabels);
-            adapter.setSelectedPosition(listViewSelectedIndex);
-            listView.setAdapter(adapter);
+            if (fromOverlayButton) {
+                listView.setId(android.R.id.list);
+                listView.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+                listView.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_list_item_single_choice,
+                        android.R.id.text1, qualityLabels));
+                if (listViewSelectedIndex >= 0) {
+                    listView.setItemChecked(listViewSelectedIndex, true);
+                }
+            } else {
+                ExtendedUtils.CustomAdapter adapter = new ExtendedUtils.CustomAdapter(context, qualityLabels);
+                adapter.setSelectedPosition(listViewSelectedIndex);
+                listView.setAdapter(adapter);
+            }
             listView.setDivider(null);
             listView.setPadding(dip16, 0, 0, 0);
 
             listView.setOnItemClickListener((parent, view, which, id) -> {
                 try {
-                    final int originalIndex = which + 1; // Adjust for automatic.
-                    VideoQualityInterface selectedQuality = currentQualities[originalIndex];
-                    Logger.printDebug(() -> "User clicked on quality: " + selectedQuality);
-
-                    VideoQualityPatch.userChangedQualityInNewFlyout(selectedQuality.patch_getResolution());
-                    // Don't update button icon now. Icon will update when the actual
-                    // quality is changed by YT.  This is needed to ensure the icon is correct
-                    // if YT ignores changing from 1080p Premium to regular 1080p.
-                    menu.patch_setQuality(selectedQuality);
-                    setCurrentQuality(selectedQuality);
+                    int originalIndex = firstIndex + which;
+                    if (fromOverlayButton) {
+                        VideoQualityPatch.applyOverlayQuality(videoId, currentQualities, menu, originalIndex);
+                    } else {
+                        VideoQualityInterface customMenuChoice = currentQualities[originalIndex];
+                        Logger.printDebug(() -> "User clicked on quality: " + customMenuChoice);
+                        VideoQualityPatch.applyCustomMenuQuality(videoId, customMenuChoice, menu);
+                    }
 
                     dialog.dismiss();
                 } catch (Exception ex) {
@@ -806,12 +837,15 @@ public class VideoUtils extends IntentUtils {
                 }
             });
 
+            GlassMenusPatch.onSlideDialog(dialog);
             dialog.show();
             return;
         } catch (Exception ex) {
             Logger.printException(() -> "showCustomVideoQualityFlyoutMenu failure", ex);
         }
-        showYouTubeLegacyVideoQualityFlyoutMenu();
+        if (!fromOverlayButton) {
+            showYouTubeLegacyVideoQualityFlyoutMenu();
+        }
     }
 
     /**

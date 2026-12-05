@@ -54,6 +54,7 @@ import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUT
 import app.morphe.patches.music.utils.extension.Constants.COMPONENTS_PATH
 import app.morphe.patches.music.utils.litho.lithoFilterPatch
 import app.morphe.patches.music.utils.mainactivity.mainActivityResolvePatch
+import app.morphe.patches.music.utils.mediasession.musicMediaSessionPatch
 import app.morphe.patches.music.utils.patch.PatchList.PLAYER_COMPONENTS
 import app.morphe.patches.music.utils.pendingIntentReceiverFingerprint
 import app.morphe.patches.music.utils.playservice.is_6_27_or_greater
@@ -258,6 +259,7 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
         videoTypeHookPatch,
         commentsPanelPatch,
         videoInformationPatch,
+        musicMediaSessionPatch,
     )
 
     val swipeToDismissMiniPlayerOption = boolOption(
@@ -327,7 +329,7 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
             setIntentOnClickListener("YTM Previous", PlayerPatch.setPreviousButtonController, PlayerActions.clickPreviousButton)
 
         } else {
-            // 8.51+ uses renamed watch-while classes and dispatches media key events from the extension.
+            // 8.51+ uses the Music media session instead of the legacy notification actions.
             ModernMiniPlayerConstructorFingerprintMatch1.captureArgumentAs("parent", 0).before {
                 PlayerPatch.setPreviousNextButtonOnClickListener(capture("parent"))
             }
@@ -798,6 +800,12 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
         }
 
         // endregion
+
+        try {
+            installWarmStartQueueGuard()
+        } catch (ex: Exception) {
+            log.warn("Warm start queue guard is not applied: ${ex.message}")
+        }
 
         PLAYER_COMPONENTS.markIncluded()
     }

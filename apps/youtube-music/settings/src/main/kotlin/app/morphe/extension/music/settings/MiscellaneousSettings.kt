@@ -92,6 +92,12 @@ object MiscellaneousSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_change_share_sheet",
             icon = PreferenceIcons.icon("revanced_hide_action_button_share"),
         )
+    // Album playback variants.
+    val playAlbumSongs by toggle(
+        default = false,
+        key = "morphe_music_play_album_songs",
+        icon = PreferenceIcons.icon("morphe_music_play_album_songs"),
+    )
     val disableMusicVideoInAlbum by
         toggle(
             default = false,

@@ -197,4 +197,17 @@
     <string name="visual_preferences_icons_style_description">Changes the icon weight and size. Individual settings need Apply to all settings menu.</string>
     <string name="glass_music">Glass player and navigation bar</string>
     <string name="glass_music_description">Adds independent glass styles for the miniplayer and navigation bar, with live previews.</string>
+    <!-- Music playback variants and queue actions -->
+    <string name="enable_audio_video_switch">Enable audio/video switch</string>
+    <string name="enable_audio_video_switch_description">Adds an option to switch between the audio and the video version of a track by redirecting videoId.</string>
+    <string name="play_album_songs">Play albums songs</string>
+    <string name="play_album_songs_description">Adds an option to play the song version of album tracks instead of music videos.</string>
+    <string name="enable_exclusive_audio_playback">Enable exclusive audio playback</string>
+    <string name="enable_exclusive_audio_playback_description">Enables the option to play audio without video.</string>
+    <string name="fifo_add_to_queue">Add to queue in tap order</string>
+    <string name="fifo_add_to_queue_description">Adds an opt-in setting to play songs added from the native song menu in tap order, without changing Play next.</string>
+    <string name="playlist_track_tap_action">Playlist track tap action</string>
+    <string name="playlist_track_tap_action_description">Adds an option to play only the tapped track of a playlist or album, or add it to the queue.</string>
+    <string name="ab_repeat">A–B repeat</string>
+    <string name="ab_repeat_description">Adds optional Now Playing controls to repeat a section of a track.</string>
 </resources>

@@ -44,6 +44,7 @@ package app.morphe.patches.music.video.playback
 import app.morphe.extension.music.patches.video.bindings.CustomPlaybackSpeedPatch
 import app.morphe.extension.music.patches.video.bindings.PlaybackSpeedPatch
 import app.morphe.extension.music.patches.video.bindings.VideoQualityFields
+import app.morphe.extension.music.settings.VideoSettings
 import app.morphe.extension.music.patches.video.bindings.VideoQualityPatch
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.utils.patch.PatchList.VIDEO_PLAYBACK
@@ -62,6 +63,7 @@ import app.morphe.patches.music.video.information.videoInformationPatch
 import app.morphe.patches.shared.FIXED_RESOLUTION_STRING
 import app.morphe.patches.shared.customspeed.customPlaybackSpeedPatch
 import app.morphe.patches.shared.drc.drcAudioPatch
+import app.morphe.patches.shared.drc.installMusicDrcSelection
 import app.morphe.patches.shared.fieldFromToString
 import app.morphe.patches.shared.opus.baseOpusCodecsPatch
 import app.morphe.patches.shared.playbackStartParametersConstructorFingerprint
@@ -105,6 +107,7 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
         settingsPatch,
         versionCheckPatch,
         musicCustomPlaybackSpeedPatch,
+        playbackSpeedPatch,
         musicOpusCodecsPatch,
         musicDrcAudioPatch,
         sharedResourceIdPatch,
@@ -199,6 +202,9 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
             "revanced_remember_video_quality_last_selected",
             "revanced_remember_video_quality_last_selected_toast",
         ).forEach { rows.add(CategoryType.VIDEO, it) }
+        if (installMusicDrcSelection()) {
+            rows.show(CategoryType.VIDEO, VideoSettings.preferOriginalAudioStream)
+        }
 
         VIDEO_PLAYBACK.markIncluded()
 

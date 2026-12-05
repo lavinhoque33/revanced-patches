@@ -1,7 +1,9 @@
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.SettingsGroup
+import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.TakesEffect
+import app.reseam.patch.settings.number
 import app.reseam.patch.settings.text
 import app.reseam.patch.settings.toggle
 
@@ -57,4 +59,24 @@ object VideoSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_default_video_quality_wifi",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+
+    // Playback rate and track dynamics.
+    val playbackSpeedChangePitch by toggle(
+        default = false,
+        key = "morphe_music_playback_speed_change_pitch",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_playback_speed"),
+    )
+    val playbackSpeed by number(
+        default = 100.0,
+        key = "morphe_music_playback_speed",
+        slider = Slider(25.0, 300.0, 5.0, "%"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_playback_speed"),
+    )
+    val preferOriginalAudioStream by toggle(
+        default = false,
+        key = "morphe_music_prefer_original_audio_stream",
+        icon = PreferenceIcons.icon("morphe_music_prefer_original_audio_stream"),
+    )
 }

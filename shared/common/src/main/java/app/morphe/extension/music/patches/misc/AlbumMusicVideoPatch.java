@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04.
 package app.morphe.extension.music.patches.misc;
 
 import app.morphe.extension.shared.settings.SettingValues;
@@ -43,25 +44,11 @@ public class AlbumMusicVideoPatch {
 
     private static volatile boolean isVideoLaunched = false;
 
-    @NonNull
-    private static volatile String playerResponseVideoId = "";
-
-    @NonNull
-    private static volatile String currentVideoId = "";
-
-    @GuardedBy("itself")
-    private static final Map<String, String> lastVideoIds = new LinkedHashMap<>() {
-        private static final int NUMBER_OF_LAST_VIDEO_IDS_TO_TRACK = 10;
-
-        @Override
-        protected boolean removeEldestEntry(Map.Entry eldest) {
-            return size() > NUMBER_OF_LAST_VIDEO_IDS_TO_TRACK;
-        }
-    };
+    private record ResolvedSong(PlaylistRequest request, PlaylistRequest.Song song) {}
 
     /** Album metadata keyed by the music-video id the player exposes. */
     @GuardedBy("itself")
-    private static final Map<String, PlaylistRequest.Song> lastSongs = new LinkedHashMap<>() {
+    private static final Map<String, ResolvedSong> lastSongs = new LinkedHashMap<>() {
         private static final int NUMBER_OF_LAST_VIDEO_IDS_TO_TRACK = 10;
 
         @Override
@@ -81,16 +68,8 @@ public class AlbumMusicVideoPatch {
         if (!playlistId.startsWith(YOUTUBE_MUSIC_ALBUM_PREFIX)) {
             return;
         }
-        if (playlistIndex < 0) {
-            return;
-        }
-        if (playerResponseVideoId.equals(videoId)) {
-            return;
-        }
-        playerResponseVideoId = videoId;
-
-        // Fetch.
-        PlaylistRequest.fetchRequestIfNeeded(videoId, playlistId, playlistIndex);
+        // Several album videos can report the same index; the video ID identifies the recording.
+        PlaylistRequest.fetchRequestIfNeeded(videoId, playlistId);
     }
 
     /**
@@ -101,10 +80,6 @@ public class AlbumMusicVideoPatch {
         if (!DISABLE_MUSIC_VIDEO_IN_ALBUM) {
             return;
         }
-        if (currentVideoId.equals(videoId)) {
-            return;
-        }
-        currentVideoId = videoId;
         checkVideo(videoId);
     }
 
@@ -114,23 +89,26 @@ public class AlbumMusicVideoPatch {
             if (request == null) {
                 return;
             }
+            synchronized (lastSongs) {
+                ResolvedSong resolved = lastSongs.get(videoId);
+                if (resolved != null && resolved.request() == request) return;
+            }
             PlaylistRequest.Song song = request.getSong();
             if (song == null || song.getVideoId().isEmpty()) {
                 Logger.printDebug(() -> "Official song not found, videoId: " + videoId);
                 return;
             }
             String songId = song.getVideoId();
-            boolean firstSeen;
-            synchronized (lastVideoIds) {
-                firstSeen = lastVideoIds.put(videoId, songId) == null;
-            }
+            boolean changed;
             synchronized (lastSongs) {
-                lastSongs.put(videoId, song);
+                if (PlaylistRequest.getRequestForVideoId(videoId) != request) return;
+                ResolvedSong previous = lastSongs.put(videoId, new ResolvedSong(request, song));
+                changed = previous == null || !previous.song().getVideoId().equals(songId);
             }
             LyricsManager.onAlbumSongResolved(videoId);
-            if (firstSeen) {
+            if (changed) {
                 Logger.printDebug(() -> "Official song found, videoId: " + videoId + ", songId: " + songId);
-                if (REDIRECT) {
+                if (REDIRECT && !AutoSongVersionPatch.shouldPlaySongVersions()) {
                     openMusic(songId);
                 }
             }
@@ -148,7 +126,9 @@ public class AlbumMusicVideoPatch {
     @Nullable
     public static PlaylistRequest.Song getSong(@NonNull String videoId) {
         synchronized (lastSongs) {
-            return lastSongs.get(videoId);
+            ResolvedSong resolved = lastSongs.get(videoId);
+            return resolved != null && PlaylistRequest.getRequestForVideoId(videoId) == resolved.request()
+                    ? resolved.song() : null;
         }
     }
 
@@ -160,12 +140,10 @@ public class AlbumMusicVideoPatch {
         if (DISABLE_MUSIC_VIDEO_IN_ALBUM && ON_CLICK) {
             try {
                 String videoId = VideoInformation.getVideoId();
-                synchronized (lastVideoIds) {
-                    String songId = lastVideoIds.get(videoId);
-                    if (songId != null) {
-                        openMusic(songId);
-                        return true;
-                    }
+                PlaylistRequest.Song song = getSong(videoId);
+                if (song != null) {
+                    openMusic(song.getVideoId());
+                    return true;
                 }
             } catch (Exception ex) {
                 Logger.printException(() -> "openMusic failure", ex);
@@ -176,12 +154,8 @@ public class AlbumMusicVideoPatch {
 
     private static void openMusic(@NonNull String songId) {
         try {
-            // The newly opened video is not a music video.
-            // To prevent fetch requests from being sent, set the video id to the newly opened video
             VideoUtils.runOnMainThreadDelayed(() -> {
                 isVideoLaunched = true;
-                playerResponseVideoId = songId;
-                currentVideoId = songId;
                 VideoUtils.openInYouTubeMusic(songId);
                 VideoUtils.runOnMainThreadDelayed(() -> isVideoLaunched = false, 3000);
             }, 1500);
@@ -200,12 +174,8 @@ public class AlbumMusicVideoPatch {
             view.setOnLongClickListener(v -> {
                 try {
                     String videoId = VideoInformation.getVideoId();
-                    synchronized (lastVideoIds) {
-                        String songId = lastVideoIds.get(videoId);
-                        if (songId != null) {
-                            openMusic(songId);
-                        }
-                    }
+                    PlaylistRequest.Song song = getSong(videoId);
+                    if (song != null) openMusic(song.getVideoId());
                 } catch (Exception ex) {
                     Logger.printException(() -> "onLongClickListener failure", ex);
                 }

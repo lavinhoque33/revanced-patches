@@ -10,6 +10,7 @@ import app.reseam.patch.settings.choice
 import app.reseam.patch.settings.color
 import app.reseam.patch.settings.note
 import app.reseam.patch.settings.number
+import app.reseam.patch.settings.text
 import app.reseam.patch.settings.toggle
 
 object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
@@ -327,4 +328,40 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
     val crossfadeCurvePreview by note(key = "morphe_music_crossfade_curve_preview")
     val crossfadeAbout by action(key = "morphe_music_crossfade_about")
     val miniplayerGlassStyle by action(key = "morphe_music_miniplayer_glass_corner_radius_dialog")
+
+    // Playback variants and queue actions.
+    val enableAudioVideoSwitch by toggle(
+        default = false,
+        key = "morphe_music_enable_audio_video_switch",
+        icon = PreferenceIcons.icon("morphe_music_enable_audio_video_switch"),
+    )
+    val autoSongVersion by toggle(
+        default = false,
+        key = "morphe_music_auto_song_version",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_auto_song_version"),
+    )
+    val fifoAddToQueue by toggle(
+        default = false,
+        key = "morphe_music_fifo_add_to_queue",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_fifo_add_to_queue"),
+    )
+    val playlistTrackTapAction by choice(
+        default = "DEFAULT",
+        key = "morphe_music_playlist_track_tap_action",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        choices = listOf(
+            Choice("DEFAULT", MusicSettingsStrings.playlistTrackTapActionEntryDefault),
+            Choice("PLAY_SINGLE_TRACK", MusicSettingsStrings.playlistTrackTapActionEntryPlaySingleTrack),
+            Choice("ADD_TO_QUEUE", MusicSettingsStrings.playlistTrackTapActionEntryAddToQueue),
+        ),
+        icon = PreferenceIcons.icon("morphe_music_playlist_track_tap_action"),
+    )
+    val abRepeat by toggle(
+        default = false,
+        key = "morphe_music_ab_repeat",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_ab_repeat"),
+    )
 }

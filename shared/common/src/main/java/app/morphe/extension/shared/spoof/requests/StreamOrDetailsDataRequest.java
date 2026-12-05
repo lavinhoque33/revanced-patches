@@ -15,11 +15,12 @@
  * Modified by lavinhoque33, 2026-11-13
  * Modified by lavinhoque33, 2026-11-17.
  * Modified by lavinhoque33, 2026-11-19.
- * Modified by lavinhoque33, 2026-11-30.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.spoof.requests;
 
+import static app.morphe.extension.shared.patches.AppCheckPatch.IS_YOUTUBE_MUSIC;
 import static app.morphe.extension.shared.spoof.SpoofVideoStreamsPatch.pageIDHeaderValue;
 import static app.morphe.extension.shared.spoof.js.JavaScriptEngineSupport.supportsJavaScriptEngine;
 import static app.morphe.extension.shared.spoof.js.JavaScriptManager.getDeobfuscatedStreamingData;
@@ -320,6 +321,75 @@ public class StreamOrDetailsDataRequest {
 
     private final Future<Object> future;
 
+    /**
+     * Substitutes the video the streams are fetched for, while the streams are still served to the
+     * app under the video id it asked for. Used to play a different recording of the same track
+     * without the app noticing that its queue holds another video.
+     */
+    public interface VideoIdResolver {
+        /**
+         * Called off the main thread, and may block while it resolves.
+         *
+         * @return The video to fetch streams from, or the same video id to leave it alone.
+         */
+        String resolveVideoIdToFetch(String videoId);
+    }
+
+    @Nullable
+    private static volatile VideoIdResolver videoIdResolver;
+
+    public static void setVideoIdResolver(@Nullable VideoIdResolver resolver) {
+        videoIdResolver = resolver;
+    }
+
+    private static String resolveVideoIdToFetch(String videoId) {
+        VideoIdResolver resolver = videoIdResolver;
+        if (resolver == null) {
+            return videoId;
+        }
+        try {
+            String resolved = resolver.resolveVideoIdToFetch(videoId);
+            if (resolved != null && !resolved.equals(videoId)) {
+                Logger.printDebug(() -> "Fetching streams of " + resolved + " for: " + videoId);
+                return resolved;
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "resolveVideoIdToFetch failure", ex);
+        }
+        return videoId;
+    }
+
+    public interface FetchGate {
+        /** Runs off the main thread before playback streams are fetched; may delay their start. */
+        void beforeFetch(String videoId);
+    }
+
+    @Nullable
+    private static volatile FetchGate fetchGate;
+
+    public static void setFetchGate(@Nullable FetchGate gate) {
+        fetchGate = gate;
+    }
+
+    private static void passFetchGate(String videoId) {
+        FetchGate gate = fetchGate;
+        if (gate == null) return;
+
+        try {
+            gate.beforeFetch(videoId);
+        } catch (Exception ex) {
+            Logger.printException(() -> "passFetchGate failure", ex);
+        }
+    }
+
+    /** Picks the source ID without changing the request or cache identity. */
+    static String sourceId(String videoId, boolean music, boolean metadata, boolean forDownload, boolean isInline) {
+        if (!music || metadata || forDownload) return videoId;
+        if (!isInline) passFetchGate(videoId);
+        return resolveVideoIdToFetch(videoId);
+    }
+
+
     private StreamOrDetailsDataRequest(@Nullable Route.CompiledRoute endpoint,
                                        String videoId, boolean isInline, Map<String, String> playerHeaders) {
         this(endpoint, videoId, isInline, playerHeaders, null, false);
@@ -344,8 +414,10 @@ public class StreamOrDetailsDataRequest {
         this.clientOrder = clientStreamOrderOverride;
 
         Requester.ConnectionProvider route = forDownload ? Requester.scopedConnection() : null;
-        this.future = submitOnBackgroundThread(() -> Requester.withConnection(route, () ->
-                fetch(endpoint, videoId, isInline, playerHeaders, clientStreamOrderOverride, forDownload)));
+        this.future = submitOnBackgroundThread(() -> Requester.withConnection(route, () -> {
+            String sourceId = sourceId(videoId, IS_YOUTUBE_MUSIC, endpoint != null, forDownload, isInline);
+            return fetch(endpoint, sourceId, isInline, playerHeaders, clientStreamOrderOverride, forDownload);
+        }));
     }
 
     /**

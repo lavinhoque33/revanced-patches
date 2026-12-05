@@ -41,6 +41,7 @@
  */
 package app.morphe.patches.music.video.information
 
+import app.morphe.extension.music.patches.loop.bindings.RepeatSection
 import app.morphe.extension.music.patches.misc.bindings.AlbumMusicVideoPatch
 import app.morphe.extension.music.patches.utils.bindings.ReturnYouTubeDislikePatch
 import app.morphe.extension.music.shared.bindings.PlayerSeek
@@ -82,6 +83,7 @@ private val videoIdHooks = RunList<ExtMethod>()
 // VideoInformation's id and length come first, which the others read; Morphe's legacy hook sets the
 // length before the id.
 private val videoIdHookOrder = listOf(
+    RepeatSection.onVideoId,
     AlbumMusicVideoPatch.newVideoLoaded,
     ReturnYouTubeDislikePatch.newVideoLoaded,
     SegmentPlaybackController.setVideoId,

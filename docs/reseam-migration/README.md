@@ -1,10 +1,10 @@
 # Reseam migration: experimental branch
 
-Modified by lavinhoque33, 2026-12-04.
+Modified by lavinhoque33, 2026-12-05.
 
-**Status: revived by the owner on 2026-12-03; stages 0–2 done; stage 3 is next.** The fork's releases
-stay on Morphe (`rvx-latest`). Never merge this branch into `rvx-latest`, and never publish a bundle, tag or release
-from it until the owner approves the cutover.
+**Status: revived by the owner on 2026-12-03; stages 0–3 done, with production v1.60.0 ported; stage 4 is next.**
+The fork's releases stay on Morphe (`rvx-latest`). Never merge this branch into `rvx-latest`, and never publish a
+bundle, tag or release from it until the owner approves the cutover.
 
 - **Branch base:** anddea v5.0.0-dev.1 `3c2620137`, the first anddea release on Reseam. The migration commit is
   `9d2d12975` "refactor: Migrate to Reseam patcher": 4,826 files, +175k / −202k lines.
@@ -392,10 +392,28 @@ Known gaps:
   - the Music Song/Video switch, the queue order, and pitch;
   - Music 6.20.51, whose feed the server blocks on the emulator;
   - Music playback on the root mount (no account there).
-- **Follow-ups:**
-  - the seekbar thumbnail patch doesn't warn when it can't find its hook;
-  - three dialogs pass glass a single argument instead of three;
-  - the stored local queue drops a played video one step late after a notification Next.
+- **Follow-ups, done 2026-12-05:**
+  - `37104141f`: the seekbar thumbnail patch warns when it can't find its hook, and the glass dialogs pass their
+    panel again.
+  - The local queue lag didn't come back on the emulator. That round found a production bug instead: in the
+    background, Next drops the queued video without playing it. The rvx-latest session is fixing it; port the fix
+    here when it lands.
+
+## Production v1.60.0 port
+Ported on 2026-12-05 (`exp/reseam` `37104141f..cc92231af`):
+- #131 (Members only videos), #129 (Show full video title), #122 (live chat Super Chat button), #117 (Shorts Lens);
+- #127 (Settings sections, as the default-on `settingsSectionsPatch`; see the slice notes for what Reseam's panel
+  shows differently);
+- #126 (six Music Feed shelves, 7.25+) and the Explore compass icon;
+- #105 (glass live blur, Battery Saver tint, list popups, Sort comments popup);
+- the PR #128 Japanese strings.
+
+Host proof: 3,532 tests, 0 failures. Every matrix case applied with 0 failed:
+- YouTube 20.05.46, 21.13.164, 21.39.525 and 21.45.90: 107 install, 102 mount;
+- Music 9.40.51, 9.45.51 and forced 6.20.51: 58 install, 55 mount;
+- Music 8.12.54: 57 install, 54 mount (1 skipped, as before).
+
+Device proof is still open.
 
 ## Staged plan
 

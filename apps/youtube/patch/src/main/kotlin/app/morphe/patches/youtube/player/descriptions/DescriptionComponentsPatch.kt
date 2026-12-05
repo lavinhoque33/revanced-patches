@@ -27,6 +27,8 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.opcode
+import app.reseam.patch.types.Instruction
+import app.reseam.patch.types.MethodRef
 import app.reseam.patch.redirectTo
 
 private const val FILTER_CLASS_DESCRIPTOR =
@@ -71,13 +73,11 @@ val descriptionComponentsPatch = patch(DESCRIPTION_COMPONENTS.title) {
                 val span = point { newInstance("Landroid/text/style/ImageSpan;") }
                 // Recent versions also have a setText in a preceding text-only branch.
                 // That call's operand register still holds the bitmap on this path.
-                val setText = span.next {
-                    where {
-                        ((opcode == Opcode.INVOKE_VIRTUAL || opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
-                            methodRef?.name == "setText") ||
-                            methodRef == ReturnYouTubeDislikePatch.updateRollingNumber.ref
-                    }
-                }
+                val instructions = method.instructions
+                val setTextInstruction = instructions[indexOfRollingNumberSpanSetText(
+                    instructions, span.index, ReturnYouTubeDislikePatch.updateRollingNumber.ref,
+                )]
+                val setText = span.next { where { this == setTextInstruction } }
                 span.before {
                     whenTrue(PlayerPatch.disableRollingNumberAnimations()) { jumpTo(setText) }
                 }
@@ -118,3 +118,13 @@ val descriptionComponentsPatch = patch(DESCRIPTION_COMPONENTS.title) {
 
     }
 }
+
+internal fun indexOfRollingNumberSpanSetText(instructions: List<Instruction>, span: Int, rydSetter: MethodRef): Int =
+    (span + 1 until instructions.size).first { index ->
+        val instruction = instructions[index]
+        val ref = instruction.methodRef
+        ref == rydSetter || (instruction.opcode in setTextOpcodes &&
+            ref?.name == "setText" && ref.proto == "(Ljava/lang/CharSequence;)V")
+    }
+
+private val setTextOpcodes = setOf(Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE)

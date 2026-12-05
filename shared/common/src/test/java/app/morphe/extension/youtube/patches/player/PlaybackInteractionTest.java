@@ -62,8 +62,8 @@ public class PlaybackInteractionTest {
         Utils.setContext(application);
         VideoPlaybackSpeedSettings.rememberPlaybackSpeedLastSelected.setValue(false);
         VideoQualitySettings.disableDefaultPlaybackSpeedMusic.setValue(false);
-        VideoPlaybackSpeedSettings.defaultPlaybackSpeed.setValue(-1.0);
-        VideoPlaybackSpeedSettings.defaultPlaybackAudioPitch.setValue(1.25);
+        VideoPlaybackSpeedSettings.defaultPlaybackSpeed.setValue("-1.0");
+        VideoPlaybackSpeedSettings.defaultPlaybackAudioPitch.setValue("1.25");
         VideoPlaybackSpeedSettings.playbackAudioTimeStretching.setValue(true);
         SwipeControlsSettings.disableFullscreenZoomGesture.setValue(false);
         PlayerSettings.disableChapterSkipDoubleTap.setValue(false);
@@ -103,7 +103,7 @@ public class PlaybackInteractionTest {
 
     @Test
     public void normalDefaultWritesThroughThePlayerSetter() {
-        VideoPlaybackSpeedSettings.defaultPlaybackSpeed.setValue(1.0);
+        VideoPlaybackSpeedSettings.defaultPlaybackSpeed.setValue("1.0");
         VideoInformation.setPlaybackSpeed(2.0f);
         PlaybackSpeedPatch.setDefaultPlaybackSpeed(appliedSpeeds::add);
 

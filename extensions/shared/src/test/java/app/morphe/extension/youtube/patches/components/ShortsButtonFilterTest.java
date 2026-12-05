@@ -64,8 +64,11 @@ public class ShortsButtonFilterTest {
             "%id.ui.shorts_paused_state.live_button", "Live");
     private static final String SHOPPING_BUTTON = button("yt_outline_experimental_bag_black_24", "Shopping");
 
-    private static final String ROW_BUFFER = "reel_carousel.eml-fe|5c83d2c9a694fa7c\0" + SUBSCRIPTIONS_BUTTON
-            + LIVE_BUTTON + LENS_BUTTON + TRENDS_BUTTON;
+    /**
+     * YouTube 21.39.525 also emits one element with the path of a single button whose buffer is every button.
+     */
+    private static final String ALL_BUTTONS = SUBSCRIPTIONS_BUTTON + LIVE_BUTTON + LENS_BUTTON + TRENDS_BUTTON;
+    private static final String ROW_BUFFER = "reel_carousel.eml-fe|5c83d2c9a694fa7c\0" + ALL_BUTTONS;
 
     private ShortsButtonFilter filter;
     private StringFilterGroup pausedStateGroup;
@@ -119,6 +122,21 @@ public class ShortsButtonFilterTest {
         assertFalse(isFiltered(pausedStateGroup, ROW_PATH, ROW_BUFFER));
         assertFalse(isFiltered(pausedStateGroup, ROW_PATH,
                 ROOT + "\0shorts_paused_state_attention_logging\0" + ROW_BUFFER));
+    }
+
+    @Test
+    public void keepsTheElementOfTheButtonPathThatHoldsEveryButton() {
+        Settings.HIDE_SHORTS_LENS_BUTTON.save(true);
+        assertFalse(isFiltered(pausedStateGroup, BUTTON_PATH, ALL_BUTTONS));
+        assertFalse(isFiltered(pausedStateGroup, BUTTON_PATH, SUBSCRIPTIONS_BUTTON + LENS_BUTTON));
+
+        Settings.HIDE_SHORTS_LENS_BUTTON.save(false);
+        Settings.HIDE_SHORTS_TRENDS_BUTTON.save(true);
+        assertFalse(isFiltered(pausedStateGroup, BUTTON_PATH, ALL_BUTTONS));
+        assertFalse(isFiltered(pausedStateGroup, BUTTON_PATH, LIVE_BUTTON + TRENDS_BUTTON));
+
+        Settings.HIDE_SHORTS_PAUSED_OVERLAY_BUTTONS.save(true);
+        assertTrue(isFiltered(pausedStateGroup, BUTTON_PATH, ALL_BUTTONS));
     }
 
     @Test

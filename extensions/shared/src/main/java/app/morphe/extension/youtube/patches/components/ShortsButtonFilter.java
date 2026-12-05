@@ -140,10 +140,11 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
     /**
      * YouTube 21 shows each button of the paused state as its own element, a direct child of the scrolling
      * carousel that holds the row. The path of such a button ends with the carousel's scroller. The path of
-     * the carousel itself, which holds the data of every button, and of the elements inside a button does not.
+     * the carousel itself and of the elements inside a button does not. The scroller path is also the path of
+     * one more element, whose buffer holds every button: see {@link #holdsOnePausedStateButton(byte[])}.
      */
     private static final String SHORTS_PAUSED_STATE_CAROUSEL_PATH = "|reel_carousel.";
-    private static final String SHORTS_PAUSED_STATE_BUTTON_PATH_END = "|ScrollableContainerType|";
+    private static final String SHORTS_PAUSED_STATE_SCROLLER_PATH_END = "|ScrollableContainerType|";
 
     private final StringFilterGroup autoDubbedLabel;
     private final StringFilterGroup subscribeButton;
@@ -152,6 +153,7 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
     private final StringFilterGroup lensPausedState;
     private final StringFilterGroup metaPanelButton;
     private final ByteArrayFilterGroupList pausedOverlayButtonsGroupList = new ByteArrayFilterGroupList();
+    private final ByteArrayFilterGroup pausedStateButtonElement = new ByteArrayFilterGroup(null, "button.e");
 
     private final StringFilterGroup suggestedAction;
     private final ByteArrayFilterGroupList suggestedActionsGroupList = new ByteArrayFilterGroupList();
@@ -486,13 +488,19 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
         return Settings.HIDE_SHORTS_LENS_BUTTON.get() || Settings.HIDE_SHORTS_PAUSED_OVERLAY_BUTTONS.get();
     }
 
-    private static boolean isPausedStateButtonPath(String path) {
-        if (StringUtils.contains(path, SHORTS_PAUSED_STATE_BUTTON_PATH)) {
-            return true;
-        }
-
+    private static boolean isPausedStateScrollerPath(String path) {
         return StringUtils.contains(path, SHORTS_PAUSED_STATE_CAROUSEL_PATH)
-                && StringUtils.endsWith(path, SHORTS_PAUSED_STATE_BUTTON_PATH_END);
+                && StringUtils.endsWith(path, SHORTS_PAUSED_STATE_SCROLLER_PATH_END);
+    }
+
+    /**
+     * One element of the scroller holds the buffer of every button, and filtering it hides the whole row.
+     * Only the buffer of a single button, which has one button element, is searched.
+     */
+    private boolean holdsOnePausedStateButton(byte[] bytes) {
+        int first = pausedStateButtonElement.check(bytes).getMatchedIndex();
+
+        return first >= 0 && pausedStateButtonElement.check(bytes, first + 1).getMatchedIndex() < 0;
     }
 
     private boolean isPausedStateFiltered(String path, Buffer buffer) {
@@ -500,13 +508,18 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
             return true;
         }
 
-        // Search only the element of one button. The buffer of the carousel holds every button,
-        // and the elements inside a button are already covered by the button.
-        if (!isPausedStateButtonPath(path)) {
+        if (StringUtils.contains(path, SHORTS_PAUSED_STATE_BUTTON_PATH)) {
+            return pausedOverlayButtonsGroupList.check(buffer.get()).isFiltered();
+        }
+
+        // The elements inside a button are already covered by the button.
+        if (!isPausedStateScrollerPath(path)) {
             return false;
         }
 
-        return pausedOverlayButtonsGroupList.check(buffer.get()).isFiltered();
+        byte[] bytes = buffer.get();
+
+        return holdsOnePausedStateButton(bytes) && pausedOverlayButtonsGroupList.check(bytes).isFiltered();
     }
 
     @Override

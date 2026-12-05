@@ -1,6 +1,5 @@
 package app.morphe.extension.youtube.utils;
 
-import app.reseam.runtime.SettingValue;
 
 import app.reseam.runtime.ToggleValue;
 import app.morphe.extension.youtube.settings.PlayerFullscreenSettings;
@@ -115,51 +114,32 @@ public class ExtendedUtils extends PackageUtils {
         PlayerCommentsSettings.hidePreviewCommentNewMethod.setValue(enabled && newMethod);
     }
 
-    /**
-     * Settings that also turn the additional settings of the player flyout menu on or off.
-     */
+    /** Settings that can make the Additional settings submenu empty. */
     private static final class AdditionalSettingsHolder {
-        static final SettingValue<?>[] SETTINGS = {
+        static final ToggleValue[] SETTINGS = {
                 PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuAmbient,
                 PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuHelp,
                 PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuLoop,
                 PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuPip,
                 PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuPremiumControls,
                 PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuStableVolume,
-                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuStatsForNerds,
-                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuWatchInVr,
-                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuYtMusic,
-                GeneralSettings.spoofAppVersion,
-                GeneralSettings.spoofAppVersionTarget
-        };
-    }
-
-    public static void setPlayerFlyoutMenuAdditionalSettings() {
-        PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuAdditionalSettings.setValue(isAdditionalSettingsEnabled());
-    }
-
-    private static boolean isAdditionalSettingsEnabled() {
-        // In the old player flyout panels, the video quality icon and additional quality icon are the same
-        // Therefore, additional Settings should not be blocked in old player flyout panels
-        if (isSpoofingToLessThan("18.22.00"))
-            return false;
-
-        boolean additionalSettingsEnabled = true;
-        final ToggleValue[] additionalSettings = {
-                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuAmbient,
-                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuHelp,
-                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuLoop,
-                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuPip,
-                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuPremiumControls,
-                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuStableVolume,
+                PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuSleepTimer,
                 PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuStatsForNerds,
                 PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuWatchInVr,
                 PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuYtMusic,
         };
-        for (ToggleValue s : additionalSettings) {
-            additionalSettingsEnabled &= s.getValue();
+    }
+
+    public static boolean shouldHideAdditionalPlayerSettings() {
+        if (PlayerFlyoutMenuSettings.hidePlayerFlyoutMenuAdditionalSettings.getValue()) return true;
+
+        // Older spoofed flyouts share the quality and Additional settings icons.
+        if (isSpoofingToLessThan("18.22.00")) return false;
+
+        for (ToggleValue setting : AdditionalSettingsHolder.SETTINGS) {
+            if (!setting.getValue()) return false;
         }
-        return additionalSettingsEnabled;
+        return true;
     }
 
     public static LinearLayout prepareMainLayout(Context mContext) {

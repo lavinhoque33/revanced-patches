@@ -32,6 +32,14 @@ import app.reseam.patch.methods
 import app.reseam.patch.point
 import app.reseam.patch.points
 
+internal val PremiumControlsMenuItemFingerprint = methods("Listening controls menu item") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    params()
+    strings("listen-first")
+    literals(getResourceId(ResourceType.STRING, "listening_controls_overflow_menu_item"))
+    calls { params("Z"); returns("V") }
+}
+
 private const val ADD_HEADER_VIEW =
     "Landroid/widget/ListView;->addHeaderView(Landroid/view/View;Ljava/lang/Object;Z)V"
 private const val ADD_FOOTER_VIEW =

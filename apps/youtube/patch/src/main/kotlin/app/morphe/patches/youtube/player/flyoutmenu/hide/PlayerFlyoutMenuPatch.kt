@@ -1,7 +1,13 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.patches.youtube.player.flyoutmenu.hide
 
+import app.morphe.extension.youtube.patches.components.bindings.PlayerFlyoutMenuFilter
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
+import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.litho.addLithoFilter
+import app.morphe.patches.shared.mapping.ResourceType
+import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.overrideFeatureFlagAndInlinedReads
 import app.morphe.patches.youtube.utils.litho.lithoFilterPatch
 import app.morphe.patches.youtube.utils.YOUTUBE_VIDEO_QUALITY_CLASS_TYPE
@@ -128,6 +134,21 @@ val playerFlyoutMenuPatch = patch(HIDE_PLAYER_FLYOUT_MENU.title) {
         }
 
         // endregion
+
+        val listeningControlsMenu = PremiumControlsMenuItemFingerprint.all.singleOrNull()
+        if (listeningControlsMenu == null) {
+            log.warn("Hide player flyout menu: native Listening controls row not found; Elements filtering retained.")
+        } else {
+            listeningControlsMenu.point {
+                literal(getResourceId(ResourceType.STRING, "listening_controls_overflow_menu_item"))
+                then(within = ANYWHERE) {
+                    invoke(Opcode.INVOKE_VIRTUAL) { params("Z"); returns("V") }
+                }
+            }.captureArgumentAs("visible", 1).before {
+                val visible = capture("visible")
+                visible.assign(PlayerFlyoutMenuFilter.hidePremiumControlsMenu(visible))
+            }
+        }
 
         addLithoFilter(PANELS_FILTER_CLASS_DESCRIPTOR)
 

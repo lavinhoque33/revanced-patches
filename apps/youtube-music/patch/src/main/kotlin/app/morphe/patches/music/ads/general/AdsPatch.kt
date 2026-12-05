@@ -2,6 +2,10 @@
 package app.morphe.patches.music.ads.general
 
 import app.morphe.extension.music.patches.ads.bindings.MusicAdsPatch
+import app.morphe.extension.music.patches.ads.bindings.PremiumMenuPromotionPatch
+import app.morphe.patches.music.utils.proto.elementProtoParserHookPatch
+import app.morphe.patches.music.utils.proto.hasElementProtoParser
+import app.morphe.patches.music.utils.proto.hookElement
 import app.morphe.extension.music.patches.ads.bindings.PremiumPromotionPatch
 import app.morphe.extension.music.patches.ads.bindings.PremiumRenewalPatch
 import app.morphe.patches.music.navigation.components.navigationBarComponentsPatch
@@ -57,6 +61,7 @@ val adsPatch = adsPatch(
             resourceMappingPatch,
             versionCheckPatch,
             mainActivityResolvePatch,
+            elementProtoParserHookPatch,
         )
 
         settings(musicSettings) { rows.sections() }
@@ -134,9 +139,13 @@ val adsPatch = adsPatch(
                 )
             }
 
-        // The Download item of a menu offers Premium under its title. The offer is a Litho element whose proto
-        // classes and element parser hook are not part of this build yet, so the setting stays hidden.
-        log.warn("Hide Premium offer in menus: skipped, this version has no element proto parser.")
+        // The Download item of a menu can have a Premium badge and trial line in its element.
+        if (hasElementProtoParser()) {
+            hookElement(PremiumMenuPromotionPatch.hideMenuItemPremiumPromo)
+            rows.addSwitchPreference(CategoryType.ADS, "revanced_hide_premium_menu_promotion")
+        } else {
+            log.warn("Hide Premium offer in menus: skipped, this version has no element proto parser.")
+        }
 
         addLithoFilter(ADS_FILTER_CLASS_DESCRIPTOR)
 

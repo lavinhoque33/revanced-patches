@@ -465,6 +465,8 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_live_menu_title">Hide Live menu</string>
     <string name="morphe_hide_live_streams_summary">Hides videos that are live now in the home feed and search results</string>
     <string name="morphe_hide_live_streams_title">Hide live streams</string>
+    <string name="morphe_hide_members_only_videos_summary">Hides videos with the \'Members only\' badge of channel memberships in the feeds, channel pages and related videos, and the \'Members only\' chip of the channel filter bar</string>
+    <string name="morphe_hide_members_only_videos_title">Hide \'Members only\' videos</string>
     <string name="morphe_hide_memberships_menu_title">Hide Memberships menu</string>
     <string name="morphe_hide_movies_menu_title">Hide Movies menu</string>
     <string name="morphe_hide_music_menu_title">Hide \'Music &amp; TV\' menu</string>

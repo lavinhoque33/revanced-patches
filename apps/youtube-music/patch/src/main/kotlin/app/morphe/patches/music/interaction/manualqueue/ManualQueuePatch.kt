@@ -30,8 +30,10 @@ import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.ref
+import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.stringValue
 import app.reseam.patch.klass
+import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points

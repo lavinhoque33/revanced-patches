@@ -7,6 +7,7 @@
 package app.morphe.extension.music.patches.player;
 
 import app.morphe.extension.shared.utils.Logger;
+import app.reseam.runtime.Export;
 
 /**
  * Guards the queue that YouTube Music fetches from the server when the app starts without a running player.
@@ -27,6 +28,7 @@ public final class WarmStartQueueGuard {
      * @param serverQueueEmpty whether the response has no queue entries.
      * @return true to abandon the restore like a failed fetch, false to restore the queue as stock does.
      */
+    @Export
     public static boolean shouldSkipRestore(boolean serverQueueEmpty) {
         if (serverQueueEmpty) {
             Logger.printDebug(() -> "WarmStartQueueGuard: server queue is empty, restoring from the device");

@@ -24,7 +24,9 @@ import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
+import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.ref
+import app.reseam.patch.dex.returnType
 import app.reseam.patch.klass
 import app.reseam.patch.patch
 import app.reseam.patch.types.FieldRef

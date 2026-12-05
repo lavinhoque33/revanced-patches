@@ -232,7 +232,7 @@ private fun PatchRuntime.runtimePlaylistShape(name: String, subclass: String) {
         if (!file.path.endsWith(".xml")) continue
         // XML handles are cached by path. Read the stock binary from a separate path before replacing it.
         val stockPath = "${file.path}.rvx-stock"
-        files.copy(file.path, stockPath)
+        files.write(stockPath, checkNotNull(files.read(file.path)))
         try {
             files.xml(stockPath).use { stock ->
                 resources.addFile("drawable", name, file.path, wrapper, file.qualifiers)

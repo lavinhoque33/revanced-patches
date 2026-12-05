@@ -67,6 +67,7 @@ import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.patches.shared.layout.branding.addThemeSplashStyle
 import app.morphe.patches.shared.layout.branding.customBrandingSplashThemePatch
 import app.reseam.patch.PatchRuntime
+import app.reseam.patch.RunList
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.dex.Opcode
@@ -79,6 +80,8 @@ private const val SPLASH_THEME_NO_ICON_SUFFIX = "_no_icon"
 private const val SPLASH_THEME_PARENT = "@style/Theme.YouTubeMusic"
 private const val PRECOMPILED_THEME_QUALIFIER_BASE = 801
 private const val DEFAULT_DARK_THEME_COLOR = "#FF0F0F0F"
+
+private val musicLightThemeEnabled = RunList<Unit>()
 
 // These are the native YT Music dark-palette values. On Android 11+ the extension redefines the
 // runtime colors with a ResourcesLoader table that it builds for the runtime colors added below.
@@ -174,14 +177,20 @@ internal val darkThemeBytecodePatch = patch {
 
     execute {
         injectOnCreateMethodCall(DrawableColorPatch.setTheme)
-        if (is_8_12_or_greater) {
+        val lightThemeBlocker = when {
+            !is_8_12_or_greater -> "Music light theme requires YouTube Music 8.12 or newer; keeping the dark-theme presets."
+            !supportsMusicLightThemeResources() -> "Music light theme requires Reseam support for the mcc816 resource qualifier; keeping the dark-theme presets."
+            else -> null
+        }
+        if (lightThemeBlocker == null) {
+            musicLightThemeEnabled.add(Unit)
             addDrawableColorHook(DrawableColorPatch.getLightAwareLithoColor, passDrawable = true)
             installMusicLightThemeAttachHooks()
             installMusicLightThemeHooks()
             enableMusicPlayerLightTheme()
         } else {
             addDrawableColorHook(DrawableColorPatch.getLithoColor)
-            log.warn("Music light theme requires YouTube Music 8.12 or newer; keeping the dark-theme presets.")
+            log.warn(lightThemeBlocker)
         }
 
         // The top bar shows either a count stub or a standalone dot for new content.
@@ -279,7 +288,7 @@ val darkThemePatch = patch(DARK_THEME.title) {
 
         addSplashTheme(customDarkThemeColor)
 
-        if (is_8_12_or_greater) {
+        if (musicLightThemeEnabled.values.isNotEmpty()) {
             addMusicLightThemeResources()
             val theme = GeneralSettings.darkTheme
             rows.show(CategoryType.GENERAL, theme.copy(choices = buildList {

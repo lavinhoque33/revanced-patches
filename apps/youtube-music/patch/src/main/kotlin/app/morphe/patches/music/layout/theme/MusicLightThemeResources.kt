@@ -118,6 +118,17 @@ private val lightSnackbar = listOf(
     "musicSnackbarActionColor" to ACCENT,
 )
 
+internal fun PatchRuntime.supportsMusicLightThemeResources(): Boolean = try {
+    // Query a known stock color without changing it. Presence isn't required; parsing the qualifier is.
+    resources.exists("color", "yt_black3", LIGHT_QUALIFIER)
+    true
+} catch (failure: Exception) {
+    if (failure.message?.contains("unsupported or out-of-order qualifier '$LIGHT_QUALIFIER'") != true) {
+        throw failure
+    }
+    false
+}
+
 internal fun PatchRuntime.addMusicLightThemeResources() {
     addLightColors()
     addLightStyles()

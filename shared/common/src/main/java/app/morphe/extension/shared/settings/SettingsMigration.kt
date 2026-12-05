@@ -87,7 +87,7 @@ private fun move(context: Context, music: Boolean, backup: JSONObject? = null): 
     if (!music) readOldYouTubeStores(context, source)
     if (source.isEmpty() && previousBackup == null && backup == null) return 0
 
-    val schema = readLegacyDestinationSchema(context, bundle)
+    val schema = readLegacyDestinationSchema(context, bundle, music)
     val pending = previousBackup?.let(::JSONObject) ?: JSONObject()
     if (backup != null) {
         backup.keys().forEach { key ->

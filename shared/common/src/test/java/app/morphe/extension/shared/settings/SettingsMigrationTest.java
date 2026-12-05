@@ -97,6 +97,15 @@ public class SettingsMigrationTest {
     }
 
     @Test
+    public void musicLightBackupSurvivesWhileUnavailableAndReadsAsDefault() throws Exception {
+        var theme = app.morphe.extension.music.settings.GeneralSettings.darkTheme;
+        assertEquals(1, SettingsMigration.importMorpheBackup(context, true,
+                new org.json.JSONObject().put("dark_theme", "light")));
+        assertEquals(theme.getDefault(), theme.getValue());
+        assertEquals("light", newStore.getString(theme.getKey(), null));
+    }
+
+    @Test
     public void youtubeHideStatusBarKeepsTheForkKey() {
         oldStore.edit().putBoolean(HIDE_STATUS_BAR, true).apply();
 

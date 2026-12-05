@@ -7,14 +7,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Read the same final schema as the runtime, not every possible row defined by the bundle. */
-internal fun readLegacyDestinationSchema(context: Context, bundle: String): Map<String, LegacyDestination> {
+internal fun readLegacyDestinationSchema(context: Context, bundle: String, music: Boolean): Map<String, LegacyDestination> {
     val schema = context.assets.open("reseam/$bundle/settings.json").bufferedReader().use { JSONObject(it.readText()) }
     return buildMap {
         fun collect(rows: JSONArray) {
             for (i in 0 until rows.length()) {
                 val row = rows.getJSONObject(i)
                 val type = row.getString("type")
-                if (type != "action" && type != "note") put(row.getString("key"), LegacyDestination(type, row))
+                if (type != "action" && type != "note") put(row.getString("key"), LegacyDestination(type, row, music))
             }
         }
         val sections = schema.getJSONArray("sections")
@@ -23,7 +23,7 @@ internal fun readLegacyDestinationSchema(context: Context, bundle: String): Map<
     }
 }
 
-internal class LegacyDestination(private val type: String, private val row: JSONObject) {
+internal class LegacyDestination(private val type: String, private val row: JSONObject, private val music: Boolean) {
     fun hasStorageType(value: Any): Boolean = if (type == "toggle") value is Boolean else value is String
 
     fun isNoncanonicalChoice(value: Any): Boolean =
@@ -49,6 +49,8 @@ internal class LegacyDestination(private val type: String, private val row: JSON
     }
 
     private fun choice(encoded: String): String? {
+        // A Reseam engine without MCC support hides Music Light but must not erase the user's choice.
+        if (music && encoded == "light" && row.getString("key") == "morphe_dark_theme") return encoded
         val choices = row.getJSONArray("choices")
         var insensitive: String? = null
         for (i in 0 until choices.length()) {

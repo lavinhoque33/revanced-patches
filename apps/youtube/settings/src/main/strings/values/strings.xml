@@ -3844,19 +3844,19 @@ Authorization is required to request translation with live voices for videos tha
     <string name="snack_bar_playlist_radius_summary">Use the snack bar radius instead of the playlist bar’s original radius</string>
     <string name="snack_bar_playlist_border">Apply border color to playlist bottom bar</string>
     <string name="snack_bar_playlist_border_summary">Use the snack bar border color and width on the playlist bar</string>
-    <string name="morphe_center_playback_button_size_summary" formatted="false">Resize the play, pause, and replay button and its touch area. 100% leaves the original size unchanged.</string>
-    <string name="morphe_center_playback_button_size_title">Play/Pause/Replay button size</string>
-    <string name="morphe_player_transport_background_opacity_summary">Adjust the opacity of the backgrounds behind Play, Pause, Replay, Next and Previous</string>
-    <string name="morphe_player_transport_background_opacity_title">Playback buttons background opacity</string>
-    <string name="morphe_player_other_overlay_background_opacity_summary">Adjust the opacity of the backgrounds behind the other player buttons and the timestamp</string>
-    <string name="morphe_player_other_overlay_background_opacity_title">Other overlay background opacity</string>
-    <string name="morphe_hide_seekbar_thumbnail_preview_border_title">Hide old seekbar thumbnail border</string>
-    <string name="morphe_hide_seekbar_thumbnail_preview_border_summary_on">The white thumbnail border is hidden</string>
-    <string name="morphe_hide_seekbar_thumbnail_preview_border_summary_off">The white thumbnail border is shown</string>
-    <string name="revanced_disable_precise_seeking_gesture_summary_off">Swipe up on the seekbar to open precise seeking</string>
-    <string name="revanced_disable_precise_seeking_gesture_summary_on">Swiping up on the seekbar no longer opens precise seeking</string>
-    <string name="revanced_disable_precise_seeking_gesture_title">Disable swipe-up precise seeking</string>
-    <string name="revanced_double_tap_seek_backward_title">Double-tap to seek backward</string>
-    <string name="revanced_double_tap_seek_forward_title">Double-tap to seek forward</string>
+    <string name="center_playback_button_size_summary" formatted="false">Resize the play, pause, and replay button and its touch area. 100% leaves the original size unchanged.</string>
+    <string name="center_playback_button_size">Play/Pause/Replay button size</string>
+    <string name="player_transport_background_opacity_summary">Adjust the opacity of the backgrounds behind Play, Pause, Replay, Next and Previous</string>
+    <string name="player_transport_background_opacity">Playback buttons background opacity</string>
+    <string name="player_other_overlay_background_opacity_summary">Adjust the opacity of the backgrounds behind the other player buttons and the timestamp</string>
+    <string name="player_other_overlay_background_opacity">Other overlay background opacity</string>
+    <string name="hide_thumbnail_preview_border">Hide old seekbar thumbnail border</string>
+    <string name="hide_thumbnail_preview_border_summary_on">The white thumbnail border is hidden</string>
+    <string name="hide_thumbnail_preview_border_summary_off">The white thumbnail border is shown</string>
+    <string name="disable_precise_seeking_gesture_summary_off">Swipe up on the seekbar to open precise seeking</string>
+    <string name="disable_precise_seeking_gesture_summary_on">Swiping up on the seekbar no longer opens precise seeking</string>
+    <string name="disable_precise_seeking_gesture">Disable swipe-up precise seeking</string>
+    <string name="double_tap_seek_backward">Double-tap to seek backward</string>
+    <string name="double_tap_seek_forward">Double-tap to seek forward</string>
     <string name="revanced_double_tap_seek_length_entry_youtube">Use YouTube setting</string>
 </resources>

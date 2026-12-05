@@ -3,6 +3,8 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.videoplayer;
@@ -10,7 +12,6 @@ package app.morphe.extension.youtube.videoplayer;
 import app.reseam.runtime.Export;
 
 import app.morphe.extension.youtube.settings.PlaylistsSettings;
-import static app.morphe.extension.youtube.settings.YouTubeActivityHook.USE_BOLD_ICONS;
 
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -24,7 +25,9 @@ import java.util.Objects;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
+import app.morphe.extension.youtube.patches.LocalQueuePatch;
 import app.morphe.extension.youtube.patches.SaveToWatchLaterPatch;
+import app.morphe.extension.youtube.patches.utils.LocalQueueSheet;
 import app.morphe.extension.youtube.patches.utils.PlaylistPatch;
 import app.morphe.extension.youtube.shared.PlayerControlButton;
 import app.morphe.extension.youtube.shared.VideoInformation;
@@ -33,12 +36,11 @@ import app.morphe.extension.youtube.shared.VideoInformation;
 public class SaveToWatchLaterButton {
 
     public static final int saveToWatchLaterResourceId =
-            ResourceUtils.getIdentifier(
-                    USE_BOLD_ICONS
-                            ? "yt_outline_experimental_playlist_add_vd_theme_24"
-                            : "yt_outline_list_add_black_24",
-                    ResourceType.DRAWABLE
-            );
+            ResourceUtils.getIdentifier(PlayerIcons.name(
+                    "morphe_add_to_queue_button",
+                    "yt_outline_list_add_black_24",
+                    "yt_outline_experimental_playlist_add_vd_theme_24"
+            ), ResourceType.DRAWABLE);
 
     @Nullable
     private static PlayerControlButton instance;
@@ -58,7 +60,7 @@ public class SaveToWatchLaterButton {
                     PlaylistsSettings.saveToWatchLaterButton::getValue,
                     v -> {
                         if (swapSaveAndQueue) {
-                            PlaylistPatch.prepareDialogBuilder(VideoInformation.getVideoId());
+                            openQueue(controlsView);
                         } else {
                             SaveToWatchLaterPatch.saveVideo(VideoInformation.getVideoId());
                         }
@@ -67,7 +69,7 @@ public class SaveToWatchLaterButton {
                         if (swapSaveAndQueue) {
                             SaveToWatchLaterPatch.saveVideo(VideoInformation.getVideoId());
                         } else {
-                            PlaylistPatch.prepareDialogBuilder(VideoInformation.getVideoId());
+                            openQueue(controlsView);
                         }
                         return true;
                     }
@@ -85,6 +87,17 @@ public class SaveToWatchLaterButton {
             imageView.setImageTintList(ColorStateList.valueOf(Color.WHITE));
         } catch (Exception ex) {
             Logger.printException(() -> "initialize failure", ex);
+        }
+    }
+
+    /**
+     * Opens the Premium-style queue if it is used, or the queue manager.
+     */
+    private static void openQueue(View controlsView) {
+        if (LocalQueuePatch.isEnabled()) {
+            LocalQueueSheet.show(controlsView.getContext());
+        } else {
+            PlaylistPatch.prepareDialogBuilder(VideoInformation.getVideoId());
         }
     }
 

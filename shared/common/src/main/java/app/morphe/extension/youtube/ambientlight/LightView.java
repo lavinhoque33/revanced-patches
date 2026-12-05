@@ -3,6 +3,10 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4747
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Copyright (C) 2026 lavinhoque33.
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
+ * Written by lavinhoque33, 2026-11-17 (adapted port).
  */
 
 package app.morphe.extension.youtube.ambientlight;

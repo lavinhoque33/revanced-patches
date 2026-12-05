@@ -3,6 +3,10 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4576
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Copyright (C) 2026 lavinhoque33.
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
+ * Written by lavinhoque33, 2026-11-17 (adapted port).
  */
 
 package app.morphe.extension.youtube.ambientlight;
@@ -83,6 +87,7 @@ final class SeeThroughPage {
      * Holds the panels that open over the content of the page, such as the comments, the
      * description and the playlist.
      */
+    private static final int PIVOT_BAR_ID = ResourceUtils.getIdentifier(ResourceType.ID, "pivot_bar");
     private static final int PANEL_WRAPPER_ID = ResourceUtils.getIdentifier(ResourceType.ID, "engagement_panel_wrapper");
     /** The bar at the bottom of the page that opens the playlist. It lies over the list of the page. */
     private static final int PLAYLIST_BAR_ID = ResourceUtils.getIdentifier(ResourceType.ID, "playlist_entry_point_bar");
@@ -109,6 +114,8 @@ final class SeeThroughPage {
     private static List<View> listItemsBefore = new ArrayList<>();
     /** The color the page was last cleared for. */
     private static int pageColor;
+    /** The page color of the app itself, see {@link AmbientLightMath#seeThroughColor}. */
+    private static int appPageColor;
     private static WeakReference<View> pageContentRef = new WeakReference<>(null);
     @Nullable
     private static Drawable pageContentBackground;
@@ -151,7 +158,7 @@ final class SeeThroughPage {
     /**
      * Clears the page around {@code player}. Run again when the page has changed.
      */
-    static void apply(View page, View player, int pageColor) {
+    static void apply(View page, View player, int pageColor, int appPageColor) {
         if (hostRef.get() != page) {
             restore();
             hostRef = new WeakReference<>(page);
@@ -162,6 +169,7 @@ final class SeeThroughPage {
         panelBackgrounds.keySet().removeIf(view -> !view.isAttachedToWindow());
         panelRowLights.keySet().removeIf(view -> !view.isAttachedToWindow());
         SeeThroughPage.pageColor = pageColor;
+        SeeThroughPage.appPageColor = appPageColor;
         playerRef = new WeakReference<>(player);
         ViewGroup panelWrapper = panelWrapperRef.get();
         if (PANEL_WRAPPER_ID != 0 && (panelWrapper == null || !panelWrapper.isAttachedToWindow())) {
@@ -264,8 +272,11 @@ final class SeeThroughPage {
         for (int i = 0; wrapper != null && wrapper.isShown() && i < wrapper.getChildCount(); i++) {
             if (!(wrapper.getChildAt(i) instanceof ViewGroup panel) || panel.getVisibility() != View.VISIBLE) continue;
             Drawable background = panel.getBackground();
-            if (background == null) {
-                panelBackgrounds.put(panel, null);
+            // The view that holds the panel below another one while they slide has a see-through color.
+            // What it holds, and the shade over it, would be black.
+            if (background == null
+                    || (background instanceof ColorDrawable color && Color.alpha(color.getColor()) == 0)) {
+                panelBackgrounds.put(panel, background);
                 panel.setBackground(new PanelLight(panel, pageColor));
                 // What the panel shows was drawn before the panel had the light.
                 invalidateBackgrounds(panel, 0);
@@ -334,6 +345,22 @@ final class SeeThroughPage {
      */
     static boolean isPanelOverPlayer() {
         return panelOverPlayer;
+    }
+
+    /**
+     * Main thread.
+     *
+     * @return The width of the panel the view is in, or 0 if it is in none.
+     */
+    static int panelWidth(@Nullable View view) {
+        ViewGroup wrapper = panelWrapperRef.get();
+        for (int depth = 0; wrapper != null && view != null && depth <= MAX_DEPTH; depth++) {
+            ViewParent parent = view.getParent();
+            if (parent == wrapper) return view.getWidth();
+
+            view = parent instanceof View parentView ? parentView : null;
+        }
+        return 0;
     }
 
     /**
@@ -432,7 +459,8 @@ final class SeeThroughPage {
      */
     private static boolean hasPageColor(GradientDrawable gradient) {
         if (gradient.getColor() != null) {
-            return AmbientLightMath.seeThroughColor(gradient.getColor().getDefaultColor(), pageColor) == 0;
+            return AmbientLightMath.seeThroughColor(gradient.getColor().getDefaultColor(), pageColor, appPageColor)
+                    == 0;
         }
         int[] colors = gradient.getColors();
         if (colors == null) return false;
@@ -440,7 +468,7 @@ final class SeeThroughPage {
         boolean found = false;
         for (int color : colors) {
             if (Color.alpha(color) == 0) continue;
-            if (AmbientLightMath.seeThroughColor(color | 0xFF000000, pageColor) != 0) return false;
+            if (AmbientLightMath.seeThroughColor(color | 0xFF000000, pageColor, appPageColor) != 0) return false;
             found = true;
         }
         return found;
@@ -492,7 +520,7 @@ final class SeeThroughPage {
      * @return If a background of this color hides what is under it, and is see-through on the page.
      */
     private static boolean isOpaquePageColor(int color) {
-        return Color.alpha(color) != 0 && AmbientLightMath.seeThroughColor(color, pageColor) == 0;
+        return Color.alpha(color) != 0 && AmbientLightMath.seeThroughColor(color, pageColor, appPageColor) == 0;
     }
 
     private static void restorePanels() {
@@ -806,7 +834,8 @@ final class SeeThroughPage {
 
     private static void clearBackgrounds(View view, View player, int minWidth, int pageColor, int depth) {
         // The panels show the light in their own way.
-        if (view == player || view == panelWrapperRef.get() || depth > MAX_DEPTH || view.getVisibility() != View.VISIBLE) {
+        if (view == player || view == panelWrapperRef.get() || depth > MAX_DEPTH
+                || view.getVisibility() != View.VISIBLE || (PIVOT_BAR_ID != 0 && view.getId() == PIVOT_BAR_ID)) {
             return;
         }
 
@@ -831,7 +860,8 @@ final class SeeThroughPage {
             if (id != 0 && view.getId() == id) return true;
         }
         return view.getWidth() >= minWidth && background instanceof ColorDrawable
-                && AmbientLightMath.seeThroughColor(((ColorDrawable) background).getColor(), pageColor) == 0;
+                && AmbientLightMath.seeThroughColor(((ColorDrawable) background).getColor(), pageColor, appPageColor)
+                == 0;
     }
 
     private static void clear(@Nullable View view) {

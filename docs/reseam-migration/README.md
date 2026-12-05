@@ -307,6 +307,93 @@ Known gaps:
 - **Carried to stage 6:** removal of the v5 download code and protos, the offline loop glyph, and the offline
   SponsorBlock picker.
 
+## Stage 3 result
+
+Ported:
+- **Feed:**
+  - card layouts, with corner radius and dynamic colors;
+  - feed view counts, subtitle hiding, and Home channel names;
+  - the Classic thumbnail queue and Watch Later badges;
+  - navigation spacing, with Reset to the native order;
+  - toolbar button order, and the signed-in Home bell;
+  - News and Shopping start pages;
+  - the comments search button on every panel header, and Gemini search grounding.
+- **Glass:**
+  - glass menus, with first-frame rendering, landscape sheets, video tint and four update rates;
+  - the glass navigation bar and Minimal miniplayer, and glass snack bars;
+  - the Mainstage palette and the dark-only elevated player;
+  - glass for the Music miniplayer and navigation bar.
+- **Shorts:** the custom action download for the visible Short, icon styles, hiding the speed tutorial on 21.39+,
+  menu item hiding, play/pause background opacity, and Skip live Shorts.
+- **Music:**
+  - Song/Video switching for same and different IDs;
+  - first-in first-out Add to queue, and the playlist tap actions;
+  - A–B repeat, speed with or without pitch, and dynamic range compression;
+  - the Premium menu toggle.
+- **Overlay:**
+  - swipe controls in portrait, with separate side and top/bottom overlay styles and overlay colors;
+  - overlay icon types and margins;
+  - the overlay quality button, which shows the current quality and opens the quality sheet with Auto.
+- **Player:**
+  - dislike counts in every action bar layout;
+  - Auto in the quality picker on 20.05.46 and 21.x;
+  - Always Repeat with pause after repeat;
+  - Minimal miniplayer, and the collapse top-bar fix on 21.39 and 21.45;
+  - fullscreen scale, rolling numbers, and the seekbar thumbnail preview, precise seek and double-tap seek.
+- **Local queue Next:** on 21.05+, the player and notification Next buttons play the local queue first.
+
+Decisions made during the port:
+- **Music Light theme:** gated off. Reseam 1.4.0 refuses the `mcc816` resource qualifier the theme needs. Stored or
+  imported `light` values are kept and read as the default.
+- **Shorts shelf filter:** the Shorts slice's version is used; it includes the Feed thumbnail classifier.
+- **Quality button and timestamp:** while the overlay quality button shows, the timestamp doesn't repeat the
+  quality, and a tap on the timestamp uses YouTube's own action.
+
+Host results (test bundle `v0.0.0-stage3-int2`): 3,467 tests with no failures.
+
+| App | Versions | Normal install | Mount |
+|---|---|---|---|
+| YouTube | 21.39.525, 21.13.164, 20.05.46, 21.45.90 | 106 | 101 |
+| YouTube Music | 9.40.51, 9.45.51, 6.20.51 (forced) | 57 | 54 |
+| YouTube Music | 8.12.54 | 56 (lyrics skipped) | 53 |
+
+Mount manifests are byte-identical to stock. The candidate script now fails any case that applies no selected
+patches, or a different number than expected.
+
+Emulator results (Android 14):
+- **Signed in to the test account, four rounds:**
+  - **YouTube 21.39.525:**
+    - Local queue Next from the player, the notification, an empty queue and the video end;
+    - the overlay quality button with Auto; swipe controls in portrait and fullscreen; all three icon types;
+    - Minimal miniplayer; the four action bar layouts with dislike votes;
+    - the seekbar preview, precise seek and double-tap seek;
+    - the Save to Watch later overlay button opening the queue sheet;
+    - feed card layouts and the thumbnail queue button;
+    - the News start page; toolbar order and reset;
+    - Shorts menu hiding, icon styles and opacity.
+  - **YouTube 21.45.90:** launch, playback, the miniplayer and Local queue Next work.
+  - **Music 9.40.51:** the Premium footer, A–B repeat, speed, and the glass miniplayer and navigation bar work.
+    Light is not offered.
+- **Root emulator, signed out:**
+  - The ART verify scan shows no hard failures in all six APKs.
+  - Mounted YouTube plays, and both mounted apps open RVX settings.
+
+Found and fixed during the rounds:
+- The fork's own bottom sheets, such as the playback speed sheet, had no glass, because the port had dropped one
+  call. After the fix, the speed sheet is glass in landscape, on the watch page, in portrait and as the legacy list,
+  with no opaque first frame. The playlist snack bar is glass too.
+
+Known gaps:
+- **Comments search:** reopening comments on the same video keeps the search, by design, as in the fork.
+- **Not proven yet:**
+  - the Music Song/Video switch, the queue order, and pitch;
+  - Music 6.20.51, whose feed the server blocks on the emulator;
+  - Music playback on the root mount (no account there).
+- **Follow-ups:**
+  - the seekbar thumbnail patch doesn't warn when it can't find its hook;
+  - three dialogs pass glass a single argument instead of three;
+  - the stored local queue drops a played video one step late after a notification Next.
+
 ## Staged plan
 
 **Stage 0, go/no-go:**

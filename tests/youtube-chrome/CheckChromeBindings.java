@@ -12,6 +12,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction;
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction;
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction;
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction;
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction;
 
 import java.io.File;
@@ -82,23 +83,40 @@ class CheckChromeBindings {
 
     private static void checkToolbar(Method method, List<Instruction> code, int index, Stock stock) {
         check(method.getDefiningClass().equals(stock.toolbar()), "Messages hook is outside the toolbar binder");
-        check(reference(code.get(index - 2)).startsWith(stock.iconEnum() + "->")
-                        && code.get(index - 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT,
-                "Messages hook does not follow the native icon enum conversion");
         var invoke = (FiveRegisterInstruction) code.get(index);
-        check(invoke.getRegisterC() == ((OneRegisterInstruction) code.get(index - 1)).getRegisterA()
-                        && invoke.getRegisterD() == method.getImplementation().getRegisterCount()
-                        - method.getParameterTypes().size(),
+        // The engine may pass a checked copy of the MenuItem parameter: move-object vX, vP; check-cast vX.
+        int item = invoke.getRegisterD();
+        int start = index;
+        if (code.get(start - 1).getOpcode() == Opcode.CHECK_CAST
+                && ((OneRegisterInstruction) code.get(start - 1)).getRegisterA() == item
+                && code.get(start - 2).getOpcode() == Opcode.MOVE_OBJECT
+                && ((TwoRegisterInstruction) code.get(start - 2)).getRegisterA() == item) {
+            item = ((TwoRegisterInstruction) code.get(start - 2)).getRegisterB();
+            start -= 2;
+        }
+        check(reference(code.get(start - 2)).startsWith(stock.iconEnum() + "->")
+                        && code.get(start - 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT,
+                "Messages hook does not follow the native icon enum conversion");
+        check(invoke.getRegisterC() == ((OneRegisterInstruction) code.get(start - 1)).getRegisterA()
+                        && item == method.getImplementation().getRegisterCount() - method.getParameterTypes().size(),
                 "Messages hook does not receive the actual icon and MenuItem");
     }
 
     private static void checkWindow(Method method, List<Instruction> code, int index, Stock stock) {
         check(method.getDefiningClass().equals(stock.window()), "Window hook is outside the themed color setter");
         var invoke = (FiveRegisterInstruction) code.get(index);
-        check(code.get(index + 1).getOpcode() == Opcode.MOVE_RESULT
-                        && ((OneRegisterInstruction) code.get(index + 1)).getRegisterA() == invoke.getRegisterD()
-                        && reference(code.get(index + 2)).equals("Landroid/view/Window;->getNavigationBarColor()I")
-                        && ((FiveRegisterInstruction) code.get(index + 2)).getRegisterC() == invoke.getRegisterC(),
+        check(code.get(index + 1).getOpcode() == Opcode.MOVE_RESULT, "Window hook result is not read");
+        // The engine may read the result into a scratch register and copy it back to the color register.
+        int result = ((OneRegisterInstruction) code.get(index + 1)).getRegisterA();
+        int next = index + 2;
+        if (code.get(next).getOpcode() == Opcode.MOVE
+                && ((TwoRegisterInstruction) code.get(next)).getRegisterB() == result) {
+            result = ((TwoRegisterInstruction) code.get(next)).getRegisterA();
+            next++;
+        }
+        check(result == invoke.getRegisterD()
+                        && reference(code.get(next)).equals("Landroid/view/Window;->getNavigationBarColor()I")
+                        && ((FiveRegisterInstruction) code.get(next)).getRegisterC() == invoke.getRegisterC(),
                 "Window color is not transformed before the native equality check on the same window");
     }
 

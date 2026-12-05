@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04.
 package app.morphe.extension.youtube.swipecontrols
 
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
@@ -6,6 +7,7 @@ import android.graphics.Color
 import app.morphe.extension.shared.settings.SeekBarRanges
 import app.morphe.extension.youtube.shared.LockModeState
 import app.morphe.extension.youtube.shared.PlayerType
+import app.morphe.extension.youtube.swipecontrols.controller.gesture.core.SwipeDetector.SwipeDirection
 
 /**
  * Provides configuration settings for edge-assigned swipe controls in the YouTube player.
@@ -25,13 +27,20 @@ class SwipeControlsConfigurationProvider {
 
     // region swipe enable
 
-    /**
-     * Indicates whether swipe controls are enabled globally.
-     * Returns true if either volume or brightness controls are enabled and the video is in fullscreen mode.
-     */
+    /** Whether any assigned edge can handle swipes in the current player mode. */
     val enableSwipeControls: Boolean
-        get() = (enableVolumeControls || enableBrightnessControl || enableSpeedControl || enableSeekControl) &&
-                isFullscreenVideo
+        get() = hasAssignedZones() && (isFullscreenVideo || enablePortraitSwipeControls)
+
+    internal fun hasAssignedZones(): Boolean =
+        leftZoneAction != SwipeZoneAction.OFF || rightZoneAction != SwipeZoneAction.OFF ||
+            topZoneAction != SwipeZoneAction.OFF || bottomZoneAction != SwipeZoneAction.OFF
+
+    private val portraitSwipeEnabled: Boolean
+        get() = SwipeControlsSettings.swipePortrait.value
+
+    /** Orientation and the visible player bounds are checked by the host before accepting a touch. */
+    val enablePortraitSwipeControls: Boolean
+        get() = portraitSwipeEnabled && PlayerType.current == PlayerType.WATCH_WHILE_MAXIMIZED
 
     /**
      * The action assigned to the left swipe zone.
@@ -186,12 +195,11 @@ class SwipeControlsConfigurationProvider {
      */
     val overlayShowTimeoutMillis = SettingValues.longValue(SwipeControlsSettings.swipeOverlayTimeout)
 
-    /**
-     * The background opacity of the overlay, converted from a percentage (0-100) to an alpha value (0-255).
-     */
-    val overlayBackgroundOpacity: Int by lazy {
+    /** The color picker controls RGB; the existing opacity slider is the only source of alpha. */
+    val overlayBackgroundColor: Int by lazy {
         val opacity = SeekBarRanges.clampToRange(SwipeControlsSettings.swipeOverlayOpacity) * 255 / 100
-        Color.argb(opacity, 0, 0, 0)
+        val color = SwipeControlsSettings.swipeOverlayBackgroundColor.value
+        Color.argb(opacity, Color.red(color), Color.green(color), Color.blue(color))
     }
 
     /**
@@ -235,10 +243,12 @@ class SwipeControlsConfigurationProvider {
     /**
      * The color used for text and icons in the overlay.
      */
-    val overlayTextColor = Color.WHITE
+    internal val overlayForegroundColor: Int by lazy {
+        SwipeControlsSettings.swipeOverlayForegroundColor.value or Color.BLACK
+    }
 
     /**
-     * The text size in the overlay, in density-independent pixels (dp).
+     * The text size in the overlay, in scale-independent pixels (sp).
      */
     val overlayTextSize: Int
         get() = SeekBarRanges.clampToRange(SwipeControlsSettings.swipeOverlayTextSize)
@@ -261,7 +271,7 @@ class SwipeControlsConfigurationProvider {
      * Defines the style of the swipe controls overlay, determining its layout and appearance.
      *
      * @property isMinimal Indicates whether the style is minimalistic, omitting detailed progress indicators.
-     * @property isHorizontalMinimalCenter Indicates whether the style is a minimal horizontal bar centered vertically.
+     * @property isHorizontalCenter Indicates whether the horizontal bar is centered vertically.
      * @property isCircular Indicates whether the style uses a circular progress bar.
      * @property isVertical Indicates whether the style uses a vertical progress bar.
      */
@@ -269,7 +279,7 @@ class SwipeControlsConfigurationProvider {
     enum class SwipeOverlayStyle(
         val isLegacy: Boolean = false,
         val isMinimal: Boolean = false,
-        val isHorizontalMinimalCenter: Boolean = false,
+        val isHorizontalCenter: Boolean = false,
         val isCircular: Boolean = false,
         val isVertical: Boolean = false
     ) {
@@ -283,6 +293,8 @@ class SwipeControlsConfigurationProvider {
          */
         HORIZONTAL,
 
+        HORIZONTAL_CENTER(isHorizontalCenter = true),
+
         /**
          * A minimal horizontal progress bar positioned at the top.
          */
@@ -291,7 +303,7 @@ class SwipeControlsConfigurationProvider {
         /**
          * A minimal horizontal progress bar centered vertically.
          */
-        HORIZONTAL_MINIMAL_CENTER(isMinimal = true, isHorizontalMinimalCenter = true),
+        HORIZONTAL_MINIMAL_CENTER(isMinimal = true, isHorizontalCenter = true),
 
         /**
          * A full circular progress bar with detailed indicators.
@@ -311,13 +323,25 @@ class SwipeControlsConfigurationProvider {
         /**
          * A minimal vertical progress bar.
          */
-        VERTICAL_MINIMAL(isMinimal = true, isVertical = true)
+        VERTICAL_MINIMAL(isMinimal = true, isVertical = true),
+
+        FOLLOW_DEFAULT,
     }
 
-    /**
-     * The current style of the overlay, determining its layout and appearance.
-     */
-    val overlayStyle = SettingValues.enumValue(SwipeControlsSettings.swipeOverlayStyle, SwipeControlsConfigurationProvider.SwipeOverlayStyle::class.java)
+    fun overlayStyle(direction: SwipeDirection): SwipeOverlayStyle {
+        val style = when (direction) {
+            SwipeDirection.VERTICAL ->
+                SettingValues.enumValue(SwipeControlsSettings.swipeSideOverlayStyle, SwipeOverlayStyle::class.java)
+            SwipeDirection.HORIZONTAL ->
+                SettingValues.enumValue(SwipeControlsSettings.swipeTopBottomOverlayStyle, SwipeOverlayStyle::class.java)
+            SwipeDirection.NONE -> SwipeOverlayStyle.FOLLOW_DEFAULT
+        }
+        if (style != SwipeOverlayStyle.FOLLOW_DEFAULT) return style
+
+        return SettingValues.enumValue(SwipeControlsSettings.swipeOverlayStyle, SwipeOverlayStyle::class.java).let {
+            if (it == SwipeOverlayStyle.FOLLOW_DEFAULT) SwipeOverlayStyle.HORIZONTAL else it
+        }
+    }
 
     // endregion
 

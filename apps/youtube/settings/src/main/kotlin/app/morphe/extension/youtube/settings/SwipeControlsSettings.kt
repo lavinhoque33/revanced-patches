@@ -74,6 +74,12 @@ object SwipeControlsSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "revanced_swipe_bottom_zone",
             icon = PreferenceIcons.icon("revanced_swipe_bottom_zone"),
         )
+    val swipePortrait by
+        toggle(
+            default = false,
+            key = "revanced_swipe_portrait",
+            icon = PreferenceIcons.icon("revanced_swipe_portrait"),
+        )
     val swipeDelay by
         number(
             default = 50.0,
@@ -120,19 +126,35 @@ object SwipeControlsSettings : SettingsGroup(YouTubeSettingsStrings) {
     val swipeOverlayStyle by
         choice(
             default = "HORIZONTAL",
-            choices =
-                listOf(
-                    Choice("LEGACY", YouTubeSettingsStrings.swipeOverlayStyleLegacy),
-                    Choice("HORIZONTAL", YouTubeSettingsStrings.swipeOverlayStyleHorizontal),
-                    Choice("HORIZONTAL_MINIMAL_TOP", YouTubeSettingsStrings.swipeOverlayStyleHorizontalMinimalTop),
-                    Choice("HORIZONTAL_MINIMAL_CENTER", YouTubeSettingsStrings.swipeOverlayStyleHorizontalMinimalCenter),
-                    Choice("CIRCULAR", YouTubeSettingsStrings.swipeOverlayStyleCircular),
-                    Choice("CIRCULAR_MINIMAL", YouTubeSettingsStrings.swipeOverlayStyleCircularMinimal),
-                    Choice("VERTICAL", YouTubeSettingsStrings.swipeOverlayStyleVertical),
-                    Choice("VERTICAL_MINIMAL", YouTubeSettingsStrings.swipeOverlayStyleVerticalMinimal),
-                ),
+            choices = overlayStyleChoices(followDefault = false),
             key = "revanced_swipe_overlay_style",
             icon = PreferenceIcons.icon("revanced_swipe_overlay_style"),
+        )
+    val swipeSideOverlayStyle by
+        choice(
+            default = "FOLLOW_DEFAULT",
+            choices = overlayStyleChoices(followDefault = true),
+            key = "revanced_swipe_side_overlay_style",
+            icon = PreferenceIcons.icon("revanced_swipe_side_overlay_style"),
+        )
+    val swipeTopBottomOverlayStyle by
+        choice(
+            default = "FOLLOW_DEFAULT",
+            choices = overlayStyleChoices(followDefault = true),
+            key = "revanced_swipe_top_bottom_overlay_style",
+            icon = PreferenceIcons.icon("revanced_swipe_top_bottom_overlay_style"),
+        )
+    val swipeOverlayBackgroundColor by
+        color(
+            default = 0xFF000000,
+            key = "revanced_swipe_overlay_background_color",
+            icon = PreferenceIcons.icon("revanced_swipe_overlay_background_color"),
+        )
+    val swipeOverlayForegroundColor by
+        color(
+            default = 0xFFFFFFFF,
+            key = "revanced_swipe_overlay_foreground_color",
+            icon = PreferenceIcons.icon("revanced_swipe_overlay_foreground_color"),
         )
     val swipeOverlayBrightnessColor by
         color(
@@ -259,4 +281,23 @@ object SwipeControlsSettings : SettingsGroup(YouTubeSettingsStrings) {
         toggle(default = false, key = "revanced_fix_swipe_tap_and_hold_speed")
     val swipeVerticalZonePreview by note(key = "revanced_swipe_vertical_zone_preview")
     val swipeHorizontalZonePreview by note(key = "revanced_swipe_horizontal_zone_preview")
+
+    /** The overlay styles in the order of the fork; a per-axis list starts with the default's follower. */
+    private fun overlayStyleChoices(followDefault: Boolean): List<Choice> =
+        listOfNotNull(
+            if (followDefault) {
+                Choice("FOLLOW_DEFAULT", YouTubeSettingsStrings.swipeOverlayStyleFollowDefault)
+            } else {
+                null
+            },
+            Choice("LEGACY", YouTubeSettingsStrings.swipeOverlayStyleLegacy),
+            Choice("HORIZONTAL", YouTubeSettingsStrings.swipeOverlayStyleHorizontal),
+            Choice("HORIZONTAL_CENTER", YouTubeSettingsStrings.swipeOverlayStyleHorizontalCenter),
+            Choice("HORIZONTAL_MINIMAL_TOP", YouTubeSettingsStrings.swipeOverlayStyleHorizontalMinimalTop),
+            Choice("HORIZONTAL_MINIMAL_CENTER", YouTubeSettingsStrings.swipeOverlayStyleHorizontalMinimalCenter),
+            Choice("CIRCULAR", YouTubeSettingsStrings.swipeOverlayStyleCircular),
+            Choice("CIRCULAR_MINIMAL", YouTubeSettingsStrings.swipeOverlayStyleCircularMinimal),
+            Choice("VERTICAL", YouTubeSettingsStrings.swipeOverlayStyleVertical),
+            Choice("VERTICAL_MINIMAL", YouTubeSettingsStrings.swipeOverlayStyleVerticalMinimal),
+        )
 }

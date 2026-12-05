@@ -1,9 +1,13 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-05.
 
 package app.morphe.patches.youtube.utils.settings
 
 import app.morphe.extension.shared.settings.BaseAppSettings
+import app.morphe.extension.shared.settings.SharedSettingsStrings
+import app.morphe.patches.shared.misc.settings.YOUTUBE_SETTINGS_ENTRY_KEY
+import app.morphe.patches.shared.misc.settings.YOUTUBE_SETTINGS_SECTION_KEY
 import app.morphe.patches.shared.settings.applyPreferenceIcons
+import app.morphe.patches.shared.settings.applySettingsSections
 import app.morphe.patches.shared.settings.installNewSettingsIndicator
 import app.morphe.patches.shared.settings.installRvxSettingsUi
 import app.morphe.patches.shared.settings.openSettingsFromPreferenceIntents
@@ -20,6 +24,7 @@ val youtubeSettings = settingsHost("youtube") {
     compatibleWith(COMPATIBILITY_YOUTUBE)
     brand(rvxBrand)
     about(rvxAbout)
+    strings(SharedSettingsStrings)
     settings(*YouTubeSettingsLayout.BASE)
     settings(SettingsSection(null, listOf(BaseAppSettings.settingsSearchEntries, BaseAppSettings.settingsColorHistory)))
     layout(*YOUTUBE_SETTINGS_ORDER, stored(BaseAppSettings.settingsSearchEntries, BaseAppSettings.settingsColorHistory))
@@ -30,6 +35,7 @@ val youtubeSettings = settingsHost("youtube") {
         installNewSettingsIndicator()
         installRvxSettingsUi(music = false)
         applyPreferenceIcons()
+        if (applySettingsSections()) groupCairoSettingsEntry()
     }
 }
 
@@ -51,4 +57,27 @@ internal fun PatchRuntime.addSettingsEntry(label: String) {
                 if (first != null) root.insertBefore(row, first) else root.appendChild(row)
             }
         }
+}
+
+private fun PatchRuntime.groupCairoSettingsEntry() {
+    if (!resources.exists("xml", YOUTUBE_CAIRO_SETTINGS)) return
+    resources.editXml("xml", YOUTUBE_CAIRO_SETTINGS) {
+        val entry = root.children.first { it["android:key"] == YOUTUBE_SETTINGS_ENTRY_KEY }
+        val layout = findByTag("PreferenceCategory").firstNotNullOfOrNull { it["android:layout"] }
+        if (layout == null || !resources.exists("string", "settings")) {
+            log.warn("Settings sections: no Cairo category layout or Settings label; keeping the native RVX entry.")
+            return@editXml
+        }
+        val heading = createElement("PreferenceCategory").apply {
+            this["android:key"] = YOUTUBE_SETTINGS_SECTION_KEY
+            this["android:title"] = "@string/${SETTINGS_ENTRY_KEY}_title"
+            this["android:layout"] = layout
+            this["android:persistent"] = "false"
+            this["app:iconSpaceReserved"] = "false"
+        }
+        root.insertBefore(heading, entry)
+        heading.appendChild(entry)
+        entry["android:title"] = "@string/settings"
+        entry["android:persistent"] = "false"
+    }
 }

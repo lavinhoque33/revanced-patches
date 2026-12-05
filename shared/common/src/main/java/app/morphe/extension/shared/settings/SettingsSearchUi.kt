@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04
+// Modified by lavinhoque33, 2026-12-05.
 
 package app.morphe.extension.shared.settings
 
@@ -25,6 +25,7 @@ import app.reseam.runtime.StringTable
 import app.reseam.runtime.ui.Icons
 import app.reseam.runtime.ui.ListItem
 import app.reseam.runtime.ui.Tokens
+import app.reseam.runtime.ui.TopBar
 import app.reseam.runtime.ui.Ui
 import org.json.JSONArray
 import org.json.JSONObject
@@ -45,6 +46,7 @@ object SettingsSearchUi {
         var active = false
         var history: View? = null
         var content: View? = null
+        var toolbar: RvxSettingsSearchToolbar? = null
     }
     private data class Destination(val bundle: String, val page: String, val key: String, val color: Int)
     private var destination: Destination? = null
@@ -136,6 +138,7 @@ object SettingsSearchUi {
             field.isCursorVisible = focused
             if (focused && !state.active) {
                 state.active = true
+                state.toolbar?.setSearching(true)
                 showHistory()
                 (search.parent?.parent as? ScrollView)?.scrollTo(0, 0)
             }
@@ -145,6 +148,31 @@ object SettingsSearchUi {
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable) = showHistory()
         })
+    }
+
+    internal fun installToolbar(bar: TopBar, scroll: ScrollView, ui: Ui, label: CharSequence) {
+        val state = findSearch(scroll) ?: return
+        state.toolbar = RvxSettingsSearchToolbar(
+            bar, state.field.parent as View, ui, label, SharedSettingsStrings.rvxSettingsSearchNamed.format(label),
+        ) {
+            state.toolbar?.setSearching(true)
+            state.field.requestFocus()
+            state.field.context.getSystemService(InputMethodManager::class.java)
+                ?.showSoftInput(state.field, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    internal fun openPage(scroll: ScrollView, id: String) {
+        val state = findSearch(scroll) ?: return
+        (state.field.parent as Navigator).patch_openPage(id)
+    }
+
+    private fun findSearch(scroll: ScrollView): Search? {
+        val body = scroll.getChildAt(0) as? LinearLayout ?: return null
+        for (index in 0 until body.childCount) {
+            (body.getChildAt(index).tag as? Search)?.let { return it }
+        }
+        return null
     }
 
     /** Chain the runtime's keyboard action instead of replacing its dismissal or its handled result. */
@@ -170,12 +198,12 @@ object SettingsSearchUi {
     @JvmStatic
     @Export
     fun leaveSearch(scroll: ScrollView): Boolean {
-        val body = scroll.getChildAt(0) as? LinearLayout ?: return false
-        val state = body.children().firstNotNullOfOrNull { it.tag as? Search } ?: return false
+        val state = findSearch(scroll) ?: return false
         if (!state.active) return false
         state.active = false
         state.field.dismiss()
         state.field.setText("")
+        state.toolbar?.setSearching(false)
         scroll.scrollTo(0, 0)
         return true
     }

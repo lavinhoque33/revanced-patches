@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04
+// Modified by lavinhoque33, 2026-12-05.
 
 package app.morphe.extension.shared.settings;
 
@@ -64,7 +64,7 @@ public class SettingsMigrationTest {
             zip.putNextEntry(new ZipEntry("assets/reseam/rvx-lavin" + youtubeStrings));
             Files.copy(Path.of("../../apps/youtube/settings/build/generated/reseam/strings/json/reseam" + youtubeStrings), zip);
             zip.putNextEntry(new ZipEntry("assets/reseam/runtime/strings/default.json"));
-            zip.write("{\"engine\":\"Powered by %s\"}".getBytes(StandardCharsets.UTF_8));
+            zip.write("{\"engine\":\"Powered by %s\",\"back\":\"Back\"}".getBytes(StandardCharsets.UTF_8));
         }
         int cookie = callInstanceMethod(context.getAssets(), "addAssetPath",
                 from(String.class, assetArchive.toString()));

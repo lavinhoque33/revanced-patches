@@ -13,6 +13,7 @@
  * (inlined Cairo fragment flag).
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-05.
  * Modified by lavinhoque33, 2026-10-23.
  * Modified by lavinhoque33, 2026-12-03
  *
@@ -62,6 +63,7 @@ import app.morphe.patches.shared.boldIconsFeatureFlagMethodFingerprint
 import app.morphe.patches.shared.insertLiteralOverride
 import app.morphe.patches.shared.mainactivity.injectConstructorMethodCall
 import app.morphe.patches.shared.misc.settings.YOUTUBE_SETTINGS_ENTRY_KEY
+import app.morphe.patches.shared.misc.settings.YOUTUBE_SETTINGS_SECTION_KEY
 import app.morphe.patches.shared.misc.settings.applyCustomSettingsName
 import app.morphe.patches.shared.settings.addSharedSettingsResources
 import app.morphe.patches.shared.settings.addTranslations
@@ -199,7 +201,9 @@ val settingsBytecodePatch = patch {
         GlobalConfigGroupFingerprintMatch2.before { InitializationPatch.onGlobalConfigUpdated() }
         injectConstructorMethodCall(Utils.setActivity)
 
-        addPreferenceScreenHook { screen -> applyCustomSettingsName(screen, YOUTUBE_SETTINGS_ENTRY_KEY) }
+        addPreferenceScreenHook { screen ->
+            applyCustomSettingsName(screen, YOUTUBE_SETTINGS_ENTRY_KEY, YOUTUBE_SETTINGS_SECTION_KEY)
+        }
     }
 }
 

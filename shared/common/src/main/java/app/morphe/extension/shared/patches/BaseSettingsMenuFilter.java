@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2029
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.shared.patches;
@@ -153,6 +154,7 @@ public abstract class BaseSettingsMenuFilter {
      */
     @Export
     public static void onSetTitle(Object preference, @Nullable CharSequence title, @Nullable String[] needles) {
+        if (isProtected(preference)) return;
         scopedCapture(preference, title);
         if (needles == null || !equalsAny(title, needles) || !SettingsMenuPreferences.isVisible(preference)) return;
         logHidden(title);
@@ -171,6 +173,7 @@ public abstract class BaseSettingsMenuFilter {
         boolean hiding = needles.length > 0;
         int hidden = 0;
         for (Object preference : children) {
+            if (isProtected(preference)) continue;
             markWalked(preference);
             List<CharSequence> texts = SettingsMenuPreferences.preferenceTexts(preference);
             // R8 can reorder fields, so the title is the first text that is set.
@@ -211,6 +214,20 @@ public abstract class BaseSettingsMenuFilter {
             walkedPrefs.clear();
         }
         insideWalk = true;
+    }
+
+    /** Exclude the RVX entry (and its optional Cairo category) from hide and discovery. */
+    @Export
+    public static void protect(Object preference) {
+        synchronized (walkedPrefs) {
+            walkedPrefs.put(preference, Boolean.FALSE);
+        }
+    }
+
+    private static boolean isProtected(Object preference) {
+        synchronized (walkedPrefs) {
+            return Boolean.FALSE.equals(walkedPrefs.get(preference));
+        }
     }
 
     /**

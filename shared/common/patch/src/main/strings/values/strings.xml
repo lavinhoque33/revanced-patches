@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Modified by lavinhoque33, 2026-12-05. -->
+    <string name="settings_sections">Settings sections</string>
+    <string name="settings_sections_description">
+    Organizes RVX settings into sections, with dedicated screens and a search bar. Exclude to keep the classic layout.
+    </string>
     <string name="check_gms_core">Check GmsCore</string>
     <string name="check_gms_core_description">Check if GmsCore is installed on the device and has battery optimizations disabled when the app starts.\n\nIf GmsCore is not installed the app will not work, so disabling this is not recommended</string>
     <string name="disable_core_services">Disable Core Services</string>

@@ -1012,6 +1012,9 @@
 
             <!-- SETTINGS: VIDEO_DELAY_FLYOUT_BUTTON
             <SwitchPreference android:title="@string/morphe_video_delay_button_flyout_title" android:key="morphe_video_delay_button_flyout" />SETTINGS: VIDEO_DELAY_FLYOUT_BUTTON -->
+
+            <!-- SETTINGS: VIDEO_EFFECTS_FLYOUT_BUTTON
+            <SwitchPreference android:title="@string/morphe_video_effect_button_flyout_title" android:key="morphe_video_effect_button_flyout" />SETTINGS: VIDEO_EFFECTS_FLYOUT_BUTTON -->
             <!-- SETTINGS: CHANGE_PLAYER_FLYOUT_MENU_TOGGLE
             <SwitchPreference android:title="@string/revanced_change_player_flyout_menu_toggle_title" android:key="revanced_change_player_flyout_menu_toggle" android:summaryOn="@string/revanced_change_player_flyout_menu_toggle_summary_on" android:summaryOff="@string/revanced_change_player_flyout_menu_toggle_summary_off" />SETTINGS: CHANGE_PLAYER_FLYOUT_MENU_TOGGLE -->
 
@@ -1636,6 +1639,11 @@
         <!-- SETTINGS: SKIP_SILENCE
         <SwitchPreference android:title="@string/morphe_skip_silence_title" android:key="morphe_skip_silence" android:summary="@string/morphe_skip_silence_summary" />
         <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:title="@string/morphe_skip_silence_minimum_pause_title" android:key="morphe_skip_silence_minimum_pause" android:summary="@string/morphe_skip_silence_minimum_pause_summary" android:entries="@array/morphe_skip_silence_minimum_pause_entries" android:entryValues="@array/morphe_skip_silence_minimum_pause_entry_values" android:dependency="morphe_skip_silence" />SETTINGS: SKIP_SILENCE -->
+
+        <!-- SETTINGS: VIDEO_EFFECTS
+        <PreferenceCategory android:title="@string/morphe_video_effects_category_title" android:layout="@layout/revanced_settings_preferences_category"/>
+        <app.morphe.extension.shared.settings.preference.VideoEffectListPreference android:title="@string/morphe_video_effect_title" android:key="morphe_video_effect" />
+        <app.morphe.extension.shared.settings.preference.VideoEffectCustomEffectsPreference android:title="@string/morphe_video_effects_custom_title" android:key="morphe_video_effects_custom_editor" android:summary="@string/morphe_video_effects_custom_summary" />SETTINGS: VIDEO_EFFECTS -->
 
     <!-- PREFERENCE_SCREEN: VIDEO
     </PreferenceScreen>PREFERENCE_SCREEN: VIDEO -->

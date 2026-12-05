@@ -17,7 +17,6 @@ import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Method
-import app.reseam.patch.dex.NewField
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.buildInstructions
 import app.reseam.patch.dex.descriptor
@@ -29,10 +28,12 @@ import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.stringValue
 import app.reseam.patch.klass
+import app.reseam.patch.method
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.types.FieldRef
+import app.reseam.patch.types.NewField
 
 internal class ManualNativeQueue(val modeType: String, val install: () -> Unit)
 
@@ -63,7 +64,7 @@ internal fun PatchRuntime.resolveManualQueue(enqueue: Method, resolver: Method):
     val subscribe = nativeEnqueue.points {
         where { methodRef?.let { it.returnType == "V" && it.parameterTypes.lastOrNull() == EXECUTOR } == true }
     }.all.single { it.index > create.index }
-    val executorWord = subscribe.instruction.invokeRegisters.lastIndex
+    val executorWord = checkNotNull(subscribe.instruction.invokeRegisters).lastIndex
     val success = callback.target()
     val commit = success.point {
         invokeVirtual { owner(storage.laneType); name("addAll"); params("I", COLLECTION); returns("Z") }
@@ -82,18 +83,21 @@ internal fun PatchRuntime.resolveManualQueue(enqueue: Method, resolver: Method):
             capture("executor").assign(ManualQueue.completionExecutor(capture("executor")))
         }
         // addAll's stock result is discarded. Materialize it before the typed result hook is emitted.
-        val resultRegister = commit.instruction.invokeRegisters[1]
+        val resultRegister = checkNotNull(commit.instruction.invokeRegisters)[1]
         callback.insertInstructions(commit.index + 1, buildInstructions { moveResult(resultRegister, "Z") })
         val receiver = success.reserveLocal("manualCallback", callback.classDef.descriptor)
+        val insertedItems = success.reserveLocal("manualQueueInsertedItems", COLLECTION)
         success.before { local(receiver).assign(thisObject) }
         commit.captureArgumentAs("lane", 0).captureArgumentAs("index", 1, "I")
             .captureArgumentAs("items", 2, COLLECTION).before {
+                local(insertedItems).assign(capture("items"))
                 capture("index").assign(ManualQueue.insertionIndex(
                     local(receiver), capture("lane"), capture("index"), capture("items"),
                 ))
-            }.next { opcode(Opcode.MOVE_RESULT) }.captureAs("inserted", "Z").after {
-                ManualQueue.committed(local(receiver), capture("items"), capture("inserted"))
             }
+        commit.next { opcode(Opcode.MOVE_RESULT) }.captureAs("inserted", "Z").after {
+            ManualQueue.committed(local(receiver), local(insertedItems), capture("inserted"))
+        }
     }
 }
 

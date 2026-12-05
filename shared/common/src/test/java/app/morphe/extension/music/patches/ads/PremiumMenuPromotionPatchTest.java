@@ -26,6 +26,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+import app.morphe.extension.music.patches.MusicTestEnv;
 import app.morphe.extension.music.settings.AdsSettings;
 import app.morphe.extension.shared.innertube.ListItemElementOuterClass.BadgeViewModel;
 import app.morphe.extension.shared.innertube.ListItemElementOuterClass.ComponentType;
@@ -48,8 +49,10 @@ public class PremiumMenuPromotionPatchTest {
     private static final int UNDECLARED_ITEM_FIELD = 997;
 
     @Before
-    public void setUp() {
-        Utils.setContext(RuntimeEnvironment.getApplication());
+    public void setUp() throws IOException {
+        var context = RuntimeEnvironment.getApplication();
+        Utils.setContext(context);
+        MusicTestEnv.install(context);
         AdsSettings.hidePremiumMenuPromotion.reset();
     }
 

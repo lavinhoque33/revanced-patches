@@ -44,7 +44,11 @@ private val homepageRestore = methods("warm start queue from other device") {
 
 /** Leave a usable, paused local queue when the server restore fails or returns an empty queue. */
 internal fun PatchRuntime.installWarmStartQueueGuard() {
-    val success = successCallbacks.all.singleOrNull() ?: return
+    val success = successCallbacks.all.singleOrNull()
+    if (success == null) {
+        log.warn("Warm-start queue recovery: native server queue callback not available. Skipping.")
+        return
+    }
     val callback = success.method.classDef
     val finish = callback.methods.single { method ->
         method.returnType == "V" && method.parameterTypes.size == 2 && method.parameterTypes[1] == "Z" &&
@@ -66,7 +70,7 @@ internal fun PatchRuntime.installWarmStartQueueGuard() {
             call.returnType != "Z" || call.parameterTypes.size != 2 || call.parameterTypes[1] != "Z") {
             return@mapNotNull null
         }
-        val modeRegister = insn.invokeRegisters[1]
+        val modeRegister = checkNotNull(insn.invokeRegisters)[1]
         val mode = entry.take(index).lastOrNull { it.opcode == Opcode.SGET_OBJECT && it.regA == modeRegister }
             ?.fieldRef?.takeIf { it.fieldType == call.parameterTypes[0] } ?: return@mapNotNull null
         call to mode
@@ -121,7 +125,9 @@ private fun PatchRuntime.resolveEmptyQueueCheck(
     }.distinct()
     if (matching.size == 1) {
         val ref = matching.single()
-        val target = klass(ref.definingClass).method(ref.name, ref.proto).method
+        val target = klass(ref.definingClass).classDef.methods.single {
+            it.name == ref.name && it.info.proto == ref.proto
+        }
         target.setAccessFlags((target.info.accessFlags.toInt() and AccessFlags.PRIVATE.inv()) or AccessFlags.PUBLIC)
         return { response -> callStatic(ref.definingClass, ref.name, ref.proto, response) }
     }

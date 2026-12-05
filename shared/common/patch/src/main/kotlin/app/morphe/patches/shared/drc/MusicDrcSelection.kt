@@ -31,11 +31,15 @@ import app.reseam.patch.methodTarget
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.reserveLocal
+import app.reseam.patch.types.FieldRef
 
 private const val FORMAT_BRIDGE = "Lapp/morphe/extension/music/patches/MusicDrcSelection\$Format;"
 private const val LIST = "Ljava/util/List;"
 private const val STRING = "Ljava/lang/String;"
 private const val REQUEST = "Lcom/google/android/libraries/youtube/media/interfaces/PlaybackAgnosticUserPreferences;"
+
+private val FieldRef.signature: String
+    get() = "$definingClass->$name:$fieldType"
 
 private data class Model(
     val type: String,
@@ -94,8 +98,8 @@ fun PatchRuntime.installMusicDrcSelection(): Boolean {
 private fun PatchRuntime.prepareFormatBridge(abi: Model): () -> Unit {
     val model = klass(abi.type)
     fun Method.getsField(name: String, type: String) = returnType == type && parameterTypes.isEmpty() &&
-        instructions.size == 3 && instructions[0].fieldRef?.descriptor == "${abi.type}->b:${abi.proto}" &&
-        instructions[1].fieldRef?.descriptor == "${abi.proto}->$name:$type"
+        instructions.size == 3 && instructions[0].fieldRef?.signature == "${abi.type}->b:${abi.proto}" &&
+        instructions[1].fieldRef?.signature == "${abi.proto}->$name:$type"
 
     val drc = model.classDef.methods.single { it.name == abi.drcAccessor && it.getsField(abi.drcField, "Z") }
     val mime = model.classDef.methods.single { it.getsField("g", STRING) }
@@ -104,9 +108,9 @@ private fun PatchRuntime.prepareFormatBridge(abi: Model): () -> Unit {
     }
     val trackCode = track.instructions
     val trackProto = checkNotNull(trackCode[1].fieldRef)
-    check(trackCode[0].fieldRef?.descriptor == "${abi.type}->b:${abi.proto}" &&
+    check(trackCode[0].fieldRef?.signature == "${abi.type}->b:${abi.proto}" &&
         trackProto.definingClass == abi.proto && trackProto.name == "y" &&
-        trackCode[4].fieldRef?.descriptor == "${trackProto.fieldType}->d:$STRING")
+        trackCode[4].fieldRef?.signature == "${trackProto.fieldType}->d:$STRING")
 
     return {
         model.classDef.addInterface(FORMAT_BRIDGE)
@@ -135,7 +139,7 @@ private fun PatchRuntime.prepareSelector(abi: MusicDrcAbi): () -> Unit {
             code[index - 1].methodRef?.definingClass == abi.selector.predicate
     }
     val stockEnabled = checkNotNull(result.regA)
-    val list = code[remove].invokeRegisters.first()
+    val list = checkNotNull(code[remove].invokeRegisters).first()
     if (filter.parameterTypes != listOf(LIST, "Z", "I")) {
         return { filter.insertDrcCall(gate + 2, MusicDrcSelection.useStockFilter, list, stockEnabled) }
     }
@@ -149,7 +153,8 @@ private fun PatchRuntime.prepareSelector(abi: MusicDrcAbi): () -> Unit {
     val jump = join.jumpSource()
     check(jump.index in calls.first().index + 1 until calls.last().index &&
         jump.instruction.opcode in setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32) &&
-        calls.first().instruction.invokeRegisters[1] == calls.last().instruction.invokeRegisters[1])
+        checkNotNull(calls.first().instruction.invokeRegisters)[1] ==
+        checkNotNull(calls.last().instruction.invokeRegisters)[1])
     return {
         filter.insertDrcCall(gate + 2, MusicDrcSelection.useStockDrcGate, stockEnabled)
         val eligible = expanded.reserveLocal("eligibleAudioFormats", LIST)
@@ -183,10 +188,10 @@ private fun PatchRuntime.prepareRequest(): () -> Unit {
 private fun PatchRuntime.prepareAbr(abi: Media): () -> Unit {
     val method = klass(abi.abrBuilder).classDef.methods.single { m ->
         m.instructions.any { it.methodRef?.descriptor == abi.abrPreference ||
-            it.fieldRef?.descriptor == abi.abrPreference }
+            it.fieldRef?.signature == abi.abrPreference }
     }
     val read = methodTarget("ABR DRC preference") { method }.point {
-        where { methodRef?.descriptor == abi.abrPreference || fieldRef?.descriptor == abi.abrPreference }
+        where { methodRef?.descriptor == abi.abrPreference || fieldRef?.signature == abi.abrPreference }
     }
     val result = if (read.instruction.opcode == Opcode.IGET_BOOLEAN) read else read.next { opcode(Opcode.MOVE_RESULT) }
     check(method.instructions[result.index + 1].opcode == Opcode.IF_EQZ)
@@ -202,7 +207,7 @@ private fun PatchRuntime.prepareCapability(abi: MusicDrcAbi): () -> Unit {
     val code = method.instructions
     val compatible = code.first().methodRef ?: error("Missing SABR compatible format")
     check(compatible.returnType == abi.model.type && compatible.parameterTypes.isEmpty())
-    val receiver = code.first().invokeRegisters.single()
+    val receiver = checkNotNull(code.first().invokeRegisters).single()
     val tag = code.indices.single { code[it].stringValue == "drc" }
     val branch = code[tag - 2]
     check(branch.opcode == Opcode.IF_EQZ)

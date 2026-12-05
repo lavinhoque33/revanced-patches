@@ -84,7 +84,7 @@ private fun PatchRuntime.resolvePopupQueueOrigin(command: String): () -> Unit {
     val iconModel = checkNotNull(code[start + 1].methodRef)
     val iconNumber = checkNotNull(code[start + 3].fieldRef)
     check(iconModel.parameterTypes.single() == row.fieldType && iconNumber.definingClass == iconModel.returnType)
-    val click = klass(row.definingClass).method("onClick", "(Landroid/view/View;)V")
+    val click = klass(row.definingClass).method("onClick") { params("Landroid/view/View;"); returns("V") }
     val dispatches = click.points {
         where { methodRef?.let { it.parameterTypes == listOf(command, MAP) && it.returnType == "V" } == true }
     }.all
@@ -115,7 +115,8 @@ private fun PatchRuntime.resolveQueueRoute(resolver: Method, enqueue: Method, mo
         call.definingClass == enqueue.classDef.descriptor && call.parameterTypes.size == 2 &&
             call.parameterTypes[1] == mode && call.returnType == "Z"
     } == true }
-    check(code[fast].invokeRegisters.first() == code[slow].invokeRegisters.first() && fast < slow)
+    check(checkNotNull(code[fast].invokeRegisters).first() ==
+        checkNotNull(code[slow].invokeRegisters).first() && fast < slow)
     val positionIndex = (0 until fast).last { index -> code[index].opcode == Opcode.IGET &&
         code[index + 1].methodRef?.let { it.definingClass == mode && it.parameterTypes == listOf("I") } == true }
     val position = checkNotNull(code[positionIndex].fieldRef)

@@ -27,6 +27,7 @@ import app.reseam.patch.dex.opcode
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methodTarget
+import app.reseam.patch.patch
 
 private const val PLAYER_ABI = "Lapp/morphe/extension/music/patches/video/SpeedParametersPlayer;"
 private const val EXO = "Landroidx/media3/exoplayer/ExoPlayer;"

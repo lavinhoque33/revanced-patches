@@ -61,7 +61,9 @@ val repeatSectionPatch = patch(MusicPatchStrings.abRepeat) {
         val coordinator = klass(next.owner)
         val player = coordinator.classDef.fields.single { it.fieldType == EXO }.ref
         val constructor = coordinator.method("<init>")
-        val timeBar = klass(TIME_BAR).method("<init>", "(Landroid/content/Context;Landroid/util/AttributeSet;)V")
+        val timeBar = klass(TIME_BAR).method("<init>") {
+            params("Landroid/content/Context;", "Landroid/util/AttributeSet;")
+        }
         val seek = if (is_8_51_or_greater) ModernVideoEndFingerprint else videoEndFingerprint
 
         coordinator.classDef.addInterface(PLAYBACK)

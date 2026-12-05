@@ -43,10 +43,12 @@ internal fun PatchRuntime.prepareSongVideoMode(): () -> Unit {
         it.definingClass == setter.definingClass && it.parameterTypes.isEmpty() && it.returnType == type
     }
     val holder = klass(setter.definingClass)
+    val nativeGetter = holder.method(getter.name) { params(); returns(type) }
+    val nativeSetter = holder.method(setter.name) { params(type); returns("V") }
     val nativeGate = checkNotNull(pressBody.instructions.first().methodRef)
     check(nativeGate.definingClass == press.owner && nativeGate.proto == "()Z")
     val owner = klass(press.owner)
-    val gate = owner.method(nativeGate.name, nativeGate.proto)
+    val gate = owner.method(nativeGate.name) { params(); returns("Z") }
     val listener = method("Music Song/Video click listener") {
         name("onClick")
         params(VIEW)
@@ -61,16 +63,16 @@ internal fun PatchRuntime.prepareSongVideoMode(): () -> Unit {
     return {
         holder.classDef.addInterface(HOLDER)
         holder.addMethod("rvxMode", "()$OBJECT") {
-            returnValue(thisObject.call(holder.method(getter.name, getter.proto)))
+            returnValue(thisObject.call(nativeGetter))
         }
         holder.addMethod("rvxSetMode", "($OBJECT)V") {
-            thisObject.call(holder.method(setter.name, setter.proto), param(0).cast(type))
+            thisObject.call(nativeSetter, param(0).cast(type))
             returnVoid()
         }
         holder.classDef.methods.singleOrNull { it.name == "<init>" }?.target()?.after {
             EnableAudioVideoSwitchPatch.captureModeHolder(thisObject)
         }
-        holder.method(setter.name, setter.proto).before {
+        nativeSetter.before {
             EnableAudioVideoSwitchPatch.captureModeHolder(thisObject)
         }
 

@@ -15,6 +15,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.pm.PackageInfo;
 
+import app.morphe.extension.music.patches.MusicTestEnv;
 import app.morphe.extension.music.settings.PlayerSettings;
 import app.morphe.extension.shared.utils.Utils;
 
@@ -26,6 +27,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,7 +46,7 @@ public class ManualQueueTest {
     private static final Row C = new Row(6, "C");
 
     @Before
-    public void setUp() {
+    public void setUp() throws IOException {
         var context = RuntimeEnvironment.getApplication();
         PackageInfo info = new PackageInfo();
         info.packageName = context.getPackageName();
@@ -52,6 +54,7 @@ public class ManualQueueTest {
         info.applicationInfo = context.getApplicationInfo();
         Shadows.shadowOf(context.getPackageManager()).installPackage(info);
         Utils.setContext(context);
+        MusicTestEnv.install(context);
         PlayerSettings.fifoAddToQueue.setValue(true);
     }
 

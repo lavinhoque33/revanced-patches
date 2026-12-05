@@ -227,7 +227,7 @@ private const val SNACK_BAR_DRAWABLE = "app.morphe.extension.youtube.patches.gen
 
 private fun PatchRuntime.runtimePlaylistShape(name: String, subclass: String) {
     val wrapper = """<drawable xmlns:android="http://schemas.android.com/apk/res/android"
-        class="$SNACK_BAR_DRAWABLE\$$subclass"/>""".trimIndent().encodeToByteArray()
+        class="$SNACK_BAR_DRAWABLE${'$'}$subclass"/>""".trimIndent().encodeToByteArray()
     for (file in resources.files("drawable", name)) {
         if (!file.path.endsWith(".xml")) continue
         // XML handles are cached by path. Read the stock binary from a separate path before replacing it.

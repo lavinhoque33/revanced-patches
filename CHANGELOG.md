@@ -37,6 +37,10 @@
   message box, not only the gift button. It is in **RVX → Comments** (**RVX → Player → Comments** without
   **Settings sections**), off by default, and takes effect after a restart.
   ([#122](https://github.com/lavinhoque33/revanced-patches/issues/122))
+* **YouTube – Shorts:** **Hide Lens button** now hides the Lens button of a paused Short on newer YouTube versions,
+  both in the row of buttons at the top and the Lens button above the pause button, and leaves the other buttons
+  of the row. **Hide Trends button** works again there as well. Both are in **RVX → Shorts → Shorts player**.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
 * **YouTube Music – Visual preferences icons:** The **Hide Explore shelf** row in **RVX → Feed** showed an empty
   circle as its icon. It now shows the Explore compass, like **Hide Explore button**.
 

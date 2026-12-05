@@ -50,7 +50,8 @@ public final class SliderRanges {
         SeekBarRanges.register(new SeekBarConfig(VoiceOverTranslationGoogleSettings.googleVotTranslationVolume, 0, 100, 10, "%"));
         SeekBarRanges.register(new SeekBarConfig(PlayerMiniplayerSettings.miniplayerGlassBottomSpacing, 0, 96, 1, "dp"));
         SeekBarRanges.register(new SeekBarConfig(PlayerMiniplayerSettings.miniplayerOpacity, 0, 100, 1, "%"));
-        SeekBarRanges.register(new SeekBarConfig(PlayerButtonsSettings.playerControlButtonsBackgroundOpacity, 0, 100, 1, "%"));
+        SeekBarRanges.register(new SeekBarConfig(PlayerButtonsSettings.playerTransportBackgroundOpacity, 0, 100, 1, "%"));
+        SeekBarRanges.register(new SeekBarConfig(PlayerButtonsSettings.playerOtherOverlayBackgroundOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(SwipeControlsSettings.swipeOverlayOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(SwipeControlsSettings.swipeOverlayTextSize, 1, 30, 1, "sp"));
         SeekBarRanges.register(new SeekBarConfig(VideoPlaybackSpeedSettings.videoDelay, 0, 5000, 25, "ms"));

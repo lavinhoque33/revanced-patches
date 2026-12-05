@@ -305,14 +305,7 @@ class PlayerControlButton(
     ) {
         imageView.visibility = View.GONE
 
-        val background = imageView.background
-        if (background != null) {
-            if (PlayerButtonsSettings.hidePlayerControlButtonsBackground.value) {
-                imageView.background = null
-            } else {
-                imageView.background = PlayerPatch.applyControlButtonsBackgroundOpacity(background)
-            }
-        }
+        PlayerPatch.styleOverlayButtonBackground(imageView)
         applyIconShadow(imageView)
         imageView.setOnClickListener(onClickListener)
         if (onLongClickListener != null) {

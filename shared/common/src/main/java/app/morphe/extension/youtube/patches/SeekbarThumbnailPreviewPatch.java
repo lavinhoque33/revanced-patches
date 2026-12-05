@@ -7,8 +7,6 @@
 
 package app.morphe.extension.youtube.patches;
 
-import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
-import app.morphe.extension.youtube.settings.PlayerSeekbarSettings;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -18,6 +16,7 @@ import android.graphics.Outline;
 import android.graphics.Point;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -36,15 +35,18 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.Locale;
 
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.settings.PlayerSeekbarSettings;
+import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
+import app.reseam.runtime.Export;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.ShortsPlayerState;
 import app.morphe.extension.youtube.shared.VideoInformation;
-import app.reseam.runtime.Export;
 
 @SuppressWarnings("unused")
 public class SeekbarThumbnailPreviewPatch {
@@ -116,14 +118,37 @@ public class SeekbarThumbnailPreviewPatch {
     private static SeekbarViews seekbarViews;
     private static Bitmap fineScrubbingPreviewBitmap;
     private static boolean scalePreviewFrame = true;
-    private static boolean isFineScrubbingStarted;
-    private static Rect seekbarRectangle;
+    // Stock fills this synchronously on the UI thread; reuse it for eligible moves only.
+    private static final Point previewPoint = new Point();
+    @SuppressLint("StaticFieldLeak")
+    private static View pointOwner;
+    @SuppressLint("StaticFieldLeak")
+    private static View touchOwner;
+    @SuppressLint("StaticFieldLeak")
+    private static View seekbarOwner;
     private static int previewWidthPx = -1;
     private static int previewHeightPx = -1;
+    // Id of the thumbnail container of the scrub preview of the app, resolved at the first use.
+    private static int shortsPreviewContainerId;
     private static Bitmap lastAppliedBitmap;
     private static int lastX = -1;
+    // Cache the weak identity across taps; only an active preview owns attached views.
+    private static WeakReference<View> touchCandidate = new WeakReference<>(null);
+    private static long touchDownTime = -1;
     private static float touchEventInitialX;
-    private static float touchEventInitialY = -1;
+    private static float touchEventInitialY;
+
+    private static final View.OnAttachStateChangeListener previewAttachment = new View.OnAttachStateChangeListener() {
+        @Override
+        public void onViewAttachedToWindow(View view) {}
+
+        @Override
+        public void onViewDetachedFromWindow(View view) {
+            if (view == touchOwner || view == seekbarOwner) {
+                endThumbnailPreview();
+            }
+        }
+    };
 
     /**
      * Injection point.
@@ -175,23 +200,33 @@ public class SeekbarThumbnailPreviewPatch {
     }
 
     /**
-     * Injection point.
+     * Injection point, before any RVX coordinate lookup in the stock touch handlers.
+     */
+    @Nullable
+    @Export
+    public static Point prepareThumbnailPreview(View view, MotionEvent event) {
+        try {
+            if (isThumbnailMotionActive(view, event)) {
+                // The slide proxy can have no active bar and leave the Point untouched.
+                previewPoint.set(0, 0);
+                pointOwner = null;
+                return previewPoint;
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "prepareThumbnailPreview failure", ex);
+        }
+        return null;
+    }
+
+    /**
+     * Injection point in the concrete timebar's point writer. On the slide-to-seek path the
+     * interface can be a proxy. Bind the bounds to the view that actually writes this point.
      */
     @Export
-    public static void setSeekbarRectangle(View seekbarView) {
-        if (!PlayerSeekbarSettings.thumbnailPreview.getValue() ||
-                seekbarView == null ||
-                !PlayerType.getCurrent().isMaximizedOrFullscreen() ||
-                ShortsPlayerState.getCurrent().isOpen()) {
-            return;
+    public static void bindThumbnailCoordinates(View seekbar, Point point) {
+        if (point == previewPoint) {
+            pointOwner = seekbar;
         }
-
-        seekbarRectangle = new Rect(
-                seekbarView.getLeft(),
-                seekbarView.getTop(),
-                seekbarView.getRight(),
-                seekbarView.getBottom()
-        );
     }
 
     private static SeekbarViews setThumbnailPreviewRef(View trackBall) {
@@ -232,6 +267,7 @@ public class SeekbarThumbnailPreviewPatch {
                 LinearLayout.LayoutParams.WRAP_CONTENT, false);
         thumbnailPreviewPopup.setTouchable(false);
         thumbnailPreviewPopup.setBackgroundDrawable(transparentBackgroundDrawable);
+        thumbnailPreviewPopup.setOnDismissListener(SeekbarThumbnailPreviewPatch::endThumbnailPreview);
 
         return seekbarViews = new SeekbarViews(
                 previewFrame,
@@ -383,88 +419,136 @@ public class SeekbarThumbnailPreviewPatch {
                 : String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
     }
 
+    private static void endThumbnailPreview() {
+        if (touchDownTime == -1) {
+            return;
+        }
+
+        final boolean hadActivePreview = touchOwner != null;
+        if (hadActivePreview) {
+            touchOwner.removeOnAttachStateChangeListener(previewAttachment);
+        }
+        if (seekbarOwner != null && seekbarOwner != touchOwner) {
+            seekbarOwner.removeOnAttachStateChangeListener(previewAttachment);
+        }
+        touchOwner = null;
+        seekbarOwner = null;
+        pointOwner = null;
+        touchDownTime = -1;
+        lastX = -1;
+        fineScrubbingPreviewBitmap = null;
+        lastAppliedBitmap = null;
+        scalePreviewFrame = true;
+        previewWidthPx = -1;
+        previewHeightPx = -1;
+
+        final SeekbarViews views = seekbarViews;
+        if (hadActivePreview && views != null) {
+            if (views.thumbnailPreviewPopup.isShowing()) {
+                views.thumbnailPreviewPopup.dismiss();
+            }
+            views.thumbnailPreview.setImageDrawable(null);
+            views.timestampPreview.setVisibility(View.GONE);
+            views.heatMapPeakPointPreview.setVisibility(View.GONE);
+            views.chapterPreview.setVisibility(View.GONE);
+        }
+    }
+
+    private static boolean isThumbnailMotionActive(View view, MotionEvent event) {
+        final int action = event.getActionMasked();
+        if (!PlayerSeekbarSettings.thumbnailPreview.getValue()
+                || !PlayerType.getCurrent().isMaximizedOrFullscreen()
+                || ShortsPlayerState.getCurrent().isOpen()) {
+            endThumbnailPreview();
+            return false;
+        }
+
+        final long downTime = event.getDownTime();
+        final View candidate = touchCandidate.get();
+        if (action == MotionEvent.ACTION_DOWN) {
+            if (touchDownTime == downTime && candidate == view) {
+                return false;
+            }
+
+            endThumbnailPreview();
+            if (view != null && view.isAttachedToWindow()) {
+                if (candidate != view) {
+                    touchCandidate = new WeakReference<>(view);
+                }
+                touchDownTime = downTime;
+                touchEventInitialX = event.getX();
+                touchEventInitialY = event.getY();
+            }
+            return false;
+        }
+
+        if (candidate == null || candidate != view || touchDownTime != downTime) {
+            return false;
+        }
+
+        if (event.getPointerCount() > 1
+                || action == MotionEvent.ACTION_UP
+                || action == MotionEvent.ACTION_CANCEL
+                || action == MotionEvent.ACTION_POINTER_DOWN
+                || (action == MotionEvent.ACTION_MOVE && touchEventInitialY - event.getY() > DIP15)) {
+            endThumbnailPreview();
+            return false;
+        }
+
+        if (action != MotionEvent.ACTION_MOVE || touchEventInitialX <= -1 || touchEventInitialY <= -1) {
+            return false;
+        }
+
+        if (touchOwner == null && Math.abs(event.getX() - touchEventInitialX) > DIP15) {
+            if (!view.isAttachedToWindow()) {
+                endThumbnailPreview();
+                return false;
+            }
+            touchOwner = view;
+            touchOwner.addOnAttachStateChangeListener(previewAttachment);
+        }
+        return touchOwner != null;
+    }
+
+    private static boolean bindSeekbarOwner(@Nullable View seekbar) {
+        if (seekbar == null || !seekbar.isAttachedToWindow()
+                || (seekbarOwner != null && seekbarOwner != seekbar)) {
+            if (seekbarOwner != null) {
+                endThumbnailPreview();
+            }
+            return false;
+        }
+
+        if (seekbarOwner == null) {
+            seekbarOwner = seekbar;
+            if (seekbar != touchOwner) {
+                seekbar.addOnAttachStateChangeListener(previewAttachment);
+            }
+        }
+        return true;
+    }
+
     /**
      * Injection point.
      */
     @Export
-    public static void updateThumbnailPreview(
-            View trackBall,
-            MotionEvent trackBallMotionEvent,
-            Point trackballPos) {
+    public static void updateThumbnailPreview(View trackBall, Point trackballPos) {
+        final View seekbar = trackballPos == previewPoint ? pointOwner : null;
+        pointOwner = null;
+
         try {
-            if (!PlayerSeekbarSettings.thumbnailPreview.getValue() ||
-                    !PlayerType.getCurrent().isMaximizedOrFullscreen() ||
-                    ShortsPlayerState.getCurrent().isOpen()) {
-                return;
-            }
-
-            final int actionMasked = trackBallMotionEvent.getActionMasked();
-
-            SeekbarViews views = setThumbnailPreviewRef(trackBall);
-
-            if (actionMasked == MotionEvent.ACTION_DOWN) {
-                isFineScrubbingStarted = false;
-                touchEventInitialX = trackBallMotionEvent.getX();
-                touchEventInitialY = trackBallMotionEvent.getY();
-                return;
-            }
-
-            if (trackBallMotionEvent.getPointerCount() > 1
-                    || actionMasked == MotionEvent.ACTION_UP
-                    || actionMasked == MotionEvent.ACTION_CANCEL
-                    || actionMasked == MotionEvent.ACTION_POINTER_DOWN
-                    || (actionMasked == MotionEvent.ACTION_MOVE &&
-                    touchEventInitialY > -1 &&
-                    (touchEventInitialY - trackBallMotionEvent.getY()) > DIP15)) {
-                lastX = -1;
-                touchEventInitialX = -1;
-                touchEventInitialY = -1;
-                fineScrubbingPreviewBitmap = null;
-                scalePreviewFrame = true;
-                isFineScrubbingStarted = false;
-                lastAppliedBitmap = null;
-                previewWidthPx = -1;
-                previewHeightPx = -1;
-                if (views != null) {
-                    if (views.timestampPreview != null) {
-                        views.timestampPreview.setVisibility(View.GONE);
-                    }
-                    if (views.heatMapPeakPointPreview != null) {
-                        views.heatMapPeakPointPreview.setVisibility(View.GONE);
-                    }
-                    if (views.chapterPreview != null) {
-                        views.chapterPreview.setVisibility(View.GONE);
-                    }
-                    if (views.thumbnailPreviewPopup != null) {
-                        if (views.thumbnailPreviewPopup.isShowing()) {
-                            views.thumbnailPreviewPopup.dismiss();
-                        }
-                    }
-                }
-                return;
-            }
-
-            if (actionMasked == MotionEvent.ACTION_MOVE &&
-                    views != null &&
-                    touchEventInitialX > -1 &&
-                    touchEventInitialY > -1) {
-                if (!isFineScrubbingStarted) {
-                    final float deltaTouchX = Math.abs(trackBallMotionEvent.getX() - touchEventInitialX);
-
-                    if (deltaTouchX > DIP15) {
-                        isFineScrubbingStarted = true;
-                    } else {
-                        return;
-                    }
-                }
-
+            if (touchOwner == trackBall && bindSeekbarOwner(seekbar)) {
                 final int trackballPosX = trackballPos.x;
                 final int trackballPosY = trackballPos.y;
 
-                if (trackballPosX == lastX || (trackballPosX == 0 && trackballPosY == 0)) {
+                final boolean awaitingFirstBitmap = lastAppliedBitmap == null && fineScrubbingPreviewBitmap != null;
+                if ((trackballPosX == lastX && !awaitingFirstBitmap)
+                        || (trackballPosX == 0 && trackballPosY == 0)) {
                     return;
                 }
                 lastX = trackballPosX;
+
+                final SeekbarViews views = setThumbnailPreviewRef(trackBall);
 
                 if (fineScrubbingPreviewBitmap != null) {
                     if (fineScrubbingPreviewBitmap != lastAppliedBitmap) {
@@ -482,13 +566,13 @@ public class SeekbarThumbnailPreviewPatch {
                     views.previewFrame.setLayoutParams(THUMBNAIL_PREVIEW_DEFAULT_PARAMS);
                 }
 
-                if (trackballPosX >= 0 && seekbarRectangle != null) {
-                    final int seekbarWidth = seekbarRectangle.width();
+                if (trackballPosX >= 0) {
+                    final int seekbarWidth = seekbar.getWidth();
                     final long totalVideoMillis = VideoInformation.getVideoLength();
 
                     if (totalVideoMillis > 0 && seekbarWidth > 0) {
                         final int relativeTrackballPosX = Utils.clamp(
-                                trackballPosX - seekbarRectangle.left,
+                                trackballPosX - seekbar.getLeft(),
                                 0,
                                 seekbarWidth
                         );
@@ -567,6 +651,11 @@ public class SeekbarThumbnailPreviewPatch {
                     // Wait until the first bitmap so the popup shows immediately with the correct
                     // aspect ratio and Y offset, avoiding a jump from a default 16:9 position.
                     if (rootView.getWindowToken() != null && lastAppliedBitmap != null) {
+                        // Keep the frame padding and image outline; only hide the white fill.
+                        views.previewFrame.getBackground().setAlpha(
+                                PlayerSeekbarSettings.hideThumbnailPreviewBorder.getValue() ? 0 : 255
+                        );
+
                         thumbnailPreviewPopup.showAtLocation(rootView, Gravity.NO_GRAVITY, targetX, targetY);
                     }
                 } else {
@@ -611,7 +700,8 @@ public class SeekbarThumbnailPreviewPatch {
 
                         final int width = preview.getWidth();
                         final int height = preview.getHeight();
-                        if (video != null && width > 0 && height > 0 && video.getWidth() > 0 && video.getHeight() > 0) {
+                        if (video != null && width > 0 && height > 0
+                                && video.getWidth() > 0 && video.getHeight() > 0) {
                             // Size of the video on the screen, also when the player is scaled
                             // (Restore pinch to zoom, Fullscreen video scale).
                             final float[] videoSize = {video.getWidth(), video.getHeight()};
@@ -622,21 +712,25 @@ public class SeekbarThumbnailPreviewPatch {
                                 View surface = renderer instanceof ViewGroup rendererGroup
                                         ? Utils.getChildView(rendererGroup, true, view -> view instanceof SurfaceView)
                                         : renderer;
-                                for (View view = surface; view != null && view != video; view = view.getParent() instanceof View parent ? parent : null) {
+                                for (View view = surface; view != null && view != video;
+                                     view = view.getParent() instanceof View parent ? parent : null) {
                                     view.getMatrix().mapVectors(videoSize);
                                 }
                             }
-                            for (View view = video; view != null; view = view.getParent() instanceof View parent ? parent : null) {
+                            for (View view = video; view != null;
+                                 view = view.getParent() instanceof View parent ? parent : null) {
                                 view.getMatrix().mapVectors(videoSize);
                             }
                             // Scale of the views that hold the preview.
                             final float[] parentScale = {1, 1};
-                            for (ViewParent parent = preview.getParent(); parent instanceof View view; parent = view.getParent()) {
+                            for (ViewParent parent = preview.getParent(); parent instanceof View view;
+                                 parent = view.getParent()) {
                                 view.getMatrix().mapVectors(parentScale);
                             }
 
                             // Size of the video when it fits in the preview.
-                            final float fitWidth = Math.min(width, (float) height * video.getWidth() / video.getHeight());
+                            final float fitWidth = Math.min(
+                                    width, (float) height * video.getWidth() / video.getHeight());
                             final float fitHeight = fitWidth * video.getHeight() / video.getWidth();
                             scaleX = Math.max(1, Math.abs(videoSize[0] / parentScale[0]) / fitWidth);
                             scaleY = Math.max(1, Math.abs(videoSize[1] / parentScale[1]) / fitHeight);
@@ -670,6 +764,46 @@ public class SeekbarThumbnailPreviewPatch {
             return false;
         }
         return original;
+    }
+
+    /**
+     * Injection point.
+     * The Shorts scrub preview is the preview of the app, not the popup of this patch. The app draws its white
+     * border as the background of the thumbnail container, so hide that background the same way the popup does.
+     * Called at every move of the seekbar, so the setting also applies to a preview that is already inflated.
+     */
+    @Export
+    public static void updateShortsPreviewBorder(View shortsPreview) {
+        try {
+            if (shortsPreviewContainerId == 0) {
+                shortsPreviewContainerId = ResourceUtils.getIdIdentifier("thumbnail_container");
+            }
+
+            final View container = shortsPreview.findViewById(shortsPreviewContainerId);
+            if (container != null) {
+                setPreviewBorderHidden(container.getBackground(), isPreviewBorderHidden());
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "updateShortsPreviewBorder failure", ex);
+        }
+    }
+
+    /**
+     * The option sits below the thumbnail preview option and is unavailable while that one is off.
+     */
+    private static boolean isPreviewBorderHidden() {
+        return PlayerSeekbarSettings.thumbnailPreview.getValue()
+                && PlayerSeekbarSettings.hideThumbnailPreviewBorder.getValue();
+    }
+
+    /**
+     * Keep the padding and the outline of the container, so the thumbnail keeps its size and rounded corners.
+     */
+    private static void setPreviewBorderHidden(@Nullable Drawable border, boolean hidden) {
+        final int alpha = hidden ? 0 : 255;
+        if (border != null && border.getAlpha() != alpha) {
+            border.mutate().setAlpha(alpha);
+        }
     }
 
 }

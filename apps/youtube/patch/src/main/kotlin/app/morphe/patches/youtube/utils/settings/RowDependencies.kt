@@ -378,8 +378,12 @@ internal fun enableRowsLikeRvx() {
     onEnabled(YouTubeSharedSettings.potokenProvider) {
         returnValue(RowAvailability.isEnabled(string("morphe_potoken_provider")))
     }
-    onEnabled(PlayerButtonsSettings.playerControlButtonsBackgroundOpacity) {
-        returnValue(RowAvailability.isEnabled(string("morphe_player_control_buttons_background_opacity")))
+    enabledWhile(PlayerSeekbarSettings.hideThumbnailPreviewBorder, PlayerSeekbarSettings.thumbnailPreview)
+    onEnabled(PlayerButtonsSettings.playerTransportBackgroundOpacity) {
+        returnValue(RowAvailability.isEnabled(string("morphe_player_transport_background_opacity")))
+    }
+    onEnabled(PlayerButtonsSettings.playerOtherOverlayBackgroundOpacity) {
+        returnValue(RowAvailability.isEnabled(string("morphe_player_other_overlay_background_opacity")))
     }
     onEnabled(CoreSettings.secondaryCaptionLanguageDialog) {
         returnValue(RowAvailability.isEnabled(string("morphe_secondary_caption_language")))

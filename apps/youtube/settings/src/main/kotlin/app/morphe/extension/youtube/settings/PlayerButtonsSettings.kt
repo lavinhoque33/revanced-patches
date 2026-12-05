@@ -49,11 +49,26 @@ object PlayerButtonsSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "revanced_hide_player_control_buttons_background",
             icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
         )
-    val playerControlButtonsBackgroundOpacity by
+    val playerTransportBackgroundOpacity by
         number(
             default = 30.0,
-            key = "morphe_player_control_buttons_background_opacity",
+            key = "morphe_player_transport_background_opacity",
+            icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
             slider = Slider(0.0, 100.0, 1.0, "%"),
+        )
+    val playerOtherOverlayBackgroundOpacity by
+        number(
+            default = 30.0,
+            key = "morphe_player_other_overlay_background_opacity",
+            icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
+            slider = Slider(0.0, 100.0, 1.0, "%"),
+        )
+    val centerPlaybackButtonSize by
+        number(
+            default = 100.0,
+            key = "morphe_center_playback_button_size",
+            icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
+            slider = Slider(60.0, 120.0, 5.0, "%"),
         )
     val hidePlayerYoutubeMusicButton by
         toggle(

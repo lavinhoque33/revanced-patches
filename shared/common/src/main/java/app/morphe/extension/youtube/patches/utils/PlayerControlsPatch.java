@@ -41,7 +41,7 @@ public class PlayerControlsPatch {
      * The app assigns the circle background after the view exists, so this re-checks on every
      * pre-draw pass and only does work when the drawable is actually replaced.
      */
-    private static void styleSourceButtonBackground(View sourceButton) {
+    private static void styleSourceButtonBackground(ImageView sourceButton) {
         Drawable background = sourceButton.getBackground();
         if (background == null) return;
 
@@ -49,11 +49,9 @@ public class PlayerControlsPatch {
         Drawable.ConstantState state = background.getConstantState();
         if (state != null && state == sourceButtonBackgroundSnapshot) return;
 
-        Drawable styled = PlayerPatch.applyControlButtonsBackgroundOpacity(background);
-        if (styled != background) {
-            sourceButton.setBackground(styled);
-        }
-        sourceButtonBackgroundSnapshot = styled.getConstantState();
+        PlayerPatch.styleOverlayButtonBackground(sourceButton);
+        Drawable styled = sourceButton.getBackground();
+        sourceButtonBackgroundSnapshot = styled == null ? null : styled.getConstantState();
     }
 
     /**

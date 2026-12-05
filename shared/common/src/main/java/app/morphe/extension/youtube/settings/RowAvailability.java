@@ -85,7 +85,7 @@ public final class RowAvailability {
             case "morphe_notification_dot_color" -> !GeneralSettings.darkTheme.getValue().startsWith("material_you_") && !GeneralSettings.lightTheme.getValue().startsWith("material_you_");
             case "morphe_pip_button_flyout" -> PictureinPictureButtonPatch.isPipSupported();
             case "morphe_pip_button_overlay" -> PictureinPictureButtonPatch.isPipSupported();
-            case "morphe_player_control_buttons_background_opacity" -> !PlayerButtonsSettings.hidePlayerControlButtonsBackground.getValue();
+            case "morphe_player_transport_background_opacity", "morphe_player_other_overlay_background_opacity" -> !PlayerButtonsSettings.hidePlayerControlButtonsBackground.getValue();
             case "morphe_potoken_provider" -> PoTokenProviderPatch.isPoTokenProviderAvailable();
             case "morphe_secondary_caption_language" -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
             case "morphe_show_watch_later_button" -> !GeneralNavigationBarSettings.hideNavigationBar.getValue();

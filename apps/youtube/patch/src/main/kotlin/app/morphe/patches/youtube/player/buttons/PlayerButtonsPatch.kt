@@ -155,6 +155,7 @@ val playerButtonsPatch = patch(HIDE_PLAYER_BUTTONS.title) {
         inflateControlsGroupLayoutStubFingerprint.point { literal(youTubeControlsButtonGroupLayoutStub) }
             .next { invoke { name("inflate") } }
             .redirectTo(PlayerPatch.inflateControlButtonsGroupLayout)
+        installCenterPlaybackDrawables()
 
         // endregion
 

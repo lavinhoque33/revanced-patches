@@ -8,6 +8,12 @@ import app.morphe.extension.shared.settings.BaseAppSettings;
 import static app.morphe.extension.shared.utils.Utils.clamp;
 
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.Shader;
+import android.view.View;
 
 import com.airbnb.lottie.LottieAnimationView;
 
@@ -301,6 +307,56 @@ public class SeekbarColorPatch {
         }
     }
 
+    /** Injection point: substitute only the native played paint, not the buffer or the overlay. */
+    @Export
+    public static Paint getHiddenPlayedPaint(Paint original, Rect played, View seekbar) {
+        if (!CUSTOM_SEEKBAR_COLOR_ENABLED || played.width() <= 0
+                || !BufferedSeekbarPatch.isHiddenPortraitWatch(seekbar)) {
+            return original;
+        }
+
+        return HiddenPlayedGradient.apply(original, played.left, played.right);
+    }
+
+    // These painters run on the UI thread. Reuse one shader and paint as the played head advances.
+    private static final class HiddenPlayedGradient {
+        private static final Paint paint = new Paint();
+        private static final Matrix transform = new Matrix();
+
+        private static LinearGradient shader;
+        private static float firstStop;
+        private static float lastStop;
+        private static int left;
+        private static int right;
+
+        private static Paint apply(Paint original, int start, int end) {
+            NumberRange range = PlayerSeekbarSettings.gradientSeekbarPositions.getValue();
+            float first = (float) range.start;
+            float last = (float) range.end;
+            if (shader == null || first != firstStop || last != lastStop) {
+                shader = new LinearGradient(0f, 0f, 1f, 0f, customSeekbarColorGradient,
+                        new float[] {first, last}, Shader.TileMode.CLAMP);
+                firstStop = first;
+                lastStop = last;
+                left = right = 0;
+            }
+
+            if (left != start || right != end) {
+                // Native played bounds already follow the timeline's coordinate system, including parent transforms.
+                transform.setScale(end - start, 1f);
+                transform.postTranslate(start, 0f);
+                shader.setLocalMatrix(transform);
+                left = start;
+                right = end;
+            }
+
+            paint.set(original);
+            paint.setAlpha(255); // The two configured colors already carry their own alpha.
+            paint.setShader(shader);
+            return paint;
+        }
+    }
+
     /**
      * Injection point
      * <p>
@@ -313,8 +369,12 @@ public class SeekbarColorPatch {
             return;
         }
         NumberRange range = PlayerSeekbarSettings.gradientSeekbarPositions.getValue();
-        positions[0] = (float) range.start;
-        positions[1] = (float) range.end;
+        float start = (float) range.start;
+        float end = (float) range.end;
+        if (Float.isFinite(start) && Float.isFinite(end) && start >= 0f && end <= 1f && start <= end) {
+            positions[0] = start;
+            positions[1] = end;
+        }
     }
 
     /**

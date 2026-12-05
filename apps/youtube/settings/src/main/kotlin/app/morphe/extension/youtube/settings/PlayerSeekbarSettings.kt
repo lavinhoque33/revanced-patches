@@ -62,6 +62,12 @@ object PlayerSeekbarSettings : SettingsGroup(YouTubeSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
             slider = Slider(min = 0.0, max = 1.0, step = 0.001),
         )
+    val disablePreciseSeekingGesture by toggle(
+        default = false,
+        key = "revanced_disable_precise_seeking_gesture",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),
+    )
     val enableSeekbarTapping by
         toggle(
             default = true,
@@ -108,6 +114,12 @@ object PlayerSeekbarSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "morphe_seekbar_thumbnail_preview",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+    val hideThumbnailPreviewBorder by toggle(
+        default = false,
+        key = "morphe_hide_seekbar_thumbnail_preview_border",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),
+    )
     val customSeekbarThumbReset by action(
         key = "morphe_custom_seekbar_thumb_reset",
         icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),

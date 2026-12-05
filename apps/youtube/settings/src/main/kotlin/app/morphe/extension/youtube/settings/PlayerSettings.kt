@@ -2,13 +2,24 @@
 
 package app.morphe.extension.youtube.settings
 
+import app.reseam.patch.settings.Choice
 import app.reseam.patch.settings.SettingsGroup
+import app.reseam.patch.settings.choice
 import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.TakesEffect
 import app.reseam.patch.settings.number
 import app.reseam.patch.settings.toggle
 
 object PlayerSettings : SettingsGroup(YouTubeSettingsStrings) {
+    private val nativeSeekLength = Choice("0", YouTubeSettingsStrings.revancedDoubleTapSeekLengthEntryYoutube)
+    val doubleTapSeekBackward by choice(
+        default = "0", choices = listOf(nativeSeekLength), key = "revanced_double_tap_seek_backward",
+        takesEffect = TakesEffect.IMMEDIATELY, icon = PreferenceIcons.icon("revanced_seekbar_tapping"),
+    )
+    val doubleTapSeekForward by choice(
+        default = "0", choices = listOf(nativeSeekLength), key = "revanced_double_tap_seek_forward",
+        takesEffect = TakesEffect.IMMEDIATELY, icon = PreferenceIcons.icon("revanced_seekbar_tapping"),
+    )
     val customPlayerOverlayOpacity by
         number(
             default = 100.0,

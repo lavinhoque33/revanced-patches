@@ -410,7 +410,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, PlaylistsSettings.playlistLongPressDrag),
     )
     val HIDE_PLAYER_BUTTONS: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, PlayerButtonsSettings.hidePlayerAutoplayButton, PlayerButtonsSettings.hidePlayerCaptionsButton, PlayerButtonsSettings.hidePlayerCastButton, PlayerButtonsSettings.hidePlayerCollapseButton, PlayerButtonsSettings.hidePlayerFullscreenButton, PlayerButtonsSettings.hidePlayerControlButtonsBackground, PlayerButtonsSettings.playerControlButtonsBackgroundOpacity, PlayerButtonsSettings.hidePlayerPreviousNextButton, PlayerButtonsSettings.hidePlayerYoutubeMusicButton),
+        section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, PlayerButtonsSettings.hidePlayerAutoplayButton, PlayerButtonsSettings.hidePlayerCaptionsButton, PlayerButtonsSettings.hidePlayerCastButton, PlayerButtonsSettings.hidePlayerCollapseButton, PlayerButtonsSettings.hidePlayerFullscreenButton, PlayerButtonsSettings.hidePlayerControlButtonsBackground, PlayerButtonsSettings.playerTransportBackgroundOpacity, PlayerButtonsSettings.playerOtherOverlayBackgroundOpacity, PlayerButtonsSettings.hidePlayerPreviousNextButton, PlayerButtonsSettings.hidePlayerYoutubeMusicButton, PlayerButtonsSettings.centerPlaybackButtonSize),
     )
     val PICTURE_IN_PICTURE_OVERLAY_BUTTON: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.pipOverlayButton),
@@ -604,6 +604,14 @@ object YouTubeSettingsLayout {
     )
     val SEEKBAR_COMPONENTS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle, PlayerSeekbarSettings.appendTimeStampInformation, PlayerSeekbarSettings.appendTimeStampInformationType, PlayerSeekbarSettings.appendTimeStampInformationPlaybackSpeedMenuType, PlayerSeekbarSettings.appendTimeStampInformationVideoQualityMenuType, PlayerSeekbarSettings.replaceTimeStampAction, PlayerSeekbarSettings.disableSeekbarChapters, PlayerSeekbarSettings.enableCustomSeekbarColor, PlayerSeekbarSettings.customSeekbarColorPrimary, PlayerSeekbarSettings.fullscreenLargeSeekbar, PlayerSeekbarSettings.enableSeekbarTapping, PlayerSeekbarSettings.customSeekbarThumb, PlayerSeekbarSettings.customSeekbarThumbFilePicker, PlayerSeekbarSettings.customSeekbarThumbReset, PlayerSeekbarSettings.customSeekbarThumbScaleType, PlayerSeekbarSettings.thumbnailPreview, PlayerSeekbarSettings.hideSeekbarChapterLabel, PlayerSeekbarSettings.hideTimeStamp, PlayerSeekbarSettings.hideSeekbar, PlayerSeekbarSettings.hideSeekbarThumbnail),
+    )
+    val DISABLE_PRECISE_SEEKING_GESTURE: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle,
+            PlayerSeekbarSettings.disablePreciseSeekingGesture),
+    )
+    val DIRECTIONAL_DOUBLE_TAP_SEEK: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.player, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerTitle,
+            PlayerSettings.doubleTapSeekBackward, PlayerSettings.doubleTapSeekForward),
     )
     val CUSTOM_SEEKBAR_COLOR_ACCENT: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle, PlayerSeekbarSettings.customSeekbarColorAccent, PlayerSeekbarSettings.gradientSeekbarPositions),
@@ -910,6 +918,8 @@ object YouTubeSettingsLayout {
         "SETTINGS: MINIPLAYER_HIDE_TITLE" to MINIPLAYER_HIDE_TITLE,
         "SETTINGS: MINIPLAYER_WIDTH_DIP" to MINIPLAYER_WIDTH_DIP,
         "SETTINGS: SEEKBAR_COMPONENTS" to SEEKBAR_COMPONENTS,
+        "SETTINGS: DIRECTIONAL_DOUBLE_TAP_SEEK" to DIRECTIONAL_DOUBLE_TAP_SEEK,
+        "SETTINGS: DISABLE_PRECISE_SEEKING_GESTURE" to DISABLE_PRECISE_SEEKING_GESTURE,
         "SETTINGS: CUSTOM_SEEKBAR_COLOR_ACCENT" to CUSTOM_SEEKBAR_COLOR_ACCENT,
         "SETTINGS: LIVESTREAM_DVR" to LIVESTREAM_DVR,
         "SETTINGS: DISABLE_ROLLING_NUMBER_ANIMATIONS" to DISABLE_ROLLING_NUMBER_ANIMATIONS,

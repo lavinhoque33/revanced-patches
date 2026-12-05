@@ -102,10 +102,17 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
 
     execute {
 
+        installBufferedSeekbar()
+
         var settingArray = arrayOf(
             "PREFERENCE_SCREEN: PLAYER",
             "SETTINGS: SEEKBAR_COMPONENTS"
         )
+        if (installPreciseSeekGestureSwitch()) {
+            settingArray += "SETTINGS: DISABLE_PRECISE_SEEKING_GESTURE"
+        } else {
+            log.warn("Disable swipe-up precise seeking: native gesture or guide was not found.")
+        }
         onAction(PlayerSeekbarSettings.customSeekbarThumbFilePicker) { CustomSeekbarThumbPicker.pick(activity) }
         onAction(PlayerSeekbarSettings.customSeekbarThumbReset) { CustomSeekbarThumbPicker.reset(activity) }
         onSummary(PlayerSeekbarSettings.customSeekbarThumbFilePicker) { returnValue(CustomSeekbarThumbPicker.summary()) }
@@ -113,10 +120,20 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
         // The seekbar preview hook on the time bar's touch handler runs before the hooks below
         // that the same handler gets on 21.04+.
         val updatePointMethod = checkNotNull(SeekbarUpdatePointFingerprintMatch1.instruction.methodRef)
-        SeekbarHandlerOnTouchFingerprint.before {
-            val point = newInstance("Landroid/graphics/Point;")
-            thisObject.callInterface(updatePointMethod.definingClass, updatePointMethod.name, updatePointMethod.proto, point)
-            SeekbarThumbnailPreviewPatch.updateThumbnailPreview(thisObject, param(0), point)
+        val pointWriter = klass(SeekbarHandlerOnTouchFingerprint.owner).methods("native seekbar coordinates") {
+            name(updatePointMethod.name)
+            params("Landroid/graphics/Point;")
+            returns("V")
+        }.all.singleOrNull()
+        if (pointWriter != null) {
+            pointWriter.before { SeekbarThumbnailPreviewPatch.bindThumbnailCoordinates(thisObject, param(0)) }
+            SeekbarHandlerOnTouchFingerprint.before {
+                val point = SeekbarThumbnailPreviewPatch.prepareThumbnailPreview(thisObject, param(0))
+                whenNotNull(point) {
+                    thisObject.callInterface(updatePointMethod.definingClass, updatePointMethod.name, updatePointMethod.proto, point)
+                    SeekbarThumbnailPreviewPatch.updateThumbnailPreview(thisObject, point)
+                }
+            }
         }
 
         // region patch for enable seekbar tapping patch
@@ -308,7 +325,6 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
 
         // The custom thumb and the preview still get the view while the seekbar is hidden.
         CustomSeekbarThumbOnDrawFingerprint.before { CustomSeekbarThumbPatch.setSeekbarView(thisObject) }
-        seekbarOnDrawFingerprint.before { SeekbarThumbnailPreviewPatch.setSeekbarRectangle(thisObject) }
         seekbarOnDrawFingerprint.before {
             whenTrue(PlayerPatch.hideSeekbar()) { returnVoid() }
         }
@@ -381,21 +397,23 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
 
         // region patch for seekbar thumbnail preview
 
-        // To show the thumbnail during the use of slide to seek feature.
-        val slideSeekbarFields = listOf(
-            SlideSeekbarGetViewControllerFingerprintMatch0,
-            SlideSeekbarGetViewControllerFingerprintMatch1,
-            SlideSeekbarGetViewControllerFingerprintMatch3,
-        ).map { it.field() }
-        SlideSeekbarHandlerOnTouchFingerprint.before {
-            val seekbar = slideSeekbarFields.fold(thisObject) { value, field -> value.field(field) }
-            val point = newInstance("Landroid/graphics/Point;")
-            seekbar.callInterface(updatePointMethod.definingClass, updatePointMethod.name, updatePointMethod.proto, point)
-            SeekbarThumbnailPreviewPatch.updateThumbnailPreview(param(0), param(1), point)
-        }
-
-        SeekbarFineScrubbingBitmapFingerprint.point { }.after {
-            SeekbarThumbnailPreviewPatch.setFineScrubbingPreviewBitmap(param(0))
+        if (pointWriter != null) {
+            val slideSeekbarFields = listOf(
+                SlideSeekbarGetViewControllerFingerprintMatch0,
+                SlideSeekbarGetViewControllerFingerprintMatch1,
+                SlideSeekbarGetViewControllerFingerprintMatch3,
+            ).map { it.field() }
+            SlideSeekbarHandlerOnTouchFingerprint.before {
+                val point = SeekbarThumbnailPreviewPatch.prepareThumbnailPreview(param(0), param(1))
+                whenNotNull(point) {
+                    val seekbar = slideSeekbarFields.fold(thisObject) { value, field -> value.field(field) }
+                    seekbar.callInterface(updatePointMethod.definingClass, updatePointMethod.name, updatePointMethod.proto, point)
+                    SeekbarThumbnailPreviewPatch.updateThumbnailPreview(param(0), point)
+                }
+            }
+            SeekbarFineScrubbingBitmapFingerprint.point { }.after {
+                SeekbarThumbnailPreviewPatch.setFineScrubbingPreviewBitmap(param(0))
+            }
         }
 
         // The app cuts storyboard frames with the frame size of the storyboard spec,
@@ -409,11 +427,11 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
             SeekbarThumbnailPreviewPatch.fixStoryboardFrameRect(capture("frameRect"), capture("decoder"))
         }
 
-        if (is_21_12_or_greater) {
+        if (pointWriter != null) (if (is_21_12_or_greater) {
             SeekbarBigBoardsUpdateFingerprint
         } else {
             SeekbarBigBoardsUpdateLegacyFingerprint
-        }.before {
+        }).before {
             whenTrue(SeekbarThumbnailPreviewPatch.disableBigBoardUpdate()) { returnFalse() }
         }
 
@@ -426,13 +444,19 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
             SeekbarThumbnailPreviewPatch.setBigBoardScale(thisObject.fieldOfType("Landroid/widget/ImageView;"))
         }
 
-        if (is_21_21_or_greater) {
+        if (pointWriter != null && is_21_21_or_greater) {
             ShortsDisableSeekbarThumbnailsFeatureFlagFingerprint.forEach {
                 point { literal(45787901L) }.insertLiteralOverride(SeekbarThumbnailPreviewPatch.disableShortsSeekbarThumbnails)
             }
         }
 
         // endregion
+
+        methods("Shorts seekbar scrub preview") {
+            inClass(klass("Lcom/google/android/apps/youtube/app/extensions/reel/watch/player/ReelScrubbedPreviewView;"))
+            params("J")
+            returns("V")
+        }.all.singleOrNull()?.before { SeekbarThumbnailPreviewPatch.updateShortsPreviewBorder(thisObject) }
 
         CustomSeekbarThumbOnDrawFingerprintMatch2.all.last().redirectTo(CustomSeekbarThumbPatch.drawCircle)
 

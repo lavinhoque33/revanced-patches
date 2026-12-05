@@ -6,11 +6,14 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.overlaybuttons
 
 import app.morphe.extension.youtube.patches.utils.bindings.PlayerControlsPatch
+import app.morphe.extension.youtube.utils.bindings.ThemeUtils
 import app.morphe.patches.shared.insertLiteralOverride
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.playercontrols.playerControlsPatch
@@ -78,9 +81,9 @@ internal val legacyOverlayButtonsPatch = patch {
     execute {
         if (is_21_08_or_greater) {
             // The elevated player shows the video metadata without a background over the
-            // ambient mode colors, so the light theme text can not be read.
+            // ambient mode colors, so the light theme text can not be read. Keep it only in dark mode.
             ElevatedPlayerFeatureFlagFingerprint.forEach {
-                point { literal(45757309L) }.insertLiteralOverride(false)
+                point { literal(45757309L) }.insertLiteralOverride(ThemeUtils.allowElevatedPlayer)
             }
         }
 

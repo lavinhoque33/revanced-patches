@@ -171,7 +171,7 @@ public class VideoActionBarLayoutPatchTest {
     public void replacesModernClassicDislikeIconsWithoutReplacingTextCommandsOrOtherFields() throws Exception {
         ButtonViewModel imageButton = ButtonViewModel.parseFrom(field(998, new byte[]{1}))
                 .toBuilder().mergeFrom(button("id.video.dislike.button", "Dislike").toBuilder()
-                        .setYticonImage(ButtonImage.newBuilder().addSources(ButtonImageSource.getDefaultInstance()))
+                        .setImage(ButtonImage.newBuilder().addSources(ButtonImageSource.getDefaultInstance()))
                         .setStyle(2).setState(1).build())
                 .setOnTap(InnertubeCommandHolder.newBuilder().setInnertubeCommand(InnertubeCommand.newBuilder()
                         .setLikeEndpoint(LikeEndpoint.newBuilder().setStatus(2)))).build();
@@ -184,13 +184,13 @@ public class VideoActionBarLayoutPatchTest {
             ToggleButtonViewModel toggle = dislikeToggle(restored);
             assertDislikeIcons(toggle);
             assertEquals("vote", toggle.getIdentifier());
-            assertEquals(imageButton.toBuilder().clearYticonImage().build(),
+            assertEquals(imageButton.toBuilder().clearImage().build(),
                     toggle.getDefaultButtonViewModel().getButtonViewModel().toBuilder().clearIconName().build());
-            assertEquals(imageButton.toBuilder().clearYticonImage().build(),
+            assertEquals(imageButton.toBuilder().clearImage().build(),
                     toggle.getToggledButtonViewModel().getButtonViewModel().toBuilder().clearIconName().build());
-            assertTrue(imageButton.hasYticonImage());
-            assertFalse(toggle.getDefaultButtonViewModel().getButtonViewModel().hasYticonImage());
-            assertFalse(toggle.getToggledButtonViewModel().getButtonViewModel().hasYticonImage());
+            assertTrue(imageButton.hasImage());
+            assertFalse(toggle.getDefaultButtonViewModel().getButtonViewModel().hasImage());
+            assertFalse(toggle.getToggledButtonViewModel().getButtonViewModel().hasImage());
             assertEquals(original.getActions(1).getContent().getLikeDislikeButtons().getLikeButton(),
                     restored.getActions(1).getContent().getLikeDislikeButtons().getLikeButton());
             assertSame(restored, VideoActionBarLayoutPatch.convertActionBar(restored, layout, ""));

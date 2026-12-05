@@ -4291,6 +4291,7 @@ object PreferenceIcons {
     "revanced_settings_icon_apply_to_all" to "morphe_custom_branding_name",
     "revanced_settings_icon_style" to "morphe_custom_branding_icon",
     "revanced_settings_menu_icon" to "morphe_custom_branding_icon",
+    "morphe_show_full_video_title" to "morphe_restore_original_titles",
     "morphe_skip_silence_minimum_pause" to "morphe_skip_silence",
     "morphe_spoof_video_streams_client_type" to "morphe_spoof_video_streams",
     "morphe_spoof_video_streams_player_js_variant" to "revanced_debug",

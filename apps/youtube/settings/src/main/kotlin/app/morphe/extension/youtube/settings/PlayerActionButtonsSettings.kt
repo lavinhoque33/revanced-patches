@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04.
+// Modified by lavinhoque33, 2026-12-05.
 
 package app.morphe.extension.youtube.settings
 
@@ -159,6 +159,12 @@ object PlayerActionButtonsSettings : SettingsGroup(YouTubeSettingsStrings) {
                 ),
             key = "morphe_video_action_bar_layout",
             icon = PreferenceIcons.icon("revanced_preference_screen_action_buttons"),
+        )
+    val showFullVideoTitle by
+        toggle(
+            default = false,
+            key = "morphe_show_full_video_title",
+            icon = PreferenceIcons.icon("morphe_restore_original_titles"),
         )
     val innertubeColdConfigData by
         text(

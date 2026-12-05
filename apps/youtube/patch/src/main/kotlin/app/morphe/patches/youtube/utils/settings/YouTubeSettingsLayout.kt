@@ -434,7 +434,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.fullscreenVideoScaleButton, FeedVideoActionsSettings.fullscreenVideoScaleButtonFullscreenOnly, FeedVideoActionsSettings.fullscreenVideoScale),
     )
     val VIDEO_ACTION_BAR_LAYOUT: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.actionButtons, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryActionButtons, PlayerActionButtonsSettings.videoActionBarLayout),
+        section(YouTubeSettingsPages.actionButtons, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryActionButtons, PlayerActionButtonsSettings.videoActionBarLayout, PlayerActionButtonsSettings.showFullVideoTitle),
     )
     val VIDEO_DELAY: Array<SettingsSection> = arrayOf(
         section(

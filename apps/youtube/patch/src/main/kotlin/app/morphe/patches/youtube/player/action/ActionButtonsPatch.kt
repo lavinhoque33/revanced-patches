@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04.
+// Modified by lavinhoque33, 2026-12-05.
 
 /*
  * Portions of this file are ported from Morphe:
@@ -131,7 +131,14 @@ internal val videoActionBarLayoutPatch = patch {
         if (is_20_39_or_greater) {
             addMediaSessionOverride(GeneralPatch.useMediaSessionFeatureFlag)
         }
-        if (!is_20_30_or_greater) return@execute
+
+        if (!is_20_30_or_greater) {
+            log.warn(
+                "\"Video action bar layout\" and \"Show full video title\" are not supported in this version. " +
+                    "Use YouTube 20.30 or later."
+            )
+            return@execute
+        }
 
         actionBarLayoutRows.addPreference(
             arrayOf(
@@ -145,9 +152,10 @@ internal val videoActionBarLayoutPatch = patch {
         // do not depend on the layout that the server sends.
         hookElement(VideoActionBarLayoutPatch.setVideoActionBarLayout)
 
-        // The channel name below the title of the watch page opens the channel
-        // instead of the description, as the rest of the text below the title does.
-        hookElement(VideoActionBarLayoutPatch.removeSubtitleChannelCommand)
+        // The channel name below the title of the watch page opens the description instead of the channel,
+        // as the rest of the text below the title does. The title also shows on multiple lines
+        // if "Show full video title" is enabled.
+        hookElement(VideoActionBarLayoutPatch.setVideoMetadata)
 
         // The two rows of the Classic Two-Rows layout are two elements, and the server sends one.
         val sectionsType = immutableMethod.owner

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modified by lavinhoque33, 2026-12-04 -->
+<!-- Modified by lavinhoque33, 2026-12-05 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ads_channel_whitelist">Channel ad whitelist</string>
     <string name="advanced_video_quality_menu">Show advanced video quality menu</string>
@@ -3180,6 +3180,8 @@ Most bugs cannot be fixed due to client-side limitations, so use it only for tes
     <string name="shorts_player_type_regular_player">Regular player</string>
     <string name="shorts_player_type_regular_player_fullscreen">Regular player fullscreen</string>
     <string name="shorts_player_type_shorts_player">Shorts player</string>
+    <string name="show_full_video_title">Show full video title</string>
+    <string name="show_full_video_title_summary">Shows long video titles below the player on two lines instead of one</string>
     <string name="show_offline_library_button">Downloads button in You tab</string>
     <string name="show_offline_library_button_summary">A Downloads button next to Settings in the You tab opens the offline library</string>
     <string name="show_offline_library_button_summary_off">"No Downloads button in the You tab"</string>

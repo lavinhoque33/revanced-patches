@@ -36,7 +36,7 @@ private val elementHooks = RunList<ExtMethod>()
 private val morpheOrder = listOf(
     VideoActionBarLayoutPatch.setVideoActionBarLayout,
     ActionButtonsFilter.hideActionButtons,
-    VideoActionBarLayoutPatch.removeSubtitleChannelCommand,
+    VideoActionBarLayoutPatch.setVideoMetadata,
     RestoreOriginalTitlesPatch.restoreOriginalElementTitle,
     InAppDownloadsPatch.addPlaylistDownloadButton,
     HomeFeedChannelNamesPatch.onElementLoaded,

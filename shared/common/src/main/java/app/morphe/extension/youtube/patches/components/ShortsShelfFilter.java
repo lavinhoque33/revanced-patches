@@ -1,5 +1,5 @@
 /*
- * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavinhoque33, 2026-12-04.
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -12,18 +12,35 @@
 
 package app.morphe.extension.youtube.patches.components;
 
+import androidx.annotation.Nullable;
+
+import com.google.protobuf.ByteString;
+import com.google.protobuf.CodedInputStream;
+import com.google.protobuf.InvalidProtocolBufferException;
+import com.google.protobuf.WireFormat;
+
+import java.io.IOException;
+
 import app.reseam.runtime.ToggleValue;
-import app.morphe.extension.youtube.settings.ShortsSettings;
-import app.morphe.extension.shared.settings.BaseAppSettings;
-import org.apache.commons.lang3.StringUtils;
 
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
-import app.morphe.extension.shared.utils.ByteTrieSearch;
 import app.morphe.extension.shared.patches.components.ContextInterface;
 import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
+import app.morphe.extension.shared.settings.BaseAppSettings;
+import app.morphe.extension.shared.utils.ByteTrieSearch;
+import app.morphe.extension.shared.utils.ElementTemplates;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.StringTrieSearch;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ComponentType;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ContentImage;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.Element;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ElementModel;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ElementType;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupModel;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupViewModel;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupViewModelHolder;
+import app.morphe.extension.youtube.settings.ShortsSettings;
 import app.morphe.extension.youtube.shared.EngagementPanel;
 import app.morphe.extension.youtube.shared.NavigationBar;
 import app.morphe.extension.youtube.shared.NavigationBar.NavigationButton;
@@ -39,9 +56,30 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
     private static final String CONVERSATION_CONTEXT_FEED_IDENTIFIER =
             "horizontalCollectionSwipeProtector=null";
     private static final String SHELF_HEADER_PATH = "shelf_header.";
+    private static final String LOCKUP_TEMPLATE = "lockup.e";
+    private static final String ITEM_ROOT_SUFFIX = "|CellType|";
+    // Native full-width Shorts cards use the same template as ordinary videos.
+    // See MorpheApp/morphe-patches@49b828305ceb for the A/B layout and content type.
+    private static final int LOCKUP_CONTENT_TYPE_SHORT = 3;
+    private static final int LOCKUP_CONTENT_TYPE_UNKNOWN = -1;
+    /**
+     * Thumbnails that are used only by Shorts. 'frame0' is a valid thumbnail for both regular videos and Shorts,
+     * but it appears these thumbnails are used only for Shorts.
+     * The same list as Morphe uses for its modern home feed layout cards (MorpheApp/morphe-patches@decc56b774).
+     */
+    private static final ByteTrieSearch shortsThumbnailSearch = new ByteTrieSearch(
+            ByteTrieSearch.convertStringsToBytes(
+                    "/frame0.jpg",
+                    "/oardefault.jpg", // Vertical orientation video.
+                    "/oar1.jpg",
+                    "/oar2.jpg",
+                    "/oar3.jpg")
+    );
+
     private final StringFilterGroup channelProfile;
     private final StringFilterGroup compactFeedVideoPath;
     private final ByteArrayFilterGroup compactFeedVideoBuffer;
+    private final StringFilterGroup standaloneShortCardPath;
     private final StringFilterGroup shelfHeaderIdentifier;
     private final StringFilterGroup shelfHeaderPath;
     private static final StringTrieSearch feedGroup = new StringTrieSearch();
@@ -57,25 +95,6 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
                     hideChannel,
                     "Shorts"
             );
-
-    /**
-     * Thumbnails that are used only by Shorts. 'frame0' is a valid thumbnail for both regular videos and Shorts,
-     * but it appears these thumbnails are used only for Shorts.
-     * The same list as Morphe uses for its modern home feed layout cards (MorpheApp/morphe-patches@decc56b774).
-     */
-    private static final ByteTrieSearch shortsThumbnailSearch = new ByteTrieSearch(
-            ByteTrieSearch.convertStringsToBytes(
-                    "/frame0.jpg",
-                    "/oardefault.jpg", // Vertical orientation video.
-                    "/oar1.jpg",
-                    "/oar2.jpg",
-                    "/oar3.jpg")
-    );
-
-    /** Checks the actual thumbnail image rather than the other images in the card. */
-    public static boolean isShortsThumbnail(byte[] image) {
-        return shortsThumbnailSearch.matches(image);
-    }
 
     public ShortsShelfFilter() {
         feedGroup.addPattern(CONVERSATION_CONTEXT_FEED_IDENTIFIER);
@@ -125,12 +144,18 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
                 SHELF_HEADER_PATH
         );
 
-        addPathCallbacks(compactFeedVideoPath, shelfHeaderPath);
+        standaloneShortCardPath = new StringFilterGroup(hideShortsShelf, LOCKUP_TEMPLATE);
+        addPathCallbacks(compactFeedVideoPath, shelfHeaderPath, standaloneShortCardPath);
     }
 
     @Override
     public boolean isFilteredLazy(String path, String identifier, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
+        // The legacy buffer can belong to another card; only inspect an exact serialized Element.
+        if (matchedGroup == standaloneShortCardPath) {
+            return false;
+        }
+
         boolean isHomeFeedOrRelatedVideo = feedGroup.matches(allValue)
                 || ((matchedGroup == shelfHeaderPath || matchedGroup == shelfHeaderIdentifier)
                 && !RootView.isBackButtonVisible()
@@ -139,9 +164,15 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
     }
 
     @Override
-    public boolean isFilteredLazy(Object contextSource, String identifier, String accessibility, String path,
-                                  Buffer buffer,
+    public boolean isFilteredLazy(Object contextSource, String identifier, String accessibility,
+                                  String path, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
+        if (matchedGroup == standaloneShortCardPath) {
+            return contentIndex == 0 && isLockupItemRoot(path)
+                    && shouldHideShortsFeedItems(null)
+                    && isShortLockup(path, buffer.get());
+        }
+
         return isFiltered(contextSource instanceof ContextInterface contextInterface
                         ? contextInterface.isHomeFeedOrRelatedVideo()
                         : String.valueOf(contextSource).contains(CONVERSATION_CONTEXT_FEED_IDENTIFIER),
@@ -169,7 +200,8 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
                     return false;
                 }
                 if (!isHomeFeedOrRelatedVideo) {
-                    return !NavigationBar.isSearchBarActive() && channelProfileShelfHeader.check(buffer.get()).isFiltered();
+                    return !NavigationBar.isSearchBarActive()
+                            && channelProfileShelfHeader.check(buffer.get()).isFiltered();
                 }
                 return shouldHideShortsFeedItems(path);
             }
@@ -195,13 +227,120 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
         return true;
     }
 
-    /** @param component Identifier or path of the component, for the debug log. */
-    private static boolean shouldHideShortsFeedItems(CharSequence component) {
-        final boolean playerActive = RootView.isPlayerActive();
-        final boolean descriptionActive = EngagementPanel.isDescription();
-        final boolean searchBarActive = RootView.isSearchBarActive();
-        final NavigationButton selectedNavButton = NavigationButton.getSelectedNavigationButton();
-        final String browseId = RootView.getBrowseId();
+    private static boolean isLockupItemRoot(String path) {
+        // Exactly template|hash|CellType|, not a child of this card or a lockup inside another item.
+        if (!path.endsWith(ITEM_ROOT_SUFFIX)) {
+            return false;
+        }
+
+        final int hashSeparator = ElementTemplates.endOfName(path, 0, LOCKUP_TEMPLATE);
+        if (hashSeparator < 0) {
+            return false;
+        }
+
+        final int hashStart = hashSeparator + 1;
+        return hashStart < path.length() - ITEM_ROOT_SUFFIX.length()
+                && path.indexOf('|', hashStart) == path.length() - ITEM_ROOT_SUFFIX.length();
+    }
+
+    /**
+     * @param image The image of a thumbnail, as found in {@link ContentImage}.
+     * @return If the image is a thumbnail that only Shorts use.
+     */
+    public static boolean isShortsThumbnail(byte[] image) {
+        return shortsThumbnailSearch.matches(image);
+    }
+
+    /**
+     * A native card is a Short if its content type says so,
+     * or if its own thumbnail is one that only Shorts use, as the content type can differ by A/B layout.
+     * Only the typed view model of the card is read, never the metadata or the nested elements.
+     */
+    private static boolean isShortLockup(String path, byte[] bytes) {
+        // Walk only the card's own typed model. Skip commands and nested elements without copying them.
+        CodedInputStream input = CodedInputStream.newInstance(bytes);
+        int contentType = LOCKUP_CONTENT_TYPE_UNKNOWN;
+        ByteString contentImage = null;
+        try {
+            if (enterMessage(input, Element.TYPE_FIELD_NUMBER)
+                    && enterMessage(input, ElementType.COMPONENTTYPE_FIELD_NUMBER)
+                    && enterMessage(input, ComponentType.MODEL_FIELD_NUMBER)
+                    && enterMessage(input, ElementModel.LOCKUPMODEL_FIELD_NUMBER)
+                    && enterMessage(input, LockupModel.VIEWMODEL_FIELD_NUMBER)
+                    && enterMessage(input, LockupViewModelHolder.LOCKUPVIEWMODEL_FIELD_NUMBER)) {
+                for (int tag; (tag = input.readTag()) != 0; ) {
+                    final int field = WireFormat.getTagFieldNumber(tag);
+                    final int wireType = WireFormat.getTagWireType(tag);
+                    if (field == LockupViewModel.CONTENTTYPE_FIELD_NUMBER && wireType == WireFormat.WIRETYPE_VARINT) {
+                        contentType = input.readInt32();
+                    } else if (field == LockupViewModel.CONTENTIMAGE_FIELD_NUMBER
+                            && wireType == WireFormat.WIRETYPE_LENGTH_DELIMITED) {
+                        contentImage = input.readBytes();
+                    } else if (!input.skipField(tag)) {
+                        break;
+                    }
+                }
+            }
+        } catch (IOException ignored) {
+            return logLockupDecision(path, bytes.length, LOCKUP_CONTENT_TYPE_UNKNOWN, false, false);
+        }
+
+        final boolean shortByType = contentType == LOCKUP_CONTENT_TYPE_SHORT;
+        final boolean shortByThumbnail = !shortByType && contentImage != null && hasShortsThumbnail(contentImage);
+        return logLockupDecision(path, bytes.length, contentType, shortByType, shortByThumbnail);
+    }
+
+    private static boolean hasShortsThumbnail(ByteString contentImage) {
+        try {
+            return isShortsThumbnail(ContentImage.parseFrom(contentImage)
+                    .getThumbnailViewModel().getImage().toByteArray());
+        } catch (InvalidProtocolBufferException ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Logs what the card of the feed is, to find the cards that are not hidden as expected.
+     * A content type of {@link #LOCKUP_CONTENT_TYPE_UNKNOWN} means no typed card was found in the bytes.
+     *
+     * @return If the card is a Short.
+     */
+    private static boolean logLockupDecision(String path, int byteCount, int contentType,
+                                             boolean shortByType, boolean shortByThumbnail) {
+        final boolean isShort = shortByType || shortByThumbnail;
+        if (BaseAppSettings.debug.getValue()) {
+            // The size is only logged for the cards without a typed view model, as it differs by card.
+            logDecision(path, isShort, "card content type: " + contentType
+                    + (shortByThumbnail ? ", Shorts thumbnail" : "")
+                    + (contentType == LOCKUP_CONTENT_TYPE_UNKNOWN ? ", bytes: " + byteCount : ""));
+        }
+        return isShort;
+    }
+
+    private static boolean enterMessage(CodedInputStream input, int fieldNumber) throws IOException {
+        if (!skipToField(input, fieldNumber, WireFormat.WIRETYPE_LENGTH_DELIMITED)) {
+            return false;
+        }
+
+        input.pushLimit(input.readRawVarint32());
+        return true;
+    }
+
+    private static boolean skipToField(CodedInputStream input, int fieldNumber, int wireType) throws IOException {
+        final int wantedTag = (fieldNumber << 3) | wireType;
+        for (int tag; (tag = input.readTag()) != 0; ) {
+            if (tag == wantedTag) {
+                return true;
+            }
+            if (!input.skipField(tag)) {
+                break;
+            }
+        }
+        return false;
+    }
+
+    /** @param component Identifier or path to log, or null to check the surface before classifying the item. */
+    private static boolean shouldHideShortsFeedItems(@Nullable CharSequence component) {
         final boolean hideHomeAndRelatedVideos = ShortsSettings.hideShortsShelfHomeRelatedVideos.getValue();
         final boolean hideSearch = ShortsSettings.hideShortsShelfSearch.getValue();
         final boolean hideSubscriptions = ShortsSettings.hideShortsShelfSubscriptions.getValue();
@@ -221,14 +360,15 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
         }
 
         // Must check player type first, as search bar can be active behind the player.
-        if (playerActive) {
-            return descriptionActive
-                    ? logDecision(component, hideVideoDescription, "player: description") // Player video description panel opened.
-                    : logDecision(component, hideHomeAndRelatedVideos, "player: home"); // For now, consider the under video results the same as the home feed.
+        if (RootView.isPlayerActive()) {
+            // Treat the results below a video the same as Home.
+            return EngagementPanel.isDescription()
+                    ? logDecision(component, hideVideoDescription, "player: description")
+                    : logDecision(component, hideHomeAndRelatedVideos, "player: home");
         }
 
         // Must check second, as search can be from any tab.
-        if (searchBarActive) {
+        if (RootView.isSearchBarActive()) {
             return logDecision(component, hideSearch, "search");
         }
 
@@ -237,15 +377,18 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
             return logDecision(component, false, "others shown");
         }
 
+        final NavigationButton selectedNavButton = NavigationButton.getSelectedNavigationButton();
+        final String browseId = RootView.getBrowseId();
+
         // Unknown tab, treat the same as home.
         if (selectedNavButton == null) {
-            return logDecision(component, hideHomeAndRelatedVideos, "home: " + selectedNavButton + " browse: " + browseId);
+            return logHomeDecision(component, hideHomeAndRelatedVideos, null, browseId);
         }
 
         // Fixes a very rare bug in home.
         if (selectedNavButton == NavigationButton.HOME
-                && StringUtils.equalsAny(browseId, BROWSE_ID_LIBRARY, BROWSE_ID_NOTIFICATION_INBOX)) {
-            return logDecision(component, hideHomeAndRelatedVideos, "home: " + selectedNavButton + " browse: " + browseId);
+                && (BROWSE_ID_LIBRARY.equals(browseId) || BROWSE_ID_NOTIFICATION_INBOX.equals(browseId))) {
+            return logHomeDecision(component, hideHomeAndRelatedVideos, selectedNavButton, browseId);
         }
 
         switch (selectedNavButton) {
@@ -267,11 +410,16 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
                         return logDecision(component, hideSubscriptions, "subscriptions");
                     }
                     default -> {
-                        return logDecision(component, hideHomeAndRelatedVideos, "home: " + selectedNavButton + " browse: " + browseId);
+                        return logHomeDecision(component, hideHomeAndRelatedVideos, selectedNavButton, browseId);
                     }
                 }
             }
         }
+    }
+
+    private static boolean logHomeDecision(@Nullable CharSequence component, boolean hide,
+                                           @Nullable NavigationButton button, String browseId) {
+        return component == null ? hide : logDecision(component, hide, "home: " + button + " browse: " + browseId);
     }
 
     /**
@@ -279,8 +427,8 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
      *
      * @return The decision.
      */
-    private static boolean logDecision(CharSequence component, boolean hide, String reason) {
-        if (BaseAppSettings.debug.getValue()) {
+    private static boolean logDecision(@Nullable CharSequence component, boolean hide, String reason) {
+        if (component != null && BaseAppSettings.debug.getValue()) {
             String message = "Shorts " + (hide ? "hidden" : "shown") + " (" + reason + ") player: "
                     + PlayerType.getCurrent() + " search bar: " + NavigationBar.isSearchBarActive()
                     + " component: " + component;

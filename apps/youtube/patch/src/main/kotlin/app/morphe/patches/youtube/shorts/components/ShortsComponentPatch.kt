@@ -12,6 +12,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -54,11 +55,13 @@ import app.morphe.extension.youtube.patches.components.bindings.ShortsCustomActi
 import app.morphe.extension.youtube.patches.shorts.bindings.AnimationFeedbackPatch
 import app.morphe.extension.youtube.patches.shorts.bindings.CustomActionsActions
 import app.morphe.extension.youtube.patches.shorts.bindings.CustomActionsPatch
+import app.morphe.extension.youtube.patches.shorts.bindings.ShortsMenuItemPatch
 import app.morphe.extension.youtube.patches.shorts.bindings.ShortsPatch
 import app.morphe.extension.youtube.patches.shorts.bindings.ShortsRepeatStatePatch
 import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeChannelNamePatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.VoiceOverTranslationPatch
 import app.morphe.patches.shared.ANYWHERE
+import app.morphe.patches.shared.bundledResource
 import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.insertLiteralOverride
@@ -73,6 +76,7 @@ import app.morphe.patches.youtube.layout.dimming.shortsDimmingPatch
 import app.morphe.patches.youtube.player.fullscreen.openVideosFullscreenHookPatch
 import app.morphe.patches.youtube.player.overlaybuttons.geminiButton
 import app.morphe.patches.youtube.utils.bottomSheetMenuItemBuilderFingerprint
+import app.morphe.patches.youtube.utils.indexOfSpannedCharSequenceInstruction
 import app.morphe.patches.youtube.utils.bottomsheet.bottomSheetFlyoutMenuPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.engagement.engagementPanelHookPatch
@@ -105,21 +109,31 @@ import app.morphe.patches.youtube.video.videoid.hookPlayerResponseVideoId
 import app.morphe.patches.youtube.video.videoid.videoIdPatch
 import app.reseam.patch.ClassTarget
 import app.reseam.patch.ExtMethod
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.FieldTarget
 import app.reseam.patch.MethodTarget
 import app.reseam.patch.PointMatch
 import app.reseam.patch.XmlElement
 import app.reseam.patch.after
+import app.reseam.patch.addMethod
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
+import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.buildInstructions
 import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.dex.descriptor
+import app.reseam.patch.dex.invokeRegisters
+import app.reseam.patch.dex.literal
+import app.reseam.patch.dex.regA
+import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.stringValue
 import app.reseam.patch.dex.typeRef
+import app.reseam.patch.klass
 import app.reseam.patch.field
 import app.reseam.patch.methods
 import app.reseam.patch.patch
@@ -154,6 +168,177 @@ private fun shortsPlaybackStateMethod(feedbackClass: ClassTarget, feedbackViewFi
         }
     }.single()
 
+/** Whether the Shorts play and pause feedback views are hooked, so their background can be changed. */
+private var isPlayPauseFeedbackHooked = false
+
+private const val FEEDBACK_BINDING_MAX_DISTANCE = 4
+private const val FEEDBACK_RESOURCE_DIRECTORY = "youtube/shorts/feedback"
+
+/** Must match PlayPauseFeedbackBackground.STOCK_OPACITY and OPACITY_STEP. */
+private const val FEEDBACK_STOCK_BACKGROUND_OPACITY = 60
+private const val FEEDBACK_OPACITY_STEP = 5
+
+/**
+ * Calls the extension with every Shorts feedback view that the class of [reelFeedbackFingerprint] binds
+ * from the resource [literal]. Newer versions bind the views again after inflating a stub,
+ * so more than one method can bind them.
+ *
+ * @return Whether at least one binding was hooked.
+ */
+private fun hookFeedbackViewBindings(literal: Long, hook: ExtMethod): Boolean {
+    var hookCount = 0
+
+    klass(reelFeedbackFingerprint.owner).classDef.methods.forEach { method ->
+        val code = method.instructions
+        // In reverse order to keep the indices of the other bindings of this method valid.
+        code.indices.filter { code[it].literal == literal }.reversed().forEach literalLoop@{ literalIndex ->
+            // The binding is: const, findViewById, move-result-object, check-cast LottieAnimationView.
+            val findViewIndex = (literalIndex + 1 until code.size)
+                .firstOrNull { code[it].methodRef?.name == "findViewById" } ?: return@literalLoop
+            val cast = code.getOrNull(findViewIndex + 2)
+            if (findViewIndex - literalIndex > FEEDBACK_BINDING_MAX_DISTANCE ||
+                cast?.opcode != Opcode.CHECK_CAST || cast.typeRef != LOTTIE_ANIMATION_VIEW_CLASS_DESCRIPTOR
+            ) {
+                return@literalLoop
+            }
+
+            val view = cast.regA ?: return@literalLoop
+            method.insertInstructions(
+                findViewIndex + 3,
+                buildInstructions { invoke(Opcode.INVOKE_STATIC, hook.ref, listOf(view)) },
+            )
+            hookCount++
+        }
+    }
+
+    return hookCount > 0
+}
+
+/**
+ * Adds a copy of the stock Shorts play and pause feedback animation for each background opacity
+ * that can be selected, except for the stock opacity.
+ * The names must match PlayPauseFeedbackBackground.getRawName().
+ */
+private fun PatchRuntime.addPlayPauseFeedbackOpacityVariants() {
+    listOf("pause_tap_feedback", "play_tap_feedback").forEach { feedback ->
+        val template = bundledResource(FEEDBACK_RESOURCE_DIRECTORY, "template/$feedback.json.tpl").decodeToString()
+
+        for (opacity in 0..100 step FEEDBACK_OPACITY_STEP) {
+            if (opacity == FEEDBACK_STOCK_BACKGROUND_OPACITY) continue
+
+            val name = "${feedback}_opacity_${opacity.toString().padStart(3, '0')}"
+            resources.addFile(
+                "raw",
+                name,
+                "res/raw/$name.json",
+                template.replace("BACKGROUND_OPACITY", opacity.toString()).encodeToByteArray(),
+            )
+        }
+    }
+}
+
+/** Replaces the stub of the Shorts speed education so the extension can leave it out. */
+private fun hookShortsSpeedEducation(): Boolean {
+    val stubId = getResourceId(ResourceType.ID, "reel_speedmaster_edu_stub")
+    if (stubId == -1L) return false
+
+    val stubType = "Landroid/view/ViewStub;"
+    methods("Shorts speed education stub binding") {
+        name("<init>")
+        literals(stubId)
+    }.all.forEach { target ->
+        val method = target.method
+        val code = method.instructions
+        val literalIndex = code.indexOfFirst { it.literal == stubId }
+        if (literalIndex < 0) return@forEach
+
+        // The binding is: const, findViewById, move-result-object, check-cast ViewStub, iput-object.
+        val find = code.getOrNull(literalIndex + 1)
+        val result = code.getOrNull(literalIndex + 2)
+        val cast = code.getOrNull(literalIndex + 3)
+        val store = code.getOrNull(literalIndex + 4)
+        val stubRegister = result?.regA ?: return@forEach
+        val field = store?.fieldRef ?: return@forEach
+        val isBinding = find?.methodRef?.let { it.name == "findViewById" && it.parameterTypes == listOf("I") } == true &&
+            find.invokeRegisters?.getOrNull(1) == code[literalIndex].regA &&
+            result.opcode == Opcode.MOVE_RESULT_OBJECT &&
+            cast?.opcode == Opcode.CHECK_CAST && cast.typeRef == stubType && cast.regA == stubRegister &&
+            store.opcode == Opcode.IPUT_OBJECT && store.regA == stubRegister &&
+            field.fieldType == stubType && field.definingClass == method.owner
+        if (!isBinding) return@forEach
+
+        // Verify the UI accepts an absent stub. Both layout implementations go through this binding.
+        val acceptsAbsentStub = klass(method.owner).classDef.methods.any { consumer ->
+            consumer.returnType == "V" && consumer.parameterTypes == listOf("Z") &&
+                consumer.instructions.windowed(3).any { (read, check, inflate) ->
+                    read.opcode == Opcode.IGET_OBJECT && read.fieldRef == field &&
+                        check.opcode == Opcode.IF_EQZ && check.regA == read.regA &&
+                        inflate.methodRef?.descriptor == "$stubType->inflate()Landroid/view/View;" &&
+                        inflate.invokeRegisters?.firstOrNull() == read.regA
+                }
+        }
+        if (!acceptsAbsentStub) return@forEach
+
+        method.insertInstructions(
+            literalIndex + 4,
+            buildInstructions {
+                invokeRange(Opcode.INVOKE_STATIC_RANGE, ShortsPatch.getShortsSpeedEducationStub.ref, stubRegister, 1)
+                moveResult(stubRegister, stubType)
+            },
+        )
+        return true
+    }
+
+    return false
+}
+
+/**
+ * Lets the extension hide rows of the Shorts three-dot menu.
+ *
+ * The menu rows come from the bottom sheet menu item builder. It reads the icon of a row and then its title,
+ * and returns an absent row if the title is null. The extension is given the title and the icon type of the row.
+ *
+ * Nothing is changed and false is returned if the builder does not have the expected shape.
+ */
+private fun hookShortsMenuItemFilter(): Boolean {
+    val builder = bottomSheetMenuItemBuilderFingerprint.method
+    val code = builder.instructions
+    val titleIndex = indexOfSpannedCharSequenceInstruction(builder)
+    // The icon is read by the call just before the title call: invoke-static, move-result-object.
+    if (titleIndex < 2 || code[titleIndex - 2].opcode != Opcode.INVOKE_STATIC ||
+        code[titleIndex - 1].opcode != Opcode.MOVE_RESULT_OBJECT ||
+        code[titleIndex + 1].opcode != Opcode.MOVE_RESULT_OBJECT
+    ) {
+        return false
+    }
+
+    val iconType = code[titleIndex - 2].methodRef?.returnType ?: return false
+    val iconRegister = code[titleIndex - 1].regA ?: return false
+    val titleRegister = code[titleIndex + 1].regA ?: return false
+    if (iconRegister == titleRegister || iconRegister > 15 || titleRegister > 15) return false
+
+    // The icon type number is the field that is read right before the icon type enum lookup.
+    val iconTypeFieldIndex = code.indexOfFirst {
+        it.opcode == Opcode.IGET && it.fieldRef?.let { field -> field.definingClass == iconType && field.fieldType == "I" } == true
+    }
+    if (iconTypeFieldIndex < 0 || code[iconTypeFieldIndex + 1].opcode != Opcode.INVOKE_STATIC) return false
+    val iconTypeField = code[iconTypeFieldIndex].fieldRef ?: return false
+
+    klass(iconType).apply {
+        classDef.addInterface(ShortsMenuItemPatch.MenuIcon.descriptor)
+        addMethod("patch_getIconType", "()I") { returnValue(thisObject.field(iconTypeField)) }
+    }
+
+    builder.insertInstructions(
+        titleIndex + 2,
+        buildInstructions {
+            invoke(Opcode.INVOKE_STATIC, ShortsMenuItemPatch.hideMenuItem.ref, listOf(iconRegister, titleRegister))
+            moveResult(titleRegister, "Ljava/lang/CharSequence;")
+        },
+    )
+    return true
+}
+
 internal val shortsAnimationPatch = patch {
     dependsOn(
         lottieAnimationViewHookPatch,
@@ -162,21 +347,10 @@ internal val shortsAnimationPatch = patch {
     )
 
     execute {
-        val hooks = if (is_19_34_or_greater)
-            mapOf(reelFeedbackLike to AnimationFeedbackPatch.setShortsLikeFeedback)
-        else
-            mapOf(
-                reelFeedbackLike to AnimationFeedbackPatch.setShortsLikeFeedback,
-                reelFeedbackPause to AnimationFeedbackPatch.setShortsPauseFeedback,
-                reelFeedbackPlay to AnimationFeedbackPatch.setShortsPlayFeedback,
-            )
-
-        hooks.forEach { (literal, hook) ->
-            reelFeedbackFingerprint.point { literal(literal) }
-                .next { checkCast(LOTTIE_ANIMATION_VIEW_CLASS_DESCRIPTOR) }
-                .captureAs("view")
-                .after { call(hook, capture("view")) }
-        }
+        reelFeedbackFingerprint.point { literal(reelFeedbackLike) }
+            .next { checkCast(LOTTIE_ANIMATION_VIEW_CLASS_DESCRIPTOR) }
+            .captureAs("view")
+            .after { call(AnimationFeedbackPatch.setShortsLikeFeedback, capture("view")) }
 
         val playFeedbackViewField = reelFeedbackFingerprint.feedbackViewField(reelFeedbackPlay)
         val pauseFeedbackViewField = reelFeedbackFingerprint.feedbackViewField(reelFeedbackPause)
@@ -197,16 +371,23 @@ internal val shortsAnimationPatch = patch {
                 ?.after { capture("feedbackId").assign(AnimationFeedbackPatch.getShortsLikeFeedbackId(capture("feedbackId"))) }
         }
 
+        // Both are always tried, even if one of them fails.
+        val isPauseHooked = hookFeedbackViewBindings(reelFeedbackPause, AnimationFeedbackPatch.setShortsPauseFeedback)
+        val isPlayHooked = hookFeedbackViewBindings(reelFeedbackPlay, AnimationFeedbackPatch.setShortsPlayFeedback)
+        isPlayPauseFeedbackHooked = isPauseHooked && isPlayHooked
+        if (!isPlayPauseFeedbackHooked) {
+            log.warn("Changing the Shorts Play & Pause button background is not supported on this YouTube version.")
+        }
+
         resources.copyResources(
             "youtube/shorts/feedback",
             "raw",
             "like_tap_feedback_cairo.json",
             "like_tap_feedback_heart.json",
             "like_tap_feedback_heart_tint.json",
-            "like_tap_feedback_hidden.json",
-            "pause_tap_feedback_hidden.json",
-            "play_tap_feedback_hidden.json"
+            "like_tap_feedback_hidden.json"
         )
+        addPlayPauseFeedbackOpacityVariants()
     }
 }
 
@@ -276,6 +457,10 @@ internal val shortsCustomActionsPatch = patch {
         addLithoFilter(SHORTS_PLAYER_FLYOUT_MENU_FILTER_CLASS_DESCRIPTOR)
 
         // endregion
+
+        if (is_21_04_or_greater && !hookShortsDownloadTarget()) {
+            log.warn("Could not bind the active Shorts reel for downloads on this YouTube version.")
+        }
 
         if (!is_19_02_or_greater) {
             return@execute
@@ -413,6 +598,7 @@ private fun reelLoopBehaviorLookups(reelEnumClass: String) = ReelPlaybackRepeatF
 
 internal val shortsAutoplayPatch = patch {
     dependsOn(
+        engagementPanelHookPatch,
         settingsPatch,
         versionCheckPatch,
     )
@@ -638,13 +824,27 @@ val shortsComponentPatch = patch(SHORTS_COMPONENTS.title) {
             settingArray += "SETTINGS: SHORTS_REPEAT_STATE_BACKGROUND"
         }
 
-        settingArray += if (is_19_34_or_greater && !is_20_18_or_greater) {
-            "SETTINGS: SHORTS_TIME_STAMP"
-        } else {
-            "SETTINGS: SHORTS_PLAY_PAUSE_BUTTON_BACKGROUND"
+        if (is_19_34_or_greater && !is_20_18_or_greater) {
+            settingArray += "SETTINGS: SHORTS_TIME_STAMP"
+        }
+
+        if (isPlayPauseFeedbackHooked) {
+            settingArray += "SETTINGS: SHORTS_PLAY_PAUSE_BUTTON_BACKGROUND"
         }
 
         if (!is_20_40_or_greater) settingArray += "SETTINGS: SHORTS_HIDE_TOOLBAR"
+
+        if (is_21_39_or_greater && hookShortsSpeedEducation()) {
+            settingArray += "SETTINGS: HIDE_SHORTS_SPEED_EDUCATION"
+        } else {
+            log.warn("Hiding the Shorts 2× tutorial is not supported on this YouTube version.")
+        }
+
+        if (hookShortsMenuItemFilter()) {
+            settingArray += "SETTINGS: SHORTS_MENU_ITEMS"
+        } else {
+            log.warn("Hiding Shorts menu items is not supported on this YouTube version.")
+        }
 
         // region patch for hide comments button (non-litho)
 
@@ -780,6 +980,8 @@ val shortsComponentPatch = patch(SHORTS_COMPONENTS.title) {
                     capture("mode").assign(ShortsButtonFilter.getNavigationBarMode(capture("mode")))
                 }
             }
+        } else {
+            log.warn("Restoring navigation below hidden Shorts preview comments requires YouTube 20.07 or newer.")
         }
 
         // endregion
@@ -800,6 +1002,8 @@ val shortsComponentPatch = patch(SHORTS_COMPONENTS.title) {
             }.points(block = containerView).forEach {
                 captureAs("view").after { ShortsButtonFilter.hideEmptyBottomActionBar(capture("view")) }
             }
+        } else {
+            log.warn("Collapsing the empty Shorts bottom action bar requires YouTube 20.51 or newer.")
         }
 
         // endregion

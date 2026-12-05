@@ -1,5 +1,5 @@
 /*
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
  *
@@ -402,6 +402,13 @@ public final class ShortsButtonFilter extends LazyBufferFilter {
                 new ByteArrayFilterGroup(
                         ShortsPlayerComponentsSettings.hideShortsShoppingButton,
                         "yt_outline_bag_"
+                ),
+                // Lens is hidden by itself, independent of the setting that hides all paused overlay buttons.
+                new ByteArrayFilterGroup(
+                        ShortsPlayerComponentsSettings.hideShortsLensButton,
+                        "yt_outline_google_lens_",
+                        "yt_outline_experimental_google_lens_",
+                        "yt_outline_lens_"
                 )
         );
 

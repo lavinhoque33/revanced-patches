@@ -8,6 +8,8 @@ package app.morphe.extension.youtube.patches;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
@@ -18,9 +20,12 @@ import android.graphics.Color;
 import android.graphics.Insets;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewStub;
 import android.view.Window;
 import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.widget.PopupMenu;
+import android.widget.TextView;
 
 import org.junit.Before;
 import app.reseam.runtime.Reseam;
@@ -39,8 +44,10 @@ import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.general.GeneralPatch;
 import app.morphe.extension.youtube.patches.general.NavigationButtonsPatch;
+import app.morphe.extension.youtube.patches.shorts.ShortsPatch;
 import app.morphe.extension.youtube.settings.GeneralNavigationBarSettings;
 import app.morphe.extension.youtube.settings.GeneralToolbarSettings;
+import app.morphe.extension.youtube.settings.ShortsPlayerComponentsSettings;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 34)
@@ -68,6 +75,7 @@ public class YouTubeChromeTest {
         BaseThemeUtils.setThemeDarkColor(DARK_COLOR);
         BaseThemeUtils.setIsDarkModeEnabled(false);
         GeneralToolbarSettings.hideToolbarMessagesButton.setValue(false);
+        ShortsPlayerComponentsSettings.hideShortsSpeedEducation.setValue(false);
         GeneralNavigationBarSettings.opaqueSystemNavigationBarLight.setValue(false);
         GeneralNavigationBarSettings.opaqueSystemNavigationBarDark.setValue(false);
         GeneralNavigationBarSettings.navigationBarStyle.setValue("DEFAULT");
@@ -101,6 +109,27 @@ public class YouTubeChromeTest {
             GeneralPatch.hideToolbarMessagesButton(Image.MESSAGE_BUBBLE_OVERLAP, rebuilt);
             assertTrue(rebuilt.isVisible());
         }
+    }
+
+    @Test
+    public void shortsSwitchSkipsInflationOfOnlyTheEducationStub() {
+        var app = RuntimeEnvironment.getApplication();
+        var reel = new FrameLayout(app);
+        var education = new ViewStub(app, android.R.layout.simple_list_item_1);
+        var indicator = new ViewStub(app, android.R.layout.simple_list_item_1);
+        reel.addView(education);
+        reel.addView(indicator);
+
+        assertSame(education, ShortsPatch.getShortsSpeedEducationStub(education));
+        ShortsPlayerComponentsSettings.hideShortsSpeedEducation.setValue(true);
+        assertNull(ShortsPatch.getShortsSpeedEducationStub(education));
+        assertSame("The tutorial stub remains an uninflated, gone placeholder", reel, education.getParent());
+        assertEquals(View.GONE, education.getVisibility());
+        assertTrue(indicator.inflate() instanceof TextView);
+
+        ShortsPlayerComponentsSettings.hideShortsSpeedEducation.setValue(false);
+        assertTrue(ShortsPatch.getShortsSpeedEducationStub(education).inflate() instanceof TextView);
+        assertNull(ShortsPatch.getShortsSpeedEducationStub(null));
     }
 
     @Test

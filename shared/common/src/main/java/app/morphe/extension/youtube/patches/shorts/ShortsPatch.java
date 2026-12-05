@@ -9,6 +9,7 @@ import static app.morphe.extension.shared.utils.Utils.hideViewUnderCondition;
 
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewStub;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -90,6 +91,14 @@ public class ShortsPatch {
     @Export
     public static void hideShortsCommentsButton(View view) {
         hideViewUnderCondition(ShortsPlayerComponentsActionButtonsSettings.hideShortsCommentsButton.getValue(), view);
+    }
+
+    /**
+     * Injection point. An absent education stub is already handled by the dedicated tutorial renderer.
+     */
+    @Export
+    public static ViewStub getShortsSpeedEducationStub(ViewStub original) {
+        return ShortsPlayerComponentsSettings.hideShortsSpeedEducation.getValue() ? null : original;
     }
 
     public static ViewGroup hideShortsInfoPanel(ViewGroup viewGroup) {

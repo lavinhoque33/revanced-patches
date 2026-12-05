@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <!-- Modified by lavinhoque33, 2026-12-05 -->
     <string name="settings_legacy_import_done">Morphe backup saved. Existing settings were kept.</string>
     <string name="about_copied">Copied</string>
     <string name="about_copy_debug">Copy debug info</string>
@@ -99,7 +99,7 @@ Limitations: Does not apply to comment replies"</string>
     <string name="glass_menus_dim_summary">How much the screen around a bottom sheet is darkened</string>
     <string name="glass_menus_opacity">Glass opacity</string>
     <string name="glass_menus_opacity_summary">How much the menu covers the blurred content (0 is clear, 100 is opaque)</string>
-    <string name="glass_menus_summary">Shows menus and bottom sheets as frosted glass, with the content behind them blurred on Android 12 and newer. Menus remain nearly opaque when neither system nor in-app blur is available</string>
+    <string name="glass_menus_summary">Show frosted menus on Android 12+ devices. The system blurs the picture behind a menu in real time when window blur is on, and the app blurs a copy of it when window blur is off. With Battery saver on, menus keep a plain, readable tint without blur.</string>
     <string name="gms_core_dialog_continue_text">"Continue"</string>
     <string name="gms_core_dialog_dismiss_text">"Don\'t show again"</string>
     <string name="gms_core_dialog_not_whitelisted_using_battery_optimizations_message">"GmsCore battery optimizations must be disabled to prevent issues\n\nDisabling battery optimizations for GmsCore will not negatively affect battery usage\n\nTap the continue button and allow optimization changes"</string>
@@ -410,8 +410,9 @@ If you are a YouTube Premium user, this setting may not be required"</string>
     <string name="glass_snackbars">Glass snack bars</string>
     <string name="glass_snackbars_summary">Show snack bars, such as Saved to Watch later, as frosted glass in the colors of the app theme.</string>
     <string name="glass_menus_video_tint">Video color tint</string>
-    <string name="glass_menus_video_tint_summary">Tint menus over a video, such as Shorts, with the colors of the video, and keep their text readable on bright scenes.</string>
+    <string name="glass_menus_video_tint_summary">Tint menus over a video, such as Shorts, with the colors of the video, and keep their text readable on bright scenes. When the system blurs the menu, the tint is set once, as the menu opens.</string>
     <string name="glass_menus_video_rate">Video glass update rate</string>
+    <string name="glass_menus_video_rate_summary">How closely the blurred picture and the tint follow a video when window blur is off and the app blurs a copy of it. With window blur on, the system blurs the video in real time and this setting is not used.</string>
     <string name="morphe_glass_menus_video_rate_entry_1">Real time (every frame, uses more battery)</string>
     <string name="morphe_glass_menus_video_rate_entry_2">Smooth (default)</string>
     <string name="morphe_glass_menus_video_rate_entry_3">Battery saver (every few seconds)</string>

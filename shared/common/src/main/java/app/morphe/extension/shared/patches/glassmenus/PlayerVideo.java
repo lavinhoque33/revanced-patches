@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-05.
  * Modified by lavinhoque33, 2026-12-04.
  * Written by lavinhoque33, 2026-11-30.
  */
@@ -54,6 +55,12 @@ final class PlayerVideo {
             if (id != 0) ids[count++] = id;
         }
         return Arrays.copyOf(ids, count);
+    }
+
+    /** True when a video plays in the window of {@code decor}, wherever it shows. */
+    static boolean isShown(View decor) {
+        Rect window = new Rect(0, 0, decor.getWidth(), decor.getHeight());
+        return find(decor, playerViewIds(decor.getContext()), window) != null;
     }
 
     /** The shown video that covers most of {@code sample}, or null when no video plays under it. */

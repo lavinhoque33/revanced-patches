@@ -1,5 +1,5 @@
 /*
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/5107
  *
@@ -39,6 +39,7 @@ import app.reseam.patch.klass
 private const val VIEW = "Landroid/view/View;"
 private const val FRAME_LAYOUT = "Landroid/widget/FrameLayout;"
 private const val POPUP_WINDOW = "Landroid/widget/PopupWindow;"
+private const val LIST_POPUP_WINDOW = "Landroid/widget/ListPopupWindow;"
 private val fragmentParams = arrayOf("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", "Landroid/os/Bundle;")
 
 private val addToPlaylistView = methods("Add to playlist view") {
@@ -54,6 +55,21 @@ private val popupWindowFlyouts = methods("Popup window flyouts") {
     calls { owner(POPUP_WINDOW); name("setOnDismissListener") }
 }.points {
     invokeVirtual { owner(POPUP_WINDOW); name("showAtLocation"); params(VIEW, "I", "I", "I") }
+}
+
+/**
+ * The dropdown of the Shorts header and the menus anchored to a view are shown as a ListPopupWindow: its gravity
+ * and anchor are set, and then it is shown. The sequence is small and close together in every version.
+ */
+private val listPopupWindowShows = methods("List popup window show") {
+    returns("V")
+    calls { owner(LIST_POPUP_WINDOW); name("setDropDownGravity"); params("I") }
+    calls { owner(LIST_POPUP_WINDOW); name("setAnchorView"); params(VIEW) }
+    calls { owner(LIST_POPUP_WINDOW); name("show"); params(); returns("V") }
+}.points {
+    invokeVirtual { owner(LIST_POPUP_WINDOW); name("setDropDownGravity"); params("I") }
+    then(within = 5) { invokeVirtual { owner(LIST_POPUP_WINDOW); name("setAnchorView"); params(VIEW) } }
+    then(within = 5) { invokeVirtual { owner(LIST_POPUP_WINDOW); name("show"); params(); returns("V") } }
 }
 
 private val gearController = methods("Landscape player gear controller") {
@@ -91,6 +107,22 @@ private fun PatchRuntime.hookLandscapePlayerSheets() {
     creator.after { GlassMenusPatch.markLandscapePlayerSheetView(result) }
 }
 
+/**
+ * The extension receives each list popup right after it is shown, when its list and the window around it exist but
+ * the first traversal has not drawn. A version that has no such call keeps its dropdown menus unchanged.
+ */
+private fun PatchRuntime.hookListPopupWindows() {
+    val shows = listPopupWindowShows.all
+    if (shows.isEmpty()) {
+        log.warn("Glass menus: list popup hook is unavailable; dropdown menus are unchanged.")
+        return
+    }
+
+    shows.forEach { show ->
+        show.captureArgumentAs("listPopup", 0).after { GlassMenusPatch.onListPopupWindow(capture("listPopup")) }
+    }
+}
+
 private val installed = RunList<Unit>()
 
 @Suppress("unused")
@@ -116,6 +148,7 @@ val glassMenusPatch = patch(YouTubePatchStrings.glassMenus) {
             it.captureArgumentAs("popup", 0).after { GlassMenusPatch.onPopupWindow(capture("popup")) }
         }
         hookLandscapePlayerSheets()
+        hookListPopupWindows()
         BottomUiContainerFingerprintMatch0.captureArgumentAs("snackbar", 1).after {
             SnackBarPatch.onSnackBarAdded(capture("snackbar"))
         }

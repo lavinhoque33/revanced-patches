@@ -8,7 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -44,6 +44,7 @@ package app.morphe.patches.youtube.layout.theme
 import app.morphe.extension.youtube.patches.theme.bindings.ThemePatch
 import app.morphe.extension.youtube.patches.utils.bindings.DrawableColorPatch
 import app.morphe.extension.shared.utils.bindings.Utils
+import app.morphe.patches.shared.canPrecompileLegacyThemes
 import app.morphe.patches.shared.layout.branding.addThemeSplashStyle
 import app.morphe.patches.shared.layout.branding.customBrandingSplashThemePatch
 import app.morphe.patches.shared.mainactivity.injectOnCreateMethodCall
@@ -200,10 +201,6 @@ private fun darkThemeColorWithStockAlpha(color: String, stockColor: String): Str
 }
 
 /**
- * Writes one precompiled palette variant. Foreground-disabled variants deliberately contain only
- * the active app background palette, so the opposite palette falls back to YouTube's stock
- * resources instead of inheriting a selected theme color.
- *//**
  * Writes one precompiled palette variant. Foreground-disabled variants deliberately contain only
  * the active app background palette, so the opposite palette falls back to YouTube's stock
  * resources instead of inheriting a selected theme color.
@@ -537,8 +534,10 @@ val themePatch = patch(THEME.title) {
         // the app's dark and light appearances. A day/night qualifier cannot be used here because
         // YouTube can force an appearance that differs from the device configuration. Keeping the
         // MCC synthetic prevents these variants from matching real mobile networks on Android 11+,
-        // where the runtime loader remains authoritative.
-        if (options[precompileLegacyThemesOption] == true) {
+        // where the runtime loader remains authoritative. Engines without an MCC writer skip them.
+        if (options[precompileLegacyThemesOption] == true &&
+            canPrecompileLegacyThemes("yt_white1", "mcc$PRECOMPILED_THEME_MCC-mnc001")
+        ) {
             val precompiledDarkThemeKeys = listOf("stock") + darkThemeKeys + PATCH_OPTION_THEME_KEY
             val precompiledLightThemeKeys = lightThemeKeys + PATCH_OPTION_THEME_KEY
             val precompiledThemePairCount =

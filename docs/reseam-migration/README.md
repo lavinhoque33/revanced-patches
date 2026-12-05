@@ -343,8 +343,11 @@ Ported:
 - **Local queue Next:** on 21.05+, the player and notification Next buttons play the local queue first.
 
 Decisions made during the port:
-- **Music Light theme:** gated off. Reseam 1.4.0 refuses the `mcc816` resource qualifier the theme needs. Stored or
-  imported `light` values are kept and read as the default.
+- **Music Light theme:** gated off. Reseam 1.4.0 can't write the `mcc816` resource qualifier the theme needs.
+  Stored or imported `light` values are kept and read as the default.
+- **Precompile legacy themes** (YouTube and Music patch option, off by default): skipped with a warning on Reseam
+  1.4.0 for the same reason, instead of failing the patch run. Android 8–10 then get the colors they get with the
+  option off. Both gates lift themselves once the engine can write MCC/MNC qualifiers.
 - **Shorts shelf filter:** the Shorts slice's version is used; it includes the Feed thumbnail classifier.
 - **Quality button and timestamp:** while the overlay quality button shows, the timestamp doesn't repeat the
   quality, and a tap on the timestamp uses YouTube's own action.

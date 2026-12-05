@@ -1,12 +1,14 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-05.
  * Modified by lavinhoque33, 2026-12-04.
  * Written by lavinhoque33, 2026-11-25.
  */
 
 package app.morphe.patches.music.layout.theme
 
+import app.morphe.patches.shared.supportsColorQualifiers
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.XmlElement
 import app.reseam.patch.resourceRef
@@ -118,16 +120,8 @@ private val lightSnackbar = listOf(
     "musicSnackbarActionColor" to ACCENT,
 )
 
-internal fun PatchRuntime.supportsMusicLightThemeResources(): Boolean = try {
-    // Query a known stock color without changing it. Presence isn't required; parsing the qualifier is.
-    resources.exists("color", "yt_black3", LIGHT_QUALIFIER)
-    true
-} catch (failure: Exception) {
-    if (failure.message?.contains("unsupported or out-of-order qualifier '$LIGHT_QUALIFIER'") != true) {
-        throw failure
-    }
-    false
-}
+internal fun PatchRuntime.supportsMusicLightThemeResources(): Boolean =
+    supportsColorQualifiers("yt_black3", LIGHT_QUALIFIER)
 
 internal fun PatchRuntime.addMusicLightThemeResources() {
     addLightColors()

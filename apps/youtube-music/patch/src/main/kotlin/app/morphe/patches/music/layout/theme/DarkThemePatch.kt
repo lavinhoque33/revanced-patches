@@ -8,7 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -59,6 +59,7 @@ import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
+import app.morphe.patches.shared.canPrecompileLegacyThemes
 import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.drawable.addDrawableColorHook
 import app.morphe.patches.shared.drawable.drawableColorHookPatch
@@ -263,8 +264,11 @@ val darkThemePatch = patch(DARK_THEME.title) {
         val precompiledDarkThemeResources = stockDarkThemeColors.filterKeys(::hasColor)
 
         // Android 8–10 have no public ResourcesLoader API. Precompile each fixed palette under
-        // a synthetic MCC qualifier, then select those concrete resources before inflation.
-        if (options[precompileLegacyThemesOption]) {
+        // a synthetic MCC qualifier, then select those concrete resources before inflation. Engines
+        // without an MCC writer skip them.
+        if (options[precompileLegacyThemesOption] &&
+            canPrecompileLegacyThemes("yt_black3", "mcc$PRECOMPILED_THEME_QUALIFIER_BASE")
+        ) {
             (listOf("stock") + darkThemeKeys).forEachIndexed { index, key ->
                 val selectedColor = if (key == "stock") null else precompiledDarkThemeColors[key]
                 precompiledDarkThemeResources.forEach { (stockName, stockColor) ->

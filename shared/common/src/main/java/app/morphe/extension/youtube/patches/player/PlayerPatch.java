@@ -1503,11 +1503,6 @@ public class PlayerPatch {
         }
     }
 
-    private static boolean useNativeTimestampQualityClick(View view) {
-        return VideoQualityDialogButton.replacesTimestampQuality(view)
-                && PlayerSeekbarSettings.appendTimeStampInformationType.getValue();
-    }
-
     /**
      * Delays the menu until a single tap is confirmed. A second tap cancels the menu
      * and invokes YouTube's original action to toggle elapsed and remaining time.
@@ -1516,6 +1511,12 @@ public class PlayerPatch {
     static final class TimestampClickListener implements View.OnClickListener {
         // Main-thread view callbacks only. Weak values also avoid retaining a native listener's view graph.
         private static final Map<View, WeakReference<TimestampClickListener>> listeners = new WeakHashMap<>();
+
+        // Kept in this class: a call to PlayerPatch would run its view-dependent static initializer.
+        private static boolean useNativeTimestampQualityClick(View view) {
+            return VideoQualityDialogButton.replacesTimestampQuality(view)
+                    && PlayerSeekbarSettings.appendTimeStampInformationType.getValue();
+        }
 
         static void bind(View view, View.OnClickListener original, boolean enabled) {
             if (original == null || !enabled) {

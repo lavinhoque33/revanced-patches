@@ -172,6 +172,9 @@ public class VideoEffectCustomEffectsPreference extends Preference {
      */
     private void restoreDefaultEffects() {
         try {
+            // Restoring effects only adds them to the lists: the selected effect and Off stay as they are.
+            String selected = SharedYouTubeSettings.VIDEO_EFFECT.get();
+
             List<CustomEffect> effects = new ArrayList<>(VideoEffectsPatch.getCustomEffects());
             int insertIndex = 0;
             for (CustomEffect defaultEffect : VideoEffectEditor.getDefaultEffects()) {
@@ -183,6 +186,7 @@ public class VideoEffectCustomEffectsPreference extends Preference {
                 }
             }
             saveEffects(effects);
+            VideoEffectEditor.selectEffect(selected);
             showEffectsDialog();
         } catch (Exception ex) {
             Logger.printException(() -> "restoreDefaultEffects failure", ex);
@@ -217,13 +221,14 @@ public class VideoEffectCustomEffectsPreference extends Preference {
     }
 
     private void deleteEffect(String name) {
-        if (VideoEffectEditor.isSelected(name)) {
-            SharedYouTubeSettings.VIDEO_EFFECT.resetToDefault();
-        }
+        // Off if the deleted effect is selected, before the effect is missing in the lists.
+        String selected = VideoEffectEditor.isSelected(name) ? "" : SharedYouTubeSettings.VIDEO_EFFECT.get();
+        VideoEffectEditor.selectEffect(selected);
 
         List<CustomEffect> effects = new ArrayList<>(VideoEffectsPatch.getCustomEffects());
         effects.removeIf(effect -> effect.name.equals(name));
         saveEffects(effects);
+        VideoEffectEditor.selectEffect(selected);
     }
 
     /**

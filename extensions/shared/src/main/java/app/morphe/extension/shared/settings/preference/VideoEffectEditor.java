@@ -32,6 +32,8 @@ import java.util.List;
 
 import app.morphe.extension.shared.patches.VideoEffectsPatch;
 import app.morphe.extension.shared.patches.VideoEffectsPatch.CustomEffect;
+import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.Dim;
@@ -74,6 +76,23 @@ public final class VideoEffectEditor {
 
     static boolean isSelected(@Nullable String name) {
         return SharedYouTubeSettings.VIDEO_EFFECT.get().equals(name);
+    }
+
+    /**
+     * Selects an effect, or Off with an empty name. The saved value is set together with the setting,
+     * so a stale value of an effect that was selected before cannot come back after the effects changed.
+     */
+    static void selectEffect(String name) {
+        StringSetting setting = SharedYouTubeSettings.VIDEO_EFFECT;
+        setting.save(name);
+
+        if (!Setting.preferences.getString(setting.key, "").equals(name)) {
+            if (name.isEmpty()) {
+                Setting.preferences.removeKey(setting.key);
+            } else {
+                Setting.preferences.saveString(setting.key, name);
+            }
+        }
     }
 
     /**
@@ -208,10 +227,10 @@ public final class VideoEffectEditor {
             }
 
             // The name first, so the selected effect is never missing.
-            if (isSelected(originalName)) {
-                SharedYouTubeSettings.VIDEO_EFFECT.save(name);
-            }
+            boolean wasSelected = isSelected(originalName);
+            if (wasSelected) selectEffect(name);
             saveEffects(effects);
+            if (wasSelected) selectEffect(name);
 
             onClosed.run();
         } catch (Exception ex) {

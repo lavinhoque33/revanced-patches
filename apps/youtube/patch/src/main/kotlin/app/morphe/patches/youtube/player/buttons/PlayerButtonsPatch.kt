@@ -107,7 +107,7 @@ val playerButtonsPatch = patch(HIDE_PLAYER_BUTTONS.title) {
         if (is_20_28_or_greater) {
             if (is_21_30_or_greater) {
                 inlinedFeatureFlagReads(CAST_BUTTON_PLAYER_FEATURE_FLAG).all
-                    .filter { point -> point.method.instructions.none { it.literal == CAST_BUTTON_ACTION_FEATURE_FLAG } }
+                    .filter { point -> point.method.method.instructions.none { it.literal == CAST_BUTTON_ACTION_FEATURE_FLAG } }
                     .forEach { point -> point.overrideResult { PlayerCastButtonPatch.getCastButtonOverride(it) } }
             } else {
                 val playerGetter = CastButtonPlayerFeatureFlagFingerprintMatch0.method

@@ -17,6 +17,7 @@ import app.morphe.extension.youtube.settings.PlayerMiniplayerSettings
 import app.morphe.extension.youtube.patches.player.bindings.LegacyMiniplayerOverlayButton
 import app.morphe.extension.youtube.patches.player.bindings.MinimalMiniplayerPatch
 import app.morphe.extension.youtube.patches.player.bindings.MiniplayerPatch
+import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.insertLiteralOverride
 import app.morphe.patches.shared.overrideFeatureFlag
 import app.morphe.patches.shared.overrideResult

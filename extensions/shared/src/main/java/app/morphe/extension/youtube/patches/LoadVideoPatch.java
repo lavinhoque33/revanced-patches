@@ -5,6 +5,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-24
+ * Modified by lavinhoque33, 2026-12-05
  */
 
 package app.morphe.extension.youtube.patches;
@@ -79,8 +80,9 @@ public final class LoadVideoPatch {
     }
 
     /**
-     * Starts a video by handing the watch intent to the running activity,
-     * which does not need the app to be on screen.
+     * Starts a video by handing the watch intent to the running activity, which can be stopped, as when the app is
+     * in the background. YouTube plays a request only while its activity is started, so the patched dispatcher is
+     * told to play this one at once, see {@link BackgroundVideoStartPatch}.
      */
     public static boolean deliverVideoIntentInProcess(String videoId) {
         try {
@@ -90,7 +92,8 @@ public final class LoadVideoPatch {
                 return false;
             }
 
-            mainActivity.patch_onNewIntent(createWatchIntent(activity, playerInterface, videoId));
+            Intent intent = createWatchIntent(activity, playerInterface, videoId);
+            BackgroundVideoStartPatch.deliverIntent(() -> mainActivity.patch_onNewIntent(intent));
             return true;
         } catch (Exception ex) {
             Logger.printException(() -> "deliverVideoIntentInProcess failure", ex);

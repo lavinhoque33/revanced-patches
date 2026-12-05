@@ -13,6 +13,15 @@
   with YouTube 20.51 and newer and is skipped on older versions.
   ([#132](https://github.com/lavinhoque33/revanced-patches/issues/132))
 
+### Bug Fixes
+
+* **YouTube – Add to queue:** With **Premium-style queue** on and the app in the background, **Next** in the media
+  notification or the media controls of a headset or the lock screen, and the end of a video, now play the next
+  queued video. Before, the queued video was taken from the queue but never played, and playback stayed on the
+  current video. A queued video the player does not load in the background is put back at the start of the
+  queue. If the player cannot start a video in the background, which the patching log warns about, Next plays
+  YouTube's own next video and keeps the queue.
+
 ## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
 
 ### Features

@@ -20,6 +20,7 @@ import app.morphe.extension.youtube.patches.dearrow.DeArrowPatch;
 import app.morphe.extension.youtube.patches.player.MiniplayerPatch.MiniplayerType;
 import app.morphe.extension.youtube.patches.player.MiniplayerPatch;
 import app.morphe.extension.youtube.patches.utils.PatchStatus;
+import app.morphe.extension.youtube.patches.utils.PlayerControlsPatch;
 import app.morphe.extension.youtube.patches.voiceovertranslation.TranscriptTranslator;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeOverlayStyle;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeZoneAction;
@@ -175,6 +176,8 @@ public final class RowAvailability {
             case "revanced_navigation_bar_animations" -> !GeneralNavigationBarSettings.hideNavigationBar.getValue();
             case "revanced_navigation_bar_order" -> !GeneralNavigationBarSettings.hideNavigationBar.getValue();
             case "revanced_overlay_button_gemini_summarize_api_key" -> GeminiSettings.overlayButtonGemini.getValue() || GeminiSettings.shortsCustomActionsGemini.getValue() || GeminiSettings.geminiSettingsSearch.getValue();
+            case "revanced_overlay_buttons_change_top" -> PlayerControlsPatch.restoreOldPlayerButtons();
+            case "revanced_overlay_buttons_margin" -> PlayerControlsPatch.restoreOldPlayerButtons();
             case "revanced_playback_audio_time_stretching" -> VideoPlaybackSpeedSettings.enableCustomPlaybackSpeed.getValue() && VideoPlaybackSpeedSettings.enablePlaybackAudioPitch.getValue();
             case "revanced_shorts_custom_actions_speed_dialog" -> speedDialogAvailable();
             case "revanced_shorts_play_pause_button_background_opacity" -> !ShortsPlayerComponentsAnimationFeedbackSettings.hideShortsPlayPauseButtonBackground.getValue();
@@ -189,19 +192,24 @@ public final class RowAvailability {
             case "revanced_swipe_haptic_feedback" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_horizontal_zone" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_lowest_value_enable_auto_brightness" -> anyZone(a -> a == SwipeZoneAction.BRIGHTNESS, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
+            case "revanced_swipe_overlay_background_color" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_overlay_background_opacity" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
-            case "revanced_swipe_overlay_progress_brightness_color" -> anyZone(a -> a == SwipeZoneAction.BRIGHTNESS, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone) && !SettingValues.enumValue(SwipeControlsSettings.swipeOverlayStyle, SwipeOverlayStyle.class).isLegacy();
-            case "revanced_swipe_overlay_progress_seek_color" -> anyZone(a -> a == SwipeZoneAction.SEEK, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone) && !SettingValues.enumValue(SwipeControlsSettings.swipeOverlayStyle, SwipeOverlayStyle.class).isLegacy();
-            case "revanced_swipe_overlay_progress_speed_color" -> anyZone(a -> a == SwipeZoneAction.SPEED, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone) && !SettingValues.enumValue(SwipeControlsSettings.swipeOverlayStyle, SwipeOverlayStyle.class).isLegacy();
-            case "revanced_swipe_overlay_progress_volume_color" -> anyZone(a -> a == SwipeZoneAction.VOLUME, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone) && !SettingValues.enumValue(SwipeControlsSettings.swipeOverlayStyle, SwipeOverlayStyle.class).isLegacy();
+            case "revanced_swipe_overlay_foreground_color" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
+            case "revanced_swipe_overlay_progress_brightness_color" -> progressColorAvailable(SwipeZoneAction.BRIGHTNESS);
+            case "revanced_swipe_overlay_progress_seek_color" -> progressColorAvailable(SwipeZoneAction.SEEK);
+            case "revanced_swipe_overlay_progress_speed_color" -> progressColorAvailable(SwipeZoneAction.SPEED);
+            case "revanced_swipe_overlay_progress_volume_color" -> progressColorAvailable(SwipeZoneAction.VOLUME);
             case "revanced_swipe_overlay_style" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_overlay_timeout" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
+            case "revanced_swipe_portrait" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_press_to_engage" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_save_and_restore_brightness" -> anyZone(a -> a == SwipeZoneAction.BRIGHTNESS, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_seek_distance" -> anyZone(a -> a == SwipeZoneAction.SEEK, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
+            case "revanced_swipe_side_overlay_style" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone);
             case "revanced_swipe_speed_distance" -> anyZone(a -> a == SwipeZoneAction.SPEED, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_text_overlay_size" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_threshold" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
+            case "revanced_swipe_top_bottom_overlay_style" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_vertical_zone" -> anyZone(a -> a != SwipeZoneAction.OFF, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone);
             case "revanced_swipe_volume_distance" -> anyZone(a -> a == SwipeZoneAction.VOLUME, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
             case "revanced_swipe_volumes_sensitivity" -> anyZone(a -> a == SwipeZoneAction.VOLUME, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone);
@@ -219,6 +227,29 @@ public final class RowAvailability {
         }
         return false;
     }
+
+    /**
+     * A progress color needs an overlay that draws a progress bar for a side or an edge that has the action.
+     */
+    private static boolean progressColorAvailable(SwipeZoneAction action) {
+        return (isAssigned(action, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone)
+                && usesProgress(SwipeControlsSettings.swipeSideOverlayStyle))
+                || (isAssigned(action, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone)
+                && usesProgress(SwipeControlsSettings.swipeTopBottomOverlayStyle));
+    }
+
+    private static boolean isAssigned(SwipeZoneAction action, ChoiceValue... zones) {
+        return anyZone(zone -> zone == action, zones);
+    }
+
+    private static boolean usesProgress(ChoiceValue axisStyle) {
+        SwipeOverlayStyle style = SettingValues.enumValue(axisStyle, SwipeOverlayStyle.class);
+        if (style == SwipeOverlayStyle.FOLLOW_DEFAULT) {
+            style = SettingValues.enumValue(SwipeControlsSettings.swipeOverlayStyle, SwipeOverlayStyle.class);
+        }
+        return !style.isLegacy();
+    }
+
     /**
      * The Shorts speed dialog needs the Video playback patch. Without it RVX also turned the
      * action off each time settings opened.

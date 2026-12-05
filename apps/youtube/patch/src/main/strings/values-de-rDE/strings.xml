@@ -36,9 +36,6 @@
     <string name="miniplayer">"Miniplayer"</string>
     <string name="open_links_externally">"Öffne Links extern"</string>
     <string name="overlay_buttons">"Overlay-Schaltfläche"</string>
-    <string name="overlay_buttons_bottom_margin_default">Standard</string>
-    <string name="overlay_buttons_icon_type_bold">Fett</string>
-    <string name="overlay_buttons_icon_type_thin">Dünn</string>
     <string name="override_youtube_music_buttons">"YouTube-Music-Schaltfläche überschreiben"</string>
     <string name="playback_in_feeds">"Wiedergabe in Feeds"</string>
     <string name="preferred_caption_language">"Bevorzugte Untertitelsprache"</string>

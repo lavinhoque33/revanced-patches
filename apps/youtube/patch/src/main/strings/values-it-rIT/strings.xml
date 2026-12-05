@@ -38,9 +38,6 @@
     <string name="miniplayer">"Riproduttore minimizzato"</string>
     <string name="open_links_externally">"Apri i collegamenti esternamente"</string>
     <string name="overlay_buttons">"Pulsanti in sovrapposizione"</string>
-    <string name="overlay_buttons_bottom_margin_default">Predefinita</string>
-    <string name="overlay_buttons_icon_type_bold">Grassetto</string>
-    <string name="overlay_buttons_icon_type_thin">Sottile</string>
     <string name="override_youtube_music_buttons">"Sovrascrivi i pulsanti di YouTube Music"</string>
     <string name="playback_in_feeds">"Riproduzione nei feed"</string>
     <string name="potoken_provider">"Fornitore PoToken"</string>

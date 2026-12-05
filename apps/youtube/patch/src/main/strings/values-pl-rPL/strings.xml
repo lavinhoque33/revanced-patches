@@ -42,9 +42,6 @@
     <string name="open_channel_of_live_avatar">"Otwórz kanał z awatara transmisji na żywo"</string>
     <string name="open_links_externally">"Zewnętrzna przeglądarka"</string>
     <string name="overlay_buttons">"Przyciski w odtwarzaczu"</string>
-    <string name="overlay_buttons_bottom_margin_default">Domyślna</string>
-    <string name="overlay_buttons_icon_type_bold">Pogrubiony</string>
-    <string name="overlay_buttons_icon_type_thin">Cienki</string>
     <string name="override_youtube_music_buttons">"Zastąp przyciski YouTube Music"</string>
     <string name="playback_in_feeds">"Odtwarzanie w kanałach"</string>
     <string name="potoken_provider">"Dostawca PoTokena"</string>

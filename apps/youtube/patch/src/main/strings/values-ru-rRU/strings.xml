@@ -38,9 +38,6 @@
     <string name="miniplayer">"Мини-плеер"</string>
     <string name="open_links_externally">"Открывать внешние ссылки"</string>
     <string name="overlay_buttons">"Компоненты в плеере"</string>
-    <string name="overlay_buttons_bottom_margin_default">По умолчанию</string>
-    <string name="overlay_buttons_icon_type_bold">Жирный</string>
-    <string name="overlay_buttons_icon_type_thin">Тонкий</string>
     <string name="override_youtube_music_buttons">"Переопределить кнопки YouTube Music"</string>
     <string name="playback_in_feeds">"Воспроизведение в ленте"</string>
     <string name="potoken_provider">"PoToken провайдер"</string>

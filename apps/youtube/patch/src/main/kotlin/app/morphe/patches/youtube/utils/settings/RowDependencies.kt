@@ -144,6 +144,7 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(FeedVideoActionsSettings.overlayButtonLoopSegmentMarkerSize, FeedVideoActionsSettings.overlayButtonLoopSegmentSeekbar)
     enabledWhile(FeedVideoActionsSettings.overlayButtonPlayAllType, FeedVideoActionsSettings.overlayButtonPlayAll)
     enabledWhile(FeedVideoActionsSettings.overlayButtonSpeedDialogType, FeedVideoActionsSettings.overlayButtonSpeedDialog)
+    enabledWhile(FeedVideoActionsSettings.overlayButtonVideoQualityResolution, FeedVideoActionsSettings.overlayButtonVideoQuality)
     enabledWhile(GeneralOverrideButtonsSettings.overrideVideoDownloadButtonQueueManager, GeneralOverrideButtonsSettings.overrideVideoDownloadButton)
     enabledWhile(VideoPlaybackSpeedSettings.rememberPlaybackSpeedLastSelectedToast, VideoPlaybackSpeedSettings.rememberPlaybackSpeedLastSelected)
     enabledWhile(VideoPlaybackSpeedSettings.rememberPlaybackSpeedShortsLastSelectedToast, VideoPlaybackSpeedSettings.rememberPlaybackSpeedShortsLastSelected)
@@ -394,6 +395,12 @@ internal fun enableRowsLikeRvx() {
     }
     onEnabled(GeneralSettings.themeColorChangeForeground) {
         returnValue(RowAvailability.isEnabled(string("morphe_theme_color_change_foreground")))
+    }
+    onEnabled(FeedVideoActionsSettings.overlayButtonsChangeTop) {
+        returnValue(RowAvailability.isEnabled(string("revanced_overlay_buttons_change_top")))
+    }
+    onEnabled(FeedVideoActionsSettings.overlayButtonsMargin) {
+        returnValue(RowAvailability.isEnabled(string("revanced_overlay_buttons_margin")))
     }
     onEnabled(SwipeControlsSettings.volumeBoost) {
         returnValue(RowAvailability.isEnabled(string("morphe_volume_boost")))
@@ -690,6 +697,21 @@ internal fun enableRowsLikeRvx() {
     }
     onEnabled(SwipeControlsSettings.swipeOverlayOpacity) {
         returnValue(RowAvailability.isEnabled(string("revanced_swipe_overlay_background_opacity")))
+    }
+    onEnabled(SwipeControlsSettings.swipeOverlayBackgroundColor) {
+        returnValue(RowAvailability.isEnabled(string("revanced_swipe_overlay_background_color")))
+    }
+    onEnabled(SwipeControlsSettings.swipeOverlayForegroundColor) {
+        returnValue(RowAvailability.isEnabled(string("revanced_swipe_overlay_foreground_color")))
+    }
+    onEnabled(SwipeControlsSettings.swipePortrait) {
+        returnValue(RowAvailability.isEnabled(string("revanced_swipe_portrait")))
+    }
+    onEnabled(SwipeControlsSettings.swipeSideOverlayStyle) {
+        returnValue(RowAvailability.isEnabled(string("revanced_swipe_side_overlay_style")))
+    }
+    onEnabled(SwipeControlsSettings.swipeTopBottomOverlayStyle) {
+        returnValue(RowAvailability.isEnabled(string("revanced_swipe_top_bottom_overlay_style")))
     }
     onEnabled(SwipeControlsSettings.swipeOverlayBrightnessColor) {
         returnValue(RowAvailability.isEnabled(string("revanced_swipe_overlay_progress_brightness_color")))

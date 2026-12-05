@@ -35,9 +35,6 @@
     <string name="hide_shortcuts_search">Sembunyikan Cari</string>
     <string name="hide_shortcuts_shorts">Sembunyikan Shorts</string>
     <string name="miniplayer">Pemutar mini</string>
-    <string name="overlay_buttons_bottom_margin_default">Bawaan</string>
-    <string name="overlay_buttons_icon_type_bold">Tebal</string>
-    <string name="overlay_buttons_icon_type_thin">Tipis</string>
     <string name="override_youtube_music_buttons">"Ganti tombol YouTube Music"</string>
     <string name="playback_in_feeds">"Pemutaran di feed"</string>
     <string name="potoken_provider">"Provider PoToken"</string>

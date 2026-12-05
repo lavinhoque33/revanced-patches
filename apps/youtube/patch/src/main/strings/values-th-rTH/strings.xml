@@ -30,9 +30,6 @@
     <string name="hide_player_buttons">ซ่อนปุ่มของโปรแกรมเล่น</string>
     <string name="hide_shortcuts_search">ซ่อนค้นหา</string>
     <string name="hide_shortcuts_shorts">ซ่อน Shorts</string>
-    <string name="overlay_buttons_bottom_margin_default">"ค่าเริ่มต้น"</string>
-    <string name="overlay_buttons_icon_type_bold">หนา</string>
-    <string name="overlay_buttons_icon_type_thin">บาง</string>
     <string name="override_youtube_music_buttons">"แทนที่ปุ่ม YouTube Music"</string>
     <string name="playback_in_feeds">"การเล่นในฟีด"</string>
     <string name="preferred_caption_language">"ภาษาคำบรรยายที่ต้องการ"</string>

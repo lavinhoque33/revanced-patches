@@ -28,9 +28,6 @@
     <string name="miniplayer">"Minilejátszó"</string>
     <string name="open_links_externally">"Linkek külső megnyitása"</string>
     <string name="overlay_buttons">"Átfedés gomb"</string>
-    <string name="overlay_buttons_bottom_margin_default">Alapértelmezett</string>
-    <string name="overlay_buttons_icon_type_bold">Félkövér</string>
-    <string name="overlay_buttons_icon_type_thin">Vékony</string>
     <string name="override_youtube_music_buttons">"A YouTube Music gombok felülbírálása"</string>
     <string name="playback_in_feeds">"Lejátszás a hírfolyamokban"</string>
     <string name="preferred_caption_language">"Feliratok előnyben részesített nyelve"</string>

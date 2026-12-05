@@ -38,9 +38,6 @@
     <string name="miniplayer">Mini oynatıcı</string>
     <string name="open_links_externally">"Bağlantıları harici olarak aç"</string>
     <string name="overlay_buttons">"Bindirme düğmesi"</string>
-    <string name="overlay_buttons_bottom_margin_default">Varsayılan</string>
-    <string name="overlay_buttons_icon_type_bold">Kalın</string>
-    <string name="overlay_buttons_icon_type_thin">İnce</string>
     <string name="override_youtube_music_buttons">"YouTube Music düğmelerini değiştir"</string>
     <string name="playback_in_feeds">"Akışlarda oynatma"</string>
     <string name="potoken_provider">"PoToken sağlayıcısı"</string>

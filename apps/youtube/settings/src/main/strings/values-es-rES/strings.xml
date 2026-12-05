@@ -2072,6 +2072,9 @@ Mantén pulsado para establecer la velocidad de reproducción en 1.0x"</string>
     <string name="overlay_button_speed_dialog_type_custom_modern">Personalizado (moderno)</string>
     <string name="overlay_button_speed_dialog_type_custom_no_theme">Personalizado (sin tema)</string>
     <string name="overlay_button_speed_dialog_type_youtube_legacy">YouTube heredado</string>
+    <string name="overlay_button_video_quality">Mostrar botón de calidad del vídeo</string>
+    <string name="revanced_overlay_button_video_quality_label">Calidad del vídeo</string>
+    <string name="overlay_button_video_quality_summary">Abre el menú de calidad del vídeo desde los controles del reproductor.</string>
     <string name="overlay_button_whitelist">Mostrar botón de lista blanca</string>
     <string name="overlay_button_whitelist_summary">"Toque para abrir el diálogo de la lista blanca
 Toque y mantenga presionado para abrir el diálogo de configuración de la lista blanca"</string>

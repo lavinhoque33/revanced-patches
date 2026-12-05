@@ -23,9 +23,6 @@
     <string name="glass_menus">תפריטי זכוכית</string>
     <string name="glass_menus_description">מוסיף תפריטים וחלוניות תחתונות במראה זכוכית חלבית ב-Android 12 ואילך</string>
     <string name="hide_shortcuts_shorts">הסתר Shorts</string>
-    <string name="overlay_buttons_bottom_margin_default">"ברירת מחדל"</string>
-    <string name="overlay_buttons_icon_type_bold">מודגש</string>
-    <string name="overlay_buttons_icon_type_thin">דק</string>
     <string name="override_youtube_music_buttons">"עקוף את לחצני YouTube Music"</string>
     <string name="playback_in_feeds">"השמעה בפידים"</string>
     <string name="preferred_caption_language">"שפת כתוביות מועדפת"</string>

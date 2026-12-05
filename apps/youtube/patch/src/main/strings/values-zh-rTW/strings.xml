@@ -38,9 +38,6 @@
     <string name="miniplayer">"最小化播放器"</string>
     <string name="open_links_externally">"在瀏覽器中開啟連結"</string>
     <string name="overlay_buttons">"畫面疊加按鈕"</string>
-    <string name="overlay_buttons_bottom_margin_default">預設</string>
-    <string name="overlay_buttons_icon_type_bold">粗體</string>
-    <string name="overlay_buttons_icon_type_thin">細體</string>
     <string name="override_youtube_music_buttons">"覆蓋 YouTube Music 按鈕"</string>
     <string name="playback_in_feeds">"動態消息中的播放"</string>
     <string name="preferred_caption_language">"偏好字幕語言"</string>

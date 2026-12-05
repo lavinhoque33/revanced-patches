@@ -38,9 +38,6 @@
     <string name="miniplayer">"المشغل المصغر"</string>
     <string name="open_links_externally">"فتح الروابط خارجيًا"</string>
     <string name="overlay_buttons">"زر الواجهة"</string>
-    <string name="overlay_buttons_bottom_margin_default">الوضع الافتراضي</string>
-    <string name="overlay_buttons_icon_type_bold">عريض</string>
-    <string name="overlay_buttons_icon_type_thin">نحيف</string>
     <string name="override_youtube_music_buttons">"تغيير وظيفة أزرار YouTube Music"</string>
     <string name="playback_in_feeds">"التشغيل في الخلاصات"</string>
     <string name="potoken_provider">"موفر رمز PoToken"</string>

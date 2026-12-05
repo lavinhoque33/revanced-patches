@@ -38,9 +38,6 @@
     <string name="miniplayer">"Miniplayer"</string>
     <string name="open_links_externally">"Abrir links no navegador"</string>
     <string name="overlay_buttons">"Botão de sobreposição"</string>
-    <string name="overlay_buttons_bottom_margin_default">Padrão</string>
-    <string name="overlay_buttons_icon_type_bold">Negrito</string>
-    <string name="overlay_buttons_icon_type_thin">Fino</string>
     <string name="override_youtube_music_buttons">"Substituir botões do YouTube Music"</string>
     <string name="playback_in_feeds">"Reprodução nos feeds"</string>
     <string name="potoken_provider">"Provedor PoToken"</string>

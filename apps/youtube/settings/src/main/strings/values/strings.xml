@@ -2171,15 +2171,39 @@ Tap and hold to reset playback speed to 1.0x. Tap and hold again to reset back t
     <string name="overlay_button_speed_dialog_type_custom_modern">Custom (Modern)</string>
     <string name="overlay_button_speed_dialog_type_custom_no_theme">Custom (No theme)</string>
     <string name="overlay_button_speed_dialog_type_youtube_legacy">YouTube legacy</string>
+    <string name="overlay_button_video_quality">Show video quality button</string>
+    <string name="revanced_overlay_button_video_quality_current">"Video quality: <xliff:g id="arg1">%1$d</xliff:g>p"</string>
+    <string name="revanced_overlay_button_video_quality_label">Video quality</string>
+    <string name="overlay_button_video_quality_resolution">Show exact resolution on the quality button</string>
+    <string name="overlay_button_video_quality_resolution_summary">Show a number such as 1080 instead of a label such as FHD.</string>
+    <string name="overlay_button_video_quality_summary">Show the current quality and tap to change it. Replaces the quality shortcut on the timestamp.</string>
     <string name="overlay_button_whitelist">Show whitelist button</string>
     <string name="overlay_button_whitelist_playback_speed">Overlay button whitelist playback speed</string>
     <string name="overlay_button_whitelist_sponsorblock">Overlay button whitelist sponsorblock</string>
     <string name="overlay_button_whitelist_summary">"Tap to open whitelist dialog
 Tap and hold to open whitelist setting dialog"</string>
+    <string name="overlay_buttons_change_top">Change top buttons</string>
+    <string name="overlay_buttons_change_top_summary">"Changes the settings, collapse and captions icons at the top of the player to the selected icon type
+
+Only for the old player button style, the new player keeps its own icons"</string>
+    <string name="overlay_buttons_icon_type">Overlay button icon type</string>
+    <string name="overlay_buttons_icon_type_entry_bold">Bold</string>
+    <string name="overlay_buttons_icon_type_entry_rounded">Rounded</string>
+    <string name="overlay_buttons_icon_type_entry_thin">Thin</string>
+    <string name="overlay_buttons_icon_type_summary">Changes the design of the overlay button icons, and of the fullscreen, repeat and shuffle icons of the player</string>
+    <string name="overlay_buttons_margin">Bottom margin</string>
+    <string name="overlay_buttons_margin_entry_default">Default</string>
+    <string name="overlay_buttons_margin_entry_minimum">Minimum</string>
+    <string name="overlay_buttons_margin_entry_wider">Wider</string>
+    <string name="overlay_buttons_margin_summary">"The space below the overlay buttons and the timestamp
+
+Only for the old player button style, the new player has no space to change"</string>
     <string name="overlay_buttons_max_landscape">Max buttons in landscape</string>
     <string name="overlay_buttons_max_landscape_summary">Maximum number of overlay buttons to show in landscape mode (excluding Fullscreen button). Enter 0 to hide all\n\nSwipe horizontally to reveal any buttons exceeding this limit</string>
     <string name="overlay_buttons_max_portrait">Max buttons in portrait</string>
     <string name="overlay_buttons_max_portrait_summary">Maximum number of overlay buttons to show in portrait mode (excluding Fullscreen button). Enter 0 to hide all\n\nSwipe horizontally to reveal any buttons exceeding this limit</string>
+    <string name="overlay_buttons_wider_space">Wider between-buttons space</string>
+    <string name="overlay_buttons_wider_space_summary">Adds more space between the overlay buttons, to prevent pressing the wrong one</string>
     <string name="override_play_next_in_queue">Override Play next in queue</string>
     <string name="override_play_next_in_queue_summary">Play next in queue opens the RVX queue manager</string>
     <string name="override_play_next_in_queue_summary_off">"Play next in queue uses YouTube\'s native queue"</string>
@@ -3290,8 +3314,12 @@ Adjust brightness by swiping vertically on the left side of the screen"</string>
     <string name="swipe_magnitude_threshold_summary">The amount of threshold for swipe to occur</string>
     <string name="swipe_navigation">Swipe to switch navigation tabs</string>
     <string name="swipe_navigation_summary">Swipe left or right anywhere on the screen to switch between visible navigation items, including custom tabs</string>
+    <string name="swipe_overlay_background_color">Swipe overlay background color</string>
+    <string name="swipe_overlay_background_color_summary">Choose the background color. Use the opacity slider to adjust transparency.</string>
     <string name="swipe_overlay_brightness_color">Swipe overlay brightness color</string>
     <string name="swipe_overlay_brightness_color_summary">The color of the progress bar for brightness controls</string>
+    <string name="swipe_overlay_foreground_color">Swipe overlay foreground color</string>
+    <string name="swipe_overlay_foreground_color_summary">Color of text and icons, not progress bars.</string>
     <string name="swipe_overlay_opacity">Swipe overlay background opacity</string>
     <string name="swipe_overlay_opacity_summary">Opacity value between 0-100</string>
     <string name="swipe_overlay_seek_color">Swipe overlay seek color</string>
@@ -3301,7 +3329,9 @@ Adjust brightness by swiping vertically on the left side of the screen"</string>
     <string name="swipe_overlay_style">Swipe overlay style</string>
     <string name="swipe_overlay_style_circular">Circular overlay</string>
     <string name="swipe_overlay_style_circular_minimal">Circular overlay (minimal)</string>
+    <string name="swipe_overlay_style_follow_default">Use default overlay style</string>
     <string name="swipe_overlay_style_horizontal">Horizontal overlay</string>
+    <string name="swipe_overlay_style_horizontal_center">Horizontal overlay (center)</string>
     <string name="swipe_overlay_style_horizontal_minimal_center">Horizontal overlay (minimal - center)</string>
     <string name="swipe_overlay_style_horizontal_minimal_top">Horizontal overlay (minimal - top)</string>
     <string name="swipe_overlay_style_legacy">Legacy overlay</string>
@@ -3313,6 +3343,10 @@ Adjust brightness by swiping vertically on the left side of the screen"</string>
     <string name="swipe_overlay_timeout_summary">The amount of milliseconds the overlay is visible</string>
     <string name="swipe_overlay_volume_color">Swipe overlay volume color</string>
     <string name="swipe_overlay_volume_color_summary">The color of the progress bar for volume controls</string>
+    <string name="swipe_portrait">Swipe controls in portrait</string>
+    <string name="swipe_portrait_summary">Swipe controls also work inside the portrait watch player while its controls are hidden</string>
+    <string name="swipe_portrait_summary_off">"Swipe controls are available only in fullscreen"</string>
+    <string name="swipe_portrait_summary_on">"Swipe controls also work inside the portrait watch player while its controls are hidden"</string>
     <string name="swipe_press_to_engage">Enable press to swipe gesture</string>
     <string name="swipe_press_to_engage_summary">Press to swipe is enabled</string>
     <string name="swipe_press_to_engage_summary_off">"Press to swipe is disabled"</string>
@@ -3333,6 +3367,7 @@ Adjust brightness by swiping vertically on the left side of the screen"</string>
     <string name="swipe_seek_summary">"Fullscreen seek swipe is enabled
 
 Seek the video by swiping horizontally on the top half of the screen"</string>
+    <string name="swipe_side_overlay_style">Left and right edge overlay style</string>
     <string name="swipe_speed">Enable speed gesture</string>
     <string name="swipe_speed_distance">Speed distance</string>
     <string name="swipe_speed_distance_summary">The amount of pixels to swipe to change the video speed. Lower values make the speed change faster, higher values make it slower (1-1000)</string>
@@ -3341,6 +3376,7 @@ Seek the video by swiping horizontally on the top half of the screen"</string>
 Adjust speed by swiping horizontally on the bottom half of the screen"</string>
     <string name="swipe_switch_speed_and_seek">Switch speed and seek gestures</string>
     <string name="swipe_switch_speed_and_seek_summary">The speed swipe gesture zone is at the top, the seek zone is at the bottom</string>
+    <string name="swipe_top_bottom_overlay_style">Top and bottom edge overlay style</string>
     <string name="swipe_top_zone">Top swipe gesture</string>
     <string name="swipe_top_zone_brightness">Brightness</string>
     <string name="swipe_top_zone_off">Off</string>

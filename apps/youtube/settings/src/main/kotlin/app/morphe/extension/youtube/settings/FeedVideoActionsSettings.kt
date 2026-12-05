@@ -219,6 +219,56 @@ object FeedVideoActionsSettings : SettingsGroup(YouTubeSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("revanced_overlay_buttons_max_landscape"),
         )
+    val overlayButtonsIconType by
+        choice(
+            default = "ROUNDED",
+            choices =
+                listOf(
+                    Choice("BOLD", YouTubeSettingsStrings.overlayButtonsIconTypeEntryBold),
+                    Choice("ROUNDED", YouTubeSettingsStrings.overlayButtonsIconTypeEntryRounded),
+                    Choice("THIN", YouTubeSettingsStrings.overlayButtonsIconTypeEntryThin),
+                ),
+            key = "revanced_overlay_buttons_icon_type",
+            icon = PreferenceIcons.icon("revanced_overlay_buttons_icon_type"),
+        )
+    val overlayButtonsChangeTop by
+        toggle(
+            default = true,
+            key = "revanced_overlay_buttons_change_top",
+            icon = PreferenceIcons.icon("revanced_overlay_buttons_change_top"),
+        )
+    val overlayButtonsMargin by
+        choice(
+            default = "DEFAULT",
+            choices =
+                listOf(
+                    Choice("DEFAULT", YouTubeSettingsStrings.overlayButtonsMarginEntryDefault),
+                    Choice("MINIMUM", YouTubeSettingsStrings.overlayButtonsMarginEntryMinimum),
+                    Choice("WIDER", YouTubeSettingsStrings.overlayButtonsMarginEntryWider),
+                ),
+            key = "revanced_overlay_buttons_margin",
+            icon = PreferenceIcons.icon("revanced_overlay_buttons_margin"),
+        )
+    val overlayButtonsWiderSpace by
+        toggle(
+            default = false,
+            key = "revanced_overlay_buttons_wider_space",
+            icon = PreferenceIcons.icon("revanced_overlay_buttons_wider_space"),
+        )
+    val overlayButtonVideoQuality by
+        toggle(
+            default = false,
+            key = "revanced_overlay_button_video_quality",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_overlay_button_video_quality"),
+        )
+    val overlayButtonVideoQualityResolution by
+        toggle(
+            default = false,
+            key = "revanced_overlay_button_video_quality_resolution",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_overlay_button_video_quality_resolution"),
+        )
     val overlayButtonWhitelistSponsorblock by
         text(default = "", key = "revanced_overlay_button_whitelist_sponsorblock")
     val overlayButtonWhitelistPlaybackSpeed by

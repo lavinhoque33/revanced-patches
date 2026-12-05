@@ -22,9 +22,6 @@
     <string name="glass_menus">Şüşə menyular</string>
     <string name="glass_menus_description">Android 12 və daha yeni versiyalarda buzlu şüşə effektli menyular və alt panellər əlavə edir</string>
     <string name="hide_shortcuts_shorts">Shorts-u Gizlət</string>
-    <string name="overlay_buttons_bottom_margin_default">"İlkin"</string>
-    <string name="overlay_buttons_icon_type_bold">Qalın</string>
-    <string name="overlay_buttons_icon_type_thin">Nazik</string>
     <string name="override_youtube_music_buttons">"YouTube Music düymələrini nəzərə alma"</string>
     <string name="playback_in_feeds">"Axınlarda oynatma"</string>
     <string name="preferred_caption_language">"Üstünlük verilmiş titr dili"</string>

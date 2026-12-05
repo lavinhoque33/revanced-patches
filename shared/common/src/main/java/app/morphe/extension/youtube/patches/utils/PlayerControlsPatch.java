@@ -256,7 +256,7 @@ public class PlayerControlsPatch {
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    private static boolean restoreOldPlayerButtons() {
+    public static boolean restoreOldPlayerButtons() {
         return PlayerButtonsSettings.restoreOldPlayerButtons.getValue()
                 || !ExtendedUtils.IS_20_31_OR_GREATER
                 || ExtendedUtils.isSpoofingToLessThan("20.31.00");

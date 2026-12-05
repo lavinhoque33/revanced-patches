@@ -21,9 +21,6 @@
     <string name="glass_menus">গ্লাস মেনু</string>
     <string name="glass_menus_description">Android 12 এবং পরবর্তী সংস্করণে ফ্রস্টেড গ্লাসের মতো মেনু ও নিচের প্যানেল যোগ করে।</string>
     <string name="hide_shortcuts_shorts">Shorts লুকান</string>
-    <string name="overlay_buttons_bottom_margin_default">"ডিফল্ট"</string>
-    <string name="overlay_buttons_icon_type_bold">বোল্ড</string>
-    <string name="overlay_buttons_icon_type_thin">পাতলা</string>
     <string name="override_youtube_music_buttons">"ইউটিউব মিউজিক বোতামগুলি প্রতিস্থাপন করুন"</string>
     <string name="playback_in_feeds">"ফিডে প্লেব্যাক"</string>
     <string name="preferred_caption_language">"পছন্দের ক্যাপশন ভাষা"</string>

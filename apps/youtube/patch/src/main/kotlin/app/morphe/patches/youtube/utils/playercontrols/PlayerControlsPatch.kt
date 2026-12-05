@@ -11,6 +11,8 @@ import app.morphe.extension.youtube.patches.overlaybutton.bindings.GeminiButton
 import app.morphe.extension.youtube.patches.overlaybutton.bindings.GoogleVoiceOverTranslationButton
 import app.morphe.extension.youtube.patches.overlaybutton.bindings.LoopSegmentButton
 import app.morphe.extension.youtube.patches.overlaybutton.bindings.MuteVolumeButton
+import app.morphe.extension.youtube.patches.overlaybutton.bindings.OverlayButtonsLayout
+import app.morphe.extension.youtube.patches.overlaybutton.bindings.VideoQualityDialogButton
 import app.morphe.extension.youtube.patches.overlaybutton.bindings.PlayAllButton
 import app.morphe.extension.youtube.patches.overlaybutton.bindings.PlaybackSpeedDialogButton
 import app.morphe.extension.youtube.patches.overlaybutton.bindings.VoiceOverTranslationButton
@@ -186,6 +188,8 @@ private val controlOrder = listOf(
     VideoDelayDialogButton.setVisibility,
     VoiceOverTranslationButton.setVisibility,
     WhitelistButton.setVisibility,
+    VideoQualityDialogButton.setVisibility,
+    OverlayButtonsLayout.setVisibility,
     FullscreenVideoScaleButton.setVisibility,
     PictureinPictureButton.setVisibility,
     ReloadVideoButton.setVisibility,

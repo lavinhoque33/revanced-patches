@@ -37,9 +37,6 @@
     <string name="miniplayer">"迷你播放器"</string>
     <string name="open_links_externally">"外部打开链接"</string>
     <string name="overlay_buttons">"叠加层按钮"</string>
-    <string name="overlay_buttons_bottom_margin_default">默认</string>
-    <string name="overlay_buttons_icon_type_bold">粗体</string>
-    <string name="overlay_buttons_icon_type_thin">细体</string>
     <string name="override_youtube_music_buttons">"覆盖 YouTube Music 按钮"</string>
     <string name="playback_in_feeds">"在信息流中播放"</string>
     <string name="preferred_caption_language">"首选字幕语言"</string>

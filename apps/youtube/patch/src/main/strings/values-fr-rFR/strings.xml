@@ -38,9 +38,6 @@
     <string name="miniplayer">"Mini Lecteur"</string>
     <string name="open_links_externally">"Ouvrir les liens en externe"</string>
     <string name="overlay_buttons">"Ajouts de boutons"</string>
-    <string name="overlay_buttons_bottom_margin_default">Par défaut</string>
-    <string name="overlay_buttons_icon_type_bold">Gras</string>
-    <string name="overlay_buttons_icon_type_thin">Fin</string>
     <string name="override_youtube_music_buttons">"Remplacer les boutons \'YouTube Music\'"</string>
     <string name="playback_in_feeds">"Lecture dans les flux"</string>
     <string name="potoken_provider">"fournisseur PoToken"</string>

@@ -28,9 +28,6 @@
     <string name="miniplayer">"Ελαχιστοποιημένη οθόνη αναπαραγωγής"</string>
     <string name="open_links_externally">"Άνοιγμα συνδέσμων σε πρόγραμμα περιήγησης"</string>
     <string name="overlay_buttons">"Προσθήκη κουμπιών στην οθόνη αναπαραγωγής"</string>
-    <string name="overlay_buttons_bottom_margin_default">"Προεπιλογή"</string>
-    <string name="overlay_buttons_icon_type_bold">Έντονο</string>
-    <string name="overlay_buttons_icon_type_thin">Λεπτό</string>
     <string name="override_youtube_music_buttons">"Υπέρβαση των κουμπιών YouTube Music"</string>
     <string name="playback_in_feeds">"Αναπαραγωγή στις ροές"</string>
     <string name="preferred_caption_language">"Προτιμώμενη γλώσσα υποτίτλων"</string>

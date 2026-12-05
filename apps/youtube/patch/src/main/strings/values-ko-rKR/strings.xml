@@ -37,9 +37,6 @@
     <string name="miniplayer">"미니 플레이어"</string>
     <string name="open_links_externally">"외부 브라우저 사용하기"</string>
     <string name="overlay_buttons">"오버레이 버튼"</string>
-    <string name="overlay_buttons_bottom_margin_default">기본값</string>
-    <string name="overlay_buttons_icon_type_bold">굵은</string>
-    <string name="overlay_buttons_icon_type_thin">얇은</string>
     <string name="override_youtube_music_buttons">"YouTube Music 버튼 재정의하기"</string>
     <string name="playback_in_feeds">"피드에서 재생"</string>
     <string name="potoken_provider">"PoToken 제공자"</string>

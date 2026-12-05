@@ -27,9 +27,6 @@
     <string name="hide_player_buttons">پنهان کردن دکمه‌های پخش‌کننده</string>
     <string name="hide_shortcuts_search">پنهان کردن «جستجو»</string>
     <string name="hide_shortcuts_shorts">پنهان‌کردن Shorts</string>
-    <string name="overlay_buttons_bottom_margin_default">"پیش‌فرض"</string>
-    <string name="overlay_buttons_icon_type_bold">ضخیم</string>
-    <string name="overlay_buttons_icon_type_thin">باریک</string>
     <string name="override_youtube_music_buttons">"جایگزین‌کردن دکمه‌های YouTube Music"</string>
     <string name="playback_in_feeds">"پخش در خوراک‌ها"</string>
     <string name="preferred_caption_language">"زبان ترجیحی زیرنویس‌ها"</string>

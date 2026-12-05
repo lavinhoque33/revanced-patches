@@ -2059,6 +2059,9 @@ Toque e segure novamente para redefinir para a velocidade padrão"</string>
     <string name="overlay_button_speed_dialog_type_custom_modern">Personalizado (Moderno)</string>
     <string name="overlay_button_speed_dialog_type_custom_no_theme">Personalizado (Sem tema)</string>
     <string name="overlay_button_speed_dialog_type_youtube_legacy">YouTube antigo</string>
+    <string name="overlay_button_video_quality">Exibir botão de qualidade do vídeo</string>
+    <string name="revanced_overlay_button_video_quality_label">Qualidade do vídeo</string>
+    <string name="overlay_button_video_quality_summary">Abre a qualidade do vídeo direto pelos controles do player.</string>
     <string name="overlay_button_whitelist">Exibir botão de lista branca</string>
     <string name="overlay_button_whitelist_summary">Toque para abrir a caixa de diálogo da lista branca
 Toque e segure para abrir a caixa de diálogo de configuração da lista branca</string>

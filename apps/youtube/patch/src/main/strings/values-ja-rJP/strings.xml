@@ -38,9 +38,6 @@
     <string name="miniplayer">"ミニプレーヤー"</string>
     <string name="open_links_externally">"外部ブラウザでリンクを開く"</string>
     <string name="overlay_buttons">"オーバーレイボタン"</string>
-    <string name="overlay_buttons_bottom_margin_default">デフォルト</string>
-    <string name="overlay_buttons_icon_type_bold">太字</string>
-    <string name="overlay_buttons_icon_type_thin">細字</string>
     <string name="override_youtube_music_buttons">"[YouTube Music] ボタンを置換"</string>
     <string name="playback_in_feeds">"フィードで再生"</string>
     <string name="potoken_provider">"PoToken の生成"</string>

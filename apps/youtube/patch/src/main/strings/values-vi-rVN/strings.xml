@@ -38,9 +38,6 @@
     <string name="miniplayer">"Trình phát thu nhỏ"</string>
     <string name="open_links_externally">"Mở liên kết trong trình duyệt"</string>
     <string name="overlay_buttons">"Nút trên lớp phủ trình phát"</string>
-    <string name="overlay_buttons_bottom_margin_default">"Mặc định"</string>
-    <string name="overlay_buttons_icon_type_bold">Đậm</string>
-    <string name="overlay_buttons_icon_type_thin">Mỏng</string>
     <string name="override_youtube_music_buttons">"Ghi đè chức năng nút YouTube Music"</string>
     <string name="playback_in_feeds">"Phát trong trang video"</string>
     <string name="preferred_caption_language">"Ngôn ngữ phụ đề ưa thích"</string>

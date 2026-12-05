@@ -77,6 +77,7 @@ public class SwipeControlsOverlayLayoutTest {
         RuntimeEnvironment.setFontScale(1.7f);
         Context application = RuntimeEnvironment.getApplication();
         SettingsMigrationTest.installSettingsAssets(application);
+        clearReseamContext();
         installYouTubeSettingsStrings(application);
         Reseam.init(application);
         PackageInfo appInfo = new PackageInfo();
@@ -147,6 +148,13 @@ public class SwipeControlsOverlayLayoutTest {
         }
         int cookie = callInstanceMethod(context.getAssets(), "addAssetPath", from(String.class, archive.toString()));
         assertTrue("Generated YouTube strings could not be loaded", cookie > 0);
+    }
+
+    private static void clearReseamContext() {
+        // Reseam retains its first application and cached bundle across this Robolectric sandbox.
+        java.util.Map<?, ?> bundles = ReflectionHelpers.getStaticField(Reseam.class, "bundles");
+        bundles.clear();
+        ReflectionHelpers.setStaticField(Reseam.class, "app", null);
     }
 
     @After

@@ -40,6 +40,9 @@
   system blur, the **Video color tint** is set once, as the menu opens, and the **Video glass update rate** applies
   only when the app blurs a copy.
   ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
+* **YouTube – Translations:** Updated the Japanese translation of the RVX settings: texts that were still in English
+  are now translated and error messages are reworded. Translation by riolove1.
+  ([#128](https://github.com/lavinhoque33/revanced-patches/pull/128))
 
 ### Bug Fixes
 

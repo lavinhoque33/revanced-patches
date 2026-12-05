@@ -59,6 +59,7 @@ import java.util.function.Consumer;
 
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.SkipLiveShortsPatch;
 import app.morphe.extension.youtube.patches.utils.AlwaysRepeatPatch;
 import app.morphe.extension.youtube.patches.video.CustomPlaybackSpeedPatch;
 import app.morphe.extension.youtube.patches.video.PlaybackSpeedPatch;
@@ -453,6 +454,8 @@ public final class VideoInformation {
 
         if (!videoChanged)
             return;
+
+        SkipLiveShortsPatch.onVideoLoaded(newlyLoadedLiveStreamValue);
 
         mainVideoLikeCount = null;
         isOriginalLikeCountPrecise = false;

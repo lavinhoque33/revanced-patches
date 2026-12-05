@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03.
+// Modified by lavinhoque33, 2026-12-04.
 
 package app.morphe.patches.youtube.shorts.components
 
@@ -65,7 +65,8 @@ internal val ReelPlaybackRepeatFingerprint = method("ReelPlaybackRepeatFingerpri
 
 private fun MethodRef.isUserActionInit() =
     name == "<init>" &&
-            parameterTypes.size == 3 &&
+            // 21.45+ adds a boolean.
+            (parameterTypes.size == 3 || parameterTypes.size == 4 && parameterTypes[3] == "Z") &&
             parameterTypes[0] == "I" &&
             parameterTypes[1].startsWith("L") &&
             parameterTypes[2].startsWith("L")

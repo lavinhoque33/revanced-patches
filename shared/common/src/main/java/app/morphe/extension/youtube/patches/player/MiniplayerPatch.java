@@ -27,6 +27,7 @@ import static app.morphe.extension.youtube.utils.ExtendedUtils.IS_19_26_OR_GREAT
 import static app.morphe.extension.youtube.utils.ExtendedUtils.IS_19_29_OR_GREATER;
 import static app.morphe.extension.youtube.utils.ExtendedUtils.IS_19_34_OR_GREATER;
 import static app.morphe.extension.youtube.utils.ExtendedUtils.IS_21_17_OR_GREATER;
+import static app.morphe.extension.youtube.utils.ExtendedUtils.IS_21_29_OR_GREATER;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -34,6 +35,7 @@ import android.content.res.Resources;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.util.DisplayMetrics;
+import android.view.accessibility.AccessibilityManager;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -264,11 +266,21 @@ public final class MiniplayerPatch {
         return type.isModern() && type != MINIMAL_BAR && type != MINIMAL_BAR_2;
     }
 
+    @Export
+    public static boolean supportsDefaultOverlayButtons() {
+        return false; // Replaced when both selected target layouts and dismissal hooks are available.
+    }
+
+    private static boolean isDefaultMiniplayerType(MiniplayerType type) {
+        return type == DEFAULT || (IS_21_29_OR_GREATER && type == MODERN_4);
+    }
+
     /**
      * The miniplayer types whose overlay buttons can be hidden.
      */
     public static boolean isHideOverlayButtonsAvailable() {
         MiniplayerType type = SettingValues.enumValue(PlayerMiniplayerSettings.miniplayerType, MiniplayerType.class);
+        if (isDefaultMiniplayerType(type)) return supportsDefaultOverlayButtons();
         return type == MODERN_4
                 || (!IS_19_20_OR_GREATER && (type == MODERN_1 || type == MODERN_3))
                 || (!IS_19_26_OR_GREATER && type == MODERN_1
@@ -568,9 +580,16 @@ public final class MiniplayerPatch {
      * Injection point.
      */
     @Export
-    public static void hideMiniplayerExpandClose(View view) {
-        MinimalMiniplayerPatch.setModernOverlayButton(view);
-        Utils.hideViewByRemovingFromParentUnderCondition(HIDE_OVERLAY_BUTTONS_ENABLED, view);
+    public static void hideMiniplayerExpandButton(View view) {
+        hideModernOverlayButton(view, true, false);
+    }
+
+    /**
+     * Injection point.
+     */
+    @Export
+    public static void hideMiniplayerCloseButton(View view) {
+        hideModernOverlayButton(view, true, true);
     }
 
     /**
@@ -578,9 +597,40 @@ public final class MiniplayerPatch {
      */
     @Export
     public static void hideMiniplayerActionButton(View view) {
+        hideModernOverlayButton(view, CURRENT_TYPE == MODERN_4, false);
+    }
+
+    private static void hideModernOverlayButton(View view, boolean hideInExplicitMode, boolean closeButton) {
         MinimalMiniplayerPatch.setModernOverlayButton(view);
-        if (CURRENT_TYPE == MODERN_4) {
-            Utils.hideViewByRemovingFromParentUnderCondition(HIDE_OVERLAY_BUTTONS_ENABLED, view);
+
+        boolean defaultType = isDefaultMiniplayerType(CURRENT_TYPE);
+        boolean hide = defaultType
+                ? view != null && shouldHideDefaultOverlayButton(view.getContext())
+                : hideInExplicitMode && HIDE_OVERLAY_BUTTONS_ENABLED;
+        if (defaultType && hide && closeButton) {
+            DefaultMiniplayerDismissGesture.setModernClose(view);
+        }
+
+        Utils.hideViewByRemovingFromParentUnderCondition(hide, view);
+    }
+
+    static boolean shouldHideDefaultOverlayButton(Context context) {
+        if (!HIDE_OVERLAY_BUTTONS_ENABLED || !isDefaultMiniplayerType(CURRENT_TYPE)) {
+            return false;
+        }
+
+        // Screen readers need a reachable button; background automation services do not.
+        AccessibilityManager accessibility = context.getSystemService(AccessibilityManager.class);
+        return accessibility == null || !accessibility.isTouchExplorationEnabled();
+    }
+
+    /**
+     * Observes the native watch layout's touch dispatch without intercepting it.
+     */
+    @Export
+    public static void onDefaultMiniplayerTouch(View watchLayout, MotionEvent event) {
+        if (HIDE_OVERLAY_BUTTONS_ENABLED && isDefaultMiniplayerType(CURRENT_TYPE)) {
+            DefaultMiniplayerDismissGesture.observe(watchLayout, event);
         }
     }
 

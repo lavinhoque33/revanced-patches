@@ -14,6 +14,7 @@ package app.morphe.patches.youtube.player.miniplayer.general
 import app.morphe.patches.shared.fallenInto
 import app.morphe.patches.youtube.utils.playservice.is_21_39_or_greater
 import app.morphe.extension.youtube.settings.PlayerMiniplayerSettings
+import app.morphe.extension.youtube.patches.player.bindings.LegacyMiniplayerOverlayButton
 import app.morphe.extension.youtube.patches.player.bindings.MinimalMiniplayerPatch
 import app.morphe.extension.youtube.patches.player.bindings.MiniplayerPatch
 import app.morphe.patches.shared.insertLiteralOverride
@@ -21,12 +22,14 @@ import app.morphe.patches.shared.overrideFeatureFlag
 import app.morphe.patches.shared.overrideResult
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.patch.PatchList.MINIPLAYER
+import app.morphe.patches.youtube.utils.playservice.is_20_05_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_31_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_37_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_29_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_32_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.youtube.utils.seekbarOnDrawFingerprint
 import app.morphe.patches.youtube.utils.settings.SettingsRows
@@ -34,8 +37,10 @@ import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.reseam.patch.MethodTarget
 import app.reseam.patch.PointTarget
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.dex.literal
 import app.reseam.patch.dex.AccessFlags
@@ -52,6 +57,7 @@ import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
+import app.reseam.patch.resourceRef
 import app.reseam.patch.skipWhen
 
 private val rows = SettingsRows()
@@ -81,6 +87,7 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
 
     dependsOn(
         sharedResourceIdPatch,
+        playerTypeHookPatch,
         settingsPatch,
         versionCheckPatch,
     )
@@ -209,10 +216,6 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
             }
         }
 
-        if (!is_21_29_or_greater) {
-            settingArray += "SETTINGS: MINIPLAYER_OVERLAY_BUTTONS_19_26"
-        }
-
         if (modernConstructor != null) {
             overrideModernFlag(MINIPLAYER_ROUNDED_CORNERS_FEATURE_KEY, MiniplayerPatch.getRoundedCornersOverride)
             settingArray += "SETTINGS: MINIPLAYER_ROUNDED_CORNERS"
@@ -303,8 +306,8 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
         // region Add hooks to hide modern miniplayer buttons.
 
         val buttons = mutableListOf(
-            MiniplayerModernExpandButtonFingerprintMatch1 to MiniplayerPatch.hideMiniplayerExpandClose,
-            MiniplayerModernCloseButtonFingerprintMatch1 to MiniplayerPatch.hideMiniplayerExpandClose,
+            MiniplayerModernExpandButtonFingerprintMatch1 to MiniplayerPatch.hideMiniplayerExpandButton,
+            MiniplayerModernCloseButtonFingerprintMatch1 to MiniplayerPatch.hideMiniplayerCloseButton,
             MiniplayerModernActionButtonFingerprintMatch1 to MiniplayerPatch.hideMiniplayerActionButton,
         )
         if (!is_21_29_or_greater) {
@@ -313,6 +316,12 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
         buttons.forEach { (view, hook) ->
             view.captureAs("view").after { call(hook, capture("view")) }
         }
+
+        if (is_20_05_or_greater && (is_21_29_or_greater || installLegacyOverlayButtons())) {
+            installDefaultMiniplayerTouchObserver()
+            MiniplayerPatch.supportsDefaultOverlayButtons.target.alwaysReturn(true)
+        }
+        settingArray += "SETTINGS: MINIPLAYER_OVERLAY_BUTTONS_19_26"
 
         // 21.39: the lazily created miniplayer views are wrapped by the controls class, and the (View)V
         // listener that received every view is gone. Only the old listener is hooked if it still exists,
@@ -404,5 +413,55 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
 
         // endregion
 
+    }
+}
+
+private fun PatchRuntime.installLegacyOverlayButtons(): Boolean {
+    val layout = "floaty_bar_controls"
+    if (!resources.exists("layout", layout)) return false
+    val ids = listOf("floaty_close_button", "floaty_play_pause_button").map {
+        resources.id("id", it) ?: return false
+    }
+    val attributes = arrayOf(
+        "id", "background", "layout_width", "layout_height", "src", "scaleType", "tint",
+        "layout_centerVertical", "contentDescription", "layout_alignParentEnd", "visibility",
+    )
+    var installed = false
+    resources.editXml("layout", layout) {
+        val views = findByTag("ImageView")
+        val buttons = ids.map { id ->
+            views.singleOrNull { it["android:id"]?.let(::resourceRef) == id } ?: return@editXml
+        }
+        for (button in buttons) {
+            val replacement = createElement(LegacyMiniplayerOverlayButton.descriptor.removeSurrounding("L", ";").replace('/', '.'))
+            for (name in attributes) {
+                val attribute = "android:$name"
+                val value = button[attribute] ?: continue
+                val id = resourceRef(value)
+                if (id == null || value.startsWith('?')) replacement[attribute] = value
+                else replacement.setResourceRef(attribute, id)
+            }
+            requireNotNull(button.parent).insertBefore(replacement, button)
+            button.remove()
+        }
+        installed = true
+    }
+    return installed
+}
+
+private fun installDefaultMiniplayerTouchObserver() {
+    val layoutClass = NextGenWatchLayoutOnInterceptTouchEventFingerprint.method.classDef
+    val layout = klass(layoutClass.descriptor)
+    val proto = "(Landroid/view/MotionEvent;)Z"
+    val parent = checkNotNull(layoutClass.superclass)
+    if (layoutClass.method("dispatchTouchEvent", proto) != null) {
+        layout.method("dispatchTouchEvent") { params("Landroid/view/MotionEvent;"); returns("Z") }.before {
+            MiniplayerPatch.onDefaultMiniplayerTouch(thisObject, param(0))
+        }
+    } else {
+        layout.addMethod("dispatchTouchEvent", proto, AccessFlags.PUBLIC) {
+            MiniplayerPatch.onDefaultMiniplayerTouch(thisObject, param(0))
+            returnValue(thisObject.callSuper(parent, "dispatchTouchEvent", proto, param(0)))
+        }
     }
 }

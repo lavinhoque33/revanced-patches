@@ -35,6 +35,8 @@ import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.OvalShape;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.DisplayCutout;
 import android.view.MotionEvent;
 import android.view.View;
@@ -68,6 +70,8 @@ import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.ShortsPlayerState;
 import app.morphe.extension.youtube.shared.VideoInformation;
 import app.morphe.extension.youtube.utils.ThemeUtils;
+import app.morphe.extension.youtube.videoplayer.PlayerIcons;
+import app.morphe.extension.youtube.videoplayer.PlayPauseIcons;
 import kotlin.Unit;
 import app.reseam.runtime.Export;
 
@@ -177,7 +181,9 @@ public final class MinimalMiniplayerPatch {
     /**
      * Do not set it to 1.00f, otherwise it will cause artifacts (e.g: with the controls fading).
      */
-    private static final float maxDragProgress = 0.95f;
+    // The final part of the native collapse is reserved for the control fade.
+    private static final float MAX_COLLAPSE_PROGRESS = 0.95f;
+    private static boolean slideStartedExpanded;
 
     private static final long TICK_MILLIS = 500;
 
@@ -235,7 +241,6 @@ public final class MinimalMiniplayerPatch {
     private static String previousChannelTitle = "";
 
     private static boolean listenersInstalled;
-    private static boolean ticking;
     private static boolean playing;
     private static boolean morphing;
     private static float contentAlpha = 1f;
@@ -386,7 +391,12 @@ public final class MinimalMiniplayerPatch {
             if (close != null) {
                 close.setOnClickListener(v -> closeBar());
                 holdTouch(close);
-                setIcon(close, "yt_outline_experimental_x_vd_theme_24", "yt_outline_x_black_24");
+                Drawable icon = PlayerIcons.styledDrawable("morphe_player_close");
+                if (icon != null) {
+                    close.setImageDrawable(icon);
+                } else {
+                    setIcon(close, "yt_outline_experimental_x_vd_theme_24", "yt_outline_x_black_24");
+                }
                 styleButton(close);
             }
 
@@ -467,7 +477,7 @@ public final class MinimalMiniplayerPatch {
     public static Rect getMiniplayerBounds(int left, int top, int right, int bottom) {
         originalBounds.set(left, top, right, bottom);
 
-        if (!ENABLED) {
+        if (!ENABLED || (isCollapseSlide(PlayerType.getCurrent()) && originalBounds.equals(currentBounds))) {
             return originalBounds;
         }
 
@@ -524,30 +534,18 @@ public final class MinimalMiniplayerPatch {
             updateHorizontalSpan();
             dockedBounds.set(horizontalSpan.left, original.top, horizontalSpan.right, original.bottom);
             lastBounds.set(dockedBounds);
-            PlayerType getCurrent = PlayerType.getCurrent();
-            if (getCurrent == PlayerType.WATCH_WHILE_SLIDING_MINIMIZED_MAXIMIZED) {
+            final PlayerType playerType = PlayerType.getCurrent();
+            if (isCollapseSlide(playerType)) {
                 barBoundsFor(dockedBounds);
-
-                final int maxDragTop = barBounds.top > 0 ? barBounds.top : dockedBounds.top;
-                final float progress = maxDragTop > 0
-                        ? Math.min(maxDragProgress, Math.max(0.0f, (float) original.top / maxDragTop))
-                        : maxDragProgress;
-
-                final int currentLeft = interpolate(dockedBounds.left, barBounds.left, progress);
-                final int currentTop = interpolate(dockedBounds.top, barBounds.top, progress);
-                final int currentRight = interpolate(dockedBounds.right, barBounds.right, progress);
-                final int currentBottom = interpolate(dockedBounds.bottom, barBounds.bottom, progress);
-
-                currentBounds.set(new Rect(currentLeft, currentTop, currentRight, currentBottom));
-
+                interpolateCollapseBounds(dockedBounds, barBounds, currentBounds);
                 return currentBounds;
             }
 
             // While the player is up, this is only asked when the window changes, such as the
             // keyboard closing or a rotation. What YouTube gets back is where the next collapse
             // ends, so it is the bar for the new window, as it would be had nothing changed.
-            final boolean minimized = getCurrent == PlayerType.WATCH_WHILE_MINIMIZED;
-            if (minimized || getCurrent.isMaximizedOrFullscreen()) {
+            final boolean minimized = playerType == PlayerType.WATCH_WHILE_MINIMIZED;
+            if (minimized || playerType.isMaximizedOrFullscreen()) {
                 barBoundsFor(dockedBounds);
                 currentBounds.set(barBounds);
                 if (minimized) {
@@ -563,6 +561,25 @@ public final class MinimalMiniplayerPatch {
         }
 
         return original;
+    }
+
+    private static boolean isCollapseSlide(PlayerType playerType) {
+        return slideStartedExpanded && playerType == PlayerType.WATCH_WHILE_SLIDING_MINIMIZED_MAXIMIZED;
+    }
+
+    static void interpolateCollapseBounds(Rect docked, Rect bar, Rect result) {
+        // The native slide supplies the frame position for both the swipe and its settle animation.
+        final int targetTop = bar.top > 0 ? bar.top : docked.top;
+        final float progress = targetTop > 0
+                ? Math.min(MAX_COLLAPSE_PROGRESS, Math.max(0f, (float) docked.top / targetTop))
+                : MAX_COLLAPSE_PROGRESS;
+
+        result.set(
+                interpolate(docked.left, bar.left, progress),
+                interpolate(docked.top, bar.top, progress),
+                interpolate(docked.right, bar.right, progress),
+                interpolate(docked.bottom, bar.bottom, progress)
+        );
     }
 
     private static void barBoundsFor(Rect resting) {
@@ -1030,12 +1047,23 @@ public final class MinimalMiniplayerPatch {
     private static void installListeners() {
         if (listenersInstalled) return;
         listenersInstalled = true;
+        slideStartedExpanded = PlayerType.getCurrent().isMaximizedOrFullscreen();
+
+        ShortsPlayerState.getOnChange().addObserver(state -> {
+            if (state.isClosed()) Utils.runOnMainThreadNowOrLater(MinimalMiniplayerPatch::refreshVisibleText);
+            return Unit.INSTANCE;
+        });
 
         PlayerType.getOnChange().addObserver((PlayerType type) -> {
             final boolean minimized = type == PlayerType.WATCH_WHILE_MINIMIZED;
 
             Utils.runOnMainThreadNowOrLater(() -> {
-                startTicking(minimized);
+                // Both directions share the sliding state. Keep the origin even if a swipe is reversed.
+                if (type != PlayerType.WATCH_WHILE_SLIDING_MINIMIZED_MAXIMIZED) {
+                    slideStartedExpanded = type.isMaximizedOrFullscreen();
+                }
+
+                setBarActive(minimized);
 
                 if (minimized) {
                     refreshContents();
@@ -1055,7 +1083,7 @@ public final class MinimalMiniplayerPatch {
                     }
                 }
 
-            updateVideoClip();
+                updateVideoClip();
             });
             return Unit.INSTANCE;
         });
@@ -1065,11 +1093,22 @@ public final class MinimalMiniplayerPatch {
         }
     }
 
+    private static void setBarActive(boolean active) {
+        VideoInformation.setDisplayMetadataListener(active ? MinimalMiniplayerPatch::refreshVisibleText : null);
+        BarRefresh.TICKER.setRunning(active);
+    }
+
+    private static void refreshVisibleText() {
+        if (PlayerType.getCurrent() == PlayerType.WATCH_WHILE_MINIMIZED && ShortsPlayerState.getCurrent().isClosed()) {
+            updateText();
+        }
+    }
+
     private static void updateBar() {
         final boolean minimized = PlayerType.getCurrent() == PlayerType.WATCH_WHILE_MINIMIZED;
 
         updateVideoClip();
-        startTicking(minimized);
+        setBarActive(minimized);
         refreshContents();
         showControls(minimized);
         if (minimized && !morphing) {
@@ -1251,25 +1290,42 @@ public final class MinimalMiniplayerPatch {
         updateVideoClip();
     }
 
-    private static void startTicking(boolean start) {
-        if (ticking == start) return;
-        ticking = start;
-
-        if (start) {
-            tick();
-        }
+    private static final class BarRefresh {
+        static final BarTicker TICKER = new BarTicker(MinimalMiniplayerPatch::updateVideoClip);
     }
 
-    /**
-     * Nothing announces a new video to the bar, so its contents are kept in step by polling.
-     */
-    private static void tick() {
-        if (!ticking) return;
+    /** Owned by the main thread. Starting the next session must not resume the previous timer. */
+    static final class BarTicker implements Runnable {
+        private final Handler handler = new Handler(Looper.getMainLooper());
+        private final Runnable refresh;
+        private boolean running;
 
-        updateText();
-        updateVideoClip();
+        BarTicker(Runnable refresh) {
+            this.refresh = refresh;
+        }
 
-        Utils.runOnMainThreadDelayed(MinimalMiniplayerPatch::tick, TICK_MILLIS);
+        void setRunning(boolean start) {
+            if (running == start) return;
+            running = start;
+            if (start) {
+                // Both entry paths refresh the bar immediately.
+                handler.postDelayed(this, TICK_MILLIS);
+            } else {
+                handler.removeCallbacks(this);
+            }
+        }
+
+        @Override
+        public void run() {
+            if (!running) return;
+            handler.postDelayed(this, TICK_MILLIS);
+            try {
+                refresh.run();
+            } catch (Exception ex) {
+                setRunning(false);
+                Logger.printException(() -> "Miniplayer refresh failed", ex);
+            }
+        }
     }
 
     /**
@@ -1822,6 +1878,13 @@ public final class MinimalMiniplayerPatch {
     private static void updatePlayPauseIcon(boolean morph) {
         ImageView playPause = playPauseRef.get();
         if (playPause == null) return;
+
+        // Only the native play/pause icons share the paths used by the native morph.
+        Drawable styled = PlayerIcons.styledDrawable(playing ? PlayPauseIcons.PAUSE : PlayPauseIcons.PLAY);
+        if (styled != null) {
+            playPause.setImageDrawable(styled);
+            return;
+        }
 
         if (morph && startIconMorph(playPause)) return;
 

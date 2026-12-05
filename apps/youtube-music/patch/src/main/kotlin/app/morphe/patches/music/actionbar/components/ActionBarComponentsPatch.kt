@@ -10,7 +10,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-05.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -94,7 +94,6 @@ import app.reseam.patch.dex.typeRef
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.patch
-import app.reseam.patch.reserveLocal
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.types.FieldRef
@@ -166,12 +165,12 @@ val actionBarComponentsPatch = patch(HIDE_ACTION_BAR_COMPONENTS.title) {
             // which code blocks cannot express yet.
 
             // set action button identifier
-            val buttonType = actionBarComponentFingerprintMatch5.previous { opcode(Opcode.SGET_OBJECT) }
-            val savedButtonType = buttonType.method.reserveLocal("action button type", "Ljava/lang/Object;")
-            buttonType.captureAs("buttonType").after { local(savedButtonType).assign(capture("buttonType")) }
-            buttonType.next { opcode(Opcode.SGET_OBJECT) }.after {
-                ActionBarPatch.setButtonType(local(savedButtonType))
-            }
+            // The receiver of the offlineability check is the button type on both paths of the null check above
+            // it: the field value, or the default instance that replaces a null one.
+            actionBarComponentFingerprintMatch5
+                .next { invokeVirtual { returns("Z") } }
+                .captureArgumentAs("buttonType", 0)
+                .before { ActionBarPatch.setButtonType(capture("buttonType")) }
 
             actionBarComponentFingerprint.point { opcode(Opcode.AND_INT_LIT16); then { opcode(Opcode.IF_EQZ) } }
                 .previous { opcode(Opcode.AND_INT_LIT16) }

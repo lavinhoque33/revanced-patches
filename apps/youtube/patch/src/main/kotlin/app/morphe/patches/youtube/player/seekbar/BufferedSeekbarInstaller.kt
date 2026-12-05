@@ -238,7 +238,7 @@ private fun PatchRuntime.installLegacyMiniplayerBuffer(): Boolean {
     val painterAnimator = klass("Lhcz;").classDef.field("j")
         ?.takeIf { it.fieldType == animator.classDef.superclass } ?: return false
     val animatorView = animator.classDef.fields.singleOrNull { it.fieldType == timebar.descriptor }?.ref ?: return false
-    val floatyId = resources.id("id", "floaty_time_bar")?.toLong()?.toInt() ?: return false
+    val floatyId = resources.id("id", "floaty_bar_time_bar_view")?.toLong()?.toInt() ?: return false
     fun Instruction.bufferFlag() = opcode == Opcode.IGET_BOOLEAN && fieldRef?.descriptor == "Lahwk;->o:Z"
     val geometryCode = geometry.instructions
     val painterCode = selectPainter.instructions

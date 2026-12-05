@@ -8,7 +8,6 @@
     <string name="copy_text">টেক্সট কপি করুন</string>
     <string name="custom_branding_app_icon">অ্যাপ আইকন</string>
     <string name="custom_branding_app_name">অ্যাপের নাম</string>
-    <string name="custom_shorts_action_buttons_icon_type">Shorts আইকন স্টাইল</string>
     <string name="disable_auto_feed_refresh">"স্বয়ংক্রিয় ফিড রিফ্রেশ নিষ্ক্রিয় করুন"</string>
     <string name="disable_forced_auto_captions">"স্বয়ংক্রিয় ক্যাপশন বন্ধ করুন"</string>
     <string name="disable_layout_updates">"লেআউট আপডেট বন্ধ করুন"</string>

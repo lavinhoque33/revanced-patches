@@ -10,7 +10,6 @@
     <string name="custom_branding_app_icon">אייקון האפליקציה</string>
     <string name="custom_branding_app_name">שם היישום</string>
     <string name="custom_dpi">"DPI מותאם אישית"</string>
-    <string name="custom_shorts_action_buttons_icon_type">סגנון אייקון Shorts</string>
     <string name="disable_auto_feed_refresh">"השבת רענון אוטומטי של פידים"</string>
     <string name="disable_forced_auto_captions">"השבת כתוביות אוטומטיות"</string>
     <string name="disable_layout_updates">"השבת עדכוני פריסה"</string>

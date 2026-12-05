@@ -177,6 +177,7 @@ public final class RowAvailability {
             case "revanced_overlay_button_gemini_summarize_api_key" -> GeminiSettings.overlayButtonGemini.getValue() || GeminiSettings.shortsCustomActionsGemini.getValue() || GeminiSettings.geminiSettingsSearch.getValue();
             case "revanced_playback_audio_time_stretching" -> VideoPlaybackSpeedSettings.enableCustomPlaybackSpeed.getValue() && VideoPlaybackSpeedSettings.enablePlaybackAudioPitch.getValue();
             case "revanced_shorts_custom_actions_speed_dialog" -> speedDialogAvailable();
+            case "revanced_shorts_play_pause_button_background_opacity" -> !ShortsPlayerComponentsAnimationFeedbackSettings.hideShortsPlayPauseButtonBackground.getValue();
             case "revanced_search_in_channel_use_webview" -> !GeneralToolbarSettings.hideToolbarSearchButton.getValue();
             case "revanced_show_search_button" -> !GeneralNavigationBarSettings.hideNavigationBar.getValue();
             case "revanced_show_settings_button" -> !GeneralNavigationBarSettings.hideNavigationBar.getValue();

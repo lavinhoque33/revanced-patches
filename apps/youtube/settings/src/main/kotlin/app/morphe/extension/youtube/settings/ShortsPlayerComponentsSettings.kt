@@ -40,6 +40,13 @@ object ShortsPlayerComponentsSettings : SettingsGroup(YouTubeSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("revanced_hide_navigation_create_button"),
         )
+    val hideShortsLensButton by
+        toggle(
+            default = false,
+            key = "revanced_hide_shorts_lens_button",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
+        )
     val hideShortsLiveHeader by
         toggle(
             default = false,
@@ -59,6 +66,12 @@ object ShortsPlayerComponentsSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = false,
             key = "revanced_hide_shorts_paused_header",
             icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
+        )
+    val hideShortsSpeedEducation by
+        toggle(
+            default = false,
+            key = "revanced_hide_shorts_speed_education",
+            icon = PreferenceIcons.icon("revanced_overlay_button_speed_dialog"),
         )
     val hideShortsPausedOverlayButtons by
         toggle(

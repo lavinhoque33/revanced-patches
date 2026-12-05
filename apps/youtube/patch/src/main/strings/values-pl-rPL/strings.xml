@@ -15,7 +15,6 @@
     <string name="custom_branding_app_name_description">Własna nazwa aplikacji</string>
     <string name="custom_branding_custom_icon">Własna ikona</string>
     <string name="custom_dpi">"Własne DPI"</string>
-    <string name="custom_shorts_action_buttons_icon_type">Styl ikon Shorts</string>
     <string name="disable_auto_feed_refresh">"Wyłącz automatyczne odświeżanie"</string>
     <string name="disable_forced_auto_captions">"Wyłącz wymuszane automatyczne napisy"</string>
     <string name="disable_haptic_feedback">Wyłącz wibracje</string>

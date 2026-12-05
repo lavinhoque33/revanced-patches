@@ -2,8 +2,10 @@ package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
 import app.reseam.patch.settings.SettingsGroup
+import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.TakesEffect
 import app.reseam.patch.settings.choice
+import app.reseam.patch.settings.number
 import app.reseam.patch.settings.toggle
 
 object ShortsPlayerComponentsAnimationFeedbackSettings : SettingsGroup(YouTubeSettingsStrings) {
@@ -33,5 +35,12 @@ object ShortsPlayerComponentsAnimationFeedbackSettings : SettingsGroup(YouTubeSe
             default = false,
             key = "revanced_hide_shorts_play_pause_button_background",
             icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
+        )
+    val shortsPlayPauseButtonBackgroundOpacity by
+        number(
+            default = 60.0,
+            key = "revanced_shorts_play_pause_button_background_opacity",
+            slider = Slider(0.0, 100.0, 5.0, "%"),
+            icon = PreferenceIcons.icon("revanced_swipe_overlay_background_opacity"),
         )
 }

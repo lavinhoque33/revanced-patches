@@ -1,11 +1,13 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04
 
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
 import app.reseam.patch.settings.SettingsGroup
 import app.reseam.patch.settings.TakesEffect
+import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.choice
+import app.reseam.patch.settings.number
 import app.reseam.patch.settings.toggle
 
 object ShortsSettings : SettingsGroup(YouTubeSettingsStrings) {
@@ -15,6 +17,26 @@ object ShortsSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "revanced_hide_shorts_dimming",
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("revanced_swipe_overlay_progress_brightness_color"),
+        )
+    val shortsOverlayOpacity by
+        number(
+            default = 100.0,
+            key = "revanced_shorts_overlay_opacity",
+            slider = Slider(0.0, 100.0, 1.0, "%"),
+            icon = PreferenceIcons.icon("revanced_swipe_overlay_background_opacity"),
+        )
+    val shortsImmersiveStatusBar by
+        toggle(
+            default = false,
+            key = "revanced_shorts_immersive_status_bar",
+            icon = PreferenceIcons.icon("revanced_hide_status_bar"),
+        )
+    val shortsAmbientMode by
+        toggle(
+            default = false,
+            key = "revanced_shorts_ambient_mode",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_preference_screen_ambient_mode"),
         )
     val disableResumingShortsPlayer by
         toggle(
@@ -29,6 +51,13 @@ object ShortsSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "revanced_disable_shorts_background_playback",
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("offline_key"),
+        )
+    val skipLiveShorts by
+        toggle(
+            default = false,
+            key = "morphe_skip_live_shorts",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("morphe_skip_live_shorts"),
         )
     val hideShortsFloatingButton by
         toggle(
@@ -110,5 +139,27 @@ object ShortsSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "revanced_shorts_player_type",
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("revanced_preference_screen_player"),
+        )
+    val shortsIconStyle by
+        choice(
+            default = "AUTO",
+            choices =
+                listOf(
+                    Choice("AUTO", YouTubeSettingsStrings.morpheAppRefreshRateDefault),
+                    Choice("ORIGINAL", YouTubeSettingsStrings.morpheShortsIconStyleEntryOriginal),
+                    Choice("CAIRO", YouTubeSettingsStrings.morpheShortsIconStyleEntryCairo),
+                    Choice("OUTLINE", YouTubeSettingsStrings.morpheShortsIconStyleEntryOutline),
+                    Choice("OUTLINE_CIRCLE", YouTubeSettingsStrings.morpheShortsIconStyleEntryOutlineCircle),
+                    Choice("ROUND", YouTubeSettingsStrings.morpheShortsIconStyleEntryRound),
+                    Choice("YOUTUBE_OUTLINE", YouTubeSettingsStrings.morpheShortsIconStyleEntryYoutubeOutline),
+                    Choice("FLUENT", YouTubeSettingsStrings.morpheShortsIconStyleEntryFluent),
+                    Choice("PHOSPHOR", YouTubeSettingsStrings.morpheShortsIconStyleEntryPhosphor),
+                    Choice("PHOSPHOR_LIGHT", YouTubeSettingsStrings.morpheShortsIconStyleEntryPhosphorLight),
+                    Choice("PHOSPHOR_DUOTONE", YouTubeSettingsStrings.morpheShortsIconStyleEntryPhosphorDuotone),
+                    Choice("IONICONS", YouTubeSettingsStrings.morpheShortsIconStyleEntryIonicons),
+                    Choice("SHARP", YouTubeSettingsStrings.morpheShortsIconStyleEntrySharp),
+                ),
+            key = "morphe_shorts_icon_style",
+            icon = PreferenceIcons.icon("revanced_preference_screen_shorts"),
         )
 }

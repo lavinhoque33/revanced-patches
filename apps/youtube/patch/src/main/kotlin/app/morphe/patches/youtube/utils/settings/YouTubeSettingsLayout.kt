@@ -59,6 +59,7 @@ import app.morphe.extension.youtube.settings.ShortsExperimentalFlagsSettings
 import app.morphe.extension.youtube.settings.ShortsPlayerComponentsActionButtonsSettings
 import app.morphe.extension.youtube.settings.ShortsPlayerComponentsAnimationFeedbackSettings
 import app.morphe.extension.youtube.settings.ShortsPlayerComponentsCustomActionsSettings
+import app.morphe.extension.youtube.settings.ShortsPlayerComponentsMenuItemsSettings
 import app.morphe.extension.youtube.settings.ShortsPlayerComponentsSettings
 import app.morphe.extension.youtube.settings.ShortsPlayerComponentsSuggestedActionsSettings
 import app.morphe.extension.youtube.settings.ShortsSettings
@@ -632,12 +633,42 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts,
             ShortsSettings.hideShortsDimming),
     )
+    private val SHORTS_OVERLAY_OPACITY: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts,
+            ShortsSettings.shortsOverlayOpacity),
+    )
+    private val SHORTS_IMMERSIVE_STATUS_BAR: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts,
+            ShortsSettings.shortsImmersiveStatusBar),
+    )
+    private val SHORTS_AMBIENT_MODE: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts,
+            ShortsSettings.shortsAmbientMode),
+    )
+    private val SHORTS_ICON_STYLE: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts,
+            ShortsSettings.shortsIconStyle),
+    )
+    private val SKIP_LIVE_SHORTS: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts,
+            ShortsSettings.skipLiveShorts),
+    )
+    private val SHORTS_MENU_ITEMS: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle,
+            ShortsPlayerComponentsMenuItemsSettings.hideShortsMenuReport,
+            ShortsPlayerComponentsMenuItemsSettings.hideShortsMenuSendFeedback,
+            ShortsPlayerComponentsMenuItemsSettings.hideShortsMenuStatsForNerds),
+    )
+    private val HIDE_SHORTS_SPEED_EDUCATION: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle,
+            ShortsPlayerComponentsSettings.hideShortsSpeedEducation),
+    )
     val SHORTS_COMPONENTS: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle, ShortsPlayerComponentsSettings.hideShortsAutoDubbedLabel, ShortsPlayerComponentsSettings.hideShortsChannelBar, ShortsPlayerComponentsSettings.hideShortsCommentsPanel, ShortsPlayerComponentsSettings.hideShortsPreviewComment, ShortsPlayerComponentsSettings.hideShortsInfoPanel, ShortsPlayerComponentsSettings.hideShortsJoinButton, ShortsPlayerComponentsSettings.hideShortsLiveHeader, ShortsPlayerComponentsSettings.hideShortsLivePreview, ShortsPlayerComponentsSettings.hideShortsPausedHeader, ShortsPlayerComponentsSettings.hideShortsPausedOverlayButtons, ShortsPlayerComponentsSettings.hideShortsShoppingButton, ShortsPlayerComponentsSettings.hideShortsSoundMetadataLabel, ShortsPlayerComponentsSettings.hideShortsStickers, ShortsPlayerComponentsSettings.hideShortsSubscribeButton, ShortsPlayerComponentsSettings.hideShortsTrendsButton, ShortsPlayerComponentsSettings.hideShortsVideoLinkLabel, ShortsPlayerComponentsSettings.hideShortsVideoTitle, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsGreenScreenButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsHashtagButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsLocationButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsNewPostsButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsSaveMusicButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsSearchSuggestionsButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsShopButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsBuySuperThanksButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsTaggedProducts, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsUseThisTemplateButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsUseThisSoundButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsLikeButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsCommentsButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsSaveButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsShareButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsRemixButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsSoundButton, ShortsPlayerComponentsAnimationFeedbackSettings.disableShortsLikeButtonFountainAnimation, ShortsPlayerComponentsAnimationFeedbackSettings.animationType, ShortsExperimentalFlagsSettings.hideShortsNavigationBar, ShortsExperimentalFlagsSettings.shortsNavigationBarHeightPercentage, ShortsExperimentalFlagsSettings.replaceChannelHandle),
+        section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle, ShortsPlayerComponentsSettings.hideShortsAutoDubbedLabel, ShortsPlayerComponentsSettings.hideShortsChannelBar, ShortsPlayerComponentsSettings.hideShortsCommentsPanel, ShortsPlayerComponentsSettings.hideShortsPreviewComment, ShortsPlayerComponentsSettings.hideShortsInfoPanel, ShortsPlayerComponentsSettings.hideShortsJoinButton, ShortsPlayerComponentsSettings.hideShortsLiveHeader, ShortsPlayerComponentsSettings.hideShortsLivePreview, ShortsPlayerComponentsSettings.hideShortsPausedHeader, ShortsPlayerComponentsSettings.hideShortsPausedOverlayButtons, ShortsPlayerComponentsSettings.hideShortsLensButton, ShortsPlayerComponentsSettings.hideShortsShoppingButton, ShortsPlayerComponentsSettings.hideShortsSoundMetadataLabel, ShortsPlayerComponentsSettings.hideShortsStickers, ShortsPlayerComponentsSettings.hideShortsSubscribeButton, ShortsPlayerComponentsSettings.hideShortsTrendsButton, ShortsPlayerComponentsSettings.hideShortsVideoLinkLabel, ShortsPlayerComponentsSettings.hideShortsVideoTitle, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsGreenScreenButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsHashtagButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsLocationButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsNewPostsButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsSaveMusicButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsSearchSuggestionsButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsShopButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsBuySuperThanksButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsTaggedProducts, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsUseThisTemplateButton, ShortsPlayerComponentsSuggestedActionsSettings.hideShortsUseThisSoundButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsLikeButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsCommentsButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsSaveButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsShareButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsRemixButton, ShortsPlayerComponentsActionButtonsSettings.hideShortsSoundButton, ShortsPlayerComponentsAnimationFeedbackSettings.disableShortsLikeButtonFountainAnimation, ShortsPlayerComponentsAnimationFeedbackSettings.animationType, ShortsExperimentalFlagsSettings.hideShortsNavigationBar, ShortsExperimentalFlagsSettings.shortsNavigationBarHeightPercentage, ShortsExperimentalFlagsSettings.replaceChannelHandle),
         section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts, ShortsSettings.hideShortsFloatingButton, ShortsSettings.hideShortsShelf, ShortsSettings.hideShortsShelfChannel, ShortsSettings.hideShortsShelfHomeRelatedVideos, ShortsSettings.hideShortsShelfSubscriptions, ShortsSettings.hideShortsShelfVideoDescription, ShortsSettings.hideShortsShelfSearch, ShortsSettings.hideShortsShelfHistory, ShortsSettings.shortsAutoplay, ShortsSettings.shortsAutoplayBackground, ShortsSettings.shortsPlayerType),
     )
     val SHORTS_PLAY_PAUSE_BUTTON_BACKGROUND: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle, ShortsPlayerComponentsAnimationFeedbackSettings.hideShortsPlayPauseButtonBackground),
+        section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle, ShortsPlayerComponentsAnimationFeedbackSettings.hideShortsPlayPauseButtonBackground, ShortsPlayerComponentsAnimationFeedbackSettings.shortsPlayPauseButtonBackgroundOpacity),
     )
     val SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle, PlaylistsSettings.enableShortsCustomActionsFlyoutMenu),
@@ -883,6 +914,13 @@ object YouTubeSettingsLayout {
         "SETTINGS: DISABLE_PLAYLIST_AUTOPLAY" to DISABLE_PLAYLIST_AUTOPLAY,
         "SETTINGS: DISABLE_CONTINUE_WATCHING_PROMPT" to DISABLE_CONTINUE_WATCHING_PROMPT,
         "SETTINGS: HIDE_SHORTS_DIMMING" to HIDE_SHORTS_DIMMING,
+        "SETTINGS: SHORTS_OVERLAY_OPACITY" to SHORTS_OVERLAY_OPACITY,
+        "SETTINGS: SHORTS_IMMERSIVE_STATUS_BAR" to SHORTS_IMMERSIVE_STATUS_BAR,
+        "SETTINGS: SHORTS_AMBIENT_MODE" to SHORTS_AMBIENT_MODE,
+        "SETTINGS: SHORTS_ICON_STYLE" to SHORTS_ICON_STYLE,
+        "SETTINGS: SKIP_LIVE_SHORTS" to SKIP_LIVE_SHORTS,
+        "SETTINGS: SHORTS_MENU_ITEMS" to SHORTS_MENU_ITEMS,
+        "SETTINGS: HIDE_SHORTS_SPEED_EDUCATION" to HIDE_SHORTS_SPEED_EDUCATION,
         "SETTINGS: SHORTS_COMPONENTS" to SHORTS_COMPONENTS,
         "SETTINGS: SHORTS_PLAY_PAUSE_BUTTON_BACKGROUND" to SHORTS_PLAY_PAUSE_BUTTON_BACKGROUND,
         "SETTINGS: SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU" to SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU,

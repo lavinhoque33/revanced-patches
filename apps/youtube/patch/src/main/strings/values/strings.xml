@@ -61,16 +61,6 @@
     <string name="custom_double_tap_length_description">Adds Double-tap to seek values that are specified in patch options</string>
     <string name="custom_dpi">Custom DPI</string>
     <string name="custom_dpi_description">Forces a higher display density for this app only, so the whole UI scales up without changing system density</string>
-    <string name="custom_shorts_action_buttons">Custom Shorts action buttons</string>
-    <string name="custom_shorts_action_buttons_description">Changes, at compile time, the icon of the action buttons of the Shorts player</string>
-    <string name="custom_shorts_action_buttons_icon_type">Shorts icon style</string>
-    <string name="custom_shorts_action_buttons_icon_type_cairo" translatable="false">Cairo</string>
-    <string name="custom_shorts_action_buttons_icon_type_description">The style of the icons for the action buttons in the Shorts player</string>
-    <string name="custom_shorts_action_buttons_icon_type_outline">Outline</string>
-    <string name="custom_shorts_action_buttons_icon_type_outlinecircle" translatable="false">OutlineCircle</string>
-    <string name="custom_shorts_action_buttons_icon_type_round">Round</string>
-    <string name="custom_shorts_action_buttons_icon_type_youtube" translatable="false">YouTube</string>
-    <string name="custom_shorts_action_buttons_icon_type_youtubeoutline" translatable="false">YoutubeOutline</string>
     <string name="dearrow" translatable="false">DeArrow</string>
     <string name="dearrow_description">Adds options to replace video thumbnails and titles using the DeArrow API, or replace video thumbnails with image captures from the video</string>
     <string name="description_components">Description components</string>
@@ -221,6 +211,10 @@
     <string name="settings_menu_filter_description">Adds an option to hide items on the standard YouTube settings screen by their visible name</string>
     <string name="shorts_components">Shorts components</string>
     <string name="shorts_components_description">Adds Shorts settings such as hiding dimming</string>
+    <string name="shorts_icon_style">Shorts icon style</string>
+    <string name="shorts_icon_style_description">Adds an option to change the style of the Shorts action button icons</string>
+    <string name="skip_live_shorts">Skip live Shorts</string>
+    <string name="skip_live_shorts_description">Adds an option to automatically skip live streams that appear in the Shorts feed</string>
     <string name="skip_silence">Skip silence</string>
     <string name="skip_silence_description">Adds an option to automatically skip silent pauses in audio playback</string>
     <string name="snack_bar_apply_corner_radius_to_playlist_bottom_bar">Apply corner radius to playlist bottom bar</string>

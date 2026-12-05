@@ -72,6 +72,8 @@ private val patchInformation: List<Pair<StringRef, List<PatchList>>> = listOf(
     YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts to listOf(
         PatchList.DISABLE_RESUMING_SHORTS_ON_STARTUP,
         PatchList.SHORTS_COMPONENTS,
+        PatchList.SHORTS_ICON_STYLE,
+        PatchList.SKIP_LIVE_SHORTS,
     ),
     YouTubeSettingsStrings.sectionRevancedPreferenceScreenSwipeControlsTitle to listOf(
         PatchList.SWIPE_CONTROLS,
@@ -95,7 +97,6 @@ private val patchInformation: List<Pair<StringRef, List<PatchList>>> = listOf(
     YouTubeSettingsStrings.sectionRevancedPreferenceCategoryOthers to listOf(
         PatchList.CUSTOM_BRANDING_FOR_YOUTUBE,
         PatchList.CUSTOM_DOUBLE_TAP_LENGTH,
-        PatchList.CUSTOM_SHORTS_ACTION_BUTTONS,
         PatchList.GMSCORE_SUPPORT,
         PatchList.HIDE_ACCESSIBILITY_CONTROLS_DIALOG,
         PatchList.HIDE_SHORTS_DIMMING,

@@ -8,7 +8,6 @@
     <string name="copy_text">Mətni köçür</string>
     <string name="custom_branding_app_icon">Tətbiq simvolu</string>
     <string name="custom_branding_app_name">Tətbiqin adı</string>
-    <string name="custom_shorts_action_buttons_icon_type">Shorts simvol üslubu</string>
     <string name="disable_auto_feed_refresh">"Avtomatik axın yeniləməsini qapat"</string>
     <string name="disable_forced_auto_captions">"Avtomatik titrləri qapat"</string>
     <string name="disable_layout_updates">"Tərtibat yenilənmələrini qapat"</string>

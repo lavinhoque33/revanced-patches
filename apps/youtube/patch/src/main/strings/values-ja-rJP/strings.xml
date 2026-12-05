@@ -14,7 +14,6 @@
     <string name="custom_branding_app_name_description">カスタムアプリ名</string>
     <string name="custom_branding_custom_icon">カスタムアイコン</string>
     <string name="custom_dpi">"カスタム DPI"</string>
-    <string name="custom_shorts_action_buttons_icon_type">ショート アイコンのスタイル</string>
     <string name="disable_auto_feed_refresh">"フィードの自動更新を無効化"</string>
     <string name="disable_forced_auto_captions">"字幕の強制を無効化"</string>
     <string name="disable_haptic_feedback">触覚フィードバックを無効にする</string>

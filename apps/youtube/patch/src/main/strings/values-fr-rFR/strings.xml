@@ -14,7 +14,6 @@
     <string name="custom_branding_app_name_description">Nom d’application personnalisé</string>
     <string name="custom_branding_custom_icon">Icône personnalisée</string>
     <string name="custom_dpi">"DPI personnalisé"</string>
-    <string name="custom_shorts_action_buttons_icon_type">Style d\'icône Shorts</string>
     <string name="disable_auto_feed_refresh">"Désactiver l\'actualisation automatique du flux"</string>
     <string name="disable_forced_auto_captions">"Désactiver les sous-titres automatiques"</string>
     <string name="disable_haptic_feedback">Désactiver le retour haptique</string>

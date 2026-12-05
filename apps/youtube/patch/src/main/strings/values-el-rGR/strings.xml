@@ -11,7 +11,6 @@
     <string name="custom_branding_app_icon_custom">Προσαρμοσμένο</string>
     <string name="custom_branding_app_icon_stock">Προεπιλογή</string>
     <string name="custom_branding_app_name">Όνομα εφαρμογής</string>
-    <string name="custom_shorts_action_buttons_icon_type">Στυλ εικονιδίων Shorts</string>
     <string name="disable_auto_feed_refresh">"Απενεργοποίηση αυτόματης ανανέωσης ροής"</string>
     <string name="disable_forced_auto_captions">"Απενεργοποίηση αυτόματων υπότιτλων"</string>
     <string name="disable_layout_updates">"Απενεργοποίηση ενημερώσεων διάταξης"</string>

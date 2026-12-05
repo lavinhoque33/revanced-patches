@@ -42,6 +42,7 @@ import app.morphe.extension.youtube.settings.PlaylistsSettings
 import app.morphe.extension.youtube.settings.ReturnYouTubeDislikeSettings
 import app.morphe.extension.youtube.settings.SbSettings
 import app.morphe.extension.youtube.settings.ShortsExperimentalFlagsSettings
+import app.morphe.extension.youtube.settings.ShortsPlayerComponentsAnimationFeedbackSettings
 import app.morphe.extension.youtube.settings.ShortsPlayerComponentsCustomActionsSettings
 import app.morphe.extension.youtube.settings.ShortsSettings
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
@@ -749,5 +750,8 @@ internal fun enableRowsLikeRvx() {
     }
     onEnabled(ShortsPlayerComponentsCustomActionsSettings.shortsCustomActionsSpeedDialog) {
         returnValue(RowAvailability.isEnabled(string("revanced_shorts_custom_actions_speed_dialog")))
+    }
+    onEnabled(ShortsPlayerComponentsAnimationFeedbackSettings.shortsPlayPauseButtonBackgroundOpacity) {
+        returnValue(RowAvailability.isEnabled(string("revanced_shorts_play_pause_button_background_opacity")))
     }
 }

@@ -11,7 +11,6 @@
     <string name="custom_branding_app_icon_custom">Egyéni</string>
     <string name="custom_branding_app_icon_stock">Alap</string>
     <string name="custom_branding_app_name">Alkalmazás neve</string>
-    <string name="custom_shorts_action_buttons_icon_type">Shorts ikonstílus</string>
     <string name="disable_auto_feed_refresh">"Automatikus hírcsatorna-frissítés letiltása"</string>
     <string name="disable_forced_auto_captions">"Automatikus feliratok letiltása"</string>
     <string name="disable_layout_updates">"Megjelenés frissítések letiltása"</string>

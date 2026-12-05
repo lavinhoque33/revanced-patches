@@ -1446,6 +1446,10 @@ Info:
     <string name="hide_shorts_join_button_summary">Join button is hidden</string>
     <string name="hide_shorts_join_button_summary_off">"Join button is shown"</string>
     <string name="hide_shorts_join_button_summary_on">"Join button is hidden"</string>
+    <string name="hide_shorts_lens_button">Hide Lens button</string>
+    <string name="hide_shorts_lens_button_summary">Lens button is hidden while a Short is paused</string>
+    <string name="hide_shorts_lens_button_summary_off">"Lens button is shown while a Short is paused"</string>
+    <string name="hide_shorts_lens_button_summary_on">"Lens button is hidden while a Short is paused"</string>
     <string name="hide_shorts_like_button">Hide Like button</string>
     <string name="hide_shorts_like_button_summary">Like button is hidden</string>
     <string name="hide_shorts_like_button_summary_off">"Like button is shown"</string>
@@ -1462,6 +1466,18 @@ Info:
     <string name="hide_shorts_location_button_summary">Location button is hidden</string>
     <string name="hide_shorts_location_button_summary_off">"Location button is shown"</string>
     <string name="hide_shorts_location_button_summary_on">"Location button is hidden"</string>
+    <string name="hide_shorts_menu_report">Hide Report</string>
+    <string name="hide_shorts_menu_report_summary">Report is hidden in the Shorts menu\n\nThe Report menu of the regular video player is not changed</string>
+    <string name="hide_shorts_menu_report_summary_off">"Report is shown in the Shorts menu"</string>
+    <string name="hide_shorts_menu_report_summary_on">"Report is hidden in the Shorts menu\n\nThe Report menu of the regular video player is not changed"</string>
+    <string name="hide_shorts_menu_send_feedback">Hide Send feedback</string>
+    <string name="hide_shorts_menu_send_feedback_summary">Send feedback is hidden in the Shorts menu</string>
+    <string name="hide_shorts_menu_send_feedback_summary_off">"Send feedback is shown in the Shorts menu"</string>
+    <string name="hide_shorts_menu_send_feedback_summary_on">"Send feedback is hidden in the Shorts menu"</string>
+    <string name="hide_shorts_menu_stats_for_nerds">Hide Stats for nerds</string>
+    <string name="hide_shorts_menu_stats_for_nerds_summary">Stats for nerds is hidden in the Shorts menu\n\nThe Stats for nerds menu of the regular video player is not changed</string>
+    <string name="hide_shorts_menu_stats_for_nerds_summary_off">"Stats for nerds is shown in the Shorts menu"</string>
+    <string name="hide_shorts_menu_stats_for_nerds_summary_on">"Stats for nerds is hidden in the Shorts menu\n\nThe Stats for nerds menu of the regular video player is not changed"</string>
     <string name="hide_shorts_navigation_bar">Hide navigation bar</string>
     <string name="hide_shorts_navigation_bar_summary">Navigation bar is hidden</string>
     <string name="hide_shorts_navigation_bar_summary_off">"Navigation bar is shown"</string>
@@ -1554,6 +1570,8 @@ Side effect: Official headers in search results will be hidden"</string>
     <string name="hide_shorts_sound_metadata_label_summary">Sound metadata label is hidden</string>
     <string name="hide_shorts_sound_metadata_label_summary_off">"Sound metadata label is shown"</string>
     <string name="hide_shorts_sound_metadata_label_summary_on">"Sound metadata label is hidden"</string>
+    <string name="hide_shorts_speed_education">Hide Shorts 2× speed tutorial</string>
+    <string name="hide_shorts_speed_education_summary">Hides the hint for locking or exiting 2× speed. The gesture and speed indicator still work.</string>
     <string name="hide_shorts_stickers">Hide stickers</string>
     <string name="hide_shorts_stickers_summary">Stickers are hidden</string>
     <string name="hide_shorts_stickers_summary_off">"Stickers are shown"</string>
@@ -1991,6 +2009,18 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="morphe_secondary_caption_language_title">"Secondary caption language"</string>
     <string name="morphe_seekbar_thumbnail_heatmap_peak_point">"Most replayed"</string>
     <string name="morphe_shorts_download_flyout_title">"Download"</string>
+    <string name="morphe_shorts_icon_style_entry_cairo" translatable="false">Cairo</string>
+    <string name="morphe_shorts_icon_style_entry_fluent" translatable="false">Fluent</string>
+    <string name="morphe_shorts_icon_style_entry_ionicons" translatable="false">Ionicons</string>
+    <string name="morphe_shorts_icon_style_entry_original" translatable="false">YouTube</string>
+    <string name="morphe_shorts_icon_style_entry_outline" translatable="false">Outline</string>
+    <string name="morphe_shorts_icon_style_entry_outline_circle" translatable="false">Outline circle</string>
+    <string name="morphe_shorts_icon_style_entry_phosphor" translatable="false">Phosphor</string>
+    <string name="morphe_shorts_icon_style_entry_phosphor_duotone" translatable="false">Phosphor Duotone</string>
+    <string name="morphe_shorts_icon_style_entry_phosphor_light" translatable="false">Phosphor Light</string>
+    <string name="morphe_shorts_icon_style_entry_round" translatable="false">Round</string>
+    <string name="morphe_shorts_icon_style_entry_sharp" translatable="false">Sharp</string>
+    <string name="morphe_shorts_icon_style_entry_youtube_outline" translatable="false">YouTube outline</string>
     <string name="morphe_spoof_video_streams_about_end_early">"• Playback may end 1 second early"</string>
     <string name="morphe_spoof_video_streams_about_js">"• If deobfuscation fails, playback may fail"</string>
     <string name="morphe_spoof_video_streams_about_no_audio_tracks">"• Audio track menu is missing"</string>
@@ -3003,6 +3033,7 @@ No margins on top and bottom of player"</string>
     <string name="section_revanced_preference_category_patch_information">Patch information</string>
     <string name="section_revanced_preference_category_playback_speed">Playback speed</string>
     <string name="section_revanced_preference_category_quick_actions">Quick actions</string>
+    <string name="section_revanced_preference_category_shorts_menu_items">Menu items</string>
     <string name="section_revanced_preference_category_shorts_shelf">Shorts shelves</string>
     <string name="section_revanced_preference_category_suggested_actions">Suggested actions</string>
     <string name="section_revanced_preference_category_video_quality">Video quality</string>
@@ -3063,6 +3094,8 @@ No margins on top and bottom of player"</string>
     <string name="settings_menu_filter_summary">Hide items on the standard app settings screen by their visible name</string>
     <string name="hide_shorts_dimming">Hide Shorts dimming</string>
     <string name="hide_shorts_dimming_summary">Hide the dimming at the top and bottom of Shorts videos</string>
+    <string name="shorts_ambient_mode">Shorts ambient mode</string>
+    <string name="shorts_ambient_mode_summary">Fill the empty areas around a Short that does not fill the screen, such as a wide video, with a soft glow in the colors of the video. Uses more battery while a Short plays. Applies to Shorts opened after you change it.</string>
     <string name="shorts_autoplay">Autoplay Shorts</string>
     <string name="shorts_autoplay_background">Autoplay in background</string>
     <string name="shorts_autoplay_background_summary">Automatically advance to the next Short during background playback</string>
@@ -3108,8 +3141,15 @@ Most bugs cannot be fixed due to client-side limitations, so use it only for tes
     <string name="shorts_custom_actions_voice_over_translation_summary">Voice-over translation menu is shown. Custom actions in Shorts settings should be enabled</string>
     <string name="shorts_custom_actions_voice_over_translation_summary_off">"Voice-over translation menu is hidden. Custom actions in Shorts settings should be enabled"</string>
     <string name="shorts_custom_actions_voice_over_translation_summary_on">"Voice-over translation menu is shown. Custom actions in Shorts settings should be enabled"</string>
+    <string name="shorts_icon_style">Shorts icon style</string>
+    <string name="shorts_immersive_status_bar">Immersive status bar</string>
+    <string name="shorts_immersive_status_bar_summary">Hide the system status bar only while the Shorts player is open. Swipe down from the top to temporarily show it.</string>
     <string name="shorts_navigation_bar_height_percentage">Height percentage of empty space</string>
     <string name="shorts_navigation_bar_height_percentage_summary">Configure the height percentage of the empty space left when the navigation bar is hidden, between 0 and 100 (%)</string>
+    <string name="shorts_overlay_opacity">Shorts overlay opacity</string>
+    <string name="shorts_overlay_opacity_summary">Adjust the opacity of Shorts controls, including the toolbar and progress bar. 100% uses the original opacity. Does not change video brightness.</string>
+    <string name="shorts_play_pause_button_background_opacity">Play &amp; Pause button background opacity</string>
+    <string name="shorts_play_pause_button_background_opacity_summary">Adjust the opacity of the dark circle behind the Play &amp; Pause icon that shows when tapping a Short. 60% uses the original opacity. Not used while the background is hidden.</string>
     <string name="shorts_player_type">Open Shorts with</string>
     <string name="shorts_player_type_regular_player">Regular player</string>
     <string name="shorts_player_type_regular_player_fullscreen">Regular player fullscreen</string>
@@ -3148,6 +3188,8 @@ Limitation: Video title disappears when clicked"</string>
     <string name="skip_autoplay_countdown_summary">If autoplay is enabled, the next video will play immediately</string>
     <string name="skip_autoplay_countdown_summary_off">"If autoplay is enabled, the next video will play after the countdown ends"</string>
     <string name="skip_autoplay_countdown_summary_on">"If autoplay is enabled, the next video will play immediately"</string>
+    <string name="skip_live_shorts">Skip live Shorts</string>
+    <string name="skip_live_shorts_summary">Skips live streams that appear in the Shorts feed</string>
     <string name="speed_overlay_value">Speed overlay value</string>
     <string name="speed_overlay_value_summary">Speed overlay value between 0-8.0</string>
     <string name="splash_screen_animation_style">Splash screen style</string>

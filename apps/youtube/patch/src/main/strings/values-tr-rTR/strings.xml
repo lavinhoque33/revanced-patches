@@ -14,7 +14,6 @@
     <string name="custom_branding_app_name_description">Özel uygulama adı</string>
     <string name="custom_branding_custom_icon">Özel simge</string>
     <string name="custom_dpi">"Özel DPI (inç başına piksel sayısı)"</string>
-    <string name="custom_shorts_action_buttons_icon_type">Shorts simge stili</string>
     <string name="disable_auto_feed_refresh">"Otomatik akış yenilemeyi devre dışı bırak"</string>
     <string name="disable_forced_auto_captions">"Otomatik altyazıları devre dışı bırak"</string>
     <string name="disable_haptic_feedback">Dokunsal geri bildirimi kapat</string>

@@ -25,6 +25,7 @@ import app.reseam.patch.klass
 import app.reseam.patch.methods
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.invokeRegisters
+import app.reseam.patch.dex.jumps
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes

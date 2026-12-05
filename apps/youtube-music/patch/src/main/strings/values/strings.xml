@@ -195,4 +195,6 @@
     <string name="visual_preferences_icons_style_bold">Bold</string>
     <string name="visual_preferences_icons_style_bold_stock">Bold (stock size)</string>
     <string name="visual_preferences_icons_style_description">Changes the icon weight and size. Individual settings need Apply to all settings menu.</string>
+    <string name="glass_music">Glass player and navigation bar</string>
+    <string name="glass_music_description">Adds independent glass styles for the miniplayer and navigation bar, with live previews.</string>
 </resources>

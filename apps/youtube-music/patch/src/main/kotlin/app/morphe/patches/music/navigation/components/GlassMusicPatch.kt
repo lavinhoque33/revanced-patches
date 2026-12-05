@@ -11,6 +11,7 @@ import app.morphe.extension.music.settings.NavigationBarSettings
 import app.morphe.extension.music.settings.PlayerSettings
 import app.morphe.extension.music.settings.preference.bindings.MusicGlassNavigationBarDialog
 import app.morphe.extension.music.settings.preference.bindings.MusicGlassMiniplayerDialog
+import app.morphe.patches.music.MusicPatchStrings
 import app.morphe.patches.music.player.components.playerComponentsPatch
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.utils.playservice.is_8_51_or_greater
@@ -29,8 +30,8 @@ import app.reseam.patch.settings.onAction
 private val rows = SettingsRows()
 
 @Suppress("unused")
-val glassMusicPatch = patch("Glass player and navigation bar") {
-    description("Adds independent glass styles for the miniplayer and navigation bar, with live previews.")
+val glassMusicPatch = patch(MusicPatchStrings.glassMusic) {
+    description(MusicPatchStrings.glassMusicDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
     dependsOn(navigationBarComponentsPatch, playerComponentsPatch)
     settings(musicSettings) { rows.sections() }

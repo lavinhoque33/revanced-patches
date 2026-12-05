@@ -108,8 +108,10 @@ public class SnackBarDrawableTest {
         assertEquals(Color.GREEN, outlined.getPixel(32, 1));
         assertEquals(0xFFF1F1F1, outlined.getPixel(32, 32));
 
-        GeneralSnackBarSettings.snackBarCornerRadius.setValue(Double.NaN);
-        GeneralSnackBarSettings.snackBarStrokeWidth.setValue(-1d);
+        var radius = GeneralSnackBarSettings.snackBarCornerRadius;
+        RuntimeEnvironment.getApplication().getSharedPreferences("reseam." + radius.getBundle(), Context.MODE_PRIVATE)
+                .edit().putString(radius.getKey(), "NaN")
+                .putString(GeneralSnackBarSettings.snackBarStrokeWidth.getKey(), "-1").apply();
         Bitmap restored = draw(shape);
         assertEquals(8f * density, shape.getCornerRadius(), 0f);
         assertEquals(0xFFF1F1F1, restored.getPixel(32, 1));
@@ -166,9 +168,12 @@ public class SnackBarDrawableTest {
         assertEquals(0x8000FF00, draw(drawable).getPixel(32, 1));
         GeneralSnackBarSettings.snackBarStrokeColor.reset();
 
-        SettingsMigration.importMorpheBackup(app, false, new JSONObject()
+        var border = GeneralSnackBarSettings.snackBarBorderPreset;
+        app.getSharedPreferences("reseam." + border.getBundle(), Context.MODE_PRIVATE).edit()
+                .remove(border.getKey()).remove(GeneralSnackBarSettings.snackBarStrokeColor.getKey()).apply();
+        assertEquals(2, SettingsMigration.importMorpheBackup(app, false, new JSONObject()
                 .put("snack_bar_border_preset", "CHIP")
-                .put("snack_bar_stroke_color", "#8000FF00"));
+                .put("snack_bar_stroke_color", "#8000FF00")));
         assertEquals("CHIP", GeneralSnackBarSettings.snackBarBorderPreset.getValue());
         assertEquals(0x8000FF00, GeneralSnackBarSettings.snackBarStrokeColor.getValue().intValue());
         assertEquals(themeColor(theme), draw(drawable).getPixel(32, 1));

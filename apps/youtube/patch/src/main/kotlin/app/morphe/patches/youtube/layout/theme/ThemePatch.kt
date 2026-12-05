@@ -180,21 +180,6 @@ private val runtimeDarkThemeResources = stockRuntimeDarkThemeColors.keys.associa
     "morphe_runtime_dark_theme_${name.removePrefix("yt_")}"
 }
 
-internal fun resolveColorValue(color: String, declaredColor: (String) -> String?): String {
-    val visitedNames = mutableSetOf<String>()
-    var resolved = color.trim()
-
-    while (resolved.startsWith("@color/")) {
-        val name = resolved.removePrefix("@color/")
-        if (!visitedNames.add(name)) {
-            error("The color '$color' refers to itself")
-        }
-        resolved = declaredColor(name) ?: break
-    }
-
-    return resolved
-}
-
 @Suppress("SameParameterValue")
 private fun lightThemeColorWithOpacity70(color: String): String {
     val hex = color.removePrefix("#")

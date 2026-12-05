@@ -53,6 +53,7 @@ import app.morphe.extension.youtube.settings.VoiceOverTranslationYandexSettings
 import app.morphe.extension.youtube.settings.bindings.RowAvailability
 import app.reseam.patch.settings.enabledWhile
 import app.reseam.patch.settings.onEnabled
+import app.reseam.patch.settings.valueOf
 
 /** When RVX let each row take changes: while another switch was on, or by its own condition. */
 internal fun enableRowsLikeRvx() {

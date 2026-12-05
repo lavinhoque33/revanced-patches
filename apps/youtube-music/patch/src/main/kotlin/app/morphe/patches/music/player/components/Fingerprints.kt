@@ -84,6 +84,14 @@ const val AUDIO_VIDEO_SWITCH_TOGGLE_VISIBILITY =
 
 internal const val AUDIO_VIDEO_SWITCH_TOGGLE_FEATURE_FLAG = 45671274L
 
+/** The empty miniplayer title is restored on dismissal in Music 9.03+. */
+internal val MiniplayerEmptyTextFingerprint = methods("MiniplayerEmptyTextFingerprint") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    params()
+    returns("V")
+    literals(getResourceId(ResourceType.STRING, "mini_player_default_text"))
+}
+
 internal val audioVideoSwitchToggleFeatureFlagsFingerprint = methods("audioVideoSwitchToggleFeatureFlagsFingerprint") {
     returns("Z")
     params()

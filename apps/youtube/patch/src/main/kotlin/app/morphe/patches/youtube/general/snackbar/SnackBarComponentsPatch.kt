@@ -62,6 +62,7 @@ import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.PatchRuntime
+import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point

@@ -302,6 +302,7 @@ public final class SnackBarPatch {
     }
 
     /** Keeps the Litho snackbar's separate clipping outline in sync with the background. */
+    @Export
     public static float getOutlineRadius(Resources resources, int resourceId) {
         float radius = SnackBarDrawable.radiusDp();
         return radius == GeneralSnackBarSettings.snackBarCornerRadius.getDefault().floatValue()

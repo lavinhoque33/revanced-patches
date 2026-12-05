@@ -21,10 +21,10 @@ object GeneralSnackBarSettings : SettingsGroup(YouTubeSettingsStrings) {
         default = 8.0, key = "revanced_snack_bar_corner_radius", slider = Slider(0.0, 40.0, 0.5, "dp"),
     )
     val snackBarDarkFill by color(
-        default = 0xFF0F0F0F, key = "revanced_snack_bar_dark_fill",
+        default = 0xFF0F0F0F, opacity = true, key = "revanced_snack_bar_dark_fill",
     )
     val snackBarLightFill by color(
-        default = 0xFFF1F1F1, key = "revanced_snack_bar_light_fill",
+        default = 0xFFF1F1F1, opacity = true, key = "revanced_snack_bar_light_fill",
     )
     val snackBarBorderPreset by choice(
         default = "CUSTOM",
@@ -35,7 +35,7 @@ object GeneralSnackBarSettings : SettingsGroup(YouTubeSettingsStrings) {
         ),
     )
     val snackBarStrokeColor by color(
-        default = 0xFF3EA6FF, key = "revanced_snack_bar_stroke_color",
+        default = 0xFF3EA6FF, opacity = true, key = "revanced_snack_bar_stroke_color",
     )
     val snackBarStrokeWidth by number(
         default = 0.0, key = "revanced_snack_bar_stroke_width", slider = Slider(0.0, 8.0, 0.5, "dp"),

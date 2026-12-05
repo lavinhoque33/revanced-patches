@@ -27,8 +27,10 @@ import app.morphe.patches.youtube.utils.playservice.is_20_31_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_37_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_29_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_30_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_32_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.morphe.patches.youtube.utils.playertype.PlayerTypeEnumFingerprint
 import app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.youtube.utils.seekbarOnDrawFingerprint
@@ -46,10 +48,13 @@ import app.reseam.patch.dex.literal
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.buildInstructions
+import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.isSet
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.regB
+import app.reseam.patch.dex.returnType
 import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.method
@@ -220,13 +225,21 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
             overrideModernFlag(MINIPLAYER_ROUNDED_CORNERS_FEATURE_KEY, MiniplayerPatch.getRoundedCornersOverride)
             settingArray += "SETTINGS: MINIPLAYER_ROUNDED_CORNERS"
         } else {
-            // Skip YouTube's outline provider as upstream does: the glass bar owns its video outline.
-            // Replacing the provider or disabling clipping here overrides the glass's rounded video.
             val roundedCorners = MiniplayerRoundedCornersFingerprint.all.firstOrNull()
-            if (roundedCorners == null) {
+            val nonRoundedProvider = roundedCorners?.method?.instructions?.firstNotNullOfOrNull { instruction ->
+                instruction.fieldRef?.takeIf {
+                    instruction.opcode == Opcode.SGET_OBJECT && it.fieldType == "Landroid/view/ViewOutlineProvider;"
+                }
+            }
+            if (roundedCorners == null || nonRoundedProvider == null) {
                 log.warn("\"Enable rounded corners\" is not supported in this version. Use YouTube versions up to 21.39.")
             } else {
-                roundedCorners.miniplayerRoundedCornersOutlineProvider().skipWhen { MiniplayerPatch.getRoundedCorners() }
+                roundedCorners.miniplayerRoundedCornersOutlineProvider().captureArgumentAs("outline", 1).before {
+                    whenTrue(MiniplayerPatch.getRoundedCorners()) {
+                        param(0).callVirtual("Landroid/view/View;", "setClipToOutline", "(Z)V", bool(false))
+                        capture("outline").assign(staticField(nonRoundedProvider))
+                    }
+                }
                 settingArray += "SETTINGS: MINIPLAYER_ROUNDED_CORNERS"
             }
         }
@@ -284,7 +297,10 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
         // maximize animation flag is gone, but horizontal drag is controlled by the offscreen handler hook above.
         if (modernConstructor != null) {
             overrideModernFlag(MINIPLAYER_ANIMATED_EXPAND_FEATURE_KEY, MiniplayerPatch.getMaximizeAnimation)
+        } else if (is_21_30_or_greater) {
+            bypassNativeMaximizeAnimation()
         }
+        if (is_21_30_or_greater) preserveCollapsedTopBarLayout()
 
         settingArray += "SETTINGS: MINIPLAYER_HORIZONTAL_DRAG"
         settingArray += "SETTINGS: MINIPLAYER_DISABLE_HORIZONTAL_DRAG_PLAYBACK"
@@ -463,5 +479,73 @@ private fun installDefaultMiniplayerTouchObserver() {
             MiniplayerPatch.onDefaultMiniplayerTouch(thisObject, param(0))
             returnValue(thisObject.callSuper(parent, "dispatchTouchEvent", proto, param(0)))
         }
+    }
+}
+
+private fun PatchRuntime.bypassNativeMaximizeAnimation() {
+    val methods = methods("native miniplayer maximize animation") {
+        exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+        params("I")
+        returns("V")
+        opcodeSequence(Opcode.IF_NE, Opcode.IGET_OBJECT)
+    }
+    val candidates = methods.all.mapNotNull { target ->
+        val body = target.method.instructions
+        fun isOwnFieldRead(index: Int): Boolean = body.getOrNull(index)?.let {
+            it.opcode == Opcode.IGET_OBJECT && it.fieldRef?.definingClass == target.owner
+        } == true
+        for (start in body.indices) {
+            if (body[start].opcode != Opcode.IF_NE || !isOwnFieldRead(start + 1)) continue
+            for (move in (start + 2)..minOf(start + 8, body.lastIndex)) {
+                if (body[move].opcode != Opcode.MOVE) continue
+                val end = ((move + 1)..minOf(move + 7, body.lastIndex)).firstOrNull(::isOwnFieldRead) ?: continue
+                return@mapNotNull target.point { where { this == body[start] } } to
+                    target.point { where { this == body[end] } }
+            }
+        }
+        null
+    }
+    val match = candidates.singleOrNull()
+    if (match == null) {
+        log.warn("Miniplayer maximize animation was not found; leaving it unchanged.")
+        return
+    }
+    match.first.before {
+        whenFalse(MiniplayerPatch.getNativeMaximizeAnimation()) { jumpTo(match.second) }
+    }
+}
+
+private fun PatchRuntime.preserveCollapsedTopBarLayout() {
+    val savedState = methods("top bar saved offset") {
+        returns("Landroid/os/Parcelable;")
+        params()
+        strings("instance-offset")
+    }.all.singleOrNull()
+    val playerType = PlayerTypeEnumFingerprint.descriptor
+    val collapseLayout = savedState?.let { state ->
+        klass(state.owner).methods("top bar player mode checks") {
+            returns("Z")
+            params()
+            calls { owner(playerType); returns("Z") }
+        }.all.mapNotNull { target ->
+            val body = target.method.instructions
+            fun isPlayerModeTest(index: Int): Boolean = body.getOrNull(index)?.methodRef?.let {
+                it.definingClass == playerType && it.returnType == "Z"
+            } == true && body.getOrNull(index + 1)?.opcode == Opcode.MOVE_RESULT
+            for (first in body.indices) {
+                if (!isPlayerModeTest(first)) continue
+                val second = ((first + 2)..minOf(first + 6, body.lastIndex)).firstOrNull(::isPlayerModeTest) ?: continue
+                return@mapNotNull target.point { where { this == body[first + 1] } } to
+                    target.point { where { this == body[second + 1] } }
+            }
+            null
+        }.singleOrNull()
+    }
+    if (collapseLayout == null) {
+        log.warn("Miniplayer collapse top bar checks were not found; leaving the layout unchanged.")
+        return
+    }
+    listOf(collapseLayout.first, collapseLayout.second).forEach { result ->
+        result.captureAs("isExpandedPlayer").after { capture("isExpandedPlayer").assign(bool(false)) }
     }
 }

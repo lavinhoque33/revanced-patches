@@ -557,6 +557,11 @@ public final class MiniplayerPatch {
      * Injection point.
      */
     @Export
+    public static boolean getNativeMaximizeAnimation() {
+        return MINIPLAYER_HORIZONTAL_DRAG_ENABLED;
+    }
+
+    @Export
     public static int getMiniplayerDefaultSize(int original) {
         if (CURRENT_TYPE.isModern()) {
             if (MINIPLAYER_SIZE == 0) {

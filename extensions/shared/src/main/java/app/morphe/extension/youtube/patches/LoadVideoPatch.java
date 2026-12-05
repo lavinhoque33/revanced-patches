@@ -70,6 +70,24 @@ public final class LoadVideoPatch {
         activity.startActivity(createWatchIntent(activity, playerInterface, videoIdWithParams));
     }
 
+    /**
+     * Creates the watch request of a video, which the player plays when it is handed to it. It needs no activity.
+     *
+     * @return The request, or null if the player interface is not available or the video is not valid.
+     */
+    @Nullable
+    public static Parcelable createWatchRequest(String videoIdWithParams) {
+        PlayerInterface playerInterface = playerInterfaceRef.get();
+        if (playerInterface == null) {
+            return null;
+        }
+
+        Intent intent = new Intent();
+        putInventoryIdentifier(intent, videoIdWithParams);
+
+        return playerInterface.patch_getIntentParcelable(intent);
+    }
+
     private static Intent createWatchIntent(@Nullable Activity activity,
                                             PlayerInterface playerInterface,
                                             String videoIdWithParams) {
@@ -80,15 +98,19 @@ public final class LoadVideoPatch {
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
         // Always put 'inventory_identifier' before 'watch', to ensure the patch works correctly.
-        intent.putExtra(
-                "android.intent.extra.inventory_identifier",
-                new String[]{"vnd.youtube://" + videoIdWithParams}
-        );
+        putInventoryIdentifier(intent, videoIdWithParams);
 
         // Get the needed Parcelable object from a static method,
         // which reads inventory_identifier inside the currently built Intent.
         intent.putExtra("watch", playerInterface.patch_getIntentParcelable(intent));
 
         return intent;
+    }
+
+    private static void putInventoryIdentifier(Intent intent, String videoIdWithParams) {
+        intent.putExtra(
+                "android.intent.extra.inventory_identifier",
+                new String[]{"vnd.youtube://" + videoIdWithParams}
+        );
     }
 }

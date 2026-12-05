@@ -16,10 +16,12 @@
 ### Bug Fixes
 
 * **YouTube – Add to queue:** With **Premium-style queue** on and the app in the background, **Next** in the media
-  notification or the media controls, and the end of a video, no longer lose the next queued video and no longer stop
-  playback. Before, the queued video was taken from the queue but never played, and a video that ended in the
-  background left nothing playing. Now YouTube's own Next and autoplay play the next video in the background and the
-  queue keeps its videos for the next time the app is on screen.
+  notification or the media controls, and the end of a video, now play the next queued video. Before, the queued
+  video was taken from the queue but never played, and a video that ended in the background left nothing playing.
+  A queued video the player does not load within 10 seconds goes back to the queue, and then YouTube's own Next and
+  autoplay play the next video in the background until the app restarts. Without the part of YouTube that plays a
+  video in the background, the patch warns, YouTube's own Next and autoplay play there, and the queue keeps its
+  videos for the next time the app is on screen.
 
 ## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
 

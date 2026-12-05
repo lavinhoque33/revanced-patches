@@ -11,7 +11,8 @@ package app.morphe.extension.youtube.patches.utils;
 
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
 import app.morphe.extension.youtube.settings.AisListSettings;
-import static app.morphe.extension.youtube.settings.YouTubeActivityHook.USE_BOLD_ICONS;
+import static app.morphe.extension.youtube.settings.YouTubeActivityHook.useBoldFlyoutIcons;
+import static app.morphe.extension.youtube.shared.RootView.isShortsActive;
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
@@ -50,9 +51,9 @@ import app.morphe.extension.youtube.patches.FeedVideoActionsPatch;
 import app.morphe.extension.youtube.patches.PictureinPictureButtonPatch;
 import app.morphe.extension.youtube.patches.PostImageDownloadPatch;
 import app.morphe.extension.youtube.videoplayer.PictureinPictureButton;
-import app.morphe.extension.youtube.videoplayer.ShortsDownloadButton;
 import app.morphe.extension.youtube.patches.components.PlayerFlyoutMenuFilter;
 import app.morphe.extension.youtube.patches.general.DownloadActionsPatch;
+import app.morphe.extension.youtube.patches.shorts.CustomActionsPatch;
 import app.morphe.extension.youtube.shared.VideoInformation;
 import app.morphe.extension.youtube.utils.ThemeUtils;
 import app.reseam.runtime.Export;
@@ -78,19 +79,6 @@ public final class FlyoutUtils {
      * If the app menu has a save item, also if the item is hidden by a Morphe setting.
      */
     private static boolean flyoutHasAppSaveButton;
-    /**
-     * Icon names of the download items, such as download, resume, or remove from downloads.
-     */
-    private static final String APP_DOWNLOAD_BUTTON_PREFIX = "OFFLINE";
-    /**
-     * If the app menu has a download item, also if the item is hidden by a Morphe setting.
-     */
-    private static boolean flyoutHasAppDownloadButton;
-    /**
-     * Injected download item, removed like the injected save item.
-     */
-    private static WeakReference<View> injectedDownloadButtonRef = new WeakReference<>(null);
-    private static WeakReference<LinearLayout> injectedDownloadContainerRef = new WeakReference<>(null);
     /**
      * Injected save item. The app menu can bind its items after the injected items are added.
      */
@@ -131,18 +119,19 @@ public final class FlyoutUtils {
     }
 
     private static Drawable getSaveToWatchLaterDrawable() {
-        Drawable drawable = ResourceUtils.getDrawable(USE_BOLD_ICONS
+        final boolean bold = useBoldFlyoutIcons();
+        Drawable drawable = ResourceUtils.getDrawable(bold
                 ? "yt_outline_experimental_clock_vd_theme_24"
                 : "yt_outline_clock_black_24");
         return drawable != null
                 ? drawable
-                : ResourceUtils.getDrawable(USE_BOLD_ICONS
+                : ResourceUtils.getDrawable(bold
                         ? "morphe_save_to_watch_later_button_bold"
                         : "morphe_save_to_watch_later_button");
     }
 
     private static Drawable getAiSListSubmitDrawable() {
-        Drawable drawable = ResourceUtils.getDrawable(USE_BOLD_ICONS
+        Drawable drawable = ResourceUtils.getDrawable(useBoldFlyoutIcons()
                 ? "yt_outline_experimental_flag_vd_theme_24"
                 : "yt_outline_flag_black_24");
         return drawable != null
@@ -256,6 +245,12 @@ public final class FlyoutUtils {
         // onto whatever this call adds instead.
         customItemTextRefs.clear();
 
+        // Bottom sheets already receive these actions from their model-builder hook.
+        // Only anchored popups bypass that hook and need view-level insertion.
+        if (flyoutPanel instanceof PopupWindow && isShortsActive()) {
+            nextButtonIndex = CustomActionsPatch.addPopupMenuActions(flyoutPanel, nextButtonIndex);
+        }
+
         final String flyoutVideoId = DownloadActionsPatch.getFlyoutVideoId();
 
         // The player menu queues the video that is playing. With the local queue on, the history shelf of the
@@ -290,18 +285,8 @@ public final class FlyoutUtils {
 
                         dismissFlyout(); // Must dismiss after showing dialog.
                     },
-                    nextButtonIndex,
-                    false
+                    nextButtonIndex
             );
-        }
-
-        if (ShortsDownloadButton.isPatchIncluded()) {
-            boolean isShort = videoMarkedAsShorts
-                    || (PlayerFlyoutMenuFilter.getTopFlyoutMenuVisible()
-                    && app.morphe.extension.youtube.shared.RootView.isShortsActive());
-            nextButtonIndex = ShortsDownloadButton.addFlyoutButton(
-                    flyoutPanel, nextButtonIndex, getSubmittableVideoId(), isShort,
-                    DownloadActionsPatch.getFlyoutBuffer());
         }
 
         if (AisListSettings.aislistSubmitFlyoutMenu.getValue()) {
@@ -380,9 +365,9 @@ public final class FlyoutUtils {
 
             // The items are inside the list, which is the last view of the menu container.
             LinearLayout menuContainer = menuInfo.menuContainer();
-            if (customItemTextRefs.stream().noneMatch(ref -> isInMenu(ref.get(), menuContainer))) {
-                return;
-            }
+            // Nested flyouts can open while another menu's custom rows are still referenced.
+            final boolean hasCustomItems = customItemTextRefs.stream()
+                    .anyMatch(ref -> isInMenu(ref.get(), menuContainer));
             View lastChild = menuContainer.getChildAt(menuContainer.getChildCount() - 1);
             if (!(lastChild instanceof ViewGroup itemList)) {
                 return;
@@ -391,13 +376,15 @@ public final class FlyoutUtils {
             // Some flyouts wrap the actual list, so normalize the containers leading
             // to it as well. Never descend into the native rows themselves.
             ViewGroup nativeList = findNativeList(itemList);
-            View current = nativeList;
-            while (true) {
-                removeNativeListTopSpacing(current);
-                if (current == itemList || !(current.getParent() instanceof View parent)) {
-                    break;
+            if (hasCustomItems) {
+                View current = nativeList;
+                while (true) {
+                    removeNativeListTopSpacing(current);
+                    if (current == itemList || !(current.getParent() instanceof View parent)) {
+                        break;
+                    }
+                    current = parent;
                 }
-                current = parent;
             }
             itemList = nativeList;
 
@@ -496,21 +483,29 @@ public final class FlyoutUtils {
             View.OnClickListener clickListener,
             int index
     ) {
-        return addFlyoutMenuItem(flyoutPanel, icon, text, clickListener, index, false);
+        return addFlyoutButton(flyoutPanel, icon, text, clickListener, null, index);
+    }
+
+    public static int addFlyoutButton(
+            Object flyoutPanel,
+            Drawable icon,
+            String text,
+            View.OnClickListener clickListener,
+            @Nullable View.OnLongClickListener longClickListener,
+            int index
+    ) {
+        return addFlyoutMenuItem(flyoutPanel, icon, text, clickListener, longClickListener, index, false);
     }
 
     /**
-     * Adds a save or download item, which is removed if the app menu binds its own item afterward.
-     *
-     * @param isDownload If the item is a download item, otherwise it is a save item.
+     * Adds a save item, which is removed if the app menu binds its own save item afterwards.
      */
     public static int addFlyoutSaveButton(
             Object flyoutPanel,
             Drawable icon,
             String text,
             View.OnClickListener clickListener,
-            int index,
-            boolean isDownload
+            int index
     ) {
         final int nextIndex = addFlyoutButton(flyoutPanel, icon, text, clickListener, index);
         if (nextIndex >= 0 && !customItemTextRefs.isEmpty()) {
@@ -521,13 +516,8 @@ public final class FlyoutUtils {
                 while (view != null && view.getParent() instanceof ViewGroup parent && parent != container) {
                     view = parent;
                 }
-                if (isDownload) {
-                    injectedDownloadButtonRef = new WeakReference<>(view);
-                    injectedDownloadContainerRef = new WeakReference<>(container);
-                } else {
-                    injectedSaveButtonRef = new WeakReference<>(view);
-                    injectedSaveContainerRef = new WeakReference<>(container);
-                }
+                injectedSaveButtonRef = new WeakReference<>(view);
+                injectedSaveContainerRef = new WeakReference<>(container);
             }
         }
         return nextIndex;
@@ -543,9 +533,6 @@ public final class FlyoutUtils {
     /** Clears the save-item state when the feed endpoint for a new menu is received. */
     public static void resetSaveButton() {
         flyoutHasAppSaveButton = false;
-        flyoutHasAppDownloadButton = false;
-        injectedDownloadButtonRef = new WeakReference<>(null);
-        injectedDownloadContainerRef = new WeakReference<>(null);
         injectedSaveButtonRef = new WeakReference<>(null);
         injectedSaveContainerRef = new WeakReference<>(null);
     }
@@ -555,29 +542,16 @@ public final class FlyoutUtils {
      * Rows in this fork are direct children of the menu container rather than an InjectedItemsScrollView.
      */
     public static void setCurrentButtonInfo(@Nullable Enum<?> buttonEnum) {
-        // Before the checks below, as a save or download item hidden by a Morphe setting
-        // must not be replaced by the injected one.
-        if (buttonEnum != null) {
+        // Before the checks below, as a save item hidden by a Morphe setting must not be replaced by the injected one.
+        if (buttonEnum != null && !flyoutHasAppSaveButton) {
             String name = buttonEnum.name();
-            if (!flyoutHasAppSaveButton && APP_SAVE_BUTTON_PATTERN.matcher(name).find() && !name.contains("REMOVE")) {
+            if (APP_SAVE_BUTTON_PATTERN.matcher(name).find() && !name.contains("REMOVE")) {
                 flyoutHasAppSaveButton = true;
                 removeInjectedItem(injectedSaveButtonRef.get(), injectedSaveContainerRef.get());
                 injectedSaveButtonRef = new WeakReference<>(null);
                 injectedSaveContainerRef = new WeakReference<>(null);
-            } else if (!flyoutHasAppDownloadButton && name.startsWith(APP_DOWNLOAD_BUTTON_PREFIX)) {
-                flyoutHasAppDownloadButton = true;
-                removeInjectedItem(injectedDownloadButtonRef.get(), injectedDownloadContainerRef.get());
-                injectedDownloadButtonRef = new WeakReference<>(null);
-                injectedDownloadContainerRef = new WeakReference<>(null);
             }
         }
-    }
-
-    /**
-     * @return If the app menu has its own item to download the video, or to manage its download.
-     */
-    public static boolean hasAppDownloadButton() {
-        return flyoutHasAppDownloadButton;
     }
 
     /** Removes an injected row from this fork's direct-child menu layout. */
@@ -601,7 +575,7 @@ public final class FlyoutUtils {
 
     @SuppressWarnings("UnusedReturnValue")
     private static int addDivider(Object flyoutPanel, int index) {
-        return addFlyoutMenuItem(flyoutPanel, null, null, null, index, true);
+        return addFlyoutMenuItem(flyoutPanel, null, null, null, null, index, true);
     }
 
     private static int addFlyoutMenuItem(
@@ -609,6 +583,7 @@ public final class FlyoutUtils {
             @Nullable Drawable icon,
             @Nullable String text,
             @Nullable View.OnClickListener clickListener,
+            @Nullable View.OnLongClickListener longClickListener,
             int index,
             boolean isDivider
     ) {
@@ -626,6 +601,9 @@ public final class FlyoutUtils {
             View view = isDivider
                     ? createFlyoutDivider(context)
                     : addFlyoutButton(context, menuInfo.menuContainer(), icon, text, clickListener);
+            if (longClickListener != null) {
+                view.setOnLongClickListener(longClickListener);
+            }
 
             if (index == 0 && view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams marginParams) {
                 marginParams.topMargin = getDragHandleHeight(menuInfo.menuContainer());

@@ -49,7 +49,6 @@ import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineScre
 import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineServiceHooks
 import app.morphe.extension.youtube.patches.utils.bindings.FlyoutUtils
 import app.morphe.extension.youtube.settings.GeneralOverrideButtonsSettings
-import app.morphe.extension.youtube.videoplayer.bindings.ShortsDownloadButton
 import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.exactFlags
@@ -76,7 +75,6 @@ import app.reseam.patch.MethodTarget
 import app.reseam.patch.PointMatch
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
-import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
@@ -140,7 +138,6 @@ val downloadActionsPatch = patch(HOOK_DOWNLOAD_ACTIONS.title) {
     settings(youtubeSettings) { rows.sections() }
 
     execute {
-        ShortsDownloadButton.isPatchIncluded.target.alwaysReturn(true)
 
         // Track the top-level player menu even when Hide player flyout menu is excluded.
         addLithoFilter("Lapp/morphe/extension/youtube/patches/components/PlayerFlyoutMenuFilter;")

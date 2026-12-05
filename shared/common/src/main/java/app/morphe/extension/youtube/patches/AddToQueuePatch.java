@@ -52,7 +52,7 @@ public final class AddToQueuePatch {
 
     @Nullable
     public static Drawable createQueueButtonDrawable() {
-        final String iconName = YouTubeActivityHook.useBoldIcons(false)
+        final String iconName = YouTubeActivityHook.useBoldFlyoutIcons()
                 ? "yt_outline_experimental_queue_vd_theme_24"
                 : "yt_outline_experimental_queue_black_24";
 

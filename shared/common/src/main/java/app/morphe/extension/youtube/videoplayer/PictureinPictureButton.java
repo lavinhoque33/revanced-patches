@@ -11,7 +11,7 @@ import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
 import app.reseam.runtime.Export;
 
 import app.morphe.extension.youtube.settings.FeedVideoActionsSettings;
-import static app.morphe.extension.youtube.settings.YouTubeActivityHook.USE_BOLD_ICONS;
+import static app.morphe.extension.youtube.settings.YouTubeActivityHook.useBoldFlyoutIcons;
 
 import android.graphics.drawable.Drawable;
 import android.view.View;
@@ -74,7 +74,7 @@ public class PictureinPictureButton {
     public static int addFlyoutButton(Object flyoutPanel, int nextButtonIndex, boolean isTopFlyout, boolean isShortFlyout) {
         if (FeedVideoActionsSettings.pipFlyoutButton.getValue() && (isTopFlyout || isShortFlyout)) {
 
-            Drawable icon = ResourceUtils.getDrawable(USE_BOLD_ICONS
+            Drawable icon = ResourceUtils.getDrawable(useBoldFlyoutIcons()
                     ? "morphe_pip_button_bold"
                     : "morphe_pip_button");
 

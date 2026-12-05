@@ -420,12 +420,16 @@ public final class LocalQueuePatch {
 
     private static boolean startNext(Item next) {
         final boolean inBackground = !canStartPlayback();
+        final QueuedStartCheck check = inBackground ? armBackgroundStartCheck(next) : null;
         final boolean started = inBackground ? startBackgroundPlayback(next.videoId) : startPlayback(next.videoId);
         if (!started) {
+            if (check != null) {
+                pendingStartChecks.remove(check);
+            }
             restoreAtHead(next);
             lastAdvanceTime = 0;
-        } else if (inBackground) {
-            checkBackgroundStart(next);
+        } else if (check != null) {
+            finishBackgroundStartCheckLater(check);
         }
 
         notifyChanged();
@@ -459,11 +463,10 @@ public final class LocalQueuePatch {
     }
 
     /**
-     * A video the player does not load goes back to the queue instead of being lost. The player not loading it shows
-     * that the playback sequencer is not the one that runs the player, so the queue then leaves Next and the end of
-     * a video in the background to YouTube.
+     * Starts listening for the video to load. The player can answer before the start call returns, so a check that
+     * is armed afterwards misses the answer and puts a video that is playing back in the queue.
      */
-    private static void checkBackgroundStart(Item item) {
+    private static QueuedStartCheck armBackgroundStartCheck(Item item) {
         final QueuedStartCheck check = new QueuedStartCheck(item.videoId, () -> {
             Logger.printDebug(() -> "The player did not load the queued video, back in the queue: " + item.videoId);
             backgroundStartFailed = true;
@@ -473,9 +476,18 @@ public final class LocalQueuePatch {
         });
         pendingStartChecks.add(check);
 
+        return check;
+    }
+
+    /**
+     * A video the player does not load goes back to the queue instead of being lost. The player not loading it shows
+     * that the playback sequencer is not the one that runs the player, so the queue then leaves Next and the end of
+     * a video in the background to YouTube.
+     */
+    private static void finishBackgroundStartCheckLater(QueuedStartCheck check) {
         Utils.runOnMainThreadDelayed(() -> {
             pendingStartChecks.remove(check);
-            check.finish();
+            check.finish(VideoInformation.getVideoId());
         }, QueuedStartCheck.TIMEOUT_MILLISECONDS);
     }
 
@@ -483,8 +495,20 @@ public final class LocalQueuePatch {
      * Injection point, called off the main thread for every player response.
      */
     public static void onPlayerResponseVideoId(String videoId, boolean isShortAndOpeningOrPlaying) {
+        onVideoLoaded(videoId);
+    }
+
+    /**
+     * Injection point, called on the main thread when the player starts a video, from
+     * {@code VideoInformation.setVideoInformation}. It confirms the load besides the player response.
+     */
+    public static void onVideoStarted(String videoId) {
+        onVideoLoaded(videoId);
+    }
+
+    private static void onVideoLoaded(String videoId) {
         for (QueuedStartCheck check : pendingStartChecks) {
-            if (check.onPlayerResponse(videoId)) {
+            if (check.onVideoLoaded(videoId)) {
                 pendingStartChecks.remove(check);
                 Logger.printDebug(() -> "The player loaded the queued video in the background: " + videoId);
             }

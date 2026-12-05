@@ -27,32 +27,48 @@ public class QueuedStartCheckTest {
 
     @Test
     public void videoTheStartedPlayerLoadedStaysOutOfTheQueue() {
-        assertTrue(check.onPlayerResponse(QUEUED));
+        assertTrue(check.onVideoLoaded(QUEUED));
 
-        assertFalse(check.finish());
+        assertFalse(check.finish(OTHER));
         assertEquals(0, notStartedCount.get());
     }
 
     @Test
     public void videoThePlayerNeverLoadedIsHandedBackOnce() {
-        assertTrue(check.finish());
-        assertFalse(check.finish());
+        assertTrue(check.finish(OTHER));
+        assertFalse(check.finish(OTHER));
 
         assertEquals(1, notStartedCount.get());
     }
 
     @Test
-    public void responseOfAnotherVideoIsNotTheProof() {
-        assertFalse(check.onPlayerResponse(OTHER));
+    public void loadOfAnotherVideoIsNotTheProof() {
+        assertFalse(check.onVideoLoaded(OTHER));
 
-        assertTrue(check.finish());
+        assertTrue(check.finish(OTHER));
         assertEquals(1, notStartedCount.get());
     }
 
     @Test
-    public void responseIsCountedOnlyTheFirstTime() {
-        assertTrue(check.onPlayerResponse(QUEUED));
-        assertFalse(check.onPlayerResponse(QUEUED));
+    public void loadIsCountedOnlyTheFirstTime() {
+        assertTrue(check.onVideoLoaded(QUEUED));
+        assertFalse(check.onVideoLoaded(QUEUED));
+    }
+
+    @Test
+    public void videoThatIsTheCurrentOneAtTheTimeoutIsNotHandedBack() {
+        assertFalse(check.finish(QUEUED));
+
+        assertEquals(0, notStartedCount.get());
+    }
+
+    @Test
+    public void loadBeforeTheStartCallReturnsStillCounts() {
+        // The check is armed before the start call, so an answer of the player that comes first is not missed.
+        assertTrue(check.onVideoLoaded(QUEUED));
+        assertFalse(check.finish(""));
+
+        assertEquals(0, notStartedCount.get());
     }
 
     @Test

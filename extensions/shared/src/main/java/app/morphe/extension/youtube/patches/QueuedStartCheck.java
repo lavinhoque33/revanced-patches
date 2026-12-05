@@ -6,12 +6,14 @@
 
 package app.morphe.extension.youtube.patches;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
  * Checks that a queued video the app started in the background was really loaded by the player.
  * <p>
- * The player response of the video, which the player requests as soon as it loads the video, is the proof:
- * it arrives even when no video is on screen. If it does not arrive in time, the request was dropped and
- * the queued video must go back to the queue instead of being lost.
+ * The proof is the player loading the video: its player response, which arrives even when no video is on screen,
+ * or the video the player started. If neither is seen in time, the video must be the current one, or the request
+ * was dropped and the queued video must go back to the queue instead of being lost.
  */
 final class QueuedStartCheck {
 
@@ -23,7 +25,7 @@ final class QueuedStartCheck {
     private final String videoId;
     private final Runnable onNotStarted;
 
-    private volatile boolean started;
+    private final AtomicBoolean started = new AtomicBoolean();
     private boolean finished;
 
     QueuedStartCheck(String videoId, Runnable onNotStarted) {
@@ -32,31 +34,27 @@ final class QueuedStartCheck {
     }
 
     /**
-     * Called for every player response, off the main thread.
+     * Called for every player response, off the main thread, and for every video the player starts.
      *
-     * @return If the response is the first one of the checked video.
+     * @return If the loaded video is the checked one and this is the first time it was seen.
      */
-    boolean onPlayerResponse(String responseVideoId) {
-        if (started || !videoId.equals(responseVideoId)) {
-            return false;
-        }
-
-        started = true;
-        return true;
+    boolean onVideoLoaded(String loadedVideoId) {
+        return videoId.equals(loadedVideoId) && started.compareAndSet(false, true);
     }
 
     /**
      * Called on the main thread when the time to load the video is over.
      *
+     * @param currentVideoId The video the player has now. If it is the checked video, the video did load.
      * @return If the player did not load the video, in which case the video was handed back.
      */
-    boolean finish() {
+    boolean finish(String currentVideoId) {
         if (finished) {
             return false;
         }
         finished = true;
 
-        if (started) {
+        if (started.get() || videoId.equals(currentVideoId)) {
             return false;
         }
 

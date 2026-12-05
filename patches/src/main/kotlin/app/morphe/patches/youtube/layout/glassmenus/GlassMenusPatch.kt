@@ -7,6 +7,7 @@
  * Modified by lavinhoque33, 2026-11-25.
  * Modified by lavinhoque33, 2026-11-29.
  * Modified by lavinhoque33, 2026-12-01.
+ * Modified by lavinhoque33, 2026-12-05.
  * Written by lavinhoque33, 2026-11-24.
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
@@ -47,10 +48,12 @@ import app.morphe.util.indexOfFirstInstructionOrThrow
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val POPUP_WINDOW = "Landroid/widget/PopupWindow;"
 private const val SHOW_POPUP = "$POPUP_WINDOW->showAtLocation(Landroid/view/View;III)V"
+private const val LIST_POPUP_WINDOW = "Landroid/widget/ListPopupWindow;"
 private const val FRAME_LAYOUT = "Landroid/widget/FrameLayout;"
 private const val SNACK_BAR_EXTENSION = "$GENERAL_PATH/SnackBarPatch;"
 
@@ -58,6 +61,19 @@ private object AddToPlaylistViewFingerprint : Fingerprint(
     returnType = "Landroid/view/View;",
     parameters = listOf("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", "Landroid/os/Bundle;"),
     filters = listOf(resourceLiteral(LAYOUT, "playlist_add_to_fragment")),
+)
+
+/**
+ * The dropdown of the Shorts header and the menus anchored to a view are shown as a ListPopupWindow: its gravity
+ * and anchor are set, and then it is shown. The sequence is small and close together in every version.
+ */
+private object ListPopupWindowShowFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        methodCall(smali = "$LIST_POPUP_WINDOW->setDropDownGravity(I)V"),
+        methodCall(smali = "$LIST_POPUP_WINDOW->setAnchorView(Landroid/view/View;)V", location = MatchAfterWithin(5)),
+        methodCall(smali = "$LIST_POPUP_WINDOW->show()V", location = MatchAfterWithin(5)),
+    ),
 )
 
 private object PlayerGearControllerFingerprint : Fingerprint(
@@ -141,6 +157,33 @@ private fun BytecodePatchContext.hookSnackbars() {
     )
 }
 
+/**
+ * The extension receives each list popup right after it is shown, when its list and the window around it exist but
+ * the first traversal has not drawn. A version that has no such call keeps its dropdown menus unchanged.
+ */
+private fun BytecodePatchContext.hookListPopupWindows() {
+    val popups = ListPopupWindowShowFingerprint.matchAllOrNull().orEmpty()
+    if (popups.isEmpty()) {
+        return printWarn("Glass menus: list popup hook is unavailable; dropdown menus are unchanged.")
+    }
+
+    popups.forEach { match ->
+        val method = match.method
+        val showIndex = match.instructionMatches.last().index
+        val popupRegister = when (val show = method.getInstruction(showIndex)) {
+            is FiveRegisterInstruction -> show.registerC
+            is RegisterRangeInstruction -> show.startRegister
+            else -> error("Unsupported ListPopupWindow show invocation")
+        }
+
+        method.addInstruction(
+            showIndex + 1,
+            "invoke-static/range {v$popupRegister .. v$popupRegister}, " +
+                "$GLASS_MENUS_EXTENSION->onListPopupWindow($LIST_POPUP_WINDOW)V",
+        )
+    }
+}
+
 @Suppress("unused")
 val glassMenusPatch = bytecodePatch(GLASS_MENUS_NAME, GLASS_MENUS_DESCRIPTION) {
     compatibleWith(COMPATIBILITY_YOUTUBE)
@@ -193,6 +236,7 @@ val glassMenusPatch = bytecodePatch(GLASS_MENUS_NAME, GLASS_MENUS_DESCRIPTION) {
 
         hookLandscapePlayerSheets()
         hookSnackbars()
+        hookListPopupWindows()
 
         addPreference(arrayOf("PREFERENCE_SCREEN: GENERAL", "SETTINGS: GLASS_MENUS"))
     }

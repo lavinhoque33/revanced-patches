@@ -12,6 +12,7 @@
  * Modified by lavinhoque33, 2026-11-29.
  * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-12-01.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.shared.patches.glassmenus;
@@ -30,6 +31,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ListPopupWindow;
 import android.widget.PopupWindow;
 
 import androidx.annotation.ChecksSdkIntAtLeast;
@@ -276,6 +278,23 @@ public final class GlassMenusPatch {
             }
         } catch (RuntimeException ex) {
             Logger.printException(() -> "Could not attach glass popup", ex);
+        }
+    }
+
+    /**
+     * Injection point (YouTube only): a menu shown as a list popup, such as the dropdown of the Shorts header,
+     * after it is shown. Its list is created when it is shown.
+     */
+    public static void onListPopupWindow(@Nullable ListPopupWindow popup) {
+        if (popup == null || !isEnabled() || !popup.isShowing()) return;
+
+        try {
+            View list = popup.getListView();
+            // Never the rows of the list: a dropdown of one row would take that row for its panel.
+            View panel = list == null ? null : GlassSurface.findListPopupPanel(list);
+            if (panel != null) GlassSurface.apply(panel, panel, null, null, GlassSurface.Shape.POPUP, false);
+        } catch (RuntimeException ex) {
+            Logger.printException(() -> "Could not attach glass list popup", ex);
         }
     }
 

@@ -27,6 +27,19 @@
   need a restart and YouTube Music 7.25 or newer. The 'Ask for music' shelf is found in every language; the other
   shelves are found by their English title.
   ([#126](https://github.com/lavinhoque33/revanced-patches/issues/126))
+* **YouTube – Glass menus:** The dropdown of the Shorts header and the other menus that open anchored to a button
+  are glass now instead of a solid panel. The dark translucent rows that YouTube draws inside a menu over a video no
+  longer show as a dark panel on the glass. In a YouTube version that opens these menus differently, patching lists
+  a warning and they stay as they were.
+  ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
+* **YouTube / YouTube Music – Glass menus:** Menus in their own window, such as the sheets and dialogs over the
+  Shorts player, now use the live blur of the system, which blurs the playing video behind them frame by frame
+  without copying the screen, like the glass of the system. The blur follows **Allow window-level blurs** in the
+  developer options. When the system blur is off, the app blurs a copy of the screen instead of showing the solid
+  stock panel, and **Battery saver** gives a plain, readable tint with no blur and no copy of the screen. With the
+  system blur, the **Video color tint** is set once, as the menu opens, and the **Video glass update rate** applies
+  only when the app blurs a copy.
+  ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
 
 ### Bug Fixes
 

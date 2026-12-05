@@ -1,6 +1,7 @@
 package app.morphe.patches.youtube.player.descriptions
 
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
+import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeDislikePatch
 import app.morphe.patches.shared.litho.addLithoFilter
 import app.morphe.patches.youtube.utils.litho.lithoFilterPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
@@ -24,8 +25,9 @@ import app.reseam.patch.before
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.patch
 import app.reseam.patch.point
+import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.redirectTo
-import app.reseam.patch.skipWhen
 
 private const val FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/DescriptionsFilter;"
@@ -66,11 +68,19 @@ val descriptionComponentsPatch = patch(DESCRIPTION_COMPONENTS.title) {
         if (is_18_49_or_greater) {
             // The text is set without the bitmap of the animation and without its width.
             rollingNumberTextViewAnimationUpdateFingerprint.apply {
-                val textViewClass = owner
-                point { invokeVirtual { owner("Landroid/text/SpannableString;"); name("setSpan") } }
-                    .skipWhen { PlayerPatch.disableRollingNumberAnimations() }
-                point { invokeVirtual { owner(textViewClass); params("F"); returns("V") } }
-                    .skipWhen { PlayerPatch.disableRollingNumberAnimations() }
+                val span = point { newInstance("Landroid/text/style/ImageSpan;") }
+                // Recent versions also have a setText in a preceding text-only branch.
+                // That call's operand register still holds the bitmap on this path.
+                val setText = span.next {
+                    where {
+                        ((opcode == Opcode.INVOKE_VIRTUAL || opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+                            methodRef?.name == "setText") ||
+                            methodRef == ReturnYouTubeDislikePatch.updateRollingNumber.ref
+                    }
+                }
+                span.before {
+                    whenTrue(PlayerPatch.disableRollingNumberAnimations()) { jumpTo(setText) }
+                }
             }
 
             settingArray += "SETTINGS: DISABLE_ROLLING_NUMBER_ANIMATIONS"

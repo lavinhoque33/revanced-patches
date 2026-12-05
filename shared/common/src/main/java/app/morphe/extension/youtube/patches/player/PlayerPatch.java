@@ -7,6 +7,8 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -66,6 +68,7 @@ import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.ambientlight.AmbientLightController;
 import app.morphe.extension.youtube.innertube.NextResponseOuterClass.NewElement;
+import app.morphe.extension.youtube.patches.overlaybutton.VideoQualityDialogButton;
 import app.morphe.extension.youtube.patches.utils.InitializationPatch;
 import app.morphe.extension.youtube.patches.utils.PatchStatus;
 import app.morphe.extension.youtube.patches.video.VideoQualityPatch.VideoQualityInterface;
@@ -1440,11 +1443,13 @@ public class PlayerPatch {
     // region [Seekbar components] patch
 
     @Export
-    public static String appendTimeStampInformation(String original) {
+    public static String appendTimeStampInformation(String original, View timestamp) {
         if (!PlayerSeekbarSettings.appendTimeStampInformation.getValue()) return original;
 
-        String appendString = PlayerSeekbarSettings.appendTimeStampInformationType.getValue()
-                ? VideoUtils.getFormattedQualityString(null)
+        final boolean appendQuality = PlayerSeekbarSettings.appendTimeStampInformationType.getValue();
+        if (appendQuality && VideoQualityDialogButton.replacesTimestampQuality(timestamp)) return original;
+
+        String appendString = appendQuality ? VideoUtils.getFormattedQualityString(null)
                 : VideoUtils.getFormattedSpeedString(null);
 
         // Encapsulate the entire appendString with bidi control characters
@@ -1498,6 +1503,11 @@ public class PlayerPatch {
         }
     }
 
+    private static boolean useNativeTimestampQualityClick(View view) {
+        return VideoQualityDialogButton.replacesTimestampQuality(view)
+                && PlayerSeekbarSettings.appendTimeStampInformationType.getValue();
+    }
+
     /**
      * Delays the menu until a single tap is confirmed. A second tap cancels the menu
      * and invokes YouTube's original action to toggle elapsed and remaining time.
@@ -1548,6 +1558,11 @@ public class PlayerPatch {
                 return;
             }
 
+            if (useNativeTimestampQualityClick(view)) {
+                invokeOriginal();
+                return;
+            }
+
             if (pendingClick != null) {
                 view.removeCallbacks(pendingClick);
                 pendingClick = null;
@@ -1557,7 +1572,11 @@ public class PlayerPatch {
 
             pendingClick = () -> {
                 pendingClick = null;
-                showTimestampMenu(view);
+                if (useNativeTimestampQualityClick(view)) {
+                    invokeOriginal();
+                } else {
+                    showTimestampMenu(view);
+                }
             };
 
             view.postDelayed(pendingClick, ViewConfiguration.getDoubleTapTimeout());

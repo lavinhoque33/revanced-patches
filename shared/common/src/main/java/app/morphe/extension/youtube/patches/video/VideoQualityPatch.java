@@ -37,6 +37,7 @@ import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.utils.PatchStatus;
+import app.morphe.extension.youtube.patches.overlaybutton.VideoQualityDialogButton;
 import app.morphe.extension.youtube.utils.VideoUtils;
 import j$.util.Optional;
 import app.reseam.runtime.Export;
@@ -630,6 +631,7 @@ public class VideoQualityPatch {
             VideoQualityInterface updatedCurrentQuality = qualities[Math.max(0, originalQualityIndex)];
             if (updatedCurrentQuality.patch_getResolution() != AUTOMATIC_VIDEO_QUALITY_VALUE) {
                 effectiveQuality = updatedCurrentQuality;
+                VideoQualityDialogButton.onEffectiveQualityChanged();
                 setCurrentQuality(updatedCurrentQuality);
             }
         } catch (Exception ex) {
@@ -694,6 +696,7 @@ public class VideoQualityPatch {
 
         // Hide the quality until playback starts and the qualities are available.
         updateQualityString(null);
+        VideoQualityDialogButton.onEffectiveQualityChanged();
     }
 
     /**

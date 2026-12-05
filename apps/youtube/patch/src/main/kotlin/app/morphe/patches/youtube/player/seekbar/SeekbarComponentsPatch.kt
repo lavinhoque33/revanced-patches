@@ -212,7 +212,9 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
             .also { check(it.index == totalTimeFingerprint.point { invoke { name("getText") } }.index) { "The time text is read after getText" } }
             .captureArgumentAs("textView", 0).before {
             PlayerPatch.setContainerClickListener(capture("textView"))
-            capture("timeText").assign(PlayerPatch.appendTimeStampInformation(capture("timeText")))
+            capture("timeText").assign(
+                PlayerPatch.appendTimeStampInformation(capture("timeText"), capture("textView")),
+            )
         }
 
         // endregion

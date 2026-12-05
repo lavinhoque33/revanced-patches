@@ -3710,7 +3710,7 @@ Authorization is required to request translation with live voices for videos tha
     <string name="hide_live_chat_gift_animation_and_cards">Hide gift animations and cards</string>
     <string name="hide_live_chat_gift_animation_and_cards_summary">Hide gift animations and cards in live chat</string>
     <string name="hide_live_chat_gift_button">Hide gift button</string>
-    <string name="hide_live_chat_gift_button_summary">Hide the gift button in live chat</string>
+    <string name="hide_live_chat_gift_button_summary">Hide the gift and Super Chat ($) buttons next to the live chat message box</string>
     <string name="hide_comments_dislike_button">Hide Dislike button</string>
     <string name="hide_comments_dislike_button_summary">Hide the Dislike button on comments and replies</string>
     <string name="hide_comments_menu_button">Hide Menu button</string>

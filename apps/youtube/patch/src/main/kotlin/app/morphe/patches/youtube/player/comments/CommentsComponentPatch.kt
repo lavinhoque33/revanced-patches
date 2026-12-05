@@ -5,7 +5,7 @@
  * Original hard forked code:
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
@@ -29,6 +29,8 @@ import app.morphe.patches.youtube.utils.extension.Constants.COMPONENTS_PATH
 import app.morphe.patches.youtube.utils.extension.Constants.SPANS_PATH
 import app.morphe.patches.youtube.utils.fix.litho.lithoLayoutPatch
 import app.morphe.patches.youtube.utils.litho.lithoFilterPatch
+import app.morphe.patches.shared.mapping.ResourceType
+import app.morphe.patches.shared.mapping.hasResourceId
 import app.morphe.patches.youtube.utils.patch.PatchList.HIDE_COMMENTS_COMPONENTS
 import app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.utils.proto.elementProtoParserHookPatch
@@ -107,6 +109,26 @@ val commentsComponentPatch = patch(HIDE_COMMENTS_COMPONENTS.title) {
         // endregion
 
         for (getter in liveChatGiftContainers.all) {
+            getter.after {
+                CommentsFilter.hideLiveChatGiftButton(result)
+            }
+        }
+
+        // The Super Chat ($) button of the chat input bar is not in the gift button container: the app puts it
+        // in the container of the inline extra buttons next to the input box.
+        val inlineButtonContainers =
+            if (hasResourceId(ResourceType.ID, "inline_extra_buttons_container")) {
+                liveChatInlineExtraButtonsContainers.all
+            } else {
+                emptyList()
+            }
+        if (inlineButtonContainers.isEmpty()) {
+            log.warn(
+                "Live chat inline buttons container not found. " +
+                    "'Hide gift button' will not hide the Super Chat button."
+            )
+        }
+        for (getter in inlineButtonContainers) {
             getter.after {
                 CommentsFilter.hideLiveChatGiftButton(result)
             }

@@ -5,7 +5,7 @@
  * Original hard forked code:
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
@@ -46,6 +46,17 @@ internal val liveChatGiftContainers = methods("live chat gift button container")
     returns("Landroid/view/ViewGroup;")
     params()
     literals(getResourceId(ResourceType.ID, "jewels_button_container"))
+    calls { name("findViewById") }
+}
+
+/**
+ * Returns the container of the inline extra buttons of the live chat input bar, which the app looks up by its id.
+ * The Super Chat ($) button is one of them.
+ */
+internal val liveChatInlineExtraButtonsContainers = methods("live chat inline extra buttons container") {
+    returns("Landroid/view/ViewGroup;")
+    params()
+    literals(getResourceId(ResourceType.ID, "inline_extra_buttons_container"))
     calls { name("findViewById") }
 }
 

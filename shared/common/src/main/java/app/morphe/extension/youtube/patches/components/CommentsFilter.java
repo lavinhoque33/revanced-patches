@@ -1,5 +1,5 @@
 /*
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
  *
@@ -13,6 +13,7 @@ package app.morphe.extension.youtube.patches.components;
 
 import app.morphe.extension.youtube.settings.PlayerCommentsSettings;
 import app.morphe.extension.youtube.settings.FeedCategoryBarSettings;
+import android.content.res.Resources;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -283,6 +284,12 @@ public final class CommentsFilter extends LazyBufferFilter {
         if (PlayerCommentsSettings.hideCommentsLiveChatScrollToBottomButton.getValue()) collapse(view, false);
     }
 
+    /**
+     * Injection point.
+     * <p>
+     * Called each time the app gets the container of the gift button, or the container of the inline
+     * extra buttons that holds the Super Chat ($) button, so a container is collapsed only once.
+     */
     @Export
     public static void hideLiveChatGiftButton(View view) {
         if (PlayerCommentsSettings.hideLiveChatGiftButton.getValue()) collapse(view, true);
@@ -292,9 +299,11 @@ public final class CommentsFilter extends LazyBufferFilter {
         if (view == null) return;
 
         ViewGroup.LayoutParams params = view.getLayoutParams();
-        if (params != null) {
-            if (view.getVisibility() == View.GONE && params.width == 0 && params.height == 0) return;
+        if (params != null && view.getVisibility() == View.GONE && params.width == 0 && params.height == 0) return;
 
+        Logger.printDebug(() -> "Hiding live chat button container: " + getResourceEntryName(view));
+
+        if (params != null) {
             params.width = 0;
             params.height = 0;
             if (removeSpacing && params instanceof ViewGroup.MarginLayoutParams margins) {
@@ -306,6 +315,14 @@ public final class CommentsFilter extends LazyBufferFilter {
         }
         if (removeSpacing) view.setPadding(0, 0, 0, 0);
         view.setVisibility(View.GONE);
+    }
+
+    private static String getResourceEntryName(View view) {
+        try {
+            return view.getResources().getResourceEntryName(view.getId());
+        } catch (Resources.NotFoundException ex) {
+            return "unnamed view";
+        }
     }
 
     /** The inline container can collapse without leaving the overlay's placeholder behind. */

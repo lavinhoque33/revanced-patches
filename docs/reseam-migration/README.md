@@ -388,19 +388,22 @@ Found and fixed during the rounds:
 
 Known gaps:
 - **Comments search:** reopening comments on the same video keeps the search, by design, as in the fork.
-- **Not proven yet:**
-  - the Music Song/Video switch, the queue order, and pitch;
-  - Music 6.20.51, whose feed the server blocks on the emulator;
-  - Music playback on the root mount (no account there).
+- **Proven on 2026-12-05** (emulator-5556 and two Moto rounds, `work/reseam/p160/`):
+  - the Music Song/Video switch (same video ID; no gap) and the queue order (Play next, then Add to queue FIFO);
+  - Music 6.20.51 on ARM, after two fixes: the action button hook read a null register, and the server blocked 6.20
+    until the browse version is spoofed to 8.04.51, as in production;
+  - both apps launch from the root mount and open RVX settings.
+- **Still unproven:** how pitch sounds (no device log shows the pitch value), playback on the root mount (the
+  mounted apps use the device's personal account), and Hide Lens (21.39.525 shows no Lens button).
 - **Follow-ups, done 2026-12-05:**
   - `37104141f`: the seekbar thumbnail patch warns when it can't find its hook, and the glass dialogs pass their
     panel again.
-  - The local queue lag didn't come back on the emulator. That round found a production bug instead: in the
-    background, Next drops the queued video without playing it. The rvx-latest session is fixing it; port the fix
-    here when it lands.
+  - The local queue lag didn't come back. That round found a production bug instead: in the background, Next
+    dropped the queued video. Production fixed it, and `b11a665e4` ports the fix; all background and foreground
+    queue cases pass on emulator-5556 and the Moto.
 
 ## Production v1.60.0 port
-Ported on 2026-12-05 (`exp/reseam` `37104141f..cc92231af`):
+Ported on 2026-12-05 (`exp/reseam` `37104141f..cc92231af`, then the 6.20 and queue fixes up to `b11a665e4`):
 - #131 (Members only videos), #129 (Show full video title), #122 (live chat Super Chat button), #117 (Shorts Lens);
 - #127 (Settings sections, as the default-on `settingsSectionsPatch`; see the slice notes for what Reseam's panel
   shows differently);
@@ -408,12 +411,16 @@ Ported on 2026-12-05 (`exp/reseam` `37104141f..cc92231af`):
 - #105 (glass live blur, Battery Saver tint, list popups, Sort comments popup);
 - the PR #128 Japanese strings.
 
-Host proof: 3,532 tests, 0 failures. Every matrix case applied with 0 failed:
+Host proof at `b11a665e4`: 3,540 tests, 0 failures. Every matrix case applied with 0 failed:
 - YouTube 20.05.46, 21.13.164, 21.39.525 and 21.45.90: 107 install, 102 mount;
 - Music 9.40.51, 9.45.51 and forced 6.20.51: 58 install, 55 mount;
 - Music 8.12.54: 57 install, 54 mount (1 skipped, as before).
 
-Device proof is still open.
+Device proof: emulator-5556 and the Moto passed every check that could run. Members only (#131), Show full video
+title (#129), the Super Chat button (#122), Hide Trends, the glass changes, the settings sections in both apps and
+the Music shelf settings all work.
+
+**Stage 3 is closed.**
 
 ## Staged plan
 

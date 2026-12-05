@@ -12,6 +12,7 @@ import app.morphe.extension.shared.patches.CustomBrandingPatch
 import app.morphe.extension.shared.settings.preference.SplashIconListPreference
 import app.morphe.extension.youtube.settings.preference.PlayerIconStyleListPreference
 import app.morphe.extension.youtube.settings.preference.SettingsIconListPreference
+import app.morphe.extension.youtube.settings.preference.ShortsIconStyleListPreference
 import android.text.Spanned
 import android.text.style.ImageSpan
 import app.morphe.extension.music.patches.utils.DrawableColorPatch
@@ -24,7 +25,7 @@ object AppearancePreviews {
     private val menuIconPreview = SettingsIconListPreference(true)
     private val iconStylePreview = SettingsIconListPreference(false)
     private val artworkPreviews = setOf(
-        "morphe_custom_branding_splash_icon", "morphe_player_icon_style",
+        "morphe_custom_branding_splash_icon", "morphe_player_icon_style", "morphe_shorts_icon_style",
         "revanced_settings_menu_icon", "revanced_settings_icon_style",
     )
     @Export
@@ -56,6 +57,7 @@ object AppearancePreviews {
                 "morphe_custom_branding_icon" -> launcherIcon(context, value)
                 "morphe_custom_branding_splash_icon" -> SplashIconListPreference.preview(context, value)
                 "morphe_player_icon_style" -> PlayerIconStyleListPreference.preview(context, value)
+                "morphe_shorts_icon_style" -> ShortsIconStyleListPreference.preview(context, value)
                 "revanced_settings_menu_icon" -> menuIconPreview.preview(context, value)
                 "revanced_settings_icon_style" -> iconStylePreview.preview(context, value)
                 else -> themeSwatch(context, key, value, music, ui.px(1f), ui.colors.outline)

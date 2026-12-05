@@ -75,10 +75,11 @@ internal fun ClassTarget.installAutomaticQualityBridge(fixedWrapper: MethodTarge
 
     if (native.descriptor !in observedPresetMethods.values) {
         observedPresetMethods.add(native.descriptor)
-        // Resolve dispatch points first; entry injection can change the native registers.
         if (dispatch) {
             for (call in calls) {
-                native.point { where { this == call } }.after { VideoQualityPatch.onAutomaticQualityDispatched() }
+                // An earlier injection can renumber registers in the next dispatch instruction.
+                val target = call.methodRef
+                native.point { where { methodRef == target } }.after { VideoQualityPatch.onAutomaticQualityDispatched() }
             }
         }
         native.before { VideoQualityPatch.onPresetQualitySelected(param(0)) }

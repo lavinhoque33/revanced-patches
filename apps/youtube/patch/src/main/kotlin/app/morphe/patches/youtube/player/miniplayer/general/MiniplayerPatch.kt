@@ -7,6 +7,7 @@
  *
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.miniplayer.general
@@ -39,6 +40,7 @@ import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.reseam.patch.MethodTarget
+import app.reseam.patch.PointMatch
 import app.reseam.patch.PointTarget
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.addMethod
@@ -55,7 +57,6 @@ import app.reseam.patch.dex.isSet
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.regB
-import app.reseam.patch.dex.returnType
 import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.method
@@ -527,25 +528,41 @@ private fun PatchRuntime.preserveCollapsedTopBarLayout() {
             returns("Z")
             params()
             calls { owner(playerType); returns("Z") }
-        }.all.mapNotNull { target ->
-            val body = target.method.instructions
-            fun isPlayerModeTest(index: Int): Boolean = body.getOrNull(index)?.methodRef?.let {
-                it.definingClass == playerType && it.returnType == "Z"
-            } == true && body.getOrNull(index + 1)?.opcode == Opcode.MOVE_RESULT
-            for (first in body.indices) {
-                if (!isPlayerModeTest(first)) continue
-                val second = ((first + 2)..minOf(first + 6, body.lastIndex)).firstOrNull(::isPlayerModeTest) ?: continue
-                return@mapNotNull target.point { where { this == body[first + 1] } } to
-                    target.point { where { this == body[second + 1] } }
-            }
-            null
-        }.singleOrNull()
+        }.all.mapNotNull { it.playerModeResults(playerType) }.singleOrNull()
     }
     if (collapseLayout == null) {
         log.warn("Miniplayer collapse top bar checks were not found; leaving the layout unchanged.")
         return
     }
-    listOf(collapseLayout.first, collapseLayout.second).forEach { result ->
+    collapseLayout.forEach { result ->
         result.captureAs("isExpandedPlayer").after { capture("isExpandedPlayer").assign(bool(false)) }
     }
 }
+
+/**
+ * The results of the two player mode tests that decide if the top bar sits behind the status bar: the player is
+ * sliding, then it is maximized or in fullscreen. Null unless the method has exactly these two tests.
+ *
+ * The points are matched by their calls, not by instructions copied from the stock body, and are all resolved before
+ * the first edit. An edit renumbers the registers when it needs a scratch one (21.45 has none free in this method),
+ * so a copied instruction no longer equals its edited twin, and an edit also pushes the second test out of the
+ * window the first one is matched with.
+ */
+private fun MethodTarget.playerModeResults(playerType: String): List<PointTarget>? {
+    val results = points("player mode test results") { playerModeResult(playerType) }.all
+    val slidingThenMaximized = points("player mode test pair") {
+        playerModeResult(playerType)
+        then(within = PLAYER_MODE_TEST_WINDOW) { invoke { owner(playerType); returns("Z") } }
+        then { opcode(Opcode.MOVE_RESULT) }
+    }.all
+    return results.takeIf { it.size == 2 && slidingThenMaximized.size == 1 }
+}
+
+/** A call of a boolean method of the player type enum and the `move-result` that follows it. */
+private fun PointMatch.playerModeResult(playerType: String) {
+    invoke { owner(playerType); returns("Z") }
+    then { opcode(Opcode.MOVE_RESULT) }
+}
+
+/** How many instructions after the first test's result the second test's call may start. */
+private const val PLAYER_MODE_TEST_WINDOW = 5

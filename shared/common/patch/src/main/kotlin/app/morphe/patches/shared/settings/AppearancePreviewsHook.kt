@@ -1,8 +1,10 @@
+// Modified by lavinhoque33, 2026-12-04.
 package app.morphe.patches.shared.settings
 
 import app.morphe.extension.shared.settings.bindings.AppearancePreviews
 import app.reseam.patch.ExtClass
 import app.reseam.patch.addMethod
+import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.klass
 import app.reseam.patch.method
@@ -23,6 +25,11 @@ internal fun installAppearancePreviews(music: Boolean) {
         addMethod("patch_previewValue", "()$STRING") {
             returnValue(thisObject.callVirtual(OPTION, "getValue", "()$STRING"))
         }
+    }
+
+    klass(CHOICE).method("getOptions").after {
+        val key = thisObject.callVirtual(CHOICE, "getKey", "()$STRING")
+        result.assign(AppearancePreviews.visibleThemeOptions(key, result))
     }
 
     ChoiceRows.target.method($$"choice$lambda$1").point {

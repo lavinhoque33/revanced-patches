@@ -1024,4 +1024,5 @@ Some features may not work properly in the old player layout"</string>
     <string name="theme_entry_material_you_secondary">Material You - Secondary</string>
     <string name="theme_entry_material_you_tertiary">Material You - Tertiary</string>
     <string name="theme_entry_modern_youtube">Modern YouTube</string>
+    <string name="morphe_theme_entry_light">Light</string>
 </resources>

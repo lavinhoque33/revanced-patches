@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-04.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
  *
@@ -21,8 +22,15 @@ import android.widget.TextView;
 import androidx.annotation.AttrRes;
 
 import app.morphe.extension.shared.utils.BaseThemeUtils;
+import app.reseam.runtime.Export;
 
 public class ThemeUtils extends BaseThemeUtils {
+
+    /** The elevated player metadata palette is readable only after YouTube resolves Dark. */
+    @Export
+    public static boolean allowElevatedPlayer(boolean original) {
+        return original && isAppThemeResolved() && isDarkModeEnabled();
+    }
 
     /**
      * @return The resource a theme attribute points to, such as a style or a drawable,

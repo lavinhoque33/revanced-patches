@@ -11,6 +11,7 @@
  * - MondayNitro (https://github.com/MondayNitro)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -49,7 +50,6 @@ import app.morphe.patches.shared.drawable.drawableColorHookPatch
 import app.morphe.patches.shared.overrideResult
 import app.morphe.patches.shared.spans.addSpanFilter
 import app.morphe.patches.shared.spans.inclusiveSpanPatch
-import app.morphe.patches.youtube.YouTubePatchStrings
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.Constants.SPANS_PATH
 import app.morphe.patches.youtube.utils.patch.PatchList.SNACK_BAR_COMPONENTS
@@ -61,12 +61,12 @@ import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
-import app.reseam.patch.method
+import app.reseam.patch.PatchRuntime
+import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.redirectTo
-import app.reseam.patch.OptionPreset
 
 private const val FILTER_CLASS_DESCRIPTOR =
     "$SPANS_PATH/SnackBarFilter;"
@@ -142,6 +142,20 @@ internal val snackBarComponentsBytecodePatch = patch {
             }
         }
 
+        val radius = resources.id("dimen", "snackbar_corner_radius")?.toLong()
+        val outline = radius?.let {
+            methods("Stock snack bar outline") {
+                name("getOutline")
+                params("Landroid/view/View;", "Landroid/graphics/Outline;")
+                literals(it)
+            }.points {
+                literal(it)
+                then { invokeVirtual { owner("Landroid/content/res/Resources;"); name("getDimension"); params("I") } }
+            }.all.singleOrNull()
+        }
+        if (outline != null) outline.redirectTo(SnackBarPatch.getOutlineRadius)
+        else log.warn("Snack bar components: keeping the stock outline; its radius lookup is unavailable.")
+
         addDrawableColorHook(SnackBarPatch.getLithoColor, passDrawable = true)
         addSpanFilter(FILTER_CLASS_DESCRIPTOR)
     }
@@ -165,141 +179,67 @@ val snackBarComponentsPatch = patch(SNACK_BAR_COMPONENTS.title) {
 
     settings(youtubeSettings) { rows.sections() }
 
-    val cornerRadiusOption = stringOption(
-        key = "cornerRadius",
-        default = "8.0dip",
-        title = YouTubePatchStrings.snackBarCornerRadius,
-        description = YouTubePatchStrings.snackBarCornerRadiusDescription,
-        required = true,
-    )
-
-    val applyCornerRadiusToPlaylistBottomBarOption = boolOption(
-        key = "applyCornerRadiusToPlaylistBottomBar",
-        default = false,
-        title = YouTubePatchStrings.snackBarApplyCornerRadiusToPlaylistBottomBar,
-        description = YouTubePatchStrings.snackBarApplyCornerRadiusToPlaylistBottomBarDescription,
-        required = true
-    )
-
-    val darkThemeBackgroundColorOption = stringOption(
-        key = "darkThemeBackgroundColor",
-        default = "@color/yt_black3",
-        presets = listOf(
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorYoutubeDark, "@color/yt_black3"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorAmoledBlack, "@android:color/black"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorMaterialYouNeutral, "@android:color/system_neutral1_900"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorMaterialYouPrimary, "@android:color/system_accent1_800"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorMaterialYouSecondary, "@android:color/system_accent2_800"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorMaterialYouTertiary, "@android:color/system_accent3_800"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorModernYoutube, "#FF0F0F0F"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorClassicOldYoutube, "#FF212121"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorCatppuccinMocha, "#FF181825"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorDarkPink, "#FF290025"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorDarkBlue, "#FF001029"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorDarkGreen, "#FF002905"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorDarkYellow, "#FF282900"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorDarkOrange, "#FF291800"),
-            OptionPreset(YouTubePatchStrings.snackBarDarkThemeBackgroundColorDarkRed, "#FF290000"),
-        ),
-        title = YouTubePatchStrings.snackBarDarkThemeBackgroundColor,
-        description = YouTubePatchStrings.snackBarDarkThemeBackgroundColorDescription,
-        required = true,
-    )
-
-    val lightThemeBackgroundColorOption = stringOption(
-        key = "lightThemeBackgroundColor",
-        default = "@color/yt_white3",
-        presets = listOf(
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorYoutubeLight, "@color/yt_white3"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorWhite, "@android:color/white"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorMaterialYouNeutral, "@android:color/system_neutral1_100"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorMaterialYouPrimary, "@android:color/system_accent1_200"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorMaterialYouSecondary, "@android:color/system_accent2_200"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorMaterialYouTertiary, "@android:color/system_accent3_200"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorCatppuccinLatte, "#FFE6E9EF"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorLightPink, "#FFFCCFF3"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorLightBlue, "#FFD1E0FF"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorLightGreen, "#FFCCFFCC"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorLightYellow, "#FFFDFFCC"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorLightOrange, "#FFFFE6CC"),
-            OptionPreset(YouTubePatchStrings.snackBarLightThemeBackgroundColorLightRed, "#FFFFD6D6"),
-        ),
-        title = YouTubePatchStrings.snackBarLightThemeBackgroundColor,
-        description = YouTubePatchStrings.snackBarLightThemeBackgroundColorDescription,
-        required = true,
-    )
-
-    val strokeColorOption = stringOption(
-        key = "strokeColor",
-        default = "",
-        presets = listOf(
-            OptionPreset(YouTubePatchStrings.snackBarStrokeColorNone, ""),
-            OptionPreset(YouTubePatchStrings.snackBarStrokeColorBlue, "?attr/ytThemedBlue"),
-            OptionPreset(YouTubePatchStrings.snackBarStrokeColorChip, "?attr/ytChipBackground"),
-        ),
-        title = YouTubePatchStrings.snackBarStrokeColor,
-        description = YouTubePatchStrings.snackBarStrokeColorDescription,
-    )
-
     execute {
-
-        // Check patch options first.
-        val cornerRadius = options[cornerRadiusOption]
-        val applyCornerRadiusToPlaylistBottomBar = options[applyCornerRadiusToPlaylistBottomBarOption]
-        val strokeColor = options[strokeColorOption]
-
-        // The snack bar of the dark theme takes the light color and the other way round.
-        resources.addColor(SNACK_BAR_COLOR_DARK, options[darkThemeBackgroundColorOption])
-        resources.addColor(SNACK_BAR_COLOR_LIGHT, options[lightThemeBackgroundColorOption])
+        // Snack bars use the inverse appearance of the app by default.
+        resources.addColor(SNACK_BAR_COLOR_DARK, "@color/yt_black3")
+        resources.addColor(SNACK_BAR_COLOR_LIGHT, "@color/yt_white3")
         resources.addAttr(SNACK_BAR_COLOR_ATTR, "reference|color")
         mapOf(
             "Base.Theme.YouTube.Dark" to SNACK_BAR_COLOR_LIGHT,
             "Base.Theme.YouTube.Light" to SNACK_BAR_COLOR_DARK,
         ).forEach { (theme, color) -> resources.styleIn(theme, "") { this[SNACK_BAR_COLOR_ATTR] = "@color/$color" } }
+        resources.addDimen("snackbar_corner_radius", "8.0dip")
 
-        resources.editXml("drawable", "snackbar_rounded_corners_background") {
-            findByTag("corners").first().apply {
-                arrayOf(
-                    "android:bottomLeftRadius",
-                    "android:bottomRightRadius",
-                    "android:topLeftRadius",
-                    "android:topRightRadius",
-                ).forEach {
-                    this[it] = cornerRadius
-                }
-            }
-            findByTag("solid").first()["android:color"] = "?attr/$SNACK_BAR_COLOR_ATTR"
-            if (!strokeColor.isEmpty()) {
-                findByTag("shape").first().appendChild(
-                    createElement("stroke").apply {
-                        this["android:width"] = "1.0dip"
-                        this["android:color"] = strokeColor
-                    }
-                )
-            }
-        }
-
-        if (resources.exists("dimen", "snackbar_corner_radius")) {
-            resources.addDimen("snackbar_corner_radius", cornerRadius)
-        }
-
-        if (applyCornerRadiusToPlaylistBottomBar) {
-            resources.editXml("drawable", "playlist_entry_point_corner_drawable") {
-                findByTag("corners").first()["android:radius"] = cornerRadius
-            }
-        }
-
-        // region add settings
-
-        rows.addPreference(
-            arrayOf(
-                "PREFERENCE_SCREEN: GENERAL",
-                "SETTINGS: SNACK_BAR_COMPONENTS"
-            )
+        val snackbar = "snackbar_rounded_corners_background"
+        resources.addFile(
+            "drawable", snackbar, "res/drawable/$snackbar.xml",
+            """<drawable xmlns:android="http://schemas.android.com/apk/res/android" class="$SNACK_BAR_DRAWABLE">
+                <solid android:color="?attr/$SNACK_BAR_COLOR_ATTR"/>
+                <corners android:radius="@dimen/snackbar_corner_radius"/>
+            </drawable>""".trimIndent().encodeToByteArray(),
         )
+        runtimePlaylistShape("playlist_entry_point_corner_drawable", "Playlist")
+        runtimePlaylistShape("playlist_entry_point_rounded_drawable", "RoundedPlaylist")
+        if (resources.exists("drawable", "media_picker_snackbar_rounded_corners_background")) {
+            resources.editXml("drawable", "media_picker_snackbar_rounded_corners_background") {
+                val shape = findByTag("shape").single()
+                val drawable = createElement("drawable")
+                drawable["class"] = "$SNACK_BAR_DRAWABLE\$RadiusOnly"
+                for (child in shape.children) drawable.appendChild(child.clone(true))
+                drawable.children.single { it.tag == "corners" }.apply {
+                    for (corner in listOf("bottomLeftRadius", "bottomRightRadius", "topLeftRadius", "topRightRadius")) {
+                        removeAttribute("android:$corner")
+                    }
+                    this["android:radius"] = "@dimen/snackbar_corner_radius"
+                }
+                checkNotNull(shape.parent).insertBefore(drawable, shape)
+                shape.remove()
+            }
+        }
+
+        rows.addPreference(arrayOf("PREFERENCE_SCREEN: GENERAL", "SETTINGS: SNACK_BAR_COMPONENTS"))
         SNACK_BAR_COMPONENTS.markIncluded()
+    }
+}
 
-        // endregion
+private const val SNACK_BAR_DRAWABLE = "app.morphe.extension.youtube.patches.general.SnackBarDrawable"
 
+private fun PatchRuntime.runtimePlaylistShape(name: String, subclass: String) {
+    // Copy the compiled children instead of rebuilding the host fill or geometry from guessed attributes.
+    for (file in resources.files("drawable", name)) {
+        if (!file.path.endsWith(".xml")) continue
+        files.xml(file.path).use { stock ->
+            val rootAttrs = listOf("shape", "innerRadius", "innerRadiusRatio", "thickness", "thicknessRatio", "useLevel")
+            val wrapper = """<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+                class="$SNACK_BAR_DRAWABLE\$$subclass"/>""".trimIndent()
+            resources.addFile("drawable", name, file.path, wrapper.encodeToByteArray(), file.qualifiers)
+            files.editXml(file.path) {
+                for (attribute in rootAttrs) {
+                    val key = "android:$attribute"
+                    stock.root[key]?.let { root[key] = it }
+                }
+                for (child in stock.root.children) root.appendChild(adopt(child))
+            }
+        }
     }
 }

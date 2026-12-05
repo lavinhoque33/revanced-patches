@@ -42,13 +42,8 @@
 
 package app.morphe.patches.music.navigation.components
 
-import app.morphe.extension.music.patches.bindings.MusicGlassMiniplayer
-import app.morphe.extension.music.patches.bindings.MusicGlassNavigationBar
 import app.morphe.extension.music.patches.navigation.bindings.NavigationPatch
 import app.morphe.extension.music.settings.NavigationBarSettings
-import app.morphe.extension.music.settings.PlayerSettings
-import app.morphe.extension.music.settings.preference.bindings.MusicGlassMiniplayerDialog
-import app.morphe.extension.music.settings.preference.bindings.MusicGlassNavigationBarDialog
 import app.morphe.extension.music.settings.preference.bindings.MusicSettingsRows
 import app.morphe.patches.music.general.startpage.changeStartPagePatch
 import app.morphe.patches.music.player.components.playerComponentsPatch
@@ -56,7 +51,6 @@ import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUT
 import app.morphe.patches.music.utils.patch.PatchList.NAVIGATION_BAR_COMPONENTS
 import app.morphe.patches.music.utils.playservice.is_8_51_or_greater
 import app.morphe.patches.music.utils.playservice.is_9_15_or_greater
-import app.morphe.patches.music.utils.playservice.is_9_39_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
 import app.morphe.patches.music.utils.resourceid.colorGrey
 import app.morphe.patches.music.utils.resourceid.sharedResourceIdPatch
@@ -67,23 +61,18 @@ import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
 import app.morphe.patches.shared.insertLiteralOverride
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
-import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
-import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
 import app.morphe.patches.shared.morpheOrderPatch
 import app.reseam.patch.MethodTarget
 import app.reseam.patch.PointMatch
 import app.reseam.patch.PointTarget
 import app.reseam.patch.after
 import app.reseam.patch.before
-import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
-import app.reseam.patch.dex.buildInstructions
 import app.reseam.patch.dex.descriptor
 import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
-import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.method
@@ -102,20 +91,6 @@ internal val navigationBarComponentsResourcePatch = patch {
     execute {
         // The floating miniplayer, used with the glass navigation bar, gets the same room on its sides
         // as the pages and the capsule. The attribute is only read by the floating miniplayer.
-        if (is_9_39_or_greater) {
-            listOf(
-                "watch_while_layout",
-                // Inflated instead of the layout above when a server flag defers the player.
-                "watch_while_layout_deferred"
-            ).forEach { layout ->
-                resources.editXml("layout", layout) {
-                    declareNamespace("app", "http://schemas.android.com/apk/res-auto")
-                    if (root["app:floatingMiniPlayerHorizontalMargin"] != null) {
-                        root["app:floatingMiniPlayerHorizontalMargin"] = "@dimen/item_large_spacing"
-                    }
-                }
-            }
-        }
         resources.editXml("layout", "image_with_text_tab") {
             val imageView = findByTag("ImageView").first()
             if (imageView["android:layout_weight"] == null) {
@@ -148,8 +123,6 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
     execute {
         fun PointTarget.hookNavigationTab() = captureArgumentAs("tab", 0).before {
             NavigationPatch.hideNavigationButton(capture("tab"))
-            // Older targets lack the upstream content-height hook; keep their navigation unchanged.
-            if (is_9_15_or_greater) MusicGlassNavigationBar.navigationTabCreated(capture("tab"))
         }
 
         /**
@@ -314,104 +287,9 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_replace_navigation_samples_button")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_replace_navigation_upgrade_button")
         rows.add(CategoryType.NAVIGATION, "revanced_replace_navigation_button_about")
-        onAction(PlayerSettings.miniplayerGlassStyle) { MusicGlassMiniplayerDialog.show(activity) }
-        onAction(NavigationBarSettings.navigationBarGlassSize) { MusicGlassNavigationBarDialog.show(activity) }
         onAction(NavigationBarSettings.replaceNavigationButtonAbout) { MusicSettingsRows.showReplaceNavigationButtonAbout(activity) }
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_bar")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_label")
-
-        if (is_9_39_or_greater) {
-            MediaSessionSetPlaybackStateFingerprintMatch0.hookMediaSessionArgument(MusicGlassMiniplayer.onSetPlaybackState)
-
-            val playerTouchHandlers = PlayerPageTouchFingerprint.all
-            if (playerTouchHandlers.size != 2) {
-                error("Expected both PlayerPageBehavior touch handlers")
-            }
-            playerTouchHandlers.forEach {
-                it.before {
-                    whenTrue(MusicGlassMiniplayer.ignorePlayerTouch(param(1), param(2))) { returnFalse() }
-                }
-            }
-            // The time bars of the player and of the miniplayer share an obfuscated class. The time bar
-            // of the miniplayer has no id, so the class is marked for the glass miniplayer to find it.
-            val timeBarClass = requireNotNull(
-                bytecode.findClass("Lcom/google/android/apps/youtube/music/watchpage/MusicPlaybackControlsTimeBar;")
-            ).superclass!!
-            requireNotNull(bytecode.findClass(timeBarClass))
-                .addInterface($$"Lapp/morphe/extension/music/patches/MusicGlassMiniplayer$TimeBar;")
-
-            rows.addSwitchPreference(CategoryType.PLAYER, "morphe_music_miniplayer_glass")
-            rows.show(CategoryType.PLAYER, PlayerSettings.miniplayerGlassStyle)
-            rows.store(
-                PlayerSettings.miniplayerGlassCornerRadius,
-                PlayerSettings.miniplayerGlassArtworkPadding,
-                PlayerSettings.miniplayerGlassRim,
-                PlayerSettings.miniplayerGlassOpacity,
-                PlayerSettings.miniplayerGlassBottomSpacing,
-            )
-            rows.add(CategoryType.PLAYER, "morphe_music_miniplayer_glass_blur")
-            rows.addSwitchPreference(CategoryType.PLAYER, "morphe_music_miniplayer_glass_light")
-            rows.addSwitchPreference(CategoryType.PLAYER, "morphe_music_miniplayer_glass_album_tint")
-            rows.addSwitchPreference(CategoryType.PLAYER, "morphe_music_miniplayer_glass_spinning_artwork")
-            rows.addSwitchPreference(CategoryType.PLAYER, "morphe_music_miniplayer_glass_hide_progress_bar")
-        }
-
-        if (is_9_15_or_greater) {
-            // The glass navigation bar uses the floating miniplayer of the app.
-            if (is_9_39_or_greater) {
-                // Override every read so native margins and the player behavior use the same spacing.
-                val marginField = FloatingMiniplayerBottomMarginFingerprintMatch3.field()
-                classTarget("floating miniplayer margin owner") { requireNotNull(bytecode.findClass(marginField.owner)) }
-                    .methods("floating miniplayer margin reads") {
-                        accesses { owner(marginField.owner); name(marginField.name); type(marginField.type) }
-                    }
-                    .points("floating miniplayer margin read") {
-                        opcode(Opcode.IGET)
-                        field { owner(marginField.owner); name(marginField.name); type(marginField.type) }
-                    }
-                    .forEach {
-                        // IGET already supplies a low register for the result. Reuse it without growing the frame.
-                        val margin = checkNotNull(instruction.regA)
-                        val insertAt = index + 1
-                        method.method.apply {
-                            ensureOutsSize(1)
-                            insertInstructions(insertAt, buildInstructions {
-                                invoke(Opcode.INVOKE_STATIC, MusicGlassMiniplayer.getBottomSpacing.ref, listOf(margin))
-                                moveResult(margin, "I")
-                            })
-                        }
-                    }
-
-                FloatingMiniplayerFeatureFlagFingerprint.forEach {
-                    point { literal(FLOATING_MINIPLAYER_FEATURE_FLAG) }
-                        .insertLiteralOverride(MusicGlassNavigationBar.useFloatingMiniplayer)
-                }
-            }
-
-            // The glass navigation bar leaves the room around the capsule clear, so the page is laid out
-            // behind the bar, down to the bottom of the screen.
-            WatchWhileLayoutOnMeasureFingerprintMatch1
-                .captureArgumentAs("content", 0)
-                .captureArgumentAs("height", 2)
-                .before {
-                    capture("height").assign(MusicGlassNavigationBar.getContentHeight(capture("content"), capture("height")))
-                }
-
-            rows.addSwitchPreference(CategoryType.NAVIGATION, "morphe_music_navigation_bar_glass")
-            rows.addSwitchPreference(CategoryType.NAVIGATION, "morphe_music_navigation_bar_glass_light")
-            rows.add(CategoryType.NAVIGATION, "morphe_music_navigation_bar_glass_blur")
-            rows.addSwitchPreference(CategoryType.NAVIGATION, "morphe_music_navigation_bar_glass_album_tint")
-            rows.addSwitchPreference(CategoryType.NAVIGATION, "morphe_music_navigation_bar_glass_hide_indicator")
-            rows.show(CategoryType.NAVIGATION, NavigationBarSettings.navigationBarGlassSize)
-            rows.store(
-                NavigationBarSettings.navigationBarGlassHeight,
-                NavigationBarSettings.navigationBarGlassWidth,
-                NavigationBarSettings.navigationBarGlassButtonSpacing,
-                NavigationBarSettings.navigationBarGlassBottomSpacing,
-                NavigationBarSettings.navigationBarGlassOpacity,
-                NavigationBarSettings.navigationBarGlassRim,
-            )
-        }
 
         NAVIGATION_BAR_COMPONENTS.markIncluded()
 

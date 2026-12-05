@@ -1,9 +1,13 @@
 /*
  * Copyright 2026 Morphe.
+ * Copyright (C) 2026 lavinhoque33
  * https://github.com/MorpheApp/morphe-patches/pull/4338
  * https://github.com/MorpheApp/morphe-patches/pull/4621
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
+ * Written by lavinhoque33, 2026-11-13.
  */
 
 package app.morphe.extension.shared.ui.glass;
@@ -43,7 +47,7 @@ import app.morphe.extension.shared.ui.Dim;
  * The selected button has a rounded indicator, which moves to the next selected button.
  */
 @SuppressWarnings("deprecation")
-public final class GlassCapsuleDrawable extends Drawable {
+public class GlassCapsuleDrawable extends Drawable {
 
     /**
      * What the app tells the drawable.
@@ -71,11 +75,7 @@ public final class GlassCapsuleDrawable extends Drawable {
             return false;
         }
 
-        /**
-         * @return If the capsule is drawn over a playing video, such as a miniplayer that shows the video
-         *         behind its controls. The capsule then has the colors it has over a dark player,
-         *         but nothing is drawn around it.
-         */
+        /** Uses the dark player glass colors without painting black outside the capsule. */
         default boolean isOverVideo() {
             return false;
         }
@@ -110,7 +110,7 @@ public final class GlassCapsuleDrawable extends Drawable {
     /**
      * The rim of the capsule, lit from outside, and the dark line inside it, which give the glass its thickness.
      */
-    private static final float RIM_WIDTH = Utils.dipToPixels(1.5f);
+    private static final float RIM_WIDTH = 1.5f * Dim.getMetrics().density;
     private static final float BEVEL_WIDTH = Dim.dp1;
 
     /**
@@ -204,6 +204,7 @@ public final class GlassCapsuleDrawable extends Drawable {
     private float shaderBottom = Float.NaN;
     private float shaderLeft = Float.NaN;
     private float shaderRight = Float.NaN;
+    private float shaderRadius = Float.NaN;
 
     @ColorInt
     private int fillColor;
@@ -455,6 +456,29 @@ public final class GlassCapsuleDrawable extends Drawable {
         }
     }
 
+    private void updateShaders() {
+        final float radius = host.getCornerRadius(capsule);
+        if (capsule.top == shaderTop && capsule.bottom == shaderBottom
+                && capsule.left == shaderLeft && capsule.right == shaderRight && radius == shaderRadius) return;
+        shaderTop = capsule.top;
+        shaderBottom = capsule.bottom;
+        shaderLeft = capsule.left;
+        shaderRight = capsule.right;
+        shaderRadius = radius;
+        capsulePath.reset();
+        capsulePath.addRoundRect(capsule, radius, radius, Path.Direction.CW);
+
+        // Only made again when the size of the capsule or the colors change, not on every frame.
+        sheenPaint.setShader(new LinearGradient(0, capsule.top, 0, capsule.bottom,
+                sheenTopColor, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+        strokePaint.setShader(new LinearGradient(0, capsule.top, 0, capsule.bottom,
+                strokeTopColor, strokeBottomColor, Shader.TileMode.CLAMP));
+        final float end = Math.min(0.5f, radius / capsule.width());
+        rimPaint.setShader(new LinearGradient(capsule.left, 0, capsule.right, 0,
+                new int[]{rimEndColor, rimMiddleColor, rimMiddleColor, rimEndColor},
+                new float[]{0, end, 1 - end, 1}, Shader.TileMode.CLAMP));
+    }
+
     private void updateFillPaint() {
         // The blurred background of the app is already tinted, unless the glass has a tint of its own.
         fillPaint.setColor(fillOverBlur && tintColor == 0 ? Color.TRANSPARENT : fillColor);
@@ -467,28 +491,7 @@ public final class GlassCapsuleDrawable extends Drawable {
             if (capsule.width() <= 0 || capsule.height() <= 0) return;
 
             final float radius = host.getCornerRadius(capsule);
-            updateShaders: {
-                if (capsule.top == shaderTop && capsule.bottom == shaderBottom
-                        && capsule.left == shaderLeft && capsule.right == shaderRight) break updateShaders;
-                shaderTop = capsule.top;
-                shaderBottom = capsule.bottom;
-                shaderLeft = capsule.left;
-                shaderRight = capsule.right;
-
-                final float shaderRadius = host.getCornerRadius(capsule);
-                capsulePath.reset();
-                capsulePath.addRoundRect(capsule, shaderRadius, shaderRadius, Path.Direction.CW);
-
-                // Only made again when the size of the capsule or the colors change, not on every frame.
-                sheenPaint.setShader(new LinearGradient(0, capsule.top, 0, capsule.bottom,
-                        sheenTopColor, Color.TRANSPARENT, Shader.TileMode.CLAMP));
-                strokePaint.setShader(new LinearGradient(0, capsule.top, 0, capsule.bottom,
-                        strokeTopColor, strokeBottomColor, Shader.TileMode.CLAMP));
-                final float end = Math.min(0.5f, shaderRadius / capsule.width());
-                rimPaint.setShader(new LinearGradient(capsule.left, 0, capsule.right, 0,
-                        new int[]{rimEndColor, rimMiddleColor, rimMiddleColor, rimEndColor},
-                        new float[]{0, end, 1 - end, 1}, Shader.TileMode.CLAMP));
-            }
+            updateShaders();
 
             // The dark player can end above the navigation bar, so the background of the window
             // would show around the capsule, which is white with the light theme.
@@ -541,47 +544,7 @@ public final class GlassCapsuleDrawable extends Drawable {
             }
             canvas.drawRoundRect(capsule, radius, radius, sheenPaint);
 
-            drawIndicator: {
-                lastIndicatorValid = false;
-
-                View tab = host.getSelectedTabView();
-                if (tab == null || tab.getVisibility() != View.VISIBLE || tab.getWidth() <= 0) break drawIndicator;
-
-                // The position of the tab inside the navigation bar.
-                final float tabLeft = GlassNavigationBarLayout.getLeftIn(tab, view);
-                if (Float.isNaN(tabLeft)) break drawIndicator;
-
-                final float minLeft = capsule.left + INDICATOR_INSET;
-                final float maxRight = capsule.right - INDICATOR_INSET;
-                float targetLeft = tabLeft + INDICATOR_INSET;
-                float targetRight = tabLeft + tab.getWidth() - INDICATOR_INSET;
-                if (targetRight - targetLeft > INDICATOR_MAX_WIDTH) {
-                    final float center = (targetLeft + targetRight) / 2;
-                    targetLeft = center - INDICATOR_MAX_WIDTH / 2f;
-                    targetRight = center + INDICATOR_MAX_WIDTH / 2f;
-                }
-                targetLeft = Math.max(targetLeft, minLeft);
-                targetRight = Math.min(targetRight, maxRight);
-
-                float left = targetLeft;
-                float right = targetRight;
-                if (animationFromValid && indicatorAnimator.isRunning()) {
-                    final float fraction = (float) indicatorAnimator.getAnimatedValue();
-                    left = animationFromLeft + (targetLeft - animationFromLeft) * fraction;
-                    right = animationFromRight + (targetRight - animationFromRight) * fraction;
-                }
-                if (right - left <= 0) break drawIndicator;
-
-                scratch.set(left, capsule.top + INDICATOR_INSET, right, capsule.bottom - INDICATOR_INSET);
-                if (scratch.height() <= 0) break drawIndicator;
-                // The corners follow the corners of the capsule, half the height with a round capsule.
-                final float indicatorRadius = getIndicatorRadius(host.getCornerRadius(capsule), scratch.height());
-                canvas.drawRoundRect(scratch, indicatorRadius, indicatorRadius, indicatorPaint);
-
-                lastIndicatorLeft = left;
-                lastIndicatorRight = right;
-                lastIndicatorValid = true;
-            }
+            drawIndicator(canvas);
 
             if (rimScale <= 0) return;
 
@@ -603,11 +566,45 @@ public final class GlassCapsuleDrawable extends Drawable {
         }
     }
 
-    /**
-     * @return The corner radius of the selected button indicator inside a capsule with this corner radius.
-     */
-    public static float getIndicatorRadius(float capsuleRadius, float indicatorHeight) {
-        return Math.max(0, Math.min(indicatorHeight / 2, capsuleRadius - INDICATOR_INSET));
+    private void drawIndicator(Canvas canvas) {
+        lastIndicatorValid = false;
+
+        View tab = host.getSelectedTabView();
+        if (tab == null || tab.getVisibility() != View.VISIBLE || tab.getWidth() <= 0) return;
+
+        // The position of the tab inside the navigation bar.
+        final float tabLeft = GlassNavigationBarLayout.getLeftIn(tab, view);
+        if (Float.isNaN(tabLeft)) return;
+
+        final float minLeft = capsule.left + INDICATOR_INSET;
+        final float maxRight = capsule.right - INDICATOR_INSET;
+        float targetLeft = tabLeft + INDICATOR_INSET;
+        float targetRight = tabLeft + tab.getWidth() - INDICATOR_INSET;
+        if (targetRight - targetLeft > INDICATOR_MAX_WIDTH) {
+            final float center = (targetLeft + targetRight) / 2;
+            targetLeft = center - INDICATOR_MAX_WIDTH / 2f;
+            targetRight = center + INDICATOR_MAX_WIDTH / 2f;
+        }
+        targetLeft = Math.max(targetLeft, minLeft);
+        targetRight = Math.min(targetRight, maxRight);
+
+        float left = targetLeft;
+        float right = targetRight;
+        if (animationFromValid && indicatorAnimator.isRunning()) {
+            final float fraction = (float) indicatorAnimator.getAnimatedValue();
+            left = animationFromLeft + (targetLeft - animationFromLeft) * fraction;
+            right = animationFromRight + (targetRight - animationFromRight) * fraction;
+        }
+        if (right - left <= 0) return;
+
+        scratch.set(left, capsule.top + INDICATOR_INSET, right, capsule.bottom - INDICATOR_INSET);
+        if (scratch.height() <= 0) return;
+        final float radius = scratch.height() / 2;
+        canvas.drawRoundRect(scratch, radius, radius, indicatorPaint);
+
+        lastIndicatorLeft = left;
+        lastIndicatorRight = right;
+        lastIndicatorValid = true;
     }
 
     @Override

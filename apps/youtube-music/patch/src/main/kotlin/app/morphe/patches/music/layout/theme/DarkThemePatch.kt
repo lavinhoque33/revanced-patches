@@ -8,7 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -42,12 +42,18 @@
 package app.morphe.patches.music.layout.theme
 
 import app.morphe.extension.music.patches.utils.bindings.DrawableColorPatch
+import app.morphe.extension.music.settings.GeneralSettings
+import app.morphe.extension.music.settings.MusicSettingsStrings
 import app.morphe.extension.music.patches.utils.bindings.PatchStatus
 import app.morphe.patches.music.MusicPatchStrings
+import app.morphe.patches.music.player.components.enableMusicPlayerLightTheme
+import app.morphe.patches.music.player.components.musicPlayerLightThemePatch
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.utils.mainactivity.mainActivityResolvePatch
 import app.morphe.patches.music.utils.patch.PatchList.DARK_THEME
 import app.morphe.patches.music.utils.playservice.is_7_25_or_greater
+import app.morphe.patches.music.utils.playservice.is_8_12_or_greater
+import app.reseam.patch.settings.Choice
 import app.morphe.patches.music.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.SettingsRows
@@ -87,6 +93,7 @@ private val stockDarkThemeColors = linkedMapOf(
     "yt_black_pure" to "#FF000000",
     "yt_black_pure_opacity80" to "#CC000000",
     "yt_status_bar_background_dark" to "#FF131313",
+    "ytm_color_grey_11" to "#FF232323",
     "ytm_color_grey_12" to "#FF1D1D1D",
     "material_grey_800" to "#FF424242",
     "material_grey_850" to "#FF303030",
@@ -162,11 +169,20 @@ internal val darkThemeBytecodePatch = patch {
         resourceMappingPatch,
         drawableColorHookPatch,
         mainActivityResolvePatch,
+        musicPlayerLightThemePatch,
     )
 
     execute {
         injectOnCreateMethodCall(DrawableColorPatch.setTheme)
-        addDrawableColorHook(DrawableColorPatch.getLithoColor)
+        if (is_8_12_or_greater) {
+            addDrawableColorHook(DrawableColorPatch.getLightAwareLithoColor, passDrawable = true)
+            installMusicLightThemeAttachHooks()
+            installMusicLightThemeHooks()
+            enableMusicPlayerLightTheme()
+        } else {
+            addDrawableColorHook(DrawableColorPatch.getLithoColor)
+            log.warn("Music light theme requires YouTube Music 8.12 or newer; keeping the dark-theme presets.")
+        }
 
         // The top bar shows either a count stub or a standalone dot for new content.
         if (is_7_25_or_greater) {
@@ -263,7 +279,17 @@ val darkThemePatch = patch(DARK_THEME.title) {
 
         addSplashTheme(customDarkThemeColor)
 
-        rows.addListPreference(CategoryType.GENERAL, "morphe_dark_theme")
+        if (is_8_12_or_greater) {
+            addMusicLightThemeResources()
+            val theme = GeneralSettings.darkTheme
+            rows.show(CategoryType.GENERAL, theme.copy(choices = buildList {
+                add(theme.choices.first())
+                add(Choice("light", MusicSettingsStrings.morpheThemeEntryLight))
+                addAll(theme.choices.drop(1))
+            }))
+        } else {
+            rows.addListPreference(CategoryType.GENERAL, "morphe_dark_theme")
+        }
         rows.addTextPreference(CategoryType.GENERAL, "morphe_dark_theme_custom_color")
         rows.addTextPreference(CategoryType.GENERAL, "morphe_notification_dot_color")
         DARK_THEME.markIncluded()
@@ -278,12 +304,20 @@ val darkThemePatch = patch(DARK_THEME.title) {
  * hook selects the matching style on the next launch.
  */
 private fun PatchRuntime.addSplashTheme(customDarkThemeColor: String) {
-    (splashThemeColors + ("custom" to customDarkThemeColor)).forEach { (themeKey, color) ->
+    val presets = splashThemeColors + ("custom" to customDarkThemeColor)
+    val colors = if (is_8_12_or_greater) presets + ("light" to "#FFF8F9FA") else presets
+    colors.forEach { (themeKey, color) ->
         listOf("" to false, SPLASH_THEME_NO_ICON_SUFFIX to true).forEach { (iconSuffix, hideSplashIcon) ->
             val themeName = SPLASH_THEME_PREFIX + themeKey + iconSuffix
             // The Android 12 configuration first, so it does not start from the default items.
             resources.styleIn(themeName, "v31", SPLASH_THEME_PARENT) {
                 this["android:windowBackground"] = color
+                if (themeKey == "light") {
+                    this["android:windowLightStatusBar"] = "true"
+                    this["android:windowLightNavigationBar"] = "true"
+                    this["android:statusBarColor"] = color
+                    this["android:navigationBarColor"] = color
+                }
                 this["android:windowSplashScreenBackground"] = color
                 if (hideSplashIcon) {
                     this["android:windowSplashScreenAnimatedIcon"] = "@android:color/transparent"
@@ -292,6 +326,12 @@ private fun PatchRuntime.addSplashTheme(customDarkThemeColor: String) {
             }
             resources.styleIn(themeName, "", SPLASH_THEME_PARENT) {
                 this["android:windowBackground"] = color
+                if (themeKey == "light") {
+                    this["android:windowLightStatusBar"] = "true"
+                    this["android:windowLightNavigationBar"] = "true"
+                    this["android:statusBarColor"] = color
+                    this["android:navigationBarColor"] = color
+                }
             }
             addThemeSplashStyle(themeName)
         }

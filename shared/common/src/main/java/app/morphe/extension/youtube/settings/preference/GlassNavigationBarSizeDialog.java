@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-04.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/4424
  *
@@ -38,6 +39,7 @@ import java.util.List;
 import app.morphe.extension.shared.settings.preference.SeekBarSize;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.Dim;
+import app.morphe.extension.shared.ui.glass.GlassCapsuleGeometry;
 import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
 import app.morphe.extension.youtube.settings.GeneralNavigationBarSettings;
 import app.morphe.extension.youtube.utils.ThemeUtils;
@@ -71,15 +73,10 @@ public final class GlassNavigationBarSizeDialog {
         List<Picture> icons = new ArrayList<>();
         int selected = 0;
         boolean showLabels = false;
-        for (WeakReference<View> reference : GlassNavigationBar.lastButtons) {
+        for (WeakReference<View> reference : GlassNavigationBar.getPreviewButtons()) {
             if (!(reference.get() instanceof ViewGroup button)) continue;
 
-            View icon = null;
-            for (int iconId : GlassNavigationBar.BUTTON_ICONS) {
-                if (icon == null && iconId != 0) {
-                    icon = button.findViewById(iconId);
-                }
-            }
+            View icon = GlassNavigationBar.BUTTON_ICON == 0 ? null : button.findViewById(GlassNavigationBar.BUTTON_ICON);
             Picture picture = null;
             if (icon != null && icon.getWidth() > 0 && icon.getHeight() > 0) {
                 // Recorded, not drawn to a bitmap, so the hardware bitmaps of the icons (the account avatar) work.
@@ -113,8 +110,8 @@ public final class GlassNavigationBarSizeDialog {
         final int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
         Runnable update = () -> {
             preview.invalidate();
-            shownButtons.setText(YouTubeSettingsStrings.INSTANCE.morpheNavigationBarGlassSizeButtonsShown(GlassNavigationBar.getButtonsLayout(screenWidth, labels.size(), preview.getContentWidth(),
-                            GlassNavigationBar.lastMinButtonWidth, pending[1], Dim.dp(pending[2]))[0], labels.size()));
+            shownButtons.setText(YouTubeSettingsStrings.INSTANCE.morpheNavigationBarGlassSizeButtonsShown(GlassCapsuleGeometry.shownButtons(GlassNavigationBar.getButtonsLayout(screenWidth, labels.size(),
+                            preview.getContentWidth(), GlassNavigationBar.lastMinButtonWidth, pending[1], Dim.dp(pending[2]))), labels.size()));
         };
 
         LinearLayout content = new LinearLayout(context);
@@ -291,22 +288,22 @@ public final class GlassNavigationBarSizeDialog {
                     ? GlassNavigationBar.lastContentHeight
                     : ICON_SIZE + (showLabels ? Dim.dp4 + Math.round(labelPaint.getTextSize() * 1.25f) : 0);
             final int baseHeight = GlassNavigationBar.lastBaseHeight > 0 ? GlassNavigationBar.lastBaseHeight : Dim.dp48;
-            final int[] layout = GlassNavigationBar.getButtonsLayout(screenWidth, buttons, contentWidth,
+            final long layout = GlassNavigationBar.getButtonsLayout(screenWidth, buttons, contentWidth,
                     GlassNavigationBar.lastMinButtonWidth, values[1], Dim.dp(values[2]));
-            final int shownButtons = layout[0];
-            final float buttonWidth = layout[1] * scale;
+            final int shownButtons = GlassCapsuleGeometry.shownButtons(layout);
+            final float buttonWidth = GlassCapsuleGeometry.buttonWidth(layout) * scale;
             final float capsuleHeight = GlassNavigationBar.getCapsuleHeight(baseHeight, contentHeight, values[0]) * scale;
             final float capsuleWidth = shownButtons * buttonWidth;
             final float left = (width - capsuleWidth) / 2;
             final float bottom = height - Dim.dp(values[3]) * scale;
             final float top = bottom - capsuleHeight;
             rect.set(left, top, left + capsuleWidth, bottom);
-            final float radius = capsuleHeight * GlassNavigationBar.getCornerRadiusFraction();
+            final float radius = capsuleHeight / 2;
 
             paint.setColor(dark ? 0x99383838 : 0x99F7F7F7);
             canvas.drawRoundRect(rect, radius, radius, paint);
             // The preview uses the same edge setting as the navigation bar.
-            if (GlassNavigationBar.getRimScale() > 0) {
+            {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Dim.dp1);
                 paint.setColor(dark ? 0x80FFFFFF : 0xF2FFFFFF);

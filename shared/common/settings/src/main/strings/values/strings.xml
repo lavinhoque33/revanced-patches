@@ -406,4 +406,14 @@ If you are a YouTube Premium user, this setting may not be required"</string>
     <string name="morphe_custom_branding_splash_icon_entry_stock">Stock (app splash)</string>
     <string name="morphe_custom_branding_splash_icon_title">Splash screen icon</string>
     <string name="custom_branding_splash_icon">Splash screen icon</string>
+    <!-- Glass menu video and snack bar controls. -->
+    <string name="glass_snackbars">Glass snack bars</string>
+    <string name="glass_snackbars_summary">Show snack bars, such as Saved to Watch later, as frosted glass in the colors of the app theme.</string>
+    <string name="glass_menus_video_tint">Video color tint</string>
+    <string name="glass_menus_video_tint_summary">Tint menus over a video, such as Shorts, with the colors of the video, and keep their text readable on bright scenes.</string>
+    <string name="glass_menus_video_rate">Video glass update rate</string>
+    <string name="morphe_glass_menus_video_rate_entry_1">Real time (every frame, uses more battery)</string>
+    <string name="morphe_glass_menus_video_rate_entry_2">Smooth (default)</string>
+    <string name="morphe_glass_menus_video_rate_entry_3">Battery saver (every few seconds)</string>
+    <string name="morphe_glass_menus_video_rate_entry_4">Static (once, when the menu opens)</string>
 </resources>

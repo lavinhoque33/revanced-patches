@@ -1,17 +1,19 @@
 /*
  * Copyright 2026 Morphe.
+ * Copyright (C) 2026 lavinhoque33
  * https://github.com/MorpheApp/morphe-patches/pull/4542
  *
- * Portions of this file are modified by anddea:
- * Copyright (C) 2026 anddea
- * https://github.com/anddea/revanced-patches
- *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
+ * Written by lavinhoque33, 2026-11-13.
  */
 
 package app.morphe.extension.music.patches;
 
-import app.morphe.extension.music.settings.NavigationBarSettings;
+import app.reseam.runtime.Export;
+
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -27,6 +29,8 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -38,6 +42,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import app.morphe.extension.music.patches.utils.MusicLightTheme;
+import app.morphe.extension.music.settings.NavigationBarSettings;
+import app.morphe.extension.music.settings.PlayerSettings;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
@@ -48,7 +55,6 @@ import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.glass.GlassBackdrop;
 import app.morphe.extension.shared.ui.glass.GlassCapsuleDrawable;
 import app.morphe.extension.shared.ui.glass.GlassNavigationBarLayout;
-import app.reseam.runtime.Export;
 
 /**
  * Draws the bottom navigation bar of YouTube Music as a floating, rounded, translucent capsule,
@@ -78,7 +84,7 @@ public final class MusicGlassNavigationBar {
     /**
      * Views of a button that hold its content, the icon and the label. Also used by the preview in the settings.
      */
-    public static final int[] BUTTON_ICONS = {ResourceUtils.getIdentifier(ResourceType.ID, "icon")};
+    public static final int BUTTON_ICON = ResourceUtils.getIdentifier(ResourceType.ID, "icon");
     public static final int BUTTON_LABEL = ResourceUtils.getIdentifier(ResourceType.ID, "text1");
 
     private static final boolean ENABLED = NavigationBarSettings.navigationBarGlass.getValue()
@@ -150,14 +156,18 @@ public final class MusicGlassNavigationBar {
         heightPercent = SeekBarRanges.clampToRange(NavigationBarSettings.navigationBarGlassHeight);
         widthPercent = SeekBarRanges.clampToRange(NavigationBarSettings.navigationBarGlassWidth);
         buttonSpacing = Dim.dp(SeekBarRanges.clampToRange(NavigationBarSettings.navigationBarGlassButtonSpacing));
-        floatingRoom = Dim.dp(SeekBarRanges.clampToRange(NavigationBarSettings.navigationBarGlassBottomSpacing));
     }
 
     /**
      * The least room between the bottom of the capsule and the bottom of the screen,
      * so the capsule floats above it.
      */
-    private static int floatingRoom;
+    private static final int FLOATING_ROOM = Dim.dp10;
+
+    /**
+     * How far the capsule may reach into the room for the system navigation buttons or gesture handle.
+     */
+    private static final int MAX_SYSTEM_ROOM_OVERLAP = Dim.dp4;
 
     /**
      * Room between the top of the bar and the top of the capsule. The floating miniplayer
@@ -183,6 +193,8 @@ public final class MusicGlassNavigationBar {
      */
     private static WeakReference<View> currentPivotBar = new WeakReference<>(null);
     private static WeakReference<GlassCapsuleDrawable> currentGlass = new WeakReference<>(null);
+    private static WeakReference<LightPivotChrome> lightPivotChrome = new WeakReference<>(null);
+    private static int lightGlassSurface = MusicLightTheme.SURFACE;
 
     /**
      * If the page is being recorded for a blurred backdrop. The page can hold the glass that is
@@ -212,28 +224,33 @@ public final class MusicGlassNavigationBar {
      */
     private static WeakReference<View> currentPlayerPage = new WeakReference<>(null);
     private static final Rect playerClip = new Rect();
+    private static final int[] layoutLocation = new int[2];
 
     /**
-     * The views at the bottom of the page, with the bottom padding or margin the app gave them
-     * and the bottom padding or margin they were given here.
+     * The views at the bottom of the page, with the bottom padding the app gave them
+     * and the bottom padding they were given here.
      */
     private static final Map<View, int[]> bottomRoom = new WeakHashMap<>();
 
     /**
      * The floating button at the bottom of a page, such as New in the library.
      */
-    private static final int FLOATING_ACTION_BUTTON = ResourceUtils.getIdentifier(ResourceType.ID, "floating_action_button");
-
-    /**
-     * The floating Play button of some playlists, such as Liked music, that shrinks to a round button
-     * when the list is scrolled.
-     */
-    private static final int EXTENDED_FLOATING_ACTION_BUTTON = ResourceUtils.getIdentifier(ResourceType.ID, "extended_floating_action_button");
+    private static final int FLOATING_ACTION_BUTTON =
+            ResourceUtils.getIdentifier(ResourceType.ID, "floating_action_button");
+    private static final int EXTENDED_FLOATING_ACTION_BUTTON =
+            ResourceUtils.getIdentifier(ResourceType.ID, "extended_floating_action_button");
+    private static final int MINI_PLAYER = ResourceUtils.getIdentifier(ResourceType.ID, "mini_player");
+    private static final int NATIVE_MINIPLAYER_HEIGHT = ResourceUtils.getDimension("mini_player_height");
+    private static WeakReference<View> insetMiniplayer = new WeakReference<>(null);
+    private static final Map<View, FloatingButtonWatcher> watchedFloatingButtons = new WeakHashMap<>();
+    private static final Rect floatingButtonVisibleRect = new Rect();
 
     /**
      * The title and the buttons at the bottom of a video of Samples.
      */
-    private static final int OVERLAY_ELEMENTS_CONTAINER = ResourceUtils.getIdentifier(ResourceType.ID, "overlay_elements_container");
+    private static final int OVERLAY_ELEMENTS_CONTAINER =
+            ResourceUtils.getIdentifier(ResourceType.ID, "overlay_elements_container");
+    private static boolean samplesOverlayVisible;
 
     /**
      * If the class of a view is a RecyclerView, by class.
@@ -272,7 +289,7 @@ public final class MusicGlassNavigationBar {
     public static void onAlbumColorChanged() {
         GlassCapsuleDrawable glass = currentGlass.get();
         if (glass != null) {
-            Utils.runOnMainThread(() -> glass.setTintColor(getTintColor()));
+            Utils.runOnMainThread(() -> updateGlassTint(glass));
         }
     }
 
@@ -280,11 +297,116 @@ public final class MusicGlassNavigationBar {
         return albumTint ? getAlbumColor() : 0;
     }
 
+    private static void updateGlassTint(GlassCapsuleDrawable glass) {
+        final int tint = getTintColor();
+        glass.setTintColor(tint);
+        if (MusicLightTheme.isEnabled()) {
+            lightGlassSurface = MusicChromeColors.glassSurface(tint, opacityScale, lightTint);
+        }
+    }
+
+    /** Injection point in the visible branch of the stock pivot background setter. */
+    @Export
+    public static void onLightPivotBarPainted(View view) {
+        if (!MusicLightTheme.isEnabled() || !(view instanceof ViewGroup pivotBar) || view.getId() != PIVOT_BAR) {
+            return;
+        }
+
+        LightPivotChrome chrome = lightPivotChrome.get();
+        if (chrome == null || chrome.pivotBar != pivotBar) {
+            chrome = new LightPivotChrome(pivotBar);
+            lightPivotChrome = new WeakReference<>(chrome);
+        }
+        chrome.onGlobalLayout();
+    }
+
+    private static final class LightPivotChrome implements View.OnAttachStateChangeListener,
+            ViewTreeObserver.OnGlobalLayoutListener, ViewTreeObserver.OnPreDrawListener {
+        private final ViewGroup pivotBar;
+        @Nullable
+        private ViewTreeObserver observer;
+        private int surface;
+        private int selectedColor;
+        private int unselectedColor;
+        @Nullable
+        private ColorStateList tint;
+
+        LightPivotChrome(ViewGroup pivotBar) {
+            this.pivotBar = pivotBar;
+            pivotBar.addOnAttachStateChangeListener(this);
+            if (pivotBar.isAttachedToWindow()) onViewAttachedToWindow(pivotBar);
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View view) {
+            observer = view.getViewTreeObserver();
+            observer.addOnGlobalLayoutListener(this);
+            observer.addOnPreDrawListener(this);
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View view) {
+            if (observer != null && observer.isAlive()) {
+                observer.removeOnGlobalLayoutListener(this);
+                observer.removeOnPreDrawListener(this);
+            }
+            observer = null;
+        }
+
+        @Override
+        public void onGlobalLayout() {
+            updateTint();
+            tintTabs();
+        }
+
+        @Override
+        public boolean onPreDraw() {
+            if (updateTint()) tintTabs();
+            return true;
+        }
+
+        private boolean updateTint() {
+            Drawable background = pivotBar.getBackground();
+            final int nextSurface;
+            if (background instanceof GlassCapsuleDrawable) {
+                nextSurface = samplesOverlayVisible ? Color.BLACK : lightGlassSurface;
+            } else {
+                nextSurface = MusicChromeColors.drawableSurface(background, MusicLightTheme.SURFACE);
+            }
+            if (tint != null && surface == nextSurface) return false;
+
+            surface = nextSurface;
+            final int selected = MusicChromeColors.foreground(surface);
+            final int unselected = MusicChromeColors.secondary(surface, selected);
+            if (tint != null && selectedColor == selected && unselectedColor == unselected) return false;
+
+            selectedColor = selected;
+            unselectedColor = unselected;
+            tint = MusicChromeColors.pivotTint(selected, unselected);
+            return true;
+        }
+
+        private void tintTabs() {
+            ViewGroup tabs = getTabs(pivotBar);
+            if (tabs == null) return;
+
+            for (int i = 0, count = tabs.getChildCount(); i < count; i++) {
+                View tab = tabs.getChildAt(i);
+                if (tab.findViewById(BUTTON_ICON) instanceof ImageView icon && icon.getImageTintList() != tint) {
+                    icon.setImageTintList(tint);
+                }
+                if (tab.findViewById(BUTTON_LABEL) instanceof TextView label && label.getTextColors() != tint) {
+                    label.setTextColor(tint);
+                }
+            }
+        }
+    }
+
     /**
      * @return The color of the album art of the song that plays, or 0 if none.
      */
     public static int getAlbumColor() {
-        Integer color = ChangeMiniplayerColorPatch.getLastMiniplayerColor();
+        Integer color = MusicChromeColors.getLastMiniplayerColor();
         return color == null ? 0 : color;
     }
 
@@ -330,7 +452,8 @@ public final class MusicGlassNavigationBar {
         try {
             if (currentContent.get() != content) {
                 currentContent = new WeakReference<>(content);
-                if (ENABLED) watchContent(content);
+                insetMiniplayer.clear();
+                watchContent(content);
             }
             // The glass miniplayer only blurs the page, which is not laid out behind it.
             if (!ENABLED) return height;
@@ -405,7 +528,13 @@ public final class MusicGlassNavigationBar {
                         content.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                         return;
                     }
-                    final int room = isKeyboardShown(content) ? 0 : getContentRoom();
+                    View miniplayer = insetMiniplayer.get();
+                    if ((miniplayer == null || !miniplayer.isAttachedToWindow()) && MINI_PLAYER != 0) {
+                        View found = content.getRootView().findViewById(MINI_PLAYER);
+                        if (found != null) insetMiniplayer = new WeakReference<>(found);
+                    }
+                    final int room = !ENABLED || isKeyboardShown(content) ? 0 : getContentRoom();
+                    samplesOverlayVisible = false;
                     updateListPadding(group, group, room, 0);
                 } catch (Exception ex) {
                     Logger.printException(() -> "Glass navigation bar list padding failure", ex);
@@ -413,20 +542,6 @@ public final class MusicGlassNavigationBar {
             }
         };
         content.getViewTreeObserver().addOnGlobalLayoutListener(listener);
-
-        // The player can reset a floating button's margin during a touch. Restoring the extra
-        // room above requests another layout. Do not capture its old position into the glass
-        // backdrop before that layout completes, or the button briefly appears twice.
-        content.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override
-            public boolean onPreDraw() {
-                if (currentContent.get() != content) {
-                    content.getViewTreeObserver().removeOnPreDrawListener(this);
-                    return true;
-                }
-                return !content.isLayoutRequested();
-            }
-        });
     }
 
     private static boolean isList(View view) {
@@ -450,15 +565,18 @@ public final class MusicGlassNavigationBar {
 
         final int id = view.getId();
         if (id != View.NO_ID && (id == FLOATING_ACTION_BUTTON || id == EXTENDED_FLOATING_ACTION_BUTTON)) {
-            // The floating button at the bottom of the page, such as New in the library
-            // or Play in Liked music, is laid out above the miniplayer with its bottom margin.
-            setBottomRoom(view, room, true, true);
+            watchFloatingButton(content, view);
             return;
         }
         if (id != View.NO_ID && id == OVERLAY_ELEMENTS_CONTAINER) {
+            if (MusicLightTheme.isEnabled() && view.isShown() && view.getAlpha() > 0
+                    && view.getGlobalVisibleRect(floatingButtonVisibleRect)) {
+                samplesOverlayVisible = true;
+            }
+
             // The title and the buttons at the bottom of a video of Samples. Their layer shades the video
             // and ends below them, so the shade is continued below them, behind the bar.
-            setBottomRoom(view, room, true, false);
+            setBottomRoom(view, room, true);
             final int shadeHeight = bottomRoom.containsKey(view) ? view.getPaddingBottom()
                     - Objects.requireNonNull(bottomRoom.get(view))[0] : 0;
             if (view.getBackground() instanceof BottomShadeDrawable shade) {
@@ -472,20 +590,157 @@ public final class MusicGlassNavigationBar {
         if (view != content && isList(view)) {
             // Only the lists that end at the bottom of the page and draw into their padding,
             // as the app makes them for the room of the miniplayer.
-            final boolean atBottom = getBottomIn(view, content) >= content.getHeight() - Dim.dp(2)
+            final boolean atBottom = getBottomIn(view, content) >= content.getHeight() - TOP_ROOM
                     && view.getHeight() > content.getHeight() / 3;
             final ViewGroup list = (ViewGroup) view;
             // A list of items as tall as the page, such as the videos of Samples, pages through them.
             // Its items are looked into instead, as the room is left inside each item.
             View first = list.getChildCount() > 0 ? list.getChildAt(0) : null;
             final boolean pager = first != null && first.getHeight() >= view.getHeight() * 9 / 10;
-            setBottomRoom(view, room, atBottom && !pager && !list.getClipToPadding(), false);
+            setBottomRoom(view, room, atBottom && !pager && !list.getClipToPadding());
             if (!pager || depth >= MAX_LIST_DEPTH) return;
         }
 
         if (depth >= MAX_LIST_DEPTH || !(view instanceof ViewGroup group)) return;
         for (int i = 0, count = group.getChildCount(); i < count; i++) {
             updateListPadding(content, group.getChildAt(i), room, depth + 1);
+        }
+    }
+
+    /**
+     * Preserve native edge/snackbar margins and animations. Verify the laid-out rectangle too,
+     * including before the Library's asynchronous native miniplayer reserve arrives.
+     */
+    private static boolean insetFloatingButton(View content, View button,
+                                               MusicGlassFloatingButtonInsets.MarginState margins) {
+        if (!(button.getLayoutParams() instanceof ViewGroup.MarginLayoutParams params)) return true;
+
+        int room = 0;
+        int minimumMargin = Integer.MIN_VALUE;
+        boolean violatesFloor = false;
+        if (!isKeyboardShown(content)) {
+            room = ENABLED ? getContentRoom(content) : 0;
+            content.getLocationInWindow(layoutLocation);
+            final int contentBottom = layoutLocation[1] + content.getHeight();
+            int obstacleTop = room > 0 ? contentBottom - room : Integer.MAX_VALUE;
+            View miniplayer = insetMiniplayer.get();
+            if (miniplayer != null && miniplayer.isAttachedToWindow() && miniplayer.isShown()
+                    && miniplayer.getAlpha() >= 0.85f && miniplayer.getHeight() > 0) {
+                miniplayer.getLocationInWindow(layoutLocation);
+                final int miniplayerTop = layoutLocation[1];
+                if (miniplayerTop > contentBottom / 2) {
+                    obstacleTop = Math.min(obstacleTop, miniplayerTop);
+                    room = MusicGlassFloatingButtonInsets.extraRoom(
+                            contentBottom, miniplayerTop, NATIVE_MINIPLAYER_HEIGHT, room);
+                }
+            }
+            if (obstacleTop != Integer.MAX_VALUE && button.getParent() instanceof View parent) {
+                // Exclude native show/hide translations and scale animations from the layout rectangle.
+                parent.getLocationInWindow(layoutLocation);
+                final int buttonBottom = layoutLocation[1] + button.getBottom() - parent.getScrollY();
+                final int edgeSpacing = Math.max(0, params.getMarginEnd());
+                violatesFloor = buttonBottom + edgeSpacing > obstacleTop
+                        && button.getGlobalVisibleRect(floatingButtonVisibleRect);
+                if (!button.isLayoutRequested()) {
+                    minimumMargin = MusicGlassFloatingButtonInsets.minimumMargin(
+                            params.bottomMargin, buttonBottom, obstacleTop, edgeSpacing);
+                }
+            }
+        }
+
+        final int target = margins.target(params.bottomMargin, room, minimumMargin);
+        final boolean changed = params.bottomMargin != target;
+        if (changed) {
+            params.bottomMargin = target;
+            button.setLayoutParams(params);
+        }
+        return margins.shouldDraw(changed, button.isLayoutRequested(), violatesFloor);
+    }
+
+    private static void watchFloatingButton(View content, View button) {
+        FloatingButtonWatcher existing = watchedFloatingButtons.get(button);
+        if (existing != null) {
+            if (existing.content.get() == content) {
+                existing.registerObserver();
+                return;
+            }
+            existing.dispose();
+        }
+
+        FloatingButtonWatcher watcher = new FloatingButtonWatcher(content, button);
+        watchedFloatingButtons.put(button, watcher);
+        button.addOnAttachStateChangeListener(watcher);
+        watcher.registerObserver();
+    }
+
+    private static final class FloatingButtonWatcher
+            implements ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+        private final WeakReference<View> content;
+        private final WeakReference<View> button;
+        private final MusicGlassFloatingButtonInsets.MarginState margins =
+                new MusicGlassFloatingButtonInsets.MarginState();
+        @Nullable
+        private ViewTreeObserver observer;
+
+        FloatingButtonWatcher(View content, View button) {
+            this.content = new WeakReference<>(content);
+            this.button = new WeakReference<>(button);
+        }
+
+        private void registerObserver() {
+            View current = button.get();
+            if (current == null || !current.isAttachedToWindow()) return;
+
+            ViewTreeObserver next = current.getViewTreeObserver();
+            if (observer == next) return;
+
+            removeObserver();
+            observer = next;
+            observer.addOnPreDrawListener(this);
+        }
+
+        private void removeObserver() {
+            if (observer != null) {
+                if (observer.isAlive()) observer.removeOnPreDrawListener(this);
+                observer = null;
+            }
+            margins.resetDrawCancellation();
+        }
+
+        private void dispose() {
+            removeObserver();
+            View current = button.get();
+            if (current != null) {
+                current.removeOnAttachStateChangeListener(this);
+                watchedFloatingButtons.remove(current);
+            }
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View view) {
+            registerObserver();
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View view) {
+            removeObserver();
+        }
+
+        @Override
+        public boolean onPreDraw() {
+            View current = button.get();
+            View page = content.get();
+            if (current == null || page == null || currentContent.get() != page) {
+                dispose();
+                return true;
+            }
+            if (!current.isAttachedToWindow() || !current.isShown()) {
+                margins.resetDrawCancellation();
+                return true;
+            }
+
+            registerObserver();
+            return insetFloatingButton(page, current, margins);
         }
     }
 
@@ -534,19 +789,13 @@ public final class MusicGlassNavigationBar {
     }
 
     /**
-     * Adds the room behind the bar to the bottom padding or the bottom margin of a view, or takes it away.
-     * The padding or the margin the app gave the view is kept, also if the app sets it again.
+     * Adds the room behind the bar to the bottom padding of a view, or takes it away.
+     * The padding the app gave the view is kept, also if the app sets it again.
      *
      * @param applies If the view gets the room.
-     * @param margin  If the room is added to the bottom margin instead of the bottom padding.
      */
-    private static void setBottomRoom(View view, int room, boolean applies, boolean margin) {
-        ViewGroup.MarginLayoutParams params = null;
-        if (margin) {
-            if (!(view.getLayoutParams() instanceof ViewGroup.MarginLayoutParams marginParams)) return;
-            params = marginParams;
-        }
-        final int current = margin ? params.bottomMargin : view.getPaddingBottom();
+    private static void setBottomRoom(View view, int room, boolean applies) {
+        final int current = view.getPaddingBottom();
 
         int[] state = bottomRoom.get(view);
         if (state == null) {
@@ -554,19 +803,14 @@ public final class MusicGlassNavigationBar {
             state = new int[]{current, current};
             bottomRoom.put(view, state);
         } else if (current != state[1]) {
-            // The app set the padding or the margin again.
+            // The app set the padding again.
             state[0] = current;
         }
 
         final int target = state[0] + (applies ? room : 0);
         state[1] = target;
         if (current == target) return;
-        if (margin) {
-            params.bottomMargin = target;
-            view.setLayoutParams(params);
-        } else {
-            view.setPadding(view.getPaddingLeft(), view.getPaddingTop(), view.getPaddingRight(), target);
-        }
+        view.setPadding(view.getPaddingLeft(), view.getPaddingTop(), view.getPaddingRight(), target);
     }
 
     /**
@@ -597,7 +841,7 @@ public final class MusicGlassNavigationBar {
             currentPlayerPage = new WeakReference<>(playerPage);
         }
 
-        int[] location = new int[2];
+        int[] location = layoutLocation;
         pivotBar.getLocationInWindow(location);
         final int barTop = location[1];
         playerPage.getLocationInWindow(location);
@@ -621,6 +865,8 @@ public final class MusicGlassNavigationBar {
      * @return The opaque background color of the layout the page is in, or of the app theme.
      */
     private static int getPageBackgroundColor(View source) {
+        if (MusicLightTheme.isEnabled() && !samplesOverlayVisible) return MusicLightTheme.SURFACE;
+
         for (ViewParent parent = source.getParent(); parent instanceof View view; parent = view.getParent()) {
             if (view.getBackground() instanceof ColorDrawable color && Color.alpha(color.getColor()) == 255) {
                 return color.getColor();
@@ -692,7 +938,7 @@ public final class MusicGlassNavigationBar {
      *         without the translation the app animates the bar with.
      */
     private static int getRoomBelow(View pivotBar) {
-        int[] location = new int[2];
+        int[] location = layoutLocation;
         pivotBar.getLocationInWindow(location);
         final int bottom = Math.round(location[1] - pivotBar.getTranslationY()) + pivotBar.getHeight();
         return Math.max(0, pivotBar.getRootView().getHeight() - bottom);
@@ -704,7 +950,7 @@ public final class MusicGlassNavigationBar {
 
         CapsuleHost capsuleHost = new CapsuleHost(pivotBar);
         GlassCapsuleDrawable glass = new GlassCapsuleDrawable(pivotBar, capsuleHost, opacityScale, lightTint, rimScale);
-        glass.setTintColor(getTintColor());
+        updateGlassTint(glass);
         currentGlass = new WeakReference<>(glass);
 
         // The background and the padding the app gave the navigation bar and its buttons,
@@ -730,7 +976,7 @@ public final class MusicGlassNavigationBar {
             if (!hasFocus || currentPivotBar.get() != pivotBar) return;
             readSettings();
             glass.setStyle(opacityScale, lightTint, rimScale);
-            glass.setTintColor(getTintColor());
+            updateGlassTint(glass);
             pivotBar.requestLayout();
         });
 
@@ -768,7 +1014,7 @@ public final class MusicGlassNavigationBar {
                     }
 
                     GlassNavigationBarLayout.Buttons buttons = GlassNavigationBarLayout.measureButtons(
-                            tabs, BUTTON_ICONS, BUTTON_LABEL, hiddenButtons);
+                            tabs, BUTTON_ICON, BUTTON_LABEL, hiddenButtons, capsuleHost.buttons);
                     View laidOutButton = null;
                     for (View button : buttons.views) {
                         if (button.getVisibility() == View.VISIBLE && button.getHeight() > 0) {
@@ -780,10 +1026,12 @@ public final class MusicGlassNavigationBar {
                     if (buttons.isValid() && laidOutButton != null) {
                         // The width of the buttons comes from their content, and the buttons that do not fit
                         // in the width of the bar are hidden from the end, but never the selected one.
-                        final int[] layout = GlassNavigationBarLayout.getButtonsLayout(pivotBar.getWidth(),
-                                buttons.views.size(), buttons.contentWidth, buttons.minWidth, widthPercent, buttonSpacing,
+                        final long layout = GlassNavigationBarLayout.getButtonsLayout(pivotBar.getWidth(),
+                                buttons.views.size(), buttons.contentWidth, buttons.minWidth,
+                                widthPercent, buttonSpacing,
                                 MARGIN_HORIZONTAL);
-                        final int shown = layout[0];
+                        final int shown =
+                                app.morphe.extension.shared.ui.glass.GlassCapsuleGeometry.shownButtons(layout);
                         if (GlassNavigationBarLayout.fitButtons(buttons.views, shown, selected, hiddenButtons)) {
                             layoutChanged = true;
                         }
@@ -797,7 +1045,9 @@ public final class MusicGlassNavigationBar {
                         // is as wide as the buttons, and the indicator of the first and the last button
                         // has the same room from the ends of the capsule as from its top and bottom.
                         final int horizontalPadding = Math.max(MARGIN_HORIZONTAL,
-                                (pivotBar.getWidth() - shown * layout[1]) / 2);
+                                (pivotBar.getWidth() - shown *
+                                        app.morphe.extension.shared.ui.glass.GlassCapsuleGeometry.buttonWidth(layout))
+                                        / 2);
                         if (tabs.getPaddingLeft() != horizontalPadding || tabs.getPaddingRight() != horizontalPadding) {
                             if (appTabsPadding[0] < 0 || tabs.getPaddingLeft() != horizontalPadding) {
                                 appTabsPadding[0] = tabs.getPaddingLeft();
@@ -819,18 +1069,16 @@ public final class MusicGlassNavigationBar {
                         final int capsuleHeight = GlassNavigationBarLayout.getCapsuleHeight(
                                 buttonsHeight, contentHeight, heightPercent);
                         final int capsuleTopInButtons = contentTop - (capsuleHeight - contentHeight) / 2;
-                        // Negative padding removes the unused room inside the app's fixed-height tabs,
-                        // so a smaller capsule also shrinks the bar and keeps the miniplayer above it.
-                        final int paddingTop = TOP_ROOM - capsuleTopInButtons;
+                        final int paddingTop = Math.max(0, TOP_ROOM - capsuleTopInButtons);
                         final int capsuleTop = paddingTop + capsuleTopInButtons;
                         final int capsuleBottom = capsuleTop + capsuleHeight;
 
                         // The room needed between the bottom of the capsule and the bottom of the screen.
-                        // The chosen spacing may place the glass in the system navigation area.
-                        final int neededRoom = floatingRoom;
+                        final int neededRoom = Math.max(FLOATING_ROOM,
+                                getSystemBottomRoom(pivotBar) - MAX_SYSTEM_ROOM_OVERLAP);
                         final int roomBelowButtons = paddingTop + buttonsHeight - capsuleBottom;
                         final int roomBelowBar = getRoomBelow(pivotBar);
-                        final int paddingBottom = neededRoom - roomBelowButtons - roomBelowBar;
+                        final int paddingBottom = Math.max(0, neededRoom - roomBelowButtons - roomBelowBar);
 
                         capsuleHost.set(tabs.getLeft() + horizontalPadding, capsuleTop,
                                 tabs.getRight() - horizontalPadding, capsuleBottom);
@@ -857,7 +1105,8 @@ public final class MusicGlassNavigationBar {
                     // player is opened or closed, or the glass keeps the blurred player behind it.
                     View playerPage = currentPlayerPage.get();
                     final float barPosition = pivotBar.getTranslationY();
-                    final float playerPosition = playerPage == null ? 0 : playerPage.getTop() + playerPage.getTranslationY();
+                    final float playerPosition = playerPage == null
+                            ? 0 : playerPage.getTop() + playerPage.getTranslationY();
                     if (barPosition != lastPositions[0] || playerPosition != lastPositions[1]) {
                         lastPositions[0] = barPosition;
                         lastPositions[1] = playerPosition;
@@ -898,6 +1147,7 @@ public final class MusicGlassNavigationBar {
     private static final class CapsuleHost implements GlassCapsuleDrawable.Host {
         private final ViewGroup pivotBar;
         private final Rect capsule = new Rect();
+        private final GlassNavigationBarLayout.Buttons buttons = new GlassNavigationBarLayout.Buttons();
 
         CapsuleHost(ViewGroup pivotBar) {
             this.pivotBar = pivotBar;

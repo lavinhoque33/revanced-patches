@@ -225,6 +225,8 @@ object PreferenceIcons {
     "morphe_glass_menus_opacity" to "revanced_enable_custom_navigation_bar_color",
     "morphe_glass_menus_blur" to "revanced_enable_custom_navigation_bar_color",
     "morphe_glass_menus_dim" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_glass_menus_video_tint" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_glass_menus_video_rate" to "morphe_glass_menus_screen",
     "morphe_music_navigation_bar_glass" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_navigation_bar_glass_height" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_navigation_bar_glass_blur" to "revanced_enable_custom_navigation_bar_color",

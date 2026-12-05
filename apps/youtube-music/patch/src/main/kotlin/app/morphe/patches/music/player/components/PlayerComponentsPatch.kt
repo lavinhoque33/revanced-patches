@@ -11,7 +11,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -45,7 +45,7 @@
 package app.morphe.patches.music.player.components
 
 import app.morphe.patches.shared.descendants
-import app.morphe.extension.music.patches.bindings.ChangeMiniplayerColorPatch
+import app.morphe.extension.music.patches.bindings.MusicChromeColors
 import app.morphe.extension.music.patches.player.bindings.PlayerPatch
 import app.morphe.extension.music.utils.bindings.PlayerActions
 import app.morphe.extension.music.utils.bindings.VideoUtils
@@ -83,7 +83,6 @@ import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
 import app.morphe.patches.music.utils.videotype.videoTypeHookPatch
-import app.morphe.patches.music.video.information.videoIdHook
 import app.morphe.patches.music.video.information.videoInformationPatch
 import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.comments.commentsPanelPatch
@@ -131,9 +130,6 @@ import app.reseam.patch.redirectTo
 import app.reseam.patch.resourceRef
 import app.reseam.patch.types.FieldRef
 
-private const val MINIPLAYER_COLOR_INTERFACE =
-    "Lapp/morphe/extension/music/patches/ChangeMiniplayerColorPatch\$MiniplayerAccess;"
-
 private const val IMAGE_VIEW_TAG_NAME =
     "com.google.android.libraries.youtube.common.ui.TouchImageView"
 private const val NEXT_BUTTON_VIEW_ID =
@@ -166,12 +162,6 @@ private fun watchWhileDismissedFingerprint(musicActivityPeerClass: String) = met
     accesses { owner(musicActivityPeerClass); type("Ljava/util/concurrent/atomic/AtomicBoolean;") }
     calls { owner("Ljava/util/concurrent/atomic/AtomicBoolean;"); name("set"); params("Z"); returns("V") }
 }
-
-private fun MethodTarget.hookPlayerBackgroundColor() =
-    point { opcode(Opcode.FILLED_NEW_ARRAY) }
-        .next { opcode(Opcode.MOVE_RESULT_OBJECT) }
-        .captureAs("colors", "[I")
-        .after { capture("colors").assign(PlayerPatch.changePlayerBackgroundColor(capture("colors"))) }
 
 internal val playerComponentsResourcePatch = patch {
     dependsOn(versionCheckPatch)
@@ -259,6 +249,7 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
 
     dependsOn(
+        musicPlayerLightThemePatch,
         settingsPatch,
         playerComponentsResourcePatch,
         sharedResourceIdPatch,
@@ -356,27 +347,18 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
         // Playback state can be null while restoring the last queue on startup. As in Morphe,
         // skip the color read in that case and let the original update finish restoring playback.
 
-        /** Calls [ChangeMiniplayerColorPatch.setDefaultMiniplayerColor] with the color this field write stores. */
-        fun PointTarget.hookDefaultMiniplayerColor() =
-            captureArgumentAs("miniplayer", 0).captureArgumentAs("color", 1).before {
-                ChangeMiniplayerColorPatch.setDefaultMiniplayerColor(
-                    capture("miniplayer").cast(MINIPLAYER_COLOR_INTERFACE),
-                    capture("color"),
-                )
-            }
-
         /**
          * Before the color update of [method] runs, stores the color of the playback state in
          * [colorField], read with [readColor], or the theme color.
          */
         fun hookMiniplayerColor(method: MethodTarget, colorField: FieldRef, readColor: CodeScope.(state: ValueRef) -> ValueRef) =
             method.points { opcode(Opcode.INVOKE_DIRECT) }.all.last().before {
-                whenTrue(ChangeMiniplayerColorPatch.changeMiniplayerColor()) {
+                whenTrue(MusicChromeColors.changeMiniPlayerColor()) {
                     whenNotNull(param(0)) {
-                        thisObject.set(colorField, ChangeMiniplayerColorPatch.setLastMiniplayerColor(readColor(param(0))))
+                        thisObject.set(colorField, MusicChromeColors.resolveMiniplayerColor(readColor(param(0))))
                     }
                 } otherwise {
-                    thisObject.set(colorField, PlayerPatch.getMiniPlayerThemeColor())
+                    thisObject.set(colorField, MusicChromeColors.getMiniPlayerThemeColor())
                 }
             }
 
@@ -393,11 +375,10 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
             val colorStateField = switchToggleColorFingerprintMatch3.next { opcode(Opcode.IGET) }.field()
 
             // black player background
-            switchToggleColorFingerprint.point { opcode(Opcode.INVOKE_DIRECT) }.callee().hookPlayerBackgroundColor()
+            installPlayerBackdropOptions(switchToggleColorFingerprint.point { opcode(Opcode.INVOKE_DIRECT) }.callee())
 
             val defaultColorWrite = miniPlayerConstructorFingerprint.point { literal(colorGrey) }.next { opcode(Opcode.IPUT) }
             val colorField = defaultColorWrite.field().ref
-            defaultColorWrite.hookDefaultMiniplayerColor()
 
             colorUpdateMethods(miniPlayerClass, switchToggleColorFingerprint.parameterTypes).forEach {
                 hookMiniplayerColor(this, colorField) { state ->
@@ -423,7 +404,6 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
                     .next { opcode(Opcode.IPUT) }
                 toggleMethodParameters = ModernSwitchToggleColorFingerprint.single().parameterTypes
                 colorField = defaultColorWrite.field().ref
-                defaultColorWrite.hookDefaultMiniplayerColor()
                 readColor = { state ->
                     state.callVirtual(colorStateCall.definingClass, colorStateCall.name, colorStateCall.proto)
                         .cast(colorStateField.owner)
@@ -435,14 +415,13 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
 
                 toggleMethodParameters = ModernSwitchToggleColorFieldFingerprint.parameterTypes
                 colorField = ModernMiniPlayerDefaultColorFieldFingerprintMatch3.field().ref
-                ModernMiniPlayerDefaultColorFieldFingerprintMatch3.hookDefaultMiniplayerColor()
                 readColor = { state -> state.field(stateField).field(stateColorField) }
             }
 
             hookMiniplayerColor(colorUpdateMethods(modernMiniPlayerClass, toggleMethodParameters).single(), colorField, readColor)
 
             if (is_9_15_or_greater) {
-                ModernPlayerBackgroundFingerprint.hookPlayerBackgroundColor()
+                installPlayerBackdropOptions(ModernPlayerBackgroundFingerprint)
             }
         }
 
@@ -456,32 +435,16 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
             .captureArgumentAs("color", 1)
             .before {
                 val color = capture("color")
-                ChangeMiniplayerColorPatch.registerNavigationBar(capture("tabLayout"), color)
-                color.assign(ChangeMiniplayerColorPatch.overrideNavigationBarColor(color))
+                MusicChromeColors.registerNavigationBar(capture("tabLayout"), color)
+                color.assign(MusicChromeColors.overrideNavigationBarColor(color))
             }
-
-        // The extension restores the theme color through bridges on the miniplayer.
-        val miniplayerClass = if (is_8_51_or_greater) modernMiniPlayerClass else miniPlayerClass
-        val resetColors = miniplayerResetColorsFingerprint(miniplayerClass.descriptor)
-        val resetColorField = miniplayerResetColorsFingerprintMatch1(miniplayerClass.descriptor).field()
-        miniplayerClass.classDef.addInterface(MINIPLAYER_COLOR_INTERFACE)
-        miniplayerClass.addMethod("patch_setColor", "(I)V") {
-            thisObject.set(resetColorField, param(0))
-            returnVoid()
-        }
-        miniplayerClass.addMethod("patch_resetColors", "()V") {
-            thisObject.call(resetColors)
-            returnVoid()
-        }
-
-        videoIdHook(ChangeMiniplayerColorPatch.newVideoLoaded)
 
         // Clear the cached tint when the queue/miniplayer is dismissed.
         val musicActivityWidget = musicActivityWidgetFingerprint.point { literal(79500L) }
         val musicActivityPeerField = musicActivityWidget.previous { opcode(Opcode.IGET_OBJECT) }.field()
 
         watchWhileDismissedFingerprint(musicActivityPeerField.owner).before {
-            ChangeMiniplayerColorPatch.onMiniplayerDismissed()
+            MusicChromeColors.onMiniplayerDismissed()
         }
 
         // Newer versions expose the empty-state method directly; older targets use the legacy handler.
@@ -491,7 +454,7 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
             miniPlayerDefaultTextFingerprint
         }
         miniplayerEmptyText.before {
-            ChangeMiniplayerColorPatch.onMiniplayerEmpty()
+            MusicChromeColors.onMiniplayerDismissed()
         }
 
         rows.addSwitchPreference(CategoryType.PLAYER, "revanced_change_player_background_color")

@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-04.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/5123
  *
@@ -16,7 +17,10 @@ import app.morphe.patches.shared.drawable.drawableColorHookPatch
 import app.morphe.patches.shared.glassmenus.glassMenusSettings
 import app.morphe.patches.shared.glassmenus.installGlassMenusHooks
 import app.morphe.patches.shared.mapping.resourceMappingPatch
+import app.reseam.patch.RunList
 import app.reseam.patch.patch
+
+private val installed = RunList<Unit>()
 
 @Suppress("unused")
 val glassMenusPatch = patch(MusicPatchStrings.glassMenus) {
@@ -24,7 +28,9 @@ val glassMenusPatch = patch(MusicPatchStrings.glassMenus) {
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
     dependsOn(settingsPatch, resourceMappingPatch, drawableColorHookPatch)
 
-    settings(musicSettings, glassMenusSettings(MusicSettingsPages.general))
+    settings(musicSettings) { installed.values.map { glassMenusSettings(MusicSettingsPages.general) } }
 
-    execute { installGlassMenusHooks() }
+    execute {
+        if (installGlassMenusHooks()) installed.add(Unit)
+    }
 }

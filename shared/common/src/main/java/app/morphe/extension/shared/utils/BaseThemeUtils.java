@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04.
 package app.morphe.extension.shared.utils;
 
 import app.reseam.runtime.Export;
@@ -40,7 +41,11 @@ public class BaseThemeUtils {
      */
     @Export
     public static void updateDarkModeStatus() {
-        isDarkModeEnabled = Boolean.TRUE;
+        updateMusicThemeStatus(!app.morphe.extension.music.patches.utils.MusicLightTheme.isEnabled());
+    }
+
+    public static void updateMusicThemeStatus(boolean dark) {
+        isDarkModeEnabled = dark;
         isSupportModernDialog = false;
         Logger.printDebug(() -> "Dark mode status: " + isDarkModeEnabled);
     }

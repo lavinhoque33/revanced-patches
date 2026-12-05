@@ -24,6 +24,7 @@ import app.morphe.extension.youtube.settings.GeneralCustomFilterSettings
 import app.morphe.extension.youtube.settings.GeneralNavigationBarSettings
 import app.morphe.extension.youtube.settings.GeneralOverrideButtonsSettings
 import app.morphe.extension.youtube.settings.GeneralSettings
+import app.morphe.extension.youtube.settings.GeneralSnackBarSettings
 import app.morphe.extension.youtube.settings.GeneralToolbarSettings
 import app.morphe.extension.youtube.settings.LiveChatTranslationSettings
 import app.morphe.extension.youtube.settings.MiscellaneousSettings
@@ -55,6 +56,10 @@ import app.reseam.patch.settings.onEnabled
 
 /** When RVX let each row take changes: while another switch was on, or by its own condition. */
 internal fun enableRowsLikeRvx() {
+    onEnabled(GeneralSnackBarSettings.snackBarStrokeColor) {
+        whenEqual(valueOf(GeneralSnackBarSettings.snackBarBorderPreset), string("CUSTOM")) { returnTrue() }
+        returnFalse()
+    }
     enabledWhile(ProxySettings.proxyHost, ProxySettings.proxyEnabled)
     enabledWhile(ProxySettings.proxyPort, ProxySettings.proxyEnabled)
     enabledWhile(ProxySettings.proxyHttps, ProxySettings.proxyEnabled)

@@ -8,7 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-13.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -86,7 +86,7 @@ import app.morphe.extension.shared.utils.ResourceUtils;
 
 @SuppressWarnings({"unused", "deprecation"})
 public class DrawableColorPatch {
-    public static final String DEFAULT_DARK_THEME = "modern_youtube";
+    public static final String DEFAULT_DARK_THEME = "amoled_black";
     public static final String DEFAULT_DARK_THEME_CUSTOM_COLOR = "#FF000000";
     public static final String DEFAULT_NOTIFICATION_DOT_COLOR = "#FFFF0000";
 
@@ -117,6 +117,7 @@ public class DrawableColorPatch {
             0xFF000000, // yt_black_pure
             0xCC000000, // yt_black_pure_opacity80
             0xFF131313, // yt_status_bar_background_dark
+            0xFF232323, // ytm_color_grey_11
             0xFF1D1D1D, // ytm_color_grey_12
             0xFF424242, // material_grey_800
             0xFF303030, // material_grey_850
@@ -132,6 +133,11 @@ public class DrawableColorPatch {
      */
     @Export
     public static void setTheme(Activity activity) {
+        if (MusicLightTheme.applySharedTheme()) {
+            applySplashScreenTheme(activity);
+            return;
+        }
+
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             try {
                 PrecompiledResourcePalette.install(activity);
@@ -209,6 +215,11 @@ public class DrawableColorPatch {
     public static int getLithoColor(int colorValue) {
         if (!ArrayUtils.contains(DARK_COLORS, colorValue)) return colorValue;
         return isStockTheme() ? colorValue : BaseThemeUtils.getThemeDarkColor();
+    }
+
+    @Export(name = "getLightAwareLithoColor")
+    public static int getLithoColor(Drawable fill, int colorValue) {
+        return MusicLightTheme.isEnabled() ? MusicLightTheme.lithoFillColor(fill, colorValue) : getLithoColor(colorValue);
     }
 
     /**
@@ -307,7 +318,7 @@ public class DrawableColorPatch {
     }
 
     private static boolean isMaterialYouTheme() {
-        return GeneralSettings.darkTheme.getValue().startsWith("material_you_");
+        return !MusicLightTheme.isEnabled() && selectedDarkTheme().startsWith("material_you_");
     }
 
     /** Returns text that remains readable on the selected Material You indicator color. */
@@ -322,6 +333,11 @@ public class DrawableColorPatch {
 
     @Export
     public static void setHeaderGradient(ViewGroup viewGroup) {
+        if (MusicLightTheme.isEnabled()) {
+            MusicLightDetailHeader.bindHeader(viewGroup);
+            return;
+        }
+
         viewGroup.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
             if (!(viewGroup.getChildAt(0) instanceof ViewGroup firstChildView))
                 return;
@@ -358,7 +374,7 @@ public class DrawableColorPatch {
     }
 
     private static boolean isStockTheme() {
-        return "stock".equals(GeneralSettings.darkTheme.getValue());
+        return "stock".equals(selectedDarkTheme());
     }
 
     private static int[] getSelectedColors(Context context) {
@@ -378,13 +394,19 @@ public class DrawableColorPatch {
     }
 
     private static int getSelectedColor(Context context) {
-        return darkThemeColor(context, GeneralSettings.darkTheme.getValue());
+        return darkThemeColor(context, selectedDarkTheme());
+    }
+
+    private static String selectedDarkTheme() {
+        String selected = GeneralSettings.darkTheme.getValue();
+        return MusicLightTheme.VALUE.equals(selected) ? MusicLightTheme.getStartupDarkTheme() : selected;
     }
 
     /** Resolves a theme preset for both application and in-app previews. */
     public static int darkThemeColor(Context context, String preset) {
         final int patchedColor = STOCK_DARK_THEME_COLORS[STOCK_DARK_THEME_MAIN_COLOR_INDEX];
         return switch (preset) {
+            case "light" -> MusicLightTheme.SURFACE;
             case "amoled_black" -> Color.BLACK;
             case "material_you_neutral" -> getSystemColor(context, "system_neutral1_900", patchedColor);
             case "material_you_primary" -> getSystemColor(context, "system_accent1_800", patchedColor);
@@ -425,7 +447,7 @@ public class DrawableColorPatch {
 
         static synchronized void install(Activity activity) {
             Resources activityResources = activity.getResources();
-            int themedMcc = qualifierFor(GeneralSettings.darkTheme.getValue());
+            int themedMcc = qualifierFor(selectedDarkTheme());
             apply(activityResources, themedMcc);
 
             Resources applicationResources = activity.getApplicationContext().getResources();
@@ -479,6 +501,7 @@ public class DrawableColorPatch {
                 "morphe_runtime_dark_theme_black_pure",
                 "morphe_runtime_dark_theme_black_pure_opacity80",
                 "morphe_runtime_dark_theme_status_bar_background_dark",
+                "morphe_runtime_dark_theme_ytm_color_grey_11",
                 "morphe_runtime_dark_theme_ytm_color_grey_12",
                 "morphe_runtime_dark_theme_material_grey_800",
                 "morphe_runtime_dark_theme_material_grey_850",

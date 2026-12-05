@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04.
 package app.morphe.patches.shared.drawable
 
 import app.morphe.extension.music.patches.utils.bindings.DrawableColorPatch as MusicDrawableColorPatch
@@ -27,6 +28,7 @@ private val morpheOrder = listOf(
     SeekbarColorPatch.getLithoColor,
     YouTubeDrawableColorPatch.getLithoColor,
     MusicDrawableColorPatch.getLithoColor,
+    MusicDrawableColorPatch.getLightAwareLithoColor,
 )
 
 val drawableColorHookPatch = patch {

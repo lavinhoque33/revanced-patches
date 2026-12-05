@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 import app.morphe.extension.music.patches.utils.PatchStatus;
+import app.morphe.extension.music.patches.utils.MusicLightTheme;
 import app.morphe.extension.music.utils.ExtendedUtils;
 import app.morphe.extension.shared.patches.NavigationSwipe;
 import app.morphe.extension.shared.utils.Logger;
@@ -57,7 +58,7 @@ public class NavigationPatch {
             NavigationBarSettings.enableCustomNavigationBarColorValue.reset();
         }
 
-        return colorGrey12;
+        return MusicLightTheme.isEnabled() ? MusicLightTheme.SURFACE : colorGrey12;
     }
 
     @Export

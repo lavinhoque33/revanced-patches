@@ -1,4 +1,5 @@
 /*
+ * Modified by lavinhoque33, 2026-12-04.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/4424
  *
@@ -36,6 +37,7 @@ import java.util.List;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.glass.GlassCapsuleDrawable;
+import app.morphe.extension.shared.ui.glass.GlassCapsuleGeometry;
 import app.morphe.extension.shared.ui.glass.GlassNavigationBarLayout;
 
 /**
@@ -95,17 +97,12 @@ public abstract class GlassNavigationBarSizeDialog extends SeekBarsPreviewDialog
          * @return The icons, the labels and the selected button of the last glass navigation bar,
          *         as the bar shows them, such as without labels.
          */
-        public static PreviewButtons fromLastBar(int[] iconIds, int labelId) {
+        public static PreviewButtons fromLastBar(int iconId, int labelId) {
             PreviewButtons buttons = new PreviewButtons();
             for (WeakReference<View> reference : GlassNavigationBarLayout.lastButtons) {
                 if (!(reference.get() instanceof ViewGroup button)) continue;
 
-                View icon = null;
-                for (int iconId : iconIds) {
-                    if (icon == null && iconId != 0) {
-                        icon = button.findViewById(iconId);
-                    }
-                }
+                View icon = iconId == 0 ? null : button.findViewById(iconId);
                 Picture picture = null;
                 if (icon != null && icon.getWidth() > 0 && icon.getHeight() > 0) {
                     // Recorded, not drawn to a bitmap, so the hardware bitmaps of the icons (the account avatar) work.
@@ -210,8 +207,9 @@ public abstract class GlassNavigationBarSizeDialog extends SeekBarsPreviewDialog
         final int screenWidth = view.getResources().getDisplayMetrics().widthPixels;
         final int buttons = preview.labels.size();
         shownButtons.setText(buttonsShown(
-                GlassNavigationBarLayout.getButtonsLayout(screenWidth, buttons, preview.getContentWidth(),
-                        GlassNavigationBarLayout.lastMinButtonWidth, values[1], Dim.dp(values[2]), getHorizontalMargin())[0],
+                GlassCapsuleGeometry.shownButtons(GlassNavigationBarLayout.getButtonsLayout(screenWidth, buttons,
+                        preview.getContentWidth(), GlassNavigationBarLayout.lastMinButtonWidth, values[1],
+                        Dim.dp(values[2]), getHorizontalMargin())),
                 buttons));
     }
 
@@ -339,10 +337,10 @@ public abstract class GlassNavigationBarSizeDialog extends SeekBarsPreviewDialog
                     ? GlassNavigationBarLayout.lastContentHeight
                     : ICON_SIZE + (showLabels ? Dim.dp4 + Math.round(labelPaint.getTextSize() * 1.25f) : 0);
             final int baseHeight = GlassNavigationBarLayout.lastBaseHeight > 0 ? GlassNavigationBarLayout.lastBaseHeight : Dim.dp48;
-            final int[] layout = GlassNavigationBarLayout.getButtonsLayout(screenWidth, buttons, contentWidth,
+            final long layout = GlassNavigationBarLayout.getButtonsLayout(screenWidth, buttons, contentWidth,
                     GlassNavigationBarLayout.lastMinButtonWidth, values[1], Dim.dp(values[2]), margin);
-            final int shownButtons = layout[0];
-            final float buttonWidth = layout[1] * scale;
+            final int shownButtons = GlassCapsuleGeometry.shownButtons(layout);
+            final float buttonWidth = GlassCapsuleGeometry.buttonWidth(layout) * scale;
             final float capsuleHeight = GlassNavigationBarLayout.getCapsuleHeight(baseHeight, contentHeight, values[0]) * scale;
             final float capsuleWidth = shownButtons * buttonWidth;
             final float left = (width - capsuleWidth) / 2;
@@ -360,8 +358,7 @@ public abstract class GlassNavigationBarSizeDialog extends SeekBarsPreviewDialog
                 final float selectedLeft = left + buttonWidth * selectedSlot;
                 paint.setColor(dark ? 0x26FFFFFF : 0x14000000);
                 rect.set(selectedLeft + inset, top + inset, selectedLeft + buttonWidth - inset, bottom - inset);
-                final float indicatorRadius = GlassCapsuleDrawable.getIndicatorRadius(
-                        capsuleHeight * cornerRadiusFraction, capsuleHeight - 2 * inset);
+                final float indicatorRadius = (capsuleHeight - 2 * inset) / 2;
                 canvas.drawRoundRect(rect, indicatorRadius, indicatorRadius, paint);
             }
 

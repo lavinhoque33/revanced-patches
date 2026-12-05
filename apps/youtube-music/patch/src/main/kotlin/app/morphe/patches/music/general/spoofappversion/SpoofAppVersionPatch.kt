@@ -73,6 +73,7 @@ val spoofAppVersionPatch = patch(SPOOF_APP_VERSION.title) {
         sharedExtensionPatch,
         settingsPatch,
         versionCheckPatch,
+        legacyBrowseThemePatch,
     )
 
     settings(musicSettings) { rows.sections() }

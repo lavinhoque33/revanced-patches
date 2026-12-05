@@ -14,7 +14,7 @@ import app.reseam.patch.settings.toggle
 object GeneralSettings : SettingsGroup(MusicSettingsStrings) {
     val darkTheme by
         choice(
-            default = "modern_youtube",
+            default = "amoled_black",
             choices =
                 listOf(
                     Choice("stock", MusicSettingsStrings.appRefreshRateDefault),

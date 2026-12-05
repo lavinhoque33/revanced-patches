@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04.
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -13,7 +14,7 @@ import app.reseam.patch.settings.toggle
 object GeneralSettings : SettingsGroup(YouTubeSettingsStrings) {
     val darkTheme by
         choice(
-            default = "stock",
+            default = "amoled_black",
             choices =
                 listOf(
                     Choice("stock", YouTubeSettingsStrings.iconDefault),

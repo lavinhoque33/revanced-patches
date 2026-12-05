@@ -234,7 +234,22 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.settingsMenu, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSettingsMenuTitle, SettingsMenuFilterSettings.settingsMenuFilter, SettingsMenuFilterSettings.settingsMenuFilterStrings),
     )
     val SNACK_BAR_COMPONENTS: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.snackBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSnackBarTitle, GeneralSnackBarSettings.hideSnackBar, GeneralSnackBarSettings.hideServerSideSnackBar, GeneralSnackBarSettings.invertSnackBarTheme, GeneralSnackBarSettings.changeServerSideSnackBarBackground),
+        section(
+            YouTubeSettingsPages.snackBar,
+            YouTubeSettingsStrings.sectionRevancedPreferenceScreenSnackBarTitle,
+            GeneralSnackBarSettings.hideSnackBar,
+            GeneralSnackBarSettings.hideServerSideSnackBar,
+            GeneralSnackBarSettings.invertSnackBarTheme,
+            GeneralSnackBarSettings.snackBarCornerRadius,
+            GeneralSnackBarSettings.snackBarDarkFill,
+            GeneralSnackBarSettings.snackBarLightFill,
+            GeneralSnackBarSettings.snackBarBorderPreset,
+            GeneralSnackBarSettings.snackBarStrokeColor,
+            GeneralSnackBarSettings.snackBarStrokeWidth,
+            GeneralSnackBarSettings.snackBarPlaylistRadius,
+            GeneralSnackBarSettings.snackBarPlaylistBorder,
+            GeneralSnackBarSettings.changeServerSideSnackBarBackground,
+        ),
     )
     val TOOLBAR_COMPONENTS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle, GeneralToolbarSettings.changeYoutubeHeader, GeneralToolbarSettings.hideToolbarCastButton, GeneralToolbarSettings.hideToolbarCreateButton, GeneralToolbarSettings.hideToolbarNotificationButton, GeneralToolbarSettings.hideToolbarSearchButton, GeneralToolbarSettings.searchInChannelUseWebview, GeneralToolbarSettings.hideSearchTermThumbnail, GeneralToolbarSettings.hideSearchBarBackButton, GeneralToolbarSettings.hideVoiceSearchButton, GeneralToolbarSettings.hideYoutubeDoodles),

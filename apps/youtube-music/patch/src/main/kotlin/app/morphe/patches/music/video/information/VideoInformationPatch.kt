@@ -9,7 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -41,7 +41,6 @@
  */
 package app.morphe.patches.music.video.information
 
-import app.morphe.extension.music.patches.bindings.ChangeMiniplayerColorPatch
 import app.morphe.extension.music.patches.misc.bindings.AlbumMusicVideoPatch
 import app.morphe.extension.music.patches.utils.bindings.ReturnYouTubeDislikePatch
 import app.morphe.extension.music.shared.bindings.PlayerSeek
@@ -84,7 +83,6 @@ private val videoIdHooks = RunList<ExtMethod>()
 // length before the id.
 private val videoIdHookOrder = listOf(
     AlbumMusicVideoPatch.newVideoLoaded,
-    ChangeMiniplayerColorPatch.newVideoLoaded,
     ReturnYouTubeDislikePatch.newVideoLoaded,
     SegmentPlaybackController.setVideoId,
 )

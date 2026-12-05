@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04.
 package app.morphe.extension.shared.settings
 
 import android.content.ComponentName
@@ -5,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.text.SpannableStringBuilder
 import app.morphe.extension.shared.patches.CustomBrandingPatch
 import app.morphe.extension.shared.settings.preference.SplashIconListPreference
@@ -56,21 +58,41 @@ object AppearancePreviews {
                 "morphe_player_icon_style" -> PlayerIconStyleListPreference.preview(context, value)
                 "revanced_settings_menu_icon" -> menuIconPreview.preview(context, value)
                 "revanced_settings_icon_style" -> iconStylePreview.preview(context, value)
-                else -> GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setStroke(ui.px(1f), ui.colors.outline)
-                    setColor(when {
-                        key == "morphe_light_theme" -> ThemePatch.lightThemeColor(context, value)
-                        music -> DrawableColorPatch.darkThemeColor(context, value)
-                        else -> ThemePatch.darkThemeColor(context, value)
-                    })
-                }
+                else -> themeSwatch(context, key, value, music, ui.px(1f), ui.colors.outline)
             } ?: return@Array title
             thumbnail.setBounds(0, 0, size, size)
             SpannableStringBuilder("   ").append(title).apply {
                 setSpan(ImageSpan(thumbnail, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
+    }
+
+    /** Keep the native label and value list aligned when Android cannot apply arbitrary colors. */
+    @JvmStatic
+    @Export
+    fun visibleThemeOptions(key: String, options: List<*>): List<*> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || key != "morphe_dark_theme" && key != "morphe_light_theme") {
+            return options
+        }
+        val last = options.lastOrNull() as? Option
+        return if (last?.patch_previewValue() == "custom") options.subList(0, options.lastIndex) else options
+    }
+
+    internal fun themeSwatch(
+        context: Context,
+        key: String,
+        value: String,
+        music: Boolean,
+        borderWidth: Int,
+        borderColor: Int,
+    ): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setStroke(borderWidth, borderColor)
+        setColor(when {
+            key == "morphe_light_theme" -> ThemePatch.lightThemeColor(context, value)
+            music -> DrawableColorPatch.darkThemeColor(context, value)
+            else -> ThemePatch.darkThemeColor(context, value)
+        })
     }
 
     private fun launcherIcon(context: Context, value: String): Drawable? {

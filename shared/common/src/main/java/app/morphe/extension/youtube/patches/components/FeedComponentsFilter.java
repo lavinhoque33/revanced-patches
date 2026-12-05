@@ -1,5 +1,4 @@
 /*
- * Modified by lavinhoque33, 2026-12-03.
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -8,16 +7,19 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches.components;
 
-import app.morphe.extension.youtube.settings.FeedSettings;
-import app.morphe.extension.youtube.settings.FeedCommunityPostsSettings;
-import app.morphe.extension.youtube.settings.FeedChannelPageSettings;
-import app.morphe.extension.youtube.settings.FeedCategoryBarSettings;
-import app.morphe.extension.youtube.settings.FeedCarouselShelfSettings;
+import app.reseam.runtime.Export;
+
 import app.morphe.extension.shared.settings.SettingValues;
+import app.morphe.extension.youtube.settings.FeedCommunityPostsSettings;
+import app.morphe.extension.youtube.settings.FeedCarouselShelfSettings;
+import app.morphe.extension.youtube.settings.FeedCategoryBarSettings;
+import app.morphe.extension.youtube.settings.FeedChannelPageSettings;
+import app.morphe.extension.youtube.settings.FeedSettings;
 
 import androidx.annotation.Nullable;
 
@@ -44,7 +46,6 @@ import app.morphe.extension.youtube.shared.NavigationBar.NavigationButton;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.RootView;
 import app.morphe.extension.youtube.utils.ExtendedUtils;
-import app.reseam.runtime.Export;
 
 @SuppressWarnings({"deprecation", "unused", "FieldCanBeLocal"})
 public final class FeedComponentsFilter extends LazyBufferFilter {
@@ -52,6 +53,8 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
      * Browse id of the community page of a channel, which shows only community posts.
      */
     private static final String COMMUNITY_PAGE_BROWSE_ID = "FEcommunity_page";
+    private static final String POST_DETAIL_BROWSE_ID = "FEpost_detail";
+    private static final String LOCKUP_ROOT_SUFFIX = "|CellType|";
 
     /**
      * Browse id of the page that is shown, or empty for the search feed.
@@ -131,6 +134,8 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     private final StringFilterGroup compactChannelMusicBanner;
     private final ByteArrayFilterGroup youtubeMusicChannelLink;
     private final StringFilterGroup communityPosts;
+    private final StringFilterGroup communityPostLockup;
+    private final ByteArrayFilterGroup communityPostLockupBuffer;
     private final StringFilterGroup expandableCard;
     private final ByteArrayFilterGroup productCardBuffer;
     private final ByteArrayFilterGroup summaryCardBuffer;
@@ -139,6 +144,8 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     private final ByteArrayFilterGroup movieShelfBuffer;
     private final StringFilterGroup inviteToMessageCard;
     private final ByteArrayFilterGroup inviteToMessageCardBuffer;
+    private final ByteArrayFilterGroup historyShelfBuffer;
+    private final StringFilterGroup subscribedChannelsBarName;
     private final StringFilterGroup liveStream;
     private final ByteArrayFilterGroup liveStreamBuffer;
     private final StringFilterGroup videoLabels;
@@ -215,6 +222,11 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 "videos_post_responsive_root",
                 "videos_post_root"
         );
+
+        // New community posts use a shared lockup instead of a post-specific template.
+        // The path names the actual template even when the conversion inherits a different identifier.
+        communityPostLockup = new StringFilterGroup(null, "lockup.e");
+        communityPostLockupBuffer = new ByteArrayFilterGroup(null, "FEpost_home");
 
         final StringFilterGroup expandableShelf = new StringFilterGroup(
                 FeedSettings.hideExpandableShelf,
@@ -396,6 +408,12 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 "subscriptions_channel_bar"
         );
 
+            // The name under each channel avatar of the bar is the only text of the channel.
+        subscribedChannelsBarName = new StringFilterGroup(
+                FeedSettings.hideSubscribedChannelsBarNames,
+                "subscriptions_channel_bar_channel.e"
+        );
+
         final StringFilterGroup subscriptionsCategoryBar = new StringFilterGroup(
                 FeedCategoryBarSettings.hideCategoryBarInFeed,
                 "subscriptions_chip_bar"
@@ -438,7 +456,6 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 null,
                 "horizontal_video_shelf.",
                 "horizontal_shelf.",
-                // Newer shelves with a header and a row of items.
                 "horizontal_shelf_slots.e",
                 "horizontal_shelf_inline.",
                 "horizontal_tile_shelf."
@@ -470,6 +487,12 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 "movie_card.e"
         );
 
+            // Browse id of the History page, opened by the header of the shelf.
+        historyShelfBuffer = new ByteArrayFilterGroup(
+                FeedSettings.hideHistoryShelf,
+                "FEhistory"
+        );
+
         addPathCallbacks(
                 albumCard,
                 carouselShelves,
@@ -477,6 +500,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 chipBar,
                 compactChannel,
                 compactChannelMusicBanner,
+                communityPostLockup,
                 expandableCard,
                 forYouShelf,
                 imageShelf,
@@ -487,6 +511,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 notifyMe,
                 playables,
                 subscribedChannelsBar,
+                subscribedChannelsBarName,
                 subscriptionsCategoryBar,
                 subscriptionsSectionHeader,
                 surveys,
@@ -655,7 +680,45 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
      * @return If the path is the root of a feed item: {@code identifier|hash|CellType|}.
      */
     private static boolean isLockupRoot(CharSequence path) {
-        return StringUtils.endsWith(path, "|CellType|");
+        return StringUtils.endsWith(path, LOCKUP_ROOT_SUFFIX);
+    }
+
+    private static boolean isPostLockupRoot(String path, int contentIndex) {
+        if (contentIndex != 0 || !isLockupRoot(path)) {
+            return false;
+        }
+
+        final int templateEnd = path.indexOf('|');
+        final int hashEnd = path.length() - LOCKUP_ROOT_SUFFIX.length();
+        return hashEnd > templateEnd + 1 && path.indexOf('|', templateEnd + 1) == hashEnd;
+    }
+
+    private boolean hideCommunityPosts(boolean postLockup) {
+        final String currentBrowseId = browseId;
+        if (PlayerType.getCurrent().isMaximizedOrFullscreen()) {
+            if (postLockup) {
+                // Related videos cover the page below the player, regardless of the selected tab.
+                return FeedCommunityPostsSettings.hideCommunityPostsHomeRelatedVideos.getValue();
+            }
+        } else {
+            // A standalone community or post page needs its body to load. Keep the legacy
+            // channel override for the old templates, but do not extend it to these lockups.
+            if (postLockup && (COMMUNITY_PAGE_BROWSE_ID.equals(currentBrowseId)
+                    || POST_DETAIL_BROWSE_ID.equals(currentBrowseId))) {
+                return false;
+            }
+
+            if (currentBrowseId.startsWith("UC") || COMMUNITY_PAGE_BROWSE_ID.equals(currentBrowseId)) {
+                return FeedCommunityPostsSettings.hideCommunityPostsChannel.getValue();
+            }
+        }
+
+        if (BROWSE_ID_SUBSCRIPTION.equals(currentBrowseId)
+                || NavigationButton.getSelectedNavigationButton() == NavigationButton.SUBSCRIPTIONS) {
+            return FeedCommunityPostsSettings.hideCommunityPostsSubscriptions.getValue();
+        }
+
+        return FeedCommunityPostsSettings.hideCommunityPostsHomeRelatedVideos.getValue();
     }
 
     @Override
@@ -683,36 +746,14 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
         }
 
         if (matchedGroup == communityPosts) {
-            // This fork also lets users hide posts on channel pages explicitly.
-            if (!PlayerType.getCurrent().isMaximizedOrFullscreen()
-                    && browseId.startsWith("UC")) {
-                return FeedCommunityPostsSettings.hideCommunityPostsChannel.getValue();
-            }
+            return hideCommunityPosts(false);
+        }
 
-            // YouTube now also shows community posts on a dedicated community page for channels,
-            // and hiding its posts prevents any posts from loading (the page shows a loading
-            // spinner forever) (https://github.com/MorpheApp/morphe-patches/issues/4101).
-            // The page is found by its browse id, as the back button it is navigated with is also
-            // visible on other pages, such as the search results, and on the page below the watch page.
-            // The watch page, with its related videos, comments and other panels, covers the page
-            // below it, also when the video is opened from the community page
-            // (https://github.com/MorpheApp/morphe-patches/issues/4170).
-            if (COMMUNITY_PAGE_BROWSE_ID.equals(browseId) && !PlayerType.getCurrent().isMaximizedOrFullscreen()) {
-                // Keep this fork's explicit channel override; the default leaves the page usable.
-                return FeedCommunityPostsSettings.hideCommunityPostsChannel.getValue();
-            }
-
-            // Subscriptions Feed
-            NavigationButton navButton = NavigationButton.getSelectedNavigationButton();
-            boolean isSubscriptions = (navButton == NavigationButton.SUBSCRIPTIONS)
-                    || BROWSE_ID_SUBSCRIPTION.equals(browseId);
-
-            if (isSubscriptions) {
-                return FeedCommunityPostsSettings.hideCommunityPostsSubscriptions.getValue();
-            }
-
-            // If we are not in Channel or Subscriptions, we assume Home or Related Videos.
-            return FeedCommunityPostsSettings.hideCommunityPostsHomeRelatedVideos.getValue();
+        if (matchedGroup == communityPostLockup) {
+            // The root owns the post endpoint. Do not remove a carousel child or a regular lockup.
+            return isPostLockupRoot(path, contentIndex)
+                    && hideCommunityPosts(true)
+                    && communityPostLockupBuffer.check(buffer.get()).isFiltered();
         }
 
         if (matchedGroup == expandableCard) {
@@ -739,7 +780,10 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
         // Both shelf types need the page exemptions in hideShelves().
         if (matchedGroup == carouselShelves || matchedGroup == forYouShelf) {
             if (contentIndex == 0) {
-                return playablesBuffer.check(buffer.get()).isFiltered()
+                            // The History page itself is never hidden, only its shelf in the You tab.
+                return (!BROWSE_ID_HISTORY.equals(RootView.getBrowseId())
+                        && historyShelfBuffer.check(buffer.get()).isFiltered())
+                        || playablesBuffer.check(buffer.get()).isFiltered()
                         || ticketShelfBuffer.check(buffer.get()).isFiltered()
                         // The movies of the Movies page are its content.
                         || (!MOVIES_PAGE_BROWSE_ID.equals(browseId)
@@ -769,6 +813,10 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
             return isLockupRoot(path) && liveStreamBuffer.check(buffer.get()).isFiltered();
         }
 
+            if (matchedGroup == subscribedChannelsBarName) {
+            return path.endsWith("|TextType|");
+        }
+
         if (matchedGroup == videoLabels) {
             return ExtendedUtils.IS_20_31_OR_GREATER && videoLabelsGroupList.check(buffer.get()).isFiltered();
         }
@@ -791,9 +839,14 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     private static final int BUTTON_VIEW_MODEL_FIELD = 461054335;
     private static final int SUBSCRIBE_BUTTON_VIEW_MODEL_FIELD = 518912898;
 
+    /**
+     * Templates of the page headers. The You tab of YouTube 21.45 uses 'page_header_slim' for its pill header,
+     * which a search for 'page_header.e' does not find.
+     */
     private static final ByteArrayFilterGroup pageHeaderBuffer = new ByteArrayFilterGroup(
             null,
-            "page_header.e"
+            "page_header.e",
+            "page_header_slim.e"
     );
 
     /**
@@ -848,6 +901,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
             hideChannelProfileHeaderSpacers = false;
             if (!FeedChannelPageSettings.hideSubscribeButtonInChannelPage.getValue()
                     && !pageHeaderButtonIdsBufferGroupList.check(bytes).isFiltered()) {
+                Logger.printDebug(() -> "Page header has no enabled button id, bytes: " + bytes.length);
                 return bytes;
             }
 
@@ -857,6 +911,8 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
             }
 
             boolean modified = false;
+            int removedButtons = 0;
+            int visibleTotal = 0;
             for (List<ProtoNode> buttons : findButtonLists(element)) {
                 int visibleButtons = 0;
                 boolean hasHiddenSubscribeButton = false;
@@ -874,21 +930,28 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                     } else {
                         if (ProtoNode.field(fields, BUTTON_VIEW_MODEL_FIELD) != null) {
                             if (isPageHeaderButtonHidden(fields)) {
+                                Logger.printDebug(() -> "Page header button removed: " + ProtoNode.texts(fields));
                                 button.remove();
                                 modified = true;
+                                removedButtons++;
                             } else {
+                                Logger.printDebug(() -> "Page header button kept: " + ProtoNode.texts(fields));
                                 visibleButtons++;
                             }
                         }
                     }
                 }
 
+                visibleTotal += visibleButtons;
                 if (hasHiddenSubscribeButton) {
                     // The spacers are only needed with 2 or more visible buttons.
                     hideChannelProfileHeaderSpacers = visibleButtons < 2;
                 }
             }
 
+            final int removed = removedButtons;
+            final int visible = visibleTotal;
+            Logger.printDebug(() -> "Page header buttons removed: " + removed + ", kept: " + visible);
             return modified ? ProtoNode.write(element) : bytes;
         } catch (Exception ex) {
             Logger.printException(() -> "hidePageHeaderButtons failure", ex);

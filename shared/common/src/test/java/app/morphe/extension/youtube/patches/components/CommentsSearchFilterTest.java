@@ -32,7 +32,9 @@ import org.robolectric.annotation.LooperMode;
 
 import java.lang.reflect.Field;
 
+import app.morphe.extension.shared.settings.SettingsMigrationTest;
 import app.morphe.extension.shared.utils.Utils;
+import app.reseam.runtime.Reseam;
 import app.morphe.extension.youtube.shared.EngagementPanel;
 
 @RunWith(RobolectricTestRunner.class)
@@ -47,6 +49,8 @@ public class CommentsSearchFilterTest {
     @Before
     public void setUp() throws Exception {
         var application = RuntimeEnvironment.getApplication();
+        SettingsMigrationTest.installSettingsAssets(application);
+        Reseam.init(application);
         PackageInfo packageInfo = new PackageInfo();
         packageInfo.packageName = application.getPackageName();
         packageInfo.versionName = "21.39.525";

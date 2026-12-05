@@ -12,7 +12,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches.general;
@@ -45,6 +45,7 @@ import android.graphics.Paint;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.view.View;
+import android.view.ViewStub;
 import android.view.Window;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
@@ -64,6 +65,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -159,6 +161,10 @@ public final class NavigationButtonsPatch {
      */
     private static final boolean PAGES_BEHIND_GLASS_NAVIGATION_BAR = GeneralNavigationBarSettings.navigationBarGlass.getValue() && !GeneralNavigationBarSettings.hideNavigationBar.getValue()
             && NAVIGATION_BAR_STYLE != NavigationBarStyle.OPAQUE;
+
+    private static final boolean HIDE_NAVIGATION_NEW_CONTENT_DOT =
+            GeneralNavigationBarSettings.hideNavigationNewContentDot.getValue();
+    private static int newContentDotId = -1;
 
     private static final boolean HIDE_NAVIGATION_LABEL
             = GeneralNavigationBarSettings.hideNavigationLabel.getValue();
@@ -1008,6 +1014,13 @@ public final class NavigationButtonsPatch {
             return list;
         }
 
+        List<NavigationButton> serverOrder = new ArrayList<>();
+        for (Object item : list) {
+            NavigationButton button = getNavigationButton(item);
+            if (button != null && !serverOrder.contains(button)) serverOrder.add(button);
+        }
+        NavigationBar.setServerNavigationButtonOrder(serverOrder);
+
         List<Object> newList = new ArrayList<>(list);
         if (SHOW_SETTINGS_BUTTON && pivotBarSettingsRenderer != null) {
             newList.add(pivotBarSettingsRenderer);
@@ -1270,7 +1283,7 @@ public final class NavigationButtonsPatch {
                 case 66, 408, 1155 -> NavigationButton.SUBSCRIPTIONS;
                 case 292, 777 -> NavigationButton.EXPLORE;
                 case 355, 1156 -> NavigationButton.NOTIFICATIONS;
-                case 405, 650, 670, 730, 734, 1161 -> NavigationButton.CREATE;
+                case 405, 650, 670, 730, 732, 734, 1161 -> NavigationButton.CREATE;
                 case 68, 239, 410, 483, 504 -> NavigationButton.LIBRARY;
                 case 44, 1162 -> NavigationButton.SETTINGS;
                 case 776, 785, 1157 -> NavigationButton.SHORTS;
@@ -1308,6 +1321,7 @@ public final class NavigationButtonsPatch {
                 case "FEwhat_to_watch" -> NavigationButton.HOME;
                 case "FEshorts" -> NavigationButton.SHORTS;
                 case "FEsubscriptions" -> NavigationButton.SUBSCRIPTIONS;
+                case "FEuploads" -> NavigationButton.CREATE;
                 case "FElibrary" -> NavigationButton.LIBRARY;
                 case "FEactivity", "FEnotifications" -> NavigationButton.NOTIFICATIONS;
                 case "FEexplore" -> NavigationButton.EXPLORE;
@@ -1652,6 +1666,35 @@ public final class NavigationButtonsPatch {
         }
     }
 
+    /** Native action-bar adapter attached to the owner of the resolved toolbar model. */
+    public interface HomeToolbar {
+        @Nullable MessageLite patch_getToolbarButtonRenderer(Object item);
+        @Nullable Object patch_createToolbarNotificationsButton(MessageLite renderer);
+    }
+
+    @Export
+    @Nullable
+    public static List<Object> restoreHomeToolbarNotifications(HomeToolbar toolbar, Collection<?> menu,
+            String browseId, boolean signedIn, MessageLite defaultRenderer) {
+        boolean bottomBellVisible = HomeToolbarNotifications.hasBottomBell(HIDE_NAVIGATION_BAR,
+                GeneralNavigationBarSettings.hideNavigationNotificationsButton.getValue(),
+                NavigationBar.hasServerNavigationButton(NavigationButton.NOTIFICATIONS));
+        try {
+            return HomeToolbarNotifications.withBell(menu, browseId, signedIn, HIDE_TOOLBAR_NOTIFICATION_BUTTON,
+                    bottomBellVisible, toolbar::patch_getToolbarButtonRenderer, () -> {
+                        var registry = NavigationBridge.generatedRegistry();
+                        if (registry == null) return null;
+                        String label = YouTubeSettingsStrings.INSTANCE.getRevancedChangeStartPageEntryNotifications();
+                        MessageLite renderer = NavigationBridge.parseWithRegistry(defaultRenderer,
+                                HomeToolbarNotifications.renderer(label).toByteArray(), registry);
+                        return renderer == null ? null : toolbar.patch_createToolbarNotificationsButton(renderer);
+                    });
+        } catch (Exception ex) {
+            Logger.printException(() -> "Home toolbar Notifications fallback failure", ex);
+            return null;
+        }
+    }
+
     private static Map<NavigationButton, Boolean> getHideMap() {
         if (shouldHideMap == null || shouldHideMap.isEmpty()) {
             shouldHideMap = new EnumMap<>(NavigationButton.class) {
@@ -1894,7 +1937,6 @@ public final class NavigationButtonsPatch {
      */
     @Export
     public static void navigationTabCreated(NavigationButton button, View tabView) {
-        if (ACCOUNT_SWITCHER_ENABLED && button == NavigationButton.LIBRARY) AccountSwitcherShortcut.bind(tabView);
         if (GeneralNavigationBarSettings.swipeNavigation.getValue()) {
             NavigationSwipe.register(tabView);
         }
@@ -1918,8 +1960,38 @@ public final class NavigationButtonsPatch {
             return;
         }
 
+        if (HIDE_NAVIGATION_NEW_CONTENT_DOT) hideNewContentDot(tabView);
         if (BooleanUtils.isTrue(getHideMap().get(button))) {
             tabView.setVisibility(View.GONE);
+        } else if (ACCOUNT_SWITCHER_ENABLED && button == NavigationButton.LIBRARY) {
+            AccountSwitcherShortcut.bind(tabView);
+        }
+    }
+
+    /**
+     * The dot is a stub that is inflated when the tab has new content, and the app shows and
+     * hides it again later. It is hidden right before every draw, so no frame shows it. The
+     * theme patch keeps the color of the dot the same way.
+     */
+    private static void hideNewContentDot(View tabView) {
+        try {
+            if (newContentDotId == -1) {
+                newContentDotId = ResourceUtils.getIdIdentifier("new_content_dot");
+            }
+            final int dotId = newContentDotId;
+            if (dotId == 0) {
+                return;
+            }
+
+            tabView.getViewTreeObserver().addOnPreDrawListener(() -> {
+                View dot = tabView.findViewById(dotId);
+                if (dot != null && !(dot instanceof ViewStub) && dot.getVisibility() == View.VISIBLE) {
+                    dot.setVisibility(View.INVISIBLE);
+                }
+                return true;
+            });
+        } catch (Exception ex) {
+            Logger.printException(() -> "hideNewContentDot failure", ex);
         }
     }
 

@@ -3,16 +3,16 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3758
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches;
 
-import java.util.function.Supplier;
-import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
 import app.reseam.runtime.Export;
 
 import app.morphe.extension.youtube.settings.FeedVideoActionsSettings;
-import app.morphe.extension.shared.settings.SettingValues;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -35,6 +35,7 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -53,13 +54,17 @@ import java.util.WeakHashMap;
 import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.utils.Logger;
+import app.morphe.extension.shared.utils.ResourceUtils;
+import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.innertube.queue.PlaylistQueueRenderer;
-import app.morphe.extension.shared.utils.ResourceUtils;
-import app.morphe.extension.youtube.utils.ExtendedUtils;
+import app.morphe.extension.youtube.patches.feed.FeedViewCountPatch;
+import app.morphe.extension.youtube.patches.general.DownloadActionsPatch;
+import app.morphe.extension.youtube.patches.queue.ThumbnailQueueButton;
+import app.morphe.extension.youtube.patches.queue.ThumbnailQueuePatch;
 import app.morphe.extension.youtube.patches.utils.FeedVideoCards;
 import app.morphe.extension.youtube.patches.utils.FlyoutUtils;
-import app.morphe.extension.youtube.patches.general.DownloadActionsPatch;
+import app.morphe.extension.youtube.utils.ExtendedUtils;
 
 /**
  * Feed video actions.
@@ -72,6 +77,7 @@ import app.morphe.extension.youtube.patches.general.DownloadActionsPatch;
  *   <li>Watch later button: drawn on the overlay of the root host. Tapping it saves the video to
  *       Watch later, and tapping and holding it opens the Save to playlist panel. Both run the
  *       command of the app directly, so they do not depend on the menu of the video.</li>
+ *   <li>Add to queue button: tapping the upper-left thumbnail button starts or queues its video.</li>
  * </ul>
  * The content description of the menu button is localized and contains the title of its
  * video. The texts of the video are removed from it, and the remaining pattern is learned
@@ -81,9 +87,11 @@ import app.morphe.extension.youtube.patches.general.DownloadActionsPatch;
 @SuppressWarnings("unused")
 public final class FeedVideoActionsPatch {
 
-    private static final boolean LONG_PRESS_MENU = FeedVideoActionsSettings.feedLongPressMenu.getValue();
-    private static final boolean WATCH_LATER_BUTTON = FeedVideoActionsSettings.feedWatchLaterButton.getValue();
-    private static final boolean ENABLED = isPatchIncluded() && (LONG_PRESS_MENU || WATCH_LATER_BUTTON);
+    private static final boolean LONG_PRESS_MENU = isPatchIncluded() && FeedVideoActionsSettings.feedLongPressMenu.getValue();
+    private static final boolean WATCH_LATER_BUTTON = isPatchIncluded() && FeedVideoActionsSettings.feedWatchLaterButton.getValue();
+    private static final boolean FEED_ACTIONS_ENABLED = LONG_PRESS_MENU || WATCH_LATER_BUTTON;
+    private static final boolean QUEUE_BUTTON = ThumbnailQueuePatch.isEnabled();
+    private static final boolean ENABLED = FEED_ACTIONS_ENABLED || QUEUE_BUTTON;
 
     private static final boolean USE_EXPERIMENTAL_ICONS = ExtendedUtils.IS_20_31_OR_GREATER
             && !ExtendedUtils.isSpoofingToLessThan("20.31.00");
@@ -98,14 +106,14 @@ public final class FeedVideoActionsPatch {
     private static final int THUMBNAIL_OVERLAP_DP = 8;
     private static final int MENU_BUTTON_MIN_DP = 20;
     private static final int MENU_BUTTON_MAX_DP = 72;
-    /** The menu button is in the right part of the video. */
+    /** The menu button is near the end of the video details. */
     private static final float MENU_BUTTON_MIN_CENTER_X = 0.8f;
 
     private static final int BADGE_SIZE_DP = 34;
     private static final int BADGE_ICON_DP = 20;
     private static final int BADGE_MARGIN_DP = 10;
-    /** Same as the duration badge of the thumbnail, so their right edges line up. */
-    public static final int BADGE_RIGHT_MARGIN_DP = 8;
+    /** Same end inset as the duration and like-count badges. */
+    private static final int BADGE_END_MARGIN_DP = 8;
     private static final int BADGE_TOUCH_SLOP_DP = 8;
     private static final int BADGE_COLOR = 0xA6000000;
     private static final int BADGE_ALPHA = 0xB3;
@@ -140,17 +148,18 @@ public final class FeedVideoActionsPatch {
     /** {@code ACTION_ADD_VIDEO} of a playlist edit. */
     private static final int PLAYLIST_ACTION_ADD_VIDEO = 1;
 
-    private static final Supplier<String> VIDEO_ID_NOT_FOUND = YouTubeSettingsStrings.INSTANCE::getMorpheQueueManagerCheckFailedVideoId;
 
     private static final int GESTURE_NONE = 0;
     private static final int GESTURE_LONG_PRESS_PENDING = 1;
     private static final int GESTURE_BADGE = 2;
     private static final int GESTURE_CONSUMED = 3;
+    private static final int GESTURE_QUEUE_BUTTON = 4;
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
     /** Root hosts that currently show a video. Used only on the main thread. */
     private static final Map<ComponentHost, VideoCard> cards = new WeakHashMap<>();
+    private static final Map<ComponentHost, ThumbnailQueueButton> queueButtons = new WeakHashMap<>();
 
     /**
      * Root hosts with a layout change, which are checked once the layout pass is done.
@@ -163,11 +172,14 @@ public final class FeedVideoActionsPatch {
 
     private static WeakReference<ComponentHost> gestureHostRef = new WeakReference<>(null);
     private static int gestureMode = GESTURE_NONE;
+    @Nullable
+    private static ThumbnailQueueButton pressedQueueButton;
     private static float downX, downY;
     private static float downRawX, downRawY;
     /** Position of the video on the screen when touched, to notice that the feed has moved. */
     private static final int[] downLocation = new int[2];
     private static final int[] currentLocation = new int[2];
+    private static final int[] queueButtonLocation = new int[2];
 
     /** Longer than a normal long press, so resting a finger before scrolling does not open it. */
     private static final long LONG_PRESS_TIMEOUT_MS = ViewConfiguration.getLongPressTimeout() * 5L / 4;
@@ -189,12 +201,14 @@ public final class FeedVideoActionsPatch {
         return false; // Modified during patching.
     }
 
-    private static final class VideoCard {
+    static final class VideoCard {
         WeakReference<View> menuButtonRef = new WeakReference<>(null);
         final WatchLaterBadge badge = new WatchLaterBadge();
         boolean badgeAdded;
-        /** Top of the thumbnail in the host, or -1 if it is not known. */
-        int thumbnailTop = -1;
+        private final Rect mountedThumbnail = new Rect();
+        private int thumbnailHostWidth;
+        @Nullable
+        private String menuDescription;
 
         @Nullable
         View getMenuButton() {
@@ -202,22 +216,76 @@ public final class FeedVideoActionsPatch {
             return menuButton != null && menuButton.isAttachedToWindow() ? menuButton : null;
         }
 
-        void placeBadge(ComponentHost host) {
+        void bind(ComponentHost host, View menuButton, boolean showBadge) {
+            final boolean sameMenu = menuButtonRef.get() == menuButton;
+            if (!sameMenu) {
+                menuButtonRef = new WeakReference<>(menuButton);
+            }
+            if (!showBadge) {
+                return;
+            }
+
+            final int width = host.getWidth();
+            CharSequence description = menuButton.getContentDescription();
+            if (!sameMenu || width != thumbnailHostWidth || !TextUtils.equals(menuDescription, description)) {
+                // Litho can retain the same view when it binds a different video.
+                mountedThumbnail.setEmpty();
+                thumbnailHostWidth = width;
+                menuDescription = description == null ? null : description.toString();
+                cancelBadgePress(host);
+            }
+
+            FeedViewCountPatch.ThumbnailFrame frame = FeedViewCountPatch.findThumbnailFrame(host);
+            if (frame.mountedThumbnail != null) {
+                mountedThumbnail.set(frame.mountedThumbnail);
+            }
+            // Litho may unmount the thumbnail while the same card is only partly visible.
+            if (!mountedThumbnail.isEmpty()) {
+                placeBadge(host, mountedThumbnail.left, mountedThumbnail.top, mountedThumbnail.right);
+                return;
+            }
+
+            // With no image mounted, use the native duration inset if available, then the old
+            // duration/menu heuristic for cards which do not expose their thumbnail bounds.
+            Rect duration = frame.duration;
+            final int inset = duration == null ? 0
+                    : Math.max(0, width - duration.right - dp(host, BADGE_END_MARGIN_DP));
+            final int top = findThumbnailTop(host, menuButton, duration, width - 2 * inset);
+            if (top >= 0) {
+                placeBadge(host, inset, top, width - inset);
+            } else {
+                removeBadge(host);
+            }
+        }
+
+        private void placeBadge(ComponentHost host, int thumbnailLeft, int thumbnailTop, int thumbnailRight) {
             final int size = dp(host, BADGE_SIZE_DP);
             final int top = thumbnailTop + dp(host, BADGE_MARGIN_DP);
-            final int right = host.getWidth() - dp(host, BADGE_RIGHT_MARGIN_DP);
-            badge.setBounds(right - size, top, right, top + size);
-            badge.hostRef = new WeakReference<>(host);
+            final int margin = dp(host, BADGE_END_MARGIN_DP);
+            final int left = host.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                    ? thumbnailLeft + margin
+                    : thumbnailRight - margin - size;
+            badge.setBounds(left, top, left + size, top + size);
             if (!badgeAdded) {
+                badge.hostRef = new WeakReference<>(host);
                 host.getOverlay().add(badge);
                 badgeAdded = true;
             }
         }
 
         void removeBadge(ComponentHost host) {
+            cancelBadgePress(host);
             if (badgeAdded) {
                 host.getOverlay().remove(badge);
                 badgeAdded = false;
+            }
+        }
+
+        private void cancelBadgePress(ComponentHost host) {
+            if (gestureMode == GESTURE_BADGE && gestureHostRef.get() == host) {
+                badge.setPressed(false);
+                gestureMode = GESTURE_CONSUMED;
+                handler.removeCallbacks(badgeLongPressRunnable);
             }
         }
 
@@ -333,7 +401,7 @@ public final class FeedVideoActionsPatch {
 
     /**
      * @return If the view is where the menu button of a video is:
-     *         small, below the thumbnail and at the right side.
+     *         small, below the thumbnail and at the end of the details.
      */
     private static boolean isMenuButtonShaped(ComponentHost root, View view, Rect rect) {
         rect.set(0, 0, view.getWidth(), view.getHeight());
@@ -342,9 +410,12 @@ public final class FeedVideoActionsPatch {
         final int min = dp(root, MENU_BUTTON_MIN_DP);
         final int max = dp(root, MENU_BUTTON_MAX_DP);
         final int width = root.getWidth();
+        final int centerFromStart = root.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                ? width - rect.centerX()
+                : rect.centerX();
         return rect.width() >= min && rect.width() <= max
                 && rect.height() >= min && rect.height() <= max
-                && rect.centerX() >= width * MENU_BUTTON_MIN_CENTER_X
+                && centerFromStart >= width * MENU_BUTTON_MIN_CENTER_X
                 && rect.top >= width * THUMBNAIL_RATIO - dp(root, THUMBNAIL_OVERLAP_DP);
     }
 
@@ -473,11 +544,10 @@ public final class FeedVideoActionsPatch {
      *
      * @return The top of the thumbnail in the host, or -1 if it is not known.
      */
-    private static int findThumbnailTop(ComponentHost host, View menuButton) {
-        final int width = host.getWidth();
+    private static int findThumbnailTop(ComponentHost host, View menuButton, @Nullable Rect duration, int width) {
         final int thumbnailHeight = Math.round(width * THUMBNAIL_RATIO);
         Rect rect = new Rect();
-        final int durationBottom = findDurationBottom(host, host, rect);
+        final int durationBottom = duration != null ? duration.bottom : findDurationBottom(host, host, rect);
         if (durationBottom >= 0) {
             final int top = durationBottom + dp(host, DURATION_BOTTOM_MARGIN_DP) - thumbnailHeight;
             return top > 0 && hasTextAbove(host, host, top, rect) ? top : 0;
@@ -657,21 +727,7 @@ public final class FeedVideoActionsPatch {
             card = new VideoCard();
             cards.put(host, card);
         }
-        final boolean sameMenuButton = card.menuButtonRef.get() == menuButton;
-        card.menuButtonRef = new WeakReference<>(menuButton);
-        if (WATCH_LATER_BUTTON) {
-            final int thumbnailTop = findThumbnailTop(host, menuButton);
-            // Litho mounts only the part of a card that is shown, so the duration badge
-            // may not be mounted. The thumbnail of the same video does not move.
-            if (thumbnailTop >= 0 || !sameMenuButton) {
-                card.thumbnailTop = thumbnailTop;
-            }
-            if (card.thumbnailTop >= 0) {
-                card.placeBadge(host);
-            } else {
-                card.removeBadge(host);
-            }
-        }
+        card.bind(host, menuButton, WATCH_LATER_BUTTON);
         return card;
     }
 
@@ -682,11 +738,80 @@ public final class FeedVideoActionsPatch {
             rootsToUpdate.clear();
             for (ComponentHost root : roots) {
                 if (root != null && root.isAttachedToWindow() && isRootHost(root)) {
-                    updateCard(root);
+                    if (QUEUE_BUTTON) {
+                        updateQueueButton(root);
+                    }
+                    if (FEED_ACTIONS_ENABLED) {
+                        updateCard(root);
+                    }
                 }
             }
         } catch (Exception ex) {
             Logger.printException(() -> "updateRoots failure", ex);
+        }
+    }
+
+    private static void updateQueueButton(ComponentHost root) {
+        ThumbnailQueueButton button = ThumbnailQueueButton.bind(root, queueButtons.get(root));
+        if (button == null) {
+            queueButtons.remove(root);
+        } else {
+            queueButtons.put(root, button);
+        }
+    }
+
+    public static void invalidateQueueButtons() {
+        if (QUEUE_BUTTON) {
+            Utils.runOnMainThreadNowOrLater(() -> {
+                for (ThumbnailQueueButton button : queueButtons.values()) {
+                    button.invalidateSelf();
+                }
+            });
+        }
+    }
+
+    /** Injection point, after the native Litho host and its delegate populate the node. */
+    @Export
+    public static void addQueueAccessibilityAction(ComponentHost host, AccessibilityNodeInfo info) {
+        if (QUEUE_BUTTON) {
+            ThumbnailQueueButton button = queueButtons.get(findRootHost(host));
+            if (button != null) {
+                button.addAccessibilityAction(host, info, YouTubeSettingsStrings.INSTANCE.getRevancedQueueManagerAddToQueue());
+            }
+        }
+    }
+
+    /** Injection point. Normal actions, including the virtual-node provider's actions, follow the stock path. */
+    @Export
+    public static boolean performQueueAccessibilityAction(ComponentHost host, int action) {
+        if (!QUEUE_BUTTON || !ThumbnailQueueButton.isQueueActionId(action)) {
+            return false;
+        }
+        ThumbnailQueueButton button = queueButtons.get(findRootHost(host));
+        return button != null && button.performAccessibilityAction(host, action);
+    }
+
+    /**
+     * Rechecks actions after the shared tracker checks a card, including while the feed scrolls.
+     * Litho mounts only the visible part of a card. Its menu or duration may be missing at layout
+     * and mount later without another layout, so a known video without actions needs a scroll check.
+     */
+    public static void onCardLaidOut(ComponentHost host, @Nullable String videoId) {
+        if (!FEED_ACTIONS_ENABLED && !QUEUE_BUTTON) {
+            return;
+        }
+        try {
+            if (QUEUE_BUTTON) {
+                updateQueueButton(host);
+            }
+            if (FEED_ACTIONS_ENABLED) {
+                VideoCard card = updateCard(host);
+                if (videoId != null && (card == null || (WATCH_LATER_BUTTON && card.mountedThumbnail.isEmpty()))) {
+                    FeedVideoCards.scheduleScrollCheck(host);
+                }
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "onCardLaidOut failure", ex);
         }
     }
 
@@ -742,6 +867,10 @@ public final class FeedVideoActionsPatch {
                 return false;
             }
             switch (gestureMode) {
+                case GESTURE_QUEUE_BUTTON -> {
+                    onQueueButtonTouch(host, event, action, gestureEnded);
+                    return true;
+                }
                 case GESTURE_BADGE -> {
                     VideoCard card = cards.get(host);
                     if (action == MotionEvent.ACTION_MOVE && card != null
@@ -790,6 +919,20 @@ public final class FeedVideoActionsPatch {
     private static boolean onTouchDown(ComponentHost host, MotionEvent event) {
         resetGesture();
 
+        if (QUEUE_BUTTON) {
+            ThumbnailQueueButton button = queueButtons.get(host);
+            if (button != null && button.hit(host, event.getX(), event.getY(), currentLocation, queueButtonLocation)) {
+                recordTouchDown(host, event);
+                gestureMode = GESTURE_QUEUE_BUTTON;
+                pressedQueueButton = button;
+                button.setPressed(true);
+                return true;
+            }
+        }
+        if (!FEED_ACTIONS_ENABLED) {
+            return false;
+        }
+
         VideoCard card = cards.get(host);
         if (card == null || card.getMenuButton() == null) {
             // The host may show another video since its last layout.
@@ -799,12 +942,7 @@ public final class FeedVideoActionsPatch {
             }
         }
 
-        gestureHostRef = new WeakReference<>(host);
-        downX = event.getX();
-        downY = event.getY();
-        downRawX = event.getRawX();
-        downRawY = event.getRawY();
-        host.getLocationOnScreen(downLocation);
+        recordTouchDown(host, event);
 
         if (WATCH_LATER_BUTTON && card.isBadgeHit(host, downX, downY)) {
             gestureMode = GESTURE_BADGE;
@@ -819,6 +957,33 @@ public final class FeedVideoActionsPatch {
             handler.postDelayed(longPressRunnable, LONG_PRESS_TIMEOUT_MS);
         }
         return false;
+    }
+
+    private static void recordTouchDown(ComponentHost host, MotionEvent event) {
+        gestureHostRef = new WeakReference<>(host);
+        downX = event.getX();
+        downY = event.getY();
+        downRawX = event.getRawX();
+        downRawY = event.getRawY();
+        host.getLocationOnScreen(downLocation);
+    }
+
+    private static void onQueueButtonTouch(ComponentHost host, MotionEvent event, int action, boolean ended) {
+        ThumbnailQueueButton button = pressedQueueButton;
+        boolean stillOnButton = button != null && button == queueButtons.get(host)
+                && button.hit(host, event.getX(), event.getY(), currentLocation, queueButtonLocation)
+                && !hasMoved(host, event);
+        if (ended) {
+            resetGesture();
+            if (action == MotionEvent.ACTION_UP && stillOnButton) {
+                vibrate(host, false);
+                button.click();
+            }
+        } else if (action == MotionEvent.ACTION_POINTER_DOWN || !stillOnButton) {
+            // The enclosing list can intercept the drag. Never hand an up event to the thumbnail underneath.
+            releaseQueueButton();
+            gestureMode = GESTURE_CONSUMED;
+        }
     }
 
     /**
@@ -844,8 +1009,16 @@ public final class FeedVideoActionsPatch {
     private static void resetGesture() {
         handler.removeCallbacks(longPressRunnable);
         handler.removeCallbacks(badgeLongPressRunnable);
+        releaseQueueButton();
         gestureMode = GESTURE_NONE;
         gestureHostRef = new WeakReference<>(null);
+    }
+
+    private static void releaseQueueButton() {
+        if (pressedQueueButton != null) {
+            pressedQueueButton.setPressed(false);
+            pressedQueueButton = null;
+        }
     }
 
     private static void onLongPressTimeout() {
@@ -903,6 +1076,9 @@ public final class FeedVideoActionsPatch {
                 return;
             }
             card.badge.setPressed(false);
+            if (!card.isBadgeHit(host, downX, downY) || hasHostMoved(host)) {
+                return;
+            }
             vibrate(host, true);
             runVideoCommand(host, true);
         } catch (Exception ex) {
@@ -948,7 +1124,7 @@ public final class FeedVideoActionsPatch {
                 : FeedVideoCards.findVideoIdByDescription(host);
         if (videoId == null) {
             Logger.printDebug(() -> "Video of the card not found: " + cardVideoId);
-            Utils.showToastShort(VIDEO_ID_NOT_FOUND.get());
+            Utils.showToastShort(YouTubeSettingsStrings.INSTANCE.getMorpheQueueManagerCheckFailedVideoId());
             return;
         }
 
@@ -973,8 +1149,9 @@ public final class FeedVideoActionsPatch {
      * Called by {@link FlyoutUtils} when a feed button is clicked, after the ids are found.
      * Not every such button opens a menu, such as the comment button of posts.
      */
+    @Export
     public static void onFlyoutSender(@Nullable View sender) {
-        if (ENABLED && sender != null) {
+        if (FEED_ACTIONS_ENABLED && sender != null) {
             lastSenderRef = new WeakReference<>(sender);
         }
     }
@@ -984,8 +1161,9 @@ public final class FeedVideoActionsPatch {
      * Saves the localized description of the menu button, so the menu button of other videos
      * is found by it. Only a sender that opened a menu with a video id is the menu button.
      */
+    @Export
     public static void onFlyoutCreated() {
-        if (!ENABLED) {
+        if (!FEED_ACTIONS_ENABLED) {
             return;
         }
         try {

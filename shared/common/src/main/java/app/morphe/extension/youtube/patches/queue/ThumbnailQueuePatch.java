@@ -33,6 +33,7 @@ import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.Thumbnail
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.VideoThumbnail;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.VideoWithContextData;
 import app.morphe.extension.youtube.patches.CommandRouterPatch;
+import app.morphe.extension.youtube.patches.FeedVideoActionsPatch;
 import app.reseam.runtime.Export;
 import app.morphe.extension.youtube.patches.LocalQueuePatch;
 import app.morphe.extension.youtube.patches.utils.PlaylistPatch;
@@ -70,7 +71,7 @@ public final class ThumbnailQueuePatch {
         if (isEnabled()) {
             PlayerType.getOnChange().addObserver(type -> {
                 SESSION.onPlayerTypeChanged(type);
-                ThumbnailQueueHost.invalidateButtons();
+                FeedVideoActionsPatch.invalidateQueueButtons();
                 return Unit.INSTANCE;
             });
         }
@@ -182,6 +183,21 @@ public final class ThumbnailQueuePatch {
                         holder.toBuilder().setLockupViewModel(video.toBuilder().setRendererContext(
                                 renderer.toBuilder().setAccessibilityContext(
                                         accessibility.toBuilder().setLabel(marked))))))).build();
+    }
+
+    /** The Classic conversion can lose both the content ID and the direct watch endpoint. */
+    public static String markConvertedClassicLabel(LockupViewModel source, String label) {
+        if (!isEnabled()) {
+            return label;
+        }
+
+        Queue selected = queue(false);
+        try {
+            return markLockupLabel(source, label, selected != Queue.UNAVAILABLE, mayUseStockQueue(selected));
+        } catch (IllegalArgumentException ex) {
+            Logger.printDebug(() -> "Invalid queue menu on a converted card: " + ex.getMessage());
+            return label;
+        }
     }
 
     static String markLockupLabel(LockupViewModel video, String label, boolean queueAvailable, boolean checkStockQueue) {
@@ -343,7 +359,7 @@ public final class ThumbnailQueuePatch {
     @Export
     public static void onVideoLoaded(String videoId) {
         if (isEnabled() && PlayerType.getCurrent() == PlayerType.INLINE_MINIMAL) {
-            ThumbnailQueueHost.invalidateButtons();
+            FeedVideoActionsPatch.invalidateQueueButtons();
         }
     }
 

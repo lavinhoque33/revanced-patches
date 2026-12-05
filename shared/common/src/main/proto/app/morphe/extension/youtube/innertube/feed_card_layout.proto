@@ -1,5 +1,6 @@
-// Modified by lavinhoque33, 2026-12-04.
-
+// Copyright (C) 2026 lavinhoque33. Action-bar messages ported from Morphe, Copyright 2026 Morphe.
+// Licensed under the GNU General Public License v3.0.
+// Modified by lavinhoque33, 2026-12-04. See NOTICE for Morphe's GPLv3 Section 7 terms.
 syntax = "proto3";
 
 package app.morphe.extension.youtube.innertube.feedcards;
@@ -45,9 +46,9 @@ message ElementModel {
     VideoWithContextModel videoWithContextModel = 232954548;
     // Feed card video (lockup.eml).
     LockupModel lockupModel = 413471385;
-    // Action bar of the watch page that is not collapsed, such as on tablets (video_action_bar.eml).
+    // Action bar of tablets and older phone layouts.
     VideoActionBarModel videoActionBarModel = 389155117;
-    // Channel bar of the watch page, in its own row above the action bar (compact_channel_bar.eml).
+    // Channel bar of the Classic Two-Rows layout.
     CompactChannelBarModel compactChannelBarModel = 391108665;
     // Header of the shelves, such as the Shorts shelf (shelf_header.eml).
     ShelfHeaderModel shelfHeaderModel = 229393850;
@@ -55,7 +56,6 @@ message ElementModel {
     HorizontalShelfModel horizontalShelfModel = 312131490;
     // Short of the Shorts shelf (shorts_video_cell.eml).
     ShortsVideoCellModel shortsVideoCellModel = 519005951;
-    // Short of the Shorts shelf of the channel home (shorts_pivot_item.eml).
     ShortsPivotItemModel shortsPivotItemModel = 343516017;
     // Shelf of Shorts in a carousel, with its header (shorts_shelf.eml), such as in the search results.
     ShortsShelfModel shortsShelfModel = 315733268;
@@ -197,6 +197,7 @@ message VideoData {
     VideoThumbnail thumbnail = 1;
     ChannelAvatar avatar = 3;
     string url = 6;
+    string channelId = 9;
     LockupMetadata lockupMetadata = 21;
     LockupImage decoratedAvatar = 23; // Avatar with a ring, such as the avatar of live channels.
     LockupImage avatarStack = 24; // Avatars of the channels of a collaboration.
@@ -412,9 +413,9 @@ message ThumbnailViewModel {
 }
 
 message ThumbnailOverlay {
-    // Only the badges are shown by lockup_thumbnail.eml.
+    // lockup_thumbnail.eml forwards the badges from the bottom overlay separately.
     ThumbnailBottomOverlayViewModel thumbnailBottomOverlayViewModel = 1214;
-    ThumbnailOverlayBadgeViewModel thumbnailOverlayBadgeViewModel = 1295; // Badges of playlists and mixes.
+    ThumbnailOverlayBadgeViewModel thumbnailOverlayBadgeViewModel = 1295;
     ThumbnailElementOverlay thumbnailElementOverlay = 36905;
 }
 
@@ -537,7 +538,24 @@ message MetadataPart {
 
 message AttributedText {
     string content = 1;
+    repeated TextCommandRun commandRuns = 5;
+    repeated TextRunRange styleRuns = 6;
     repeated AttachmentRun attachmentRuns = 8;
+    // Other native runs. Unknown payload fields stay intact when shifting a range.
+    repeated bytes contextualRuns = 10;
+    repeated TextRunRange paragraphRuns = 13;
+    repeated TextRunRange localeRuns = 14;
+}
+
+message TextRunRange {
+    uint32 startIndex = 1;
+    uint32 length = 2;
+}
+
+message TextCommandRun {
+    uint32 startIndex = 1;
+    uint32 length = 2;
+    InnertubeCommandHolder onTap = 3;
 }
 
 message AttachmentRun {
@@ -555,20 +573,6 @@ message ActionButton {
 
 message ButtonViewModelHolder {
     ButtonViewModel buttonViewModel = 461054335;
-}
-
-message ButtonViewModel {
-    string iconName = 2;
-    string title = 3;
-    InnertubeCommandHolder onTap = 4;
-    string accessibilityText = 5;
-    int32 style = 7;
-    int32 type = 11;
-    int32 buttonSize = 13;
-    int32 state = 14;
-    string targetId = 17;
-    int32 iconStyle = 40;
-    ButtonImage image = 51;
 }
 
 // Icon of a button by its number, such as the Shop button of live streams, which has no icon name.
@@ -592,6 +596,24 @@ message ButtonImageIconNumber {
     int32 value = 1;
 }
 
+message ButtonViewModel {
+    // Native buttons use one icon source. Setting the legacy name must remove the modern image,
+    // otherwise the native parser reads the later image field and clears iconName again.
+    oneof iconSource {
+        string iconName = 2;
+        ButtonImage image = 51;
+    }
+    string title = 3;
+    InnertubeCommandHolder onTap = 4;
+    string accessibilityText = 5;
+    int32 style = 7;
+    int32 type = 11;
+    int32 buttonSize = 13;
+    int32 state = 14;
+    string targetId = 17;
+    int32 iconStyle = 40;
+}
+
 message ToggleButtonViewModelHolder {
     ToggleButtonViewModel toggleButtonViewModel = 479644279;
 }
@@ -607,7 +629,7 @@ message LikeButtonViewModel {
     string likeStatusEntityKey = 3;
     LikeStatusEntity likeStatusEntity = 6;
     int32 likeCountEnabled = 7;
-    // The following fields are of the buttons of the minimal action bar of the watch page.
+    // Animation fields used by the Minimal action bar.
     bool animationEnabled1 = 8;
     bool animationEnabled2 = 9;
     bool animationEnabled3 = 10;
@@ -630,16 +652,16 @@ message InnertubeCommandHolder {
     QueueThumbnailSerialCommand serialCommand = 170382688;
 }
 
+message QueueThumbnailSerialCommand {
+    repeated InnertubeCommandHolder commands = 1;
+}
+
 message InnertubeCommand {
     BrowseEndpoint browseEndpoint = 48687626;
     LikeEndpoint likeEndpoint = 63158558;
     QueueThumbnailInsertCommand queueThumbnailInsertCommand = 465666947;
     WatchEndpoint watchEndpoint = 48687757;
     OpenPopupAction openPopupAction = 98150882;
-}
-
-message QueueThumbnailSerialCommand {
-    repeated InnertubeCommandHolder commands = 1;
 }
 
 message QueueThumbnailInsertCommand {
@@ -658,6 +680,7 @@ message OpenPopupAction {
 
 message BrowseEndpoint {
     string browseId = 2;
+    string canonicalBaseUrl = 4;
 }
 
 message LikeEndpoint {

@@ -6,11 +6,22 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.navigation
 
+import app.reseam.patch.ExtMethod
+import app.reseam.patch.PatchRuntime
+import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.invokeRegisters
+import app.reseam.patch.dex.literal
+import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.opcode
+import app.reseam.patch.dex.parameterTypes
+import app.reseam.patch.dex.writers
 import app.reseam.patch.methods
+import app.morphe.patches.shared.overrideResult
 import app.reseam.patch.points
 
 /**
@@ -43,11 +54,27 @@ internal const val FEED_BEHIND_NAVIGATION_BAR_FLAG = 45631257L
  */
 internal const val TRANSLUCENT_NAVIGATION_BAR_STYLE_FLAG = 45633329L
 
-/** Every read of a translucent navigation bar feature flag. */
-internal fun translucentNavigationBarFeatureFlagReads(flag: Long) =
-    methods("TranslucentNavigationBarFeatureFlagsFingerprint $flag") { literals(flag) }.points { literal(flag) }
-
-internal val EdgeToEdgeTopBarFeatureFlagFingerprint = methods("EdgeToEdgeTopBarFeatureFlagFingerprint") {
-    literals(45400535L)
+/** Use reaching definitions to track every read, even when a flag is shared across branches. */
+internal fun PatchRuntime.overrideNavigationFeatureFlag(flag: Long, override: ExtMethod) {
+    for (target in methods("Navigation feature flag $flag") { literals(flag) }.all) {
+        val code = target.method
+        val reads = target.points("Boolean reads of navigation flag $flag") {
+            invoke { hasParam("J"); returns("Z") }
+            then { opcode(Opcode.MOVE_RESULT) }
+        }.all.filter { result ->
+            val index = result.index - 1
+            val invoke = code.instructions[index]
+            val arguments = invoke.invokeRegisters ?: return@filter false
+            var slot = if (invoke.opcode == Opcode.INVOKE_STATIC || invoke.opcode == Opcode.INVOKE_STATIC_RANGE) 0 else 1
+            invoke.methodRef!!.parameterTypes.any { parameter ->
+                val register = arguments.getOrNull(slot)
+                slot += if (parameter == "J" || parameter == "D") 2 else 1
+                if (parameter != "J" || register == null) return@any false
+                val writers = code.writers(index, register)?.indices ?: return@any false
+                writers.isNotEmpty() && writers.all { code.instructions[it].literal == flag }
+            }
+        }
+        if (reads.isEmpty()) log.warn("Navigation flag $flag: no boolean read matched in " + code.name)
+        reads.forEach { point -> point.overrideResult { call(override, it) } }
+    }
 }
-

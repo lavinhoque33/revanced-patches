@@ -39,6 +39,10 @@ object GeneralNavigationBarSettings : SettingsGroup(YouTubeSettingsStrings) {
             icon = PreferenceIcons.icon("revanced_hide_navigation_subscriptions_button"),
         )
     val hideNavigationLabel by toggle(default = false, key = "revanced_hide_navigation_label")
+    val hideNavigationNewContentDot by toggle(
+        default = false, key = "revanced_hide_navigation_new_content_dot",
+        icon = PreferenceIcons.icon("revanced_preference_screen_navigation_bar"),
+    )
     val deprecatedDisableTranslucentNavigationBar by
         toggle(
             default = false,

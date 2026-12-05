@@ -16,6 +16,8 @@ import app.morphe.extension.youtube.patches.components.bindings.AdsFilter
 import app.morphe.extension.youtube.patches.components.bindings.CommentsFilter
 import app.morphe.extension.youtube.patches.components.bindings.FeedComponentsFilter
 import app.morphe.extension.youtube.patches.components.bindings.LayoutComponentsFilter
+import app.morphe.extension.youtube.patches.feed.bindings.FeedCardLayoutPatch
+import app.morphe.extension.youtube.patches.feed.bindings.HomeFeedChannelNamesPatch
 import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOriginalTitlesPatch
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
 import app.morphe.extension.youtube.patches.queue.bindings.ThumbnailQueuePatch
@@ -36,6 +38,8 @@ private val morpheOrder = listOf(
     RestoreOldVideoActionBarPatch.removeSubtitleChannelCommand,
     RestoreOriginalTitlesPatch.restoreOriginalElementTitle,
     InAppDownloadsPatch.addPlaylistDownloadButton,
+    HomeFeedChannelNamesPatch.onElementLoaded,
+    FeedCardLayoutPatch.setFeedCardLayout,
     FeedVideoCards.onElementLoaded,
     PostImageDownloadPatch.onElementLoaded,
     AdsFilter.hidePremiumPromotionCard,

@@ -221,12 +221,10 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
             // edge-to-edge flag consistent when hiding the bar or fixing its layout.
             injectOnCreateMethodCall(StatusBarPatch.initialize)
             // Newer targets can read the flag more than once in the same method.
-            EdgeToEdgeTopBarFeatureFlagFingerprint.points { literal(45400535L) }
-                .forEach { insertLiteralOverride(StatusBarPatch.useEdgeToEdgeTopBar) }
+            overrideNavigationFeatureFlag(45400535L, StatusBarPatch.useEdgeToEdgeTopBar)
 
             // The status bar color that follows the scrolling top bar needs the edge to edge top bar.
-            StatusBarScrollColorFeatureFlagFingerprint.points { literal(45830993L) }
-                .forEach { insertLiteralOverride(StatusBarPatch.useStatusBarScrollColor) }
+            overrideNavigationFeatureFlag(45830993L, StatusBarPatch.useStatusBarScrollColor)
 
             // Without the edge to edge top bar, the player can keep the top inset of the window
             // and is laid out below the status bar twice.
@@ -250,7 +248,7 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
                 FEED_BEHIND_NAVIGATION_BAR_FLAG to NavigationButtonsPatch.useFeedBehindNavigationBar,
                 TRANSLUCENT_NAVIGATION_BAR_STYLE_FLAG to NavigationButtonsPatch.useTranslucentNavigationBarStyle,
             ).forEach { (flag, override) ->
-                translucentNavigationBarFeatureFlagReads(flag).forEach { insertLiteralOverride(override) }
+                overrideNavigationFeatureFlag(flag, override)
             }
 
             // The blurred background of the translucent navigation bar is drawn only if the canvas is

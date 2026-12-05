@@ -412,6 +412,9 @@ internal fun enableRowsLikeRvx() {
     onEnabled(PlayerAmbientModeSettings.bypassAmbientModeRestrictions) {
         returnValue(RowAvailability.isEnabled(string("revanced_bypass_ambient_mode_restrictions")))
     }
+    onEnabled(FeedSettings.hideSubscribedChannelsBarNames) {
+        returnValue(RowAvailability.isEnabled(string("revanced_hide_subscribed_channels_bar_names")))
+    }
     onEnabled(GeneralSettings.changeStartPageType) {
         returnValue(RowAvailability.isEnabled(string("revanced_change_start_page_type")))
     }

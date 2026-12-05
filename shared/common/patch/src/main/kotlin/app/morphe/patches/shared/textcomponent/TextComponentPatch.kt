@@ -12,6 +12,7 @@ import app.morphe.extension.music.patches.actionbar.bindings.ActionBarPatch
 import app.morphe.extension.music.patches.utils.bindings.ReturnYouTubeDislikePatch as MusicReturnYouTubeDislikePatch
 import app.morphe.extension.shared.patches.bindings.ReturnYouTubeUsernamePatch
 import app.morphe.extension.shared.patches.spans.bindings.InclusiveSpanPatch
+import app.morphe.extension.youtube.patches.feed.bindings.FeedViewCountPatch
 import app.morphe.extension.youtube.patches.bindings.CopyTextPatch
 import app.morphe.extension.youtube.patches.bindings.LiveChatTranslatePatch
 import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOriginalTitlesPatch
@@ -48,6 +49,7 @@ private val textComponentOrder = listOf(
     CopyTextPatch.onLithoTextLoaded,
     RestoreOriginalTitlesPatch.onLithoTextLoaded,
     YouTubeReturnYouTubeDislikePatch.onLithoTextLoaded,
+    FeedViewCountPatch.onLithoTextLoaded,
     ReturnYouTubeUsernamePatch.onLithoTextLoaded,
     LiveChatTranslatePatch.onLithoTextLoaded,
 )

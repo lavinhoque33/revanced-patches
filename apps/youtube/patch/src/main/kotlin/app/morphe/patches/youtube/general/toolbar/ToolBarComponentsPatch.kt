@@ -47,6 +47,8 @@ import app.morphe.extension.youtube.patches.general.bindings.GeneralPatch
 import app.morphe.extension.youtube.patches.general.bindings.NavigationBridge
 import app.morphe.extension.youtube.patches.general.bindings.NavigationButtonsPatch
 import app.morphe.extension.youtube.patches.general.bindings.ToolbarBridge
+import app.morphe.extension.youtube.patches.general.bindings.ToolbarButtonOrderPatch
+import app.morphe.extension.youtube.patches.utils.bindings.CastButtonPatch
 import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.beforeReturnsFallenInto
 import app.morphe.patches.shared.exactFlags
@@ -68,6 +70,7 @@ import app.morphe.patches.youtube.utils.playservice.is_19_16_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_19_46_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_15_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_31_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_13_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.youtube.utils.resourceid.ytPremiumWordMarkHeader
@@ -324,6 +327,23 @@ val toolBarComponentsPatch = patch(TOOLBAR_COMPONENTS.title) {
             settingArray += "SETTINGS: HIDE_YOU_MAY_LIKE_SECTION"
         }
 
+        val toolbarMenu = methods("Toolbar menu measurement") {
+            inClass(klass("Landroid/support/v7/widget/ActionMenuView;"))
+            name("onMeasure")
+            params("I", "I")
+            returns("V")
+        }.all.singleOrNull()
+        if (toolbarMenu != null) {
+            hookToolBar(ToolbarButtonOrderPatch.onToolbarButton)
+            toolbarMenu.before { ToolbarButtonOrderPatch.orderToolbarButtons(thisObject) }
+            CastButtonPatch.toolbarCastViewVisibility.target.before {
+                ToolbarButtonOrderPatch.onToolbarCastView(param(0))
+            }
+            settingArray += "SETTINGS: TOOLBAR_BUTTON_ORDER"
+        } else {
+            log.warn("Toolbar button order: this YouTube version has no supported toolbar menu.")
+        }
+
         hookToolBar(NavigationButtonsPatch.setToolbarSettingsOnClickListener)
 
         // Some pages have their own toolbar, such as the You tab and the channel pages, which the swap
@@ -375,6 +395,10 @@ val toolBarComponentsPatch = patch(TOOLBAR_COMPONENTS.title) {
                 // Remove toolbar buttons hidden by the user before layout.
                 NavigationButtonsPatch.updateToolbarButtons(buttons)
             }
+        }
+
+        if (is_21_13_or_greater && !hookHomeToolbarNotifications(TopBarRendererSecondaryFilterFingerprint)) {
+            log.warn("Home toolbar Notifications fallback: native model or account-state hook not found.")
         }
 
         settingArray += "SETTINGS: SHOW_TOOLBAR_SETTINGS_BUTTON"

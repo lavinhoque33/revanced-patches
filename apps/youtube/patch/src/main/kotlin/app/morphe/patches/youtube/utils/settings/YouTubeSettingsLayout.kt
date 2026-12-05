@@ -185,7 +185,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.hookButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenHookButtonsTitle, GeneralOverrideButtonsSettings.overrideYoutubeMusicButtons, GeneralOverrideButtonsSettings.morpheMusicPackageName),
     )
     val HIDE_NAVIGATION_COMPONENTS: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralNavigationBarSettings.swipeNavigation, GeneralNavigationBarSettings.enableNarrowNavigationButtons, GeneralNavigationBarSettings.hideNavigationLabel, GeneralNavigationBarSettings.disableIconOnlyNavigationButtons, GeneralNavigationBarSettings.hideNavigationBar),
+        section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralNavigationBarSettings.swipeNavigation, GeneralNavigationBarSettings.enableNarrowNavigationButtons, GeneralNavigationBarSettings.hideNavigationLabel, GeneralNavigationBarSettings.hideNavigationNewContentDot, GeneralNavigationBarSettings.disableIconOnlyNavigationButtons, GeneralNavigationBarSettings.hideNavigationBar),
     )
     val REORDER_NAVIGATION_BAR: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralNavigationBarSettings.navigationBarOrderDialog, GeneralNavigationBarSettings.navigationBarOrder, GeneralNavigationBarSettings.hideNavigationHomeButton, GeneralNavigationBarSettings.hideNavigationShortsButton, GeneralNavigationBarSettings.hideNavigationCreateButton, GeneralNavigationBarSettings.hideNavigationSubscriptionsButton, GeneralNavigationBarSettings.hideNavigationNotificationsButton, GeneralNavigationBarSettings.hideNavigationLibraryButton, GeneralNavigationBarSettings.hideNavigationExploreButton, GeneralNavigationBarSettings.showSearchButton, GeneralNavigationBarSettings.showSettingsButton, GeneralNavigationBarSettings.showWatchLaterButton, GeneralNavigationBarSettings.switchCreateWithNotificationsButton),
@@ -245,6 +245,12 @@ object YouTubeSettingsLayout {
     val HIDE_IMAGE_SEARCH_BUTTON: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle, GeneralToolbarSettings.hideImageSearchButton),
     )
+    // Toolbar button order. The serialized order is stored separately from the editor action.
+    val TOOLBAR_BUTTON_ORDER = arrayOf(
+        stored(GeneralToolbarSettings.toolbarButtonOrder),
+        section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle,
+            GeneralToolbarSettings.toolbarButtonOrderDialog),
+    )
     val SHOW_TOOLBAR_SETTINGS_BUTTON: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle, GeneralToolbarSettings.showToolbarSettingsButton, GeneralToolbarSettings.showToolbarSettingsButtonIndex, GeneralToolbarSettings.showToolbarSettingsButtonType, GeneralToolbarSettings.showToolbarSettingsButtonTypeInYouTab),
     )
@@ -252,7 +258,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle, GeneralToolbarSettings.hideYouMayLikeSection),
     )
     val CHANGE_START_PAGE: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.general, YouTubeSettingsStrings.sectionRevancedPreferenceScreenGeneralTitle, GeneralSettings.changeStartPage.listing("DEFAULT", "ALL_SUBSCRIPTIONS", "BROWSE", "COURSES", "FASHION", "GAMING", "HISTORY", "LIBRARY", "LIKED_VIDEO", "LIVE", "MOVIE", "MUSIC", "NOTIFICATIONS", "PLAYLISTS", "SEARCH", "SHORTS", "SPORTS", "SUBSCRIPTIONS", "TRENDING", "VIRTUAL_REALITY", "WATCH_LATER", "YOUR_CLIPS"), GeneralSettings.changeStartPageType),
+        section(YouTubeSettingsPages.general, YouTubeSettingsStrings.sectionRevancedPreferenceScreenGeneralTitle, GeneralSettings.changeStartPage.listing("DEFAULT", "ALL_SUBSCRIPTIONS", "BROWSE", "COURSES", "FASHION", "GAMING", "HISTORY", "LIBRARY", "LIKED_VIDEO", "LIVE", "MOVIE", "MUSIC", "NEWS", "NOTIFICATIONS", "PLAYLISTS", "SEARCH", "SHORTS", "SHOPPING", "SPORTS", "SUBSCRIPTIONS", "VIRTUAL_REALITY", "WATCH_LATER", "YOUR_CLIPS"), GeneralSettings.changeStartPageType),
     )
     val FORCE_ORIGINAL_AUDIO: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.general, YouTubeSettingsStrings.sectionRevancedPreferenceScreenGeneralTitle, YouTubeSharedSettings.forceOriginalAudio),
@@ -321,6 +327,8 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.altThumbnails, YouTubeSettingsStrings.sectionMorpheDearrowVoteTitle, BaseAppSettings.bypassImageRegionRestrictions),
     )
     val HIDE_FEED_COMPONENTS: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+            FeedSettings.hideHistoryShelf, FeedSettings.hideSubscribedChannelsBarNames),
         section(YouTubeSettingsPages.hideAislistScreen, YouTubeSettingsStrings.sectionMorpheHideAislistBlocklistCategoryTitle, AisListSettings.hideAislistBlocklistHome, AisListSettings.hideAislistBlocklistSearch),
         section(YouTubeSettingsPages.hideAislistScreen, YouTubeSettingsStrings.sectionMorpheHideAislistWarnlistCategoryTitle, AisListSettings.hideAislistWarnlistHome, AisListSettings.hideAislistWarnlistSearch),
         section(YouTubeSettingsPages.hideAislistScreen, YouTubeSettingsStrings.sectionMorpheAislistSubmitCategoryTitle, AisListSettings.aislistSubmitFlyoutMenu, AisListSettings.aislistSubmitUsername),
@@ -359,6 +367,23 @@ object YouTubeSettingsLayout {
     val RESTORE_ORIGINAL_TITLES: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, LiveChatTranslationSettings.restoreOriginalTitles),
     )
+    // Feed cards and metadata.
+    val FEED_CARD_LAYOUT = arrayOf(section(
+        YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+        FeedSettings.feedCardLayout, FeedSettings.feedCardLayoutCornerRadius, FeedSettings.feedCardLayoutDynamicColors,
+    ))
+    val HOME_FEED_CHANNEL_NAMES = arrayOf(section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+        FeedSettings.homeFeedChannelNames,
+    ))
+    val FEED_VIEW_COUNT = arrayOf(
+        stored(FeedSettings.feedViewCountPaths),
+        section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+            FeedSettings.feedViewCount, FeedSettings.hideFeedSubtitleViews, FeedSettings.hideFeedSubtitleAge,
+        ),
+    )
+    val FEED_ENGAGEMENT = arrayOf(section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+        FeedSettings.rydFeedLikeCount, FeedSettings.rydFeedLikeRatio,
+    ))
     val FEED_VIDEO_ACTIONS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, FeedVideoActionsSettings.feedLongPressMenu, FeedVideoActionsSettings.feedWatchLaterButton),
     )
@@ -751,6 +776,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: TOOLBAR_COMPONENTS" to TOOLBAR_COMPONENTS,
         "SETTINGS: ENABLE_WIDE_SEARCH_BAR" to ENABLE_WIDE_SEARCH_BAR,
         "SETTINGS: HIDE_IMAGE_SEARCH_BUTTON" to HIDE_IMAGE_SEARCH_BUTTON,
+        "SETTINGS: TOOLBAR_BUTTON_ORDER" to TOOLBAR_BUTTON_ORDER,
         "SETTINGS: SHOW_TOOLBAR_SETTINGS_BUTTON" to SHOW_TOOLBAR_SETTINGS_BUTTON,
         "SETTINGS: HIDE_YOU_MAY_LIKE_SECTION" to HIDE_YOU_MAY_LIKE_SECTION,
         "SETTINGS: CHANGE_START_PAGE" to CHANGE_START_PAGE,
@@ -784,6 +810,10 @@ object YouTubeSettingsLayout {
         "SETTINGS: LEGACY_HIDE_EXPANDABLE_CARD" to LEGACY_HIDE_EXPANDABLE_CARD,
         "SETTINGS: OPEN_CHANNEL_OF_LIVE_AVATAR" to OPEN_CHANNEL_OF_LIVE_AVATAR,
         "SETTINGS: RESTORE_ORIGINAL_TITLES" to RESTORE_ORIGINAL_TITLES,
+        "SETTINGS: FEED_CARD_LAYOUT" to FEED_CARD_LAYOUT,
+        "SETTINGS: HOME_FEED_CHANNEL_NAMES" to HOME_FEED_CHANNEL_NAMES,
+        "SETTINGS: FEED_VIEW_COUNT" to FEED_VIEW_COUNT,
+        "SETTINGS: FEED_ENGAGEMENT" to FEED_ENGAGEMENT,
         "SETTINGS: FEED_VIDEO_ACTIONS" to FEED_VIDEO_ACTIONS,
         "SETTINGS: PLAYLIST_IMPROVEMENTS" to PLAYLIST_IMPROVEMENTS,
         "SETTINGS: PLAYLIST_LONG_PRESS_DRAG" to PLAYLIST_LONG_PRESS_DRAG,

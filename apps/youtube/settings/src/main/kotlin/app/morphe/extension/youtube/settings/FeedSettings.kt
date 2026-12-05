@@ -8,6 +8,7 @@ import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.TakesEffect
 import app.reseam.patch.settings.choice
 import app.reseam.patch.settings.number
+import app.reseam.patch.settings.text
 import app.reseam.patch.settings.toggle
 
 object FeedSettings : SettingsGroup(YouTubeSettingsStrings) {
@@ -238,4 +239,61 @@ object FeedSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "morphe_open_channel_of_live_avatar",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+
+    // Feed shelf and subscriptions channel labels.
+    val hideHistoryShelf by toggle(
+        default = false,
+        key = "revanced_hide_history_shelf",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val hideSubscribedChannelsBarNames by toggle(
+        default = false,
+        key = "revanced_hide_subscribed_channels_bar_names",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("account_switcher_key"),
+    )
+
+    // Feed cards and metadata.
+    val feedCardLayout by choice(
+        default = "DEFAULT",
+        choices = listOf(
+            Choice("DEFAULT", YouTubeSettingsStrings.morpheFeedCardLayoutEntry0),
+            Choice("CLASSIC", YouTubeSettingsStrings.morpheFeedCardLayoutEntry1),
+            Choice("CARDS", YouTubeSettingsStrings.morpheFeedCardLayoutEntry2),
+            Choice("CARDS_WITH_ACTION_BUTTONS", YouTubeSettingsStrings.morpheFeedCardLayoutEntry3),
+        ),
+        key = "morphe_feed_card_layout",
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val feedCardLayoutCornerRadius by number(
+        default = 12.0,
+        key = "morphe_feed_card_layout_corner_radius",
+        slider = Slider(0.0, 28.0, 1.0, "dp"),
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val feedCardLayoutDynamicColors by toggle(
+        default = true, key = "revanced_feed_card_layout_dynamic_colors", takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val feedViewCount by toggle(default = false, key = "morphe_feed_view_count",
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val feedViewCountPaths by text(default = "", key = "morphe_feed_view_count_paths",
+    )
+    val hideFeedSubtitleViews by toggle(default = false, key = "morphe_hide_feed_subtitle_views",
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val hideFeedSubtitleAge by toggle(default = false, key = "morphe_hide_feed_subtitle_age",
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val homeFeedChannelNames by toggle(default = false, key = "morphe_home_feed_channel_names",
+        icon = PreferenceIcons.icon("account_switcher_key"),
+    )
+    val rydFeedLikeCount by toggle(default = false, key = "morphe_ryd_feed_like_count",
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
+    val rydFeedLikeRatio by toggle(default = false, key = "morphe_ryd_feed_like_ratio",
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
 }

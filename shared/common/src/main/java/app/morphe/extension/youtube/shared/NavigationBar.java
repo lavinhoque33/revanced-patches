@@ -10,9 +10,13 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
+ *
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.shared;
+
+import app.reseam.runtime.Export;
 
 import app.morphe.extension.shared.settings.BaseAppSettings;
 import static app.morphe.extension.youtube.utils.ExtendedUtils.IS_20_31_OR_GREATER;
@@ -40,7 +44,6 @@ import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
-import app.reseam.runtime.Export;
 
 @SuppressWarnings("unused")
 public final class NavigationBar {
@@ -152,15 +155,8 @@ public final class NavigationBar {
      */
     private static final long LATCH_AWAIT_TIMEOUT_MILLISECONDS = 120;
 
-    /**
-     * Used as a workaround to fix the issue of YT calling back button handlers out of order.
-     * Used to hold calls to {@link NavigationButton#getSelectedNavigationButton()}
-     * until the current navigation button can be determined.
-     * <p>
-     * Only used when the hardware back button is pressed.
-     */
-    @Nullable
-    private static volatile CountDownLatch navButtonLatch;
+    // Litho can arrive before the first tab selection or while Back is changing tabs.
+    private static final SelectionWait selectionWait = new SelectionWait();
 
     /**
      * Map of nav button layout views to Enum type.
@@ -168,26 +164,31 @@ public final class NavigationBar {
      */
     private static final Map<View, NavigationButton> viewToButtonMap = new WeakHashMap<>();
 
-    static {
-        // On app startup litho can start before the navigation bar is initialized.
-        // Force it to wait until the nav bar is updated.
-        createNavButtonLatch();
-    }
+    static final class SelectionWait {
+        @Nullable
+        private volatile CountDownLatch pending = new CountDownLatch(1);
 
-    private static void createNavButtonLatch() {
-        navButtonLatch = new CountDownLatch(1);
-    }
+        @Nullable
+        CountDownLatch current() {
+            return pending;
+        }
 
-    private static void releaseNavButtonLatch() {
-        CountDownLatch latch = navButtonLatch;
-        if (latch != null) {
-            navButtonLatch = null;
-            latch.countDown();
+        synchronized void reset() {
+            CountDownLatch previous = pending;
+            pending = new CountDownLatch(1);
+            if (previous != null) previous.countDown();
+        }
+
+        synchronized void release(@Nullable CountDownLatch expected) {
+            if (expected != null && expected == pending) {
+                pending = null;
+                expected.countDown();
+            }
         }
     }
 
     private static void waitForNavButtonLatchIfNeeded() {
-        CountDownLatch latch = navButtonLatch;
+        CountDownLatch latch = selectionWait.current();
         if (latch == null) {
             return;
         }
@@ -204,14 +205,13 @@ public final class NavigationBar {
         try {
             Logger.printDebug(() -> "Latch wait started");
             if (latch.await(LATCH_AWAIT_TIMEOUT_MILLISECONDS, TimeUnit.MILLISECONDS)) {
-                // Back button changed the navigation tab.
+                // A selection arrived or a newer Back operation superseded this one.
                 Logger.printDebug(() -> "Latch wait complete");
                 return;
             }
 
-            // Timeout occurred, and a normal event when pressing the physical back button
-            // does not change navigation tabs.
-            releaseNavButtonLatch(); // Prevent other threads from waiting for no reason.
+            // Do not let a timed-out waiter release a newer Back operation.
+            selectionWait.release(latch);
             Logger.printDebug(() -> "Latch wait timed out");
 
         } catch (InterruptedException ex) {
@@ -318,7 +318,7 @@ public final class NavigationBar {
             NavigationButton.selectedNavigationButton = button;
 
             // Release any threads waiting for the selected nav button.
-            releaseNavButtonLatch();
+            selectionWait.release(selectionWait.current());
 
             if (button != oldButton) {
                 Logger.printDebug(() -> "Changed to navigation button: " + button);
@@ -335,7 +335,7 @@ public final class NavigationBar {
     @Export
     public static void onBackPressed(Activity activity) {
         Logger.printDebug(() -> "Back button pressed");
-        createNavButtonLatch();
+        selectionWait.reset();
     }
 
     /** @noinspection EmptyMethod*/
@@ -372,6 +372,10 @@ public final class NavigationBar {
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Export
     public static Map withCairoNotificationFilledIcon(Map icons, Enum tabActivityCairo) {
+        if (icons.get(tabActivityCairo) != null) {
+            return icons;
+        }
+
         Map copy = new java.util.HashMap(icons);
         copy.putIfAbsent(tabActivityCairo, fillBellCairoBlack);
         return copy;
@@ -467,6 +471,18 @@ public final class NavigationBar {
         }
     }
 
+    private static volatile List<NavigationButton> serverNavigationButtonOrder = Collections.emptyList();
+
+    /** Records the native order before the user's override, including the app's active layout. */
+    public static void setServerNavigationButtonOrder(List<NavigationButton> buttons) {
+        serverNavigationButtonOrder = List.copyOf(buttons);
+    }
+
+    /** Reports whether the current native pivot bar model includes the requested item. */
+    public static boolean hasServerNavigationButton(NavigationButton button) {
+        return serverNavigationButtonOrder.contains(button);
+    }
+
     /**
      * Returns the navigation items shown by the order editor.
      *
@@ -475,7 +491,7 @@ public final class NavigationBar {
      * Items that are not present in a particular guide response are ignored by the patch.</p>
      */
     public static List<NavigationButton> getDefaultNavigationButtonOrder() {
-        return Arrays.asList(
+        List<NavigationButton> knownButtons = Arrays.asList(
                 NavigationButton.HOME,
                 NavigationButton.SHORTS,
                 NavigationButton.CREATE,
@@ -487,5 +503,13 @@ public final class NavigationBar {
                 NavigationButton.SETTINGS,
                 NavigationButton.WATCH_LATER
         );
+        List<NavigationButton> serverOrder = serverNavigationButtonOrder;
+        if (serverOrder.isEmpty()) return knownButtons;
+
+        List<NavigationButton> editorOrder = new ArrayList<>(serverOrder);
+        for (NavigationButton button : knownButtons) {
+            if (!editorOrder.contains(button)) editorOrder.add(button);
+        }
+        return editorOrder;
     }
 }

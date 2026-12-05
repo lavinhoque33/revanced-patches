@@ -2,6 +2,7 @@ package app.morphe.patches.shared.drawable
 
 import app.morphe.extension.music.patches.utils.bindings.DrawableColorPatch as MusicDrawableColorPatch
 import app.morphe.extension.youtube.ambientlight.bindings.AmbientLightController
+import app.morphe.extension.youtube.patches.feed.bindings.FeedCardLayoutPatch
 import app.morphe.extension.youtube.patches.general.bindings.SnackBarPatch
 import app.morphe.extension.youtube.patches.player.bindings.SeekbarColorPatch
 import app.morphe.extension.youtube.patches.utils.bindings.DrawableColorPatch as YouTubeDrawableColorPatch
@@ -20,6 +21,7 @@ private val drawableColorObservers = RunList<ExtMethod>()
 private val drawableColorHooks = RunList<DrawableColorHook>()
 
 private val morpheOrder = listOf(
+    FeedCardLayoutPatch.getCardColor,
     SnackBarPatch.getLithoColor,
     AmbientLightController.getLithoColor,
     SeekbarColorPatch.getLithoColor,
@@ -52,6 +54,9 @@ val drawableColorHookPatch = patch {
         }
     }
 }
+
+/** The drawable implementation that owns Litho card backgrounds and their color. */
+fun drawableColorOwner() = DrawableColorFingerprint.owner
 
 fun addDrawableColorHook(
     hook: ExtMethod,

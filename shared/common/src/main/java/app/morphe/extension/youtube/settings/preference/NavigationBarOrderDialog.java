@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -89,7 +90,6 @@ import app.morphe.extension.youtube.shared.NavigationBar.NavigationButton;
 public final class NavigationBarOrderDialog {
 
     private static final boolean SUPPORTS_ADDITIONAL_ITEMS_AND_ORDER = PackageUtils.isVersionOrGreater("20.05.00");
-    private static final List<NavigationButton> DEFAULT_ORDER = getEditorButtons();
 
     /** Older targets support the native hide flags, but not extra renderers or reordering. */
     private static List<NavigationButton> getEditorButtons() {
@@ -121,7 +121,8 @@ public final class NavigationBarOrderDialog {
 
     @Export
     public static void show(Activity context) {
-        List<NavigationButton> pendingOrder = getCurrentOrder();
+        List<NavigationButton> defaultOrder = getEditorButtons();
+        List<NavigationButton> pendingOrder = getCurrentOrder(defaultOrder);
         PendingVisibility pendingVisibility = new PendingVisibility();
         NavigationButtonAdapter adapter = new NavigationButtonAdapter(context, pendingOrder, pendingVisibility);
 
@@ -147,14 +148,14 @@ public final class NavigationBarOrderDialog {
                 () -> {
                     pendingVisibility.save();
                     if (SUPPORTS_ADDITIONAL_ITEMS_AND_ORDER) {
-                        GeneralNavigationBarSettings.navigationBarOrder.setValue(serializeOrder(pendingOrder));
+                        GeneralNavigationBarSettings.navigationBarOrder.setValue(serializeOrder(pendingOrder, defaultOrder));
                     }
                 },
                 null,
                 YouTubeSettingsStrings.INSTANCE.getRevancedSettingsReset(),
                 () -> {
                     pendingOrder.clear();
-                    pendingOrder.addAll(DEFAULT_ORDER);
+                    pendingOrder.addAll(defaultOrder);
                     pendingVisibility.reset();
                     adapter.notifyDataSetChanged();
                 },
@@ -194,8 +195,12 @@ public final class NavigationBarOrderDialog {
         return listView;
     }
 
-    static List<NavigationButton> getCurrentOrder() {
-        if (!SUPPORTS_ADDITIONAL_ITEMS_AND_ORDER) return new ArrayList<>(DEFAULT_ORDER);
+    public static List<NavigationButton> getCurrentOrder() {
+        return getCurrentOrder(getEditorButtons());
+    }
+
+    static List<NavigationButton> getCurrentOrder(List<NavigationButton> defaultOrder) {
+        if (!SUPPORTS_ADDITIONAL_ITEMS_AND_ORDER) return new ArrayList<>(defaultOrder);
         String serializedOrder = GeneralNavigationBarSettings.navigationBarOrder.getValue();
         List<NavigationButton> order = new ArrayList<>();
         Set<NavigationButton> seenButtons = new HashSet<>();
@@ -215,9 +220,9 @@ public final class NavigationBarOrderDialog {
         }
 
         if (order.isEmpty()) {
-            order.addAll(DEFAULT_ORDER);
+            order.addAll(defaultOrder);
         } else {
-            for (NavigationButton button : DEFAULT_ORDER) {
+            for (NavigationButton button : defaultOrder) {
                 if (seenButtons.add(button)) {
                     order.add(button);
                 }
@@ -226,8 +231,8 @@ public final class NavigationBarOrderDialog {
         return order;
     }
 
-    private static String serializeOrder(List<NavigationButton> order) {
-        if (DEFAULT_ORDER.equals(order)) {
+    static String serializeOrder(List<NavigationButton> order, List<NavigationButton> defaultOrder) {
+        if (defaultOrder.equals(order)) {
             return "";
         }
 
@@ -264,7 +269,7 @@ public final class NavigationBarOrderDialog {
         private final Map<ToggleValue, Boolean> values = new LinkedHashMap<>();
 
         PendingVisibility() {
-            for (NavigationButton button : DEFAULT_ORDER) {
+            for (NavigationButton button : getEditorButtons()) {
                 ToggleValue setting = settingFor(button);
                 values.put(setting, setting.getValue());
             }

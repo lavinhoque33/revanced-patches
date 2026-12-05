@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modified by lavinhoque33, 2026-12-03 -->
+<!-- Modified by lavinhoque33, 2026-12-04 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ads_channel_whitelist">Channel ad whitelist</string>
     <string name="advanced_video_quality_menu">Show advanced video quality menu</string>
@@ -3711,4 +3711,45 @@ Authorization is required to request translation with live voices for videos tha
     <string name="local_queue_items">Local queue entries</string>
     <string name="custom_seekbar_thumb_reset">Reset seekbar thumb</string>
     <string name="video_delay_overlay_button_summary">Tap and hold to reset the delay to 0 ms</string>
+    <string name="morphe_feed_card_layout_comments">Comments</string>
+    <string name="feed_card_layout_corner_radius_summary">Corner radius of the cards and of the Shorts of the feed, in dp. Restart the app to apply changes</string>
+    <string name="feed_card_layout_corner_radius">Card corner radius</string>
+    <string name="morphe_feed_card_layout_entry_0">Default</string>
+    <string name="morphe_feed_card_layout_entry_1">Classic</string>
+    <string name="morphe_feed_card_layout_entry_2">Cards</string>
+    <string name="morphe_feed_card_layout_entry_3">Cards with like, comment and save buttons</string>
+    <string name="feed_card_layout">Feed card layout</string>
+    <string name="feed_view_count_summary">The view count of feed videos is shown at the bottom left of their thumbnails instead of below the title. Some videos, such as in shelves, may not show a view count</string>
+    <string name="feed_view_count">Show view count on thumbnails</string>
+    <string name="hide_feed_subtitle_views">Hide view counts below feed videos</string>
+    <string name="hide_feed_subtitle_views_summary">Hides recognized view counts below video titles without filtering out videos or hiding the thumbnail badge.</string>
+    <string name="hide_feed_subtitle_age">Hide upload dates below feed videos</string>
+    <string name="hide_feed_subtitle_age_summary">Hides recognized upload dates and relative times, such as “2 days ago”, below video titles.</string>
+    <string name="home_feed_channel_names">Show channel names on Home</string>
+    <string name="home_feed_channel_names_summary">Shows channel display names instead of @handles below video titles on Home when YouTube provides the name.</string>
+    <string name="ryd_feed_like_count">Show feed thumbnail like count</string>
+    <string name="ryd_feed_like_ratio">Show feed thumbnail like percentage</string>
+    <string name="feed_card_layout_dynamic_colors_summary">Tints the background of the cards of the feed with a color sampled from the thumbnail of each video</string>
+    <string name="feed_card_layout_dynamic_colors">Dynamic card colors</string>
+    <string name="morphe_feed_card_layout_save_to_playlist">"Save to playlist"</string>
+    <string name="hide_history_shelf_summary">Hides the History shelf in the You tab</string>
+    <string name="hide_history_shelf">Hide History shelf</string>
+    <string name="hide_subscribed_channels_bar_names_summary">Hides the channel names under the channel avatars in the subscribed channels bar</string>
+    <string name="hide_subscribed_channels_bar_names">Hide channel names in subscribed channels bar</string>
+    <string name="revanced_toolbar_button_order_cast">Cast</string>
+    <string name="revanced_toolbar_button_order_create">Create</string>
+    <string name="revanced_toolbar_button_order_downloads">Downloads</string>
+    <string name="revanced_toolbar_button_order_drag_handle">Drag to move %s</string>
+    <string name="revanced_toolbar_button_order_ghost">Ghost mode</string>
+    <string name="revanced_toolbar_button_order_hidden">%s (hidden)</string>
+    <string name="revanced_toolbar_button_order_instructions">Drag a handle to move a button. Buttons shown dimmed are hidden by their own setting and keep their place for when you show them. A custom order replaces the Toolbar Settings button index. Use Reset to restore the default order</string>
+    <string name="revanced_toolbar_button_order_messages">Messages</string>
+    <string name="revanced_toolbar_button_order_notifications">Notifications</string>
+    <string name="revanced_toolbar_button_order_search">Search</string>
+    <string name="revanced_toolbar_button_order_settings">Settings</string>
+    <string name="revanced_toolbar_button_order_summary">Drag to reorder the top toolbar buttons, including the ones RVX adds</string>
+    <string name="toolbar_button_order">Toolbar button order</string>
+    <string name="feed_view_count_paths">"Feed subtitle component paths"</string>
+    <string name="toolbar_button_order_dialog">"Toolbar button order"</string>
+    <string name="hide_navigation_new_content_dot">Hide new content dot</string>
 </resources>

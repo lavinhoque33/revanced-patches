@@ -3,17 +3,23 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3758
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches.utils;
+
+import app.reseam.runtime.Export;
 
 import app.morphe.extension.youtube.settings.FeedVideoActionsSettings;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 
 import androidx.annotation.GuardedBy;
 import androidx.annotation.Nullable;
@@ -29,6 +35,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Objects;
 import java.util.WeakHashMap;
 import java.util.concurrent.ExecutorService;
@@ -36,12 +43,15 @@ import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import app.morphe.extension.shared.utils.ElementTemplates;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.FeedVideoActionsPatch;
 import app.morphe.extension.youtube.patches.PostImageDownloadPatch;
-import app.morphe.extension.youtube.shared.VideoInformation;
+import app.morphe.extension.youtube.patches.feed.FeedEngagementCountsPatch;
+import app.morphe.extension.youtube.patches.feed.FeedViewCountPatch;
 import app.morphe.extension.youtube.shared.PlayerType;
-import app.reseam.runtime.Export;
+import app.morphe.extension.youtube.shared.VideoInformation;
 import kotlin.Unit;
 
 /**
@@ -60,12 +70,18 @@ import kotlin.Unit;
 @SuppressWarnings("unused")
 public final class FeedVideoCards {
 
-    private static final boolean ENABLED = FeedVideoActionsSettings.feedWatchLaterButton.getValue()
-            || PostImageDownloadPatch.ENABLED;
+    // The Watch later button of Feed video actions is hidden on cards whose video plays in the feed.
+    private static final boolean ENABLED = FeedViewCountPatch.ENABLED || FeedEngagementCountsPatch.ENABLED
+            || FeedVideoActionsSettings.feedWatchLaterButton.getValue() || PostImageDownloadPatch.ENABLED;
 
-    /** A card must be almost as wide as the screen. Shelves and grids are not used. */
-    private static final float MIN_WIDTH_OF_SCREEN = 0.7f;
+    /**
+     * A card must be as wide as a card of a grid of up to three columns, such as the feed in landscape.
+     * Shelves are not used, as they are horizontal lists.
+     */
+    private static final float MIN_WIDTH_OF_SCREEN = 0.3f;
     public static final float THUMBNAIL_RATIO = 9f / 16f;
+    /** Fade in of the badges drawn on the thumbnails. */
+    public static final long BADGE_FADE_IN_MS = 100;
     private static final int MIN_WIDTH_DP = 240;
 
     /** Shorter texts, such as a duration, are shown by too many videos. */
@@ -84,6 +100,8 @@ public final class FeedVideoCards {
      */
     private static final int MAX_RETRIES = 3;
     private static final long RETRY_DELAY_MS = 500;
+    /** Minimum time between scroll checks of partly visible cards. */
+    private static final long SCROLL_CHECK_DELAY_MS = 50;
 
     /**
      * Result of {@link #findVideoId(ComponentHost)} for a video card whose texts are not drawn yet,
@@ -230,7 +248,7 @@ public final class FeedVideoCards {
     private static boolean isVideoText(String text) {
         return text.length() >= MIN_TEXT_LENGTH
                 && !text.contains("/vi")
-                && !text.contains(".eml")
+                && !ElementTemplates.hasTemplate(text)
                 && !text.startsWith("http")
                 && !text.contains("://");
     }
@@ -323,7 +341,7 @@ public final class FeedVideoCards {
             String identifier = null;
             for (ProtoNode node : textNodes) {
                 String text = node.getText();
-                if (identifier == null && text.contains(".eml")) {
+                if (identifier == null && ElementTemplates.hasTemplate(text)) {
                     identifier = text;
                 }
                 if (!text.contains("/vi")) {
@@ -377,11 +395,19 @@ public final class FeedVideoCards {
     }
 
     public static boolean isVideoShaped(ComponentHost host) {
+        return isVideoShaped(host, MIN_WIDTH_OF_SCREEN);
+    }
+
+    /**
+     * @param minWidthOfScreen Smallest width of the card, relative to the width of the screen.
+     *                         Cards of a grid, such as in landscape, are narrower than the screen.
+     */
+    public static boolean isVideoShaped(ComponentHost host, float minWidthOfScreen) {
         final int width = host.getWidth();
         final float density = host.getResources().getDisplayMetrics().density;
         final int screenWidth = host.getResources().getDisplayMetrics().widthPixels;
         return width >= MIN_WIDTH_DP * density
-                && width >= screenWidth * MIN_WIDTH_OF_SCREEN
+                && width >= screenWidth * minWidthOfScreen
                 && host.getHeight() >= width * THUMBNAIL_RATIO + 40 * density
                 // Not the Shorts shelf, or the Shorts player.
                 // Square thumbnails are used too, such as in the Music feed.
@@ -390,6 +416,50 @@ public final class FeedVideoCards {
 
     /** Height of the texts of a video below its thumbnail, at most. */
     private static final int MAX_BELOW_THUMBNAIL_DP = 300;
+
+    /** Depth of the views of a card that are searched for the thumbnail. */
+    private static final int MAX_THUMBNAIL_SEARCH_DEPTH = 4;
+
+    /**
+     * @return The bottom of the thumbnail of a card, relative to the root host.
+     *         Vertical videos show a taller thumbnail, so the height is not always 16:9.
+     *         The thumbnail is the smallest view at the top of the card that is as wide as
+     *         the card and at least as tall as a 16:9 thumbnail.
+     */
+    public static int getThumbnailBottom(ComponentHost root) {
+        final int width = root.getWidth();
+        final int minHeight = Math.round(width * THUMBNAIL_RATIO);
+        final int bottom = findThumbnailBottom(root, 0, 0, width, minHeight, MAX_THUMBNAIL_SEARCH_DEPTH);
+        return bottom == Integer.MAX_VALUE ? minHeight : bottom;
+    }
+
+    /**
+     * @return The smallest bottom of a thumbnail shaped child, or {@link Integer#MAX_VALUE}
+     *         if there is none.
+     */
+    private static int findThumbnailBottom(ViewGroup group, int left, int top,
+                                           int width, int minHeight, int depth) {
+        int best = Integer.MAX_VALUE;
+        for (int i = 0, count = group.getChildCount(); i < count; i++) {
+            View child = group.getChildAt(i);
+            if (child.getVisibility() != View.VISIBLE) {
+                continue;
+            }
+            final int childLeft = left + child.getLeft();
+            final int childTop = top + child.getTop();
+            if (childLeft != 0 || childTop != 0 || child.getWidth() != width) {
+                continue;
+            }
+            if (child.getHeight() >= minHeight) {
+                best = Math.min(best, child.getHeight());
+            }
+            if (depth > 1 && child instanceof ViewGroup childGroup) {
+                best = Math.min(best, findThumbnailBottom(childGroup, childLeft, childTop,
+                        width, minHeight, depth - 1));
+            }
+        }
+        return best;
+    }
 
     /**
      * Duration of a video, such as 4:05 or 1:02:33. Music videos show an icon before it,
@@ -403,6 +473,14 @@ public final class FeedVideoCards {
     private static final Pattern BADGE_PATTERN = Pattern.compile("^\\p{Lu}{2,12}$");
 
     /**
+     * @return If the text is a duration, such as 4:05, or a badge such as the live badge.
+     */
+    public static boolean isVideoBadgeText(String text) {
+        return (text.length() <= MAX_DURATION_TEXT_LENGTH && DURATION_PATTERN.matcher(text).find())
+                || BADGE_PATTERN.matcher(text).matches();
+    }
+
+    /**
      * Videos show their duration, or a badge such as the live badge, on the thumbnail.
      * Mixes, playlists and Shorts do not.
      */
@@ -411,9 +489,7 @@ public final class FeedVideoCards {
         if (textContent != null) {
             for (CharSequence text : textContent.getTextItems()) {
                 if (text != null) {
-                    String item = normalizeText(text);
-                    if ((item.length() <= MAX_DURATION_TEXT_LENGTH && DURATION_PATTERN.matcher(item).find())
-                            || BADGE_PATTERN.matcher(item).matches()) {
+                    if (isVideoBadgeText(normalizeText(text))) {
                         return true;
                     }
                 }
@@ -506,7 +582,7 @@ public final class FeedVideoCards {
      * A shelf shows many videos, and is shaped like a single video. The texts of its first video
      * would decide the video of the whole shelf, and stay when the shelf is scrolled.
      */
-    private static boolean hasHorizontalList(ViewGroup group) {
+    public static boolean hasHorizontalList(ViewGroup group) {
         for (int i = 0, count = group.getChildCount(); i < count; i++) {
             View child = group.getChildAt(i);
             if (isHorizontalList(child)
@@ -641,6 +717,31 @@ public final class FeedVideoCards {
     /** Root host -> number of checks since its last layout. Used only on the main thread. */
     private static final Map<ComponentHost, Integer> retries = new WeakHashMap<>();
 
+    /**
+     * Partly visible roots whose content may mount without another layout.
+     * All scroll state is used only on the main thread, and does not keep views or windows alive.
+     */
+    private static final Set<ComponentHost> scrollChecks = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Map<ViewTreeObserver, Boolean> scrollObservers = new WeakHashMap<>();
+    private static final Rect visibleRect = new Rect();
+    private static boolean scrollCheckScheduled;
+
+    private static final Runnable scrollCheckRunnable = () -> {
+        scrollCheckScheduled = false;
+        for (ComponentHost root : scrollChecks.toArray(new ComponentHost[0])) {
+            if (root != null) {
+                scheduleUpdate(root);
+            }
+        }
+    };
+
+    private static final ViewTreeObserver.OnScrollChangedListener scrollListener = () -> {
+        if (!scrollCheckScheduled && !scrollChecks.isEmpty()) {
+            scrollCheckScheduled = true;
+            Utils.runOnMainThreadDelayed(scrollCheckRunnable, SCROLL_CHECK_DELAY_MS);
+        }
+    };
+
     private static void scheduleUpdate(ComponentHost root) {
         rootsToUpdate.put(root, Boolean.TRUE);
         if (!rootsUpdateScheduled) {
@@ -650,9 +751,27 @@ public final class FeedVideoCards {
     }
 
     /**
-     * Checks the card again a little later, such as when what is drawn on it was not found yet.
+     * Checks a partly visible card again when the feed scrolls and Litho mounts more of its content.
+     * Must be called on the main thread.
+     */
+    public static void scheduleScrollCheck(ComponentHost root) {
+        if (!root.isAttachedToWindow()
+                || (root.getLocalVisibleRect(visibleRect) && visibleRect.height() >= root.getHeight())) {
+            return;
+        }
+
+        scrollChecks.add(root);
+        ViewTreeObserver observer = root.getViewTreeObserver();
+        if (observer.isAlive() && scrollObservers.put(observer, Boolean.TRUE) == null) {
+            observer.addOnScrollChangedListener(scrollListener);
+        }
+    }
+
+    /**
+     * Checks a card again after a delay, and on scroll while only part of it is mounted.
      */
     public static void scheduleRetry(ComponentHost root) {
+        scheduleScrollCheck(root);
         Integer count = retries.get(root);
         final int attempt = count == null ? 0 : count;
         if (attempt >= MAX_RETRIES) {
@@ -672,13 +791,21 @@ public final class FeedVideoCards {
             ComponentHost[] roots = rootsToUpdate.keySet().toArray(new ComponentHost[0]);
             rootsToUpdate.clear();
             for (ComponentHost root : roots) {
-                if (root == null || !root.isAttachedToWindow()
-                        || root.getParent() instanceof ComponentHost) {
+                if (root == null) {
+                    continue;
+                }
+                // Re-added below only while mounted content still needs another check.
+                scrollChecks.remove(root);
+                if (!root.isAttachedToWindow() || root.getParent() instanceof ComponentHost) {
                     continue;
                 }
                 String videoId = findVideoId(root);
                 if (NOT_READY.equals(videoId)
-                        || (videoId == null && isVideoShaped(root) && !hasHorizontalList(root))) {
+                        || (videoId == null && isVideoShaped(root) && !hasHorizontalList(root))
+                        // When a card enters from above, its texts can mount before its duration.
+                        // Do not leave it classified as a playlist once the thumbnail becomes visible.
+                        || (PLAYLIST.equals(videoId)
+                        && (!root.getLocalVisibleRect(visibleRect) || visibleRect.top > 0))) {
                     scheduleRetry(root);
                 } else {
                     retries.remove(root);
@@ -691,6 +818,10 @@ public final class FeedVideoCards {
                 } else {
                     cardVideoIds.put(root, videoId);
                 }
+                final String cardVideoId = PLAYLIST.equals(videoId) ? null : videoId;
+                FeedViewCountPatch.onCardLaidOut(root, cardVideoId);
+                FeedEngagementCountsPatch.onCardLaidOut(root, cardVideoId);
+                FeedVideoActionsPatch.onCardLaidOut(root, cardVideoId);
                 PostImageDownloadPatch.onRootLaidOut(root);
             }
         } catch (Exception ex) {
@@ -712,14 +843,21 @@ public final class FeedVideoCards {
             if (root == null) {
                 return;
             }
-            // A new layout can show another video, which is checked again as many times.
-            retries.remove(root);
-            scheduleUpdate(root);
+            requestUpdate(root);
         } catch (Exception ex) {
             Logger.printException(() -> "onComponentHostLayout failure", ex);
         }
     }
 
+    /**
+     * Checks the root host once the layout pass is done, such as after it was attached again.
+     * Must be called on the main thread.
+     */
+    public static void requestUpdate(ComponentHost root) {
+        // A new layout can show another video, which is checked again as many times.
+        retries.remove(root);
+        scheduleUpdate(root);
+    }
     private static final ThreadLocal<Object[]> lastElementText = ThreadLocal.withInitial(() -> new Object[2]);
 
     /**

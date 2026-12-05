@@ -24,7 +24,9 @@ import org.robolectric.annotation.Config;
 import java.lang.reflect.Field;
 import java.util.List;
 
+import app.morphe.extension.shared.settings.SettingsMigrationTest;
 import app.morphe.extension.shared.utils.Utils;
+import app.reseam.runtime.Reseam;
 import app.morphe.extension.youtube.innertube.NextResponseOuterClass.*;
 
 @RunWith(RobolectricTestRunner.class)
@@ -33,6 +35,8 @@ public class CommentsCarouselFilterTest {
     @Before
     public void setUp() throws Exception {
         var application = RuntimeEnvironment.getApplication();
+        SettingsMigrationTest.installSettingsAssets(application);
+        Reseam.init(application);
         PackageInfo packageInfo = new PackageInfo();
         packageInfo.packageName = application.getPackageName();
         packageInfo.versionName = "21.39.525";

@@ -15,6 +15,7 @@ import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.youtube.YouTubePatchStrings
+import app.morphe.patches.youtube.interaction.feedactions.feedVideoActionsHookPatch
 import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch1
 import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch7
 import app.morphe.patches.youtube.general.downloads.FeedFlyoutButtonsInitializerFingerprintMatch8
@@ -102,7 +103,7 @@ private val sleepTimerEndEvent = method("sleep timer end-of-video event") {
 val addToQueuePatch = patch(YouTubePatchStrings.addToQueue) {
     description(YouTubePatchStrings.addToQueueDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE)
-    dependsOn(settingsPatch, downloadActionsPatch, loadVideoHookPatch, resourceMappingPatch,
+    dependsOn(feedVideoActionsHookPatch, settingsPatch, downloadActionsPatch, loadVideoHookPatch, resourceMappingPatch,
         versionCheckPatch, videoInformationPatch, dismissPlayerHookPatch, videoIdPatch, elementProtoParserHookPatch)
     settings(youtubeSettings) { rows.sections() }
 

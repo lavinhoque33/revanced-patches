@@ -44,6 +44,7 @@ import app.morphe.extension.youtube.settings.preference.bindings.CaptionLanguage
 import app.morphe.extension.youtube.settings.preference.bindings.GlassNavigationBarSizeDialog
 import app.morphe.extension.youtube.settings.preference.bindings.GuidelinesPopup
 import app.morphe.extension.youtube.settings.preference.bindings.NavigationBarOrderDialog
+import app.morphe.extension.youtube.settings.preference.bindings.ToolbarButtonOrderPreference
 import app.morphe.extension.youtube.settings.preference.bindings.PlaybackListDialog
 import app.morphe.extension.youtube.settings.preference.bindings.PlaylistDownloaders
 import app.morphe.extension.youtube.settings.preference.bindings.VideoDownloaders
@@ -71,6 +72,10 @@ internal fun reactLikeRvxRows() {
     onSummary(YouTubeSharedSettings.potokenProvider) { returnValue(PoTokenProviderPatch.summary()) }
     onSummary(CaptionsSettings.preferredCaptionLanguageDialog) { returnValue(CaptionLanguageDialog.summary(bool(true))) }
     onSummary(CoreSettings.secondaryCaptionLanguageDialog) { returnValue(CaptionLanguageDialog.summary(bool(false))) }
+    onAction(GeneralToolbarSettings.toolbarButtonOrderDialog) { ToolbarButtonOrderPreference.show(activity) }
+    onSummary(GeneralToolbarSettings.toolbarButtonOrderDialog) {
+        returnValue(ToolbarButtonOrderPreference.summary())
+    }
     onSummary(GeneralNavigationBarSettings.navigationBarOrderDialog) { returnValue(NavigationBarOrderDialog.summary()) }
     onSummary(VoiceOverTranslationYandexSettings.votOauthSignIn) { returnValue(VotOAuthDialog.summary()) }
     onSummary(SbSettings.sbImportExport) { returnValue(SponsorBlockImportExportDialog.summary()) }

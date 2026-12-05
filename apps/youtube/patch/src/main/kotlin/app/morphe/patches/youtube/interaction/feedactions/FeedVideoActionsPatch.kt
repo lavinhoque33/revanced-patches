@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3758
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.interaction.feedactions
@@ -26,13 +27,33 @@ import app.reseam.patch.patch
 
 private val rows = SettingsRows()
 
+/** Layout and touch are shared by Watch later, long-press menus and Add to queue. */
+internal val feedVideoActionsHookPatch = patch {
+    dependsOn(morpheOrderPatch, sharedExtensionPatch)
+
+    execute {
+        // Feed videos are Litho components and have no views of their own,
+        // so the root host of each video is found when it is laid out
+        // and the Watch later button is drawn on its overlay.
+        addInMorpheOrder(FeedComponentHostLayoutFingerprint, FeedVideoActionsPatch.onComponentHostLayout) {
+            FeedComponentHostLayoutFingerprint.after { FeedVideoActionsPatch.onComponentHostLayout(thisObject) }
+        }
+
+        // The touches of the root host decide the long press and the Watch later button.
+        // When the extension handles the touch, it is not given to the children.
+        addInMorpheOrder(FeedComponentHostTouchFingerprint, FeedVideoActionsPatch.onComponentHostTouch) {
+            FeedComponentHostTouchFingerprint.before {
+                whenTrue(FeedVideoActionsPatch.onComponentHostTouch(thisObject, param(0))) { returnTrue() }
+            }
+        }
+    }
+}
+
 @Suppress("unused")
 val feedVideoActionsPatch = patch(FEED_VIDEO_ACTIONS.title) {
     description(FEED_VIDEO_ACTIONS.summary)
     dependsOn(
-        morpheOrderPatch,
-        morpheOrderPatch,
-        sharedExtensionPatch,
+        feedVideoActionsHookPatch,
         settingsPatch,
         // Finds the video id of the menu, to learn the description of the menu button.
         downloadActionsPatch,
@@ -49,21 +70,6 @@ val feedVideoActionsPatch = patch(FEED_VIDEO_ACTIONS.title) {
     execute {
         rows.addPreference(arrayOf("PREFERENCE_SCREEN: FEED", "SETTINGS: FEED_VIDEO_ACTIONS"))
         FEED_VIDEO_ACTIONS.markIncluded()
-
-        // Feed videos are Litho components and have no views of their own,
-        // so the root host of each video is found when it is laid out
-        // and the Watch later button is drawn on its overlay.
-        addInMorpheOrder(FeedComponentHostLayoutFingerprint, FeedVideoActionsPatch.onComponentHostLayout) {
-            FeedComponentHostLayoutFingerprint.after { FeedVideoActionsPatch.onComponentHostLayout(thisObject) }
-        }
-
-        // The touches of the root host decide the long press and the Watch later button.
-        // When the extension handles the touch, it is not given to the children.
-        addInMorpheOrder(FeedComponentHostTouchFingerprint, FeedVideoActionsPatch.onComponentHostTouch) {
-            FeedComponentHostTouchFingerprint.before {
-                whenTrue(FeedVideoActionsPatch.onComponentHostTouch(thisObject, param(0))) { returnTrue() }
-            }
-        }
 
         FeedVideoActionsPatch.isPatchIncluded.target.alwaysReturn(true)
     }

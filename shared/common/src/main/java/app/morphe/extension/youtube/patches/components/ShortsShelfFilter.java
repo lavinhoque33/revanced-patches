@@ -1,5 +1,5 @@
 /*
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -18,6 +18,7 @@ import app.morphe.extension.shared.settings.BaseAppSettings;
 import org.apache.commons.lang3.StringUtils;
 
 import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
+import app.morphe.extension.shared.utils.ByteTrieSearch;
 import app.morphe.extension.shared.patches.components.ContextInterface;
 import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
@@ -56,6 +57,25 @@ public final class ShortsShelfFilter extends LazyBufferFilter {
                     hideChannel,
                     "Shorts"
             );
+
+    /**
+     * Thumbnails that are used only by Shorts. 'frame0' is a valid thumbnail for both regular videos and Shorts,
+     * but it appears these thumbnails are used only for Shorts.
+     * The same list as Morphe uses for its modern home feed layout cards (MorpheApp/morphe-patches@decc56b774).
+     */
+    private static final ByteTrieSearch shortsThumbnailSearch = new ByteTrieSearch(
+            ByteTrieSearch.convertStringsToBytes(
+                    "/frame0.jpg",
+                    "/oardefault.jpg", // Vertical orientation video.
+                    "/oar1.jpg",
+                    "/oar2.jpg",
+                    "/oar3.jpg")
+    );
+
+    /** Checks the actual thumbnail image rather than the other images in the card. */
+    public static boolean isShortsThumbnail(byte[] image) {
+        return shortsThumbnailSearch.matches(image);
+    }
 
     public ShortsShelfFilter() {
         feedGroup.addPattern(CONVERSATION_CONTEXT_FEED_IDENTIFIER);

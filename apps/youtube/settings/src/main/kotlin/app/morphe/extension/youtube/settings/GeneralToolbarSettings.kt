@@ -6,6 +6,8 @@ import app.reseam.patch.settings.Choice
 import app.reseam.patch.settings.SettingsGroup
 import app.reseam.patch.settings.TakesEffect
 import app.reseam.patch.settings.Verbatim
+import app.reseam.patch.settings.action
+import app.reseam.patch.settings.text
 import app.reseam.patch.settings.choice
 import app.reseam.patch.settings.toggle
 
@@ -118,4 +120,12 @@ object GeneralToolbarSettings : SettingsGroup(YouTubeSettingsStrings) {
         icon = PreferenceIcons.icon("revanced_hide_comments_button"))
     val hideSearchAsk by toggle(default = false, key = "morphe_hide_search_ask",
         icon = PreferenceIcons.icon("revanced_hide_toolbar_search_button"))
+    // Toolbar button order.
+    val toolbarButtonOrder by text(
+        default = "", key = "revanced_toolbar_button_order",
+    )
+    val toolbarButtonOrderDialog by action(
+        key = "revanced_toolbar_button_order_dialog",
+        icon = PreferenceIcons.icon("revanced_show_toolbar_settings_button"),
+    )
 }

@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.interaction.savetowatchlater
@@ -46,6 +47,9 @@ internal val saveToWatchLaterButtonResourcePatch = patch {
             "drawable",
             "morphe_save_to_watch_later_button.xml",
             "morphe_save_to_watch_later_button_bold.xml",
+            *listOf("fluent", "ionicons", "phosphor", "phosphor_duotone", "phosphor_fill", "phosphor_light", "sharp")
+                .flatMap { style -> listOf("morphe_save_to_watch_later_button_$style", "morphe_add_to_queue_button_$style") }
+                .map { "$it.xml" }.toTypedArray(),
         )
     }
 }

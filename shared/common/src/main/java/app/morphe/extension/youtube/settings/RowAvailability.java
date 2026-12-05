@@ -56,6 +56,7 @@ public final class RowAvailability {
             case "morphe_hide_news_menu" -> !ExploreMenuComponentsSettings.hideExploreButton.getValue();
             case "morphe_hide_playables_menu" -> !ExploreMenuComponentsSettings.hideExploreButton.getValue();
             case "morphe_hide_podcasts_menu" -> !ExploreMenuComponentsSettings.hideExploreButton.getValue();
+            case "revanced_hide_subscribed_channels_bar_names" -> !FeedSettings.hideSubscribedChannelsBar.getValue();
             case "morphe_hide_post_dislike_button" -> !FeedSettings.hidePostLikeDislikeButtons.getValue();
             case "morphe_hide_privacy_tos_footer" -> !ExploreMenuComponentsSettings.hideExploreButton.getValue();
             case "morphe_hide_shopping_menu" -> !ExploreMenuComponentsSettings.hideExploreButton.getValue();

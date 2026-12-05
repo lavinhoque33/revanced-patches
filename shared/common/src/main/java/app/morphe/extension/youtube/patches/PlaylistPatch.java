@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4324
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches;
@@ -61,8 +62,7 @@ public final class PlaylistPatch {
     private static final int DRAG_HANDLE_CONTAINER_ID = ResourceUtils.getIdentifier(
             ResourceType.ID, "drag_handle_container");
 
-    private static final int DRAG_HANDLE_DESCRIPTION_ID = ResourceUtils.getIdentifier(
-            ResourceType.STRING, "accessibility_drag_handle");
+    private static int dragHandleDescriptionId;
 
     /**
      * Accessibility text of the drag handle in the default language of the app.
@@ -130,7 +130,12 @@ public final class PlaylistPatch {
     @SuppressLint("AppBundleLocaleChanges")
     @Nullable
     private static View findDragHandle(ViewGroup host) {
-        String description = host.getResources().getString(DRAG_HANDLE_DESCRIPTION_ID);
+        if (dragHandleDescriptionId == 0) {
+            dragHandleDescriptionId = ResourceUtils.getIdentifier("accessibility_drag_handle",
+                    ResourceType.STRING, host.getContext());
+        }
+        if (dragHandleDescriptionId == 0) return null;
+        String description = host.getResources().getString(dragHandleDescriptionId);
         // The drag handle of a Litho row has the text of the default language,
         // whatever the language of the app. The locale is changed only to read this text.
         String defaultDescription = defaultDragHandleDescription;
@@ -139,7 +144,7 @@ public final class PlaylistPatch {
             Configuration configuration = new Configuration(context.getResources().getConfiguration());
             configuration.setLocale(Locale.ROOT);
             defaultDescription = context.createConfigurationContext(configuration)
-                    .getString(DRAG_HANDLE_DESCRIPTION_ID);
+                    .getString(dragHandleDescriptionId);
             defaultDragHandleDescription = defaultDescription;
         }
 

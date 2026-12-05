@@ -152,9 +152,9 @@ private fun PatchRuntime.prepareSelector(abi: MusicDrcAbi): () -> Unit {
     val lastFilter = calls.last()
     val join = lastFilter.next { where { true } }
     val jump = join.jumpSource()
-    val firstFinalSort = jump.previous {
-        invokeStatic { owner("Ljava/util/Collections"); name("sort"); params(LIST, "Ljava/util/Comparator;") }
-    }
+    val firstFinalSort = expanded.points {
+        where { methodRef?.descriptor == "Ljava/util/Collections;->sort(${LIST}Ljava/util/Comparator;)V" }
+    }.all.single { it.index == jump.index - 1 }
     check(firstFinalSort.index > calls.first().index && jump.index < lastFilter.index &&
         jump.instruction.opcode in setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32) &&
         checkNotNull(firstFinalSort.instruction.invokeRegisters)[0] ==

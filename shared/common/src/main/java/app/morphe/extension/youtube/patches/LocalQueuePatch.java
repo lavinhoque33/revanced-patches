@@ -293,6 +293,25 @@ public final class LocalQueuePatch {
     }
 
     /**
+     * Injection point for the handlers of the native Next controls, the player Next button and the Next action
+     * of the media notification. Some builds play the recommended video from the button without any navigation
+     * request, so the navigation hook does not see the press.
+     * <p>
+     * Unlike the end of a video, an explicit press is not blocked by looping or the sleep timer.
+     *
+     * @return If the next queued video was started and the native Next must be canceled.
+     */
+    @Export
+    public static boolean shouldCancelNextControl() {
+        try {
+            return isEnabled() && advance();
+        } catch (Exception ex) {
+            Logger.printException(() -> "shouldCancelNextControl failure", ex);
+            return false;
+        }
+    }
+
+    /**
      * Injection point.
      *
      * @return If the end of the video was handled by starting the next queued video.

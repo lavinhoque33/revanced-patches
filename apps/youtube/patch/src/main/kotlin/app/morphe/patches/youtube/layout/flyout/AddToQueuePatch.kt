@@ -30,6 +30,7 @@ import app.morphe.patches.youtube.video.videoid.hookVideoId
 import app.morphe.patches.youtube.video.videoid.videoIdPatch
 import app.morphe.patches.youtube.layout.playlistautoplay.navigationIntentHandlerFingerprint
 import app.morphe.patches.youtube.layout.playlistautoplay.navigationIntentWrapperClass
+import app.morphe.patches.youtube.layout.playlistautoplay.nextControlHook
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.loadvideo.loadVideoHookPatch
 import app.morphe.patches.youtube.utils.playservice.is_21_05_or_greater
@@ -120,6 +121,12 @@ val addToQueuePatch = patch(YouTubePatchStrings.addToQueue) {
                 whenTrue(LocalQueuePatch.shouldCancelNavigation(param(0).field(navigation))) { returnVoid() }
             }
         }
+
+        // The player Next button of some builds plays the recommendation without a navigation request.
+        if (nextControlHook(LocalQueuePatch.shouldCancelNextControl) == 0) {
+            log.warn("Add to queue: the Next button was not found, so it skips the local queue.")
+        }
+
         if (is_21_13_or_greater) {
             playerStatusMethod.point { opcode(Opcode.SGET_OBJECT) }.before {
                 whenTrue(LocalQueuePatch.shouldCancelPlayerEnded(param(0))) { returnVoid() }

@@ -1,3 +1,65 @@
+## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
+
+### Features
+
+* **YouTube / YouTube Music – Settings sections:** The new **Settings sections** patch, on by default, groups the
+  RVX settings into sections like YouTube's own settings: **Content**, **Playback**, **Integrations**, **App** and
+  **Miscellaneous**. Related settings get their own screens, such as **Comments**, **Captions**, **Gestures**,
+  **Appearance**, **Navigation**, **Privacy & links**, **Settings & backup** and **Advanced**, so **RVX → Player →
+  Comments** becomes **RVX → Comments**. Chapter titles inside the screens are larger and bold, and the top bar
+  has a search bar with the RVX name, plus Language and About buttons in YouTube and App info in YouTube Music. In
+  YouTube's settings the RVX row sits under its own heading with the RVX name. Every setting keeps its key, so
+  exported settings import as before, and search finds every setting in its new place. Exclude **Settings
+  sections** in Manager to keep the classic layout.
+  ([#127](https://github.com/lavinhoque33/revanced-patches/issues/127))
+* **YouTube – Feed components:** New **Hide 'Members only' videos** setting in **RVX → Feed**, off by default,
+  hides videos with the 'Members only' badge of channel memberships in the feeds, channel pages and related videos,
+  the 'Members-only videos' shelf of a channel's Home tab, and the 'Members only' chip of the channel filter bar.
+  ([#131](https://github.com/lavinhoque33/revanced-patches/issues/131))
+* **YouTube – Video action bar:** New **Show full video title** setting in **RVX → Player → Action buttons**, off
+  by default, shows a long video title below the player on two lines instead of one line that ends with an
+  ellipsis. It works with every **Video action bar layout**, applies to the next video you open without a restart,
+  and needs YouTube 20.30 or later.
+  ([#129](https://github.com/lavinhoque33/revanced-patches/issues/129),
+  [#130](https://github.com/lavinhoque33/revanced-patches/issues/130))
+* **YouTube Music – Feed:** New switches in **RVX → Feed** hide the **Keep listening**, **Live performances**,
+  **Recaps**, **Shows for you**, **Albums for you** and **'Ask for music'** shelves on Home. They are off by default,
+  need a restart and YouTube Music 7.25 or newer. The 'Ask for music' shelf is found in every language; the other
+  shelves are found by their English title.
+  ([#126](https://github.com/lavinhoque33/revanced-patches/issues/126))
+* **YouTube – Glass menus:** The dropdown of the Shorts header, the **Sort comments** menu of the comments of Shorts
+  and videos, and the other menus that open anchored to a button are glass now instead of a solid panel. The dark
+  translucent rows that YouTube draws inside a menu over a video no longer show as a dark panel on the glass. In a
+  YouTube version that opens these menus differently, patching lists a warning and they stay as they were.
+  ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
+* **YouTube / YouTube Music – Glass menus:** Menus in their own window, such as the sheets and dialogs over the
+  Shorts player, now use the live blur of the system, which blurs the playing video behind them frame by frame
+  without copying the screen, like the glass of the system. The blur follows **Allow window-level blurs** in the
+  developer options. When the system blur is off, the app blurs a copy of the screen instead of showing the solid
+  stock panel, and **Battery saver** gives a plain, readable tint with no blur and no copy of the screen. With the
+  system blur, the **Video color tint** is set once, as the menu opens, and the **Video glass update rate** applies
+  only when the app blurs a copy.
+  ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
+* **YouTube – Translations:** Updated the Japanese translation of the RVX settings: texts that were still in English
+  are now translated and error messages are reworded. Translation by riolove1.
+  ([#128](https://github.com/lavinhoque33/revanced-patches/pull/128))
+
+### Bug Fixes
+
+* **YouTube – Add to queue:** With **Premium-style queue** on, the player's **Next** button now plays the next
+  video of the queue and removes it from the queue, as when a video ends, instead of a recommended video. With an
+  empty queue, Next works as before. The Next button of the media notification does the same.
+* **YouTube – Live chat:** **Hide gift button** now also hides the Super Chat button (**$**) next to the live chat
+  message box, not only the gift button. It is in **RVX → Comments** (**RVX → Player → Comments** without
+  **Settings sections**), off by default, and takes effect after a restart.
+  ([#122](https://github.com/lavinhoque33/revanced-patches/issues/122))
+* **YouTube – Shorts:** **Hide Lens button** now hides the Lens button of a paused Short on newer YouTube versions,
+  both in the row of buttons at the top and the Lens button above the pause button, and leaves the other buttons
+  of the row. **Hide Trends button** works again there as well. Both are in **RVX → Shorts → Shorts player**.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube Music – Visual preferences icons:** The **Hide Explore shelf** row in **RVX → Feed** showed an empty
+  circle as its icon. It now shows the Explore compass, like **Hide Explore button**.
+
 ## [1.59.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.58.0...v1.59.0) (2026-12-03)
 
 ### Features
@@ -21,7 +83,7 @@
   size, YouTube). The icons follow the current light or dark theme.
   ([#118](https://github.com/lavinhoque33/revanced-patches/issues/118))
 * **YouTube – Shorts:** **Play & Pause button background opacity** is a new slider in **RVX → Shorts → Shorts player
-  components → Animation / Feedback**. It sets how dark the circle behind the icon that shows when you tap a Short
+  → Animation / Feedback**. It sets how dark the circle behind the icon that shows when you tap a Short
   is, from 0% to 100%. The default of 60% is how YouTube looks. The slider is turned off while **Hide Play & Pause
   button background** is on. **Hide Play & Pause button background** now also works on the newer YouTube versions,
   where it did nothing before, and hides only the circle: the play or pause icon still shows. Restart the app after
@@ -30,7 +92,7 @@
 * **YouTube – Shorts:** **Hide Lens button** hides only the Lens button that shows while a Short is paused, so you
   do not need to hide all paused overlay buttons for it. It is off by default.
   ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
-* **YouTube – Shorts:** A new **Menu items** list in **RVX → Shorts → Shorts player components** hides **Report**,
+* **YouTube – Shorts:** A new **Menu items** section in **RVX → Shorts → Shorts player** hides **Report**,
   **Send feedback** and **Stats for nerds** in the three-dot menu of a Short one by one. They are off by default and
   do not change the menu of the regular video player.
   ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))

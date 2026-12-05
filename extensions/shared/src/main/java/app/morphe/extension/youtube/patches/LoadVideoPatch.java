@@ -23,7 +23,6 @@ import androidx.annotation.Nullable;
 import java.lang.ref.WeakReference;
 import java.util.Objects;
 
-import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 
 /**
@@ -38,14 +37,6 @@ public final class LoadVideoPatch {
     public interface PlayerInterface {
         // Method is added during patching.
         Parcelable patch_getIntentParcelable(Intent intent);
-    }
-
-    /**
-     * Interface to deliver intents to the main activity, as {@link Activity#onNewIntent(Intent)} is protected.
-     */
-    public interface MainActivityInterface {
-        // Method is added during patching.
-        void patch_onNewIntent(Intent intent);
     }
 
     private static final String INTERNAL_MAIN_ACTIVITY =
@@ -77,28 +68,6 @@ public final class LoadVideoPatch {
         }
 
         activity.startActivity(createWatchIntent(activity, playerInterface, videoIdWithParams));
-    }
-
-    /**
-     * Starts a video by handing the watch intent to the running activity, which can be stopped, as when the app is
-     * in the background. YouTube plays a request only while its activity is started, so the patched dispatcher is
-     * told to play this one at once, see {@link BackgroundVideoStartPatch}.
-     */
-    public static boolean deliverVideoIntentInProcess(String videoId) {
-        try {
-            PlayerInterface playerInterface = playerInterfaceRef.get();
-            Activity activity = Utils.getActivity();
-            if (playerInterface == null || !(activity instanceof MainActivityInterface mainActivity)) {
-                return false;
-            }
-
-            Intent intent = createWatchIntent(activity, playerInterface, videoId);
-            BackgroundVideoStartPatch.deliverIntent(() -> mainActivity.patch_onNewIntent(intent));
-            return true;
-        } catch (Exception ex) {
-            Logger.printException(() -> "deliverVideoIntentInProcess failure", ex);
-            return false;
-        }
     }
 
     private static Intent createWatchIntent(@Nullable Activity activity,

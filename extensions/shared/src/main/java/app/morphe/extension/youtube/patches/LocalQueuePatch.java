@@ -31,7 +31,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 import app.morphe.extension.shared.requests.Requester;
@@ -89,11 +88,6 @@ public final class LocalQueuePatch {
     @GuardedBy("LOCK")
     private static final Set<String> metadataLoading = new HashSet<>();
     private static volatile long lastAdvanceTime;
-
-    /**
-     * Queued videos started in the background, until the player is seen to load them.
-     */
-    private static final List<QueuedStartCheck> pendingStartChecks = new CopyOnWriteArrayList<>();
 
     @Nullable
     private static volatile Runnable changeListener;
@@ -370,7 +364,9 @@ public final class LocalQueuePatch {
                 return false;
             }
 
-            if (!canStartPlayback() && !canDeliverInProcess()) {
+            // In the background the activity is not started, and a video opened in it never plays, so YouTube's
+            // own Next and autoplay play the next video there and the queue keeps its videos.
+            if (!canStartPlayback()) {
                 return false;
             }
 
@@ -389,106 +385,31 @@ public final class LocalQueuePatch {
     }
 
     private static boolean startNext(Item next) {
-        final boolean inBackground = !canStartPlayback();
         final boolean started = startPlayback(next.videoId);
         if (!started) {
-            restoreAtHead(next);
+            synchronized (LOCK) {
+                items.add(0, next);
+                save();
+            }
             lastAdvanceTime = 0;
-        } else if (inBackground) {
-            checkBackgroundStart(next);
         }
-
         notifyChanged();
         return started;
     }
 
-    /**
-     * Puts a video back at the start of the queue, unless the user queued it again meanwhile.
-     */
-    private static void restoreAtHead(Item item) {
-        synchronized (LOCK) {
-            load();
-            if (putBackAtHead(items, item)) {
-                save();
-            }
-        }
-    }
-
-    /**
-     * @return If the video was put at the start of the queue, which does not hold it already.
-     */
-    static boolean putBackAtHead(List<Item> queue, Item item) {
-        for (Item queued : queue) {
-            if (queued.videoId.equals(item.videoId)) {
-                return false;
-            }
-        }
-
-        queue.add(0, item);
-        return true;
-    }
-
-    /**
-     * The player drops a watch request it cannot run, and the video would be lost from the queue.
-     * A video started in the background goes back to the queue if the player does not load it.
-     */
-    private static void checkBackgroundStart(Item item) {
-        final QueuedStartCheck check = new QueuedStartCheck(item.videoId, () -> {
-            Logger.printDebug(() -> "The player did not load the queued video, back in the queue: " + item.videoId);
-            restoreAtHead(item);
-            lastAdvanceTime = 0;
-            notifyChanged();
-        });
-        pendingStartChecks.add(check);
-
-        Utils.runOnMainThreadDelayed(() -> {
-            pendingStartChecks.remove(check);
-            check.finish();
-        }, QueuedStartCheck.TIMEOUT_MILLISECONDS);
-    }
-
-    /**
-     * Injection point, called off the main thread for every player response.
-     */
-    public static void onPlayerResponseVideoId(String videoId, boolean isShortAndOpeningOrPlaying) {
-        for (QueuedStartCheck check : pendingStartChecks) {
-            if (check.onPlayerResponse(videoId)) {
-                pendingStartChecks.remove(check);
-                Logger.printDebug(() -> "The player loaded the queued video in the background: " + videoId);
-            }
-        }
-    }
-
     private static boolean canStartPlayback() {
         Activity activity = Utils.getActivity();
-        // Android blocks starting an activity from the background, so a video can only be started
-        // while the app is on screen.
+        // A video is opened in the activity, which plays it only while it is started and the app is on screen.
         return activity != null && !activity.isFinishing() && !activity.isDestroyed()
                 && activity.getWindow().getDecorView().getWindowVisibility() == View.VISIBLE
-                && LoadVideoPatch.isPlayerInterfaceAvailable();
-    }
-
-    /**
-     * Android blocks starting an activity from the background, but the running activity can still be handed the
-     * intent, if the patched player plays the request while the activity is stopped.
-     */
-    private static boolean canDeliverInProcess() {
-        Activity activity = Utils.getActivity();
-        return BackgroundVideoStartPatch.isPatchIncluded()
-                && activity != null && !activity.isFinishing() && !activity.isDestroyed()
                 && LoadVideoPatch.isPlayerInterfaceAvailable();
     }
 
     private static boolean startPlayback(String videoId) {
         try {
             if (!canStartPlayback()) {
-                if (!canDeliverInProcess()) {
-                    Logger.printDebug(() -> "Cannot start queued video, no active player interface");
-                    return false;
-                }
-
-                Logger.printDebug(() -> "Starting queued video in the background: " + videoId);
-                return LoadVideoPatch.deliverVideoIntentInProcess(videoId);
+                Logger.printDebug(() -> "Cannot start queued video, no active player interface");
+                return false;
             }
 
             Logger.printDebug(() -> "Starting queued video: " + videoId);

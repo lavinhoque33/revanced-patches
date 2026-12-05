@@ -31,6 +31,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.ViewStub;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -558,7 +559,13 @@ public class PlayerPatch {
         final boolean hideView = PlayerButtonsSettings.hidePlayerFullscreenButton.getValue();
 
         if (!hideView) {
-            if (imageView != null) styleOverlayButtonBackground(imageView);
+            if (imageView != null) {
+                if (PlayerButtonsSettings.hidePlayerControlButtonsBackground.getValue()) {
+                    keepBackgroundHidden(imageView);
+                } else {
+                    styleOverlayButtonBackground(imageView);
+                }
+            }
             return imageView;
         }
 
@@ -575,6 +582,52 @@ public class PlayerPatch {
         // to control fade in/out. Move it offscreen instead.
         imageView.setY(imageView.getY() - FULLSCREEN_HIDDEN_Y_OFFSET);
         return imageView;
+    }
+
+    /**
+     * The app gives the fullscreen button a new background after it is created,
+     * so the background is removed on every draw pass instead of once.
+     */
+    private static void keepBackgroundHidden(ImageView imageView) {
+        BackgroundRemover remover = new BackgroundRemover(imageView);
+        imageView.addOnAttachStateChangeListener(remover);
+
+        // The attach callback is not sent for a view that is already attached.
+        if (imageView.isAttachedToWindow()) {
+            remover.onViewAttachedToWindow(imageView);
+        }
+    }
+
+    private static final class BackgroundRemover
+            implements ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+        private final ImageView imageView;
+        private ViewTreeObserver observer;
+
+        BackgroundRemover(ImageView imageView) {
+            this.imageView = imageView;
+        }
+
+        @Override
+        public boolean onPreDraw() {
+            if (imageView.getBackground() != null) {
+                imageView.setBackground(null);
+            }
+            return true;
+        }
+
+        @Override
+        public void onViewAttachedToWindow(@NonNull View view) {
+            observer = view.getViewTreeObserver();
+            observer.addOnPreDrawListener(this);
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(@NonNull View view) {
+            if (observer != null && observer.isAlive()) {
+                observer.removeOnPreDrawListener(this);
+            }
+            observer = null;
+        }
     }
 
     @Export
@@ -1402,8 +1455,6 @@ public class PlayerPatch {
         );
     }
 
-    private static final int timestampClickListenerTag =
-            ResourceUtils.getStringIdentifier("revanced_replace_time_stamp_action_title");
 
     /**
      * Retains YouTube's remaining-time action before the timestamp menu replaces it.
@@ -1411,17 +1462,8 @@ public class PlayerPatch {
      */
     @Export
     public static void setTimestampClickListener(View view, View.OnClickListener original) {
-        if (original == null
-                || !PlayerSeekbarSettings.appendTimeStampInformation.getValue()
-                || !PlayerSeekbarSettings.replaceTimeStampAction.getValue()) {
-            view.setTag(timestampClickListenerTag, null);
-            view.setOnClickListener(original);
-            return;
-        }
-
-        TimestampClickListener listener = new TimestampClickListener(view, original);
-        view.setTag(timestampClickListenerTag, listener);
-        view.setOnClickListener(listener);
+        TimestampClickListener.bind(view, original, PlayerSeekbarSettings.appendTimeStampInformation.getValue()
+                && PlayerSeekbarSettings.replaceTimeStampAction.getValue());
     }
 
     @Export
@@ -1443,7 +1485,8 @@ public class PlayerPatch {
             // Some player layouts nest timestamps_inner_container inside the native
             // timestamps_container. Bind the tapped parent to the ancestor's action.
             View nativeContainer = containerView;
-            while (!(nativeContainer.getTag(timestampClickListenerTag) instanceof TimestampClickListener listener)) {
+            TimestampClickListener listener;
+            while ((listener = TimestampClickListener.find(nativeContainer)) == null) {
                 if (!(nativeContainer.getParent() instanceof View parent)) return;
                 nativeContainer = parent;
             }
@@ -1458,7 +1501,29 @@ public class PlayerPatch {
      * and invokes YouTube's original action to toggle elapsed and remaining time.
      * The listener survives timestamp refreshes so they cannot reset a pending tap.
      */
-    private static final class TimestampClickListener implements View.OnClickListener {
+    static final class TimestampClickListener implements View.OnClickListener {
+        // Main-thread view callbacks only. Weak values also avoid retaining a native listener's view graph.
+        private static final Map<View, WeakReference<TimestampClickListener>> listeners = new WeakHashMap<>();
+
+        static void bind(View view, View.OnClickListener original, boolean enabled) {
+            if (original == null || !enabled) {
+                listeners.remove(view);
+                view.setOnClickListener(original);
+                return;
+            }
+
+            TimestampClickListener listener = new TimestampClickListener(view, original);
+            listeners.put(view, new WeakReference<>(listener));
+            view.setOnClickListener(listener);
+        }
+
+        @Nullable
+        static TimestampClickListener find(View view) {
+            WeakReference<TimestampClickListener> reference = listeners.get(view);
+            return reference == null ? null : reference.get();
+        }
+
+
         private final View.OnClickListener original;
         private final WeakReference<View> nativeView;
         private Runnable pendingClick;

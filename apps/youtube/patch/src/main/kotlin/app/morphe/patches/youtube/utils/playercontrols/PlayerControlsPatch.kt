@@ -65,6 +65,7 @@ import app.reseam.patch.points
 import app.reseam.patch.resourceRef
 
 private const val PLAYER_VIDEO_HEADING = "player_video_heading"
+private const val MUSIC_APP_DEEPLINK_BUTTON = "music_app_deeplink_button"
 
 /** Ids of the top controls added so far, each placed to the start of the one before. */
 private val topControlEnds = RunList<String>()
@@ -109,7 +110,6 @@ private fun PatchRuntime.insertTopControl(resourceDirectoryName: String, startEl
     )
 
     fun id(element: String) = resources.id("id", element.substringAfter('/'))!!
-    val insertElementId = id(topControlEnds.values.lastOrNull() ?: PLAYER_VIDEO_HEADING)
     val androidLayoutToStartOf = "android:layout_toStartOf"
 
     XmlDocument.compile(hostingResource).use { source ->
@@ -117,7 +117,11 @@ private fun PatchRuntime.insertTopControl(resourceDirectoryName: String, startEl
             val host = findByTag("RelativeLayout").first()
             source.findByTag("RelativeLayout").first().children.forEach { host.appendChild(adopt(it)) }
 
-            val insertElement = root.withId(insertElementId)!!
+            // YouTube reconnects the title to the Music button after inflation. Start the added
+            // chain there so the title remains constrained when native code rewrites it.
+            val insertElement = topControlEnds.values.lastOrNull()?.let { root.withId(id(it)) }
+                ?: resources.id("id", MUSIC_APP_DEEPLINK_BUTTON)?.let { root.withId(it) }
+                ?: root.withId(id(PLAYER_VIDEO_HEADING))!!
             val endElement = root.withId(id(endElementId))!!
             val insertElementLayoutToStartOf = resourceRef(insertElement[androidLayoutToStartOf]!!)!!
 

@@ -49,7 +49,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.utils.Logger;
-import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.shared.patches.components.LazyBufferFilter;
@@ -58,6 +57,7 @@ import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.youtube.shared.VideoInformation;
+import app.morphe.extension.youtube.utils.ThemeUtils;
 import app.morphe.extension.youtube.shared.EngagementPanel;
 
 /**
@@ -85,9 +85,6 @@ public final class CommentsSearchFilter extends LazyBufferFilter {
             "post-comments-",
             "shorts-comments-panel"
     };
-
-    private static final int ID_CLOSE_BUTTON =
-            ResourceUtils.getIdentifier(ResourceType.ID, "close_button");
 
     /**
      * Words and phrases of the search, all of which a comment must contain, or empty if not searching.
@@ -475,32 +472,45 @@ public final class CommentsSearchFilter extends LazyBufferFilter {
 
     /**
      * Injection point.
-     * Called on the main thread when the header of an engagement panel is shown.
+     * Called on the main thread for every engagement-panel header, including panels without a subheader.
      */
     @Export
-    public static void onPanelSubheaderShown(View subheader) {
-        if (subheader == null || !PlayerButtonsSettings.searchComments.getValue() || ID_CLOSE_BUTTON == 0) {
+    public static void onPanelHeaderBound(@Nullable View closeButton) {
+        if (closeButton == null || !(closeButton.getParent() instanceof ViewGroup header)) {
             return;
         }
 
-        // The panel is opened after its header is set up.
-        subheader.post(() -> {
+        // A recycled header must not keep the old panel's button while its new identity is being set.
+        View searchButton = header.findViewWithTag(SEARCH_BUTTON_TAG);
+        if (searchButton != null) {
+            searchButton.setVisibility(View.GONE);
+        }
+
+        if (!PlayerButtonsSettings.searchComments.getValue()) {
+            return;
+        }
+
+        // The panel is opened after its header is set up. Read the current ID when this runs,
+        // not the old ID at bind time, including when another panel replaces it before dispatch.
+        header.post(() -> {
             try {
-                updateSearchButton(subheader);
+                updateSearchButton(header, closeButton);
             } catch (Exception ex) {
                 Logger.printException(() -> "updateSearchButton failure", ex);
             }
         });
     }
 
-    private static void updateSearchButton(View subheader) {
-        View closeButton = findCloseButton(subheader);
-        if (closeButton == null || !(closeButton.getParent() instanceof ViewGroup header)) {
-            Logger.printDebug(() -> "Panel close button not found");
+    private static void updateSearchButton(ViewGroup header, View closeButton) {
+        View searchButton = header.findViewWithTag(SEARCH_BUTTON_TAG);
+        if (!PlayerButtonsSettings.searchComments.getValue()
+                || !isCommentsPanel(EngagementPanel.getLastOpenedPanelId())) {
+            if (searchButton != null) {
+                searchButton.setVisibility(View.GONE);
+            }
             return;
         }
 
-        View searchButton = header.findViewWithTag(SEARCH_BUTTON_TAG);
         if (searchButton == null) {
             searchButton = createSearchButton(header, closeButton);
             if (searchButton == null) {
@@ -508,27 +518,15 @@ public final class CommentsSearchFilter extends LazyBufferFilter {
             }
         }
 
-        final boolean isCommentsPanel = StringUtils.startsWithAny(EngagementPanel.getLastOpenedPanelId(), COMMENTS_PANEL_ID_PREFIXES);
-        searchButton.setVisibility(isCommentsPanel ? View.VISIBLE : View.GONE);
-        if (isCommentsPanel) {
-            updateSearchButtonIcon(searchButton);
-        }
+        searchButton.setVisibility(View.VISIBLE);
+        updateSearchButtonIcon(searchButton);
     }
 
     /**
-     * The header of the panel holds the close button, and the subheader is below it.
+     * Replies intentionally retain their native header: only top-level comments can be searched.
      */
-    @Nullable
-    private static View findCloseButton(View subheader) {
-        ViewParent parent = subheader.getParent();
-        while (parent instanceof ViewGroup group) {
-            View closeButton = group.findViewById(ID_CLOSE_BUTTON);
-            if (closeButton != null) {
-                return closeButton;
-            }
-            parent = group.getParent();
-        }
-        return null;
+    static boolean isCommentsPanel(@Nullable String panelId) {
+        return StringUtils.startsWithAny(panelId, COMMENTS_PANEL_ID_PREFIXES);
     }
 
     @Nullable
@@ -577,7 +575,12 @@ public final class CommentsSearchFilter extends LazyBufferFilter {
     @Nullable
     private static Drawable getSearchButtonIcon(boolean active) {
         String iconName = active ? "morphe_search_comments_button_active" : "morphe_search_comments_button";
-        return ResourceUtils.getDrawable(USE_BOLD_ICONS ? iconName + "_bold" : iconName);
+        Drawable icon = ResourceUtils.getDrawable(USE_BOLD_ICONS ? iconName + "_bold" : iconName);
+        if (icon != null) {
+            icon = icon.mutate();
+            icon.setTint(ThemeUtils.getAppForegroundColor());
+        }
+        return icon;
     }
 
     /**

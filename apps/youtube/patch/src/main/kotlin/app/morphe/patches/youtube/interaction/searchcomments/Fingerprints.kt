@@ -34,12 +34,16 @@ private val panelSubheader
 /**
  * Sets up the header of an engagement panel, such as the comments panel.
  */
-internal val PanelSubheaderFingerprint = method("PanelSubheaderFingerprint") {
+private val PanelSubheaderFingerprint = method("PanelSubheaderFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.STATIC)
     returns("V")
     literals(panelHeader, closeButton, panelSubheader)
     calls { name("removeAllViews") }
 }
+
+internal val PanelCloseButton = PanelSubheaderFingerprint.point { literal(closeButton) }
+    .next { invokeVirtual { name("findViewById") } }
+    .next { resultOf("Landroid/view/View;") }
 
 /**
  * A method of the controller of a section list, such as the list of the comments panel.

@@ -9,7 +9,6 @@ package app.morphe.patches.youtube.interaction.searchcomments
 
 import app.morphe.extension.youtube.patches.components.bindings.CommentsSearchFilter
 import app.morphe.extension.youtube.patches.components.bindings.SectionListAccess
-import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.litho.addLithoFilter
 import app.morphe.patches.shared.mapping.resourceMappingPatch
@@ -31,7 +30,6 @@ import app.reseam.patch.before
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.field
 import app.reseam.patch.patch
-import app.reseam.patch.points
 
 private val rows = SettingsRows()
 
@@ -79,11 +77,8 @@ val searchCommentsPatch = patch(SEARCH_COMMENTS.title) {
         addLithoFilter(CommentsSearchFilter.descriptor)
 
         // The search button is added next to the close button of the comments panel.
-        addInMorpheOrder(PanelSubheaderFingerprint, CommentsSearchFilter.onPanelSubheaderShown, prepends = true) {
-            PanelSubheaderFingerprint.points { invokeVirtual { name("removeAllViews") } }.all.last()
-                .next { invokeVirtual { name("setVisibility") } }
-                .captureArgumentAs("subheader", 0)
-                .after { CommentsSearchFilter.onPanelSubheaderShown(capture("subheader")) }
+        PanelCloseButton.captureAs("closeButton", "Landroid/view/View;").after {
+            CommentsSearchFilter.onPanelHeaderBound(capture("closeButton"))
         }
 
         // The comments are reloaded after a search, as when the sort order is changed,

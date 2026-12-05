@@ -27,10 +27,10 @@
   need a restart and YouTube Music 7.25 or newer. The 'Ask for music' shelf is found in every language; the other
   shelves are found by their English title.
   ([#126](https://github.com/lavinhoque33/revanced-patches/issues/126))
-* **YouTube – Glass menus:** The dropdown of the Shorts header and the other menus that open anchored to a button
-  are glass now instead of a solid panel. The dark translucent rows that YouTube draws inside a menu over a video no
-  longer show as a dark panel on the glass. In a YouTube version that opens these menus differently, patching lists
-  a warning and they stay as they were.
+* **YouTube – Glass menus:** The dropdown of the Shorts header, the **Sort comments** menu of the comments of Shorts
+  and videos, and the other menus that open anchored to a button are glass now instead of a solid panel. The dark
+  translucent rows that YouTube draws inside a menu over a video no longer show as a dark panel on the glass. In a
+  YouTube version that opens these menus differently, patching lists a warning and they stay as they were.
   ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
 * **YouTube / YouTube Music – Glass menus:** Menus in their own window, such as the sheets and dialogs over the
   Shorts player, now use the live blur of the system, which blurs the playing video behind them frame by frame

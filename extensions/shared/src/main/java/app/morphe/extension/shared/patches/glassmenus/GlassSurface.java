@@ -186,6 +186,24 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         return findPopupPanel(list, false);
     }
 
+    /**
+     * The panel of a popup that is a menu for certain, around its list. Its fill can be the popup color of the
+     * platform, which is none of the colors that the app gives to its menus, so the opaque fill of its wrapper or
+     * of its list is the panel before a recognized one. The rows of the list are never candidates.
+     */
+    @Nullable
+    static View findMenuPopupPanel(View list) {
+        if (list.getParent() instanceof View wrapper && isOpaqueFill(wrapper)) return wrapper;
+
+        if (isOpaqueFill(list)) return list;
+
+        return findListPopupPanel(list);
+    }
+
+    private static boolean isOpaqueFill(View candidate) {
+        return Color.alpha(SolidColors.colorOf(candidate.getBackground())) >= 0xF0;
+    }
+
     @Nullable
     private static View findPopupPanel(View content, boolean scanChildren) {
         Context context = content.getContext();

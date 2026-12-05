@@ -267,13 +267,27 @@ public final class GlassMenusPatch {
     }
 
     public static void onPopupWindow(@Nullable PopupWindow popup) {
+        attachPopupWindow(popup, false);
+    }
+
+    /**
+     * Injection point (YouTube only): the popup window of a menu that is known to be one, such as the Sort menu of
+     * the comments, after it is shown. Its fill can be the popup color of the platform instead of a color that the
+     * app gives to its menus.
+     */
+    public static void onMenuPopupWindow(@Nullable PopupWindow popup) {
+        attachPopupWindow(popup, true);
+    }
+
+    private static void attachPopupWindow(@Nullable PopupWindow popup, boolean knownMenu) {
         if (popup == null || !isEnabled() || !popup.isShowing()) return;
 
         try {
             View content = popup.getContentView();
             if (content != null) {
-                // showAtLocation has built the framework wrapper, but the first traversal has not drawn.
-                View panel = GlassSurface.findPopupPanel(content);
+                // The popup is shown, so the framework wrapper exists, but the first traversal has not drawn.
+                View panel = knownMenu
+                        ? GlassSurface.findMenuPopupPanel(content) : GlassSurface.findPopupPanel(content);
                 if (panel != null) GlassSurface.apply(panel, panel, null, null, GlassSurface.Shape.POPUP, false);
             }
         } catch (RuntimeException ex) {

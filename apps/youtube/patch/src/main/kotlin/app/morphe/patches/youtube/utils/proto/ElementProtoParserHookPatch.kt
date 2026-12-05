@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04.
+// Modified by lavinhoque33, 2026-12-05.
 
 /*
  * Copyright 2026 Morphe.
@@ -46,6 +46,7 @@ private val morpheOrder = listOf(
     AdsFilter.hidePremiumPromotionCard,
     CommentsFilter.onCommentsLoaded,
     FeedComponentsFilter.hidePageHeaderButtons,
+    FeedComponentsFilter.hideMembersOnlyChip,
     LayoutComponentsFilter.setPostButtons,
     PlayerPatch.hideNativeBottomSheetHeader,
     AdvancedVideoQualityMenuPatch.openQualityMenuOfPlayer,

@@ -1081,6 +1081,8 @@ Keywords can be any text shown in video titles. @UserName keyword hides all cont
     <string name="hide_medical_panel_summary">Medical panels are hidden</string>
     <string name="hide_medical_panel_summary_off">"Medical panels are shown"</string>
     <string name="hide_medical_panel_summary_on">"Medical panels are hidden"</string>
+    <string name="hide_members_only_videos">Hide \'Members only\' videos</string>
+    <string name="hide_members_only_videos_summary">Hides videos with the \'Members only\' badge of channel memberships in the feeds, channel pages and related videos, and the \'Members only\' chip of the channel filter bar</string>
     <string name="hide_members_shelf">Hide members shelf</string>
     <string name="hide_members_shelf_summary">Members shelf is hidden</string>
     <string name="hide_members_shelf_summary_off">"Members shelf is shown"</string>

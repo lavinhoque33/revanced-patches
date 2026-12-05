@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04
+// Modified by lavinhoque33, 2026-12-05.
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Vector
@@ -4222,6 +4222,7 @@ object PreferenceIcons {
     "morphe_hide_aislist_attribution" to "about_key",
     "morphe_hide_comments_gifs_and_images" to "revanced_hide_image_shelf",
     "morphe_hide_live_chat_gift_animation_and_cards" to "morphe_hide_live_chat_gift_button",
+    "morphe_hide_members_only_videos" to "revanced_hide_members_shelf",
     "morphe_hide_seekbar_thumbnail_preview_border" to "morphe_seekbar_thumbnail_preview",
     "morphe_light_theme_custom_color" to "morphe_light_theme",
     "morphe_live_chat_translate" to "live_chat_key",

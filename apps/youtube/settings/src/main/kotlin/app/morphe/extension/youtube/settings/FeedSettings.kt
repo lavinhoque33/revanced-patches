@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04.
+// Modified by lavinhoque33, 2026-12-05.
 
 package app.morphe.extension.youtube.settings
 
@@ -108,6 +108,13 @@ object FeedSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = false,
             key = "morphe_hide_live_streams",
             takesEffect = TakesEffect.IMMEDIATELY,
+        )
+    val hideMembersOnlyVideos by
+        toggle(
+            default = false,
+            key = "morphe_hide_members_only_videos",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_hide_members_shelf"),
         )
     val hideMixPlaylists by
         toggle(

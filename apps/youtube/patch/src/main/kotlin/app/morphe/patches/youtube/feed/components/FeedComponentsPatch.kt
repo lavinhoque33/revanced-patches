@@ -12,6 +12,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
+ * Modified by lavinhoque33, 2026-12-05.
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
  */
@@ -114,6 +115,7 @@ val feedComponentsPatch = patch(HIDE_FEED_COMPONENTS.title) {
 
     execute {
         hookElement(FeedComponentsFilter.hidePageHeaderButtons)
+        hookElement(FeedComponentsFilter.hideMembersOnlyChip)
 
 
         // region patch for hide carousel shelf, subscriptions channel section, latest videos button

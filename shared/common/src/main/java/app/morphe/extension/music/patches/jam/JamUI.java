@@ -223,6 +223,7 @@ public final class JamUI {
         return Utils.getActivity();
     }
 
+    @Export
     public static boolean enabled() {
         return ENABLED;
     }

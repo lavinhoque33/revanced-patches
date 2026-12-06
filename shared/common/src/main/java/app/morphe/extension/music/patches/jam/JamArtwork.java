@@ -12,6 +12,7 @@
 package app.morphe.extension.music.patches.jam;
 
 
+import app.reseam.runtime.Export;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
@@ -60,6 +61,7 @@ public final class JamArtwork {
         );
     }
 
+    @Export
     @SuppressWarnings("unused")
     public static Bitmap choose(ImageView view, Bitmap local) {
         if (!JamUI.enabled()) return local;

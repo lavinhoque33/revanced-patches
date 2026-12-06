@@ -24,6 +24,8 @@ import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
 import app.morphe.patches.music.video.information.videoInformationPatch
 import app.morphe.patches.shared.mainactivity.injectOnCreateMethodCall
+import app.morphe.patches.shared.mapping.resourceMappingPatch
+import app.morphe.patches.shared.morpheOrderPatch
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.PointTarget
 import app.reseam.patch.XmlElement
@@ -45,13 +47,15 @@ private const val TYPED_ARRAY = "Landroid/content/res/TypedArray;"
 private const val PEEK_HEIGHT_ATTRIBUTE = 3L
 
 private val rows = SettingsRows()
+private var installed = false
 
 /**
  * Lets nearby devices share one queue through the Jam Layer companion app.
  *
  * Install only: it declares the bridge service and the companion package in the manifest and adds the
  * Jam bar to the player layout, so a mounted patch run skips it whole instead of half-installing it.
- * The native queue it routes is shared with other patches through [nativeQueueBridgePatch].
+ * The native queue it routes is shared with other patches through [nativeQueueBridgePatch]. Playback routing, the time
+ * bar, palette, artwork, labels and the autoplay section follow the shared session through [installJamUi].
  */
 @Suppress("unused")
 val jamQueueSharingPatch = patch(MusicPatchStrings.jamQueueSharing) {
@@ -64,11 +68,14 @@ val jamQueueSharingPatch = patch(MusicPatchStrings.jamQueueSharing) {
         mainActivityResolvePatch,
         videoInformationPatch,
         versionCheckPatch,
+        resourceMappingPatch,
+        morpheOrderPatch,
     )
 
     settings(musicSettings) { rows.sections() }
 
     execute {
+        installed = false
         if (!is_9_00_or_greater) return@execute log.warn(VERSION_WARNING)
 
         val queue = nativeQueue ?: return@execute log.warn(
@@ -77,31 +84,45 @@ val jamQueueSharingPatch = patch(MusicPatchStrings.jamQueueSharing) {
         val jamQueue = try {
             resolveJamQueue(queue)
         } catch (error: Exception) {
-            val reason = "${error.message} (${error.resolverLine()})"
-            return@execute log.warn("Jam queue sharing could not resolve the queue: $reason. Skipping.")
+            return@execute log.warn("Jam queue sharing could not resolve the queue: ${error.describe()}. Skipping.")
+        }
+        val ui = try {
+            resolveJamUi(queue)
+        } catch (error: Exception) {
+            val reason = error.describe()
+            return@execute log.warn("Jam queue sharing could not resolve the playback UI: $reason. Skipping.")
         }
         val peekHeight = resolvePeekHeight()
             ?: return@execute log.warn("Jam queue sharing could not find the bottom sheet peek height. Skipping.")
 
         installJamQueue(queue, jamQueue)
         installJamRow(queue)
+        installJamUi(ui, queue.currentItem.accessor)
         installPeekHeight(peekHeight)
         addJamManifestEntries()
         addJamBar()
-        injectOnCreateMethodCall(JamUI.install)
         addJamRows()
+        installed = true
+    }
+
+    // Registered once the patch has applied, so a patch that skipped or rolled back leaves no call behind.
+    afterDependents {
+        if (installed) injectOnCreateMethodCall(JamUI.install)
     }
 }
 
 /** Where in the queue resolvers the failure happened, so a warning from an unknown app version is actionable. */
 private fun Throwable.resolverLine(): String {
-    val frames = stackTrace.filter { it.fileName == "JamQueue.kt" }
+    val frames = stackTrace.filter { it.fileName in RESOLVER_FILES }
     if (frames.isEmpty()) return "unknown location"
 
     return frames.take(MAX_RESOLVER_FRAMES).joinToString(" < ") { "${it.methodName}:${it.lineNumber}" }
 }
 
 private const val MAX_RESOLVER_FRAMES = 3
+private val RESOLVER_FILES = setOf("JamQueue.kt", "JamUiAbi.kt")
+
+private fun Throwable.describe() = "$message (${resolverLine()})"
 
 private fun PatchRuntime.addJamManifestEntries() = manifest.edit {
     val manifestRoot = root

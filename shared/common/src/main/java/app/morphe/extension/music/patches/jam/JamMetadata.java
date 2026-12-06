@@ -12,6 +12,7 @@
 package app.morphe.extension.music.patches.jam;
 
 
+import app.reseam.runtime.Export;
 import android.text.TextUtils;
 import android.widget.TextView;
 import java.util.ArrayList;
@@ -36,12 +37,10 @@ public final class JamMetadata {
 
     private JamMetadata() {}
 
-    /** Replaces only setText calls inside the fingerprinted native player presenter. */
-    public static void setText(TextView view, CharSequence text) {
-        if (!JamUI.enabled()) {
-            view.setText(text);
-            return;
-        }
+    /** Picks the text the native player presenter's setText call writes: the host's, while mirroring. */
+    @Export
+    public static CharSequence choose(TextView view, CharSequence text) {
+        if (!JamUI.enabled()) return text;
 
         Label label = labels.get(view);
         if (label == null) {
@@ -60,16 +59,14 @@ public final class JamMetadata {
                 labels.put(view, label);
             }
         }
-        if (label == null) {
-            view.setText(text);
-            return;
-        }
+        if (label == null) return text;
+
         // Participant native rebinds may themselves contain mirrored data. Retain
         // the last local value until leaving triggers a fresh native rebind.
         if (!JamMirror.active()) label.local = TextUtils.stringOrSpannedString(
             text
         );
-        view.setText(value(label));
+        return value(label);
     }
 
     private static CharSequence value(Label label) {

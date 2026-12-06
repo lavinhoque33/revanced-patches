@@ -9,6 +9,7 @@
 package app.morphe.extension.music.patches.jam;
 
 
+import app.reseam.runtime.Export;
 import android.view.View;
 import app.morphe.extension.shared.utils.Logger;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ public final class JamPlayerState {
 
     private JamPlayerState() {}
 
+    @Export
     @SuppressWarnings("unused")
     public static Object model(Icon icon, Object local) {
         if (!JamUI.enabled()) return local;

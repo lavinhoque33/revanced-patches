@@ -58,10 +58,12 @@ public final class JamPlayback {
         dialog = false;
     }
 
+    @Export
     public static void capture(Router value) {
         router = new WeakReference<>(value);
     }
 
+    @Export
     @SuppressWarnings("unused")
     public static void observe(NowUi value) {
         if (!JamUI.enabled()) return;
@@ -69,6 +71,7 @@ public final class JamPlayback {
         if (views.add(value) && JamMirror.active()) refresh();
     }
 
+    @Export
     @SuppressWarnings("unused")
     public static Object chooseItem(Object local) {
         Object host = JamMirror.now();
@@ -104,6 +107,7 @@ public final class JamPlayback {
         return JamUI.participant();
     }
 
+    @Export
     @SuppressWarnings("unused")
     public static boolean offer(
             Router owner,

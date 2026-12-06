@@ -12,6 +12,7 @@
 package app.morphe.extension.music.patches.jam;
 
 
+import app.reseam.runtime.Export;
 import android.graphics.Bitmap;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
@@ -34,7 +35,20 @@ public final class JamPalette {
     private static Bitmap artwork;
     private static Object palette;
     private static long generation;
+    private static volatile Object extractor;
 
+    /** Keeps the app's palette extractor when the palette source does not retain one itself. */
+    @Export
+    public static void captureExtractor(Object value) {
+        extractor = value;
+    }
+
+    @Export
+    public static Object capturedExtractor() {
+        return extractor;
+    }
+
+    @Export
     @SuppressWarnings("unused")
     public static boolean intercept(Source value) {
         if (!JamUI.enabled()) return false;

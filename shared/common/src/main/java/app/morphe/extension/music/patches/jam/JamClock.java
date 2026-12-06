@@ -12,6 +12,7 @@
 package app.morphe.extension.music.patches.jam;
 
 
+import app.reseam.runtime.Export;
 import static app.morphe.extension.music.patches.jam.JamStrings.STRINGS;
 
 import android.app.Activity;
@@ -80,6 +81,7 @@ public final class JamClock {
     private static final String generation = UUID.randomUUID().toString();
     private static long serial;
 
+    @Export
     @SuppressWarnings("unused")
     public static void capture(MediaSession session) {
         if (!JamUI.enabled()) return;
@@ -415,6 +417,7 @@ public final class JamClock {
         }
     }
 
+    @Export
     @SuppressWarnings("unused")
     public static Object model(Object view, Object local) {
         if (!JamUI.enabled()) return local;
@@ -465,6 +468,7 @@ public final class JamClock {
         // update that bar. Weak keys release detached views without a session reset.
     }
 
+    @Export
     @SuppressWarnings("unused")
     public static boolean offerSeek(long target) {
         if (!JamMirror.active()) return false;

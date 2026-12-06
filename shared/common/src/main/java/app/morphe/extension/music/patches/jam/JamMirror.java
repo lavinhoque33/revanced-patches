@@ -41,6 +41,7 @@ public final class JamMirror {
     private static final Set<AutoplayUi> autoplayViews =
             Collections.newSetFromMap(new WeakHashMap<>());
 
+    @Export
     @SuppressWarnings("unused")
     public static void autoplayUi(AutoplayUi view) {
         if (!JamUI.enabled()) return;
@@ -210,6 +211,7 @@ public final class JamMirror {
         );
     }
 
+    @Export
     public static Object now() {
         NativeQueueList list = mirror;
         int index = current;

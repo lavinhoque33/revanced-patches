@@ -437,7 +437,6 @@
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"推理强度"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"注音提示 (假名)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>：已连接！（<xliff:g id="arg2">%2$s</xliff:g>）"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>：连接失败。请检查设置。"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"设置不完整或被提供商拒绝"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"基础 URL 必须以 http:// 或 https:// 开头"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">"正在验证连接…"</string>

@@ -403,6 +403,8 @@ Limitations: SponsorBlock segments are not shown in the seekbar"</string>
     <string name="lyrics_miniplayer">Show Miniplayer Lyrics</string>
     <string name="lyrics_offset_ms">Timing offset</string>
     <string name="lyrics_offset_ms_summary">Synced lyrics follow playback. If they drift, adjust the timing offset. Shift synced lyrics forwards or backwards. Use a positive value if the lyrics run ahead of the song</string>
+    <string name="lyrics_player_live">Show live lyrics below track title</string>
+    <string name="lyrics_player_live_summary">Shows the line being sung below the song title and artist in the player, following the translation and romanization modes of the lyrics panel. Tap it to open the lyrics. It is hidden while lyrics load, for tracks without synced lyrics and while the lyrics panel is open</string>
     <string name="lyrics_quicklrc_enabled">QuickLRC</string>
     <string name="lyrics_relax_scroll">Relaxed scrolling</string>
     <string name="lyrics_relax_scroll_summary">Slows down the lyric scroll animation and keeps inactive lines full size</string>
@@ -542,7 +544,7 @@ Limitations: SponsorBlock segments are not shown in the seekbar"</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"Reasoning effort"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"Ruby Prompt (Kana)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: Connected! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: Connection failed. Check the settings"</string>
+    <string name="morphe_music_lyrics_ai_config_status_failed_reason">"Connection failed: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"Settings incomplete or rejected by the provider"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"Base URL must start with http:// or https://"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">"Validating connection…"</string>

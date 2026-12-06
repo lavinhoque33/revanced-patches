@@ -465,7 +465,6 @@
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"Рівень міркування"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"Запит Ruby (кана)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: підключено! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: не вдалося підключитися. Перевірте налаштування"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"Налаштування неповні або відхилені постачальником"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"Базова URL-адреса має починатися з http:// або https://"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">"Перевірка з\'єднання…"</string>

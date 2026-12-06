@@ -466,7 +466,6 @@ Limitações: segmentos de patrocinadores não são exibidos na barra de busca"<
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"Esforço de raciocínio"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"Prompt Ruby (Kana)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: Conectado! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: Falha na conexão. Verifique as configurações"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"Configurações incompletas ou rejeitadas pelo provedor"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"A URL base deve começar com http:// ou https://"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">"Validando conexão…"</string>

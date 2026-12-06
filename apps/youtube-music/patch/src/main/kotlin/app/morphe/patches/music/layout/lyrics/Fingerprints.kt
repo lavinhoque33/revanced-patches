@@ -4,6 +4,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4722
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.patches.music.layout.lyrics
@@ -171,3 +172,15 @@ internal fun tabModelConstructorFingerprintMatch0(tabModelType: String, tabRende
         opcode(Opcode.IPUT_OBJECT)
         field { owner(tabModelType) }
     }
+
+/** Explicit playback controls keep the lyrics clock in sync before MediaSession reports the change. */
+internal val LyricsPauseVideoFingerprint = method("LyricsPauseVideoFingerprint") {
+    returns("V")
+    stringsStartingWith("MedialibPlayer.pauseVideo()")
+}
+
+internal val LyricsPlayVideoFingerprint = method("LyricsPlayVideoFingerprint") {
+    returns("V")
+    stringsContaining("playVideo")
+    stringsStartingWith("MedialibPlayer.playVideo()")
+}

@@ -468,7 +468,6 @@ Keterbatasan: Segmen SponsorBlock tidak ditampilkan di seekbar"</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"Upaya penalaran"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"Prompt Ruby (Kana)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: Terhubung! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: Koneksi gagal. Periksa pengaturan"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"Pengaturan tidak lengkap atau ditolak oleh penyedia"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"URL dasar harus diawali dengan http:// atau https://"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">Memvalidasi koneksi…</string>

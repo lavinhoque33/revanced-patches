@@ -457,7 +457,6 @@
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"推理努力程度"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"Ruby 提示詞 (假名)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>：已連接！（<xliff:g id="arg2">%2$s</xliff:g>）"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>：連線失敗。請檢查設定。"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"設置不完整或被提供者拒絕"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"Base URL 必須以 http:// 或 https:// 開頭"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">"正在驗證連線…"</string>

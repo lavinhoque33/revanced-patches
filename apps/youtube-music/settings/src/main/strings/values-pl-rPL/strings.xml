@@ -469,7 +469,6 @@ Użyj wartości dodatniej, jeśli teksty wyprzedzają utwór</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"Poziom rozumowania"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"Polecenie Ruby (Kana)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: Połączono! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: Połączenie nie powiodło się. Sprawdź ustawienia"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"Ustawienia są niekompletne lub zostały odrzucone przez dostawcę"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"Bazowy adres musi zaczynać się od http:// lub https://"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">Weryfikacja połączenia…</string>

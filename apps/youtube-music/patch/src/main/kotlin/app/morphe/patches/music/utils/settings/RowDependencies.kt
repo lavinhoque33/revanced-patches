@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-05
 
 package app.morphe.patches.music.utils.settings
 
@@ -81,6 +81,7 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(LyricsSettings.lyricsMediasession, LyricsSettings.lyricsEnabled)
     enabledWhile(LyricsSettings.lyricsMiniplayer, LyricsSettings.lyricsEnabled)
     enabledWhile(LyricsSettings.lyricsOffsetMs, LyricsSettings.lyricsEnabled)
+    enabledWhile(LyricsSettings.lyricsPlayerLive, LyricsSettings.lyricsEnabled)
     enabledWhile(LyricsSettings.lyricsRomanize, LyricsSettings.lyricsEnabled)
     enabledWhile(LyricsSettings.lyricsRomanizeOnly, LyricsSettings.lyricsEnabled)
     enabledWhile(LyricsSettings.lyricsSbMatching, LyricsSettings.lyricsEnabled)

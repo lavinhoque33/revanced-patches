@@ -468,7 +468,6 @@ Mentre questa opzione è attiva, la scheda Scaricati elenca questi brani invece 
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"Sforzo di ragionamento"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"Prompt Ruby (Kana)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: Connesso! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: Connessione fallita. Controlla le impostazioni"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"Impostazioni incomplete o rifiutate dal provider"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"L\'URL di base deve iniziare con http:// o https://"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">Verifica della connessione…</string>

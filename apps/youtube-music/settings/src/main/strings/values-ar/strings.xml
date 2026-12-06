@@ -458,7 +458,6 @@
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"جهد الاستدلال"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"تلقين روبي (كانا)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: متصل! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: فشل الاتصال. تحقق من الإعدادات"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"الإعدادات غير مكتملة أو تم رفضها من قبل المزود"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"يجب أن يبدأ عنوان URL الأساسي بـ http:// أو https://"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">جارٍ التحقق من الاتصال…</string>

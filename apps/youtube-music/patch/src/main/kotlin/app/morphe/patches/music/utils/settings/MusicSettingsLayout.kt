@@ -365,6 +365,7 @@ internal object MusicSettingsLayout {
         "morphe_music_lyrics_offset_ms" to LyricsSettings.lyricsOffsetMs,
         "morphe_music_lyrics_sb_matching" to LyricsSettings.lyricsSbMatching,
         "morphe_music_lyrics_mediasession" to LyricsSettings.lyricsMediasession,
+        "morphe_music_lyrics_player_live" to LyricsSettings.lyricsPlayerLive,
         "morphe_music_lyrics_miniplayer" to LyricsSettings.lyricsMiniplayer,
         "morphe_music_lyrics_force_capitalize" to LyricsSettings.lyricsForceCapitalize,
         "morphe_music_lyrics_strip_trailing_punctuation" to LyricsSettings.lyricsStripTrailingPunctuation,

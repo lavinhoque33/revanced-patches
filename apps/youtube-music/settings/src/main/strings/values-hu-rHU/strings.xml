@@ -458,7 +458,6 @@ Korlátozások: A SponsorBlock szegmensek nem jelennek meg a keresősávon"</str
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"Gondolkodási erőfeszítés"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"Ruby utasítás (Kana)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: Csatlakoztatva! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: A csatlakozás sikertelen. Ellenőrizze a beállításokat"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"A beállítások hiányosak vagy a szolgáltató elutasította azokat"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"A Base URL-nek http:// vagy https:// előtaggal kell kezdődnie"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">"Kapcsolat ellenőrzése…"</string>

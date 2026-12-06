@@ -457,7 +457,6 @@
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"推論への注力"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"ルビプロンプト (かな)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>：接続済み！（<xliff:g id="arg2">%2$s</xliff:g>）"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: 接続に失敗しました。設定を確認してください。"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"設定が不完全またはプロバイダーによって拒否されました"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"ベース URL は http:// または https:// で始まる必要があります"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">"接続を確認中…"</string>

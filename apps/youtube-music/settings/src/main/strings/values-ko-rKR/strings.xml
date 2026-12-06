@@ -469,7 +469,6 @@
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">"추론 강도"</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"루비 프롬프트 (카나)"</string>
     <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: 연결됨! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_failed">"<xliff:g id="arg1">%1$s</xliff:g>: 연결 실패. 설정을 확인하세요"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">"설정이 불완전하거나 제공자가 설정을 거부하였습니다"</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">"기본 URL은 http:// 또는 https://로 시작해야 합니다"</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">연결 유효성을 검사하는 중…</string>

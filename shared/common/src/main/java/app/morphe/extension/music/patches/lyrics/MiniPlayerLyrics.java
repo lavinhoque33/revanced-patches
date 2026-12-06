@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2625
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.lyrics;
@@ -130,6 +131,7 @@ public final class MiniPlayerLyrics {
      * Injection point. Captures the miniplayer title and subtitle TextViews and (re)starts the
      * ticker when the feature is enabled.
      */
+    @Export
     public static void onMiniPlayerViewCreated(View view) {
         if (view == null) {
             return;

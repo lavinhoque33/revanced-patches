@@ -3,6 +3,8 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ *
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.lyrics.ui;
@@ -199,6 +201,7 @@ final class LyricsSearchDialog {
         }
 
         // Lets the user detect sections when automatic detection missed them or was off when the track loaded.
+        if (SectionDetector.isEnabled()
                 && SectionDetector.needsDetection(callbacks.getCurrentLyrics())) {
             TextView sectionButton = new TextView(context);
             callbacks.styleButton(sectionButton);

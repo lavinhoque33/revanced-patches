@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4439
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.lyrics;
@@ -19,8 +20,36 @@ import java.util.List;
 import app.morphe.extension.music.patches.lyrics.LyricsFixtures;
 import app.morphe.extension.music.patches.lyrics.Lyrics;
 import app.morphe.extension.music.patches.lyrics.LyricsLine;
+import app.morphe.extension.music.settings.LyricsSettings;
 
 public class SectionDetectorTest {
+
+    // -- isEnabled --
+
+    @Test
+    public void isEnabledOnlyWhileShowingSections() {
+        LyricsTestEnv.bootstrap();
+        final boolean prevEnabled = LyricsSettings.lyricsEnabled.getValue();
+        final boolean prevUseAi = LyricsSettings.lyricsUseAiSection.getValue();
+        final boolean prevShowSection = LyricsSettings.lyricsShowSection.getValue();
+        try {
+            LyricsSettings.lyricsEnabled.setValue(true);
+            LyricsSettings.lyricsUseAiSection.setValue(true);
+            LyricsSettings.lyricsShowSection.setValue(true);
+            assertTrue(SectionDetector.isEnabled());
+
+            LyricsSettings.lyricsShowSection.setValue(false);
+            assertFalse(SectionDetector.isEnabled());
+
+            LyricsSettings.lyricsShowSection.setValue(true);
+            LyricsSettings.lyricsEnabled.setValue(false);
+            assertFalse(SectionDetector.isEnabled());
+        } finally {
+            LyricsSettings.lyricsEnabled.setValue(prevEnabled);
+            LyricsSettings.lyricsUseAiSection.setValue(prevUseAi);
+            LyricsSettings.lyricsShowSection.setValue(prevShowSection);
+        }
+    }
 
     // ── needsDetection ──
 

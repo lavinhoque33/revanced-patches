@@ -3,6 +3,8 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2269
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ *
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.lyrics;
@@ -37,6 +39,16 @@ public final class SectionDetector {
     private static final String SKIP = "SKIP";
 
     private SectionDetector() {
+    }
+
+    /**
+     * Whether sections are detected with AI. The setting keeps its value while showing sections
+     * or lyrics is turned off, so its availability is checked too.
+     */
+    public static boolean isEnabled() {
+        return LyricsSettings.lyricsUseAiSection.getValue()
+                && LyricsSettings.lyricsEnabled.getValue()
+                && LyricsSettings.lyricsShowSection.getValue();
     }
 
     public static boolean needsDetection(@Nullable Lyrics lyrics) {

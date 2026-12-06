@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2269
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.lyrics.ui;
@@ -11,7 +12,6 @@ import java.util.List;
 
 import app.morphe.extension.music.patches.lyrics.LyricsBracketSplitter;
 import app.morphe.extension.music.patches.lyrics.LyricsLine;
-import app.morphe.extension.music.patches.lyrics.requests.LrcParser;
 
 /**
  * Classifies each lyric line as a secondary line — a background vocal or an echo of the line it
@@ -43,9 +43,7 @@ final class LyricsSectionTags {
             LyricsLine prev = lines.get(index - 1);
             final long gap = line.startTimeMs() - prev.startTimeMs();
             if (gap >= 0 && gap <= ECHO_MAX_GAP_MS) {
-                String cleanCurr = LrcParser.cleanTextForComparison(line.text());
-                candidate = !cleanCurr.isEmpty()
-                        && cleanCurr.equals(LrcParser.cleanTextForComparison(prev.text()));
+                candidate = LyricsEchoTiming.hasSameLyrics(prev, line);
             }
         }
         if (!candidate) {

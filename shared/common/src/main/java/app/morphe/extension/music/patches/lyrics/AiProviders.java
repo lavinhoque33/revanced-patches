@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3877
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.lyrics;
@@ -48,10 +49,11 @@ public final class AiProviders {
     public static final List<EndpointPreset> ENDPOINT_PRESETS = List.of(
             EndpointPreset.of("OpenAI", "https://api.openai.com/v1"),
             EndpointPreset.of("Anthropic Claude", "https://api.anthropic.com/v1"),
-            // Its compatibility layer lists no models and wants the "models/" form.
+            // Its compatibility layer wants the "models/" form. The -latest alias follows the
+            // newest Flash model, so the preset does not end on a retired one.
             EndpointPreset.of("Gemini",
                     "https://generativelanguage.googleapis.com/v1beta/openai",
-                    "models/gemini-2.5-flash"),
+                    "models/gemini-flash-latest"),
             EndpointPreset.of("OpenRouter", "https://openrouter.ai/api/v1"),
             EndpointPreset.of("DeepSeek", "https://api.deepseek.com/v1"),
             EndpointPreset.of("Groq", "https://api.groq.com/openai/v1"),
@@ -170,8 +172,15 @@ public final class AiProviders {
             return null;
         }
         final String model = LyricsSettings.lyricsAiModel.getValue();
-        final List<String> mapped = OpenAIClient.mapLines(LyricsSettings.lyricsAiBaseUrl.getValue(),
-                LyricsSettings.lyricsAiApiToken.getValue(), model, prompt, lines);
+        if (!OpenAIClient.fitsOneRequest(lines)) {
+            return null;
+        }
+        final String response = OpenAIClient.request(LyricsSettings.lyricsAiBaseUrl.getValue(),
+                LyricsSettings.lyricsAiApiToken.getValue(), model, prompt);
+        if (OpenAIClient.skipsEveryLine(response, lines)) {
+            return new Result(null, model, true);
+        }
+        final List<String> mapped = OpenAIClient.mapResponse(response, lines);
         return mapped == null ? null : new Result(mapped, model);
     }
 
@@ -189,6 +198,13 @@ public final class AiProviders {
         }
     }
 
-    public record Result(List<String> lines, String model) {
+    /**
+     * @param skipsEveryLine The model answered SKIP for every line, so the task has nothing to do
+     *                       for these lyrics. {@code lines} is then null.
+     */
+    public record Result(@Nullable List<String> lines, String model, boolean skipsEveryLine) {
+        public Result(List<String> lines, String model) {
+            this(lines, model, false);
+        }
     }
 }

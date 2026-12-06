@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2269
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.lyrics.ui;
@@ -74,6 +75,7 @@ final class LyricsLineView extends TextView {
     boolean allSung = false;
     private int unsungColor;
     private boolean sweepEnabled;
+    private boolean timedEcho;
     int originalTextStart;
     private float[] lineMaxSungX;
     private Layout cachedLayout;
@@ -191,6 +193,14 @@ final class LyricsLineView extends TextView {
             fittedState.width = -1;
         }
         invalidate();
+    }
+
+    @Override
+    public void setTextSize(int unit, float size) {
+        super.setTextSize(unit, size);
+        cachedLayout = null;
+        exitingTransLayout = null;
+        exitingRomaLayout = null;
     }
 
     private final LyricsFit.FittedState fittedState = new LyricsFit.FittedState();
@@ -436,7 +446,10 @@ final class LyricsLineView extends TextView {
         final int spacingPx = SECONDARY_SPACING_PX;
         int topM;
         int bottomM;
-        if (secondaryLayoutVisible) {
+        if (!LyricsSettings.lyricsSplitBackground.getValue()) {
+            topM = 0;
+            bottomM = 0;
+        } else if (secondaryLayoutVisible) {
             topM = bgBeforeMain ? 0 : spacingPx;
             bottomM = bgBeforeMain ? spacingPx : 0;
         } else if (secondaryAnimatingExit && fullH > 0) {
@@ -482,6 +495,15 @@ final class LyricsLineView extends TextView {
         invalidate();
     }
 
+    private void cancelSecondaryAnimator() {
+        // Clear it first so the canceled animation cannot settle its old target.
+        ValueAnimator running = secondaryAnimator;
+        secondaryAnimator = null;
+        if (running != null) {
+            running.cancel();
+        }
+    }
+
     private static float secondaryScale(float fraction) {
         return SECONDARY_CLOSED_SCALE + (1f - SECONDARY_CLOSED_SCALE) * fraction;
     }
@@ -496,14 +518,17 @@ final class LyricsLineView extends TextView {
      */
     void animateSecondaryExpansion(boolean expand, boolean instant) {
         if (!LyricsSettings.lyricsSplitBackground.getValue()) {
+            if (!secondaryLayoutVisible || secondaryAnimator != null
+                    || secondaryFraction < 1f || getAlpha() != 1f) {
+                cancelSecondaryAnimator();
+                setSecondaryExpandFraction(1f);
+                updateSecondaryLayoutMargins(secondaryFullHeight);
+                setAlpha(1f);
+            }
             return;
         }
         if (instant) {
-            if (secondaryAnimator != null) {
-                ValueAnimator running = secondaryAnimator;
-                secondaryAnimator = null;
-                running.cancel();
-            }
+            cancelSecondaryAnimator();
             setSecondaryExpandFraction(expand ? 1f : 0f);
             return;
         }
@@ -532,11 +557,7 @@ final class LyricsLineView extends TextView {
         if (secondaryAnimator != null && secondaryLayoutVisible == expand) {
             return;
         }
-        if (secondaryAnimator != null) {
-            ValueAnimator running = secondaryAnimator;
-            secondaryAnimator = null;
-            running.cancel();
-        }
+        cancelSecondaryAnimator();
 
         float baseDuration = (scrollEngine != null)
                 ? Math.max(300f, Math.min(1100f, (float) scrollEngine.getScrollDurationMs()))
@@ -1134,11 +1155,43 @@ final class LyricsLineView extends TextView {
         if (active) {
             this.allSung = false;
             this.lastDrawnClockPos = Long.MIN_VALUE;
-            if (syllableCache != null && syllableCache.animator != null) {
-                syllableCache.animator.reset();
-            }
+        }
+        // A timed echo owns only its window. Do not let the animator's ordinary fade-out
+        // keep the previous echo lit after the next one has started or after a seek.
+        if ((active || timedEcho) && syllableCache != null && syllableCache.animator != null) {
+            syllableCache.animator.reset();
         }
         postInvalidateOnAnimation();
+    }
+
+    /** An echo shares its lead's row, not its singing state. */
+    void updateEchoLook(boolean active, boolean splitBackground) {
+        timedEcho = true;
+        setActiveLine(active);
+        cancelLineLookAnimator();
+
+        float opacity = isSecondary && !splitBackground ? LyricsColors.ACTIVE_BG_ALPHA : 1f;
+        float unsung = opacity * LyricsColors.UNSUNG_ALPHA;
+        float alpha = active ? opacity : unsung;
+        float translation = opacity * LyricsColors.translationBaseAlpha(active) / 255f;
+        float reading = active ? opacity * LyricsColors.ACTIVE_READING_ALPHA : unsung;
+        if (lineLookInitialized && lookCurAlpha == alpha && lookCurUnsungAlpha == unsung
+                && lookCurTransAlpha == translation && lookCurReadingAlpha == reading) {
+            return;
+        }
+
+        lineLookInitialized = true;
+        lineAlpha = opacity;
+        lookCurAlpha = alpha;
+        lookCurUnsungAlpha = unsung;
+        lookCurTransAlpha = translation;
+        lookCurReadingAlpha = reading;
+        if (!isSecondary) {
+            lineScale = active || !LyricsViewSupport.isLineScaleEnabled()
+                    ? LyricsViewSupport.ACTIVE_LINE_SCALE : LyricsViewSupport.INACTIVE_LINE_SCALE;
+            LyricsViewSupport.applyLineScaleTransform(this, lineScale);
+        }
+        invalidate();
     }
 
     @Nullable
@@ -1981,23 +2034,15 @@ final class LyricsLineView extends TextView {
                 (rtlRomaFullBrightness ? unsungMainAlpha(false) : unsungReadingAlpha(hasWordSweep))
                         * contentNow);
 
-        boolean[] transLine = new boolean[lineCount];
-        boolean[] romaLine = new boolean[lineCount];
-        markSecondaryLines(layout, transStart, transEnd, transLine);
-        markSecondaryLines(layout, romaStart, romaEnd, romaLine);
-
-        boolean hasSecondary = false;
-        for (int i = 0; i < lineCount; i++) {
-            if (transLine[i] || romaLine[i]) {
-                hasSecondary = true;
-                break;
-            }
-        }
-
         final int textLength = layout.getText().length();
+        final int transEndClamped = Math.min(transEnd, textLength);
+        final int romaEndClamped = Math.min(romaEnd, textLength);
+        final int transFirst = rangeLine(layout, transStart, transEndClamped, true);
+        final int romaFirst = rangeLine(layout, romaStart, romaEndClamped, true);
+
         final boolean onlySecondaryRegion = transStart == 0 && transEnd == textLength
                 || romaStart == 0 && romaEnd == textLength;
-        if (!hasSecondary || onlySecondaryRegion) {
+        if ((transFirst < 0 && romaFirst < 0) || onlySecondaryRegion) {
             final boolean isTransRun = transStart == 0 && transEnd == textLength;
             if (hasTransShift && isTransRun) {
                 canvas.save();
@@ -2011,13 +2056,16 @@ final class LyricsLineView extends TextView {
             return true;
         }
 
-        final int romaFirst = rangeLine(layout, romaStart, romaEnd, true);
+        final int transLast = rangeLine(layout, transStart, transEndClamped, false);
+        final int romaLast = rangeLine(layout, romaStart, romaEndClamped, false);
 
         int runStart = 0;
-        int runKind = romaLine[0] ? 1 : (transLine[0] ? 2 : 0);
+        int runKind = romaFirst == 0 ? 1 : (transFirst == 0 ? 2 : 0);
         for (int i = 1; i <= lineCount; i++) {
             final boolean end = i == lineCount;
-            final int nextKind = end ? -1 : (romaLine[i] ? 1 : (transLine[i] ? 2 : 0));
+            final int nextKind = end ? -1
+                    : (i >= romaFirst && i <= romaLast) ? 1
+                    : (i >= transFirst && i <= transLast) ? 2 : 0;
             if (end || nextKind != runKind) {
                 final int runLast = i - 1;
                 if (runKind != 0) {
@@ -2110,7 +2158,7 @@ final class LyricsLineView extends TextView {
                 if (transAlpha > 0) {
                     TextPaint tp = exTrans.getPaint();
                     tp.setShader(null);
-                    tp.setColor(readingRgb | (transAlpha << 24));
+                    tp.setColor((baseMainRgb & 0x00FFFFFF) | (transAlpha << 24));
                     int topY = exitingTransBeforeMain
                             ? (-exTrans.getHeight() - Dim.dp4)
                             : (layout.getHeight() + Dim.dp4);
@@ -2925,6 +2973,7 @@ final class LyricsLineView extends TextView {
         mainPaint.setTextSize(fontSizePx);
         LyricsViewSupport.applyLyricsBoldPaint(mainPaint);
         mainPaint.setLetterSpacing(LyricsViewSupport.lineLetterSpacing(rawMainText, textSizeSp));
+        WordAnimationUtils.applyClusterFontFeatures(mainPaint, LyricsTextUtils.containsJoiningScript(rawMainText));
         return mainPaint;
     }
 
@@ -3286,7 +3335,7 @@ final class LyricsLineView extends TextView {
 
         final int baseMainRgb = (LyricsColors.lineTextColor() | 0xFF000000);
         final int baseSung = withAlpha(baseMainRgb, contentNow);
-        final float activeMainAlpha = isSecondary ? 1.0f : (lineLookInitialized ? lookCurAlpha : lineAlpha);
+        final float activeMainAlpha = lineLookInitialized ? lookCurAlpha : lineAlpha;
         final int dynamicLineColor = withAlpha(baseMainRgb, activeMainAlpha * contentNow);
         final float unsungWordAlpha = lineLookInitialized
                 ? lookCurUnsungAlpha
@@ -3300,7 +3349,8 @@ final class LyricsLineView extends TextView {
         boolean playing = LyricsManager.getInstance().isPlaying();
 
         final boolean effectiveActive = hasAnimatedWordSweep
-                && (activeLine || (isSecondary && !allSung && (secondaryLayoutVisible || secondaryAnimatingExit)));
+                && (activeLine || (!timedEcho && isSecondary && !allSung
+                        && (secondaryLayoutVisible || secondaryAnimatingExit)));
 
         canvas.save();
         canvas.translate(originX, mainY);
@@ -3369,7 +3419,9 @@ final class LyricsLineView extends TextView {
         if (transToDraw != null && transReveal > 0f) {
             final int transAlpha = alpha255(translationAlpha() * contentNow * transReveal);
             if (transAlpha > 0) {
-                final int transColor = readingRgb | (transAlpha << 24);
+                // Keep the normal lyric's primary tint when the word sweep uses this renderer too.
+                final int transRgb = cache.hasSyllableRomanization ? readingRgb : (baseMainRgb & 0x00FFFFFF);
+                final int transColor = transRgb | (transAlpha << 24);
                 TextPaint tp = transToDraw.getPaint();
                 tp.setShader(null);
                 tp.setColor(transColor);

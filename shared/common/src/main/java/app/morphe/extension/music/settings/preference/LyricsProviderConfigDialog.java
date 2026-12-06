@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.settings.preference;
@@ -159,10 +160,16 @@ final class LyricsProviderConfigDialog {
                 Utils.showToastShort(MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsAiConfigStatusInvalidUrl());
                 return;
             }
-            test(context, () -> OpenAIClient.validateConfig(url,
-                    tokenInput.getText().toString().trim(),
-                    modelInput.getText().toString().trim()) ? List.of("ok") : null,
-                    AiProviders.OPENAI_COMPATIBLE_LABEL);
+            final String model = modelInput.getText().toString().trim();
+            if (model.isEmpty()) {
+                Utils.showToastShort(MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsAiConfigStatusInvalid());
+                return;
+            }
+            // Tests what is typed, so headers and body that are not saved yet are sent too.
+            final String token = tokenInput.getText().toString().trim();
+            final String extraHeaders = extraHeadersInput.getText().toString().trim();
+            final String extraBody = extraBodyInput.getText().toString().trim();
+            testConnection(context, url, token, model, extraHeaders, extraBody);
         });
         addReasoningRow(content);
         final PromptField promptField = addPromptSection(content, prompt,

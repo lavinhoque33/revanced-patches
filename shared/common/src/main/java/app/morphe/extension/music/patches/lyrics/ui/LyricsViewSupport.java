@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3851
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.lyrics.ui;
@@ -47,6 +48,7 @@ import java.util.List;
 
 import app.morphe.extension.music.patches.lyrics.LyricsLine;
 import app.morphe.extension.music.patches.lyrics.requests.LyricsRequests;
+import app.morphe.extension.music.patches.utils.MusicLightTheme;
 import app.morphe.extension.music.settings.preference.LyricsLanguageDialog;
 import app.morphe.extension.shared.ui.Dim;
 
@@ -56,7 +58,7 @@ final class LyricsViewSupport {
     /** Lines other than the active one shrink a little, on top of dimming. */
     static final float ACTIVE_LINE_SCALE = 1.0f;
     static final float INACTIVE_LINE_SCALE = 0.93f;
-    static final float INACTIVE_LINE_ALPHA = 0.35f;
+    static final float INACTIVE_LINE_ALPHA = MusicLightTheme.isEnabled() ? 0.82f : 0.35f;
     /** Every line while the lyrics are scrolled by hand, so all of them read alike. */
     static final float BROWSING_LINE_ALPHA = 0.60f;
     /** Compose LinearOutSlowInEasing. */
@@ -152,13 +154,14 @@ final class LyricsViewSupport {
 
     /** {@return the alpha of an inactive line this many lines from the sung one, in spotlight mode} */
     static float spotlightAlpha(int distance) {
-        return switch (distance) {
-            case 0 -> INACTIVE_LINE_ALPHA;
+        final float alpha = switch (distance) {
+            case 0 -> 0.35f;
             case 1 -> 0.28f;
             case 2 -> 0.20f;
             case 3 -> 0.14f;
             default -> 0.10f;
         };
+        return alpha + (INACTIVE_LINE_ALPHA - 0.35f);
     }
 
     /** Relaxed scrolling only applies on top of spring scrolling. */
@@ -181,16 +184,6 @@ final class LyricsViewSupport {
 
     static void fadeTo(TextView lineView, float alpha) {
         if (!(lineView instanceof LyricsLineView view)) {
-            return;
-        }
-        if (view.isSecondary()) {
-            // A background vocal shows and hides with its own expansion instead.
-            if (view.fadeAnimator != null) {
-                view.fadeAnimator.cancel();
-                view.fadeAnimator = null;
-            }
-            view.lineAlpha = 1f;
-            view.fadeTargetAlpha = 1f;
             return;
         }
         // Called on every highlight tick, so a fade already heading here is left to finish.
@@ -255,9 +248,51 @@ final class LyricsViewSupport {
     static void applyFooterStyle(TextView footer) {
         footer.setTextSize(TypedValue.COMPLEX_UNIT_SP, FOOTER_TEXT_SIZE_SP);
         footer.setTextColor(LyricsColors.secondaryTextColor());
-        // The secondary color alone is brighter than the app draws this line, which
-        // sits dimmer than even the inactive lyrics above it.
-        footer.setAlpha(FOOTER_ALPHA);
+        footer.setAlpha(MusicLightTheme.isEnabled() ? 1f : FOOTER_ALPHA);
+    }
+
+    /**
+     * Bottom padding below the footer text so the last lines and credits stay clear of the pinned
+     * bottom controls without letting manual or automatic scroll push all text off-screen.
+     */
+    static int computeFooterBottomPaddingPx(
+            int viewportHeightPx,
+            int footerTopPaddingPx,
+            int footerContentHeightPx,
+            int containerBottomPaddingPx,
+            int anchorPx,
+            int minToolbarClearancePx,
+            int preferredToolbarClearancePx) {
+        final int safeMin = Math.max(0, minToolbarClearancePx);
+        final int safePreferred = Math.max(safeMin, preferredToolbarClearancePx);
+        if (viewportHeightPx <= 0) {
+            return safePreferred;
+        }
+        final int proportional = Math.round(viewportHeightPx * 0.25f);
+        final int toolbarRoom = Math.max(safeMin, Math.min(safePreferred, proportional));
+        final int maxAnchorRoom = Math.max(0,
+                viewportHeightPx - Math.max(0, anchorPx)
+                        - Math.max(0, footerTopPaddingPx)
+                        - Math.max(0, footerContentHeightPx)
+                        - Math.max(0, containerBottomPaddingPx));
+        return Math.min(toolbarRoom, Math.max(safeMin, maxAnchorRoom));
+    }
+
+    /**
+     * Clamps a desired scroll offset against the scrollable range, including any pending gap or
+     * secondary-vocal height changes that have not been committed by layout yet.
+     */
+    static int clampScrollTargetY(
+            int rawTargetY,
+            int viewportHeightPx,
+            int linesHeightPx,
+            int pendingDeltaPx) {
+        if (viewportHeightPx <= 0 || linesHeightPx <= 0) {
+            return Math.max(0, rawTargetY);
+        }
+        final int projectedLinesHeight = Math.max(0, linesHeightPx + pendingDeltaPx);
+        final int maxScroll = Math.max(0, projectedLinesHeight - viewportHeightPx);
+        return Math.max(0, Math.min(maxScroll, rawTargetY));
     }
 
     static int lineTextSizeSp(boolean isBackground, int textSize) {

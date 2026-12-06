@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4722
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.lyrics;
@@ -19,7 +20,9 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.CodedOutputStream;
+import com.google.protobuf.WireFormat;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -75,7 +78,19 @@ public final class DeviceLyricsTab {
     }
 
     static boolean isAddedTabRenderer(byte[] tabRenderer) {
-        return TAB_IDENTIFIER.equals(new ProtoMessage(tabRenderer).stringField(TAB_IDENTIFIER_FIELD));
+        CodedInputStream input = CodedInputStream.newInstance(tabRenderer);
+        try {
+            for (int tag; (tag = input.readTag()) != 0; ) {
+                if (WireFormat.getTagFieldNumber(tag) == TAB_IDENTIFIER_FIELD
+                        && WireFormat.getTagWireType(tag) == WireFormat.WIRETYPE_LENGTH_DELIMITED) {
+                    return TAB_IDENTIFIER.equals(input.readStringRequireUtf8());
+                }
+                if (!input.skipField(tag)) break;
+            }
+            return false;
+        } catch (IOException ex) {
+            throw new IllegalArgumentException("Invalid lyrics tab renderer", ex);
+        }
     }
 
     /**

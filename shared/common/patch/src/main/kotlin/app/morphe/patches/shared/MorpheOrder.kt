@@ -3,6 +3,7 @@ package app.morphe.patches.shared
 import app.morphe.extension.music.patches.actionbar.bindings.ActionBarPatch
 import app.morphe.extension.music.patches.bindings.ForceOriginalAudioPatch as MusicForceOriginalAudioPatch
 import app.morphe.extension.music.patches.bindings.MusicGlassMiniplayer
+import app.morphe.extension.music.patches.discordrpc.bindings.DiscordRpcPatch
 import app.morphe.extension.music.patches.downloads.bindings.LocalDownloadManager
 import app.morphe.extension.music.patches.flyout.bindings.FlyoutPatch
 import app.morphe.extension.music.patches.general.bindings.ForcePortraitOrientationPatch
@@ -139,6 +140,8 @@ private val placedOrder = listOf(
     LyricsPatch.onSetPlaybackState,
     ScrobblePatch.onSetMetadata,
     ScrobblePatch.onSetPlaybackState,
+    DiscordRpcPatch.onSetMetadata,
+    DiscordRpcPatch.onSetPlaybackState,
 )
 
 /**

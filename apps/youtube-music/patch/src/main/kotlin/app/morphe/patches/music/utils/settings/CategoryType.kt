@@ -16,5 +16,6 @@ internal enum class CategoryType(val value: String, var added: Boolean) {
     RETURN_YOUTUBE_USERNAME("return_youtube_username", false),
     SPONSOR_BLOCK("sb", false),
     SCROBBLING("scrobbling", false),
+    DISCORD_RPC("discord_rpc", false),
     MISC("misc", false)
 }

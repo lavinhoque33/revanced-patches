@@ -4,6 +4,7 @@ package app.morphe.patches.music.utils.settings
 import app.morphe.extension.music.settings.AccountSettings
 import app.morphe.extension.music.settings.ActionBarSettings
 import app.morphe.extension.music.settings.AdsSettings
+import app.morphe.extension.music.settings.DiscordSettings
 import app.morphe.extension.music.settings.FlyoutMenuSettings
 import app.morphe.extension.music.settings.GeneralSettings
 import app.morphe.extension.music.settings.LyricsSettings
@@ -77,6 +78,10 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
         section(MusicSettingsPages.scrobbling, MusicSettingsStrings.sectionMorpheSettingsMusicScrobblingMetadataTitle, ScrobblingSettings.scrobblingMetadataCleanup, ScrobblingSettings.scrobblingCustomRegex, ScrobblingSettings.scrobblingParseTitle, ScrobblingSettings.scrobblingGuessAlbum),
         section(MusicSettingsPages.scrobbling, MusicSettingsStrings.sectionMorpheMusicCrossfadeAboutTitle, ScrobblingSettings.scrobblingAbout),
         section(MusicSettingsPages.misc, YouTubeSharedSettings.settingsNewIndicatorDays, BaseAppSettings.settingsSearchHistory, BaseAppSettings.showSliderSummaries, YouTubeSharedSettings.appRefreshRateDialog, BaseAppSettings.bypassImageRegionRestrictions, MiscellaneousSettings.changeShareSheet, BaseAppSettings.disableQuicProtocol, MiscellaneousSettings.disableMusicVideoInAlbum, MiscellaneousSettings.disableMusicVideoInAlbumRedirectType, YouTubeSharedSettings.potokenProvider, YouTubeSharedSettings.spoofVideoStreams, MiscellaneousSettings.spoofVideoStreamsClientType, YouTubeSharedSettings.spoofVideoStreamsSignInAndroidVrAbout, YouTubeSharedSettings.spoofVideoStreamsSignInMwebAbout, MiscellaneousSettings.externalDownloaderActionButton, MiscellaneousSettings.externalDownloaderPackageNameDialog, MiscellaneousSettings.inAppDownloads, MiscellaneousSettings.nativeDownloads, MiscellaneousSettings.downloadsMark, MiscellaneousSettings.externalDownloaderFlyoutMenu, BaseAppSettings.debug, BaseAppSettings.debugProtobuffer, BaseAppSettings.debugSpannable, YouTubeSharedSettings.sanitizeSharingLinks, YouTubeSharedSettings.replaceMusicLinksWithYoutube, BaseAppSettings.watchHistoryType, BaseAppSettings.defaultAppSettings, BaseAppSettings.gmsCoreSettings, BaseAppSettings.gmsShowDialog, MiscellaneousSettings.appInfo),
+        section(MusicSettingsPages.discordRpc, DiscordSettings.discordRpcEnabled, DiscordSettings.discordRpcAccount),
+        section(MusicSettingsPages.discordRpc, MusicSettingsStrings.sectionMorpheMusicDiscordRpcDisplayTitle, DiscordSettings.discordRpcShowTimestamps, DiscordSettings.discordRpcShowAlbum, DiscordSettings.discordRpcShowButtons, DiscordSettings.discordRpcHideWhenPaused, DiscordSettings.discordRpcMetadataCleanup),
+        section(MusicSettingsPages.discordRpc, MusicSettingsStrings.sectionMorpheMusicDiscordRpcTextTitle, DiscordSettings.discordRpcActivityName, DiscordSettings.discordRpcDetailsTemplate, DiscordSettings.discordRpcStateTemplate, DiscordSettings.discordRpcButtonLabel),
+        section(MusicSettingsPages.discordRpc, MusicSettingsStrings.sectionMorpheMusicCrossfadeAboutTitle, DiscordSettings.discordRpcAbout),
         stored(GeneralSettings.settingsMenuFilterStrings, LyricsSettings.lyricsMiniTrackFormat, LyricsSettings.lyricsMiniArtistMinMs, LyricsSettings.lyricsMiniArtistMaxMs, LyricsSettings.lyricsMiniCharLimit, LyricsSettings.lyricsMiniArtistCharLimit, LyricsSettings.lyricsMiniFullWidthMultiplier),
 )
 

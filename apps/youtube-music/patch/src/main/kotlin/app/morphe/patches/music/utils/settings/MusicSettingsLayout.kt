@@ -8,6 +8,7 @@ import app.reseam.patch.settings.SettingsPage
 import app.morphe.extension.music.settings.AccountSettings
 import app.morphe.extension.music.settings.ActionBarSettings
 import app.morphe.extension.music.settings.AdsSettings
+import app.morphe.extension.music.settings.DiscordSettings
 import app.morphe.extension.music.settings.FlyoutMenuSettings
 import app.morphe.extension.music.settings.GeneralSettings
 import app.morphe.extension.music.settings.LyricsSettings
@@ -40,7 +41,8 @@ internal object MusicSettingsPages {
     val returnYoutubeUsername = SettingsPage("revanced_preference_screen_return_youtube_username", MusicSettingsStrings.pageRevancedPreferenceScreenReturnYoutubeUsernameTitle, order = 11, icon = PreferenceIcons.icon("revanced_preference_screen_return_youtube_username"))
     val sponsorBlock = SettingsPage("revanced_preference_screen_sb", MusicSettingsStrings.pageRevancedPreferenceScreenSbTitle, order = 12, icon = PreferenceIcons.icon("revanced_preference_screen_sb"))
     val scrobbling = SettingsPage("revanced_preference_screen_scrobbling", MusicSettingsStrings.pageRevancedPreferenceScreenScrobblingTitle, order = 13, icon = PreferenceIcons.icon("revanced_preference_screen_scrobbling"))
-    val misc = SettingsPage("revanced_preference_screen_misc", MusicSettingsStrings.pageRevancedPreferenceScreenMiscTitle, order = 14, icon = PreferenceIcons.icon("revanced_preference_screen_misc"))
+    val discordRpc = SettingsPage("revanced_preference_screen_discord_rpc", MusicSettingsStrings.pageRevancedPreferenceScreenDiscordRpcTitle, order = 14, icon = PreferenceIcons.icon("revanced_preference_screen_discord_rpc"))
+    val misc = SettingsPage("revanced_preference_screen_misc", MusicSettingsStrings.pageRevancedPreferenceScreenMiscTitle, order = 15, icon = PreferenceIcons.icon("revanced_preference_screen_misc"))
 
     fun of(category: CategoryType): SettingsPage = when (category) {
         CategoryType.GENERAL -> general
@@ -58,6 +60,7 @@ internal object MusicSettingsPages {
         CategoryType.SPONSOR_BLOCK -> sponsorBlock
         CategoryType.SCROBBLING -> scrobbling
         CategoryType.MISC -> misc
+        CategoryType.DISCORD_RPC -> discordRpc
     }
 }
 
@@ -473,5 +476,17 @@ internal object MusicSettingsLayout {
         "revanced_hide_player_overlay_filter" to PlayerSettings.hidePlayerOverlayFilter,
         "revanced_disable_notification_media_seekbar" to PlayerSettings.disableNotificationMediaSeekbar,
         "revanced_hide_notification_media_prev_next" to PlayerSettings.hideNotificationMediaPrevNext,
+        "morphe_music_discord_rpc_enabled" to DiscordSettings.discordRpcEnabled,
+        "morphe_music_discord_rpc_account" to DiscordSettings.discordRpcAccount,
+        "morphe_music_discord_rpc_show_timestamps" to DiscordSettings.discordRpcShowTimestamps,
+        "morphe_music_discord_rpc_show_album" to DiscordSettings.discordRpcShowAlbum,
+        "morphe_music_discord_rpc_show_buttons" to DiscordSettings.discordRpcShowButtons,
+        "morphe_music_discord_rpc_hide_when_paused" to DiscordSettings.discordRpcHideWhenPaused,
+        "morphe_music_discord_rpc_metadata_cleanup" to DiscordSettings.discordRpcMetadataCleanup,
+        "morphe_music_discord_rpc_activity_name" to DiscordSettings.discordRpcActivityName,
+        "morphe_music_discord_rpc_details_template" to DiscordSettings.discordRpcDetailsTemplate,
+        "morphe_music_discord_rpc_state_template" to DiscordSettings.discordRpcStateTemplate,
+        "morphe_music_discord_rpc_button_label" to DiscordSettings.discordRpcButtonLabel,
+        "morphe_music_discord_rpc_about" to DiscordSettings.discordRpcAbout,
     )
 }

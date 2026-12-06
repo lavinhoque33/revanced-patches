@@ -11,6 +11,7 @@ import app.morphe.extension.music.settings.AdsSettings
 import app.morphe.extension.music.settings.DiscordSettings
 import app.morphe.extension.music.settings.FlyoutMenuSettings
 import app.morphe.extension.music.settings.GeneralSettings
+import app.morphe.extension.music.settings.JamSettings
 import app.morphe.extension.music.settings.LyricsSettings
 import app.morphe.extension.music.settings.MiscellaneousSettings
 import app.morphe.extension.music.settings.NavigationBarSettings
@@ -36,6 +37,7 @@ internal object MusicSettingsPages {
     val player = SettingsPage("revanced_preference_screen_player", MusicSettingsStrings.pageRevancedPreferenceScreenPlayerTitle, order = 8, icon = PreferenceIcons.icon("revanced_preference_screen_player"))
     val crossfade = SettingsPage("morphe_music_crossfade_screen", MusicSettingsStrings.pageMorpheMusicCrossfadeScreenTitle, parent = player, order = 0, summary = MusicSettingsStrings.pageMorpheMusicCrossfadeScreenSummary)
     val miniplayer = SettingsPage("morphe_music_miniplayer_screen", MusicSettingsStrings.pageMorpheMusicMiniplayerScreenTitle, parent = player, order = 1, summary = MusicSettingsStrings.pageMorpheMusicMiniplayerScreenSummary)
+    val jam = SettingsPage("morphe_music_jam_probe", MusicSettingsStrings.pageMorpheMusicJamProbeTitle, parent = player, order = 2, summary = MusicSettingsStrings.pageMorpheMusicJamProbeSummary)
     val video = SettingsPage("revanced_preference_screen_video", MusicSettingsStrings.pageRevancedPreferenceScreenVideoTitle, order = 9, icon = PreferenceIcons.icon("revanced_preference_screen_video"))
     val returnYoutubeDislike = SettingsPage("revanced_preference_screen_ryd", MusicSettingsStrings.pageRevancedPreferenceScreenRydTitle, order = 10, icon = PreferenceIcons.icon("revanced_preference_screen_ryd"))
     val returnYoutubeUsername = SettingsPage("revanced_preference_screen_return_youtube_username", MusicSettingsStrings.pageRevancedPreferenceScreenReturnYoutubeUsernameTitle, order = 11, icon = PreferenceIcons.icon("revanced_preference_screen_return_youtube_username"))
@@ -279,6 +281,10 @@ internal object MusicSettingsLayout {
         "morphe_music_crossfade_curve" to PlayerSettings.crossfadeCurve,
         "morphe_music_crossfade_curve_preview" to PlayerSettings.crossfadeCurvePreview,
         "morphe_music_crossfade_about" to PlayerSettings.crossfadeAbout,
+        "morphe_music_jam_enabled" to JamSettings.jamEnabled,
+        "morphe_music_jam_download" to JamSettings.jamDownload,
+        "morphe_music_jam_controls" to JamSettings.jamControls,
+        "morphe_music_jam_companion_package" to JamSettings.jamCompanionPackage,
         "morphe_music_crossfade_duration" to PlayerSettings.crossfadeDuration,
         "morphe_music_crossfade_on_skip" to PlayerSettings.crossfadeOnSkip,
         "morphe_music_crossfade_on_auto_advance" to PlayerSettings.crossfadeOnAutoAdvance,

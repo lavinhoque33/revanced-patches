@@ -107,6 +107,9 @@
     <string name="hide_player_overlay_filter_description">Adds an option to hide the dark overlay behind the player controls.</string>
     <string name="media_notification_controls">Media notification controls</string>
     <string name="media_notification_controls_description">Adds options to disable the seekbar and previous/next buttons in the media notification and headphone controls.</string>
+    <string name="jam_queue_sharing">Jam queue sharing</string>
+    <string name="jam_queue_sharing_description">Shares the host queue and playback controls through an authenticated Jam bridge. Root installation is not supported.</string>
+    <string name="jam_queue_sharing_section">Jam queue sharing</string>
     <string name="lyrics_section_display">Display</string>
     <string name="lyrics_section_filters">Filters</string>
     <string name="lyrics_section_panel">Panel</string>

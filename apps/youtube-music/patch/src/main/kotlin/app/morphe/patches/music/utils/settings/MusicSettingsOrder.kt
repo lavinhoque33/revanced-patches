@@ -7,6 +7,7 @@ import app.morphe.extension.music.settings.AdsSettings
 import app.morphe.extension.music.settings.DiscordSettings
 import app.morphe.extension.music.settings.FlyoutMenuSettings
 import app.morphe.extension.music.settings.GeneralSettings
+import app.morphe.extension.music.settings.JamSettings
 import app.morphe.extension.music.settings.LyricsSettings
 import app.morphe.extension.music.settings.MiscellaneousSettings
 import app.morphe.extension.music.settings.MusicSettingsStrings
@@ -66,6 +67,7 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
         section(MusicSettingsPages.player, PlayerSettings.changePlayerBackgroundColor, PlayerSettings.customPlayerBackgroundColorPrimary, PlayerSettings.customPlayerBackgroundColorSecondary, PlayerSettings.changeSeekBarPosition, PlayerSettings.disableAudioDucking, PlayerSettings.disableMiniplayerGesture, PlayerSettings.disablePlayerGesture, BaseAppSettings.enableCommentsScrollTop, PlayerSettings.enableThickSeekbar, PlayerSettings.enableZenMode, PlayerSettings.enableZenModePodcast, PlayerSettings.hideCommentChannelGuidelines, PlayerSettings.hideDoubleTapOverlayFilter, PlayerSettings.hideOverlayFilter, PlayerSettings.hidePlayerOverlayFilter, PlayerSettings.disableNotificationMediaSeekbar, PlayerSettings.hideNotificationMediaPrevNext, PlayerSettings.hideCommentTimestampAndEmojiButtons, BaseAppSettings.hideCommentsInformationButton, PlayerSettings.hideLyricsShareButton, PlayerSettings.hideFullscreenShareButton, PlayerSettings.hideSongVideoToggle, PlayerSettings.rememberRepeatSate, PlayerSettings.rememberShuffleSate, YouTubeSharedSettings.skipSilence, YouTubeSharedSettings.skipSilenceMinimumPause),
         section(MusicSettingsPages.crossfade, PlayerSettings.crossfadeEnabled, PlayerSettings.crossfadeCurve, PlayerSettings.crossfadeCurvePreview, PlayerSettings.crossfadeDuration, PlayerSettings.crossfadeOnSkip, PlayerSettings.crossfadeOnAutoAdvance, PlayerSettings.crossfadeSessionControl, PlayerSettings.crossfadeAbout),
         section(MusicSettingsPages.miniplayer, PlayerSettings.addMiniplayerNextButton, PlayerSettings.addMiniplayerPreviousButton, PlayerSettings.changeMiniplayerColor, PlayerSettings.changeNavigationBarColor, PlayerSettings.enableForcedMiniplayer, PlayerSettings.enableSwipeToDismissMiniplayer, PlayerSettings.miniplayerGlass, PlayerSettings.miniplayerGlassStyle, PlayerSettings.miniplayerGlassBlur, PlayerSettings.miniplayerGlassLight, PlayerSettings.miniplayerGlassAlbumTint, PlayerSettings.miniplayerGlassSpinningArtwork, PlayerSettings.miniplayerGlassHideProgressBar),
+        section(MusicSettingsPages.jam, JamSettings.jamEnabled, JamSettings.jamDownload, JamSettings.jamControls, JamSettings.jamCompanionPackage),
         section(MusicSettingsPages.video, BaseAppSettings.disableDrcAudio, BaseAppSettings.enableOpusCodec, VideoSettings.rememberPlaybackSpeedLastSelected, VideoSettings.customPlaybackSpeeds, VideoSettings.rememberPlaybackSpeedLastSelectedToast, VideoSettings.rememberVideoQualityLastSelected, VideoSettings.rememberVideoQualityLastSelectedToast),
         section(MusicSettingsPages.returnYoutubeDislike, ReturnYouTubeDislikeSettings.rydEnabled, ReturnYouTubeDislikeSettings.rydDislikePercentage, ReturnYouTubeDislikeSettings.rydCompactLayout, ReturnYouTubeDislikeSettings.rydEstimatedLike, ReturnYouTubeDislikeSettings.rydToastOnConnectionError),
         section(MusicSettingsPages.returnYoutubeDislike, MusicSettingsStrings.sectionMorpheMusicCrossfadeAboutTitle, ReturnYouTubeDislikeSettings.rydAttribution),
@@ -89,4 +91,5 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
 internal fun SettingsHostBuilder.placePagesLikeRvx() {
     place(MusicSettingsPages.crossfade, after = YouTubeSharedSettings.skipSilenceMinimumPause)
     place(MusicSettingsPages.miniplayer, after = YouTubeSharedSettings.skipSilenceMinimumPause)
+    place(MusicSettingsPages.jam, after = YouTubeSharedSettings.skipSilenceMinimumPause)
 }

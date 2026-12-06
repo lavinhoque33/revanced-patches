@@ -91,11 +91,6 @@ final class MusicGlassMergedDock {
     private static float offset;
 
     /**
-     * If a press of the card started on the miniplayer.
-     */
-    private static boolean pressedOnMiniplayer;
-
-    /**
      * The card in the window, from the top of the moved miniplayer to the bottom of the capsule of the bar,
      * and where the capsule of the bar starts in it.
      */
@@ -103,6 +98,7 @@ final class MusicGlassMergedDock {
     private static float cardNavigationTop;
 
     private static final RectF nextCard = new RectF();
+    private static final RectF miniplayerArea = new RectF();
     private static final Rect capsuleInBar = new Rect();
     private static final int[] location = new int[2];
 
@@ -359,40 +355,42 @@ final class MusicGlassMergedDock {
     }
 
     /**
-     * Takes the touches on the card that no view of the app takes, which is the bottom of the moved miniplayer,
-     * as it lies outside the bounds of the parents of the miniplayer, so they do not reach the page behind the
-     * card. A tap on it is a tap on the miniplayer. The part of the bar is left to the bar.
+     * Gives a touch on the miniplayer half of the card, which no view of the app took, to the views of the
+     * miniplayer as they are drawn. The miniplayer is drawn lower than the app laid it out, so the layout of the
+     * app can miss it, and the touch would reach the page behind the card.
      */
-    private static boolean onDockTouch(View dock, MotionEvent event) {
-        if (!merged) return false;
-
-        dock.getLocationInWindow(location);
-        final float x = event.getX() + location[0];
-        final float y = event.getY() + location[1];
-        final boolean onMiniplayer = x >= card.left && x <= card.right && y >= card.top && y < cardNavigationTop;
-
-        final int action = event.getActionMasked();
-        if (action == MotionEvent.ACTION_DOWN) {
-            pressedOnMiniplayer = onMiniplayer;
-        } else if (action == MotionEvent.ACTION_UP) {
-            final boolean tapped = pressedOnMiniplayer && onMiniplayer;
-            pressedOnMiniplayer = false;
-
-            View miniplayer = MusicGlassMiniplayer.getMiniplayer();
-            if (tapped && miniplayer != null) miniplayer.performClick();
-            return tapped;
-        } else if (action == MotionEvent.ACTION_CANCEL) {
-            final boolean wasPressed = pressedOnMiniplayer;
-            pressedOnMiniplayer = false;
-            return wasPressed;
+    private static boolean onDockTouch(DockView dock, MotionEvent event) {
+        if (!merged) {
+            dock.router.cancel();
+            return false;
         }
-        return pressedOnMiniplayer;
+
+        miniplayerArea.set(card.left, card.top, card.right, cardNavigationTop);
+        final boolean routed = dock.router.route(dock, event, miniplayerArea, getMiniplayerParent());
+        if (routed && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            final ViewGroup target = dock.router.getTarget();
+            Logger.printDebug(() -> "Glass merged dock took a touch the app missed: "
+                    + (target == null ? "no view took it" : target.getClass().getSimpleName() + " took it"));
+        }
+        return routed;
     }
 
     /**
-     * The view that draws the card. It has no touches, accessibility or focus of its own.
+     * @return The group of views the miniplayer is in, which also has the views drawn along with it.
+     */
+    @Nullable
+    private static ViewGroup getMiniplayerParent() {
+        View miniplayer = MusicGlassMiniplayer.getMiniplayer();
+        return miniplayer != null && miniplayer.getParent() instanceof ViewGroup parent ? parent : null;
+    }
+
+    /**
+     * The view that draws the card. It has no accessibility or focus of its own, and the touches it takes are
+     * given to the miniplayer.
      */
     private static final class DockView extends View {
+        private final MusicGlassDockTouchRouter router = new MusicGlassDockTouchRouter();
+
         DockView(Context context) {
             super(context);
             setClickable(false);
@@ -403,6 +401,18 @@ final class MusicGlassMergedDock {
         @Override
         public boolean onTouchEvent(MotionEvent event) {
             return onDockTouch(this, event);
+        }
+
+        @Override
+        protected void onVisibilityChanged(View changedView, int visibility) {
+            super.onVisibilityChanged(changedView, visibility);
+            if (visibility != VISIBLE) router.cancel();
+        }
+
+        @Override
+        protected void onDetachedFromWindow() {
+            router.cancel();
+            super.onDetachedFromWindow();
         }
     }
 

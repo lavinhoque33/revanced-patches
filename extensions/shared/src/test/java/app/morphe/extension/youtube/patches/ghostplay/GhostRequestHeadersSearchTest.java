@@ -10,6 +10,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.pm.PackageInfo;
 
 import org.junit.After;
 import org.junit.Before;
@@ -31,16 +34,24 @@ import app.morphe.extension.youtube.settings.Settings;
  * and every search outside a session keep the account, whatever the playback settings say.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(manifest = Config.NONE, sdk = 28)
+@Config(manifest = Config.NONE, sdk = 28,
+        instrumentedPackages = "app.morphe.extension.youtube.patches.ghostplay.GhostRequestHeadersSearchTest")
 public class GhostRequestHeadersSearchTest {
     private static final String SEARCH = "https://youtubei.googleapis.com/youtubei/v1/search?prettyPrint=false";
     private static final String WATCH_TIME = "https://www.youtube.com/api/stats/watchtime?docid=dQw4w9WgXcQ";
 
     @Before
     public void setUp() throws Exception {
+        var application = RuntimeEnvironment.getApplication();
+        var packageInfo = new PackageInfo();
+        packageInfo.packageName = application.getPackageName();
+        packageInfo.applicationInfo = application.getApplicationInfo();
+        packageInfo.versionName = "21.39.525";
+        shadowOf(application.getPackageManager()).installPackage(packageInfo);
+
         Field context = Utils.class.getDeclaredField("context");
         context.setAccessible(true);
-        context.set(null, RuntimeEnvironment.getApplication());
+        context.set(null, application);
 
         // The session is not reset by the first check of the test process.
         Settings.GHOST_PLAY_PERSIST_MODE.save(true);

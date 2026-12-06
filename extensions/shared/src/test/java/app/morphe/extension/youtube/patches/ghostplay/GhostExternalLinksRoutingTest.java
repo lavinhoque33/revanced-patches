@@ -17,6 +17,7 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.SystemClock;
@@ -43,7 +44,8 @@ import app.morphe.extension.youtube.settings.Settings;
  * The URL activity of the app asks these questions on a cold start and on a warm one alike.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(manifest = Config.NONE, sdk = 28)
+@Config(manifest = Config.NONE, sdk = 28,
+        instrumentedPackages = "app.morphe.extension.youtube.patches.ghostplay.GhostExternalLinksRoutingTest")
 public class GhostExternalLinksRoutingTest {
     private static final String ID = "dQw4w9WgXcQ";
     private static final String OTHER_ID = "abcdefghijk";
@@ -63,6 +65,11 @@ public class GhostExternalLinksRoutingTest {
         context.set(null, application);
 
         ownPackage = application.getPackageName();
+        var packageInfo = new PackageInfo();
+        packageInfo.packageName = ownPackage;
+        packageInfo.applicationInfo = application.getApplicationInfo();
+        packageInfo.versionName = "21.39.525";
+        shadowOf(application.getPackageManager()).installPackage(packageInfo);
         ownApp = Uri.parse("android-app://" + ownPackage);
 
         // The session is not reset by the first check of the test process.

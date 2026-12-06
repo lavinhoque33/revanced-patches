@@ -140,7 +140,8 @@ private object SmoothSeekbarProgressScaleFingerprint : Fingerprint(
         // Whether the thumb is dragged. Then the thumb is at the time of the thumb, else at the time of the played part.
         methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = listOf(), returnType = "Z"),
         opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
-        opcode(Opcode.IF_EQ, location = MatchAfterWithin(1)),
+        // VideoInformation can insert its length and dispatch calls before the constant and branch.
+        opcode(Opcode.IF_EQ, location = MatchAfterWithin(3)),
         fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = "this"),
         fieldAccess(opcode = Opcode.IGET_WIDE, type = "J", location = MatchAfterImmediately()),
         opcode(Opcode.CMP_LONG, location = MatchAfterImmediately()),
@@ -201,38 +202,36 @@ internal fun BytecodePatchContext.installSmoothSeekbar(): Boolean {
         return false
     }
 
-    val seams = findSmoothSeekbarSeams()
-    if (seams == null) {
-        printWarn("\"Smooth seekbar\" is not supported: seekbar progress, thumb or player clock not found.")
-        return false
-    }
+    val seams = findSmoothSeekbarSeams() ?: return false
 
     installSmoothSeekbarHooks(seams)
     return true
 }
 
 private fun BytecodePatchContext.findSmoothSeekbarSeams(): SmoothSeekbarSeams? {
-    val seekbarClass = SeekbarFingerprint.matchOrNull()?.originalClassDef ?: return null
+    fun missing(seam: String): SmoothSeekbarSeams? {
+        printWarn("\"Smooth seekbar\" is not supported: $seam could not be resolved.")
+        return null
+    }
 
+    val seekbarClass = SeekbarFingerprint.matchOrNull()?.originalClassDef
+        ?: return missing("native seekbar view")
     val copyPlayedRect = SmoothSeekbarCopyPlayedRectFingerprint.matchAllOrNull(seekbarClass)?.singleOrNull()
-        ?: return null
-    val progressScale = SmoothSeekbarProgressScaleFingerprint.matchAllOrNull(seekbarClass)?.singleOrNull()
-        ?: return null
+        ?: return missing("played rectangle copy in ${seekbarClass.type}")
+    val progressScale = SmoothSeekbarProgressScaleFingerprint.matchOrNull(copyPlayedRect.originalMethod, seekbarClass)
+        ?: return missing("progress scale in ${seekbarClass.type}")
     val onDrawThumbX = SmoothSeekbarOnDrawThumbXFingerprint.matchAllOrNull(seekbarClass)?.singleOrNull()
-        ?: return null
+        ?: return missing("thumb draw in ${seekbarClass.type}")
 
-    // The copy is made by the same progress update that scales the seekbar.
-    if (copyPlayedRect.originalMethod.name != progressScale.originalMethod.name) return null
+    val seek = findSeekMethod() ?: return missing("native seek method")
+    if (!isSeekMethod(seek.originalMethod)) return missing("seek sources")
 
-    val seek = findSeekMethod() ?: return null
-    if (!isSeekMethod(seek.originalMethod)) return null
-
-    val playerClass = classDefByOrNull(seek.originalMethod.definingClass) ?: return null
+    val playerClass = classDefByOrNull(seek.originalMethod.definingClass) ?: return missing("player controller")
     val playbackTime = SmoothSeekbarPlaybackTimeFingerprint.matchAllOrNull(playerClass)?.singleOrNull()
-        ?: return null
+        ?: return missing("playback clock in ${playerClass.type}")
 
-    return SmoothSeekbarSeams(copyPlayedRect, progressScale, onDrawThumbX, seek, playbackTime)
-        .takeIf { it.hasShortInvokeRegisters() }
+    val seams = SmoothSeekbarSeams(copyPlayedRect, progressScale, onDrawThumbX, seek, playbackTime)
+    return if (seams.hasShortInvokeRegisters()) seams else missing("seekbar invoke registers")
 }
 
 /**

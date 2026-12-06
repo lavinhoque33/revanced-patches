@@ -3502,6 +3502,12 @@ This may not work if:
     <string name="revanced_shorts_autoplay_disabled_toast">Shorts autoplay disabled</string>
     <string name="revanced_shorts_autoplay_enabled_toast">Shorts autoplay enabled</string>
     <string name="revanced_shorts_autoplay_summary">Automatically advance to the next Short instead of repeating the current Short</string>
+    <string name="revanced_shorts_clear_screen_button_label">Clear</string>
+    <string name="revanced_shorts_clear_screen_button_summary_off">Clear screen button is not added to the Shorts buttons</string>
+    <string name="revanced_shorts_clear_screen_button_summary_on">"Clear screen button is added above the Like button of Shorts
+
+Tap it to hide the Shorts controls, the same as Clear screen in the Shorts menu. Use the Restore screen button to show them again"</string>
+    <string name="revanced_shorts_clear_screen_button_title">Clear screen button</string>
     <string name="revanced_shorts_custom_actions_about_about_summary">"This feature is still experimental, so there is no guarantee that it will work perfectly
 
 Most bugs cannot be fixed due to client-side limitations, so use it only for testing purposes"</string>

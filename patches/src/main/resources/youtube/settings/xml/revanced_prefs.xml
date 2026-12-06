@@ -1390,6 +1390,9 @@
             <SwitchPreference android:title="@string/revanced_hide_remix_button_title" android:key="revanced_hide_shorts_remix_button" android:summaryOn="@string/revanced_hide_remix_button_summary_on" android:summaryOff="@string/revanced_hide_remix_button_summary_off" />
             <SwitchPreference android:title="@string/revanced_hide_shorts_sound_button_title" android:key="revanced_hide_shorts_sound_button" android:summaryOn="@string/revanced_hide_shorts_sound_button_summary_on" android:summaryOff="@string/revanced_hide_shorts_sound_button_summary_off" />SETTINGS: SHORTS_COMPONENTS -->
 
+            <!-- SETTINGS: SHORTS_CLEAR_SCREEN_BUTTON
+            <SwitchPreference android:title="@string/revanced_shorts_clear_screen_button_title" android:key="revanced_shorts_clear_screen_button" android:summaryOn="@string/revanced_shorts_clear_screen_button_summary_on" android:summaryOff="@string/revanced_shorts_clear_screen_button_summary_off" />SETTINGS: SHORTS_CLEAR_SCREEN_BUTTON -->
+
             <!-- SETTINGS: SHORTS_MENU_ITEMS
             <PreferenceCategory android:title="@string/revanced_preference_category_shorts_menu_items" android:layout="@layout/revanced_settings_preferences_category"/>
             <SwitchPreference android:title="@string/revanced_hide_shorts_menu_report_title" android:key="revanced_hide_shorts_menu_report" android:summaryOn="@string/revanced_hide_shorts_menu_report_summary_on" android:summaryOff="@string/revanced_hide_shorts_menu_report_summary_off" />

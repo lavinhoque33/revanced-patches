@@ -10,12 +10,15 @@
 
 package app.morphe.extension.youtube.videoplayer;
 
-import android.content.Context;
+import android.app.Activity;
+
+import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.ui.SheetBottomDialog;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
+import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.utils.FlyoutUtils;
 import app.morphe.extension.youtube.settings.VideoEffectsSettings;
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
@@ -41,7 +44,7 @@ public class VideoEffectFlyoutButton {
                     YouTubeSettingsStrings.INSTANCE.getVideoEffectDialog(),
                     v -> {
                         FlyoutUtils.dismissFlyout();
-                        showDialog(v.getContext());
+                        showDialog();
                     },
                     nextButtonIndex
             );
@@ -49,10 +52,30 @@ public class VideoEffectFlyoutButton {
         return nextButtonIndex;
     }
 
-    private static void showDialog(Context context) {
+    /**
+     * The flyout keeps its rows when a link restarts the app activity, so the context of a row can belong
+     * to an activity that is gone, and a dialog of that context fails with an invalid window token.
+     *
+     * @return The activity of the app that shows now, or null if there is none.
+     */
+    @Nullable
+    static Activity getLiveActivity() {
+        Activity activity = Utils.getActivity();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
+
+        return activity;
+    }
+
+    private static void showDialog() {
         try {
+            Activity activity = getLiveActivity();
+            if (activity == null) {
+                Logger.printException(() -> "Could not open the video effect dialog, the activity is not available");
+                return;
+            }
+
             SheetBottomDialog.SlideDialog dialog = VideoEffectDialog.create(
-                    context,
+                    activity,
                     BaseThemeUtils.getDialogBackgroundColor(),
                     DIALOG_ANIMATION_DURATION,
                     effectDialog -> {

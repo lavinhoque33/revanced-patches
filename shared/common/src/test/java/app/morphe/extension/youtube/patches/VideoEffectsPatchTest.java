@@ -127,4 +127,16 @@ public class VideoEffectsPatchTest {
         // Code the user wrote is not changed.
         assertEquals(SIMPLE_CODE, VideoEffectsPatch.removeCustomEffectInstructions("  " + SIMPLE_CODE + "\n"));
     }
+
+    @Test
+    public void glRendererIsUsedWhenAnEffectIsSelectedEvenIfTheAppDoesNotAskForIt() {
+        // The app does not ask for the renderer while it has no video yet, as for the first video of the app.
+        VideoEffectsSettings.videoEffect.setValue("");
+        assertFalse(VideoEffectsPatch.useGlVideoRenderer(false));
+        assertTrue(VideoEffectsPatch.useGlVideoRenderer(true));
+
+        VideoEffectsSettings.videoEffect.setValue("Black and white");
+        assertTrue(VideoEffectsPatch.useGlVideoRenderer(false));
+        assertTrue(VideoEffectsPatch.useGlVideoRenderer(true));
+    }
 }

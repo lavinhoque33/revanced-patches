@@ -877,10 +877,18 @@ public final class VideoEffectsPatch {
     /**
      * Injection point.
      * Turns on the OpenGL renderer that YouTube can draw videos with.
+     * <p>
+     * The app asks at two places: where it reads the renderer flag, and where it sets up the surface
+     * of a video and asks the renderer if it is in use. The renderer says no until the app has given it
+     * the first video of the player, which is after the surface of that first video was set up, so the
+     * second place needs this hook too, or the first video of the app would show without the effect.
      */
     @Export
     public static boolean useGlVideoRenderer(boolean original) {
         final boolean useRenderer = original || isEnabled();
+        if (useRenderer != glVideoRendererUsed) {
+            Logger.printDebug(() -> "OpenGL video renderer in use: " + useRenderer + ", app asked: " + original);
+        }
         glVideoRendererUsed = useRenderer;
         if (!useRenderer) {
             // The same video can open again without the renderer.

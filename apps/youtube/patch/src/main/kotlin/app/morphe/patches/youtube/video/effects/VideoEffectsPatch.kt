@@ -68,6 +68,7 @@ private const val IMAGE_READER_RENDERER =
 private const val VERTEX_SHADER_PART = "texCoordVar = (texTransMat * vTexCoord).xy;"
 private const val FRAGMENT_SHADER_PART = "gl_FragColor = texture2D(texture, texCoordVar);"
 private const val VIEW_TYPE_STRING = ";vdgsv."
+private const val SURFACE_SETUP_STRING = "c.MediaViewManager"
 private val VIEW_TYPE_ENUM_CONSTANTS = listOf("GL_SURFACE", "DUAL_SURFACE")
 
 private const val EGL_HELPER_INTERFACE = $$"Lapp/morphe/extension/youtube/patches/VideoEffectsPatch$EglHelper;"
@@ -113,6 +114,7 @@ private class RendererHooks(
     val secureViewChecks: List<MethodTarget>,
     val viewTypeReads: List<PointTarget>,
     val viewTypeEnum: String,
+    val rendererInUseCheck: PointTarget?,
 )
 
 @Suppress("unused")
@@ -138,6 +140,15 @@ val videoEffectsPatch = patch(YouTubePatchStrings.videoEffects) {
 
         hookVideoId(VideoEffectsPatch.setVideoId)
         hooks.addGlVideoRendererFlagHook()
+        val rendererInUseCheck = hooks.rendererInUseCheck
+        if (rendererInUseCheck == null) {
+            log.warn(
+                "Video effects: the video surface setup was not found. " +
+                    "The first video after the app starts needs to load again to show an effect.",
+            )
+        } else {
+            rendererInUseCheck.insertLiteralOverride(VideoEffectsPatch.useGlVideoRenderer)
+        }
         hooks.addShaderHooks()
         hooks.addColorSpaceHooks()
         hooks.addSurfaceViewHooks()
@@ -186,6 +197,7 @@ private fun PatchRuntime.findRendererHooks(): RendererHooks {
     return RendererHooks(
         glRendererFlagReads, shaderConstructor, shaderDraw, eglSurface, drawFrames, videoFrameListeners,
         chooseConfigCall, secureViewChecks, viewTypeReads, viewTypeFields.first().fieldType,
+        findRendererInUseCheck(drawFrames),
     )
 }
 
@@ -293,6 +305,30 @@ private fun PatchRuntime.findDrawFrames(eglHelperType: String): List<DrawFrameHo
             VideoEffectsPatch.setTextureDataSpace,
         ),
     )
+}
+
+/**
+ * The call where the surface setup of a video asks the renderer if it is in use: the setup draws the video
+ * on the OpenGL renderer only if the answer is yes. The renderer answers no until the app gives it the
+ * first video of the player, which happens after the surface setup of that first video.
+ *
+ * @return The call, or null if this version sets up the surface another way. The other hooks work without it.
+ */
+private fun PatchRuntime.findRendererInUseCheck(drawFrames: List<DrawFrameHook>): PointTarget? {
+    // The interface that the renderer classes share.
+    val rendererInterfaces = drawFrames
+        .map { hook -> bytecode.findClass(hook.method.owner)?.interfaces.orEmpty().toSet() }
+        .reduce { shared, interfaces -> shared intersect interfaces }
+    val surfaceSetup = methods("Video surface setup") {
+        returns("Ljava/lang/Boolean;")
+        strings(SURFACE_SETUP_STRING)
+    }.all.firstOrNull() ?: return null
+
+    return rendererInterfaces.firstNotNullOfOrNull { rendererInterface ->
+        surfaceSetup.points("Renderer in use call") {
+            invokeInterface { owner(rendererInterface); returns("Z"); params() }
+        }.all.singleOrNull()
+    }
 }
 
 private fun findViewTypePicker(): MethodTarget = methods("Video view type picker") {

@@ -1,3 +1,21 @@
+## Unreleased
+
+### Features
+
+* **YouTube Music – Glass miniplayer:** Turn on **Merge glass miniplayer and navigation bar** to join the collapsed
+  miniplayer and navigation bar in one glass dock. On Music 9.39 and newer, the option is off by default and
+  requires both surfaces to use glass and the navigation bar to be visible.
+  ([#133](https://github.com/lavinhoque33/revanced-patches/issues/133))
+* **YouTube – Fullscreen video scale:** **Custom** adjusts how much of the available width and height a video fills
+  independently, without cropping it. Your adjustments are saved. **16:10** and **3:2** presets are also available.
+  ([#139](https://github.com/lavinhoque33/revanced-patches/issues/139))
+
+### Bug Fixes
+
+* **YouTube – Swipe controls:** The vertical volume and brightness overlays now appear on the opposite side from
+  where you started swiping, so your finger does not cover the overlay.
+  ([#82](https://github.com/lavinhoque33/revanced-patches/issues/82))
+
 ## [1.61.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.60.0...v1.61.0) (2026-12-06)
 
 ### Features

@@ -43,6 +43,7 @@ import app.reseam.patch.dex.typeRef
 import app.reseam.patch.klass
 import app.reseam.patch.methods
 import app.reseam.patch.types.FieldRef
+import app.reseam.patch.types.Instruction
 import app.reseam.patch.types.MethodRef
 
 private const val ITEM_ACCESS = $$"Lapp/morphe/extension/music/patches/jam/YouTubeMusicBridge$ItemAccess;"
@@ -120,17 +121,26 @@ private data class ArtworkParts(
 
 private fun PatchRuntime.resolveSelection(queue: NativeQueueAbi): Method {
     val itemType = queue.item.type
-    val persistentId = queue.item.persistentId.ref()
+    val persistentId = queue.item.persistentId
     val candidates = methods("JamQueueSelection") {
         returns("Z")
         params(itemType, "Z")
         custom {
-            instructions.any { it.opcode == Opcode.IGET_OBJECT && it.fieldRef?.fieldType == itemType } &&
-                instructions.any { it.methodRef == persistentId }
+            instructions.any {
+                it.opcode == Opcode.IGET_OBJECT && it.fieldRef?.definingClass == owner &&
+                    it.fieldRef?.fieldType == itemType
+            } && instructions.any { calls(it, itemType, persistentId) }
         }
     }.all.map { it.method }
 
     return candidates.singleOrNull() ?: error("Missing or ambiguous queue selection comparator")
+}
+
+/** True if [instruction] calls [target] through [receiverType], which may declare it in a super type. */
+private fun calls(instruction: Instruction, receiverType: String, target: Method): Boolean {
+    val call = instruction.methodRef ?: return false
+
+    return call.definingClass == receiverType && call.name == target.name && call.proto == target.proto
 }
 
 /** The notifier the stock removal tells about a moved item, and how the manager reaches it. */
@@ -156,26 +166,38 @@ private fun PatchRuntime.resolveMoveProvider(queue: NativeQueueAbi): Triple<Stri
 }
 
 private fun PatchRuntime.resolveArtwork(queue: NativeQueueAbi): ArtworkParts {
-    val metadata = classOf(queue.item.metadataType)
-    val accessors = metadata.methods.filter { method ->
-        method.parameterTypes.isEmpty() && method.returnType.startsWith("L") &&
-            bytecode.findClass(method.returnType)?.fields?.count { isList(it.fieldType) } == 1
-    }
-    val accessor = accessors.singleOrNull() ?: error("Missing or ambiguous queue artwork accessor")
-    val list = classOf(accessor.returnType).fields.single { isList(it.fieldType) }.ref
-    val users = methods("JamQueueArtworkUsage") {
-        custom { instructions.any { it.fieldRef == list } }
-    }.all.map { it.method }
-    val thumbnails = users.flatMap { it.typeReferences() }.distinct().filter(::isThumbnailEntry)
-    val thumbnail = thumbnails.singleOrNull() ?: error("Missing or ambiguous queue thumbnail entry")
-    val url = classOf(thumbnail).fields.single { it.fieldType == STRING }.ref
+    val candidates = classOf(queue.item.metadataType).methods
+        .filter { it.parameterTypes.isEmpty() && it.returnType.startsWith("L") }
+        .flatMap { accessor ->
+            val artworkClass = bytecode.findClass(accessor.returnType) ?: return@flatMap emptyList()
+            val lists = artworkClass.fields.filter { isList(it.fieldType) }
+            if (lists.size != 1) return@flatMap emptyList()
 
-    return ArtworkParts(accessor, list, thumbnail, url)
+            val list = lists.single().ref
+            val thumbnail = resolveThumbnailType(list) ?: return@flatMap emptyList()
+            val url = classOf(thumbnail).instanceFields.singleOrNull { it.fieldType == STRING }?.ref
+                ?: error("Missing or ambiguous queue thumbnail URL")
+
+            listOf(ArtworkParts(accessor, list, thumbnail, url))
+        }
+
+    return candidates.singleOrNull() ?: error("Missing or ambiguous queue artwork accessor (${candidates.size})")
+}
+
+/** The thumbnail entry type the code that reads [artworkList] works with, if there is exactly one. */
+private fun PatchRuntime.resolveThumbnailType(artworkList: FieldRef): String? {
+    val users = methods("JamQueueArtworkUsage") {
+        custom { instructions.any { it.fieldRef == artworkList } }
+    }.all.map { it.method }
+    val candidates = users.flatMap { it.typeReferences() }.distinct().filter(::isThumbnailEntry)
+    check(candidates.size <= 1) { "Ambiguous queue thumbnail entry: $candidates" }
+
+    return candidates.singleOrNull()
 }
 
 /** A thumbnail entry holds one URL and at least two sizes, and nothing else. */
 private fun PatchRuntime.isThumbnailEntry(type: String): Boolean {
-    val fields = bytecode.findClass(type)?.fields ?: return false
+    val fields = bytecode.findClass(type)?.instanceFields ?: return false
 
     return fields.count { it.fieldType == STRING } == 1 && fields.count { it.fieldType == "I" } >= 2 &&
         fields.all { it.fieldType == STRING || it.fieldType == "I" }

@@ -77,7 +77,8 @@ val jamQueueSharingPatch = patch(MusicPatchStrings.jamQueueSharing) {
         val jamQueue = try {
             resolveJamQueue(queue)
         } catch (error: Exception) {
-            return@execute log.warn("Jam queue sharing could not resolve the queue: ${error.message}. Skipping.")
+            val reason = "${error.message} (${error.resolverLine()})"
+            return@execute log.warn("Jam queue sharing could not resolve the queue: $reason. Skipping.")
         }
         val peekHeight = resolvePeekHeight()
             ?: return@execute log.warn("Jam queue sharing could not find the bottom sheet peek height. Skipping.")
@@ -91,6 +92,16 @@ val jamQueueSharingPatch = patch(MusicPatchStrings.jamQueueSharing) {
         addJamRows()
     }
 }
+
+/** Where in the queue resolvers the failure happened, so a warning from an unknown app version is actionable. */
+private fun Throwable.resolverLine(): String {
+    val frames = stackTrace.filter { it.fileName == "JamQueue.kt" }
+    if (frames.isEmpty()) return "unknown location"
+
+    return frames.take(MAX_RESOLVER_FRAMES).joinToString(" < ") { "${it.methodName}:${it.lineNumber}" }
+}
+
+private const val MAX_RESOLVER_FRAMES = 3
 
 private fun PatchRuntime.addJamManifestEntries() = manifest.edit {
     val manifestRoot = root

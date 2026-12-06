@@ -412,15 +412,10 @@
     <string name="morphe_music_apple_token_optional_hint">"Apple Music 토큰은 선택 사항입니다. 토큰이 없으면 Lyrically가 대체 서비스로 사용됩니다"</string>
     <string name="morphe_music_crossfade_about_best_summary">"일반적인 트랙 간 재생 및 자동 다음 트랙 재생, 한 트랙 반복(트랙이 자기 자신으로 크로스페이드됨), 그리고 휴대폰 스피커, 유선 이어폰/헤드폰, Bluetooth, USB 등 로컬 오디오 환경에서 가장 잘 작동합니다"</string>
     <string name="morphe_music_crossfade_about_best_title">"가장 잘 작동하는 경우"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"VazerOG의 크로스페이드 기능"</string>
     <string name="morphe_music_crossfade_about_credit_title">"크레딧"</string>
     <string name="morphe_music_crossfade_about_how_summary">"크로스페이드는 한 곡의 끝부분과 다음 곡의 시작 부분을 겹쳐 재생하는 기능으로, 설정한 지속 시간과 곡선에 따라 크로스페이드를 적용합니다\n\n이 기능은 자동 다음 곡 재생과 수동으로 곡을 건너뛸 때 작동하며, 각각 별도로 활성화하거나 비활성화할 수 있습니다. 자동 다음 곡 재생에서는 곡이 끝나기 몇 초 전부터 크로스페이드가 시작됩니다"</string>
     <string name="morphe_music_crossfade_about_how_title">"작동 방식"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"첫 번째 트랙으로 설정된 뮤직비디오나 현재 재생목록 외부에서 시작된 뮤직비디오는 오디오 전용 모드가 적용되기 전까지 잠시 동영상으로 표시될 수 있습니다
-
-뮤직비디오를 시청하기 위해 크로스페이드를 일시 중지하면 일부 동영상(자체 오디오를 사용하는 동영상)이 검은 화면으로 표시될 수 있습니다. 이를 방지하려면 트랙을 선택하기 전에 크로스페이드를 일시 중지하세요"</string>
     <string name="morphe_music_crossfade_about_known_title">"알려진 문제점"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"크로스페이드가 활성화되어 있으면 뮤직비디오는 오디오만 재생됩니다. 셔플 버튼을 길게 탭하여 크로스페이드를 일시 중지하면 동영상을 시청할 수 있습니다\n\n재생이 시작된 뮤직비디오는 다음 곡이 재생될 때까지 동영상 모드로 유지됩니다\n\n페이드 지속 시간보다 재생 시간이 짧은 곡에는 크로스페이드가 적용되지 않습니다\n\n전환 중에는 잠금 화면이나 알림에 이전 상태가 일시적으로 표시될 수 있습니다\n\n뮤직비디오를 시청하기 위해 크로스페이드를 일시 중지하면 일부 동영상 화면이 검게 표시될 수 있습니다. 이를 방지하려면 곡을 선택하기 전에 크로스페이드를 일시 중지하세요"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"제한 사항"</string>
     <string name="morphe_music_crossfade_about_title">"정보"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"오디오 캐스팅 또는 미러링 (Chromecast, 화면 또는 오디오 미러링)"</string>

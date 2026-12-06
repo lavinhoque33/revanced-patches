@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.patches.music.utils.settings
 
 import app.morphe.extension.music.settings.AccountSettings
@@ -65,9 +66,30 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
         section(MusicSettingsPages.lyrics, LyricsSettings.lyricsAbout),
         section(MusicSettingsPages.navigation, NavigationBarSettings.swipeNavigation, NavigationBarSettings.enableCustomNavigationBarColor, NavigationBarSettings.enableCustomNavigationBarColorValue, NavigationBarSettings.hideNavigationHomeButton, NavigationBarSettings.restoreNavigationSamplesTab, NavigationBarSettings.hideNavigationSamplesButton, NavigationBarSettings.hideToolbarSamplesButton, NavigationBarSettings.hideNavigationSearchTab, NavigationBarSettings.hideNavigationExploreButton, NavigationBarSettings.hideNavigationLibraryButton, NavigationBarSettings.showNavigationSettingsButton, NavigationBarSettings.hideNavigationUpgradeButton, NavigationBarSettings.replaceNavigationSamplesButton, NavigationBarSettings.replaceNavigationUpgradeButton, NavigationBarSettings.hideNavigationBar, NavigationBarSettings.hideNavigationLabel, NavigationBarSettings.replaceNavigationButtonAbout, NavigationBarSettings.navigationBarGlass, NavigationBarSettings.navigationBarGlassLight, NavigationBarSettings.navigationBarGlassBlur, NavigationBarSettings.navigationBarGlassAlbumTint, NavigationBarSettings.navigationBarGlassHideIndicator, NavigationBarSettings.navigationBarGlassSize),
         section(MusicSettingsPages.player, PlayerSettings.changePlayerBackgroundColor, PlayerSettings.customPlayerBackgroundColorPrimary, PlayerSettings.customPlayerBackgroundColorSecondary, PlayerSettings.changeSeekBarPosition, PlayerSettings.disableAudioDucking, PlayerSettings.disableMiniplayerGesture, PlayerSettings.disablePlayerGesture, BaseAppSettings.enableCommentsScrollTop, PlayerSettings.enableThickSeekbar, PlayerSettings.enableZenMode, PlayerSettings.enableZenModePodcast, PlayerSettings.hideCommentChannelGuidelines, PlayerSettings.hideDoubleTapOverlayFilter, PlayerSettings.hideOverlayFilter, PlayerSettings.hidePlayerOverlayFilter, PlayerSettings.disableNotificationMediaSeekbar, PlayerSettings.hideNotificationMediaPrevNext, PlayerSettings.hideCommentTimestampAndEmojiButtons, BaseAppSettings.hideCommentsInformationButton, PlayerSettings.hideLyricsShareButton, PlayerSettings.hideFullscreenShareButton, PlayerSettings.hideSongVideoToggle, PlayerSettings.rememberRepeatSate, PlayerSettings.rememberShuffleSate, YouTubeSharedSettings.skipSilence, YouTubeSharedSettings.skipSilenceMinimumPause),
-        section(MusicSettingsPages.crossfade, PlayerSettings.crossfadeEnabled, PlayerSettings.crossfadeCurve, PlayerSettings.crossfadeCurvePreview, PlayerSettings.crossfadeDuration, PlayerSettings.crossfadeOnSkip, PlayerSettings.crossfadeOnAutoAdvance, PlayerSettings.crossfadeSessionControl, PlayerSettings.crossfadeAbout),
+        section(
+            MusicSettingsPages.crossfade,
+            PlayerSettings.crossfadeEnabled,
+            PlayerSettings.crossfadeCurve,
+            PlayerSettings.crossfadeCurvePreview,
+            PlayerSettings.crossfadeDuration,
+            PlayerSettings.crossfadeOnSkip,
+            PlayerSettings.crossfadeOnAutoAdvance,
+            PlayerSettings.crossfadeSessionControl,
+            PlayerSettings.fadeOnPauseResume,
+            PlayerSettings.fadeOnPauseResumeDuration,
+            PlayerSettings.crossfadeOnSeek,
+            PlayerSettings.crossfadeOnSeekDuration,
+            PlayerSettings.crossfadeAbout,
+        ),
         section(MusicSettingsPages.miniplayer, PlayerSettings.addMiniplayerNextButton, PlayerSettings.addMiniplayerPreviousButton, PlayerSettings.changeMiniplayerColor, PlayerSettings.changeNavigationBarColor, PlayerSettings.enableForcedMiniplayer, PlayerSettings.enableSwipeToDismissMiniplayer, PlayerSettings.miniplayerGlass, PlayerSettings.miniplayerGlassStyle, PlayerSettings.miniplayerGlassBlur, PlayerSettings.miniplayerGlassLight, PlayerSettings.miniplayerGlassAlbumTint, PlayerSettings.miniplayerGlassSpinningArtwork, PlayerSettings.miniplayerGlassHideProgressBar),
         section(MusicSettingsPages.jam, JamSettings.jamEnabled, JamSettings.jamDownload, JamSettings.jamControls, JamSettings.jamCompanionPackage),
+        section(
+            MusicSettingsPages.fade,
+            PlayerSettings.fadeInEnabled,
+            PlayerSettings.fadeInDuration,
+            PlayerSettings.fadeOutEnabled,
+            PlayerSettings.fadeOutDuration,
+        ),
         section(MusicSettingsPages.video, BaseAppSettings.disableDrcAudio, BaseAppSettings.enableOpusCodec, VideoSettings.rememberPlaybackSpeedLastSelected, VideoSettings.customPlaybackSpeeds, VideoSettings.rememberPlaybackSpeedLastSelectedToast, VideoSettings.rememberVideoQualityLastSelected, VideoSettings.rememberVideoQualityLastSelectedToast),
         section(MusicSettingsPages.returnYoutubeDislike, ReturnYouTubeDislikeSettings.rydEnabled, ReturnYouTubeDislikeSettings.rydDislikePercentage, ReturnYouTubeDislikeSettings.rydCompactLayout, ReturnYouTubeDislikeSettings.rydEstimatedLike, ReturnYouTubeDislikeSettings.rydToastOnConnectionError),
         section(MusicSettingsPages.returnYoutubeDislike, MusicSettingsStrings.sectionMorpheMusicCrossfadeAboutTitle, ReturnYouTubeDislikeSettings.rydAttribution),
@@ -92,4 +114,5 @@ internal fun SettingsHostBuilder.placePagesLikeRvx() {
     place(MusicSettingsPages.crossfade, after = YouTubeSharedSettings.skipSilenceMinimumPause)
     place(MusicSettingsPages.miniplayer, after = YouTubeSharedSettings.skipSilenceMinimumPause)
     place(MusicSettingsPages.jam, after = YouTubeSharedSettings.skipSilenceMinimumPause)
+    place(MusicSettingsPages.fade, after = YouTubeSharedSettings.skipSilenceMinimumPause)
 }

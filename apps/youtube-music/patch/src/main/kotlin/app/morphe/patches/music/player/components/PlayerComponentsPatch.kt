@@ -93,6 +93,7 @@ import app.morphe.patches.shared.litho.addLithoFilter
 import app.morphe.patches.shared.mainactivity.onStartMethod
 import app.morphe.patches.shared.mapping.ResourceType
 import app.morphe.patches.shared.mapping.getResourceId
+import app.morphe.patches.shared.morpheOrderPatch
 import app.morphe.patches.shared.overrideFeatureFlag
 import app.morphe.patches.shared.overrideResult
 import app.reseam.patch.ClassTarget
@@ -260,6 +261,7 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
         commentsPanelPatch,
         videoInformationPatch,
         musicMediaSessionPatch,
+        morpheOrderPatch,
     )
 
     val swipeToDismissMiniPlayerOption = boolOption(

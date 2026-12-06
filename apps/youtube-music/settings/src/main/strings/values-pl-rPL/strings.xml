@@ -414,13 +414,10 @@ Użyj wartości dodatniej, jeśli teksty wyprzedzają utwór</string>
     <string name="morphe_music_apple_token_optional_hint">"Token Apple Music jest opcjonalny. Bez niego jako rozwiązanie zapasowe zostanie użyte Lyrically"</string>
     <string name="morphe_music_crossfade_about_best_summary">"Zwykłym odtwarzaniu utwór po utworze i automatycznym przełączaniu, zapętleniu jednego utworu (utwór przenika sam w siebie) oraz przy lokalnym dźwięku - z głośnika telefonu, słuchawek przewodowych, Bluetooth lub USB"</string>
     <string name="morphe_music_crossfade_about_best_title">"Działa najlepiej przy"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"Funkcja przenikania autorstwa VazerOG"</string>
     <string name="morphe_music_crossfade_about_credit_title">"Podziękowanie"</string>
     <string name="morphe_music_crossfade_about_how_summary">"Przenikanie nakłada koniec jednego utworu na początek następnego, zgodnie z ustawionym czasem i krzywą\n\nDziała przy automatycznym odtwarzaniu oraz ręcznym pomijaniu, obie opcje mają własne przełączniki. Przy automatycznym odtwarzaniu łączenie zaczyna się kilka sekund przed końcem utworu"</string>
     <string name="morphe_music_crossfade_about_how_title">"Jak to działa"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"Teledysk ustawiony jako pierwszy utwór, lub odpalony spoza obecnej kolejki - może przez chwilę wyświetlać obraz, zanim wskoczy tryb samego dźwięku\n\n​Wstrzymanie przenikania, żeby obejrzeć teledysk, może skutkować czarnym ekranem w niektórych filmach (tych, w których dźwięk pochodzi bezpośrednio z filmu). Wstrzymanie przenikania przed wybraniem utworu pozwala tego uniknąć"</string>
     <string name="morphe_music_crossfade_about_known_title">"Znane problemy"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"Teledyski są odtwarzane tylko jako utwory, gdy przenikanie jest włączone. Przytrzymaj przycisk losowego odtwarzania, aby wstrzymać przenikanie i obejrzeć teledysk\n\nTeledysk, od którego rozpoczyna się odtwarzanie, pozostaje teledyskiem aż do następnego utworu\n\nUtwory krótsze niż czas przenikania nie są łączone\n\nEkran blokady lub powiadomienie może na chwilę pokazać nieaktualny stan w trakcie przejścia\n\nWstrzymanie przenikania, aby obejrzeć teledysk, może skutkować czarnym ekranem w niektórych z nich. Wstrzymanie przenikania przed wybraniem utworu pozwala tego uniknąć"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"Ograniczenia"</string>
     <string name="morphe_music_crossfade_about_title">"Informacje"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"Przesyłanie lub klonowanie dźwięku (Chromecast, klonowanie ekranu lub dźwięku)"</string>

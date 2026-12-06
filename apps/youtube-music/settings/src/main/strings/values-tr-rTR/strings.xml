@@ -417,13 +417,10 @@ Bu, uygulamanın çalışması için gereklidir"</string>
     <string name="morphe_music_apple_token_optional_hint">"Apple Music tokeni isteğe bağlıdır. Bu token yoksa, Lyrically yedek seçenek olarak kullanılacak"</string>
     <string name="morphe_music_crossfade_about_best_summary">"Normal şarkıdan şarkıya çalma ve otomatik ilerleme, tek tekrar (şarkı kendisiyle geçiş yapar) ve yerel ses — telefon hoparlörü, kablolu kulaklıklar, Bluetooth veya USB"</string>
     <string name="morphe_music_crossfade_about_best_title">"En iyi şekilde çalışır"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"Geçiş özelliği VazerOG tarafından geliştirilmiştir"</string>
     <string name="morphe_music_crossfade_about_credit_title">"Takdir"</string>
     <string name="morphe_music_crossfade_about_how_summary">"Crossfade, bir şarkının sonunu sonrakinin başlangıcıyla üst üste bindirir, sürenizi ve eğrinizi kullanır\n\nOtomatik ilerleme ve manuel atlama üzerinde çalışır, her birinin kendi anahtarı vardır. Otomatik ilerlemede, karışım şarkı bitmeden birkaç saniye önce başlar"</string>
     <string name="morphe_music_crossfade_about_how_title">"Nasıl çalışır"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"İlk şarkı olarak ayarlanan — veya mevcut kuyruğun dışından başlatılan — müzik videosu yalnızca ses modu devreye girmeden önce kısa bir süre video olarak görünebilir\n\nBir müzik videosunu izlemek için geçişi duraklatmak bazı videoların siyah kalmasına neden olabilir (sesi videonun kendisinden gelenlerin). Şarkıyı seçmeden önce çapraz geçişi duraklatmak bunu önler"</string>
     <string name="morphe_music_crossfade_about_known_title">"Bilinen sorunlar"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"Çapraz geçiş açıkken müzik videoları yalnızca ses olarak oynatılır. Çapraz geçişi duraklatmak ve videoyu izlemek için karıştır düğmesine uzun basın\n\nOynatması başlayan bir müzik videosu, sonraki şarkıya kadar video modunda kalır\n\nGeçiş süresinden daha kısa şarkılar çapraz geçişe dahil edilmez\n\nKilit ekranı veya bildirim, geçiş sırasında kısa bir süre güncel olmayan bir durum gösterebilir\n\nMüzik videosu izlemek için çapraz geçişi duraklatmak bazı videoların siyah görünmesine neden olabilir. Şarkıyı seçmeden önce çapraz geçişi duraklatmak bunu önler"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"Sınırlamalar"</string>
     <string name="morphe_music_crossfade_about_title">"Hakkında"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"Ses yansıtma veya aynalama (Chromecast, ekran veya ses aynalama)"</string>

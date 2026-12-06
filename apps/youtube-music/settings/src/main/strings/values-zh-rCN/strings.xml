@@ -384,13 +384,10 @@
     <string name="morphe_music_apple_token_optional_hint">"Apple Music 令牌是可选的。没有它时，将使用 Lyrically 作为后备方案。"</string>
     <string name="morphe_music_crossfade_about_best_summary">"正常的歌曲播放和自动前进、单曲循环（歌曲淡入淡出到自身）、本地音频——手机扬声器、有线耳机、蓝牙或 USB。"</string>
     <string name="morphe_music_crossfade_about_best_title">"最佳使用场景"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"交叉淡入功能由 VazerOG 提供"</string>
     <string name="morphe_music_crossfade_about_credit_title">"鸣谢"</string>
     <string name="morphe_music_crossfade_about_how_summary">"交叉淡化会将一首歌曲的结尾与下一首歌曲的开头重叠，并使用您设置的时长和曲线\n\n它可在自动播放和手动跳过时运行，两者各有独立开关。在自动播放时，交叉淡化会在歌曲结束前几秒开始"</string>
     <string name="morphe_music_crossfade_about_how_title">"它的工作原理"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"将音乐视频设置为第一首歌曲，或者从当前队列外部启动的歌曲，可能会在仅音频模式开始之前短暂显示为视频\n\n暂停交叉淡入以观看音乐视频可能会导致一些视频画面变黑（那些音频来自视频本身的视频）。在选择歌曲之前暂停交叉淡入可以避免这种情况"</string>
     <string name="morphe_music_crossfade_about_known_title">"已知问题"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"开启交叉淡化时，音乐视频将仅作为音频播放。长按随机播放按钮可暂停交叉淡化并观看视频\n\n音乐视频开始播放后，将保持视频模式，直到下一首歌曲开始播放\n\n时长短于淡化时长的歌曲不会进行交叉淡化\n\n锁屏或通知可能会在过渡期间短暂显示过时状态\n\n暂停交叉淡化来观看音乐视频可能会导致某些视频黑屏。在选歌前暂停交叉淡化可避免此问题"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"限制"</string>
     <string name="morphe_music_crossfade_about_title">"关于"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"投放或镜像音频（Chromecast、屏幕或音频镜像）"</string>

@@ -412,13 +412,10 @@
     <string name="morphe_music_apple_token_optional_hint">"Токен Apple Music необов\'язковий. Без нього як резервний варіант буде використано Lyrically"</string>
     <string name="morphe_music_crossfade_about_best_summary">"Звичайне відтворення треку за треком та автоперехід, повтор одного треку (трек плавно переходить сам у себе) і локальний звук - динамік телефону, дротові навушники, Bluetooth або USB"</string>
     <string name="morphe_music_crossfade_about_best_title">"Найкраще працює з"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"Функцію плавного переходу створив VazerOG"</string>
     <string name="morphe_music_crossfade_about_credit_title">"Автор"</string>
     <string name="morphe_music_crossfade_about_how_summary">"Плавний перехід накладає кінець однієї пісні на початок наступної, використовуючи вашу тривалість і криву\n\nВін працює під час автоматичного перемикання й ручного пропуску, і для кожного є окремий перемикач. Під час автоматичного перемикання змішування починається за кілька секунд до завершення пісні"</string>
     <string name="morphe_music_crossfade_about_how_title">"Як це працює"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"Музичне відео, встановлене першим треком - або запущене не з поточної черги - може на короткий час показуватися як відео, перш ніж увімкнеться режим лише аудіо\n\nПризупинення плавного переходу для перегляду музичного відео може залишити деякі відео чорними (ті, чий звук надходить із самого відео). Призупинення плавного переходу перед вибором треку допомагає уникнути цього"</string>
     <string name="morphe_music_crossfade_about_known_title">"Відомі проблеми"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"Музичні відео відтворюються лише як аудіо, поки плавний перехід увімкнено. Натисніть і утримуйте перемішування, щоб призупинити плавний перехід і дивитися відео\n\nМузичне відео, яким починається відтворення, залишається в режимі відео до наступної пісні\n\nДо пісень, коротших за тривалість згасання, плавний перехід не застосовується\n\nЕкран блокування або сповіщення можуть ненадовго показувати застарілий стан під час переходу\n\nПризупинення плавного переходу для перегляду музичного відео може залишити частину відео чорними. Щоб цього уникнути, призупиніть плавний перехід до вибору пісні"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"Обмеження"</string>
     <string name="morphe_music_crossfade_about_title">"Інформація"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"Трансляція або дзеркалення аудіо (Chromecast, дзеркалення екрана або аудіо)"</string>

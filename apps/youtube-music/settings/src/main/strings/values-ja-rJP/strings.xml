@@ -404,13 +404,10 @@
     <string name="morphe_music_apple_token_optional_hint">"Apple Music のトークンは必須ではありません。このトークンがない場合は、代替として Lyrically を使用します"</string>
     <string name="morphe_music_crossfade_about_best_summary">"通常の曲から曲への再生、自動スキップ、リピート再生（曲が自分自身にクロスフェード）、およびローカルオーディオ（電話スピーカー、有線ヘッドホン、Bluetooth、またはUSB）で最適に動作します。"</string>
     <string name="morphe_music_crossfade_about_best_title">"最適な動作環境"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"VazerOG によるクロスフェード機能"</string>
     <string name="morphe_music_crossfade_about_credit_title">"クレジット"</string>
     <string name="morphe_music_crossfade_about_how_summary">"クロスフェードは、指定した時間とカーブを使用して、一曲の終わりと次の曲の始まりを重ねます。\n\n自動再生と手動スキップで動作し、それぞれに独自のトグルがあります。自動再生では、曲が終了する数秒前にブレンドが始まります"</string>
     <string name="morphe_music_crossfade_about_how_title">"仕組み"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"最初の曲として設定された音楽ビデオ、または現在のキュー外から開始された音楽ビデオは、音声のみモードに切り替わる前に、一時的にビデオとして表示されることがあります。\n\nクロスフェードを一時停止して音楽ビデオを視聴すると、一部のビデオが黒く表示されることがあります（ビデオ自体から音声が出力されるもの）。曲を選択する前にクロスフェードを一時停止すると、これを回避できます。"</string>
     <string name="morphe_music_crossfade_about_known_title">"既知の問題"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"クロスフェードがオンの間、ミュージックビデオは音声のみで再生されます。シャッフルを長押しするとクロスフェードが一時停止され、ビデオを視聴できます。\n\n再生を開始したミュージックビデオは、次の曲までビデオモードのままになります。\n\nフェード時間より短い曲はクロスフェードされません。\n\nロック画面または通知に、切り替え途中の古い状態が一時的に表示されることがあります。\n\nクロスフェードを一時停止してミュージックビデオを視聴すると、一部のビデオが黒い画面のままになることがあります。曲を選ぶ前にクロスフェードを一時停止しておけば、これを回避できます"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"制限事項"</string>
     <string name="morphe_music_crossfade_about_title">"クロスフェードについて"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"オーディオのキャストまたはミラーリング（Chromecast、画面またはオーディオのミラーリング）"</string>

@@ -405,13 +405,10 @@
     <string name="morphe_music_apple_token_optional_hint">"رمز Apple Music اختياري. بدونه، سيتم استخدام Lyrically كبديل"</string>
     <string name="morphe_music_crossfade_about_best_summary">"التشغيل العادي للأغاني من أغنية إلى أخرى، والتقديم التلقائي، والتكرار الواحد (حيث تتلاشى الأغنية في نفسها)، والصوت المحلي — مكبر صوت الهاتف، وسماعات الرأس السلكية، والبلوتوث، أو USB"</string>
     <string name="morphe_music_crossfade_about_best_title">"يعمل بشكل أفضل مع"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"ميزة التلاشي التدريجي مقدمة من VazerOG"</string>
     <string name="morphe_music_crossfade_about_credit_title">"حقوق الملكية"</string>
     <string name="morphe_music_crossfade_about_how_summary">"التلاشي المتقاطع يدمج نهاية أغنية مع بداية الأغنية التالية، باستخدام المدة والمنحنى اللذين تحددهما\n\nيعمل عند الانتقال التلقائي والتخطي اليدوي، ولكل منهما مفتاح تبديل خاص به. عند الانتقال التلقائي، يبدأ المزج قبل ثوانٍ قليلة من نهاية الأغنية"</string>
     <string name="morphe_music_crossfade_about_how_title">"كيف يعمل"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"قد تظهر مقاطع فيديو الموسيقى المعينة كأول أغنية - أو التي بدأت من خارج قائمة الانتظار الحالية - كفيديو لفترة وجيزة قبل أن يبدأ وضع الصوت فقط\n\nقد يؤدي إيقاف الانتقال التدريجي لمشاهدة مقطع فيديو موسيقي إلى ظهور بعض مقاطع الفيديو باللون الأسود (تلك التي يأتي صوتها من الفيديو نفسه). تجنب ذلك عن طريق إيقاف الانتقال التدريجي قبل اختيار الأغنية"</string>
     <string name="morphe_music_crossfade_about_known_title">"مشاكل معروفة"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"تُشغَّل الفيديوهات الموسيقية كصوت فقط أثناء تفعيل التلاشي المتقاطع. اضغط مطولًا على زر الخلط لإيقاف التلاشي المتقاطع مؤقتًا ومشاهدة الفيديو\n\nأي فيديو موسيقي يبدأ تشغيله يبقى في وضع الفيديو حتى الأغنية التالية\n\nلا يتم تطبيق التلاشي المتقاطع على الأغاني الأقصر من مدة التلاشي\n\nقد تعرض شاشة القفل أو الإشعار حالة قديمة لفترة وجيزة في منتصف الانتقال\n\nإيقاف التلاشي المتقاطع مؤقتًا لمشاهدة فيديو موسيقي قد يجعل بعض الفيديوهات سوداء. إيقاف التلاشي المتقاطع مؤقتًا قبل اختيار الأغنية يتجنب حدوث ذلك"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"القيود"</string>
     <string name="morphe_music_crossfade_about_title">"لمحة"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"بث أو عكس الصوت (Chromecast، أو عكس الشاشة أو الصوت)"</string>

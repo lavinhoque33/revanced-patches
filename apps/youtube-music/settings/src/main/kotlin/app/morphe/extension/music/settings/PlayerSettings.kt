@@ -90,12 +90,18 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
         toggle(default = false, key = "revanced_music_change_navigation_bar_color")
     val changePlayerBackgroundColor by
         toggle(default = false, key = "revanced_change_player_background_color")
-    val crossfadeEnabled by toggle(default = false, key = "morphe_music_crossfade_enabled")
+    val crossfadeEnabled by toggle(
+        default = false,
+        key = "morphe_music_crossfade_enabled",
+        takesEffect = TakesEffect.ON_RESTART,
+        icon = PreferenceIcons.icon("morphe_music_crossfade_enabled"),
+    )
     val crossfadeCurve by
         choice(
             default = "EQUAL_POWER",
             key = "morphe_music_crossfade_curve",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("morphe_music_crossfade_curve"),
             choices =
                 listOf(
                     Choice("EQUAL_POWER", MusicSettingsStrings.crossfadeCurveEqualPower),
@@ -109,6 +115,7 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
             default = "MILLISECONDS_3000",
             key = "morphe_music_crossfade_duration",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("morphe_music_crossfade_duration"),
             choices =
                 listOf(
                     Choice(
@@ -178,19 +185,86 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
             default = true,
             key = "morphe_music_crossfade_on_skip",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("morphe_music_crossfade_on_skip"),
         )
     val crossfadeOnAutoAdvance by
         toggle(
             default = true,
             key = "morphe_music_crossfade_on_auto_advance",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("morphe_music_crossfade_on_auto_advance"),
         )
     val crossfadeSessionControl by
         toggle(
             default = true,
             key = "morphe_music_crossfade_session_control",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("morphe_music_crossfade_session_control"),
         )
+    val fadeOnPauseResume by toggle(
+        default = false,
+        key = "morphe_music_fade_on_pause_resume",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_fade_on_pause_resume"),
+    )
+    val fadeOnPauseResumeDuration by choice(
+        default = "MILLISECONDS_250",
+        key = "morphe_music_fade_on_pause_resume_duration",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_fade_on_pause_resume_duration"),
+        choices = listOf(
+            Choice("MILLISECONDS_150", MusicSettingsStrings.crossfadeDurationMilliseconds150),
+            Choice("MILLISECONDS_250", MusicSettingsStrings.crossfadeDurationMilliseconds250),
+            Choice("MILLISECONDS_400", MusicSettingsStrings.crossfadeDurationMilliseconds400),
+            Choice("MILLISECONDS_600", MusicSettingsStrings.crossfadeDurationMilliseconds600),
+            Choice("MILLISECONDS_1000", MusicSettingsStrings.crossfadeDurationMilliseconds1000),
+        ),
+    )
+    val crossfadeOnSeek by toggle(
+        default = false,
+        key = "morphe_music_crossfade_on_seek",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_crossfade_on_seek"),
+    )
+    val crossfadeOnSeekDuration by choice(
+        default = "MILLISECONDS_250",
+        key = "morphe_music_crossfade_on_seek_duration",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_crossfade_on_seek_duration"),
+        choices = listOf(
+            Choice("MILLISECONDS_150", MusicSettingsStrings.crossfadeDurationMilliseconds150),
+            Choice("MILLISECONDS_250", MusicSettingsStrings.crossfadeDurationMilliseconds250),
+            Choice("MILLISECONDS_500", MusicSettingsStrings.crossfadeDurationMilliseconds500),
+            Choice("MILLISECONDS_750", MusicSettingsStrings.crossfadeDurationMilliseconds750),
+            Choice("MILLISECONDS_1000", MusicSettingsStrings.crossfadeDurationMilliseconds1000),
+        ),
+    )
+    val fadeInEnabled by toggle(
+        default = false,
+        key = "morphe_music_fade_in_enabled",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_fade_in_enabled"),
+    )
+    val fadeInDuration by number(
+        default = 3.0,
+        key = "morphe_music_fade_in_duration",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        slider = Slider(1.0, 30.0, 1.0, "s"),
+        icon = PreferenceIcons.icon("morphe_music_fade_in_duration"),
+    )
+    val fadeOutEnabled by toggle(
+        default = false,
+        key = "morphe_music_fade_out_enabled",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_fade_out_enabled"),
+    )
+    val fadeOutDuration by number(
+        default = 3.0,
+        key = "morphe_music_fade_out_duration",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        slider = Slider(1.0, 30.0, 1.0, "s"),
+        icon = PreferenceIcons.icon("morphe_music_fade_out_duration"),
+    )
     val customPlayerBackgroundColorPrimary by
         color(
             default = 0xFF000000,
@@ -325,8 +399,14 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
         toggle(default = false, key = "revanced_restore_old_player_background")
     val restoreOldPlayerLayout by
         toggle(default = false, key = "revanced_restore_old_player_layout")
-    val crossfadeCurvePreview by note(key = "morphe_music_crossfade_curve_preview")
-    val crossfadeAbout by action(key = "morphe_music_crossfade_about")
+    val crossfadeCurvePreview by note(
+        key = "morphe_music_crossfade_curve_preview",
+        icon = PreferenceIcons.icon("morphe_music_crossfade_curve_preview"),
+    )
+    val crossfadeAbout by action(
+        key = "morphe_music_crossfade_about",
+        icon = PreferenceIcons.icon("morphe_music_crossfade_about"),
+    )
     val miniplayerGlassStyle by action(key = "morphe_music_miniplayer_glass_corner_radius_dialog")
 
     // Playback variants and queue actions.

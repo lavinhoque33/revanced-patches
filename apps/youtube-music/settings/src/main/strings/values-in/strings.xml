@@ -413,13 +413,10 @@ Keterbatasan: Segmen SponsorBlock tidak ditampilkan di seekbar"</string>
     <string name="morphe_music_apple_token_optional_hint">"Token Apple Music bersifat opsional. Tanpa token tersebut, Lyrically akan digunakan sebagai cadangan"</string>
     <string name="morphe_music_crossfade_about_best_summary">"Pemutaran lagu ke lagu secara normal dan pemutaran otomatis ke lagu berikutnya, pengulangan satu lagu (lagu tersebut beralih secara bertahap ke lagu yang sama), serta pemutaran audio lokal — speaker ponsel, headphone berkabel, Bluetooth, atau USB"</string>
     <string name="morphe_music_crossfade_about_best_title">"Paling baik digunakan dengan"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"Fitur pudar silang oleh VazerOG"</string>
     <string name="morphe_music_crossfade_about_credit_title">"Kredit"</string>
     <string name="morphe_music_crossfade_about_how_summary">"Crossfade menumpangkan akhir satu lagu dengan awal lagu berikutnya, menggunakan durasi dan kurva Anda\n\nIni berjalan pada lanjut otomatis dan lewati manual, masing-masing dengan sakelarnya sendiri. Pada lanjut otomatis, perpaduan dimulai beberapa detik sebelum lagu berakhir"</string>
     <string name="morphe_music_crossfade_about_how_title">"Cara kerjanya"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"Video musik yang ditetapkan sebagai lagu pertama — atau yang dimulai dari luar antrian saat ini — mungkin akan ditampilkan sebentar sebagai video sebelum mode audio saja mulai berlaku\n\nMenjeda pudar silang untuk menonton video musik dapat menyebabkan beberapa video tampil hitam (yaitu video yang audionya berasal dari video itu sendiri). Menjeda pudar silang sebelum memilih lagu dapat mencegah hal tersebut"</string>
     <string name="morphe_music_crossfade_about_known_title">"Masalah yang diketahui"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"Video musik diputar hanya sebagai audio saat crossfade aktif. Tekan lama tombol acak untuk menjeda crossfade dan menonton videonya\n\nVideo musik yang mulai diputar tetap dalam mode video hingga lagu berikutnya\n\nLagu yang lebih pendek dari durasi fade tidak di-crossfade\n\nLayar kunci atau notifikasi dapat menampilkan status usang sesaat di tengah transisi\n\nMenjeda crossfade untuk menonton video musik dapat membuat beberapa video menjadi hitam. Menjeda crossfade sebelum Anda memilih lagu akan menghindari hal tersebut"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"Keterbatasan"</string>
     <string name="morphe_music_crossfade_about_title">"Tentang"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"Mencasting atau mirroring audio (Chromecast, mirroring layar atau audio)"</string>

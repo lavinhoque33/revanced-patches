@@ -405,13 +405,10 @@ Korlátozások: A SponsorBlock szegmensek nem jelennek meg a keresősávon"</str
     <string name="morphe_music_apple_token_optional_hint">"Az Apple Music token opcionális. Enélkül a Lyrically szolgál tartalékként"</string>
     <string name="morphe_music_crossfade_about_best_summary">"Normál számok közötti lejátszás és automatikus lejátszás, egy szám ismétlése (a szám önmagába hangol), és helyi hang – telefonhangszóró, vezetékes fülhallgató, Bluetooth vagy USB"</string>
     <string name="morphe_music_crossfade_about_best_title">"Legjobban illik hozzá"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"A keresztátmenet funkciót VazerOG készítette"</string>
     <string name="morphe_music_crossfade_about_credit_title">"Közreműködők"</string>
     <string name="morphe_music_crossfade_about_how_summary">"Átúszás átfedi az egyik dal végét a következő elejével, a beállított időtartam és görbe segítségével\n\nAutomatikus továbblépésnél és kézi ugrásnál is működik, mindegyikhez külön kapcsoló tartozik. Automatikus továbblépésnél az átkeverés néhány másodperccel a dal vége előtt kezdődik"</string>
     <string name="morphe_music_crossfade_about_how_title">"A működése"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"Ha egy zenevideó van beállítva első számként – vagy egy másik forrásból indítva – előfordulhat, hogy rövid ideig videóként jelenik meg, mielőtt elindul a hangtörténeti mód\n\nA keresztátmenet szüneteltetése zenevideó nézéséhez fekete képernyőt eredményezhet egyes videóknál (azoknál, amelyek hangja a videóból származik). A keresztátmenet szüneteltetése a szám kiválasztása előtt elkerüli ezt"</string>
     <string name="morphe_music_crossfade_about_known_title">"Ismert problémák"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"Ha a crossfade be van kapcsolva, a zenei videók csak hangként játszódnak le. Tartsd lenyomva a shuffle gombot a crossfade szüneteltetéséhez és a videó megtekintéséhez\n\nAmelyik zenei videó elindítja a lejátszást, videó módban marad a következő számig\n\nA fade időtartamnál rövidebb számok nem lesznek átkeverve\n\nAz átmenet közben a zárképernyő vagy az értesítés röviden elavult állapotot mutathat\n\nA crossfade szüneteltetése a zenei videó megtekintéséhez néhány videót feketén hagyhat. Ha a crossfade-et a szám kiválasztása előtt szünetelteted, ez elkerülhető"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"Korlátok"</string>
     <string name="morphe_music_crossfade_about_title">"Névjegy"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"Audio casting vagy tükrözés (Chromecast, képernyő- vagy audio tükrözés)"</string>

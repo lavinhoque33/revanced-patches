@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.extension.music.settings;
 
 import android.os.Build;
@@ -25,6 +26,9 @@ public final class RowAvailability {
             case "morphe_music_crossfade_on_auto_advance" -> CrossfadeManager.isCrossfadeAvailable() && PlayerSettings.crossfadeEnabled.getValue();
             case "morphe_music_crossfade_on_skip" -> CrossfadeManager.isCrossfadeAvailable() && PlayerSettings.crossfadeEnabled.getValue();
             case "morphe_music_crossfade_session_control" -> CrossfadeManager.isCrossfadeAvailable() && PlayerSettings.crossfadeEnabled.getValue();
+            case "morphe_music_fade_in_enabled", "morphe_music_fade_in_duration",
+                    "morphe_music_fade_out_enabled", "morphe_music_fade_out_duration" ->
+                    !CrossfadeManager.isCrossfadeAvailable() || !PlayerSettings.crossfadeEnabled.getValue();
             case "morphe_music_lyrics_allow_transliteration" -> LyricsSettings.lyricsEnabled.getValue() && LyricsSettings.lyricsShowRomanizeButton.getValue();
             case "morphe_music_lyrics_blur_inactive" -> LyricsSettings.lyricsEnabled.getValue() && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S);
             case "morphe_music_lyrics_duet_opposite_side" -> LyricsSettings.lyricsEnabled.getValue() && !LyricsSettings.lyricsForceCenter.getValue();

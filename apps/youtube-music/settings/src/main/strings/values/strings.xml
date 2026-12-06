@@ -49,11 +49,14 @@
     <string name="crossfade_duration_milliseconds_11000">11 seconds</string>
     <string name="crossfade_duration_milliseconds_12000">12 seconds</string>
     <string name="crossfade_duration_milliseconds_2000">2 seconds</string>
+    <string name="crossfade_duration_milliseconds_150">150 milliseconds</string>
     <string name="crossfade_duration_milliseconds_250">250 milliseconds</string>
     <string name="crossfade_duration_milliseconds_3000">3 seconds</string>
     <string name="crossfade_duration_milliseconds_4000">4 seconds</string>
+    <string name="crossfade_duration_milliseconds_400">400 milliseconds</string>
     <string name="crossfade_duration_milliseconds_500">500 milliseconds</string>
     <string name="crossfade_duration_milliseconds_5000">5 seconds</string>
+    <string name="crossfade_duration_milliseconds_600">600 milliseconds</string>
     <string name="crossfade_duration_milliseconds_6000">6 seconds</string>
     <string name="crossfade_duration_milliseconds_7000">7 seconds</string>
     <string name="crossfade_duration_milliseconds_750">750 milliseconds</string>
@@ -62,6 +65,11 @@
     <string name="crossfade_enabled">Enable crossfade</string>
     <string name="crossfade_on_auto_advance">Crossfade on auto-advance</string>
     <string name="crossfade_on_auto_advance_summary">Applies the crossfade effect when a track ends naturally</string>
+    <string name="crossfade_on_seek">Crossfade on seek</string>
+    <string name="crossfade_on_seek_duration">Seek crossfade duration</string>
+    <string name="crossfade_on_seek_summary">Fades from the old to the new position when you seek.
+        Fade-out is limited to buffered audio (about 250 milliseconds on most devices).
+        Fade-in uses the full duration.</string>
     <string name="crossfade_on_skip">Crossfade on manual skip</string>
     <string name="crossfade_on_skip_summary">Applies the crossfade effect when you manually skip to the next track</string>
     <string name="crossfade_session_control">Session control</string>
@@ -187,6 +195,22 @@ Limitations: SponsorBlock segments are not shown in the seekbar"</string>
     <string name="external_downloader_package_name_dialog">External downloader package name</string>
     <string name="external_downloader_package_name_dialog_summary">Package name of your installed external downloader app, such as NewPipe or YTDLnis</string>
     <string name="external_downloader_package_name_summary">Package name of your installed external downloader app, such as NewPipe or YTDLnis</string>
+    <string name="fade_in_duration">Fade-in duration</string>
+    <string name="fade_in_duration_summary">Time over which volume rises, measured in track time.
+        Both fades shorten proportionally on short tracks.</string>
+    <string name="fade_in_enabled">Fade in</string>
+    <string name="fade_in_enabled_summary">Raises the volume from silence at the start of a track.
+        This also applies when you repeat a track or seek back to the start. Off while crossfade is on.</string>
+    <string name="fade_on_pause_resume">Fade on pause and resume</string>
+    <string name="fade_on_pause_resume_duration">Pause and resume fade duration</string>
+    <string name="fade_on_pause_resume_summary">Fades out on pause and fades in on resume.
+        The player shows the pause immediately while the audio fades out.</string>
+    <string name="fade_out_duration">Fade-out duration</string>
+    <string name="fade_out_duration_summary">Time over which volume falls at the end, measured in track time.
+        Both fades shorten proportionally on short tracks.</string>
+    <string name="fade_out_enabled">Fade out</string>
+    <string name="fade_out_enabled_summary">Lowers the volume to silence at the end of tracks with a known length.
+        Off while crossfade is on.</string>
     <string name="force_portrait_orientation">Force portrait orientation</string>
     <string name="force_portrait_orientation_summary">Keeps the app in portrait orientation when the device is rotated</string>
     <string name="gms_core_dialog_not_whitelisted_not_allowed_in_background_message">"GmsCore does not have permission to run in the background\n\nFollow the \'Don\'t kill my app!\' guide for your device, and apply the instructions to your GmsCore installation\n\nThis is required for the app to work"</string>
@@ -521,13 +545,17 @@ Limitations: SponsorBlock segments are not shown in the seekbar"</string>
     <string name="morphe_music_apple_token_optional_hint">"Apple Music token is optional. Without it, Lyrically will be used as fallback"</string>
     <string name="morphe_music_crossfade_about_best_summary">"Normal song-to-song playback and auto-advance, repeat-one (the song crossfades into itself), and local audio - phone speaker, wired headphones, Bluetooth, or USB"</string>
     <string name="morphe_music_crossfade_about_best_title">"Works best with"</string>
-    <string name="morphe_music_crossfade_about_credit_summary">"Crossfade feature by VazerOG"</string>
+    <string name="morphe_music_crossfade_about_credit_summary">PCM processing and transitions by lavinhoque33.
+        The native player integration and settings originated with VazerOG and Morphe.</string>
     <string name="morphe_music_crossfade_about_credit_title">"Credit"</string>
     <string name="morphe_music_crossfade_about_how_summary">"Crossfade overlaps the end of one song with the start of the next, fading one down as the other comes up over your chosen duration and curve\n\nIt runs on auto-advance (when a song ends on its own) and on manual skips - each has its own toggle above. On auto-advance the blend starts a few seconds before the song ends\n\nRequires YouTube Music 9.x or newer"</string>
     <string name="morphe_music_crossfade_about_how_title">"How it works"</string>
-    <string name="morphe_music_crossfade_about_known_summary">"A music video set as the first song - or one started from outside the current queue - may briefly show as video before audio-only mode kicks in\n\nPausing crossfade to watch a music video can leave some videos black (the ones whose audio comes from the video itself). Pausing crossfade before you pick the song avoids it"</string>
+    <string name="morphe_music_crossfade_about_known_summary">Crossfade needs a supported local audio output.
+        Casting and unsupported outputs keep ordinary playback instead.</string>
     <string name="morphe_music_crossfade_about_known_title">"Known issues"</string>
-    <string name="morphe_music_crossfade_about_quirks_summary">"Music videos play as audio-only while crossfade is on (long-press shuffle to pause if you want the video)\n\nSongs shorter than your fade duration may skip the fade\n\nThe lock screen or notification can briefly show a stale state mid-transition"</string>
+    <string name="morphe_music_crossfade_about_quirks_summary">"Switching between songs and videos uses the
+native player without crossfade\n\nTracks shorter than the fade duration may not crossfade\n\nTo pause
+crossfade for the current session, press and hold Shuffle in the player or queue"</string>
     <string name="morphe_music_crossfade_about_quirks_title">"Doesn\'t work quite right"</string>
     <string name="morphe_music_crossfade_about_title">"About"</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"Casting or mirroring audio (Chromecast, screen or audio mirroring) - crossfade pauses because it\'s unstable there and may never be fixable\n\nYouTube Music 8.x - crossfade only runs on 9.x and newer"</string>
@@ -784,6 +812,8 @@ Limitations: SponsorBlock segments are not shown in the seekbar"</string>
     <string name="notification_dot_color_summary">Changes the color of notification dots</string>
     <string name="page_morphe_music_crossfade_screen_summary">Smoothly blend tracks into each other</string>
     <string name="page_morphe_music_crossfade_screen_title">Crossfade</string>
+    <string name="page_morphe_music_fade_screen_title">Fade in and out</string>
+    <string name="page_morphe_music_fade_screen_summary">Fade the volume in and out at the start and end of tracks</string>
     <string name="page_morphe_music_miniplayer_screen_summary">Change the style, the buttons and the gestures of the miniplayer</string>
     <string name="page_morphe_music_miniplayer_screen_title">Miniplayer</string>
     <string name="page_revanced_preference_screen_account_title">Account</string>

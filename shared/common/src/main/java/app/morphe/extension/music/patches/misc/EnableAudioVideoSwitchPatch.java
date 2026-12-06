@@ -40,8 +40,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
-import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
+import app.morphe.extension.music.patches.CrossfadeManager;
 import app.morphe.extension.music.patches.utils.queue.QueueCommand;
 import app.morphe.extension.music.patches.utils.MusicMediaSession;
 import app.morphe.extension.music.settings.MiscellaneousSettings;
@@ -325,6 +326,8 @@ public final class EnableAudioVideoSwitchPatch {
             String targetId
     ) {
         if (access == null) return false;
+        CrossfadeManager.ModeSwitch modeSwitch = null;
+        String finishReason = "queue-switch-failed";
         try {
             if (!access.patch_atvLocal()) {
                 Logger.printDebug(() -> "audio/video switch: queue is not local");
@@ -355,21 +358,27 @@ public final class EnableAudioVideoSwitchPatch {
                 return false;
             }
 
-            long position = VideoInformation.getVideoTime();
-            if (!dispatchModeSwitch(access, currentId, MusicMediaSession::skipToNext)) return false;
+            SwitchDispatch dispatch = dispatchModeSwitch(access, currentId, targetId,
+                    request -> CrossfadeManager.playNextForModeSwitch(request) || MusicMediaSession.skipToNext());
+            if (dispatch == null) return false;
+            modeSwitch = dispatch.intent();
+            CrossfadeManager.ModeSwitch request = modeSwitch;
+            finishReason = "queue-switch-unacknowledged";
             if (!await(() -> access.patch_atvCurrentIndex() == index + 1
                     && targetId.equals(videoAt(access, index + 1))
-                    && targetId.equals(VideoInformation.getVideoId()), 3_000)) {
+                    && CrossfadeManager.hasModeSwitchLoaded(request), 3_000)) {
                 Logger.printDebug(() -> "audio/video switch: playback did not advance to " + targetId);
                 return false;
             }
 
-            restorePosition(targetId, position);
+            finishReason = "queue-switch-loaded";
             removePrevious(access, currentId);
             return true;
         } catch (Exception ex) {
             Logger.printException(() -> "switchInQueue failure", ex);
             return false;
+        } finally {
+            endModeSwitch(modeSwitch, finishReason);
         }
     }
 
@@ -453,42 +462,63 @@ public final class EnableAudioVideoSwitchPatch {
         }
     }
 
-    private static boolean dispatchModeSwitch(QueueAccess access, String currentId, BooleanSupplier dispatch)
-            throws Exception {
-        FutureTask<Boolean> task = new FutureTask<>(() ->
-                currentId.equals(currentQueueVideoId(access)) && dispatch.getAsBoolean());
+    private record SwitchDispatch(@Nullable CrossfadeManager.ModeSwitch intent) {
+    }
+
+    /** A successful dispatch can have no crossfade request when the track crossfade is off. */
+    private static SwitchDispatch dispatchModeSwitch(
+            QueueAccess access, String currentId, String targetId, Predicate<CrossfadeManager.ModeSwitch> dispatch
+    ) throws Exception {
+        // The request is created, dispatched and canceled on the playback owner thread.
+        CrossfadeManager.ModeSwitch[] request = {null};
+        FutureTask<SwitchDispatch> task = new FutureTask<>(() -> {
+            if (!currentId.equals(currentQueueVideoId(access))) return null;
+            request[0] = CrossfadeManager.beginModeSwitch(currentId, targetId);
+            boolean sent = false;
+            try {
+                sent = dispatch.test(request[0]);
+                return sent ? new SwitchDispatch(request[0]) : null;
+            } finally {
+                if (sent) CrossfadeManager.modeSwitchDispatched(request[0]);
+                else CrossfadeManager.endModeSwitch(request[0], "dispatch-failed");
+            }
+        });
         Utils.runOnMainThread(task);
         try {
             return task.get(5, TimeUnit.SECONDS);
         } catch (Exception ex) {
             task.cancel(false);
+            Utils.runOnMainThread(() -> CrossfadeManager.endModeSwitch(request[0], "dispatch-failed"));
             if (ex instanceof InterruptedException) Thread.currentThread().interrupt();
             throw ex;
         }
     }
 
-    private static void restorePosition(String videoId, long position) {
-        if (position <= 0) return;
-        Utils.runOnMainThread(() -> {
-            if (videoId.equals(VideoInformation.getVideoId())) VideoInformation.seekTo(position);
-        });
+    private static void endModeSwitch(CrossfadeManager.ModeSwitch request, String reason) {
+        if (request != null) Utils.runOnMainThread(() -> CrossfadeManager.endModeSwitch(request, reason));
     }
 
     private static void openWatch(Context context, QueueAccess access, String currentId, String videoId) {
-        long position = VideoInformation.getVideoTime();
+        CrossfadeManager.ModeSwitch modeSwitch = null;
+        String finishReason = "watch-switch-failed";
         try {
-            boolean opened = dispatchModeSwitch(access, currentId, () -> {
+            SwitchDispatch dispatch = dispatchModeSwitch(access, currentId, videoId, request -> {
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://music.youtube.com/watch?v=" + videoId));
                 intent.setPackage(context.getPackageName());
                 if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(intent);
                 return true;
             });
-            if (opened && await(() -> videoId.equals(VideoInformation.getVideoId()), 3_000)) {
-                restorePosition(videoId, position);
-            }
+            if (dispatch == null) return;
+            modeSwitch = dispatch.intent();
+            CrossfadeManager.ModeSwitch request = modeSwitch;
+            finishReason = await(() -> videoId.equals(currentQueueVideoId(queue.get()))
+                    && CrossfadeManager.hasModeSwitchLoaded(request), 3_000)
+                    ? "watch-switch-loaded" : "watch-switch-unacknowledged";
         } catch (Exception ex) {
             Logger.printException(() -> "openWatch failure", ex);
+        } finally {
+            endModeSwitch(modeSwitch, finishReason);
         }
     }
 

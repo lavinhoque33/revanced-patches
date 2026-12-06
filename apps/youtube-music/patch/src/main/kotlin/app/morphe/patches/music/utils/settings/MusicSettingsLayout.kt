@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05
+// Modified by lavinhoque33, 2026-12-04
 package app.morphe.patches.music.utils.settings
 
 import app.morphe.extension.music.settings.MusicSettingsStrings
@@ -35,9 +36,24 @@ internal object MusicSettingsPages {
     val lyrics = SettingsPage("revanced_preference_screen_lyrics", MusicSettingsStrings.pageRevancedPreferenceScreenLyricsTitle, order = 6, icon = PreferenceIcons.icon("revanced_preference_screen_lyrics"))
     val navigation = SettingsPage("revanced_preference_screen_navigation", MusicSettingsStrings.pageRevancedPreferenceScreenNavigationTitle, order = 7, icon = PreferenceIcons.icon("revanced_preference_screen_navigation"))
     val player = SettingsPage("revanced_preference_screen_player", MusicSettingsStrings.pageRevancedPreferenceScreenPlayerTitle, order = 8, icon = PreferenceIcons.icon("revanced_preference_screen_player"))
-    val crossfade = SettingsPage("morphe_music_crossfade_screen", MusicSettingsStrings.pageMorpheMusicCrossfadeScreenTitle, parent = player, order = 0, summary = MusicSettingsStrings.pageMorpheMusicCrossfadeScreenSummary)
+    val crossfade = SettingsPage(
+        "morphe_music_crossfade_screen",
+        MusicSettingsStrings.pageMorpheMusicCrossfadeScreenTitle,
+        parent = player,
+        order = 0,
+        summary = MusicSettingsStrings.pageMorpheMusicCrossfadeScreenSummary,
+        icon = PreferenceIcons.icon("morphe_music_crossfade_screen"),
+    )
     val miniplayer = SettingsPage("morphe_music_miniplayer_screen", MusicSettingsStrings.pageMorpheMusicMiniplayerScreenTitle, parent = player, order = 1, summary = MusicSettingsStrings.pageMorpheMusicMiniplayerScreenSummary)
     val jam = SettingsPage("morphe_music_jam_probe", MusicSettingsStrings.pageMorpheMusicJamProbeTitle, parent = player, order = 2, summary = MusicSettingsStrings.pageMorpheMusicJamProbeSummary)
+    val fade = SettingsPage(
+        "morphe_music_fade_screen",
+        MusicSettingsStrings.pageMorpheMusicFadeScreenTitle,
+        parent = player,
+        order = 3,
+        summary = MusicSettingsStrings.pageMorpheMusicFadeScreenSummary,
+        icon = PreferenceIcons.icon("morphe_music_fade_screen"),
+    )
     val video = SettingsPage("revanced_preference_screen_video", MusicSettingsStrings.pageRevancedPreferenceScreenVideoTitle, order = 9, icon = PreferenceIcons.icon("revanced_preference_screen_video"))
     val returnYoutubeDislike = SettingsPage("revanced_preference_screen_ryd", MusicSettingsStrings.pageRevancedPreferenceScreenRydTitle, order = 10, icon = PreferenceIcons.icon("revanced_preference_screen_ryd"))
     val returnYoutubeUsername = SettingsPage("revanced_preference_screen_return_youtube_username", MusicSettingsStrings.pageRevancedPreferenceScreenReturnYoutubeUsernameTitle, order = 11, icon = PreferenceIcons.icon("revanced_preference_screen_return_youtube_username"))
@@ -289,6 +305,14 @@ internal object MusicSettingsLayout {
         "morphe_music_crossfade_on_skip" to PlayerSettings.crossfadeOnSkip,
         "morphe_music_crossfade_on_auto_advance" to PlayerSettings.crossfadeOnAutoAdvance,
         "morphe_music_crossfade_session_control" to PlayerSettings.crossfadeSessionControl,
+        "morphe_music_fade_on_pause_resume" to PlayerSettings.fadeOnPauseResume,
+        "morphe_music_fade_on_pause_resume_duration" to PlayerSettings.fadeOnPauseResumeDuration,
+        "morphe_music_crossfade_on_seek" to PlayerSettings.crossfadeOnSeek,
+        "morphe_music_crossfade_on_seek_duration" to PlayerSettings.crossfadeOnSeekDuration,
+        "morphe_music_fade_in_enabled" to PlayerSettings.fadeInEnabled,
+        "morphe_music_fade_in_duration" to PlayerSettings.fadeInDuration,
+        "morphe_music_fade_out_enabled" to PlayerSettings.fadeOutEnabled,
+        "morphe_music_fade_out_duration" to PlayerSettings.fadeOutDuration,
         "revanced_custom_player_background_color_primary" to PlayerSettings.customPlayerBackgroundColorPrimary,
         "revanced_custom_player_background_color_secondary" to PlayerSettings.customPlayerBackgroundColorSecondary,
         "revanced_change_seekbar_position" to PlayerSettings.changeSeekBarPosition,

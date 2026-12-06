@@ -1,6 +1,9 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.patches.shared
 
 import app.morphe.extension.music.patches.actionbar.bindings.ActionBarPatch
+import app.morphe.extension.music.patches.bindings.CrossfadeManager
 import app.morphe.extension.music.patches.bindings.ForceOriginalAudioPatch as MusicForceOriginalAudioPatch
 import app.morphe.extension.music.patches.bindings.MusicGlassMiniplayer
 import app.morphe.extension.music.patches.discordrpc.bindings.DiscordRpcPatch
@@ -144,6 +147,7 @@ private val placedOrder = listOf(
     ScrobblePatch.onSetPlaybackState,
     DiscordRpcPatch.onSetMetadata,
     DiscordRpcPatch.onSetPlaybackState,
+    CrossfadeManager.onQueueDismissed,
 )
 
 /**

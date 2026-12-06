@@ -75,6 +75,7 @@ import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.CustomScaleTarget;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode;
+import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoVerticalAlignment;
 import app.morphe.extension.youtube.videoplayer.PlayerIcons;
 import app.morphe.extension.youtube.patches.misc.BackgroundPlaybackPatch.AutoPauseOnLockMode;
 import app.morphe.extension.youtube.patches.PlaybackInFeedsPatch;
@@ -85,6 +86,7 @@ import app.morphe.extension.youtube.patches.dearrow.DeArrowPatch.ThumbnailOption
 import app.morphe.extension.youtube.patches.dearrow.DeArrowPatch.ThumbnailStillTime;
 import app.morphe.extension.youtube.patches.components.FeedComponentsFilter;
 import app.morphe.extension.youtube.patches.feed.FeedCardLayoutPatch.FeedCardLayout;
+import app.morphe.extension.youtube.patches.feed.FeedEngagementCountsPatch.FeedCountsPosition;
 import app.morphe.extension.youtube.patches.general.ChangeFormFactorPatch.FormFactor;
 import app.morphe.extension.youtube.patches.player.VideoActionBarLayout;
 import app.morphe.extension.youtube.patches.general.ChangeStartPagePatch;
@@ -314,6 +316,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_MIX_PLAYLISTS = new BooleanSetting("revanced_hide_mix_playlists", FALSE);
     public static final BooleanSetting HIDE_MOVIE_SHELF = new BooleanSetting("revanced_hide_movie_shelf", FALSE);
     public static final BooleanSetting HIDE_NOTIFY_ME_BUTTON = new BooleanSetting("revanced_hide_notify_me_button", FALSE);
+    public static final BooleanSetting HIDE_PREMIUM_EXCLUSIVE_VIDEOS = new BooleanSetting("morphe_hide_premium_exclusive_videos", FALSE);
     public static final EnumSetting<PostButtonsLayout> POST_BUTTONS_LAYOUT = new EnumSetting<>("morphe_post_buttons_layout", PostButtonsLayout.SERVER);
     public static final BooleanSetting HIDE_POST_LIKE_DISLIKE_BUTTONS = new BooleanSetting("morphe_hide_post_like_dislike_buttons", FALSE);
     public static final BooleanSetting HIDE_POST_DISLIKE_BUTTON = new BooleanSetting("morphe_hide_post_dislike_button", FALSE, parentInverted(HIDE_POST_LIKE_DISLIKE_BUTTONS));
@@ -430,6 +433,18 @@ public class Settings extends SharedYouTubeSettings {
             parentsAny(HIDE_VIDEO_BY_VIEW_COUNTS_HOME, HIDE_VIDEO_BY_VIEW_COUNTS_SEARCH, HIDE_VIDEO_BY_VIEW_COUNTS_SUBSCRIPTIONS));
     public static final StringSetting HIDE_VIDEO_VIEW_COUNTS_MULTIPLIER = new StringSetting("revanced_hide_video_view_counts_multiplier", str("revanced_hide_video_view_counts_multiplier_default_value"), true,
             parentsAny(HIDE_VIDEO_BY_VIEW_COUNTS_HOME, HIDE_VIDEO_BY_VIEW_COUNTS_SEARCH, HIDE_VIDEO_BY_VIEW_COUNTS_SUBSCRIPTIONS));
+
+    public static final BooleanSetting HIDE_VIDEOS_BY_DURATION_HOME = new BooleanSetting("morphe_hide_videos_by_duration_home", FALSE);
+    public static final BooleanSetting HIDE_VIDEOS_BY_DURATION_SEARCH = new BooleanSetting("morphe_hide_videos_by_duration_search", FALSE);
+    public static final BooleanSetting HIDE_VIDEOS_BY_DURATION_SUBSCRIPTIONS = new BooleanSetting("morphe_hide_videos_by_duration_subscriptions", FALSE);
+    /** Videos shorter than this many minutes are hidden. Zero hides no video for being short. */
+    public static final LongSetting HIDE_VIDEOS_BY_DURATION_MINIMUM = new LongSetting("morphe_hide_videos_by_duration_minimum", 0L,
+            new SliderConfig(0, 1_440, 1, " min", true),
+            parentsAny(HIDE_VIDEOS_BY_DURATION_HOME, HIDE_VIDEOS_BY_DURATION_SEARCH, HIDE_VIDEOS_BY_DURATION_SUBSCRIPTIONS));
+    /** Videos longer than this many minutes are hidden. Zero hides no video for being long. */
+    public static final LongSetting HIDE_VIDEOS_BY_DURATION_MAXIMUM = new LongSetting("morphe_hide_videos_by_duration_maximum", 0L,
+            new SliderConfig(0, 1_440, 1, " min", true),
+            parentsAny(HIDE_VIDEOS_BY_DURATION_HOME, HIDE_VIDEOS_BY_DURATION_SEARCH, HIDE_VIDEOS_BY_DURATION_SUBSCRIPTIONS));
 
 
     // PreferenceScreen: General
@@ -1052,6 +1067,10 @@ public class Settings extends SharedYouTubeSettings {
             new SliderConfig(0, 100, 1, "%"), FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY);
     public static final IntegerSetting FULLSCREEN_VIDEO_SCALE_HEIGHT = new IntegerSetting("morphe_fullscreen_video_scale_height", 0,
             new SliderConfig(0, 100, 1, "%"), FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY);
+    // Stretch and Zoom fill the window, so they leave nothing to align.
+    public static final EnumSetting<VideoVerticalAlignment> FULLSCREEN_VIDEO_ALIGNMENT = new EnumSetting<>("morphe_fullscreen_video_alignment", VideoVerticalAlignment.CENTER,
+            FULLSCREEN_VIDEO_SCALE.availability(VideoScaleMode.DEFAULT, VideoScaleMode.CUSTOM));
+    public static final BooleanSetting FULLSCREEN_VIDEO_ALIGNMENT_BUTTON = new BooleanSetting("morphe_fullscreen_video_alignment_button", FALSE, true);
 
     public static final BooleanSetting OVERLAY_BUTTON_SPEED_DIALOG = new BooleanSetting("revanced_overlay_button_speed_dialog", FALSE);
     public static final EnumSetting<PlaybackSpeedMenuType> OVERLAY_BUTTON_SPEED_DIALOG_TYPE = new EnumSetting<>("revanced_overlay_button_speed_dialog_type", PlaybackSpeedMenuType.CUSTOM_MODERN, parent(OVERLAY_BUTTON_SPEED_DIALOG));
@@ -1118,7 +1137,12 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting ENABLE_SEEKBAR_TAPPING = new BooleanSetting("revanced_enable_seekbar_tapping", TRUE);
     public static final BooleanSetting DISABLE_PRECISE_SEEKING_GESTURE =
             new BooleanSetting("revanced_disable_precise_seeking_gesture", FALSE);
+    public static final BooleanSetting SMOOTH_SEEKBAR = new BooleanSetting("morphe_smooth_seekbar", FALSE);
     public static final BooleanSetting HIDE_SEEKBAR_CHAPTER_LABEL = new BooleanSetting("revanced_hide_seekbar_chapter_label", FALSE, true);
+    public static final BooleanSetting HIDE_CHAPTERS_BUTTON =
+            new BooleanSetting("morphe_hide_chapters_button", FALSE, true);
+    public static final BooleanSetting HIDE_IN_THIS_VIDEO_BUTTON =
+            new BooleanSetting("morphe_hide_in_this_video_button", FALSE, true);
     public static final BooleanSetting HIDE_SEEKBAR = new BooleanSetting("revanced_hide_seekbar", FALSE, true);
     public static final BooleanSetting CUSTOM_SEEKBAR_THUMB =
             new BooleanSetting("morphe_custom_seekbar_thumb", FALSE);
@@ -1501,6 +1525,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting RYD_TOAST_ON_CONNECTION_ERROR = new BooleanSetting("ryd_toast_on_connection_error", TRUE, parent(RYD_ENABLED));
     public static final BooleanSetting RYD_FEED_LIKE_COUNT = new BooleanSetting("morphe_ryd_feed_like_count", FALSE, true, parent(RYD_ENABLED));
     public static final BooleanSetting RYD_FEED_LIKE_RATIO = new BooleanSetting("morphe_ryd_feed_like_ratio", FALSE, true, parent(RYD_ENABLED));
+    public static final EnumSetting<FeedCountsPosition> RYD_FEED_COUNTS_POSITION = new EnumSetting<>(
+            "morphe_ryd_feed_counts_position", FeedCountsPosition.ABOVE_DURATION, true, parent(RYD_ENABLED));
 
 
     // PreferenceScreen: Voice Over Translation - Yandex

@@ -2,12 +2,14 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches;
 
 /**
- * Where the whole video picture goes on screen for the Custom fullscreen video scale.
+ * Where the whole video picture goes on screen for the Custom fullscreen video scale and for the
+ * vertical alignment of the Fit picture.
  * <p>
  * Every rectangle is the picture itself, from its first to its last pixel. The caller maps the video
  * onto the rectangle, so a rectangle that fits the window can never crop the video. The rectangles
@@ -48,6 +50,11 @@ final class VideoScaleGeometry {
 
         float height() {
             return bottom - top;
+        }
+
+        void offsetVertically(float dy) {
+            top += dy;
+            bottom += dy;
         }
     }
 
@@ -130,6 +137,32 @@ final class VideoScaleGeometry {
         final float aspect = videoAspect < 1f ? 1f / landscapeRatio : landscapeRatio;
 
         return Math.min(windowHeight, windowWidth / aspect);
+    }
+
+    /**
+     * How far the picture moves to touch the top or the bottom of the usable region, in pixels with
+     * up negative.
+     * <p>
+     * The picture only uses the free space that is on both sides of it in the window. A picture the app
+     * already moved to one side, such as a video above an open panel, or a picture that is larger than
+     * the window, such as a pinch zoomed one, has no free space on that side, so it stays where it is.
+     * A cutout takes room from the top or the bottom of the usable region, which the picture keeps clear.
+     *
+     * @param usable       The window without the room of the display cutout.
+     * @param windowHeight Height of the whole window.
+     * @param picture      The picture before the alignment.
+     * @param direction    -1 for the top, 0 to keep the picture where it is, 1 for the bottom.
+     */
+    static float verticalShift(Region usable, float windowHeight, Region picture, int direction) {
+        if (direction == 0) {
+            return 0f;
+        }
+
+        final float freeSpace = Math.max(0f, Math.min(picture.top, windowHeight - picture.bottom));
+        if (direction < 0) {
+            return -Math.min(freeSpace, Math.max(0f, picture.top - usable.top));
+        }
+        return Math.min(freeSpace, Math.max(0f, usable.bottom - picture.bottom));
     }
 
     private static void centerIn(Region usable, float width, float height, Region out) {

@@ -26,6 +26,26 @@
   signing in or changing other Incognito requests. The option is off by default. Shorts ads may still
   appear in that Incognito feed even if **Hide video ads** is on.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Feed:** **Hide Premium-exclusive videos** leaves Members-only videos and Premium promotions
+  to their own settings. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Feed:** **Duration filter** hides videos shorter or longer than you choose. Enable it separately
+  for Home, Search and Subscriptions. Videos without a duration stay visible.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Return YouTube Dislike:** The description's **Video details** shows a **Dislikes** row when a
+  count is available for that video. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Return YouTube Dislike:** Choose where the feed thumbnail like count appears: above the duration,
+  next to the view count, middle right, or top left.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Seekbar:** **Smooth seekbar** moves the played portion and thumb between progress updates.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Seekbar:** Hide the **Chapters** and **In this video** timestamp buttons independently on
+  YouTube 21.39.525 and 21.45.90. The chapter labels and description controls are unchanged.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Force animations:** Floating menus fade and zoom with **Always on**, including when Glass menus
+  is enabled. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Fullscreen video scale:** In **Fit** and **Custom**, align the picture to the top, center or
+  bottom. An optional player button cycles between them.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ### Bug Fixes
 

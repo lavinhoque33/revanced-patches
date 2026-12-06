@@ -301,6 +301,132 @@ public class VideoScaleGeometryTest {
         assertEquals(30f, VideoScaleGeometry.interpolate(10f, 30f, 400), 0f);
     }
 
+    private static float shift(Region usable, float windowHeight, Region picture, int direction) {
+        return VideoScaleGeometry.verticalShift(usable, windowHeight, picture, direction);
+    }
+
+    @Test
+    public void centerLeavesThePictureWhereItIs() {
+        Region usable = window(800, 600);
+        Region picture = ratio(usable, WIDESCREEN, VideoScaleGeometry.RATIO_16_10);
+
+        assertEquals(0f, shift(usable, 600, picture, 0), 0f);
+    }
+
+    @Test
+    public void fitPictureMovesByTheBarThatTheWindowLeavesOnEachSide() {
+        // A 16:9 video fills the 800 pixel width of the window and leaves 15 pixels above and below.
+        Region usable = window(800, 480);
+        Region picture = custom(usable, WIDESCREEN, 0, 0);
+
+        assertEquals(15f, picture.top, EPSILON);
+        assertEquals(-15f, shift(usable, 480, picture, -1), EPSILON);
+        assertEquals(15f, shift(usable, 480, picture, 1), EPSILON);
+    }
+
+    @Test
+    public void presetsMoveByTheSpaceAboveAndBelowTheArea() {
+        Region usable = window(800, 600);
+
+        // The 16:10 area is 800 by 500 and the 3:2 area is 800 by 533.3 in a 4:3 window.
+        Region tenToSixteen = ratio(usable, WIDESCREEN, VideoScaleGeometry.RATIO_16_10);
+        assertEquals(-50f, shift(usable, 600, tenToSixteen, -1), EPSILON);
+        assertEquals(50f, shift(usable, 600, tenToSixteen, 1), EPSILON);
+
+        Region threeToTwo = ratio(usable, WIDESCREEN, VideoScaleGeometry.RATIO_3_2);
+        assertEquals(-100f / 3f, shift(usable, 600, threeToTwo, -1), EPSILON);
+        assertEquals(100f / 3f, shift(usable, 600, threeToTwo, 1), EPSILON);
+    }
+
+    @Test
+    public void percentPictureMovesByTheSpaceThatItsHeightLeaves() {
+        Region usable = window(800, 600);
+
+        // Half of the gap from the fitted 450 to the window's 600 leaves 37.5 pixels on each side.
+        Region half = custom(usable, WIDESCREEN, 0, 50);
+        assertEquals(-37.5f, shift(usable, 600, half, -1), EPSILON);
+        assertEquals(37.5f, shift(usable, 600, half, 1), EPSILON);
+
+        // A picture that fills the window has nowhere to go.
+        Region full = custom(usable, WIDESCREEN, 100, 100);
+        assertEquals(0f, shift(usable, 600, full, -1), 0f);
+        assertEquals(0f, shift(usable, 600, full, 1), 0f);
+    }
+
+    @Test
+    public void topStopsBelowTheCutoutAndBottomReachesTheEdgeOfTheWindow() {
+        // The picture is centered in the window with 105 pixels on each side, but 30 of the top are cutout.
+        Region usable = new Region();
+        VideoScaleGeometry.usableRegion(800, 480, 0, 30, 0, 0, usable);
+        Region picture = regionOf(0, 105, 800, 375);
+
+        assertEquals(-75f, shift(usable, 480, picture, -1), EPSILON);
+        assertEquals(105f, shift(usable, 480, picture, 1), EPSILON);
+    }
+
+    @Test
+    public void customPictureInsideACutoutTouchesBothEdgesOfTheUsableRegion() {
+        Region usable = new Region();
+        VideoScaleGeometry.usableRegion(800, 600, 0, 40, 0, 0, usable);
+        Region picture = ratio(usable, WIDESCREEN, VideoScaleGeometry.RATIO_16_10);
+
+        assertEquals(70f, picture.top, EPSILON);
+
+        picture.offsetVertically(shift(usable, 600, picture, -1));
+        assertEquals(usable.top, picture.top, EPSILON);
+
+        picture = ratio(usable, WIDESCREEN, VideoScaleGeometry.RATIO_16_10);
+        picture.offsetVertically(shift(usable, 600, picture, 1));
+        assertEquals(600f, picture.bottom, EPSILON);
+    }
+
+    @Test
+    public void aPictureTheAppAlreadyMovedOnlyUsesTheSpaceOnItsSmallerSide() {
+        Region usable = window(800, 480);
+
+        // A video at the top of the window, such as the one above an open panel, has no space to give.
+        Region atTop = regionOf(0, 0, 800, 270);
+        assertEquals(0f, shift(usable, 480, atTop, -1), 0f);
+        assertEquals(0f, shift(usable, 480, atTop, 1), 0f);
+
+        // With 20 pixels above and 55 below it moves by 20 either way and never farther into the panel's side.
+        Region nearTop = regionOf(0, 20, 800, 425);
+        assertEquals(-20f, shift(usable, 480, nearTop, -1), EPSILON);
+        assertEquals(20f, shift(usable, 480, nearTop, 1), EPSILON);
+    }
+
+    @Test
+    public void aPictureLargerThanTheWindowIsNotMoved() {
+        Region usable = window(800, 480);
+        Region zoomed = regionOf(-60, -20, 860, 500);
+
+        assertEquals(0f, shift(usable, 480, zoomed, -1), 0f);
+        assertEquals(0f, shift(usable, 480, zoomed, 1), 0f);
+    }
+
+    @Test
+    public void alignedPicturesStayInsideTheWindowForEveryShapeAndPercentage() {
+        int[][] sizes = {{800, 480}, {800, 600}, {FOLD_WIDTH, FOLD_HEIGHT}, {1080, 2400}};
+        float[] aspects = {9f / 16f, 4f / 3f, WIDESCREEN};
+
+        for (int[] size : sizes) {
+            Region window = window(size[0], size[1]);
+            for (float aspect : aspects) {
+                for (int percent : new int[] {0, 40, 100}) {
+                    for (int direction : new int[] {-1, 0, 1}) {
+                        Region picture = custom(window, aspect, percent, percent);
+                        float height = picture.height();
+
+                        picture.offsetVertically(shift(window, size[1], picture, direction));
+
+                        assertInside(window, picture);
+                        assertEquals(height, picture.height(), EPSILON);
+                    }
+                }
+            }
+        }
+    }
+
     private static Region regionOf(float left, float top, float right, float bottom) {
         Region region = new Region();
         region.set(left, top, right, bottom);

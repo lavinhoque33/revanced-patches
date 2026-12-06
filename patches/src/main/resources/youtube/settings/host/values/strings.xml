@@ -404,6 +404,12 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_force_original_audio_summary_on">Using original audio language</string>
     <string name="morphe_force_original_audio_title">Force original audio language</string>
     <string name="morphe_fullscreen_large_seekbar_title">Enable fullscreen large seekbar</string>
+    <string name="morphe_fullscreen_video_alignment_button_summary">Tap to cycle Top, Center, and Bottom in fullscreen</string>
+    <string name="morphe_fullscreen_video_alignment_button_title">Show video alignment button</string>
+    <string name="morphe_fullscreen_video_alignment_entry_bottom">Bottom</string>
+    <string name="morphe_fullscreen_video_alignment_entry_center">Center</string>
+    <string name="morphe_fullscreen_video_alignment_entry_top">Top</string>
+    <string name="morphe_fullscreen_video_alignment_title">Fullscreen video alignment</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_summary">Hide the video scale button in the portrait player</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_title">Show only in fullscreen</string>
     <string name="morphe_fullscreen_video_scale_button_summary">Tap to cycle Default, Stretch, Zoom, and Custom once it is set up</string>
@@ -445,6 +451,9 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_auto_dubbed_label_title">Hide \'Auto-dubbed\' label</string>
     <string name="morphe_hide_channel_buttons_summary">Hides buttons such as Subscribe, View Channel, Community, and YouTube Music from channel profiles in search results</string>
     <string name="morphe_hide_channel_buttons_title">Hide channel buttons</string>
+    <string name="morphe_hide_chapters_button_summary_off">Chapters button next to the timestamp is shown</string>
+    <string name="morphe_hide_chapters_button_summary_on">Chapters button next to the timestamp is hidden</string>
+    <string name="morphe_hide_chapters_button_title">Hide Chapters button</string>
     <string name="morphe_hide_comments_gif_button_summary_off">GIF button in the comment box is shown</string>
     <string name="morphe_hide_comments_gif_button_summary_on">GIF button in the comment box is hidden</string>
     <string name="morphe_hide_comments_gif_button_title">Hide GIF button</string>
@@ -466,6 +475,9 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_get_premium_button_title">Hide \'Get Premium\' button</string>
     <string name="morphe_hide_hype_menu_title">Hide Hype menu</string>
     <string name="morphe_hide_hyped_label_title">Hide Hyped label</string>
+    <string name="morphe_hide_in_this_video_button_summary_off">\'In this video\' button next to the timestamp is shown</string>
+    <string name="morphe_hide_in_this_video_button_summary_on">\'In this video\' button next to the timestamp is hidden</string>
+    <string name="morphe_hide_in_this_video_button_title">Hide \'In this video\' button</string>
     <string name="morphe_hide_invite_to_message_card_summary">Hides the invite card shown in the Notifications tab Messages section</string>
     <string name="morphe_hide_invite_to_message_card_title">Hide \'Invite others to message\' card</string>
     <string name="morphe_hide_learning_menu_title">Hide Learning menu</string>
@@ -500,6 +512,8 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_hide_post_like_dislike_buttons_title">Hide like and dislike buttons</string>
     <string name="morphe_hide_post_share_button_summary">The download button of the post images is drawn next to the share button, so it\'s hidden too</string>
     <string name="morphe_hide_post_share_button_title">Hide share button</string>
+    <string name="morphe_hide_premium_exclusive_videos_summary">Hides videos with the \'Premium\' badge that only YouTube Premium members can play, in the feeds, search results and related videos</string>
+    <string name="morphe_hide_premium_exclusive_videos_title">Hide Premium-exclusive videos</string>
     <string name="morphe_hide_privacy_tos_footer_title">Hide legal and privacy footers</string>
     <string name="morphe_hide_search_ask_summary">Hides the Ask button and its hint in the search field</string>
     <string name="morphe_hide_search_ask_title">Hide Ask in search</string>
@@ -510,6 +524,22 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_hide_stats_hidden_all_reset_title">Reset all time counter?</string>
     <string name="morphe_hide_stats_hidden_all_title">Videos hidden, all time</string>
     <string name="morphe_hide_sync_button_title">Hide \'Sync to video\' button</string>
+    <string name="morphe_hide_videos_by_duration_about_summary">"Home / Subscriptions / Search results are filtered to hide videos by their duration
+
+Limitations:
+• Live streams, Shorts, playlists and mixes are not hidden
+• Videos with an unknown duration are not hidden"</string>
+    <string name="morphe_hide_videos_by_duration_about_title">About duration filtering</string>
+    <string name="morphe_hide_videos_by_duration_category_title">Duration filter</string>
+    <string name="morphe_hide_videos_by_duration_home_title">Hide Home videos by duration</string>
+    <string name="morphe_hide_videos_by_duration_maximum_summary">Videos longer than this are hidden. 0 = no maximum</string>
+    <string name="morphe_hide_videos_by_duration_maximum_title">Maximum duration (minutes)</string>
+    <string name="morphe_hide_videos_by_duration_minimum_summary">Videos shorter than this are hidden. 0 = no minimum</string>
+    <string name="morphe_hide_videos_by_duration_minimum_title">Minimum duration (minutes)</string>
+    <string name="morphe_hide_videos_by_duration_search_title">Hide search results by duration</string>
+    <string name="morphe_hide_videos_by_duration_subscriptions_title">Hide Subscriptions videos by duration</string>
+    <!-- Translations of this should not be longer than the original English text, otherwise the text can be clipped and not entirely shown. -->
+    <string name="morphe_hide_videos_by_duration_toast_broad">Duration filter will hide all videos</string>
     <string name="morphe_hide_youtube_create_menu_title">Hide YouTube Create menu</string>
     <string name="morphe_hide_youtube_kids_menu_title">Hide YouTube Kids menu</string>
     <string name="morphe_hide_youtube_music_menu_title">Hide YouTube Music menu</string>
@@ -714,7 +744,13 @@ Not used while Unlock queue or Premium-style queue is on"</string>
     <string name="morphe_restore_original_titles_summary">Shows the original video titles, video descriptions and channel descriptions instead of the auto-translated ones</string>
     <string name="morphe_restore_original_titles_title">Restore original titles</string>
     <string name="morphe_ryd_feed_like_count_title">Show feed thumbnail like count</string>
+    <string name="morphe_ryd_feed_counts_position_entry_0">Above the duration</string>
+    <string name="morphe_ryd_feed_counts_position_entry_1">Next to the view count</string>
+    <string name="morphe_ryd_feed_counts_position_entry_2">Middle right</string>
+    <string name="morphe_ryd_feed_counts_position_entry_3">Top left</string>
+    <string name="morphe_ryd_feed_counts_position_title">Feed thumbnail like position</string>
     <string name="morphe_ryd_feed_like_ratio_title">Show feed thumbnail like percentage</string>
+    <string name="morphe_ryd_video_details_dislikes">Dislikes</string>
     <string name="morphe_sanitize_sharing_links_summary_off">Tracking query parameter is not removed from shared links</string>
     <string name="morphe_sanitize_sharing_links_summary_on">Tracking query parameter is removed from shared links</string>
     <string name="morphe_sanitize_sharing_links_title">Sanitize sharing links</string>
@@ -1334,6 +1370,9 @@ Possible effects include:
     <string name="revanced_disable_precise_seeking_gesture_summary_off">Swipe up on the seekbar to open precise seeking</string>
     <string name="revanced_disable_precise_seeking_gesture_summary_on">Swiping up on the seekbar no longer opens precise seeking</string>
     <string name="revanced_disable_precise_seeking_gesture_title">Disable swipe-up precise seeking</string>
+    <string name="morphe_smooth_seekbar_title">Smooth seekbar</string>
+    <string name="morphe_smooth_seekbar_summary_on">The seekbar progress moves continuously while the video plays</string>
+    <string name="morphe_smooth_seekbar_summary_off">The seekbar progress jumps once per second while the video plays</string>
     <string name="revanced_disable_quic_protocol_summary">"Disables CronetEngine's QUIC protocol"</string>
     <string name="revanced_disable_resuming_miniplayer_summary_off">&lt;b&gt;Continue watching&lt;/b&gt; will resume on app startup.&lt;br&gt;&lt;br&gt;Info:&lt;br&gt;• &lt;b&gt;Continue watching&lt;/b&gt; is the YouTube Premium feature&lt;br&gt;• This setting does not force &lt;b&gt;Continue watching&lt;/b&gt; to be enabled</string>
     <string name="revanced_disable_resuming_miniplayer_summary_on">&lt;b&gt;Continue watching&lt;/b&gt; will not resume on app startup</string>

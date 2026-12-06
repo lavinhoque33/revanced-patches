@@ -27,6 +27,7 @@ import app.reseam.patch.dex.typeRef
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.points
+import app.reseam.patch.types.Instruction
 
 private const val KEEP_REQUEST = $$"Lapp/morphe/extension/music/patches/smartshuffle/SmartShuffleKeep$Request;"
 private const val FUTURE = "Lcom/google/common/util/concurrent/ListenableFuture;"
@@ -53,7 +54,21 @@ internal class KeepSubmission(val method: Method, val index: Int)
 internal fun Method.keepRequestSubmissionIndex(requestBase: String, networkOwner: String): Int? {
     if (isStatic || parameterTypes.firstOrNull() != requestBase || (returnType != FUTURE && returnType != "V")) return null
 
-    val code = instructions
+    return keepSubmissionIndex(instructions, registersSize - parameterWords(), owner, returnType, requestBase, networkOwner)
+}
+
+/**
+ * The index of the one call in [code] that hands the request to [networkOwner], or null when there is none. The call
+ * must pass the request register it was given unchanged, and a completion closure over the same request must exist.
+ */
+internal fun keepSubmissionIndex(
+    code: List<Instruction>,
+    requestRegister: Int,
+    owner: String,
+    returnType: String,
+    requestBase: String,
+    networkOwner: String,
+): Int? {
     val submissions = code.indices.filter { index ->
         code[index].opcode in INVOKE_VIRTUAL_CALLS && code[index].methodRef?.let {
             it.definingClass == networkOwner && it.parameterTypes.size == SUBMISSION_PARAMETERS &&
@@ -63,7 +78,6 @@ internal fun Method.keepRequestSubmissionIndex(requestBase: String, networkOwner
     if (submissions.isEmpty()) return null
 
     val submission = submissions.single()
-    val requestRegister = registersSize - parameterWords()
     check(code[submission].invokeRegisters?.getOrNull(1) == requestRegister) {
         "Playlist edit submission does not preserve the original request identity"
     }

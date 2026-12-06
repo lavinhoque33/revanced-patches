@@ -1185,6 +1185,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_you_button_account_switcher" to "account_switcher_key",
     "morphe_proxy_host" to "sb_api_url",
     "morphe_replace_links_with_shortener" to "revanced_bypass_url_redirects",
+    "morphe_ryd_feed_counts_position" to "morphe_ryd_feed_like_count",
     "morphe_save_to_watch_later_shorts_flyout_button" to "morphe_save_to_watch_later_button",
     "morphe_playlist_wide_drag_handles" to "morphe_save_to_watch_later_button",
     "morphe_playlist_hide_removal_snackbar" to "morphe_save_to_watch_later_button",

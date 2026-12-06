@@ -422,6 +422,65 @@ the Music shelf settings all work.
 
 **Stage 3 is closed.**
 
+## Stage 4 result
+
+- **Music:** Discord Rich Presence, Jam queue sharing, Last.fm and ListenBrainz scrobbling, Smart Shuffle,
+  and the live lyrics strip and Lyrics button. Discord and Jam are install-only and have no settings or
+  playback hooks in mount builds. Smart Shuffle, scrobbling and lyrics do not need Jam.
+- **YouTube:** Video effects (#132), including the player flyout and custom effect editor. YouTube below
+  20.51 retains the stock renderer and gets a patch warning.
+- **Version limits:** Jam requires Music 9.00 or later. Smart Shuffle is enabled only on 9.15.51, 9.40.51
+  and 9.45.51. Unsupported versions do not expose these features. Jam's participant autoplay header is
+  not forced; the autoplay limit and refresh still apply.
+
+Host acceptance for `v0.0.0-s4-int`: `portedTest` ran 3,787 cases, one skipped, zero failures. All 28 patch
+runs finished with zero failures. Every mount output retained its stock manifest. Music runs disabled
+Downloads. Patch counts include patches that apply a version gate without installing hooks.
+
+| App versions | Install applied | Mount applied |
+| --- | ---: | ---: |
+| YouTube 20.05.46, 21.13.164, 21.39.525, experimental 21.45.90 | 108 | 103 |
+| Music 9.15.51, 9.40.51, experimental 9.45.51 | 62 | 57 |
+| Music 8.12.54, 8.28.54, 8.30.54 (one skipped) | 61 | 57 |
+| Music 7.25.53, 6.20.51 (forced) | 62 | 58 |
+
+Music 9.40.51 also passed with Smart Shuffle as the only selected patch on install and mount.
+The combined APKs keep both Smart Shuffle and **Add to queue in tap order** active. YouTube's Chrome bindings
+and background Next checks passed. Receipts: `work/reseam/stage4/int-retry/`.
+
+**Video effects runtime, YouTube 21.39.525 on emulator-5556:** Black and white applied to the first video
+with either a saved preset or a new selection in Settings, and to a Short. The flyout opened after a
+deep-link activity restart. Effects switch without an app restart; a paused frame can retain its old effect
+until playback advances. SwiftShader could not test HDR. Receipts: `work/reseam/stage4/int-device/`.
+
+**Music follow-up:** The first integrated 9.40.51 APK failed ART verification in the now-playing
+presenter. The Jam label hook now replaces the text call without changing the caller's register type.
+Focused Jam and Smart Shuffle tests passed after the fix. Install and mount both patched on 9.15.51,
+9.40.51 and 9.45.51 with the same counts; the emitted label calls are present only in install builds.
+Receipts: `work/reseam/stage4/label-fix/`.
+
+On emulator-5556, the replacement Music APK passed ART (49,288 classes, zero hard failures) and cold
+launch. The Scrobbling and Discord settings appeared in order, and Jam appeared under Player. A mismatched
+Discord redirect was rejected without storing credentials. Scrobbling metadata options followed the service
+switches. The live lyrics strip opened a timed lyrics panel. Jam left stock play, pause, seek, add and remove
+working when off; after enabling it and restarting, the Jam bar opened the missing-companion dialog.
+Smart Shuffle's header long press toggled the setting without starting playback.
+Receipts: `work/reseam/stage4/music-device/`.
+
+The follow-up verified **Settings & backup → Settings as text** by changing a setting and observing the
+new value in the export. The visible export contained no authentication fields; the full file was not
+saved. The host scrobbling test separately checks that exports strip the three Last.fm and ListenBrainz
+login fields. With a public playlist, Smart Shuffle fetched radio recommendations, inserted marked
+tracks, and played one via Next. Timed lyrics held on pause and advanced on resume.
+Receipts: `work/reseam/stage4/music-device-followup/`.
+
+**Not verified for cutover:** Jam peer sync, Discord presence, live Last.fm and ListenBrainz delivery,
+Smart Shuffle Keep/Dismiss on an owned playlist, queue drag reordering, and on-device mount playback.
+The emulator did not support HDR. Music 9.15.51 and 9.45.51 were checked on the host, not on a device.
+
+**Stage 4 port and emulator smoke are complete on the experimental branch.** This is not a release or a
+production cutover.
+
 ## Staged plan
 
 **Stage 0, go/no-go:**

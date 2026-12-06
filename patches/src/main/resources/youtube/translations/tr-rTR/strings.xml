@@ -931,7 +931,7 @@ Lütfen web sitesinden %2$s dosyasını indirin"</string>
     <string name="revanced_external_downloader_package_name_playlist_summary">Yüklü harici indirici uygulamanızın paket adı</string>
     <string name="revanced_external_downloader_package_name_playlist_title">Oynatma listesi indirici paket ismi</string>
     <string name="revanced_external_downloader_package_name_video_long_press_summary">Kullandığınız harici indirme uygulamasının paket adı, NewPipe yada YTDLnis, uzun basılı tutulduğunda</string>
-    <string name="revanced_external_downloader_package_name_video_long_press_title">Long press video downloader package name</string>
+    <string name="revanced_external_downloader_package_name_video_long_press_title">Uzun basma video indiricisi paket adı</string>
     <string name="revanced_external_downloader_package_name_video_title">Video indirici paket adı</string>
     <string name="revanced_external_downloader_package_not_found_warning">"%s paket adına sahip yüklü uygulama bulunamadı
 
@@ -2264,16 +2264,8 @@ Bir API anahtarının nasıl alınacağını görmek için tıklayın"</string>
     <string name="revanced_sb_new_segment_adjust">Ayarla: Bölüm için Başlangıç ve Bitiş Zamanını işaretle</string>
     <string name="revanced_sb_new_segment_choose_category">Kısım kategorisini seçin</string>
     <string name="revanced_sb_new_segment_compare">Bölümü doğrula</string>
-    <string name="revanced_sb_new_segment_confirm_content">"Kısım şu süreler arasında:
-
-%1$s
-ile
-%2$s
-
-(%3$s)
-
-Göndermeye hazır mısınız?"</string>
-    <string name="revanced_sb_new_segment_confirm_contents">Segment\n\n%1$s\niçin\n%2$s\n\n(%3$s)\n\nGöndermeye hazır mısınız?</string>
+    <string name="revanced_sb_new_segment_confirm_content">Kısım %1$02d:%2$02d ile %3$02d:%4$02d arasında sürüyor (%5$d dakika %6$02d saniye)\nGöndermeye hazır mısınız?</string>
+    <string name="revanced_sb_new_segment_confirm_contents">Kısım\n\n%1$s\nile\n%2$s\narasında\n\n(%3$s)\n\nGöndermeye hazır mısınız?</string>
     <string name="revanced_sb_new_segment_confirm_title">Süreler doğru mu?</string>
     <string name="revanced_sb_new_segment_disabled_category">Kategori, ayarlarda devre dışı. Göndermek için etkinleştirin</string>
     <string name="revanced_sb_new_segment_edit">Bölümü düzenle</string>
@@ -2446,7 +2438,7 @@ Aynısı mevcut"</string>
     <string name="revanced_settings_import_export_as_text_summary">Ayarları metin olarak içe/dışa aktar</string>
     <string name="revanced_settings_import_failed">Ayarlar içe aktarılamadı</string>
     <string name="revanced_settings_import_reset">RVX ayarları varsayılanlara sıfırlandı</string>
-    <string name="revanced_settings_import_success">%s ayar içe aktarıldı</string>
+    <string name="revanced_settings_import_success">Ayarlar başarıyla içe aktarıldı</string>
     <string name="revanced_settings_import_summary">Kaydedilmiş bir dosyadan ayarları içe aktarın</string>
     <string name="revanced_settings_import_title">Ayarları içe aktar</string>
     <string name="revanced_settings_navigate_up">Yukarı git</string>

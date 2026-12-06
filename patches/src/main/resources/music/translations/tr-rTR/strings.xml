@@ -831,7 +831,7 @@ Bilinen Sorunlar:
     <string name="revanced_replace_navigation_samples_button_summary">Örnekler butonunu Arama butonuyla değiştirir</string>
     <string name="revanced_replace_navigation_samples_button_title">Örnekleri Değiştir düğmesi</string>
     <string name="revanced_replace_navigation_upgrade_button_summary">Yükselt düğmesini Ayarlar düğmesiyle değiştirir</string>
-    <string name="revanced_replace_navigation_upgrade_button_title">Replace Upgrade button</string>
+    <string name="revanced_replace_navigation_upgrade_button_title">Yükselt düğmesini değiştir</string>
     <string name="revanced_reset_to_default_toast">Varsayılan değerlere sıfırla</string>
     <string name="revanced_restart_dialog_message">Değişikliklerin geçerli olması için uygulamayı yeniden başlatın</string>
     <string name="revanced_restart_first_run">Kurulumu tamamlamak için yeniden başlatın</string>

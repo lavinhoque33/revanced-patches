@@ -693,6 +693,14 @@
                 <app.morphe.extension.shared.settings.preference.ResettableEditTextPreference android:title="@string/revanced_hide_video_view_counts_multiplier_title" android:key="revanced_hide_video_view_counts_multiplier" android:summary="@string/revanced_hide_video_view_counts_multiplier_summary" android:inputType="textMultiLine" />
                 <Preference android:title="@string/revanced_hide_video_by_view_counts_about_title" android:selectable="false" android:summary="@string/revanced_hide_video_by_view_counts_about_summary" />
             </PreferenceCategory>
+            <PreferenceCategory android:title="@string/morphe_hide_videos_by_duration_category_title" android:layout="@layout/revanced_settings_preferences_category">
+                <SwitchPreference android:title="@string/morphe_hide_videos_by_duration_home_title" android:key="morphe_hide_videos_by_duration_home" android:summaryOn="@string/revanced_hide_keyword_content_home_summary_on" android:summaryOff="@string/revanced_hide_keyword_content_home_summary_off" />
+                <SwitchPreference android:title="@string/morphe_hide_videos_by_duration_search_title" android:key="morphe_hide_videos_by_duration_search" android:summaryOn="@string/revanced_hide_keyword_content_search_summary_on" android:summaryOff="@string/revanced_hide_keyword_content_search_summary_off" />
+                <SwitchPreference android:title="@string/morphe_hide_videos_by_duration_subscriptions_title" android:key="morphe_hide_videos_by_duration_subscriptions" android:summaryOn="@string/revanced_hide_keyword_content_subscriptions_summary_on" android:summaryOff="@string/revanced_hide_keyword_content_subscriptions_summary_off" />
+                <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/morphe_hide_videos_by_duration_minimum_title" android:key="morphe_hide_videos_by_duration_minimum" android:summary="@string/morphe_hide_videos_by_duration_minimum_summary" android:inputType="number" />
+                <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/morphe_hide_videos_by_duration_maximum_title" android:key="morphe_hide_videos_by_duration_maximum" android:summary="@string/morphe_hide_videos_by_duration_maximum_summary" android:inputType="number" />
+                <Preference android:title="@string/morphe_hide_videos_by_duration_about_title" android:selectable="false" android:summary="@string/morphe_hide_videos_by_duration_about_summary" />
+            </PreferenceCategory>
         </PreferenceScreen>SETTINGS: HIDE_FEED_COMPONENTS -->
 
         <!-- SETTINGS: PLAYBACK_IN_FEEDS
@@ -752,6 +760,7 @@
         <SwitchPreference android:title="@string/revanced_hide_movie_shelf_title" android:key="revanced_hide_movie_shelf" android:summaryOn="@string/revanced_hide_movie_shelf_summary_on" android:summaryOff="@string/revanced_hide_movie_shelf_summary_off" />
         <SwitchPreference android:title="@string/revanced_hide_notify_me_button_title" android:key="revanced_hide_notify_me_button" android:summaryOn="@string/revanced_hide_notify_me_button_summary_on" android:summaryOff="@string/revanced_hide_notify_me_button_summary_off" />
         <SwitchPreference android:title="@string/revanced_hide_playables_title" android:key="revanced_hide_playables" android:summaryOn="@string/revanced_hide_playables_summary_on" android:summaryOff="@string/revanced_hide_playables_summary_off" />
+        <SwitchPreference android:title="@string/morphe_hide_premium_exclusive_videos_title" android:key="morphe_hide_premium_exclusive_videos" android:summary="@string/morphe_hide_premium_exclusive_videos_summary" />
         <SwitchPreference android:title="@string/revanced_hide_feed_search_bar_title" android:key="revanced_hide_feed_search_bar" android:summaryOn="@string/revanced_hide_feed_search_bar_summary_on" android:summaryOff="@string/revanced_hide_feed_search_bar_summary_off" />
         <SwitchPreference android:title="@string/revanced_hide_show_more_button_title" android:key="revanced_hide_show_more_button" android:summaryOn="@string/revanced_hide_show_more_button_summary_on" android:summaryOff="@string/revanced_hide_show_more_button_summary_off" />
         <SwitchPreference android:title="@string/revanced_hide_subscribed_channels_bar_title" android:key="revanced_hide_subscribed_channels_bar" android:summaryOn="@string/revanced_hide_subscribed_channels_bar_summary_on" android:summaryOff="@string/revanced_hide_subscribed_channels_bar_summary_off" />

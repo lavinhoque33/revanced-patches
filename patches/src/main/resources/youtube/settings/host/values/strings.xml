@@ -512,6 +512,8 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_hide_post_like_dislike_buttons_title">Hide like and dislike buttons</string>
     <string name="morphe_hide_post_share_button_summary">The download button of the post images is drawn next to the share button, so it\'s hidden too</string>
     <string name="morphe_hide_post_share_button_title">Hide share button</string>
+    <string name="morphe_hide_premium_exclusive_videos_summary">Hides videos with the \'Premium\' badge that only YouTube Premium members can play, in the feeds, search results and related videos</string>
+    <string name="morphe_hide_premium_exclusive_videos_title">Hide Premium-exclusive videos</string>
     <string name="morphe_hide_privacy_tos_footer_title">Hide legal and privacy footers</string>
     <string name="morphe_hide_search_ask_summary">Hides the Ask button and its hint in the search field</string>
     <string name="morphe_hide_search_ask_title">Hide Ask in search</string>
@@ -522,6 +524,22 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_hide_stats_hidden_all_reset_title">Reset all time counter?</string>
     <string name="morphe_hide_stats_hidden_all_title">Videos hidden, all time</string>
     <string name="morphe_hide_sync_button_title">Hide \'Sync to video\' button</string>
+    <string name="morphe_hide_videos_by_duration_about_summary">"Home / Subscriptions / Search results are filtered to hide videos by their duration
+
+Limitations:
+• Live streams, Shorts, playlists and mixes are not hidden
+• Videos with an unknown duration are not hidden"</string>
+    <string name="morphe_hide_videos_by_duration_about_title">About duration filtering</string>
+    <string name="morphe_hide_videos_by_duration_category_title">Duration filter</string>
+    <string name="morphe_hide_videos_by_duration_home_title">Hide Home videos by duration</string>
+    <string name="morphe_hide_videos_by_duration_maximum_summary">Videos longer than this are hidden. 0 = no maximum</string>
+    <string name="morphe_hide_videos_by_duration_maximum_title">Maximum duration (minutes)</string>
+    <string name="morphe_hide_videos_by_duration_minimum_summary">Videos shorter than this are hidden. 0 = no minimum</string>
+    <string name="morphe_hide_videos_by_duration_minimum_title">Minimum duration (minutes)</string>
+    <string name="morphe_hide_videos_by_duration_search_title">Hide search results by duration</string>
+    <string name="morphe_hide_videos_by_duration_subscriptions_title">Hide Subscriptions videos by duration</string>
+    <!-- Translations of this should not be longer than the original English text, otherwise the text can be clipped and not entirely shown. -->
+    <string name="morphe_hide_videos_by_duration_toast_broad">Duration filter will hide all videos</string>
     <string name="morphe_hide_youtube_create_menu_title">Hide YouTube Create menu</string>
     <string name="morphe_hide_youtube_kids_menu_title">Hide YouTube Kids menu</string>
     <string name="morphe_hide_youtube_music_menu_title">Hide YouTube Music menu</string>

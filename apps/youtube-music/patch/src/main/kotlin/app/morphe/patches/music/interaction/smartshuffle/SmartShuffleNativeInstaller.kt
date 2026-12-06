@@ -192,7 +192,7 @@ private fun PatchRuntime.installManagerAccess(queue: NativeQueueAbi, native: Sma
     val menu = queue.menu
     val callback = queue.callback
     manager.classDef.addInterface(ACCESS)
-    manager.addMethod("smartResolve", "([B$LIST)$FUTURE") {
+    manager.addMethod("smartResolve", "([B)$FUTURE") {
         val request = decode(queue.command, param(0))
         val dispatcher = thisObject.field(menu.dispatcher)
         returnValue(dispatcher.call(menu.dispatch.target(), request, thisObject.field(queue.executor)).cast(FUTURE))

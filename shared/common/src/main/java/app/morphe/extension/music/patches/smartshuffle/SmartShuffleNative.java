@@ -46,8 +46,8 @@ public final class SmartShuffleNative {
     }
 
     public interface Access extends QueueAccess {
-        /** Looks up the one video of [command], which [videoIds] holds, without queueing it. */
-        Future<?> smartResolve(byte[] command, List<String> videoIds);
+        /** Looks up the one video in the command without queueing it. */
+        Future<?> smartResolve(byte[] command);
         void smartInsert(Object response, int index);
         String smartPlaylistId(Object item);
         Object smartStorage();
@@ -96,11 +96,6 @@ public final class SmartShuffleNative {
     @Export
     public static void captureDispatcher(CommandAccess access) {
         dispatcher = new WeakReference<>(access);
-    }
-
-    /** Called just before the metadata-only lookup runs, so a trace proves that path. */
-    private static void isolatedResolve(List<String> videoIds) {
-        Logger.printDebug(() -> "SmartShuffle: isolated resolve v=" + String.join(",", videoIds));
     }
 
     /** Installed only at committed native replaceQueueContents/model replacement operations. */
@@ -186,18 +181,15 @@ public final class SmartShuffleNative {
         }
     }
 
-
-    public static void insert(long generation, long anchorOccurrenceId, List<String> videoIds,
-                              BiConsumer<Item[], Throwable> callback) {
+    static void insert(long generation, long anchorOccurrenceId, String videoId,
+                       BiConsumer<Item[], Throwable> callback) {
         Access access = owner.get();
-        if (access == null || videoIds.isEmpty()) {
+        if (access == null) {
             Logger.printDebug(() -> "Smart Shuffle native resolve unavailable generation=" + generation
-                    + " anchor=" + anchorOccurrenceId + " hasOwner=" + (access != null)
-                    + " requestedCount=" + videoIds.size());
-            callback.accept(new Item[0], new IllegalStateException("Native queue is unavailable or input is empty"));
+                    + " anchor=" + anchorOccurrenceId);
+            callback.accept(new Item[0], new IllegalStateException("Native queue is unavailable"));
             return;
         }
-        List<String> requested = List.copyOf(videoIds);
         long cancellation = cancellations.get();
         WeakReference<Access> reference = new WeakReference<>(access);
         access.patch_jamExecutor().execute(() -> {
@@ -211,12 +203,11 @@ public final class SmartShuffleNative {
             Future<?> future;
             try {
                 int index = requireAnchor(read(current), generation, anchorOccurrenceId, cancellation);
-                Logger.printDebug(() -> "Smart Shuffle native resolve requested generation=" + generation
+                Logger.printDebug(() -> "Smart Shuffle isolated resolve generation=" + generation
                         + " cancellation=" + cancellation + " anchor=" + anchorOccurrenceId
-                        + " targetIndex=" + (index + 1) + " videos=" + requested);
-                byte[] command = playNext(requested.get(0));
-                isolatedResolve(requested);
-                future = IsolatedMenuLookup.isolated(() -> current.smartResolve(command, requested));
+                        + " targetIndex=" + (index + 1) + " video=" + videoId);
+                byte[] command = playNext(videoId);
+                future = IsolatedMenuLookup.isolated(() -> current.smartResolve(command));
                 synchronized (pending) {
                     if (cancellations.get() != cancellation) {
                         future.cancel(false);

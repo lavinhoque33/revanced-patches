@@ -397,7 +397,7 @@ public final class SmartShuffleManager {
                     + " video=" + logId(insertion.candidate().videoId()));
         }
         SmartShuffleNative.insert(session.queueGeneration, insertion.anchor(),
-                List.of(insertion.candidate().videoId()), (items, error) -> {
+                insertion.candidate().videoId(), (items, error) -> {
                     boolean accepted;
                     synchronized (LOCK) {
                         accepted = matches(session, insertion.revision()) && policy == insertion.policy();

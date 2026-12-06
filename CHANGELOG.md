@@ -38,6 +38,16 @@
   autoplay play the next video in the background until the app restarts. Without the part of YouTube that plays a
   video in the background, the patch warns, YouTube's own Next and autoplay play there, and the queue keeps its
   videos for the next time the app is on screen.
+* **YouTube – Built-in downloader:** **Audio language** and **Subtitle format** now open as compact sheets in the
+  colors of the downloader's own sheet, in dark and light mode, instead of a gray list.
+  **Audio language** has a handle and a title with the hint **Choose one audio track**, and keeps a fixed **OK**
+  button: pick a language and tap **OK** to apply it, and Back or dragging the sheet down keeps the language you had.
+  A long list of languages scrolls inside the free height of the screen, so the last language, such as Vietnamese,
+  can be scrolled fully into view and selected, in landscape and with large fonts too. **Subtitle format** keeps
+  choosing SRT or VTT with one tap. With **Glass menus** on, the sheets are glass like the downloader's other
+  sheets, and they stay solid in the theme color otherwise. The other lists of the built-in player and the playlist
+  picker are not changed.
+  ([#135](https://github.com/lavinhoque33/revanced-patches/issues/135))
 * **YouTube – Glass menus:** The highlight of the selected row of a menu that opens as a small
   popup, such as **Sort comments** over a Short, no longer shows as a square, lighter rectangle past the rounded
   corners of the glass. The corners outside the rounded panel are clear now, with the live blur of the system, with

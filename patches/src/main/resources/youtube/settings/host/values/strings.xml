@@ -2807,6 +2807,7 @@ Audio is saved to %2$s"</string>
     <string name="revanced_offline_picker_mp4_hint">MP4 with AAC audio</string>
     <string name="revanced_offline_picker_vp9_hint">WebM with Opus audio</string>
     <string name="revanced_offline_audio_track">Audio language</string>
+    <string name="revanced_offline_audio_track_hint">Choose one audio track</string>
     <string name="revanced_offline_voice_over_include">Include voice-over translation</string>
     <string name="revanced_offline_voice_over_summary">Also saves the Yandex translation as an MP3 in the audio folder</string>
     <string name="revanced_offline_voice_over_preparing">Preparing the voice-over translation…</string>

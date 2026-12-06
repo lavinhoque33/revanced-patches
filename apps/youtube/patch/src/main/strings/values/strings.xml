@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modified by lavinhoque33, 2026-12-04 -->
+<!-- Modified by lavinhoque33, 2026-12-05 -->
 <resources>
     <string name="network_proxy">Network proxy</string>
     <string name="network_proxy_description">Adds an option to send app requests through an HTTP or HTTPS proxy.</string>
@@ -356,6 +356,8 @@
     <string name="video_delay_description">Adds an option to delay the video, to keep it in sync with laggy Bluetooth audio.</string>
     <string name="video_delay_automation">Video delay automation</string>
     <string name="video_delay_automation_description">Lets automation apps set video delay by broadcast. Install builds only; manual delay works in mount builds.</string>
+    <string name="video_effects">Video effects</string>
+    <string name="video_effects_description">Adds an option to change the colors of videos or add visual effects, such as black and white. This patch works with YouTube 20.51 and newer.</string>
     <string name="feed_card_layout">Feed card layout</string>
     <string name="feed_card_layout_description">Adds an option to show or hide the card layout of feed videos, which YouTube sends as an A/B test.</string>
     <string name="home_feed_channel_names">Home feed channel names</string>

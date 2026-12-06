@@ -199,7 +199,6 @@ final class LyricsSearchDialog {
         }
 
         // Lets the user detect sections when automatic detection missed them or was off when the track loaded.
-        if (LyricsSettings.lyricsUseAiSection.getValue()
                 && SectionDetector.needsDetection(callbacks.getCurrentLyrics())) {
             TextView sectionButton = new TextView(context);
             callbacks.styleButton(sectionButton);

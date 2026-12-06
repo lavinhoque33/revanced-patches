@@ -131,7 +131,6 @@ public final class LyricsPresentation {
         if (!sharedShowTranslation && !sharedShowRomanization) {
             return null;
         }
-        final boolean swap = LyricsSettings.lyricsSwapTransRoma.getValue();
         String translation = sharedShowTranslation
                 ? LyricsSpanBuilder.translationAt(line, index, sharedTranslatedLines) : null;
         String romanization = sharedShowRomanization
@@ -177,7 +176,6 @@ public final class LyricsPresentation {
         List<LyricsLine> lines = lyrics.lines();
         final long position = MiniLyricsFormatter.selectionPosition(positionMs,
                 SettingValues.intValue(LyricsSettings.lyricsMiniNextOffsetMs));
-        MiniLyricsTimeline.Selection selection = timeline.at(position);
 
         MiniLyricsTimeline.Vocal vocal = selection.vocal();
         if (vocal != null) {

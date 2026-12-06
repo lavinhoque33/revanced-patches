@@ -150,9 +150,8 @@ final class LyricsProviderConfigDialog {
                 LyricsSettings.lyricsAiExtraBody.getValue(), false);
         makeMultiLine(extraBodyInput, 2, 5);
         setHint(extraBodyInput, MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsAiConfigExtraBodyHint());
-        urlBox[0] = addBaseUrlInput(content, LyricsSettings.lyricsAiBaseUrl.getValue(), preset -> {
-            modelInput.setText(preset.model());
-        });
+        urlBox[0] = addBaseUrlInput(content, LyricsSettings.lyricsAiBaseUrl.getValue(),
+                preset -> applyPresetModel(preset, modelInput));
         final EditText urlInput = urlBox[0];
         addTestButton(context, content, () -> {
             final String url = urlInput.getText().toString().trim();
@@ -356,25 +355,49 @@ final class LyricsProviderConfigDialog {
         return content;
     }
 
-    private static void test(Activity context, Supplier<List<String>> request, String label) {
+    private static void testConnection(Activity context, String url, String token, String model,
+                                       String extraHeaders, String extraBody) {
         Utils.showToastShort(MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsAiConfigStatusValidating());
         Utils.runOnBackgroundThread(() -> {
-            List<String> result;
-            try {
-                result = request.get();
-            } catch (Exception ex) {
-                Logger.printDebug(() -> label + " validation failed", ex);
-                result = null;
-            }
-            final List<String> response = result;
+            final String error = OpenAIClient.validationError(
+                    url, token, model, extraHeaders, extraBody);
             Utils.runOnMainThread(() -> {
-                if (response != null && !response.isEmpty()) {
-                    Utils.showToastShort(MusicSettingsStrings.INSTANCE.morpheMusicLyricsAiConfigStatusConnected(label, response.get(0)));
-                } else {
-                    Utils.showToastShort(MusicSettingsStrings.INSTANCE.morpheMusicLyricsAiConfigStatusFailed(label));
+                if (error == null) {
+                    Utils.showToastShort(MusicSettingsStrings.INSTANCE.morpheMusicLyricsAiConfigStatusConnected(
+                            AiProviders.OPENAI_COMPATIBLE_LABEL, model));
+                    return;
+                }
+                // A dialog, because the reason often runs past the two lines a toast shows.
+                try {
+                    CustomDialog.create(context,
+                            AiProviders.OPENAI_COMPATIBLE_LABEL,
+                            MusicSettingsStrings.INSTANCE.morpheMusicLyricsAiConfigStatusFailedReason(error),
+                            null, null, () -> { }, null, null, null, false
+                    ).first.show();
+                } catch (WindowManager.BadTokenException ex) {
+                    Logger.printException(() -> "Could not show the connection test result", ex);
                 }
             });
         });
+    }
+
+    /**
+     * Most presets name no model. Picking one of those keeps a model the user typed, and only
+     * clears a model that came from another preset, since that model belongs to another service.
+     */
+    private static void applyPresetModel(AiProviders.EndpointPreset preset, EditText modelInput) {
+        final String presetModel = preset.model();
+        if (!presetModel.isEmpty()) {
+            modelInput.setText(presetModel);
+            return;
+        }
+        final String current = modelInput.getText().toString().trim();
+        for (AiProviders.EndpointPreset other : AiProviders.ENDPOINT_PRESETS) {
+            if (!other.model().isEmpty() && other.model().equals(current)) {
+                modelInput.setText("");
+                return;
+            }
+        }
     }
 
     /** The endpoint box and its preset button, added at the top of the form. */

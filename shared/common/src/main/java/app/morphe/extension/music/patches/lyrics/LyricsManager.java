@@ -486,7 +486,8 @@ public final class LyricsManager {
             final long drift = videoTime - smoothPosition();
             final boolean isInitial = lastPlaybackSampleUptimeMs == 0 || smoothPositionMs == 0;
             final boolean isBackwardSeek = playing && smoothPositionMs > 0
-                    && drift < -BACKWARD_SEEK_THRESHOLD_MS;
+                    && ((videoTimeDecreased && drift < -BACKWARD_SEEK_THRESHOLD_MS)
+                    || drift < -SEEK_THRESHOLD_MS);
             final boolean isForwardSeek = drift > SEEK_THRESHOLD_MS;
             final boolean isStaleDrift = playing && Math.abs(drift) > SEEK_THRESHOLD_MS
                     && now - lastPlaybackSampleUptimeMs > PLAYBACK_STALE_MS;
@@ -2620,7 +2621,6 @@ public final class LyricsManager {
      */
     @SuppressWarnings({"UnnecessaryLocalVariable", "ConstantValue"})
     private void detectSections(@Nullable Lyrics lyrics) {
-        if (!LyricsSettings.lyricsUseAiSection.getValue()) {
             return;
         }
         if (!SectionDetector.needsDetection(lyrics)) {
@@ -2661,7 +2661,6 @@ public final class LyricsManager {
     }
 
     public void requestSectionDetection() {
-        if (!LyricsSettings.lyricsUseAiSection.getValue()) {
             return;
         }
         Lyrics lyrics = currentLyrics;

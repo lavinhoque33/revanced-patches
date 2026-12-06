@@ -365,8 +365,6 @@ public final class OpenAIClient {
      * Adds the headers the endpoint asks for. An empty value removes a header we would otherwise
      * send, so an endpoint that wants its own key instead of a bearer token can drop ours.
      */
-    private static void applyExtraHeaders(HttpURLConnection conn) {
-        final String extra = LyricsSettings.lyricsAiExtraHeaders.getValue();
         if (extra == null) return;
         final String trimmed = extra.trim();
         if (trimmed.isEmpty()) return;
@@ -393,8 +391,6 @@ public final class OpenAIClient {
      * Two keys stay ours: the model, which has a setting the endpoint was validated against, and the
      * messages, whose length decides where the answer is cut into lines.
      */
-    private static void applyExtraBody(JSONObject body) {
-        final String extra = LyricsSettings.lyricsAiExtraBody.getValue();
         if (extra == null) return;
         final String trimmed = extra.trim();
         if (trimmed.isEmpty()) return;

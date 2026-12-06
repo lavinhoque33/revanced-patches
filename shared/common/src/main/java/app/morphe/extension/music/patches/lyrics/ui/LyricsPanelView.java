@@ -494,9 +494,6 @@ public final class LyricsPanelView extends FrameLayout
     public LyricsPanelView(Context context) {
         super(context);
 
-        dynamicBackgroundView = new DynamicBackgroundView(context);
-        dynamicBackgroundView.setVisibility(LyricsSettings.lyricsDynamicBackground.getValue() ? VISIBLE : GONE);
-        addView(dynamicBackgroundView, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         final int horizontalPadding = Dim.dp24;
         final int verticalPadding = Dim.dp16;

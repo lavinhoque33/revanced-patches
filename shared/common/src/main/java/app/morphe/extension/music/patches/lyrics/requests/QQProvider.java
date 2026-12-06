@@ -492,7 +492,8 @@ public final class QQProvider implements LyricsProvider {
 
         String romaPayload = decodeQqLyricPayload(data.optString("roma", ""));
         List<LyricsLine> romaLines = romaPayload.isEmpty() ? null : parseQrcFormat(romaPayload);
-        List<LyricsLine> romanization = LyricsMerge.mergeRomanization(lines, romaLines);
+        List<LyricsLine> romanization = JapaneseMoraSplitter.normalizeMoraSplitLines(
+                lines, LyricsMerge.mergeRomanization(lines, romaLines), romaLines);
 
         // QQ writes this translation itself, in the Chinese the mainland uses.
         Map<String, List<LyricsLine>> translations = null;

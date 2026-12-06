@@ -453,6 +453,12 @@ with either a saved preset or a new selection in Settings, and to a Short. The f
 deep-link activity restart. Effects switch without an app restart; a paused frame can retain its old effect
 until playback advances. SwiftShader could not test HDR. Receipts: `work/reseam/stage4/int-device/`.
 
+**HDR runtime, YouTube 21.39.525 on Moto Edge+ 2023:** Black and white changed the playing video while
+retaining a 10-bit BT.2020/PQ surface at 480p60 HDR. Turning the effect off restored color on the same
+clip. With the effect on, switching to an SDR clip restored an sRGB surface and playback continued.
+The ARM APK passed ART with zero hard failures. HLG, Dolby Vision, HDR10+ dynamic metadata and higher
+HDR resolutions were not verified. Receipts: `work/reseam/stage4/hdr-moto/`.
+
 **Music follow-up:** The first integrated 9.40.51 APK failed ART verification in the now-playing
 presenter. The Jam label hook now replaces the text call without changing the caller's register type.
 Focused Jam and Smart Shuffle tests passed after the fix. Install and mount both patched on 9.15.51,
@@ -474,12 +480,27 @@ login fields. With a public playlist, Smart Shuffle fetched radio recommendation
 tracks, and played one via Next. Timed lyrics held on pause and advanced on resume.
 Receipts: `work/reseam/stage4/music-device-followup/`.
 
-**Not verified for cutover:** Jam peer sync, Discord presence, live Last.fm and ListenBrainz delivery,
-Smart Shuffle Keep/Dismiss on an owned playlist, queue drag reordering, and on-device mount playback.
-The emulator did not support HDR. Music 9.15.51 and 9.45.51 were checked on the host, not on a device.
+**Music 9.40.51 cutover checks on emulator-5556:** On an owned playlist, Keep saved the recommendation and
+cleared its marker; Dismiss removed only the selected queue entry and left the playlist unchanged. For a
+public source, canceling the picker kept the marker and saving to an existing owned playlist cleared it.
+With Jam off, dragging the queue handle changed what played next. Two native Add to queue actions appeared
+in tap order; placement in an unshuffled,
+radio-extended queue was not verified. The exact mount payload cold-launched and played a local file to
+completion. Scrobbling was present; Discord and Jam were absent.
+Receipts: `work/reseam/stage4/music-device-cutover/`, including `owned-dismiss/`.
 
-**Stage 4 port and emulator smoke are complete on the experimental branch.** This is not a release or a
-production cutover.
+**Smart Shuffle → Keep → New playlist:** The picker now clears the Suggested marker after Music confirms
+creation for the selected track. On 5556, canceling left the marker and created no list. Creating a private
+playlist saved the exact track and cleared its marker before navigation. Saving a second suggestion to the
+existing list still worked. The 9.40.51 APK passed ART. All 125 focused Smart Shuffle tests and six
+install/mount checks passed across 9.15.51, 9.40.51 and 9.45.51.
+Receipts: `work/reseam/stage4/keep-create-final/`.
+
+**Still unverified for cutover:** Discord presence and live Last.fm and ListenBrainz delivery (no disposable
+accounts supplied); Jam Layer pairing and peer sync (deferred); streaming from the mounted Music build.
+Music 9.15.51 and 9.45.51 were checked on the host, not on a device.
+
+**Stage 4 port and scoped device checks are complete.** This is not a release or a production cutover.
 
 ## Staged plan
 

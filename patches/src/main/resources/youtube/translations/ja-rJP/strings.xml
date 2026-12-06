@@ -86,7 +86,7 @@ AI についてのみ議論するチャンネルや、動画の一部に AI を�
     <string name="morphe_custom_seekbar_thumb_scale_type_entry_original">元のサイズ</string>
     <string name="morphe_custom_seekbar_thumb_scale_type_title">つまみのサイズ</string>
     <string name="morphe_custom_seekbar_thumb_title">カスタムシークバーつまみを有効にする</string>
-    <string name="morphe_dark_theme_custom_color_summary">「カスタム」が選択されている場合に使用されます。</string>
+    <string name="morphe_dark_theme_custom_color_summary">[カスタム] が選択されている場合に使用されます。</string>
     <string name="morphe_dark_theme_custom_color_title">カスタムダークテーマの色</string>
     <string name="morphe_dark_theme_title">ダークテーマ</string>
     <string name="morphe_dearrow_about_summary">"DeArrow は、YouTube の動画のタイトルとサムネイルをクラウドソーシングで作成するサービスを提供しています。これらは YouTube が提供するものよりも関連性の高いものが多いです。
@@ -130,7 +130,7 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="morphe_enhanced_ambient_mode_title">強化版アンビエント モード</string>
     <string name="morphe_expand_livestream_dvr_duration_not_available">"[ライブ配信の DVR の制限を拡張] をオンにしたときに正常に動作しない可能性があります。
 
-この問題を解決するには、[動画ストリームを偽装] をオンにして [デフォルトのクライアント] を「TV Simply」または「visionOS」に変更してください。"</string>
+この問題を解決するには、[動画ストリームを偽装] をオンにして [デフォルトのクライアント] を [TV Simply] または [visionOS] に変更してください。"</string>
     <string name="morphe_expand_livestream_dvr_duration_summary">ライブ配信を最大 7 日前まで巻き戻し可能にします</string>
     <string name="morphe_expand_livestream_dvr_duration_title">ライブ配信の DVR の制限を拡張</string>
     <string name="morphe_explore_menu_screen_summary">方位磁針アイコンのボタンから呼び出されるメニューに表示するコンポーネントを設定します。</string>
@@ -140,7 +140,7 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="morphe_feed_long_press_menu_title">長押しで動画のメニューを開く</string>
     <string name="morphe_feed_watch_later_button_summary">フィード内の動画のサムネイルに [後で見る] ボタンを表示します。長押しすると [再生リストに保存] メニューが開きます。</string>
     <string name="morphe_feed_watch_later_button_title">サムネイルに [後で見る] ボタンを表示</string>
-    <string name="morphe_force_original_audio_not_available">この機能を使用するには、[動画ストリームを偽装] でクライアントを「Android Studio」および「Android VR Downgraded」を除く任意のクライアントに設定してください。</string>
+    <string name="morphe_force_original_audio_not_available">この機能を使用するには、[動画ストリームを偽装] でクライアントを [Android Studio] および [Android VR Downgraded] を除く任意のクライアントに設定してください。</string>
     <string name="morphe_force_original_audio_summary_off">オリジナルの音声トラック (言語) を使用します。\n\nオートダビングを含む吹き替えの音声トラックは使用されません。</string>
     <string name="morphe_force_original_audio_summary_on">オリジナルの音声トラック (言語) を使用します。\n\nオートダビングを含む吹き替えの音声トラックは使用されません。</string>
     <string name="morphe_force_original_audio_title">オリジナルの音声を強制的に使用</string>
@@ -176,51 +176,51 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="morphe_hide_auto_dubbed_label_title">「オートダビング版」ラベルを非表示</string>
     <string name="morphe_hide_channel_buttons_summary">検索結果のチャンネルプロフィールから、[チャンネル登録]、[チャンネルを見る]、[コミュニティ]、[YouTube Music] などのボタンを非表示にします。</string>
     <string name="morphe_hide_channel_buttons_title">チャンネル内のボタンを非表示</string>
-    <string name="morphe_hide_courses_menu_title">「コース」を非表示</string>
+    <string name="morphe_hide_courses_menu_title">[コース] を非表示</string>
     <string name="morphe_hide_explore_button_title">[探索] ボタンを非表示</string>
-    <string name="morphe_hide_fashion_menu_title">「ファッションと美容」を非表示</string>
-    <string name="morphe_hide_gaming_menu_title">「ゲーム」を非表示</string>
-    <string name="morphe_hide_get_premium_button_title">「Premium を購入」ボタンを非表示</string>
-    <string name="morphe_hide_hype_menu_title">「ハイプ」を非表示</string>
+    <string name="morphe_hide_fashion_menu_title">[ファッションと美容] を非表示</string>
+    <string name="morphe_hide_gaming_menu_title">[ゲーム] を非表示</string>
+    <string name="morphe_hide_get_premium_button_title">[Premium を購入] ボタンを非表示</string>
+    <string name="morphe_hide_hype_menu_title">[ハイプ] を非表示</string>
     <string name="morphe_hide_hyped_label_title">「大盛り上がり」ラベルを非表示</string>
     <string name="morphe_hide_invite_to_message_card_summary">通知タブのメッセージセクションに表示される招待カードを非表示にします。</string>
     <string name="morphe_hide_invite_to_message_card_title">「他のユーザーをメッセージに招待」カードを非表示</string>
-    <string name="morphe_hide_learning_menu_title">「学び」を非表示</string>
-    <string name="morphe_hide_live_menu_title">「ライブ」を非表示</string>
+    <string name="morphe_hide_learning_menu_title">[学び] を非表示</string>
+    <string name="morphe_hide_live_menu_title">[ライブ] を非表示</string>
     <string name="morphe_hide_live_streams_summary">ホームフィードと検索結果から現在ライブ配信中の動画を非表示にします。</string>
     <string name="morphe_hide_live_streams_title">ライブ配信を非表示</string>
-    <string name="morphe_hide_memberships_menu_title">「メンバーシップ」を非表示</string>
-    <string name="morphe_hide_movies_menu_title">「映画とテレビ番組」を非表示</string>
-    <string name="morphe_hide_music_menu_title">「音楽」を非表示</string>
-    <string name="morphe_hide_news_menu_title">「ニュース」を非表示</string>
-    <string name="morphe_hide_playables_menu_title">「ゲームルーム」を非表示</string>
+    <string name="morphe_hide_memberships_menu_title">[メンバーシップ] を非表示</string>
+    <string name="morphe_hide_movies_menu_title">[映画とテレビ番組] を非表示</string>
+    <string name="morphe_hide_music_menu_title">[音楽] を非表示</string>
+    <string name="morphe_hide_news_menu_title">[ニュース] を非表示</string>
+    <string name="morphe_hide_playables_menu_title">[ゲームルーム] を非表示</string>
     <string name="morphe_hide_player_flyout_audio_track_not_available">"[音声トラック] メニューは表示されません。
 
-[音声トラック] メニューを表示するには、[動画ストリームを偽装] でクライアントを「Android Studio」および「Android VR Downgraded」を除く任意のクライアントに変更してください。"</string>
+[音声トラック] メニューを表示するには、[動画ストリームを偽装] でクライアントを [Android Studio] および [Android VR Downgraded] を除く任意のクライアントに変更してください。"</string>
     <string name="morphe_hide_player_flyout_on_the_go_title">[オーディオ] メニューを非表示</string>
-    <string name="morphe_hide_podcasts_menu_title">「ポッドキャスト」を非表示</string>
-    <string name="morphe_hide_post_comment_button_title">コメントボタンを非表示</string>
+    <string name="morphe_hide_podcasts_menu_title">[ポッドキャスト] を非表示</string>
+    <string name="morphe_hide_post_comment_button_title">[コメント] ボタンを非表示</string>
     <string name="morphe_hide_post_comments_preview_summary">投稿の下にあるコメントのプレビューを非表示にします</string>
     <string name="morphe_hide_post_comments_preview_title">コメントプレビューを非表示</string>
-    <string name="morphe_hide_post_dislike_button_summary">「強制」レイアウトでは、ボタンのスペースがそのまま残ります</string>
-    <string name="morphe_hide_post_dislike_button_title">低評価ボタンを非表示</string>
-    <string name="morphe_hide_post_like_dislike_buttons_title">高評価ボタンと低評価ボタンを非表示</string>
-    <string name="morphe_hide_post_share_button_summary">投稿画像のダウンロードボタンは共有ボタンの隣に表示されるため、こちらも非表示になります</string>
-    <string name="morphe_hide_post_share_button_title">共有ボタンを非表示</string>
+    <string name="morphe_hide_post_dislike_button_summary">[強制] レイアウトでは、ボタンのスペースがそのまま残ります</string>
+    <string name="morphe_hide_post_dislike_button_title">[低評価] ボタンを非表示</string>
+    <string name="morphe_hide_post_like_dislike_buttons_title">[高評価] ボタンと [低評価] ボタンを非表示</string>
+    <string name="morphe_hide_post_share_button_summary">投稿画像の [ダウンロード] ボタンは [共有] ボタンの隣に表示されるため、こちらも非表示になります</string>
+    <string name="morphe_hide_post_share_button_title">[共有] ボタンを非表示</string>
     <string name="morphe_hide_privacy_tos_footer_title">最下部の規約とプライバシーに関する項目を非表示</string>
-    <string name="morphe_hide_shopping_menu_title">「ショッピング」を非表示</string>
-    <string name="morphe_hide_sports_menu_title">「スポーツ」を非表示</string>
+    <string name="morphe_hide_shopping_menu_title">[ショッピング] を非表示</string>
+    <string name="morphe_hide_sports_menu_title">[スポーツ] を非表示</string>
     <string name="morphe_hide_stats_hidden_24h_reset_title">直近 24 時間の除外動画数をリセットしますか？</string>
     <string name="morphe_hide_stats_hidden_24h_title">直近 24 時間の除外動画数</string>
     <string name="morphe_hide_stats_hidden_all_reset_title">全期間の除外動画数をリセットしますか？</string>
     <string name="morphe_hide_stats_hidden_all_title">全期間の除外動画数</string>
     <string name="morphe_hide_sync_button_title">[動画に同期] ボタンを非表示</string>
-    <string name="morphe_hide_youtube_create_menu_title">「YouTube Create」を非表示</string>
-    <string name="morphe_hide_youtube_kids_menu_title">「YouTube Kids」を非表示</string>
-    <string name="morphe_hide_youtube_music_menu_title">「YouTube Music」を非表示</string>
-    <string name="morphe_hide_youtube_premium_menu_title">「YouTube Premium」を非表示</string>
-    <string name="morphe_hide_youtube_studio_menu_title">「YouTube Studio」を非表示</string>
-    <string name="morphe_hide_youtube_works_menu_title">「YouTube の仕組み」を非表示</string>
+    <string name="morphe_hide_youtube_create_menu_title">[YouTube Create] を非表示</string>
+    <string name="morphe_hide_youtube_kids_menu_title">[YouTube Kids] を非表示</string>
+    <string name="morphe_hide_youtube_music_menu_title">[YouTube Music] を非表示</string>
+    <string name="morphe_hide_youtube_premium_menu_title">[YouTube Premium] を非表示</string>
+    <string name="morphe_hide_youtube_studio_menu_title">[YouTube Studio] を非表示</string>
+    <string name="morphe_hide_youtube_works_menu_title">[YouTube の仕組み] を非表示</string>
     <string name="morphe_light_theme_custom_color_title">カスタムライトテーマの色</string>
     <string name="morphe_light_theme_title">Light theme</string>
     <string name="morphe_live_chat_translate_bold_summary">翻訳後のテキストを太字で表示します</string>
@@ -228,8 +228,8 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="morphe_live_chat_translate_color_summary">翻訳後のテキストの 16 進数カラーを設定します</string>
     <string name="morphe_live_chat_translate_color_title">翻訳テキストの色</string>
     <string name="morphe_live_chat_translate_copied">メッセージをクリップボードにコピーしました</string>
-    <string name="morphe_live_chat_translate_copy_button_summary">すべてのチャットメッセージに小さなコピーボタンを追加します</string>
-    <string name="morphe_live_chat_translate_copy_button_title">メッセージのコピーボタンを表示</string>
+    <string name="morphe_live_chat_translate_copy_button_summary">すべてのチャットメッセージに小さな [コピー] ボタンを追加します</string>
+    <string name="morphe_live_chat_translate_copy_button_title">メッセージの [コピー] ボタンを表示</string>
     <string name="morphe_live_chat_translate_deepl_api_key_summary">DeepL API キーを入力してください。キーの月間利用制限に達した場合など、DeepL 翻訳が利用できないときは Google 翻訳が使用されます</string>
     <string name="morphe_live_chat_translate_deepl_api_key_title">DeepL API キー</string>
     <string name="morphe_live_chat_translate_exclude_summary">id、en のようにカンマで区切った言語コードを入力してください。これらの言語のメッセージは翻訳されません</string>
@@ -251,7 +251,7 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="morphe_live_chat_translate_use_color_title">翻訳テキストのカスタムカラー</string>
     <string name="morphe_livestream_dvr_not_available">"[すべてのライブ配信で DVR を有効化] をオンにしたときに正常に動作しない場合があります。
 
-この問題を解決するには、[動画ストリームを偽装] をオンにして、[偽装するクライアント] を「TV Simply」または「visionOS」に変更してください。"</string>
+この問題を解決するには、[動画ストリームを偽装] をオンにして、[偽装するクライアント] を [TV Simply] または [visionOS] に変更してください。"</string>
     <string name="morphe_livestream_dvr_summary">本来はシーク機能が制限される場合も含め、すべてのライブ配信でシーク機能が利用可能になります</string>
     <string name="morphe_livestream_dvr_title">すべてのライブ配信で DVR を有効化</string>
     <string name="morphe_music_package_name_summary">YouTube Music の代わりに呼び出すインストール済みの音楽アプリのパッケージ名です。</string>
@@ -282,11 +282,11 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="morphe_open_channel_of_live_avatar_summary">ライブ配信中のチャンネルアイコンをタップした際に、ライブ配信ではなくチャンネルページを開きます。</string>
     <string name="morphe_open_channel_of_live_avatar_title">ライブ配信中のチャンネルアイコンからチャンネルを開く</string>
     <string name="morphe_open_videos_fullscreen_title">動画を全画面表示で再生</string>
-    <string name="morphe_override_youtube_music_buttons_summary">YouTube Music ボタンの呼び出し先を、「純正 YouTube Music アプリ」から「設定した音楽アプリ」に変更します。</string>
+    <string name="morphe_override_youtube_music_buttons_summary">[YouTube Music] ボタンの呼び出し先を、「純正 YouTube Music アプリ」から「設定した音楽アプリ」に変更します。</string>
     <string name="morphe_override_youtube_music_buttons_title">[YouTube Music] ボタンを置換</string>
     <string name="morphe_pip_button_flyout_name">ピクチャー イン ピクチャーで再生</string>
     <string name="morphe_pip_button_flyout_title">[ピクチャー イン ピクチャーで再生] を表示</string>
-    <string name="morphe_pip_button_overlay_title">ピクチャーインピクチャーボタンを表示</string>
+    <string name="morphe_pip_button_overlay_title">[ピクチャーインピクチャー] ボタンを表示</string>
     <string name="morphe_playback_buffer_size_entry_low">低</string>
     <string name="morphe_playback_buffer_size_entry_maximum">最大</string>
     <string name="morphe_playback_buffer_size_entry_medium">中</string>
@@ -318,7 +318,7 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="morphe_post_image_download_saved_single">画像は %s に保存されました。</string>
     <string name="morphe_post_image_download_started">%s 個の画像をダウンロード中…</string>
     <string name="morphe_post_image_download_started_single">画像をダウンロード中…</string>
-    <string name="morphe_post_image_download_summary">画像または GIF 画像を含む投稿の共有ボタンの隣に、表示中の画像をダウンロードするボタンを表示します。同様の投稿のフライアウトメニューに、投稿内のすべての画像をダウンロードするための項目を追加します。</string>
+    <string name="morphe_post_image_download_summary">画像または GIF 画像を含む投稿の [共有] ボタンの隣に、表示中の画像をダウンロードするボタンを表示します。同様の投稿のフライアウトメニューに、投稿内のすべての画像をダウンロードするための項目を追加します。</string>
     <string name="morphe_post_image_download_title">投稿の画像をダウンロード</string>
     <string name="morphe_potoken_provider_expired_dialog_message">"このバージョンの PoToken プロバイダーに組み込まれているトークンは動作しなくなりました。
 
@@ -331,14 +331,14 @@ YouTube Premium に加入している場合、この設定は必要ない可能�
     <string name="morphe_potoken_provider_title">PoToken の生成</string>
     <string name="morphe_potoken_provider_unavailable_summary">"組み込みの PoToken プロバイダーを使用する際の再生の問題を修正します (実験的機能)。
 
-この機能を使用するには、「動画ストリームを偽装」をオフにしてください。"</string>
+この機能を使用するには、[動画ストリームを偽装] をオフにしてください。"</string>
     <string name="morphe_preferred_caption_language_summary">最初にプロバイダーの字幕を選択し、次に希望の言語に自動的に翻訳します。</string>
     <string name="morphe_preferred_caption_language_title">字幕の優先言語</string>
     <string name="morphe_queue_manager_check_failed_auth">ログインしていません。</string>
     <string name="morphe_queue_manager_check_failed_video_id">動画 ID がありません。</string>
     <string name="morphe_reload_video_summary_off">動画を再読み込みするボタンを表示します。</string>
     <string name="morphe_reload_video_summary_on">動画を再読み込みするボタンを表示します。</string>
-    <string name="morphe_reload_video_title">リロードボタンを表示</string>
+    <string name="morphe_reload_video_title">[リロード] ボタンを表示</string>
     <string name="morphe_remember_livestream_position_summary">生放送中のライブ配信を再度開いた際の再生方法を、「ライブ再生」から「前回の再生位置からの追っかけ再生」に変更します。</string>
     <string name="morphe_remember_livestream_position_title">ライブ配信の再生位置を記憶</string>
     <string name="morphe_remember_livestream_position_user_dialog_message">この機能は、垂れ流しのライブ配信などの半永久的に稼働し続けるコンテンツでは正常に動作しません。</string>
@@ -356,10 +356,10 @@ YouTube Premium に加入している場合、この設定は必要ない可能�
     <string name="morphe_sanitize_sharing_links_summary_on">共有リンクから追跡パラメータを削除します。</string>
     <string name="morphe_sanitize_sharing_links_title">共有リンクのクリーンアップ</string>
     <string name="morphe_save_to_watch_later_already_exists_toast">この動画は既に「後で見る」に保存されています。</string>
-    <string name="morphe_save_to_watch_later_button_summary">タップすると、動画を [後で見る] に保存します。長押しするとキューオプションを表示します。</string>
-    <string name="morphe_save_to_watch_later_button_title">[[後で見る] に保存] ボタンを表示</string>
-    <string name="morphe_save_to_watch_later_error_toast">この動画を [後で見る] に保存できませんでした。</string>
-    <string name="morphe_save_to_watch_later_flyout_title">[後で見る] に保存</string>
+    <string name="morphe_save_to_watch_later_button_summary">タップすると、動画を「後で見る」に保存します。長押しするとキューオプションを表示します。</string>
+    <string name="morphe_save_to_watch_later_button_title">[「後で見る」に保存] ボタンを表示</string>
+    <string name="morphe_save_to_watch_later_error_toast">この動画を「後で見る」に保存できませんでした。</string>
+    <string name="morphe_save_to_watch_later_flyout_title">「後で見る」に保存</string>
     <string name="morphe_save_to_watch_later_kids_flyout_button_summary">子ども向け動画の関連動画のフライアウトメニューに [[後で見る] に保存] ボタンを表示します。</string>
     <string name="morphe_save_to_watch_later_kids_flyout_button_title">子ども向け動画の関連動画に [[後で見る] に保存] ボタンを表示</string>
     <string name="morphe_save_to_watch_later_shorts_flyout_button_summary">フィードのフライアウトメニューから、ショート動画を「後で見る」再生リストに保存できるようにします。</string>
@@ -371,7 +371,7 @@ YouTube Premium に加入している場合、この設定は必要ない可能�
     <string name="morphe_search_comments_hint">検索ワード</string>
     <string name="morphe_search_comments_summary">コメント欄に検索ボタンを表示します。\n\nコメント欄の検索ボタンをタップすると、読み込み済みのコメントのうち、検索したすべての単語を含むものだけが表示されます。フレーズを検索するには、単語を引用符で囲んでください。</string>
     <string name="morphe_search_comments_title">コメントを検索</string>
-    <string name="morphe_secondary_caption_language_summary">字幕と一緒に 2 つ目の言語を表示し、字幕メニューに「二ヶ国語字幕」の切り替えスイッチを追加します</string>
+    <string name="morphe_secondary_caption_language_summary">字幕と一緒に 2 つ目の言語を表示し、字幕メニューに [二ヶ国語字幕] の切り替えスイッチを追加します</string>
     <string name="morphe_secondary_caption_language_title">補助字幕言語</string>
     <string name="morphe_seekbar_thumbnail_heatmap_peak_point">リプレイ回数が最も多い部分</string>
     <string name="morphe_seekbar_thumbnail_preview_summary">シークバーをドラッグしてシークしている際に、シーク位置の映像を縮小した画像をシークバーの上に表示します。</string>
@@ -448,7 +448,7 @@ YouTube Premium に加入している場合、この設定は必要ない可能�
     <string name="morphe_stable_caption_blocks_summary">単一言語の自動字幕を、安定して読みやすいブロックにまとめます。二ヶ国語字幕は常にブロックを使用します。一部の単語は話される前に表示される場合があります</string>
     <string name="morphe_stable_caption_blocks_title">安定した字幕ブロック</string>
     <string name="morphe_swap_save_and_queue_actions_summary">タップするとキューオプションを表示します。長押しすると、動画を「後で見る」に保存します。</string>
-    <string name="morphe_swap_save_and_queue_actions_title">[後で見るに保存] ボタンの動作を入れ替え</string>
+    <string name="morphe_swap_save_and_queue_actions_title">[「後で見る」に保存] ボタンの動作を入れ替え</string>
     <string name="morphe_tablet_layout_in_player_summary">"動画プレーヤーのレイアウトを旧スタイルに戻します。
 
 注意: [アクションバーを旧式に戻す] がオフのとき、「その他の動画」オーバーレイが利用できない可能性があります。"</string>
@@ -610,7 +610,7 @@ API キーは決して共有しないでください。キーにアクセスで�
 「Android Auto」レイアウトを選択した場合:
 ・ショート動画は通常のプレーヤーで開きます。
 ・フィードはトピックとチャンネルごとに整理されます。
-・「ストリーミングデータを偽装」がオフの場合、動画の概要欄を開くことができません。"</string>
+・[ストリーミングデータを偽装] がオフの場合、動画の概要欄を開くことができません。"</string>
     <string name="revanced_change_player_flyout_menu_toggle_summary_off">現在の設定: スイッチのトグル</string>
     <string name="revanced_change_player_flyout_menu_toggle_summary_on">現在の設定: テキストのトグル</string>
     <string name="revanced_change_player_flyout_menu_toggle_title">トグルの種類を変更</string>
@@ -655,8 +655,8 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_change_start_page_type_summary_off">現在の設定: 起動時のページを一度のみ変更します。</string>
     <string name="revanced_change_start_page_type_summary_on">"現在の設定: 起動時のページを常に変更します。
 
-注意: ツールバーの戻るボタンが機能しない可能性があります。"</string>
-    <string name="revanced_change_start_page_type_title">「起動時のページを変更」の種類</string>
+注意: ツールバーの [戻る] ボタンが機能しない可能性があります。"</string>
+    <string name="revanced_change_start_page_type_title">[起動時のページを変更] の種類</string>
     <string name="revanced_change_youtube_header_summary_off">左上のヘッダーを「Premium」に変更します。</string>
     <string name="revanced_change_youtube_header_summary_on">左上のヘッダーを「Premium」に変更します。</string>
     <string name="revanced_change_youtube_header_title">YouTube ヘッダーを変更</string>
@@ -719,7 +719,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_debug_toast_on_error_summary_on">ReVanced Extended でエラーが発生した際にトーストを表示します。</string>
     <string name="revanced_debug_toast_on_error_title">ReVanced Extended のエラー時にトーストを表示</string>
     <string name="revanced_default_app_settings_summary">外部ブラウザから ReVanced Extended を開くには、[デフォルトで開く] → [対応リンクを開く] → [対応リンクを開くことをアプリに許可する] を選択してください。</string>
-    <string name="revanced_default_app_settings_title">「デフォルトで開く」の設定を開く</string>
+    <string name="revanced_default_app_settings_title">[デフォルトで開く] の設定を開く</string>
     <string name="revanced_default_playback_audio_pitch_title">デフォルトの音声ピッチ</string>
     <string name="revanced_default_playback_speed_shorts_title">デフォルトの再生速度 (ショート動画)</string>
     <string name="revanced_default_playback_speed_title">デフォルトの再生速度 (通常の動画)</string>
@@ -743,15 +743,15 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_disable_auto_player_popup_panels_title">プレーヤーのポップアップパネルを無効化</string>
     <string name="revanced_disable_auto_switch_mix_playlists_summary_off">"自動再生がオンの状態で音楽を再生すると自動的にミックスリストに切り替わるのを無効にします。
 
-自動再生は YouTube の設定で変更できます:「設定 → 自動再生 → 次の動画を自動再生」"</string>
-    <string name="revanced_disable_auto_switch_mix_playlists_summary_on">自動再生がオンの状態で音楽を再生すると自動的にミックスリストに切り替わるのを無効にします。\n\n自動再生は YouTube の設定で変更できます:「設定 → 自動再生 → 次の動画を自動再生」</string>
+自動再生は YouTube の設定で変更できます: [設定] → [自動再生] → [次の動画を自動再生]"</string>
+    <string name="revanced_disable_auto_switch_mix_playlists_summary_on">自動再生がオンの状態で音楽を再生すると自動的にミックスリストに切り替わるのを無効にします。\n\n自動再生は YouTube の設定で変更できます: [設定] → [自動再生] → [次の動画を自動再生]</string>
     <string name="revanced_disable_auto_switch_mix_playlists_title">ミックスリストの自動切り替えを無効化</string>
     <string name="revanced_disable_auto_switch_mix_playlists_user_dialog_message">この機能を有効にすると、自動再生がオンになっている際に音楽を再生すると自動的にミックスリスト切り替わるのが無効になります。</string>
     <string name="revanced_disable_chapter_skip_double_tap_summary_off">ダブルタップした際に次/前のチャプターへスキップしないようにします。</string>
     <string name="revanced_disable_chapter_skip_double_tap_summary_on">ダブルタップした際に次/前のチャプターへスキップしないようにします。</string>
     <string name="revanced_disable_chapter_skip_double_tap_title">ダブルタップでのチャプタースキップを無効化</string>
-    <string name="revanced_disable_default_playback_speed_music_off">音楽を再生する際に、「デフォルトの再生速度」で設定した再生速度を無効にします。\n\n注意: この設定は、「YouTube Music で聴く」バナーが表示されている動画にのみ適用されます。</string>
-    <string name="revanced_disable_default_playback_speed_music_on">音楽を再生する際に「デフォルトの再生速度」で設定した再生速度を無効にします。</string>
+    <string name="revanced_disable_default_playback_speed_music_off">音楽を再生する際に、[デフォルトの再生速度] で設定した再生速度を無効にします。\n\n注意: この設定は、「YouTube Music で聴く」バナーが表示されている動画にのみ適用されます。</string>
+    <string name="revanced_disable_default_playback_speed_music_on">音楽を再生する際に [デフォルトの再生速度] で設定した再生速度を無効にします。</string>
     <string name="revanced_disable_default_playback_speed_music_title">音楽再生時にデフォルトの再生速度を無効化</string>
     <string name="revanced_disable_default_playback_speed_music_type_off">動画のカテゴリが「音楽」の場合、デフォルトの再生速度を無効にします。</string>
     <string name="revanced_disable_default_playback_speed_music_type_on">動画のカテゴリが「音楽」の場合、デフォルトの再生速度を無効にします。</string>
@@ -909,21 +909,21 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"この設定により、プレーヤーの UI が読み込まれる前に遅延が強制されます。
 
 これは、MainThread で何かをテストする際に使用できます。"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary">"この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。
+    <string name="revanced_enable_wide_search_bar_in_you_tab_summary">"この設定を有効にすると、[マイページ] タブ内の [設定] ボタンが無効になります。
 
 この場合、以下の手順に従ってください:
-[マイページ] タブ → チャンネルを表示 → メニュー → 設定"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_off">[マイページ] タブで幅広い検索バーを有効にします。\n\n注意: この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。\n設定にアクセスするには、次の手順に従ってください:\n[マイページ] タブ → チャンネルを表示 → メニュー → 設定</string>
+[マイページ] タブ → [チャンネルを表示] → メニュー → [設定]"</string>
+    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_off">[マイページ] タブで幅広い検索バーを有効にします。\n\n注意: この設定を有効にすると、[マイページ] タブ内の [設定] ボタンが無効になります。\n設定にアクセスするには、次の手順に従ってください:\n[マイページ] タブ → [チャンネルを表示] → メニュー → [設定]</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"[マイページ] タブで幅広い検索バーを有効にします。
 
-注意: この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。
+注意: この設定を有効にすると、[マイページ] タブ内の [設定] ボタンが無効になります。
 設定にアクセスするには、次の手順に従ってください:
-[マイページ] タブ → チャンネルを表示 → メニュー → 設定"</string>
+[マイページ] タブ → [チャンネルを表示] → メニュー → [設定]"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_title">[マイページ] タブで幅の広い検索バーを有効化</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。
+    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"この設定を有効にすると、[マイページ] タブ内の [設定] ボタンが無効になります。
 
 この場合、設定にアクセスするためには次の手順に従ってください:
-[マイページ] タブ → チャンネルを表示 → メニュー → 設定"</string>
+[マイページ] タブ → [チャンネルを表示] → メニュー → [設定]"</string>
     <string name="revanced_enable_wide_search_bar_summary_off">検索バーの幅を広くします。</string>
     <string name="revanced_enable_wide_search_bar_summary_on">検索バーの幅を広くします。</string>
     <string name="revanced_enable_wide_search_bar_title">幅の広い検索バーを有効化</string>
@@ -940,7 +940,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_expand_video_description_title">概要欄を自動で展開</string>
     <string name="revanced_extended_audio_tracks_unavailable">"この設定は現在利用できません。
 
-この機能を使用するには、[ストリーミングデータを偽装] 設定内の [偽装するクライアントを選択] で「TV」、または「TV Simply」に変更してください。"</string>
+この機能を使用するには、[ストリーミングデータを偽装] 設定内の [偽装するクライアントを選択] で [TV]、または [TV Simply] に変更してください。"</string>
     <string name="revanced_external_downloader_empty_warning">パッケージ名は空にできません</string>
     <string name="revanced_external_downloader_not_found_title">アプリはインストールされていません。</string>
     <string name="revanced_external_downloader_not_installed">インストールされていません</string>
@@ -1009,7 +1009,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_gemini_status_translating">Gemini で翻訳しています…\n\n⚠️ Gemini が指示を無視したり制限に達したりすると、翻訳できない可能性があります。</string>
     <string name="revanced_gemini_summary_title">Gemini 動画要約</string>
     <string name="revanced_gemini_time_taken">(%d 秒かかりました)</string>
-    <string name="revanced_gemini_transcribe_bad_token_exception">字幕を表示するには「他のアプリに重ねて表示」を有効にしてください</string>
+    <string name="revanced_gemini_transcribe_bad_token_exception">字幕を表示するには [他のアプリに重ねて表示] を有効にしてください</string>
     <string name="revanced_gemini_transcribe_subtitles_font_size_summary">動画字幕の文字サイズです。字幕ボックスをタップすると非表示になり、長押しすると別の位置へドラッグできます。</string>
     <string name="revanced_gemini_transcribe_subtitles_font_size_title">字幕のフォントサイズ</string>
     <string name="revanced_gemini_transcription_parse_button">字幕</string>
@@ -1052,9 +1052,9 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_ask_button_summary_off">[質問する] ボタンを非表示にします。</string>
     <string name="revanced_hide_ask_button_summary_on">[質問する] ボタンを非表示にします。</string>
     <string name="revanced_hide_ask_button_title">[質問する] ボタンを非表示</string>
-    <string name="revanced_hide_ask_section_summary_off">[質問する] セクションを非表示にします。</string>
-    <string name="revanced_hide_ask_section_summary_on">[質問する] セクションを非表示にします。</string>
-    <string name="revanced_hide_ask_section_title">[質問する] セクションを非表示</string>
+    <string name="revanced_hide_ask_section_summary_off">「質問する」セクションを非表示にします。</string>
+    <string name="revanced_hide_ask_section_summary_on">「質問する」セクションを非表示にします。</string>
+    <string name="revanced_hide_ask_section_title">「質問する」セクションを非表示</string>
     <string name="revanced_hide_attributes_section_summary_off">注目の場所、ゲーム、音楽、人物セクションを非表示にします。</string>
     <string name="revanced_hide_attributes_section_summary_on">注目の場所、ゲーム、音楽、人物セクションを非表示にします。</string>
     <string name="revanced_hide_attributes_section_title">属性セクションを非表示</string>
@@ -1104,8 +1104,8 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_category_bar_in_related_videos_summary_off">関連動画から非表示にします。</string>
     <string name="revanced_hide_category_bar_in_related_videos_summary_on">関連動画から非表示にします。</string>
     <string name="revanced_hide_category_bar_in_related_videos_title">関連動画から非表示</string>
-    <string name="revanced_hide_channel_guidelines_summary_off">[このチャンネルのガイドライン] を非表示にします。</string>
-    <string name="revanced_hide_channel_guidelines_summary_on">[このチャンネルのガイドライン] を非表示にします。</string>
+    <string name="revanced_hide_channel_guidelines_summary_off">「このチャンネルのガイドライン」を非表示にします。</string>
+    <string name="revanced_hide_channel_guidelines_summary_on">「このチャンネルのガイドライン」を非表示にします。</string>
     <string name="revanced_hide_channel_guidelines_title">コミュニティガイドラインを非表示</string>
     <string name="revanced_hide_channel_tab_filter_strings_hint">"ショート
 再生リスト
@@ -1233,7 +1233,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_featured_videos_section_title">注目の動画セクションを非表示</string>
     <string name="revanced_hide_feed_captions_button_off">[字幕] ボタンを非表示にします。</string>
     <string name="revanced_hide_feed_captions_button_on">[字幕] ボタンを非表示にします。</string>
-    <string name="revanced_hide_feed_captions_button_title">字幕ボタンを非表示</string>
+    <string name="revanced_hide_feed_captions_button_title">[字幕] ボタンを非表示</string>
     <string name="revanced_hide_feed_flyout_menu_filter_strings_summary">フライアウトメニューから非表示にするメニューを入力してください (改行区切り)。</string>
     <string name="revanced_hide_feed_flyout_menu_filter_strings_title">フィードのフライアウトメニューのフィルター</string>
     <string name="revanced_hide_feed_flyout_menu_filter_type_summary_off">現在の設定: 設定したキーワードが完全に一致した場合にメニューを非表示にします。&lt;br&gt;&lt;br&gt;例えば、&lt;b&gt;[キューの最初に追加] &lt;/b&gt;メニューを非表示にしたい場合、&lt;b&gt;「キューの最初に追加」&lt;/b&gt;のみをキーワードとして使用できます。</string>
@@ -1275,8 +1275,8 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_hype_points_section_summary_off">ハイプポイントセクションを非表示にします。</string>
     <string name="revanced_hide_hype_points_section_summary_on">ハイプポイントセクションを非表示にします。</string>
     <string name="revanced_hide_hype_points_section_title">ハイプポイントセクションを非表示</string>
-    <string name="revanced_hide_hype_points_summary_off">[ハイプ] ポイントを非表示にします。</string>
-    <string name="revanced_hide_hype_points_summary_on">[ハイプ] ポイントを非表示にします。</string>
+    <string name="revanced_hide_hype_points_summary_off">ハイプポイントを非表示にします。</string>
+    <string name="revanced_hide_hype_points_summary_on">ハイプポイントを非表示にします。</string>
     <string name="revanced_hide_hype_points_title">ハイプポイントを非表示</string>
     <string name="revanced_hide_image_search_button_summary_off">画像検索ボタンを非表示にします。</string>
     <string name="revanced_hide_image_search_button_summary_on">画像検索ボタンを非表示にします。</string>
@@ -1336,7 +1336,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_keyword_toast_invalid_length">キーワード「%s」は短すぎるため、引用符が必要です。</string>
     <string name="revanced_hide_latest_posts_summary_off">「最新の投稿」を非表示にします。</string>
     <string name="revanced_hide_latest_posts_summary_on">「最新の投稿」を非表示にします。</string>
-    <string name="revanced_hide_latest_posts_title">[最新の投稿] を非表示</string>
+    <string name="revanced_hide_latest_posts_title">「最新の投稿」を非表示</string>
     <string name="revanced_hide_latest_videos_button_summary_off">[最新の動画] ボタンを非表示にします。</string>
     <string name="revanced_hide_latest_videos_button_summary_on">[最新の動画] ボタンを非表示にします。</string>
     <string name="revanced_hide_latest_videos_button_title">[最新の動画] ボタンを非表示</string>
@@ -1406,8 +1406,8 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_playables_summary_off">Playables (アプリやウェブ版ですぐにゲームが遊べる機能) を非表示にします。</string>
     <string name="revanced_hide_playables_summary_on">Playables (アプリやウェブ版ですぐにゲームが遊べる機能) を非表示にします。</string>
     <string name="revanced_hide_playables_title">Playables を非表示</string>
-    <string name="revanced_hide_player_autoplay_button_summary_off">自動再生のボタンを非表示にします。</string>
-    <string name="revanced_hide_player_autoplay_button_summary_on">自動再生のボタンを非表示にします。</string>
+    <string name="revanced_hide_player_autoplay_button_summary_off">[自動再生] ボタンを非表示にします。</string>
+    <string name="revanced_hide_player_autoplay_button_summary_on">[自動再生] ボタンを非表示にします。</string>
     <string name="revanced_hide_player_autoplay_button_title">[自動再生] ボタンを非表示</string>
     <string name="revanced_hide_player_cast_button_summary_off">[キャスト] ボタンを非表示にします。</string>
     <string name="revanced_hide_player_cast_button_summary_on">[キャスト] ボタンを非表示にします。</string>
@@ -1478,21 +1478,21 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_player_flyout_menu_watch_in_vr_summary_off">[VR で見る] メニューを非表示にします。</string>
     <string name="revanced_hide_player_flyout_menu_watch_in_vr_summary_on">[VR で見る] メニューを非表示にします。</string>
     <string name="revanced_hide_player_flyout_menu_watch_in_vr_title">[VR で見る] メニューを非表示</string>
-    <string name="revanced_hide_player_flyout_quality_title">画質メニューを非表示</string>
-    <string name="revanced_hide_player_fullscreen_button_summary_off">全画面表示のボタンを非表示にします。\n\n注意: 動画の再生終了後、すべてのオーバーレイボタンが非表示になる場合があります。</string>
-    <string name="revanced_hide_player_fullscreen_button_summary_on">"全画面表示のボタンを非表示にします。
+    <string name="revanced_hide_player_flyout_quality_title">[画質] メニューを非表示</string>
+    <string name="revanced_hide_player_fullscreen_button_summary_off">[全画面表示] ボタンを非表示にします。\n\n注意: 動画の再生終了後、すべてのオーバーレイボタンが非表示になる場合があります。</string>
+    <string name="revanced_hide_player_fullscreen_button_summary_on">"[全画面表示] ボタンを非表示にします。
 
 注意: 動画の再生終了後、すべてのオーバーレイボタンが非表示になる場合があります。"</string>
-    <string name="revanced_hide_player_fullscreen_button_title">全画面表示のボタンを非表示</string>
+    <string name="revanced_hide_player_fullscreen_button_title">[全画面表示] ボタンを非表示</string>
     <string name="revanced_hide_player_popup_ads_summary_off">プレーヤーからポップアップ広告を非表示にします。</string>
     <string name="revanced_hide_player_popup_ads_summary_on">プレーヤーからポップアップ広告を非表示にします。</string>
     <string name="revanced_hide_player_popup_ads_title">プレーヤーからポップアップ広告を非表示</string>
     <string name="revanced_hide_player_previous_next_button_summary_off">前の動画に戻る/次の動画に進むボタンを非表示にします。</string>
     <string name="revanced_hide_player_previous_next_button_summary_on">前の動画に戻る/次の動画に進むボタンを非表示にします。</string>
     <string name="revanced_hide_player_previous_next_button_title">前の動画に戻る/次の動画に進むボタンを非表示</string>
-    <string name="revanced_hide_player_youtube_music_button_summary_off">YouTube Music のボタンを非表示にします。</string>
-    <string name="revanced_hide_player_youtube_music_button_summary_on">YouTube Music のボタンを非表示にします。</string>
-    <string name="revanced_hide_player_youtube_music_button_title">YouTube Music ボタンを非表示</string>
+    <string name="revanced_hide_player_youtube_music_button_summary_off">[YouTube Music] ボタンを非表示にします。</string>
+    <string name="revanced_hide_player_youtube_music_button_summary_on">[YouTube Music] ボタンを非表示にします。</string>
+    <string name="revanced_hide_player_youtube_music_button_title">[YouTube Music] ボタンを非表示</string>
     <string name="revanced_hide_playlist_button_summary_off">[保存] ボタンを非表示にします。</string>
     <string name="revanced_hide_playlist_button_summary_on">[保存] ボタンを非表示にします。</string>
     <string name="revanced_hide_playlist_button_title">[保存] ボタンを非表示</string>
@@ -1510,7 +1510,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_promotion_alert_banner_title">プロモーションバナーを非表示</string>
     <string name="revanced_hide_quick_actions_live_chat_button_summary_off">ライブの [チャット] ボタンを非表示にします。</string>
     <string name="revanced_hide_quick_actions_live_chat_button_summary_on">ライブの [チャット] ボタンを非表示にします。</string>
-    <string name="revanced_hide_quick_actions_live_chat_button_title">チャットボタンを非表示</string>
+    <string name="revanced_hide_quick_actions_live_chat_button_title">[チャット] ボタンを非表示</string>
     <string name="revanced_hide_quick_actions_open_mix_playlist_button_summary_off">ミックスリストを開くボタンを非表示にします。</string>
     <string name="revanced_hide_quick_actions_open_mix_playlist_button_summary_on">ミックスリストを開くボタンを非表示にします。</string>
     <string name="revanced_hide_quick_actions_open_mix_playlist_button_title">ミックスリストを開くボタンを非表示</string>
@@ -1519,7 +1519,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_quick_actions_open_playlist_button_title">再生リストを開くボタンを非表示</string>
     <string name="revanced_hide_quick_actions_share_button_summary_off">[共有] ボタンを非表示にします。</string>
     <string name="revanced_hide_quick_actions_share_button_summary_on">[共有] ボタンを非表示にします。</string>
-    <string name="revanced_hide_quick_actions_share_button_title">共有ボタンを非表示</string>
+    <string name="revanced_hide_quick_actions_share_button_title">[共有] ボタンを非表示</string>
     <string name="revanced_hide_quick_actions_summary_off">プレーヤー内の下部に表示されるボタン類をすべて非表示にします。</string>
     <string name="revanced_hide_quick_actions_summary_on">プレーヤー内の下部に表示されるボタン類をすべて非表示にします。</string>
     <string name="revanced_hide_quick_actions_title">クイックアクションコンテナを非表示</string>
@@ -1554,12 +1554,12 @@ API キーは決して共有しないでください。キーにアクセスで�
 
 注意:
 ・この設定はサーバー上で非推奨になっているようです。
-・代わりに「フィルムストリップオーバーレイを非表示」または「シーク取り消しメッセージを非表示」を使用してください。"</string>
+・代わりに [フィルムストリップオーバーレイを非表示] または [シーク取り消しメッセージを非表示] を使用してください。"</string>
     <string name="revanced_hide_seek_message_summary_on">"動画長押しシーク時に表示される「移動するには左右にスライドします」を非表示にします。
 
 注意:
 ・この設定はサーバー上で非推奨になっているようです。
-・代わりに「フィルムストリップオーバーレイを非表示」または「シーク取り消しメッセージを非表示」を使用してください。"</string>
+・代わりに [フィルムストリップオーバーレイを非表示] または [シーク取り消しメッセージを非表示] を使用してください。"</string>
     <string name="revanced_hide_seek_message_title">シーク時のメッセージを非表示 (非推奨)</string>
     <string name="revanced_hide_seek_undo_message_summary_off">動画長押しシーク時に表示される「移動するには左右にスライドします」を非表示にします。</string>
     <string name="revanced_hide_seek_undo_message_summary_on">動画長押しシーク時に表示される「移動するには左右にスライドします」を非表示にします。</string>
@@ -1606,8 +1606,8 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_shorts_hashtag_button_summary_off">ハッシュタグ ボタンは表示されます</string>
     <string name="revanced_hide_shorts_hashtag_button_summary_on">ハッシュタグ ボタンは表示されません</string>
     <string name="revanced_hide_shorts_hashtag_button_title">ハッシュタグ ボタンを非表示</string>
-    <string name="revanced_hide_shorts_live_header_summary_off">縦型のライブ配信のプレーヤー内で上部に表示されるチャンネル名などを非表示にします。\n\nヘッダーの戻るボタンは非表示になりません。</string>
-    <string name="revanced_hide_shorts_live_header_summary_on">縦型のライブ配信のプレーヤー内で上部に表示されるチャンネル名などを非表示にします。\n\nヘッダーの戻るボタンは非表示になりません。</string>
+    <string name="revanced_hide_shorts_live_header_summary_off">縦型のライブ配信のプレーヤー内で上部に表示されるチャンネル名などを非表示にします。\n\nヘッダーの [戻る] ボタンは非表示になりません。</string>
+    <string name="revanced_hide_shorts_live_header_summary_on">縦型のライブ配信のプレーヤー内で上部に表示されるチャンネル名などを非表示にします。\n\nヘッダーの [戻る] ボタンは非表示になりません。</string>
     <string name="revanced_hide_shorts_live_header_title">ライブチャットのヘッダーを非表示</string>
     <string name="revanced_hide_shorts_live_preview_summary_off">ライブのプレビューを非表示にします。\n\n注意: これを有効にしても、ショート動画のライブ配信はショート動画シーケンスから完全に削除されません。</string>
     <string name="revanced_hide_shorts_live_preview_summary_on">ライブのプレビューを非表示にします。\n\n注意: これを有効にしても、ショート動画のライブ配信はショート動画シーケンスから完全に削除されません。</string>
@@ -1617,7 +1617,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_shorts_location_button_title">位置情報のボタンを非表示</string>
     <string name="revanced_hide_shorts_new_posts_button_summary_off">[新しい投稿] ボタンを非表示にします。</string>
     <string name="revanced_hide_shorts_new_posts_button_summary_on">[新しい投稿] ボタンを非表示にします。</string>
-    <string name="revanced_hide_shorts_new_posts_button_title">「新しい投稿」ボタンを非表示</string>
+    <string name="revanced_hide_shorts_new_posts_button_title">[新しい投稿] ボタンを非表示</string>
     <string name="revanced_hide_shorts_paused_header_summary_off">一時停止中に左上に表示される「ショート」を非表示にします。</string>
     <string name="revanced_hide_shorts_paused_header_summary_on">一時停止中に左上に表示される「ショート」を非表示にします。</string>
     <string name="revanced_hide_shorts_paused_header_title">一時停止中のヘッダーを非表示</string>
@@ -1638,7 +1638,7 @@ API キーは決して共有しないでください。キーにアクセスで�
 注意: 「ショート」ヘッダーがあるショート動画欄のみが非表示になります。"</string>
     <string name="revanced_hide_shorts_shelf_history_summary_on">"再生履歴から非表示にします。
 
-注意: [マイページ] タブから [履歴] 欄が非表示になる可能性があります。"</string>
+注意: [マイページ] タブから「履歴」欄が非表示になる可能性があります。"</string>
     <string name="revanced_hide_shorts_shelf_search_summary_on">"検索結果から非表示にします。
 
 副作用: 検索結果から公式ヘッダーが非表示になります。"</string>
@@ -1665,8 +1665,8 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_shorts_tagged_products_summary_off">タグ付けされた商品を非表示にします。</string>
     <string name="revanced_hide_shorts_tagged_products_summary_on">タグ付けされた商品を非表示にします。</string>
     <string name="revanced_hide_shorts_tagged_products_title">タグ付き商品を非表示</string>
-    <string name="revanced_hide_shorts_toolbar_summary_off">ツールバー (作成、検索などのボタン) を非表示にします。</string>
-    <string name="revanced_hide_shorts_toolbar_summary_on">ツールバー (作成、検索などのボタン) を非表示にします。</string>
+    <string name="revanced_hide_shorts_toolbar_summary_off">ツールバー ([作成]、[検索] などのボタン) を非表示にします。</string>
+    <string name="revanced_hide_shorts_toolbar_summary_on">ツールバー ([作成]、[検索] などのボタン) を非表示にします。</string>
     <string name="revanced_hide_shorts_toolbar_title">ツールバーを非表示</string>
     <string name="revanced_hide_shorts_trends_button_summary_off">[急上昇] ボタンを非表示にします。</string>
     <string name="revanced_hide_shorts_trends_button_summary_on">[急上昇] ボタンを非表示にします。</string>
@@ -1750,8 +1750,8 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_video_view_counts_multiplier_default_value">万 -&gt; 10 000\n億 -&gt; 100 000 000\n回視聴 -&gt; views</string>
     <string name="revanced_hide_video_view_counts_multiplier_summary">UI の各動画の下に表示される再生回数の言語テンプレートを設定します。各キー (言語の文字/単語) -&gt; 値 (キーの意味) は、改行して記述する必要があります。キーは「-&gt;」記号の前に記述します。言語設定を更新した場合は、この設定をリセットする必要があります。\n\n例:\n英語: 10K views = K -&gt; 1000、views -&gt; 回\nスペイン語: 10 K vistas = K -&gt; 1000、vistas -&gt; 回</string>
     <string name="revanced_hide_video_view_counts_multiplier_title">キーを表示</string>
-    <string name="revanced_hide_view_products_summary_off">プレーヤー内に表示される [商品を表示] バナーを非表示にします。</string>
-    <string name="revanced_hide_view_products_summary_on">プレーヤー内に表示される [商品を表示] バナーを非表示にします。</string>
+    <string name="revanced_hide_view_products_summary_off">プレーヤー内に表示される「商品を表示」バナーを非表示にします。</string>
+    <string name="revanced_hide_view_products_summary_on">プレーヤー内に表示される「商品を表示」バナーを非表示にします。</string>
     <string name="revanced_hide_view_products_title">商品バナーを非表示</string>
     <string name="revanced_hide_visual_spacer_summary_off">コンポーネントを区切るためのスペースを非表示にします。</string>
     <string name="revanced_hide_visual_spacer_summary_on">コンポーネントを区切るためのスペースを非表示にします。</string>
@@ -1764,7 +1764,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_hide_web_search_results_title">ウェブの検索結果を非表示</string>
     <string name="revanced_hide_you_may_like_section_summary_off">検索履歴を下へスクロールすると表示される「おすすめ」セクションを非表示にします。</string>
     <string name="revanced_hide_you_may_like_section_summary_on">検索履歴を下へスクロールすると表示される「おすすめ」セクションを非表示にします。</string>
-    <string name="revanced_hide_you_may_like_section_title">[おすすめ] セクションを非表示</string>
+    <string name="revanced_hide_you_may_like_section_title">「おすすめ」セクションを非表示</string>
     <string name="revanced_hide_youtube_doodles_summary_off">YouTube Doodle を非表示にします。</string>
     <string name="revanced_hide_youtube_doodles_summary_on">YouTube Doodle を非表示にします。</string>
     <string name="revanced_hide_youtube_doodles_title">YouTube Doodle を非表示</string>
@@ -1804,8 +1804,8 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_icon_xisr_yellow">Xisr Yellow</string>
     <string name="revanced_icon_youtube">YouTube</string>
     <string name="revanced_icon_youtube_black">YouTube Black</string>
-    <string name="revanced_in_app_downloader_summary_off">動画のダウンロードボタンをタップすると、内蔵ダウンローダーで動画がダウンロードされ、Movies/RVX フォルダに保存されます。\n\nダウンロードするたびに画質選択画面が表示されます。</string>
-    <string name="revanced_in_app_downloader_summary_on">"動画のダウンロードボタンをタップすると、内蔵ダウンローダーで動画がダウンロードされ、Movies/RVX フォルダに保存されます。
+    <string name="revanced_in_app_downloader_summary_off">動画の [ダウンロード] ボタンをタップすると、内蔵ダウンローダーで動画がダウンロードされ、Movies/RVX フォルダに保存されます。\n\nダウンロードするたびに画質選択画面が表示されます。</string>
+    <string name="revanced_in_app_downloader_summary_on">"動画の [ダウンロード] ボタンをタップすると、内蔵ダウンローダーで動画がダウンロードされ、Movies/RVX フォルダに保存されます。
 
 ダウンロードするたびに画質選択画面が表示されます。"</string>
     <string name="revanced_in_app_downloader_title">内蔵ダウンローダー</string>
@@ -1816,7 +1816,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_keep_landscape_mode_summary_off">画面をオフにしても全画面表示の状態を維持します。</string>
     <string name="revanced_keep_landscape_mode_summary_on">画面をオフにしても全画面表示の状態を維持します。</string>
     <string name="revanced_keep_landscape_mode_timeout_summary">画面がオンになってから横画面モードが強制されるまでのミリ秒数です。</string>
-    <string name="revanced_keep_landscape_mode_timeout_title">「横画面モードを維持」のタイムアウト</string>
+    <string name="revanced_keep_landscape_mode_timeout_title">[横画面モードを維持] のタイムアウト</string>
     <string name="revanced_keep_landscape_mode_title">横画面モードを維持</string>
     <string name="revanced_language_AM">アムハラ語\n<small>አማርኛ</small></string>
     <string name="revanced_language_AR">アラビア語\n<small>العربية</small></string>
@@ -1995,7 +1995,7 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_open_offline_library_summary">内蔵ダウンローダーでダウンロードした動画です。</string>
     <string name="revanced_open_offline_library_title">オフラインライブラリを開く</string>
     <string name="revanced_overlay_button">オーバーレイボタン</string>
-    <string name="revanced_overlay_button_always_repeat_summary">"タップすると「常にリピート」の設定を変更できます。
+    <string name="revanced_overlay_button_always_repeat_summary">"タップすると [常にリピート] の設定を変更できます。
 長押しするとリピート後に一時停止します。"</string>
     <string name="revanced_overlay_button_always_repeat_title">自動リピートボタンを表示</string>
     <string name="revanced_overlay_button_copy_video_url_summary">"タップすると動画 URL をコピーします。
@@ -2017,8 +2017,8 @@ API キーを取得するには、ここをタップしてください。"</stri
     <string name="revanced_overlay_button_gemini_summarize_api_key_title">Gemini API キー</string>
     <string name="revanced_overlay_button_gemini_summarize_summary">"タップすると動画の要約ができます。長押しすると文字起こしができます。
 
-要約と文字起こしの結果は、アプリを閉じたり、別の動画で Gemini を使用したりしない限り保存されたままになります。Gemini ボタンをもう一度タップすると結果が表示されます。"</string>
-    <string name="revanced_overlay_button_gemini_summarize_title">Gemini ボタンを表示</string>
+要約と文字起こしの結果は、アプリを閉じたり、別の動画で Gemini を使用したりしない限り保存されたままになります。[Gemini] ボタンをもう一度タップすると結果が表示されます。"</string>
+    <string name="revanced_overlay_button_gemini_summarize_title">[Gemini] ボタンを表示</string>
     <string name="revanced_overlay_button_loop_segment_cleared_toast">ループセグメントが消去されました。</string>
     <string name="revanced_overlay_button_loop_segment_copy_toast">ループセグメントの URL をコピーしました。</string>
     <string name="revanced_overlay_button_loop_segment_copy_unavailable_toast">最初に、ループの開始点と終了点を選択してください。</string>
@@ -2071,13 +2071,13 @@ API キーを取得するには、ここをタップしてください。"</stri
     <string name="revanced_override_play_next_in_queue_summary_off">現在の設定: [キューの最初に追加] ボタンを押すと、YouTube のキューマネージャーが開きます。</string>
     <string name="revanced_override_play_next_in_queue_summary_on">現在の設定: [キューの最初に追加] ボタンを押すと、RVX のキューマネージャーが開きます。</string>
     <string name="revanced_override_play_next_in_queue_title">[キューの最初に追加] ボタンを上書き</string>
-    <string name="revanced_override_playlist_download_button_summary_off">再生リストの右上にあるダウンロードボタンを押すと外部ダウンローダーが開きます。</string>
-    <string name="revanced_override_playlist_download_button_summary_on">再生リストの右上にあるダウンロードボタンを押すと外部ダウンローダーが開きます。</string>
-    <string name="revanced_override_playlist_download_button_summary_on_disclaimer">"再生リストの右上にあるダウンロードボタンを押すと、外部ダウンローダーが開きます。
+    <string name="revanced_override_playlist_download_button_summary_off">再生リストの右上にある [ダウンロード] ボタンを押すと外部ダウンローダーが開きます。</string>
+    <string name="revanced_override_playlist_download_button_summary_on">再生リストの右上にある [ダウンロード] ボタンを押すと外部ダウンローダーが開きます。</string>
+    <string name="revanced_override_playlist_download_button_summary_on_disclaimer">"再生リストの右上にある [ダウンロード] ボタンを押すと、外部ダウンローダーが開きます。
 
-再生リストにダウンロードボタンを表示するには、[アプリのバージョンを偽装] をオンにし、[偽装するバージョン] を v19.28.42 以前に変更してください。"</string>
-    <string name="revanced_override_playlist_download_button_summary_on_disclaimer_1">プレイリストにダウンロードボタンが表示されている場合は、外部ダウンローダーを開きます。</string>
-    <string name="revanced_override_playlist_download_button_title">再生リストのダウンロードボタンを置換</string>
+再生リストに [ダウンロード] ボタンを表示するには、[アプリのバージョンを偽装] をオンにし、[偽装するバージョン] を v19.28.42 以前に変更してください。"</string>
+    <string name="revanced_override_playlist_download_button_summary_on_disclaimer_1">プレイリストに [ダウンロード] ボタンが表示されている場合は、外部ダウンローダーを開きます。</string>
+    <string name="revanced_override_playlist_download_button_title">再生リストの [ダウンロード] ボタンを置換</string>
     <string name="revanced_override_video_download_button_queue_manager_summary_off">[オフライン] ボタンでキューマネージャーを開きます。</string>
     <string name="revanced_override_video_download_button_queue_manager_summary_on">[オフライン] ボタンでキューマネージャーを開きます。</string>
     <string name="revanced_override_video_download_button_summary_off">[オフライン] ボタンで外部ダウンローダーを開きます。</string>
@@ -2122,7 +2122,7 @@ API キーを取得するには、ここをタップしてください。"</stri
     <string name="revanced_preference_screen_ambient_mode_title">アンビエントモード</string>
     <string name="revanced_preference_screen_carousel_shelf_summary">ホーム、検索結果、登録チャンネルにあるおすすめ欄を非表示または表示します。</string>
     <string name="revanced_preference_screen_carousel_shelf_title">おすすめ欄</string>
-    <string name="revanced_preference_screen_category_bar_summary">フィード、検索、関連動画からカテゴリバー ([すべて]、[ゲーム]、[音楽] など) を非表示または表示します。</string>
+    <string name="revanced_preference_screen_category_bar_summary">フィード、検索、関連動画からカテゴリバー (「すべて」、「ゲーム」、「音楽」など) を非表示または表示します。</string>
     <string name="revanced_preference_screen_category_bar_title">カテゴリーバー</string>
     <string name="revanced_preference_screen_channel_bar_summary">動画下のチャンネルバーコンポーネント ([参加] ボタン、[トライアルを開始] ボタンなど) を非表示または表示します。</string>
     <string name="revanced_preference_screen_channel_bar_title">チャンネルバー</string>
@@ -2321,7 +2321,7 @@ API キーの発行方法については、ここをタップしてください�
     <string name="revanced_ryd_attribution_title">ReturnYouTubeDislike.com</string>
     <string name="revanced_ryd_compact_layout_summary_off">[高評価] ボタンをコンパクトに表示します。</string>
     <string name="revanced_ryd_compact_layout_summary_on">[高評価] ボタンをコンパクトに表示します。</string>
-    <string name="revanced_ryd_compact_layout_title">コンパクトな高評価ボタン</string>
+    <string name="revanced_ryd_compact_layout_title">コンパクトな [高評価] ボタン</string>
     <string name="revanced_ryd_dislike_percentage_summary_off">低評価数をパーセントで表示します。</string>
     <string name="revanced_ryd_dislike_percentage_summary_on">低評価数をパーセントで表示します。</string>
     <string name="revanced_ryd_dislike_percentage_title">低評価数をパーセントで表示</string>
@@ -2663,8 +2663,8 @@ Cookie の使用は万能薬ではありません。
     <string name="revanced_shorts_custom_actions_speed_dialog_summary_on">再生速度のダイアログメニューを表示します。</string>
     <string name="revanced_shorts_custom_actions_speed_dialog_title">再生速度のダイアログメニューを表示</string>
     <string name="revanced_shorts_custom_actions_speed_dialog_type_user_dialog_message">新しい再生速度ダイアログは YouTube バージョン 19.01.x ~ 19.34.x では機能しない可能性があります。</string>
-    <string name="revanced_shorts_custom_actions_speed_summary_off">再生速度メニューが表示されます。\n\n注意:\n・「デフォルトの再生速度 (ショート動画)」を有効にする必要があります。\n・選択した速度は次の動画から適用されます。</string>
-    <string name="revanced_shorts_custom_actions_speed_summary_on">再生速度メニューが表示されます。\n\n注意:\n・「デフォルトの再生速度 (ショート動画)」を有効にする必要があります。\n・選択した速度は次の動画から適用されます。</string>
+    <string name="revanced_shorts_custom_actions_speed_summary_off">再生速度メニューが表示されます。\n\n注意:\n・[デフォルトの再生速度 (ショート動画)] を有効にする必要があります。\n・選択した速度は次の動画から適用されます。</string>
+    <string name="revanced_shorts_custom_actions_speed_summary_on">再生速度メニューが表示されます。\n\n注意:\n・[デフォルトの再生速度 (ショート動画)] を有効にする必要があります。\n・選択した速度は次の動画から適用されます。</string>
     <string name="revanced_shorts_custom_actions_speed_title">再生速度メニューを表示</string>
     <string name="revanced_shorts_custom_actions_voice_over_translation_label">音声翻訳</string>
     <string name="revanced_shorts_custom_actions_voice_over_translation_summary_off">ショート動画で音声翻訳メニューを表示します。ショート動画の設定でカスタムアクションを有効にする必要があります。</string>
@@ -2686,19 +2686,19 @@ Cookie の使用は万能薬ではありません。
     <string name="revanced_show_offline_library_button_summary_on">[マイページ] タブ内の [設定] ボタンの横に [ダウンロード] ボタンを追加し、オフラインライブラリを開けるようにします。</string>
     <string name="revanced_show_offline_library_button_title">[マイページ] タブにダウンロードボタンを表示</string>
     <string name="revanced_show_search_button_summary_off">[検索] ボタンを非表示にします。\n\n注意: [幅の広い検索バーを有効化] 設定がオンになっている場合、この設定は機能しない可能性があります。</string>
-    <string name="revanced_show_search_button_title">検索ボタンを表示</string>
+    <string name="revanced_show_search_button_title">[検索] ボタンを表示</string>
     <string name="revanced_show_settings_button_summary_off">[設定] ボタンを表示します。</string>
     <string name="revanced_show_settings_button_summary_on">[設定] ボタンを表示します。</string>
-    <string name="revanced_show_settings_button_title">設定ボタンを表示</string>
+    <string name="revanced_show_settings_button_title">[設定] ボタンを表示</string>
     <string name="revanced_show_settings_button_type_summary_off">現在の設定: タップすると YouTube の設定画面を開きます。</string>
     <string name="revanced_show_settings_button_type_summary_on">現在の設定: タップすると RVX の設定画面を開きます。</string>
-    <string name="revanced_show_settings_button_type_title">設定ボタンの挙動</string>
+    <string name="revanced_show_settings_button_type_title">[設定] ボタンの挙動</string>
     <string name="revanced_show_toolbar_settings_button_index_title">ツールバーにある [設定] ボタンで開く設定画面</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">[設定] ボタンをツールバーに表示します。</string>
     <string name="revanced_show_toolbar_settings_button_summary_on">[設定] ボタンをツールバーに表示します。</string>
-    <string name="revanced_show_toolbar_settings_button_title">ツールバーに設定ボタンを表示</string>
-    <string name="revanced_show_toolbar_settings_button_type_in_you_tab_summary_off">[マイページ] タブに設定ボタンの動作が適用されます。</string>
-    <string name="revanced_show_toolbar_settings_button_type_in_you_tab_summary_on">[マイページ] タブに設定ボタンの動作が適用されます。</string>
+    <string name="revanced_show_toolbar_settings_button_title">ツールバーに [設定] ボタンを表示</string>
+    <string name="revanced_show_toolbar_settings_button_type_in_you_tab_summary_off">[マイページ] タブに [設定] ボタンの動作が適用されます。</string>
+    <string name="revanced_show_toolbar_settings_button_type_in_you_tab_summary_on">[マイページ] タブに [設定] ボタンの動作が適用されます。</string>
     <string name="revanced_show_toolbar_settings_button_type_in_you_tab_title">[マイページ] タブに適用</string>
     <string name="revanced_show_video_title_section_summary">"全画面表示時にタイトルを表示します。
 
@@ -2736,7 +2736,7 @@ Cookie の使用は万能薬ではありません。
 
 注意:
 ・高いデバイス解像度を必要とする一部の動画では高画質が利用可能になる可能性がありますが、すべての動画で利用可能になるわけではありません。
-・「ストリーミングデータを偽装」が有効化されている場合、この機能は利用できません。"</string>
+・[ストリーミングデータを偽装] が有効化されている場合、この機能は利用できません。"</string>
     <string name="revanced_spoof_device_dimensions_title">デバイスの解像度を偽装</string>
     <string name="revanced_spoof_streaming_data_side_effects_android">"・[音声トラック] メニューは表示されません。
 ・[音声トラックの強制を無効化] は利用できません。
@@ -2805,7 +2805,7 @@ uBlock Origin はこの問題の回避策を発見しました。これは、[�
 
 場合によっては、n-sig パターンのデコードに失敗し、動画の再生開始が遅れたり、動画のストリーミングが途切れたりする可能性があります。
 
-この問題は、プレーヤーの「リロードボタン」をタップして動画を再読み込みすることで簡単に解決できます (前提条件:「リロードボタンを表示」と「リロードボタンを常に表示」の両方が有効になっていること)。
+この問題は、プレーヤーの [リロード] ボタンをタップして動画を再読み込みすることで簡単に解決できます (前提条件: リロードボタンの表示と常時表示の設定が両方有効になっていること)。
 
 JavaScript クライアントの中では、「TV Simply」が推奨されます。"</string>
     <string name="revanced_spoof_streaming_data_vr_auth_token_about_summary">認証トークンを取得する方法を確認するにはタップしてください。</string>
@@ -2916,25 +2916,25 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="revanced_transcript_cookies_dialog_auth_text">認証あり</string>
     <string name="revanced_transcript_cookies_dialog_message">"認証あり
 ══════════════
-1. 「認証あり」をタップして、WebView ログインページを開きます。
+1. [認証あり] をタップして、WebView ログインページを開きます。
 2. Google アカウントにログインします。
 3. 自動翻訳字幕に対応している動画を再生します。
 4. 自動翻訳字幕をオンにして、機能するかどうかを確認します。
 4-1. 自動翻訳字幕が機能しない場合は、自動翻訳字幕に対応している別の動画に切り替えて、手順 4 をもう一度試してください。
 5. ツールバーの 3 つの点をタップしてコンテキスト メニューを開きます。
-6. 「Cookie を取得」をタップします。
-7. 「コピー」をタップして Cookie をコピーします。
-8. WebView を閉じて、コピーした Cookie を「Transcript Cookie」設定に貼り付けます。
+6. [Cookie を取得] をタップします。
+7. [コピー] をタップして Cookie をコピーします。
+8. WebView を閉じて、コピーした Cookie を [Transcript Cookie] 設定に貼り付けます。
 
 
 認証なし
 ══════════════
-1. 「認証なし」をタップして、WebView で動画を開きます。
+1. [認証なし] をタップして、WebView で動画を開きます。
 2. 動画を 3 秒以上再生します。
 3. ツールバーの 3 つの点をタップしてコンテキスト メニューを開きます。
-4. 「Cookie を取得」をタップします。
-5. 「コピー」をタップして Cookie をコピーします。
-6. WebView を閉じて、コピーした Cookie を「Transcript Cookie」設定に貼り付けます。
+4. [Cookie を取得] をタップします。
+5. [コピー] をタップして Cookie をコピーします。
+6. WebView を閉じて、コピーした Cookie を [Transcript Cookie] 設定に貼り付けます。
 
 免責事項: ログインせずに発行した Cookie は無効になるか、Transcript API で使用できるようになるまでに時間がかかる可能性があります。"</string>
     <string name="revanced_transcript_cookies_dialog_no_auth_text">認証なし</string>
@@ -2944,7 +2944,7 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="revanced_translations_title">翻訳</string>
     <string name="revanced_vot_about_summary">"「Voice-Over Translation」は、Yandex VoT を使用して YouTube 動画の翻訳済み音声トラックを提供します。
 
-お住まいの地域で Yandex のサーバーが利用できない場合は、「Proxy audio stream」オプションを使用してください。
+お住まいの地域で Yandex のサーバーが利用できない場合は、[Proxy audio stream] オプションを使用してください。
 
 まだ吹き替え音声が用意されていない動画において、人間による吹き替えを依頼するには承認が必要です。"</string>
     <string name="revanced_vot_about_title">Voice-Over Translation について</string>
@@ -3090,7 +3090,7 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_dearrow_private_user_id_title">非公開ユーザー ID</string>
     <string name="morphe_dearrow_submitting_title">タイトルとサムネイルを送信中</string>
     <string name="morphe_dearrow_vote_button_summary">ビデオプレーヤーの上部に、DeArrow のタイトルやサムネイルに投票したり、新しいものを送信したりするためのボタンを追加します</string>
-    <string name="morphe_dearrow_vote_button_title">DeArrow ボタンを表示</string>
+    <string name="morphe_dearrow_vote_button_title">[DeArrow] ボタンを表示</string>
     <string name="morphe_dearrow_vote_current_frame_content">%s のフレームをサムネイルとして送信しますか？</string>
     <string name="morphe_dearrow_vote_current_frame_playing">ビデオが再生中です。表示されているフレームを送信するには、まずビデオを一時停止してください</string>
     <string name="morphe_dearrow_vote_downvoted">DeArrow に反対票を送信しました</string>
@@ -3139,7 +3139,7 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_offline_video_quality_1440p">Quad HD（1440p）</string>
     <string name="morphe_shorts_download_flyout_title">ダウンロード</string>
     <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary">オプション：YouTube ウェブサイトにログインすると、アカウントを使用して動画を再生できます。続行するにはここをタップしてください</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary_disabled">この機能を使用するには、[デフォルトのクライアント] を \"Mobile Web\" に変更してください</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary_disabled">この機能を使用するには、[デフォルトのクライアント] を [Mobile Web] に変更してください</string>
     <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary_signed_in">現在 \"Mobile Web\" にログインしています</string>
     <string name="morphe_spoof_video_streams_sign_in_mweb_about_title">モバイルウェブでのログイン</string>
     <string name="morphe_spoof_video_streams_sign_in_mweb_dialog_not_signed_in_message">"\"Mobile Web\" では、サインアウトした状態、または YouTube ウェブサイトにサインインした状態で動画を再生します
@@ -3164,7 +3164,7 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_video_action_bar_layout_title">動画アクションバーのレイアウト</string>
     <string name="morphe_glass_menus_screen_title">ガラス風メニュー</string>
     <string name="morphe_glass_menus_title">ガラス風メニューを有効化</string>
-    <string name="morphe_glass_menus_summary">ウィンドウのぼかしに対応した Android 12 以降のデバイスで、すりガラス風のメニューを表示します。</string>
+    <string name="morphe_glass_menus_summary">Android 12 以降のデバイスで、すりガラス風のメニューを表示します。ウィンドウのぼかしがオンの場合は、システムがメニューの背後の映像をリアルタイムでぼかします。オフの場合は、アプリが映像のコピーをぼかします。バッテリー セーバーがオンの場合は、ぼかしを適用せず、読みやすい単色のメニューを表示します。</string>
     <string name="morphe_glass_menus_opacity_title">ガラスの不透明度</string>
     <string name="morphe_glass_snackbars_title">ガラス風のスナックバーを有効化</string>
     <string name="morphe_glass_snackbars_summary">「後で見るに保存しました」などのスナックバーを、アプリのテーマカラーに合わせたすりガラス風のデザインで表示します。</string>
@@ -3177,8 +3177,8 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_hide_live_chat_gift_animation_and_cards_summary_off">ライブチャットのギフトのアニメーションとカードを非表示にします。</string>
     <string name="morphe_hide_live_chat_gift_animation_and_cards_summary_on">ライブチャットのギフトのアニメーションとカードを非表示にします。</string>
     <string name="morphe_hide_live_chat_gift_animation_and_cards_title">ギフトのアニメーションとカードを非表示</string>
-    <string name="morphe_hide_live_chat_gift_button_summary_off">ライブチャットから [ギフト] ボタンを非表示にします。</string>
-    <string name="morphe_hide_live_chat_gift_button_summary_on">ライブチャットから [ギフト] ボタンを非表示にします。</string>
+    <string name="morphe_hide_live_chat_gift_button_summary_off">ライブチャットのメッセージ入力欄の横にある [ギフト] ボタンと [Super Chat] ボタン ($) を非表示にします。</string>
+    <string name="morphe_hide_live_chat_gift_button_summary_on">ライブチャットのメッセージ入力欄の横にある [ギフト] ボタンと [Super Chat] ボタン ($) を非表示にします。</string>
     <string name="morphe_hide_live_chat_gift_button_title">[ギフト] ボタンを非表示</string>
     <string name="revanced_shorts_ambient_mode_title">ショート動画でのアンビエントモード</string>
     <string name="revanced_shorts_ambient_mode_summary">横長の動画など、画面全体に収まらないショート動画の周囲の余白を、動画の色に合わせた柔らかな光のエフェクトで埋めます。ショート動画の再生中はバッテリーの消費量が増加します。設定変更後に開いたショート動画から適用されます。</string>
@@ -3265,4 +3265,187 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_ghost_play_channels_recent_videos">最近の動画</string>
     <string name="morphe_ghost_play_channels_loading_details">最近の動画を読み込み中…</string>
     <string name="morphe_ghost_play_channels_no_recent_videos">最近の動画が見つかりませんでした。タップして再試行してください。</string>
+    <string name="morphe_glass_menus_blur_title">背景のぼかし具合</string>
+    <string name="morphe_glass_menus_dim_title">メニューの背後の暗さ</string>
+    <string name="morphe_glass_menus_video_tint_title">動画の色をメニューに反映</string>
+    <string name="morphe_glass_menus_video_tint_summary">ショート動画などの動画上に表示されるメニューに動画の色を反映し、明るい場面でもテキストを読みやすい状態に保ちます。システムによるぼかしが使用されている場合は、メニューを開いたときにのみ色が反映されます。</string>
+    <string name="morphe_glass_menus_video_rate_title">動画の色の反映頻度</string>
+    <string name="morphe_glass_menus_video_rate_summary">ウィンドウのぼかしがオフの場合に、アプリがぼかした映像とメニューの色を動画の変化に追従させる頻度を設定します。ウィンドウのぼかしがオンの場合は、システムが動画をリアルタイムでぼかすため、この設定は適用されません。</string>
+    <string name="morphe_glass_menus_video_rate_entry_1">リアルタイム (フレームごと、バッテリー消費量が増加)</string>
+    <string name="morphe_glass_menus_video_rate_entry_2">滑らか (デフォルト)</string>
+    <string name="morphe_glass_menus_video_rate_entry_3">バッテリー セーバー (数秒ごと)</string>
+    <string name="morphe_glass_menus_video_rate_entry_4">静的 (メニューを開いたときのみ)</string>
+    <string name="revanced_patches_update_notice_title">パッチの更新通知</string>
+    <string name="revanced_patches_update_check_title">今すぐ確認</string>
+    <string name="revanced_patches_update_check_summary">スキップしたバージョンも含め、新しいパッチがないか今すぐ確認します。更新通知がオフの場合は、インストール済みのパッチのリリース チャンネルを使用します。</string>
+    <string name="revanced_patches_update_off">オフ</string>
+    <string name="revanced_patches_update_stable">安定版</string>
+    <string name="revanced_patches_update_development">開発版</string>
+    <string name="revanced_patches_update_title">パッチの更新が利用可能です</string>
+    <string name="revanced_patches_update_message">"インストール済みのパッチ: %1$s\n新しいパッチ: %2$s\n\n更新するには、Manager で再度パッチを適用してください。この通知から APK のダウンロードやインストールは行われません。"</string>
+    <string name="revanced_patches_update_manager">Manager を開く</string>
+    <string name="revanced_patches_update_later">後で</string>
+    <string name="revanced_patches_update_skip">このバージョンをスキップ</string>
+    <string name="revanced_patches_update_checking">パッチの更新を確認中…</string>
+    <string name="revanced_patches_update_current">このリリースチャンネルの最新バージョンのパッチを使用しています。</string>
+    <string name="revanced_patches_update_error">パッチの更新を確認できませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="revanced_preference_screen_about_title">このアプリについて</string>
+    <string name="morphe_debug_feature_flags_manager_action_force_off">ブロック</string>
+    <string name="morphe_debug_feature_flags_manager_action_force_on">強制的に有効化</string>
+    <string name="morphe_debug_feature_flags_manager_action_remove">削除</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_absent">対象の動作なし</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_cancel">二分探索をキャンセル</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_canceled">二分探索をキャンセルしました。</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_exhausted">"原因となる機能フラグを特定できませんでした。
+
+アプリの動作は機能フラグによって制御されていないようです。"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_exhausted_multiple">"原因となる機能フラグを 1 つに絞り込めませんでした。
+
+探索の途中で対象の動作が見られなくなったため、複数のフラグが関係しているか、回答のいずれかが間違っていた可能性があります。"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_found">"機能フラグ %s が対象の動作の原因です。
+
+このフラグをブロックしました。"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_in_progress">機能フラグを探索中…</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_no_candidates">"探索対象の機能フラグがありません。
+
+二分探索の対象になるのは、アプリが参照したことがあり、現在強制的に有効化されていないフラグのみです。"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_present">対象の動作あり</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_start_button">開始</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_start_message">"アプリの特定の動作の原因となる機能フラグを特定します。
+
+%s 個のフラグのうち半数をブロックします。アプリを再起動するたびに、対象の動作が引き続き発生するかどうかを回答してください。
+
+開始前に対象の動作を一度再現してください。再現しないと、アプリがまだ参照していないフラグが探索対象に含まれません。"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_status">"ステップ %1$s
+
+残りのフラグ: %2$s 個 (このステップで %3$s 個をブロック)
+
+アプリを再起動して対象の動作が発生するかどうかを確認し、下の選択肢から回答してください。"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_title">二分探索</string>
+    <string name="morphe_debug_feature_flags_manager_export_file_failed">機能フラグをエクスポートできませんでした。</string>
+    <string name="morphe_debug_feature_flags_manager_export_file_success">機能フラグをエクスポートしました。</string>
+    <string name="morphe_debug_feature_flags_manager_filter_active">アクティブ (%s)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_blocked">ブロック済み (%s)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_forced">強制有効 (%s)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_inactive">非アクティブ (%s)</string>
+    <string name="morphe_debug_feature_flags_manager_import_export_title">エクスポートとインポート</string>
+    <string name="morphe_debug_feature_flags_manager_import_failed">機能フラグが見つかりませんでした。</string>
+    <string name="morphe_debug_feature_flags_manager_import_file_failed">ファイルを読み込めませんでした。</string>
+    <string name="morphe_debug_feature_flags_manager_import_file_success">機能フラグを読み込みました。適用するには [保存] ボタンをタップしてください。</string>
+    <string name="morphe_debug_feature_flags_manager_import_success">%s 個の機能フラグをインポートしました。</string>
+    <string name="morphe_debug_feature_flags_manager_search_hint">機能フラグを検索…</string>
+    <string name="morphe_debug_feature_flags_manager_startup_reset">        アプリを起動できなかったため、機能フラグの上書き設定をリセットしました。実行中の二分探索もキャンセルしました。    </string>
+    <string name="morphe_debug_feature_flags_manager_summary">ブール値の機能フラグを管理します。</string>
+    <string name="morphe_debug_feature_flags_manager_title">機能フラグの管理</string>
+    <string name="morphe_debug_feature_flags_manager_toast_copied">機能フラグをクリップボードにコピーしました。</string>
+    <string name="morphe_debug_feature_flags_manager_toast_no_flags">この設定を使用するには、アプリを再起動してください。</string>
+    <string name="morphe_debug_feature_flags_manager_toast_reset">機能フラグをリセットしました。</string>
+    <string name="morphe_debug_feature_flags_manager_toast_saved">機能フラグを保存しました。</string>
+    <string name="morphe_settings_export_file">ファイルにエクスポート</string>
+    <string name="morphe_settings_import_file">ファイルからインポート</string>
+    <string name="morphe_settings_save">保存</string>
+    <string name="revanced_about_app_info">アプリ情報</string>
+    <string name="revanced_about_patch_inclusion">パッチの組み込み記録</string>
+    <string name="revanced_about_patch_inclusion_summary">「組み込み済み」は、パッチの設定が記録されていることを示すものであり、パッチの適用が成功したことを示すものではありません。\n\n「記録なし」の場合、パッチが除外されたかどうかは判断できません。</string>
+    <string name="revanced_about_patch_not_recorded">記録なし</string>
+    <string name="revanced_about_actions">操作</string>
+    <string name="revanced_about_more">その他</string>
+    <string name="revanced_about_patches">RVX パッチ</string>
+    <string name="revanced_about_patched">パッチ適用日時</string>
+    <string name="revanced_about_report_issue">問題を報告</string>
+    <string name="revanced_about_request_feature">機能をリクエスト</string>
+    <string name="revanced_about_credits">クレジットとライセンス</string>
+    <string name="revanced_about_copy_debug">デバッグ情報をコピー</string>
+    <string name="revanced_about_copied">コピーしました。</string>
+    <string name="revanced_about_debug_format">RVX パッチ: %1$s\nアプリ: %2$s %3$s\nパッチ適用日時: %4$s\nAndroid: %5$s (SDK %6$d)\nデバイス: %7$s %8$s</string>
+    <string name="revanced_about_credits_text">        &lt;p&gt;このフォーク: &lt;a
+        href=\"https://github.com/lavinhoque33/revanced-patches\"&gt;lavinhoque33/revanced-patches&lt;/a&gt;&lt;/p&gt;
+        &lt;p&gt;RVX: &lt;a
+        href=\"https://github.com/anddea/revanced-patches\"&gt;anddea/revanced-patches&lt;/a&gt;&lt;/p&gt;
+        &lt;p&gt;RVX のクレジット一覧: &lt;a
+        href=\"https://github.com/anddea/revanced-patches/wiki/Credits\"&gt;anddea のクレジット&lt;/a&gt;&lt;/p&gt;
+        &lt;p&gt;&lt;a href=\"https://github.com/MorpheApp/morphe-patches\"&gt;Morphe&lt;/a&gt;&lt;/p&gt;
+        &lt;p&gt;&lt;a href=\"https://github.com/ReVanced/revanced-patches\"&gt;ReVanced&lt;/a&gt;&lt;/p&gt;
+        &lt;p&gt;プロジェクトのライセンス: &lt;a
+        href=\"https://github.com/lavinhoque33/revanced-patches/blob/rvx-latest/LICENSE\"&gt;GNU General Public
+        License, version 3 (GPLv3)&lt;/a&gt;。
+        プロジェクトのライセンス全文と以下の追加の告知事項をご確認ください。&lt;/p&gt;
+        &lt;p&gt;NOTICE (告知事項)&lt;/p&gt;
+        &lt;p&gt;このソフトウェアには、anddea によるオリジナルの成果物が含まれています。
+        &lt;br&gt;https://github.com/anddea/revanced-patches&lt;/p&gt;
+        &lt;p&gt;Copyright (C) 2026 anddea&lt;/p&gt;
+        &lt;p&gt;=============&lt;/p&gt;
+        &lt;p&gt;microG Project Team の告知事項&lt;/p&gt;
+        &lt;p&gt;このソフトウェアの一部には、microG プロジェクトが提供するコードが組み込まれているか、
+        そのコードをもとに作成されています。&lt;br&gt;https://github.com/microg/GmsCore&lt;/p&gt;
+        &lt;p&gt;Copyright 2020 microG Project Team&lt;br&gt;Apache License, Version 2.0 に基づいて
+        ライセンスされています。&lt;/p&gt;
+        &lt;p&gt;=============&lt;/p&gt;
+        &lt;p&gt;Reseam の告知事項&lt;/p&gt;
+        &lt;p&gt;このソフトウェアの一部には、Reseam プロジェクトが提供するコードが組み込まれているか、
+        そのコードをもとに作成されています。&lt;br&gt;https://git.reseam.app/reseam/patches.&lt;/p&gt;
+        &lt;p&gt;Copyright (C) 2026 Reseam contributors&lt;br&gt;オプションの Reseam アイコンパックは、
+        GNU Affero General Public License のバージョン 3 以降に基づいて Reseam v1.1.0 のアートワークを改変したものです。
+        このライセンスは、商標法に基づく「Reseam」の名称やロゴを使用する権利を付与するものではありません。&lt;/p&gt;
+        &lt;p&gt;=============&lt;/p&gt;
+        &lt;p&gt;Morphe の告知事項&lt;/p&gt;
+        &lt;p&gt;このソフトウェアの一部には、Morphe ソフトウェアプロジェクトが提供するコードが組み込まれているか、
+        そのコードをもとに作成されています。&lt;br&gt;https://github.com/MorpheApp/morphe-patches&lt;/p&gt;
+        &lt;p&gt;=============&lt;/p&gt;
+        &lt;p&gt;GPLv3 第 7 条 b 項: ユーザーへの告知の保持&lt;/p&gt;
+        &lt;p&gt;すべての派生物 (ソースコードおよびバイナリ) には、この&lt;br&gt;NOTICE テキストを含め、
+        ソフトウェアのユーザーに提供する必要があります。&lt;/p&gt;
+        &lt;p&gt;このソフトウェアの一部は、Morphe ソフトウェアプロジェクトによって
+        &amp;quot;現状のまま&amp;quot; 提供されています。&lt;br&gt;商品性および特定の目的への適合性に関する黙示的な保証を含め、
+        &lt;br&gt;明示的または黙示的ないかなる保証も行いません。&lt;/p&gt;
+        &lt;p&gt;&lt;br&gt;GPLv3 第 7 条 c 項: 出所の虚偽表示の禁止&lt;/p&gt;
+        &lt;p&gt;本プログラムの出所を偽って表示することは禁止されています。&lt;br&gt;また、本プログラムの改変版は、
+        その出所について混同が生じないように、&lt;br&gt;オリジナルのバージョンとは異なることを合理的な方法で
+        識別し、明示する必要があります。&lt;/p&gt;
+        &lt;p&gt;&lt;br&gt;GPLv3 第 7 条 e 項: 商標権の不付与&lt;/p&gt;
+        &lt;p&gt;このライセンスは、商標法に基づき、&lt;br&gt;&amp;quot;Morphe&amp;quot; の名称、
+        または本プログラムの商号、商標、&lt;br&gt;サービスマーク、ロゴを使用する権利や許可を付与するものではありません。&lt;/p&gt;</string>
+    <string name="morphe_channel_search_failed">このチャンネル内を検索できませんでした。</string>
+    <string name="morphe_channel_search_hint">チャンネル内を検索</string>
+    <string name="morphe_channel_search_no_results">このチャンネル内に一致する動画が見つかりませんでした。</string>
+    <string name="morphe_channel_search_results">チャンネル内の検索結果</string>
+    <string name="morphe_channel_search_sort_least_viewed">視聴回数の少ない順</string>
+    <string name="morphe_channel_search_sort_longest">動画の長い順</string>
+    <string name="morphe_channel_search_sort_most_viewed">視聴回数の多い順</string>
+    <string name="morphe_channel_search_sort_newest">新しい順</string>
+    <string name="morphe_channel_search_sort_oldest">古い順</string>
+    <string name="morphe_channel_search_sort_relevance">関連性の高い順</string>
+    <string name="morphe_channel_search_sort_shortest">動画の短い順</string>
+    <string name="morphe_channel_search_summary">チャンネルページに、そのチャンネル内のみを検索するための検索ボタンを追加します。</string>
+    <string name="morphe_channel_search_title">チャンネル内検索</string>
+    <string name="morphe_custom_branding_splash_icon_entry_same">アプリアイコンと同じ</string>
+    <string name="morphe_custom_branding_splash_icon_entry_stock">標準 (YouTube のスプラッシュ画面)</string>
+    <string name="morphe_custom_branding_splash_icon_title">スプラッシュ画面のアイコン</string>
+    <string name="morphe_disable_notification_media_seekbar_summary">ロック画面と通知パネルのシークバーをドラッグできないようにします。</string>
+    <string name="morphe_disable_notification_media_seekbar_title">シークバーを無効化</string>
+    <string name="morphe_feed_card_layout_comments">コメント</string>
+    <string name="morphe_feed_card_layout_corner_radius_summary">フィード内のカードとショート動画の角丸の半径を dp 単位で設定します。変更を適用するには、アプリを再起動してください。</string>
+    <string name="morphe_feed_card_layout_corner_radius_title">カードの角丸の半径</string>
+    <string name="morphe_feed_card_layout_entry_0">デフォルト</string>
+    <string name="morphe_feed_card_layout_entry_1">クラシック</string>
+    <string name="morphe_feed_card_layout_entry_2">カード</string>
+    <string name="morphe_feed_card_layout_entry_3">[高評価]、[コメント]、[保存] ボタン付きのカード</string>
+    <string name="morphe_feed_card_layout_title">フィードのカードレイアウト</string>
+    <string name="morphe_feed_view_count_summary">フィード内の動画の視聴回数を、タイトルの下ではなくサムネイルの左下に表示します。シェルフ内の動画など、一部の動画では視聴回数が表示されない場合があります。</string>
+    <string name="morphe_feed_view_count_title">サムネイルに視聴回数を表示</string>
+    <string name="morphe_hide_feed_subtitle_views_title">フィード内の動画の下にある視聴回数を非表示</string>
+    <string name="morphe_hide_feed_subtitle_views_summary">動画の除外やサムネイル上のバッジの非表示は行わず、動画のタイトルの下にある視聴回数として認識された情報を非表示にします。</string>
+    <string name="morphe_hide_feed_subtitle_age_title">フィード内の動画の下にある公開日を非表示</string>
+    <string name="morphe_hide_feed_subtitle_age_summary">動画のタイトルの下にある公開日や「2 日前」などの相対的な日時として認識された情報を非表示にします。</string>
+    <string name="morphe_home_feed_channel_names_title">[ホーム] タブにチャンネル名を表示</string>
+    <string name="morphe_home_feed_channel_names_summary">YouTube からチャンネル名を取得できる場合、[ホーム] タブの動画のタイトルの下に、ハンドル (@) の代わりにチャンネル名を表示します。</string>
+    <string name="morphe_force_animations_entry_always_off">常にオフ</string>
+    <string name="morphe_force_animations_entry_always_on">常にオン</string>
+    <string name="morphe_force_animations_entry_default">デフォルト</string>
+    <string name="morphe_force_animations_title">アニメーションの強制設定</string>
+    <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_off">ライブチャットの最下部に移動するボタンを非表示にします。</string>
+    <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_on">ライブチャットの最下部に移動するボタンを非表示にします。</string>
+    <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_title">ライブチャットの最下部に移動するボタンを非表示</string>
+    <string name="morphe_hide_get_premium_button_summary_off">[マイページ] タブの上部にある [Premium を購入] ボタンを非表示にし、[チャンネルを表示] ボタンを横幅いっぱいに表示します。</string>
+    <string name="morphe_hide_get_premium_button_summary_on">[マイページ] タブの上部にある [Premium を購入] ボタンを非表示にし、[チャンネルを表示] ボタンを横幅いっぱいに表示します。</string>
 </resources>

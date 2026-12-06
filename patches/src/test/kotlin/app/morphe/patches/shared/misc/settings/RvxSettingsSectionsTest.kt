@@ -121,6 +121,82 @@ class RvxSettingsSectionsTest {
     }
 
     @Test
+    fun youtubeExperimentalFlagsStayInAdvancedUnderTheirTitle() {
+        val root = xml(
+            screen("misc", leaf("misc_control") + EXPERIMENTAL_TITLE + leaf("revanced_change_share_sheet")),
+        )
+
+        arrangeYouTubeSettings(root)
+
+        assertEquals(
+            listOf("misc_control", EXPERIMENTAL_TITLE_NAME, "revanced_change_share_sheet"),
+            rowNames(indexedRows(root).getValue(screenKey("misc"))),
+        )
+        assertNull(indexedRows(root)[PRIVACY_SCREEN])
+    }
+
+    @Test
+    fun youtubeTitleWithoutRowsIsNotShownAlone() {
+        val emptyScreen = "<PreferenceScreen android:key=\"empty\" />"
+        val root = xml(
+            screen("misc", leaf("misc_control") + EXPERIMENTAL_TITLE) +
+                screen("player", leaf("player_control") + EXPERIMENTAL_TITLE + emptyScreen) +
+                screen("video", EXPERIMENTAL_TITLE + EXPERIMENTAL_TITLE + leaf("quality")),
+        )
+
+        arrangeYouTubeSettings(root)
+
+        val rows = indexedRows(root)
+        assertEquals(listOf("misc_control"), rowNames(rows.getValue(screenKey("misc"))))
+        assertEquals(listOf("player_control"), rowNames(rows.getValue(screenKey("player"))))
+        assertEquals(listOf(EXPERIMENTAL_TITLE_NAME, "quality"), rowNames(rows.getValue(screenKey("video"))))
+    }
+
+    @Test
+    fun youtubeMovedFlagsKeepTheirTitleAndMovedRowsStayAboveTheFlagsOfTheirScreen() {
+        val root = xml(
+            screen("general", """
+                <PreferenceScreen android:key="morphe_preference_screen_theme_settings">
+                    ${leaf("theme_control")}
+                </PreferenceScreen>
+                ${screen("navigation_bar", leaf("navigation_control") + EXPERIMENTAL_TITLE + leaf("navigation_flag"))}
+                ${leaf("revanced_enable_gradient_loading_screen")}
+                ${leaf("revanced_change_start_page")}
+                $EXPERIMENTAL_TITLE
+                ${leaf("revanced_force_system_font")}
+                ${leaf("morphe_force_animations")}
+                ${leaf("revanced_disable_layout_updates")}
+            """),
+        )
+
+        arrangeYouTubeSettings(root)
+
+        val rows = indexedRows(root)
+        assertEquals(
+            listOf("theme_control", "revanced_enable_gradient_loading_screen", EXPERIMENTAL_TITLE_NAME,
+                "revanced_force_system_font", "morphe_force_animations"),
+            rowNames(rows.getValue("morphe_preference_screen_theme_settings")),
+        )
+        assertEquals(
+            listOf("navigation_control", "revanced_change_start_page", EXPERIMENTAL_TITLE_NAME, "navigation_flag"),
+            rowNames(rows.getValue(screenKey("navigation_bar"))),
+        )
+        assertEquals(
+            listOf(EXPERIMENTAL_TITLE_NAME, "revanced_disable_layout_updates"),
+            rowNames(rows.getValue(screenKey("general"))),
+        )
+    }
+
+    @Test
+    fun musicTitleWithoutRowsIsNotShownAlone() {
+        val root = xml(screen("misc", leaf("advanced_control") + """<PreferenceCategory android:title="Chapter" />"""))
+
+        arrangeMusicSettings(root)
+
+        assertEquals(listOf("advanced_control"), rowNames(indexedRows(root).getValue(screenKey("misc"))))
+    }
+
+    @Test
     fun musicPromotesDownloadsKeepsLeafKeysAndMovesSettingsActions() {
         val root = xml(
             """
@@ -272,6 +348,9 @@ class RvxSettingsSectionsTest {
     private fun directKeys(parent: Element) =
         parent.preferenceChildren().map { it.getAttribute(KEY_ATTRIBUTE) }.toList()
 
+    private fun rowNames(parent: Element) = parent.preferenceChildren()
+        .map { it.getAttribute(KEY_ATTRIBUTE).ifEmpty { it.getAttribute(TITLE_ATTRIBUTE) } }.toList()
+
     private fun sectionNames(root: Element): List<String> = root.preferenceChildren()
         .filter { it.tagName.endsWith("RvxSectionPreferenceCategory") }
         .map { it.getAttribute(TITLE_ATTRIBUTE).removePrefix("@string/revanced_settings_section_") }.toList()
@@ -293,3 +372,6 @@ class RvxSettingsSectionsTest {
         index(root)
     }
 }
+
+private const val EXPERIMENTAL_TITLE_NAME = "@string/revanced_preference_category_experimental_flag"
+private const val EXPERIMENTAL_TITLE = """<PreferenceCategory android:title="$EXPERIMENTAL_TITLE_NAME" />"""

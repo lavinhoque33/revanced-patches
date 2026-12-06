@@ -94,11 +94,12 @@ internal fun arrangeYouTubeSettings(root: Element) {
     )
     misc?.movePreferencesTo(navigation, "revanced_back_button_always_exits_feed")
 
+    // Change share sheet is an experimental flag: it stays in Advanced, under the Experimental flags title.
     val privacy = sections.screen(PRIVACY_SCREEN, "revanced_settings_screen_privacy_links")
     misc?.movePreferencesTo(
         privacy,
         "${SETTINGS_SCREEN_PREFIX}watch_history", "revanced_bypass_url_redirects", "revanced_open_links_externally",
-        "morphe_sanitize_sharing_links", "morphe_replace_links_with_shortener", "revanced_change_share_sheet",
+        "morphe_sanitize_sharing_links", "morphe_replace_links_with_shortener",
     )
 
     val backup = sections.promote(misc, BACKUP) ?: sections.screen(BACKUP, "revanced_settings_screen_backup")

@@ -54,6 +54,13 @@
   page can not open, for example without Android System WebView, a message is shown. The Discord session of the
   page is removed when the window opens and when it closes.
   ([#137](https://github.com/lavinhoque33/revanced-patches/issues/137))
+* **YouTube / YouTube Music – Settings sections:** **Experimental flags** is no longer a title with no setting under
+  it, such as at the bottom of **Advanced**, where **Change share sheet** moved to another screen and left the
+  title alone. **Change share sheet** now stays in **Advanced**, under its title, and any title with no setting
+  under it is hidden. A setting that moves to another screen, such as **Force system font**, keeps an
+  **Experimental flags** title there. The settings that join a screen that has experimental flags, such as
+  **Change start page** in **Navigation**, no longer show under the **Experimental flags** title.
+  ([#134](https://github.com/lavinhoque33/revanced-patches/issues/134))
 
 ## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
 

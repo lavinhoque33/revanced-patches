@@ -404,6 +404,12 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_force_original_audio_summary_on">Using original audio language</string>
     <string name="morphe_force_original_audio_title">Force original audio language</string>
     <string name="morphe_fullscreen_large_seekbar_title">Enable fullscreen large seekbar</string>
+    <string name="morphe_fullscreen_video_alignment_button_summary">Tap to cycle Top, Center, and Bottom in fullscreen</string>
+    <string name="morphe_fullscreen_video_alignment_button_title">Show video alignment button</string>
+    <string name="morphe_fullscreen_video_alignment_entry_bottom">Bottom</string>
+    <string name="morphe_fullscreen_video_alignment_entry_center">Center</string>
+    <string name="morphe_fullscreen_video_alignment_entry_top">Top</string>
+    <string name="morphe_fullscreen_video_alignment_title">Fullscreen video alignment</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_summary">Hide the video scale button in the portrait player</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_title">Show only in fullscreen</string>
     <string name="morphe_fullscreen_video_scale_button_summary">Tap to cycle Default, Stretch, Zoom, and Custom once it is set up</string>

@@ -11,12 +11,14 @@
 package app.morphe.extension.youtube.patches;
 
 import android.app.Activity;
+import android.graphics.Rect;
 import android.os.Build;
 import android.view.DisplayCutout;
 import android.view.SurfaceView;
 import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -83,6 +85,26 @@ public class FullscreenVideoScalePatch {
     }
 
     /**
+     * Where the video sits in the free space above and below it. Center is where the app draws it, so it
+     * changes nothing. Only Fit and Custom leave such space, Stretch and Zoom fill the window.
+     */
+    public enum VideoVerticalAlignment {
+        TOP("revanced_fullscreen_video_alignment_top", -1),
+        CENTER("revanced_fullscreen_video_alignment_center", 0),
+        BOTTOM("revanced_fullscreen_video_alignment_bottom", 1);
+
+        public final String iconBaseName;
+
+        /** -1 moves the video up, 1 moves it down and 0 leaves it where it is. */
+        final int direction;
+
+        VideoVerticalAlignment(String iconBaseName, int direction) {
+            this.iconBaseName = iconBaseName;
+            this.direction = direction;
+        }
+    }
+
+    /**
      * Matches YouTube's hardcoded PlayerView aspect ({@code 1.777f}).
      */
     private static final float DEFAULT_VIDEO_ASPECT = 16f / 9f;
@@ -93,6 +115,16 @@ public class FullscreenVideoScalePatch {
     // Reused for every drawn frame of Custom, only the main thread uses them.
     private static final VideoScaleGeometry.Region usableRegion = new VideoScaleGeometry.Region();
     private static final VideoScaleGeometry.Region pictureRegion = new VideoScaleGeometry.Region();
+
+    // Reused for every drawn frame of the alignment, only the main thread uses them.
+    private static final VideoScaleGeometry.Region nativeBounds = new VideoScaleGeometry.Region();
+    private static final Rect surfaceBounds = new Rect();
+
+    // Scale x, scale y, translation x and translation y that the app gave the player, without the ones of the owner.
+    private static final float[] nativeTransform = new float[4];
+
+    // Free space that the alignment must be able to use, or else it has nothing to show.
+    private static final float MIN_ALIGNMENT_SPACE_DIP = 8f;
 
     private static final View.OnLayoutChangeListener overlayLayoutListener =
             (v, l, t, r, b, ol, ot, or, ob) -> applyScale();
@@ -162,7 +194,7 @@ public class FullscreenVideoScalePatch {
     }
 
     public static void applyScale() {
-        if (activeScale == null && getActiveMode() == VideoScaleMode.DEFAULT) {
+        if (activeScale == null && isUntouched(getActiveMode())) {
             return;
         }
         Utils.runOnMainThreadNowOrLater(FullscreenVideoScalePatch::applyScaleOnMainThread);
@@ -171,7 +203,7 @@ public class FullscreenVideoScalePatch {
     private static void applyScaleOnMainThread() {
         try {
             VideoScaleMode mode = getActiveMode();
-            if (mode == VideoScaleMode.DEFAULT) {
+            if (isUntouched(mode)) {
                 releaseScale();
                 return;
             }
@@ -184,7 +216,7 @@ public class FullscreenVideoScalePatch {
     }
 
     private static void updateScale(@Nullable View target, VideoScaleMode mode) {
-        if (mode == VideoScaleMode.DEFAULT || target == null || !target.isAttachedToWindow()) {
+        if (isUntouched(mode) || target == null || !target.isAttachedToWindow()) {
             releaseScale();
             return;
         }
@@ -211,12 +243,19 @@ public class FullscreenVideoScalePatch {
     /**
      * Scale {@code view} so the letterboxed video content fills the area the mode picks: the window for
      * Stretch and Zoom, or the picture of Custom, which stays inside the window and its display cutout.
+     * Fit keeps the scale of the app and only moves the picture into the free space for the alignment.
      * Does not change layout bounds (that would make the native player letterbox again).
      */
     private static void mapContentToDisplay(View view, ViewTreeObserver observer, View root,
                                             int displayW, int displayH, int viewW, int viewH,
                                             VideoScaleMode mode) {
-        final float videoAR = getVideoAspectRatio(view, viewW, viewH);
+        final View surface = findDirectVideoSurface(view);
+        final float videoAR = getVideoAspectRatio(view, surface, viewW, viewH);
+        if (mode == VideoScaleMode.DEFAULT) {
+            alignFitPicture(view, observer, root, displayW, displayH, viewW, viewH, surface, videoAR);
+            return;
+        }
+
         final float viewAR = viewW / (float) viewH;
 
         float contentW;
@@ -238,14 +277,7 @@ public class FullscreenVideoScalePatch {
 
         getUnscaledRootLocation(view, root);
 
-        ScaleOwner owner = activeScale;
-        if (owner == null) {
-            // Scale the player itself: some devices ignore a transform on the SurfaceView alone.
-            owner = new ScaleOwner(view, observer);
-            activeScale = owner;
-            view.addOnAttachStateChangeListener(owner);
-            observer.addOnPreDrawListener(owner);
-        }
+        final ScaleOwner owner = obtainOwner(view, observer);
         owner.disableClipping(view);
 
         final float scaleX = displayW / contentW;
@@ -256,11 +288,124 @@ public class FullscreenVideoScalePatch {
                     displayW / 2f, displayH / 2f);
         } else if (mode == VideoScaleMode.CUSTOM) {
             final VideoScaleGeometry.Region picture = resolveCustomPicture(root, displayW, displayH, videoAR);
+            picture.offsetVertically(VideoScaleGeometry.verticalShift(
+                    usableRegion, displayH, picture, getActiveAlignmentDirection(mode)));
             owner.applyTransform(view, picture.width() / contentW, picture.height() / contentH,
                     contentLeft, contentTop, picture.left, picture.top);
         } else {
             owner.applyTransform(view, scaleX, scaleY, contentLeft, contentTop, 0f, 0f);
         }
+    }
+
+    /**
+     * Scale the player itself: some devices ignore a transform on the SurfaceView alone.
+     */
+    private static ScaleOwner obtainOwner(View view, ViewTreeObserver observer) {
+        ScaleOwner owner = activeScale;
+        if (owner == null) {
+            owner = new ScaleOwner(view, observer);
+            activeScale = owner;
+            view.addOnAttachStateChangeListener(owner);
+            observer.addOnPreDrawListener(owner);
+        }
+        return owner;
+    }
+
+    /**
+     * Fit keeps the picture the app laid out, pinch zoom included. The scale and the translation of the app
+     * stay as they are and only the vertical shift is added, so no other owner of the transform is needed.
+     * A picture that has nowhere to go is left to the app, which also keeps the clipping of its parents.
+     */
+    private static void alignFitPicture(View view, ViewTreeObserver observer, View root,
+                                        int displayW, int displayH, int viewW, int viewH,
+                                        @Nullable View surface, float videoAR) {
+        resolveUnalignedPicture(view, root, displayW, displayH, viewW, viewH, surface, videoAR,
+                VideoScaleMode.DEFAULT, activeScale);
+        if (pictureRegion.width() < 1f || pictureRegion.height() < 1f) {
+            releaseScale();
+            return;
+        }
+
+        final float shift = VideoScaleGeometry.verticalShift(usableRegion, displayH, pictureRegion,
+                getActiveAlignmentDirection(VideoScaleMode.DEFAULT));
+        if (shift == 0f) {
+            releaseScale();
+            return;
+        }
+
+        final ScaleOwner owner = obtainOwner(view, observer);
+        owner.disableClipping(view);
+        owner.write(view, nativeTransform[0], nativeTransform[1], nativeTransform[2], nativeTransform[3] + shift);
+    }
+
+    /**
+     * Fills {@link #pictureRegion} with the picture before the alignment, in the pixels of the root view,
+     * and {@link #usableRegion} with the room the picture may use.
+     */
+    private static void resolveUnalignedPicture(View view, View root, int displayW, int displayH,
+                                                int viewW, int viewH, @Nullable View surface, float videoAR,
+                                                VideoScaleMode mode, @Nullable ScaleOwner owner) {
+        if (mode == VideoScaleMode.CUSTOM) {
+            resolveCustomPicture(root, displayW, displayH, videoAR);
+            return;
+        }
+
+        resolveUsableRegion(root, displayW, displayH);
+        getUnscaledRootLocation(view, root);
+        readNativeTransform(view, owner);
+        resolveNativePicture(view, surface, videoAR, viewW, viewH);
+    }
+
+    /**
+     * Where the app shows the picture: the video fitted into the area it gave the video surface, which
+     * pinch zoom resizes, moved by the transform it gave the player.
+     */
+    private static void resolveNativePicture(View view, @Nullable View surface, float videoAR,
+                                             int viewW, int viewH) {
+        nativeBounds.set(0f, 0f, viewW, viewH);
+        if (surface != null && isDescendantOf(view, surface) && surface.getWidth() > 0 && surface.getHeight() > 0) {
+            surfaceBounds.set(0, 0, surface.getWidth(), surface.getHeight());
+            ((ViewGroup) view).offsetDescendantRectToMyCoords(surface, surfaceBounds);
+            nativeBounds.set(surfaceBounds.left, surfaceBounds.top, surfaceBounds.right, surfaceBounds.bottom);
+        }
+        VideoScaleGeometry.fit(nativeBounds, videoAR, pictureRegion);
+
+        final float pivotX = view.getPivotX();
+        final float pivotY = view.getPivotY();
+        pictureRegion.set(
+                toRoot(rootPoint[0], pivotX, pictureRegion.left, nativeTransform[0], nativeTransform[2]),
+                toRoot(rootPoint[1], pivotY, pictureRegion.top, nativeTransform[1], nativeTransform[3]),
+                toRoot(rootPoint[0], pivotX, pictureRegion.right, nativeTransform[0], nativeTransform[2]),
+                toRoot(rootPoint[1], pivotY, pictureRegion.bottom, nativeTransform[1], nativeTransform[3]));
+    }
+
+    private static float toRoot(float origin, float pivot, float coordinate, float scale, float translation) {
+        return origin + pivot + (coordinate - pivot) * scale + translation;
+    }
+
+    private static void readNativeTransform(View view, @Nullable ScaleOwner owner) {
+        if (owner != null) {
+            owner.readNativeTransform(view, nativeTransform);
+            return;
+        }
+
+        nativeTransform[0] = view.getScaleX();
+        nativeTransform[1] = view.getScaleY();
+        nativeTransform[2] = view.getTranslationX();
+        nativeTransform[3] = view.getTranslationY();
+    }
+
+    private static boolean isDescendantOf(View ancestor, View view) {
+        if (!(ancestor instanceof ViewGroup)) {
+            return false;
+        }
+
+        for (ViewParent parent = view.getParent(); parent != null; parent = parent.getParent()) {
+            if (parent == ancestor) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -334,10 +479,49 @@ public class FullscreenVideoScalePatch {
         return (target * percentRange + width) * percentRange + height;
     }
 
-    private static float getVideoAspectRatio(View view, int viewW, int viewH) {
-        View child = findDirectVideoSurface(view);
-        if (child != null && child != view && child.getWidth() > 8 && child.getHeight() > 8) {
-            float childAR = child.getWidth() / (float) child.getHeight();
+    /**
+     * Must be called on the main thread.
+     *
+     * @return If the video leaves free space above and below it that the alignment can move it in. It is
+     * worked out from where the app draws the video, so the alignment that is set does not change it.
+     */
+    public static boolean hasVerticalAlignmentSpace() {
+        try {
+            final VideoScaleMode mode = Settings.FULLSCREEN_VIDEO_SCALE.get();
+            final View view = supportsAlignment(mode) ? resolvePlayerView() : null;
+            if (view == null || !view.isAttachedToWindow()) {
+                return false;
+            }
+
+            final View root = view.getRootView();
+            final int displayW = root.getWidth();
+            final int displayH = root.getHeight();
+            final int viewW = view.getWidth();
+            final int viewH = view.getHeight();
+            if (displayW <= 0 || displayH <= 0 || viewW <= 0 || viewH <= 0) {
+                return false;
+            }
+
+            final View surface = findDirectVideoSurface(view);
+            final float videoAR = getVideoAspectRatio(view, surface, viewW, viewH);
+            final ScaleOwner owner = activeScale;
+            resolveUnalignedPicture(view, root, displayW, displayH, viewW, viewH, surface, videoAR, mode,
+                    owner != null && owner.targetRef.get() == view ? owner : null);
+
+            final float up = -VideoScaleGeometry.verticalShift(usableRegion, displayH, pictureRegion,
+                    VideoVerticalAlignment.TOP.direction);
+            final float down = VideoScaleGeometry.verticalShift(usableRegion, displayH, pictureRegion,
+                    VideoVerticalAlignment.BOTTOM.direction);
+            return Math.max(up, down) > Utils.dipToPixels(MIN_ALIGNMENT_SPACE_DIP);
+        } catch (Exception ex) {
+            Logger.printException(() -> "hasVerticalAlignmentSpace failure", ex);
+            return false;
+        }
+    }
+
+    private static float getVideoAspectRatio(View view, @Nullable View surface, int viewW, int viewH) {
+        if (surface != null && surface != view && surface.getWidth() > 8 && surface.getHeight() > 8) {
+            float childAR = surface.getWidth() / (float) surface.getHeight();
             float parentAR = viewW / (float) viewH;
             if (Math.abs(childAR - parentAR) > 0.02f) {
                 return childAR;
@@ -397,9 +581,33 @@ public class FullscreenVideoScalePatch {
      * @see <a href="https://github.com/MorpheApp/morphe-patches/issues/2652">#2652</a>
      */
     private static VideoScaleMode getActiveMode() {
-        return PlayerType.getCurrent() == PlayerType.WATCH_WHILE_FULLSCREEN
-                ? Settings.FULLSCREEN_VIDEO_SCALE.get()
-                : VideoScaleMode.DEFAULT;
+        return isFullscreen() ? Settings.FULLSCREEN_VIDEO_SCALE.get() : VideoScaleMode.DEFAULT;
+    }
+
+    private static boolean isFullscreen() {
+        return PlayerType.getCurrent() == PlayerType.WATCH_WHILE_FULLSCREEN;
+    }
+
+    /**
+     * Stretch and Zoom fill the window, so they leave no free space for the alignment. This is the same
+     * choice as the availability of the alignment setting.
+     */
+    private static boolean supportsAlignment(VideoScaleMode mode) {
+        return mode == VideoScaleMode.DEFAULT || mode == VideoScaleMode.CUSTOM;
+    }
+
+    private static int getActiveAlignmentDirection(VideoScaleMode activeMode) {
+        if (!isFullscreen() || !supportsAlignment(activeMode)) {
+            return 0;
+        }
+        return Settings.FULLSCREEN_VIDEO_ALIGNMENT.get().direction;
+    }
+
+    /**
+     * @return If the app draws the video as it does without this patch, so it must not own the player.
+     */
+    private static boolean isUntouched(VideoScaleMode activeMode) {
+        return activeMode == VideoScaleMode.DEFAULT && getActiveAlignmentDirection(activeMode) == 0;
     }
 
     @Nullable
@@ -561,6 +769,10 @@ public class FullscreenVideoScalePatch {
             float yTranslation = displayY - rootPoint[1] - contentY
                     - (contentY - view.getPivotY()) * (yScale - 1f);
 
+            write(view, xScale, yScale, xTranslation, yTranslation);
+        }
+
+        void write(View view, float xScale, float yScale, float xTranslation, float yTranslation) {
             if (scaleX.update(view.getScaleX(), xScale)) {
                 view.setScaleX(xScale);
             }
@@ -573,6 +785,17 @@ public class FullscreenVideoScalePatch {
             if (translationY.update(view.getTranslationY(), yTranslation)) {
                 view.setTranslationY(yTranslation);
             }
+        }
+
+        /**
+         * Fills {@code out} with the scale and the translation of the app: what is on the view, unless the owner
+         * wrote it, and then what the view had before.
+         */
+        void readNativeTransform(View view, float[] out) {
+            out[0] = scaleX.nativeValue(view.getScaleX());
+            out[1] = scaleY.nativeValue(view.getScaleY());
+            out[2] = translationX.nativeValue(view.getTranslationX());
+            out[3] = translationY.nativeValue(view.getTranslationY());
         }
 
         void disableClipping(View target) {
@@ -640,6 +863,10 @@ public class FullscreenVideoScalePatch {
             }
             applied = next;
             return current != next;
+        }
+
+        float nativeValue(float current) {
+            return current != applied ? current : original;
         }
 
         boolean canRestore(float current) {

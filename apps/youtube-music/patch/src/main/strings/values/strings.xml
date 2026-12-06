@@ -110,6 +110,8 @@
     <string name="jam_queue_sharing">Jam queue sharing</string>
     <string name="jam_queue_sharing_description">Shares the host queue and playback controls through an authenticated Jam bridge. Root installation is not supported.</string>
     <string name="jam_queue_sharing_section">Jam queue sharing</string>
+    <string name="smart_shuffle">Smart Shuffle</string>
+    <string name="smart_shuffle_description">Long press playlist-header Shuffle to mix suggested songs into shuffled playlist playback. Suggestions can be kept or dismissed from the queue.</string>
     <string name="lyrics_section_display">Display</string>
     <string name="lyrics_section_filters">Filters</string>
     <string name="lyrics_section_panel">Panel</string>

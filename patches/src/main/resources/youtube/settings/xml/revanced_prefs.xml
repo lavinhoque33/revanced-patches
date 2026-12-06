@@ -130,6 +130,15 @@
                     android:key="morphe_ghost_play_auto_search"
                     android:title="@string/morphe_ghost_play_auto_search_title"
                     android:summary="@string/morphe_ghost_play_auto_search_summary" />
+                <app.morphe.extension.shared.settings.preference.CustomDialogListPreference
+                    android:key="morphe_ghost_play_external_links"
+                    android:title="@string/morphe_ghost_play_external_links_title"
+                    android:entries="@array/morphe_ghost_play_external_links_entries"
+                    android:entryValues="@array/morphe_ghost_play_external_links_entry_values" />
+                <app.morphe.extension.youtube.settings.preference.GhostShareLinksPreference
+                    android:key="morphe_ghost_play_external_links_share"
+                    android:title="@string/morphe_ghost_play_external_links_share_title"
+                    android:summary="@string/morphe_ghost_play_external_links_share_summary" />
             </PreferenceCategory>
             <PreferenceCategory
                 android:title="@string/morphe_ghost_play_cat_history_title"
@@ -775,6 +784,11 @@
             android:title="@string/morphe_playlist_long_press_drag_title"
             android:summary="@string/morphe_playlist_long_press_drag_summary" />SETTINGS: PLAYLIST_LONG_PRESS_DRAG -->
 
+        <!-- SETTINGS: PLAYLIST_RESTORE_OLD_BUTTON
+        <SwitchPreference android:key="morphe_restore_old_playlist_button"
+            android:title="@string/morphe_restore_old_playlist_button_title"
+            android:summary="@string/morphe_restore_old_playlist_button_summary" />SETTINGS: PLAYLIST_RESTORE_OLD_BUTTON -->
+
     <!-- PREFERENCE_SCREEN: FEED
     </PreferenceScreen>PREFERENCE_SCREEN: FEED -->
 
@@ -997,6 +1011,7 @@
             <SwitchPreference android:title="@string/revanced_hide_comments_menu_button_title" android:key="revanced_hide_comments_menu_button" android:summaryOn="@string/revanced_hide_comments_menu_button_summary_on" android:summaryOff="@string/revanced_hide_comments_menu_button_summary_off" />
             <SwitchPreference android:title="@string/revanced_hide_comments_translate_button_title" android:key="revanced_hide_comments_translate_button" android:summaryOn="@string/revanced_hide_comments_translate_button_summary_on" android:summaryOff="@string/revanced_hide_comments_translate_button_summary_off" />
             <SwitchPreference android:title="@string/revanced_hide_comments_zero_state_title" android:key="revanced_hide_comments_zero_state" android:summaryOn="@string/revanced_hide_comments_zero_state_summary_on" android:summaryOff="@string/revanced_hide_comments_zero_state_summary_off" />
+            <SwitchPreference android:title="@string/morphe_hide_comments_visit_the_community_section_title" android:key="morphe_hide_comments_visit_the_community_section" android:summaryOn="@string/morphe_hide_comments_visit_the_community_section_summary_on" android:summaryOff="@string/morphe_hide_comments_visit_the_community_section_summary_off" />
             <SwitchPreference android:title="@string/revanced_minimal_comments_button_title" android:key="revanced_minimal_comments_button" android:summaryOn="@string/revanced_minimal_comments_button_summary_on" android:summaryOff="@string/revanced_minimal_comments_button_summary_off" />
             <SwitchPreference android:title="@string/revanced_sanitize_comments_category_bar_title" android:key="revanced_sanitize_comments_category_bar" android:summaryOn="@string/revanced_sanitize_comments_category_bar_summary_on" android:summaryOff="@string/revanced_sanitize_comments_category_bar_summary_off" />SETTINGS: HIDE_COMMENTS_COMPONENTS -->
 
@@ -1469,6 +1484,9 @@
 
         <!-- SETTINGS: SKIP_LIVE_SHORTS
         <SwitchPreference android:title="@string/morphe_skip_live_shorts_title" android:key="morphe_skip_live_shorts" android:summary="@string/morphe_skip_live_shorts_summary" />SETTINGS: SKIP_LIVE_SHORTS -->
+
+        <!-- SETTINGS: ENABLE_SHORTS_INCOGNITO_SCROLLING
+        <SwitchPreference android:title="@string/morphe_enable_shorts_incognito_scrolling_title" android:key="morphe_enable_shorts_incognito_scrolling" android:summary="@string/morphe_enable_shorts_incognito_scrolling_summary" />SETTINGS: ENABLE_SHORTS_INCOGNITO_SCROLLING -->
 
         <!-- SETTINGS: SHORTS_COMPONENTS
         <SwitchPreference android:title="@string/revanced_hide_shorts_floating_button_title" android:key="revanced_hide_shorts_floating_button" android:summaryOn="@string/revanced_hide_shorts_floating_button_summary_on" android:summaryOff="@string/revanced_hide_shorts_floating_button_summary_off" />

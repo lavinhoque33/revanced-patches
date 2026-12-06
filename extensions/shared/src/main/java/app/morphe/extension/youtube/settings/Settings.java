@@ -2,6 +2,7 @@ package app.morphe.extension.youtube.settings;
 
 import app.morphe.extension.youtube.patches.components.LayoutComponentsFilter.PostButtonsLayout;
 import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
+import app.morphe.extension.youtube.patches.ghostplay.GhostExternalLinks;
 import app.morphe.extension.youtube.patches.overlaybutton.OverlayButtonsLayout.BottomMargin;
 import app.morphe.extension.youtube.patches.overlaybutton.OverlayIconDrawable.IconType;
 import app.morphe.extension.youtube.settings.icons.RvxSettingsIcon;
@@ -229,6 +230,16 @@ public class Settings extends SharedYouTubeSettings {
      */
     private static final BooleanSetting AUTO_CAPTIONS_STYLE_MIGRATED = new BooleanSetting(
             "revanced_auto_captions_style_migrated",
+            FALSE,
+            false,
+            false
+    );
+    /**
+     * Ensures the 'Visit the Community' section of the comments, which followed the community posts before it
+     * got its own switch, is migrated only once and a later choice of the user is kept.
+     */
+    static final BooleanSetting COMMENTS_VISIT_THE_COMMUNITY_MIGRATED = new BooleanSetting(
+            "morphe_comments_visit_the_community_migrated",
             FALSE,
             false,
             false
@@ -504,6 +515,10 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_ghost_play_auto_shorts", FALSE, parent(GHOST_PLAY_ENABLED));
     public static final BooleanSetting GHOST_PLAY_AUTO_SEARCH =
             new BooleanSetting("morphe_ghost_play_auto_search", FALSE, parent(GHOST_PLAY_ENABLED));
+    public static final EnumSetting<GhostExternalLinks.Mode> GHOST_PLAY_EXTERNAL_LINKS = new EnumSetting<>(
+            "morphe_ghost_play_external_links", GhostExternalLinks.Mode.NORMAL, parent(GHOST_PLAY_ENABLED));
+    public static final BooleanSetting GHOST_PLAY_EXTERNAL_LINKS_SHARE =
+            new BooleanSetting("morphe_ghost_play_external_links_share", FALSE, parent(GHOST_PLAY_ENABLED));
     public static final BooleanSetting GHOST_PLAY_LOCAL_HISTORY =
             new BooleanSetting("morphe_ghost_play_local_history", FALSE, parent(GHOST_PLAY_ENABLED));
     public static final IntegerSetting GHOST_PLAY_HISTORY_LIMIT = new IntegerSetting(
@@ -874,6 +889,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_COMMENTS_MENU_BUTTON = new BooleanSetting("revanced_hide_comments_menu_button", FALSE);
     public static final BooleanSetting HIDE_COMMENTS_TRANSLATE_BUTTON = new BooleanSetting("revanced_hide_comments_translate_button", FALSE);
     public static final BooleanSetting HIDE_COMMENTS_ZERO_STATE = new BooleanSetting("revanced_hide_comments_zero_state", FALSE);
+    public static final BooleanSetting HIDE_COMMENTS_VISIT_THE_COMMUNITY_SECTION =
+            new BooleanSetting("morphe_hide_comments_visit_the_community_section", FALSE);
     public static final BooleanSetting MINIMAL_COMMENTS_BUTTON = new BooleanSetting("revanced_minimal_comments_button", FALSE);
     public static final BooleanSetting HIDE_COMMENTS_THANKS_BUTTON = new BooleanSetting("revanced_hide_comments_thanks_button", FALSE, true);
     public static final BooleanSetting SANITIZE_COMMENTS_CATEGORY_BAR = new BooleanSetting("revanced_sanitize_comments_category_bar", FALSE);
@@ -1161,6 +1178,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SHORTS_AUTOPLAY_BACKGROUND = new BooleanSetting("revanced_shorts_autoplay_background", TRUE);
     public static final EnumSetting<ShortsPlayerType> SHORTS_PLAYER_TYPE = new EnumSetting<>("revanced_shorts_player_type", ShortsPlayerType.SHORTS_PLAYER);
     public static final BooleanSetting SKIP_LIVE_SHORTS = new BooleanSetting("morphe_skip_live_shorts", FALSE);
+    public static final BooleanSetting ENABLE_SHORTS_INCOGNITO_SCROLLING =
+            new BooleanSetting("morphe_enable_shorts_incognito_scrolling", FALSE, true);
     public static final BooleanSetting HIDE_SHORTS_DIMMING =
             new BooleanSetting("revanced_hide_shorts_dimming", FALSE);
     public static final IntegerSetting SHORTS_OVERLAY_OPACITY =
@@ -1253,6 +1272,8 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_playlist_hide_removal_snackbar", FALSE);
     public static final BooleanSetting PLAYLIST_LONG_PRESS_DRAG =
             new BooleanSetting("morphe_playlist_long_press_drag", FALSE);
+    public static final BooleanSetting RESTORE_OLD_PLAYLIST_BUTTON =
+            new BooleanSetting("morphe_restore_old_playlist_button", FALSE, true);
 
     public static final BooleanSetting SAVE_TO_WATCH_LATER_BUTTON = new BooleanSetting("morphe_save_to_watch_later_button", FALSE);
     public static final BooleanSetting SWAP_SAVE_AND_QUEUE_ACTIONS = new BooleanSetting("morphe_swap_save_and_queue_actions", TRUE, true, parent(SAVE_TO_WATCH_LATER_BUTTON));
@@ -1435,7 +1456,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final StringSetting REMEMBER_LIVESTREAM_POSITION_TIMES = new StringSetting("morphe_remember_livestream_position_times", "", false, false);
     public static final BooleanSetting RESTORE_CAST_PLAY_QUEUE =
             new BooleanSetting("morphe_restore_cast_play_queue", FALSE);
-    public static final IntegerSetting VIDEO_DELAY = new IntegerSetting("morphe_video_delay", 0, new SliderConfig(0, 5000, 25, "ms"));
+    public static final IntegerSetting VIDEO_DELAY =
+            new IntegerSetting("morphe_video_delay", 0, new SliderConfig(-5000, 5000, 25, "ms"));
     public static final BooleanSetting VIDEO_DELAY_BLUETOOTH_ONLY = new BooleanSetting("morphe_video_delay_bluetooth_only", TRUE);
     public static final BooleanSetting ADVANCED_VIDEO_QUALITY_MENU = new BooleanSetting("revanced_advanced_video_quality_menu", TRUE, true);
     public static final BooleanSetting ADVANCED_VIDEO_QUALITY_MENU_TYPE = new BooleanSetting("revanced_advanced_video_quality_menu_type", TRUE, true, parent(ADVANCED_VIDEO_QUALITY_MENU));
@@ -1594,6 +1616,28 @@ public class Settings extends SharedYouTubeSettings {
     private static final FloatSetting DEPRECATED_SB_CATEGORY_PREVIEW_OPACITY = new FloatSetting("sb_preview_opacity", 0.8f, false, false);
     private static final FloatSetting DEPRECATED_SB_CATEGORY_FILLER_OPACITY = new FloatSetting("sb_filler_opacity", 0.8f, false, false);
     private static final FloatSetting DEPRECATED_SB_CATEGORY_MUSIC_OFFTOPIC_OPACITY = new FloatSetting("sb_music_offtopic_opacity", 0.8f, false, false);
+
+    /**
+     * Whether the 'Visit the Community' section of the comments was hidden in every place a video is
+     * watched from. It followed the community posts of the Home feed and related videos, except when the
+     * Subscriptions tab was selected. Only a user who hid the posts in both is migrated, as the
+     * Home switch is on by default and a default is not told apart from a choice.
+     */
+    static boolean wasVisitTheCommunityHiddenEverywhere(boolean hiddenInHomeAndRelated, boolean hiddenInSubscriptions) {
+        return hiddenInHomeAndRelated && hiddenInSubscriptions;
+    }
+
+    static void migrateCommentsVisitTheCommunity() {
+        if (COMMENTS_VISIT_THE_COMMUNITY_MIGRATED.get()) {
+            return;
+        }
+
+        if (wasVisitTheCommunityHiddenEverywhere(
+                HIDE_COMMUNITY_POSTS_HOME_RELATED_VIDEOS.get(), HIDE_COMMUNITY_POSTS_SUBSCRIPTIONS.get())) {
+            HIDE_COMMENTS_VISIT_THE_COMMUNITY_SECTION.save(TRUE);
+        }
+        COMMENTS_VISIT_THE_COMMUNITY_MIGRATED.save(TRUE);
+    }
 
     /**
      * Converts the former independent gesture switches to the four edge actions once.
@@ -1848,6 +1892,9 @@ public class Settings extends SharedYouTubeSettings {
             }
             AUTO_CAPTIONS_STYLE_MIGRATED.save(TRUE);
         }
+
+        // The section got its own switch, which keeps it hidden for a user who hid it with the community posts.
+        migrateCommentsVisitTheCommunity();
 
         // Migrate old open Shorts in regular player to new Shorts player type.
         final String oldOpenShortsInRegularPlayerKey = "revanced_open_shorts_in_regular_player";

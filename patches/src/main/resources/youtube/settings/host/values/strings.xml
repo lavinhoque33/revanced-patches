@@ -454,6 +454,9 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_off">Live chat scroll to bottom button is shown</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_on">Live chat scroll to bottom button is hidden</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_title">Hide live chat scroll to bottom button</string>
+    <string name="morphe_hide_comments_visit_the_community_section_summary_off">\'Visit the Community\' section is shown in comments</string>
+    <string name="morphe_hide_comments_visit_the_community_section_summary_on">\'Visit the Community\' section is hidden in comments</string>
+    <string name="morphe_hide_comments_visit_the_community_section_title">Hide \'Visit the Community\' section</string>
     <string name="morphe_hide_courses_menu_title">Hide Courses menu</string>
     <string name="morphe_hide_explore_button_title">Hide Explore button</string>
     <string name="morphe_hide_fashion_menu_title">Hide \'Fashion &amp; Beauty\' menu</string>
@@ -774,6 +777,9 @@ Not used while Unlock queue or Premium-style queue is on"</string>
     <string name="morphe_shorts_icon_style_title">Shorts icon style</string>
     <string name="morphe_skip_live_shorts_summary">Skips live streams that appear in the Shorts feed</string>
     <string name="morphe_skip_live_shorts_title">Skip live Shorts</string>
+    <string name="morphe_enable_shorts_incognito_scrolling_summary">Shows more Shorts while incognito without
+        using your watch history. Shorts ads may still appear even with Hide video ads on</string>
+    <string name="morphe_enable_shorts_incognito_scrolling_title">Enable scrolling in incognito</string>
     <string name="morphe_settings_new_indicator_days_summary">Maximum number of days new settings and options are highlighted. Dots fade after viewing</string>
     <string name="morphe_settings_new_indicator_days_title">Highlight new settings</string>
     <string name="morphe_shorts_download_flyout_title">Download</string>
@@ -929,7 +935,7 @@ If you are a YouTube Premium user, this setting may not be required"</string>
     <string name="morphe_video_delay_button_overlay_summary">Tap and hold to reset the delay to 0 ms</string>
     <string name="morphe_video_delay_button_overlay_title">Show Video delay button</string>
     <string name="morphe_video_delay_dialog_input_hint">Delay in milliseconds</string>
-    <string name="morphe_video_delay_summary">Delays the video to keep it in sync with laggy audio, such as Bluetooth headphones (0-5000 ms)</string>
+    <string name="morphe_video_delay_summary">Delays the video to keep it in sync with laggy audio, such as Bluetooth headphones. A negative value plays the video earlier (-5000 to 5000 ms)</string>
     <string name="morphe_video_delay_title">Video delay</string>
     <string name="morphe_video_effect_title">Video effect</string>
     <string name="morphe_video_effect_entry_none">Off</string>
@@ -1032,6 +1038,8 @@ Tap here to open OpenRouter.ai"</string>
     <string name="morphe_playlist_hide_removal_snackbar_summary">The confirmation is not shown after a video is removed from a playlist</string>
     <string name="morphe_playlist_long_press_drag_title">Long press to reorder playlist videos</string>
     <string name="morphe_playlist_long_press_drag_summary">Touch and hold a video of your playlist to drag it to a new position</string>
+    <string name="morphe_restore_old_playlist_button_title">Restore old playlist button</string>
+    <string name="morphe_restore_old_playlist_button_summary">The bar with the next video opens the playlist below the player, instead of the round button</string>
     <string name="revanced_advanced_video_quality_menu_summary_off">Advanced video quality menu is not shown</string>
     <string name="revanced_advanced_video_quality_menu_summary_on">Advanced video quality menu is shown</string>
     <string name="revanced_advanced_video_quality_menu_title">Show advanced video quality menu</string>
@@ -4010,7 +4018,7 @@ Authorization is required to request translation with live voices for videos tha
     <string name="morphe_ghost_play_enabled_title">Enable Ghost mode</string>
     <string name="morphe_ghost_play_enabled_summary">Make Ghost mode available. You stay signed in for other actions</string>
     <string name="morphe_ghost_play_mode_active_title">Ghost mode active</string>
-    <string name="morphe_ghost_play_mode_active_summary">Use Ghost mode for videos you watch in this session</string>
+    <string name="morphe_ghost_play_mode_active_summary">Use Ghost mode for videos you watch in this session. Searches are not saved to your account\'s search history</string>
     <string name="morphe_ghost_play_persist_mode_title">Remember Ghost mode across restarts</string>
     <string name="morphe_ghost_play_persist_mode_summary">Keep the session switch on when you reopen YouTube</string>
     <string name="morphe_ghost_play_toolbar_button_title">Show Ghost mode in the toolbar</string>
@@ -4025,6 +4033,20 @@ Authorization is required to request translation with live voices for videos tha
     <string name="morphe_ghost_play_auto_shorts_summary">Automatically use Ghost mode when watching Shorts</string>
     <string name="morphe_ghost_play_auto_search_title">Use Ghost mode for search results</string>
     <string name="morphe_ghost_play_auto_search_summary">Automatically use Ghost mode for videos opened from search</string>
+    <string name="morphe_ghost_play_external_links_title">Videos opened from other apps</string>
+    <string name="morphe_ghost_play_external_links_entry_normal">Open normally</string>
+    <string name="morphe_ghost_play_external_links_entry_ask">Ask every time</string>
+    <string name="morphe_ghost_play_external_links_entry_ghost">Always open in Ghost mode</string>
+    <string name="morphe_ghost_play_external_links_open_ghost">Open in Ghost mode</string>
+    <string name="morphe_ghost_play_external_links_open_ghost_hint">Does not affect watch history or recommendations</string>
+    <string name="morphe_ghost_play_external_links_open_normally_hint">Saved to your watch history as usual</string>
+    <string name="morphe_ghost_play_external_links_remember">Remember my choice</string>
+    <string name="morphe_ghost_play_external_links_remembered_toast">Saved. You can change this in the Ghost mode settings</string>
+    <string name="morphe_ghost_play_external_links_no_details">Could not load the video details</string>
+    <string name="morphe_ghost_play_external_links_share_title">Add to the share menu</string>
+    <string name="morphe_ghost_play_external_links_share_summary">Open a YouTube link that you share from another app with the choice above</string>
+    <string name="morphe_ghost_play_share_label">Open YouTube link</string>
+    <string name="morphe_ghost_play_share_no_link_toast">No YouTube link found in the shared text</string>
     <string name="morphe_ghost_play_manage_channels_title">Auto-ghost channels</string>
     <string name="morphe_ghost_play_manage_channels_summary">Choose channels whose videos always play in Ghost mode</string>
     <string name="morphe_ghost_play_manage_channels_summary_count">%d channels configured — tap to search, inspect, or remove</string>

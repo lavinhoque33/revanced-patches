@@ -2995,7 +2995,7 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="revanced_vot_target_language_title">翻訳先の言語</string>
     <string name="revanced_vot_time_sec">%d 秒</string>
     <string name="revanced_vot_translation_volume_summary">翻訳される音声トラックの音量です (0 ~ 100)。\nデフォルト値: 100</string>
-    <string name="revanced_vot_translation_volume_title">翻訳の音量</string>
+    <string name="revanced_vot_translation_volume_title">吹き替えの音量</string>
     <string name="revanced_vot_unavailable_live">ライブ配信では翻訳は利用できません</string>
     <string name="revanced_vot_unavailable_same_language">動画の音声はすでに翻訳先の言語になっています</string>
     <string name="revanced_vot_unavailable_too_long">動画が長すぎるため翻訳できません (最大 4 時間)。</string>
@@ -3444,6 +3444,8 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_title">ライブチャットの最下部に移動するボタンを非表示</string>
     <string name="morphe_hide_get_premium_button_summary_off">[マイページ] タブの上部にある [Premium を購入] ボタンを非表示にし、[チャンネルを表示] ボタンを横幅いっぱいに表示します。</string>
     <string name="morphe_hide_get_premium_button_summary_on">[マイページ] タブの上部にある [Premium を購入] ボタンを非表示にし、[チャンネルを表示] ボタンを横幅いっぱいに表示します。</string>
+    <string name="morphe_hide_members_only_videos_summary">フィード、チャンネル ページ、関連動画に表示される「メンバー限定」バッジが付いた動画と、チャンネル ページのフィルタバーにある「メンバー限定」チップを非表示にします。</string>
+    <string name="morphe_hide_members_only_videos_title">「メンバー限定」動画を非表示</string>
     <string name="morphe_navigation_bar_glass_size_bottom_spacing">下部の余白</string>
     <string name="revanced_override_video_download_button_queue_manager_title">キューマネージャー (ダウンロード操作)</string>
     <string name="revanced_overlay_button_external_downloader_title">ダウンロードボタンを表示</string>

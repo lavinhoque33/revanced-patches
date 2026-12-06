@@ -134,6 +134,10 @@ val seekbarComponentsPatch = bytecodePatch(
             )
         }
 
+        if (installSmoothSeekbar()) {
+            settingArray += "SETTINGS: SMOOTH_SEEKBAR"
+        }
+
         // region patch for enable seekbar tapping patch
 
         if (is_21_04_or_greater) {

@@ -1136,6 +1136,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting ENABLE_SEEKBAR_TAPPING = new BooleanSetting("revanced_enable_seekbar_tapping", TRUE);
     public static final BooleanSetting DISABLE_PRECISE_SEEKING_GESTURE =
             new BooleanSetting("revanced_disable_precise_seeking_gesture", FALSE);
+    public static final BooleanSetting SMOOTH_SEEKBAR = new BooleanSetting("morphe_smooth_seekbar", FALSE);
     public static final BooleanSetting HIDE_SEEKBAR_CHAPTER_LABEL = new BooleanSetting("revanced_hide_seekbar_chapter_label", FALSE, true);
     public static final BooleanSetting HIDE_CHAPTERS_BUTTON =
             new BooleanSetting("morphe_hide_chapters_button", FALSE, true);

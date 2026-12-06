@@ -1235,6 +1235,13 @@
                 android:summaryOn="@string/revanced_disable_precise_seeking_gesture_summary_on"
                 android:summaryOff="@string/revanced_disable_precise_seeking_gesture_summary_off" />SETTINGS: DISABLE_PRECISE_SEEKING_GESTURE -->
 
+            <!-- SETTINGS: SMOOTH_SEEKBAR
+            <SwitchPreference
+                android:key="morphe_smooth_seekbar"
+                android:title="@string/morphe_smooth_seekbar_title"
+                android:summaryOn="@string/morphe_smooth_seekbar_summary_on"
+                android:summaryOff="@string/morphe_smooth_seekbar_summary_off" />SETTINGS: SMOOTH_SEEKBAR -->
+
             <!-- SETTINGS: SEEKBAR_COMPONENTS
             <SwitchPreference android:title="@string/morphe_fullscreen_large_seekbar_title" android:key="morphe_fullscreen_large_seekbar" />
             <SwitchPreference android:title="@string/revanced_enable_seekbar_tapping_title" android:key="revanced_enable_seekbar_tapping" android:summaryOn="@string/revanced_enable_seekbar_tapping_summary_on" android:summaryOff="@string/revanced_enable_seekbar_tapping_summary_off" />

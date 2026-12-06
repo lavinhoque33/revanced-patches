@@ -1124,6 +1124,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_hide_videos_by_duration_minimum" to "revanced_hide_video_view_counts_less_than",
     "morphe_hide_videos_by_duration_search" to "revanced_hide_video_by_view_counts_search",
     "morphe_hide_videos_by_duration_subscriptions" to "revanced_hide_video_by_view_counts_subscriptions",
+    "morphe_smooth_seekbar" to "revanced_preference_screen_seekbar",
     "morphe_light_theme_custom_color" to "morphe_light_theme",
     "morphe_live_chat_translate" to "live_chat_key",
     "morphe_live_chat_translate_bold" to "morphe_custom_branding_name",

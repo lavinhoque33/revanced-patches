@@ -16,6 +16,7 @@ import java.util.function.LongPredicate;
 import java.util.function.Supplier;
 
 import app.morphe.extension.music.settings.MusicSettingsStrings;
+import app.reseam.runtime.Export;
 
 /** Projects subtitles only at the platform publication boundary, after native queue/control construction. */
 public final class SmartShuffleAuto {
@@ -29,6 +30,7 @@ public final class SmartShuffleAuto {
     private SmartShuffleAuto() {}
 
     /** Installed instead of the native framework setQueue call; its raw queue remains untouched. */
+    @Export
     public static void publish(MediaSession target, List<MediaSession.QueueItem> queue) {
         long publication;
         synchronized (SmartShuffleAuto.class) {

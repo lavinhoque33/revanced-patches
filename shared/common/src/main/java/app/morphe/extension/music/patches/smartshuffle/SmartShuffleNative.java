@@ -25,6 +25,7 @@ import java.util.function.Consumer;
 
 import app.morphe.extension.music.patches.jam.YouTubeMusicBridge.QueueAccess;
 import app.morphe.extension.music.patches.jam.YouTubeMusicBridge.MetadataAccess;
+import app.morphe.extension.music.patches.utils.queue.IsolatedMenuLookup;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.reseam.runtime.Export;
@@ -45,6 +46,7 @@ public final class SmartShuffleNative {
     }
 
     public interface Access extends QueueAccess {
+        /** Looks up the one video of [command], which [videoIds] holds, without queueing it. */
         Future<?> smartResolve(byte[] command, List<String> videoIds);
         void smartInsert(Object response, int index);
         String smartPlaylistId(Object item);
@@ -96,9 +98,8 @@ public final class SmartShuffleNative {
         dispatcher = new WeakReference<>(access);
     }
 
-    /** Called by the patched resolver just before the metadata-only lookup runs, so a trace proves that path. */
-    @Export
-    public static void isolatedResolve(List<String> videoIds) {
+    /** Called just before the metadata-only lookup runs, so a trace proves that path. */
+    private static void isolatedResolve(List<String> videoIds) {
         Logger.printDebug(() -> "SmartShuffle: isolated resolve v=" + String.join(",", videoIds));
     }
 
@@ -213,7 +214,9 @@ public final class SmartShuffleNative {
                 Logger.printDebug(() -> "Smart Shuffle native resolve requested generation=" + generation
                         + " cancellation=" + cancellation + " anchor=" + anchorOccurrenceId
                         + " targetIndex=" + (index + 1) + " videos=" + requested);
-                future = current.smartResolve(playNext(requested.get(0)), requested);
+                byte[] command = playNext(requested.get(0));
+                isolatedResolve(requested);
+                future = IsolatedMenuLookup.isolated(() -> current.smartResolve(command, requested));
                 synchronized (pending) {
                     if (cancellations.get() != cancellation) {
                         future.cancel(false);

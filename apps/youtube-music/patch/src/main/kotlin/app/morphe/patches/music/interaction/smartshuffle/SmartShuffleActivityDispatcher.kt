@@ -123,7 +123,9 @@ private fun activityRoutesAt(
 ): List<SmartActivityDispatcherRoute> {
     val match = activityDispatchMatchAt(code, index, shape) ?: return emptyList()
     val writers = method.writers(match.dispatchIndex, match.receiver) ?: return emptyList()
-    if (writers.fromEntry || writers.indices != listOf(match.castIndex)) return emptyList()
+    // Only the call result and its cast may define the dispatcher register: no later write replaced it.
+    if (writers.fromEntry || writers.indices.isEmpty() ||
+        !writers.indices.all { it == match.castIndex || it == match.castIndex - 1 }) return emptyList()
 
     return peers.filter { it.fieldType == match.provider.definingClass }.map {
         SmartActivityDispatcherRoute(it, match.provider, match.getter, match.dispatch)

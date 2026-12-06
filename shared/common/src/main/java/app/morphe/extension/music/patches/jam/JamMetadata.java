@@ -37,9 +37,13 @@ public final class JamMetadata {
 
     private JamMetadata() {}
 
-    /** Picks the text the native player presenter's setText call writes: the host's, while mirroring. */
+    /** Writes the native label, or the host's while mirroring, without changing the caller's text. */
     @Export
-    public static CharSequence choose(TextView view, CharSequence text) {
+    public static void setText(TextView view, CharSequence text) {
+        view.setText(choose(view, text));
+    }
+
+    private static CharSequence choose(TextView view, CharSequence text) {
         if (!JamUI.enabled()) return text;
 
         Label label = labels.get(view);

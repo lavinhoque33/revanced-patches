@@ -28,6 +28,9 @@ import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.buildInstructions
+import app.reseam.patch.dex.invokeRegisters
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.klass
 import app.reseam.patch.points
 
@@ -187,7 +190,7 @@ private fun PatchRuntime.installNowPlaying(now: NowPlayingAbi, currentItem: Meth
         returnVoid()
     }
 
-    // The native presenter writes its title and artist at several places, some asynchronously.
+    // Replace the invoke itself: the native text register can still hold a live String after setText returns.
     now.textWrites.forEach { method ->
         method.target().points("JamTextWrites:${method.owner}->${method.name}${method.proto}") {
             invokeVirtual {
@@ -195,10 +198,14 @@ private fun PatchRuntime.installNowPlaying(now: NowPlayingAbi, currentItem: Meth
                 params(CHAR_SEQUENCE)
                 returns("V")
             }
-        }.forEach {
-            captureArgumentAs("view", 0).captureArgumentAs("text", 1).before {
-                capture("text").assign(JamMetadata.choose(capture("view"), capture("text")))
-            }
+        }.all.forEach { call ->
+            val registers = checkNotNull(call.instruction.invokeRegisters)
+            val opcode = if (call.instruction.opcode == Opcode.INVOKE_VIRTUAL_RANGE)
+                Opcode.INVOKE_STATIC_RANGE else Opcode.INVOKE_STATIC
+            method.replaceInstruction(
+                call.index,
+                buildInstructions { invoke(opcode, JamMetadata.setText.ref, registers) }.single(),
+            )
         }
     }
 

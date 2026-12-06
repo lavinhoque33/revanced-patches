@@ -161,7 +161,8 @@ internal enum class PatchList(
     ),
     FORCE_ANIMATIONS(
         "Force animations",
-        "Adds an option to always turn on or off the app animations that YouTube can turn off, such as the player transitions."
+        "Adds an option to always turn on or off the app animations that YouTube can turn off, " +
+            "such as the player transitions, and to animate the floating menus."
     ),
     FORCE_ORIGINAL_AUDIO(
         "Force original audio",

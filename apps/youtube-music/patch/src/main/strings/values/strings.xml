@@ -76,9 +76,7 @@
     <string name="disable_quic_protocol">Disable QUIC protocol</string>
     <string name="disable_quic_protocol_description">Adds an option to disable CronetEngine\'s QUIC protocol</string>
     <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_description">Adds an option to show the playing track on your Discord profile.</string>
-    <string name="discord_rich_presence_login">Discord Rich Presence login</string>
-    <string name="discord_rich_presence_login_description">Adds the Discord login and the Discord app visibility that Discord Rich Presence needs. Install builds only; a mount build cannot change the manifest.</string>
+    <string name="discord_rich_presence_description">Shows your Music track on Discord. Install builds only.</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_description">Adds support to download songs and playlists for offline playback in YouTube Music\'s own device files library and player</string>
     <string name="enable_debug_logging">Enable debug logging</string>

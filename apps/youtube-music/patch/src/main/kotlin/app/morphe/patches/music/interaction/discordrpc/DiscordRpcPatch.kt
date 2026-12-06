@@ -5,6 +5,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
+ * Modified by lavinhoque33, 2026-12-05.
  * Written by lavinhoque33, 2026-12-05.
  */
 
@@ -102,34 +103,11 @@ private fun PatchRuntime.reactToSettings() {
     onSummary(DiscordSettings.discordRpcAccount) { returnValue(DiscordAccount.summary()) }
 }
 
-/**
- * Observes the playing track for Discord Rich Presence.
- *
- * The presence can go through the Discord app or through a login of the user, and both need what
- * [discordRpcLoginPatch] adds: the manifest entries and every row of the settings page. A mount build, which does not
- * change the manifest, therefore has no Discord page, and these observers stay inert there while the enable switch
- * keeps its default of off.
- */
+/** Install-only: skip the observers and settings together when the mount engine rolls back the manifest edit. */
 @Suppress("unused")
 val discordRpcPatch = patch(MusicPatchStrings.discordRichPresence) {
     description(MusicPatchStrings.discordRichPresenceDescription)
     dependsOn(sharedExtensionPatch, settingsPatch, videoInformationPatch, morpheOrderPatch)
-    compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
-
-    execute {
-        MediaSessionSetMetadataFingerprintMatch0.hookMediaSessionArgument(DiscordRpcPatch.onSetMetadata)
-        MediaSessionSetPlaybackStateFingerprintMatch0.hookMediaSessionArgument(DiscordRpcPatch.onSetPlaybackState)
-    }
-}
-
-/**
- * Install-only: the mount engine leaves out patches that change the manifest, and with it the Discord page. Adds the
- * login of the Discord account, its redirect, the visibility of the Discord app, and every row of the settings page.
- */
-@Suppress("unused")
-val discordRpcLoginPatch = patch(MusicPatchStrings.discordRichPresenceLogin) {
-    description(MusicPatchStrings.discordRichPresenceLoginDescription)
-    dependsOn(discordRpcPatch)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
 
     settings(musicSettings) { rows.sections() }
@@ -187,5 +165,10 @@ val discordRpcLoginPatch = patch(MusicPatchStrings.discordRichPresenceLogin) {
 
         addDiscordRows()
         reactToSettings()
+    }
+
+    afterDependents {
+        MediaSessionSetMetadataFingerprintMatch0.hookMediaSessionArgument(DiscordRpcPatch.onSetMetadata)
+        MediaSessionSetPlaybackStateFingerprintMatch0.hookMediaSessionArgument(DiscordRpcPatch.onSetPlaybackState)
     }
 }

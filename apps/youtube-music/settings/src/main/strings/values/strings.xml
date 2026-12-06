@@ -750,6 +750,12 @@ Limitations: SponsorBlock segments are not shown in the seekbar"</string>
     <string name="morphe_sb_new_segment_start_is_before_end">"Start must be before the end"</string>
     <string name="morphe_sb_new_segment_title">"New SponsorBlock segment"</string>
     <string name="morphe_settings_save">"Save"</string>
+    <string name="morphe_smart_shuffle_dismiss">"Dismiss"</string>
+    <string name="morphe_smart_shuffle_keep">"Keep"</string>
+    <string name="morphe_smart_shuffle_keep_unavailable">"Save to playlist is unavailable for this song."</string>
+    <string name="morphe_smart_shuffle_off">"Smart Shuffle off. Long press to turn on."</string>
+    <string name="morphe_smart_shuffle_on">"Smart Shuffle on. Long press to turn off."</string>
+    <string name="morphe_smart_shuffle_suggested">"Suggested"</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_signed_in">"Currently signed in to Android VR"</string>
     <string name="morphe_spoof_video_streams_user_dialog_message">"Turning off this setting may cause playback issues"</string>
     <string name="musixmatch_token">Musixmatch Token</string>
@@ -1029,6 +1035,8 @@ Some features may not work properly in the old player layout"</string>
     <string name="settings_shortcut_summary">Show a settings button next to your profile. Tap for YouTube Music settings; touch and hold for RVX settings.</string>
     <string name="show_navigation_settings_button">Show Settings button</string>
     <string name="show_navigation_settings_button_summary">"Adds a Settings button to the end of the navigation bar\nTap it to open the YouTube Music settings, touch and hold it to open the RVX settings"</string>
+    <string name="smart_shuffle_enabled">Smart Shuffle</string>
+    <string name="smart_shuffle_enabled_summary">Long press the playlist Shuffle button to mix suggested songs into shuffled playlist playback</string>
     <string name="spoof_app_version">Spoof app version</string>
     <string name="spoof_app_version_for_lyrics">Spoof app version for lyrics</string>
     <string name="spoof_app_version_for_lyrics_summary">Spoofs the client version used in the lyrics to an older version</string>

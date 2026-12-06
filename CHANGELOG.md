@@ -12,6 +12,14 @@
   menu row can be hidden with **Show Video effect menu** in the player's flyout menu settings. This patch works
   with YouTube 20.51 and newer and is skipped on older versions.
   ([#132](https://github.com/lavinhoque33/revanced-patches/issues/132))
+* **YouTube Music – Video effects:** The **Video effects** patch now also works in YouTube Music, on by default.
+  While a video plays, the player's menu has a new **Video effect** row after **Quality**, and **RVX → Video** has
+  **Video effect** and **Edit video effects** with the same effects, custom GLSL effects and error messages as in
+  YouTube. **Off** restores the original picture, and playing only the audio is not changed. When a video was
+  started without an effect, the effect shows from the next video. The menu row can be hidden with **Show Video
+  effect menu** in **RVX → Video**. This patch works with YouTube Music 9.15 and newer and is skipped on older
+  versions.
+  ([#132](https://github.com/lavinhoque33/revanced-patches/issues/132))
 
 ### Bug Fixes
 

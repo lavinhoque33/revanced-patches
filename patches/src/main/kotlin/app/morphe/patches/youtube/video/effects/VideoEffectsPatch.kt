@@ -34,7 +34,7 @@ private val videoEffectsResourcePatch = resourcePatch {
 
     execute {
         copyResources(
-            "youtube/videoeffects",
+            "shared/videoeffects",
             ResourceGroup(
                 "drawable",
                 "morphe_ic_video_effect.xml",

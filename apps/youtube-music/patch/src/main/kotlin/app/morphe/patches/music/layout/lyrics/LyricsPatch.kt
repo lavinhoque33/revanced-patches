@@ -4,6 +4,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3033
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.patches.music.layout.lyrics
@@ -11,6 +12,7 @@ package app.morphe.patches.music.layout.lyrics
 import app.morphe.extension.music.patches.lyrics.bindings.DeviceLyricsTab
 import app.morphe.extension.music.patches.lyrics.bindings.LockScreenLyrics
 import app.morphe.extension.music.patches.lyrics.bindings.LyricsBridge
+import app.morphe.extension.music.patches.lyrics.bindings.LyricsButtonPatch
 import app.morphe.extension.music.patches.lyrics.bindings.LyricsPanelInstaller
 import app.morphe.extension.music.patches.lyrics.bindings.LyricsPatch
 import app.morphe.extension.music.patches.lyrics.bindings.MiniPlayerLyrics
@@ -19,26 +21,33 @@ import app.morphe.extension.music.settings.MusicSettingsStrings
 import app.morphe.extension.music.settings.preference.bindings.LyricsAbout
 import app.morphe.extension.music.settings.preference.bindings.LyricsClearCache
 import app.morphe.patches.music.MusicPatchStrings
-import app.morphe.patches.music.interaction.crossfade.PauseVideoFingerprint
-import app.morphe.patches.music.interaction.crossfade.PlayVideoFingerprint
+import app.morphe.patches.music.player.components.ModernMiniPlayerConstructorFingerprint
+import app.morphe.patches.music.player.components.ModernMiniPlayerConstructorFingerprintMatch1
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC_THIRD_PARTY_LYRICS
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
 import app.morphe.patches.music.utils.litho.lithoFilterPatch
 import app.morphe.patches.music.utils.patch.PatchList.THIRD_PARTY_LYRICS
 import app.morphe.patches.music.utils.playservice.is_9_00_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
+import app.morphe.patches.music.utils.proto.elementProtoParserHookPatch
+import app.morphe.patches.music.utils.proto.hasElementProtoParser
+import app.morphe.patches.music.utils.proto.hookElement
 import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
 import app.morphe.patches.music.video.information.videoInformationPatch
 import app.morphe.patches.shared.copyResources
+import app.morphe.patches.shared.descendants
 import app.morphe.patches.shared.litho.addLithoFilter
+import app.morphe.patches.shared.misc.fix.proto.ProtobufClassParseByteArrayFingerprint
 import app.morphe.patches.shared.misc.media.MediaSessionSetMetadataFingerprintMatch0
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
 import app.morphe.patches.shared.morpheOrderPatch
 import app.reseam.patch.PatchRuntime
+import app.reseam.patch.XmlDocument
+import app.reseam.patch.XmlElement
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.AccessFlags
@@ -51,12 +60,23 @@ import app.reseam.patch.methodTarget
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
+import app.reseam.patch.resourceRef
 import app.reseam.patch.settings.StringRef
 import app.reseam.patch.settings.onAction
 import app.reseam.patch.settings.onSummary
 
 private const val LYRICS_PANEL_FILTER =
     "Lapp/morphe/extension/music/patches/components/LyricsPanelFilter;"
+
+private const val PLAYER_LIVE_LYRICS_VIEW =
+    "app.morphe.extension.music.patches.lyrics.ui.PlayerLiveLyricsView"
+
+private val PLAYER_LIVE_LYRICS_STRIP = """
+    <$PLAYER_LIVE_LYRICS_VIEW xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+""".trimIndent()
 
 private val rows = SettingsRows()
 
@@ -68,7 +88,9 @@ val lyricsPatch = patch(THIRD_PARTY_LYRICS.title) {
         settingsPatch,
         lithoFilterPatch,
         videoInformationPatch,
-        versionCheckPatch,        morpheOrderPatch,
+        versionCheckPatch,
+        morpheOrderPatch,
+        elementProtoParserHookPatch,
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC_THIRD_PARTY_LYRICS)
@@ -98,16 +120,27 @@ val lyricsPatch = patch(THIRD_PARTY_LYRICS.title) {
         onSummary(LyricsSettings.lyricsClearCache) { returnValue(LyricsClearCache.summary()) }
         onSummary(LyricsSettings.lyricsAbout) { returnValue(LyricsAbout.summary()) }
 
+        // The live lyrics strip goes below the title and artist of the player.
+        addPlayerLiveLyricsStrip()
+
         // The panel content is built by Elements, so there is no view to hook. The timed
         // lyrics component is the earliest signal that the opened panel is the lyrics one.
         addLithoFilter(LYRICS_PANEL_FILTER)
+
+        // The server disables the Lyrics button under the player for tracks it has no lyrics
+        // for, so it is enabled again to open the panel with the third-party lyrics. A version
+        // without the hook keeps the disabled button; the lyrics tab is enabled in either case.
+        if (hasElementProtoParser()) {
+            hookElement(LyricsButtonPatch.enableLyricsButton)
+        } else {
+            log.warn("The Lyrics button of tracks without official lyrics cannot be enabled in this version.")
+        }
 
         // The app builds the watch next response of device files itself, with only a Songs tab,
         // so there is no lyrics tab to show the panel in. A lyrics tab is added to that response,
         // and the page of the tab is replaced with one that only holds the panel.
         val tabRendererType = requireNotNull(SideloadedWatchNextResponseFingerprintMatch1.instruction.typeRef)
         val tabType = SideloadedWatchNextResponseFingerprintMatch4.field().owner
-        val messageType = requireNotNull(requireNotNull(bytecode.findClass(tabType)).superclass)
         val tabDefaultInstance = SideloadedWatchNextResponseFingerprint.point {
             opcode(Opcode.SGET_OBJECT)
             field { owner(tabType); type(tabType) }
@@ -121,10 +154,11 @@ val lyricsPatch = patch(THIRD_PARTY_LYRICS.title) {
         }
 
         LyricsBridge.defaultTab.implement { returnValue(staticField(tabDefaultInstance)) }
+
+        // The app's own parser of generated messages takes the default instance and the bytes.
+        val messageType = ProtobufClassParseByteArrayFingerprint.parameterTypes.first()
         LyricsBridge.parseTab.implement {
-            returnValue(
-                callStatic(messageType, "parseFrom", "($messageType[B)$messageType", param(0).cast(messageType), param(1))
-            )
+            returnValue(call(ProtobufClassParseByteArrayFingerprint, param(0).cast(messageType), param(1)))
         }
         LyricsBridge.appendTab.implement {
             param(0).cast(addTabMethod.definingClass).callVirtual(
@@ -210,10 +244,72 @@ val lyricsPatch = patch(THIRD_PARTY_LYRICS.title) {
 
         MediaSessionSetPlaybackStateFingerprintMatch0.hookMediaSessionArgument(LyricsPatch.onSetPlaybackState)
 
-        PauseVideoFingerprint.before { LyricsPatch.onPauseVideo() }
-        PlayVideoFingerprint.before { LyricsPatch.onPlayVideo() }
+        // The miniplayer constructor looks up the title and subtitle of the miniplayer, which is where the lyrics
+        // line is written.
+        if (ModernMiniPlayerConstructorFingerprint.all.size == 1) {
+            ModernMiniPlayerConstructorFingerprintMatch1.captureArgumentAs("parent", 0).before {
+                MiniPlayerLyrics.onMiniPlayerViewCreated(capture("parent"))
+            }
+        } else {
+            log.warn(
+                "Show Miniplayer Lyrics: the miniplayer was not found in ${manifest.versionName}. " +
+                    "The setting has no effect."
+            )
+        }
+
+        // Explicit playback controls keep the lyrics clock in sync before MediaSession reports the change.
+        if (LyricsPauseVideoFingerprint.all.size == 1 && LyricsPlayVideoFingerprint.all.size == 1) {
+            LyricsPauseVideoFingerprint.before { LyricsPatch.onPauseVideo() }
+            LyricsPlayVideoFingerprint.before { LyricsPatch.onPlayVideo() }
+        } else {
+            log.warn("Third-party lyrics: playback clock hooks unavailable on ${manifest.versionName}.")
+        }
     }
 }
+
+/**
+ * Adds the live lyrics strip to the player layout. A server flag on 9.39+ can inflate the deferred
+ * watch_while_layout_player instead of watch_while_layout, so both get the strip.
+ */
+private fun PatchRuntime.addPlayerLiveLyricsStrip() {
+    val hostIds = listOf("title_and_artist_container", "current_song_view").map { resources.id("id", it) }
+
+    XmlDocument.compile(PLAYER_LIVE_LYRICS_STRIP).use { strip ->
+        listOf("watch_while_layout", "watch_while_layout_player")
+            .filter { resources.exists("layout", it) }
+            .forEach { layout ->
+                var added = false
+                resources.editXml("layout", layout) {
+                    val host = root.findPlayerTitleHost(hostIds)
+                    if (host != null) {
+                        host.appendChild(adopt(strip.root))
+                        added = true
+                    }
+                }
+
+                if (!added) {
+                    log.warn("Live lyrics below the track title: no vertical title layout in $layout.xml. Skipping it.")
+                }
+            }
+    }
+}
+
+/**
+ * The vertical container of the title and artist in the player layout, where the live lyrics strip goes below them.
+ * Music 9.15 and older wrap them in title_and_artist_container beside the secondary action bar, and newer
+ * versions use current_song_view itself. A horizontal container would put the strip beside the title.
+ */
+private fun XmlElement.findPlayerTitleHost(hostIds: List<UInt?>): XmlElement? {
+    val host = hostIds.firstNotNullOfOrNull { id ->
+        id?.let { descendants().firstOrNull { element -> element.hasId(it) } }
+    }
+
+    return host?.takeIf { it.isVertical() }
+}
+
+private fun XmlElement.hasId(id: UInt) = resourceRef(this["android:id"].orEmpty()) == id
+
+private fun XmlElement.isVertical() = this["android:orientation"].let { it == "vertical" || it == "1" }
 
 /**
  * Hooks the method of the engagement panel controller that assigns the panel it shows, and
@@ -302,7 +398,7 @@ private fun addLyricsPreferences() {
     )
     add(
         MusicPatchStrings.lyricsSectionSync,
-        "offset_ms", "sb_matching", "miniplayer", "mediasession",
+        "offset_ms", "sb_matching", "player_live", "miniplayer", "mediasession",
         "mini_track_format_dialog", "mini_encapsulation", "mini_char_limit_dialog", "mini_instrumental",
         "mini_next_offset_ms",
     )

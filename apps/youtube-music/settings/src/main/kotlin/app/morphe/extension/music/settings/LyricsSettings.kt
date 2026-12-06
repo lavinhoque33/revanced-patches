@@ -389,6 +389,12 @@ object LyricsSettings : SettingsGroup(MusicSettingsStrings) {
             key = "morphe_music_lyrics_miniplayer",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+    val lyricsPlayerLive by
+        toggle(
+            default = false,
+            key = "morphe_music_lyrics_player_live",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
     val lyricsForceCapitalize by
         toggle(
             default = false,

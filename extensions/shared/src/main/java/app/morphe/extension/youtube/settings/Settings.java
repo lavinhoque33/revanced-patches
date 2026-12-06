@@ -1260,6 +1260,8 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_playlist_hide_removal_snackbar", FALSE);
     public static final BooleanSetting PLAYLIST_LONG_PRESS_DRAG =
             new BooleanSetting("morphe_playlist_long_press_drag", FALSE);
+    public static final BooleanSetting RESTORE_OLD_PLAYLIST_BUTTON =
+            new BooleanSetting("morphe_restore_old_playlist_button", FALSE, true);
 
     public static final BooleanSetting SAVE_TO_WATCH_LATER_BUTTON = new BooleanSetting("morphe_save_to_watch_later_button", FALSE);
     public static final BooleanSetting SWAP_SAVE_AND_QUEUE_ACTIONS = new BooleanSetting("morphe_swap_save_and_queue_actions", TRUE, true, parent(SAVE_TO_WATCH_LATER_BUTTON));

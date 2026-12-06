@@ -347,7 +347,7 @@ internal enum class PatchList(
     PLAYLIST_IMPROVEMENTS(
         "Playlist improvements",
         "Adds options to widen playlist drag handles, reorder videos by long press, " +
-                "and hide removal confirmations."
+                "hide removal confirmations, and restore the old button that opens the playlist below the player."
     ),
     SAVE_TO_WATCH_LATER(
         "Save to Watch later",

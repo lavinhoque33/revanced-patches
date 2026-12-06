@@ -130,6 +130,15 @@
                     android:key="morphe_ghost_play_auto_search"
                     android:title="@string/morphe_ghost_play_auto_search_title"
                     android:summary="@string/morphe_ghost_play_auto_search_summary" />
+                <app.morphe.extension.shared.settings.preference.CustomDialogListPreference
+                    android:key="morphe_ghost_play_external_links"
+                    android:title="@string/morphe_ghost_play_external_links_title"
+                    android:entries="@array/morphe_ghost_play_external_links_entries"
+                    android:entryValues="@array/morphe_ghost_play_external_links_entry_values" />
+                <app.morphe.extension.youtube.settings.preference.GhostShareLinksPreference
+                    android:key="morphe_ghost_play_external_links_share"
+                    android:title="@string/morphe_ghost_play_external_links_share_title"
+                    android:summary="@string/morphe_ghost_play_external_links_share_summary" />
             </PreferenceCategory>
             <PreferenceCategory
                 android:title="@string/morphe_ghost_play_cat_history_title"

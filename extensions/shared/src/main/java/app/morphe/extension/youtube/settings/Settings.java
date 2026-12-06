@@ -2,6 +2,7 @@ package app.morphe.extension.youtube.settings;
 
 import app.morphe.extension.youtube.patches.components.LayoutComponentsFilter.PostButtonsLayout;
 import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
+import app.morphe.extension.youtube.patches.ghostplay.GhostExternalLinks;
 import app.morphe.extension.youtube.patches.overlaybutton.OverlayButtonsLayout.BottomMargin;
 import app.morphe.extension.youtube.patches.overlaybutton.OverlayIconDrawable.IconType;
 import app.morphe.extension.youtube.settings.icons.RvxSettingsIcon;
@@ -504,6 +505,10 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_ghost_play_auto_shorts", FALSE, parent(GHOST_PLAY_ENABLED));
     public static final BooleanSetting GHOST_PLAY_AUTO_SEARCH =
             new BooleanSetting("morphe_ghost_play_auto_search", FALSE, parent(GHOST_PLAY_ENABLED));
+    public static final EnumSetting<GhostExternalLinks.Mode> GHOST_PLAY_EXTERNAL_LINKS = new EnumSetting<>(
+            "morphe_ghost_play_external_links", GhostExternalLinks.Mode.NORMAL, parent(GHOST_PLAY_ENABLED));
+    public static final BooleanSetting GHOST_PLAY_EXTERNAL_LINKS_SHARE =
+            new BooleanSetting("morphe_ghost_play_external_links_share", FALSE, parent(GHOST_PLAY_ENABLED));
     public static final BooleanSetting GHOST_PLAY_LOCAL_HISTORY =
             new BooleanSetting("morphe_ghost_play_local_history", FALSE, parent(GHOST_PLAY_ENABLED));
     public static final IntegerSetting GHOST_PLAY_HISTORY_LIMIT = new IntegerSetting(

@@ -1658,6 +1658,16 @@
         <item>2000</item>
         <item>0</item>
     </string-array>
+    <string-array name="morphe_ghost_play_external_links_entries">
+        <item>@string/morphe_ghost_play_external_links_entry_normal</item>
+        <item>@string/morphe_ghost_play_external_links_entry_ask</item>
+        <item>@string/morphe_ghost_play_external_links_entry_ghost</item>
+    </string-array>
+    <string-array name="morphe_ghost_play_external_links_entry_values" translatable="false">
+        <item>NORMAL</item>
+        <item>ASK</item>
+        <item>GHOST</item>
+    </string-array>
     <string-array name="revanced_settings_menu_icon_entries">
         <item>@string/revanced_settings_menu_icon_entry_extension</item>
         <item>@string/revanced_settings_menu_icon_entry_gear</item>

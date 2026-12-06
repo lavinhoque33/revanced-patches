@@ -1139,6 +1139,8 @@ private val rvxPreferenceKey = mapOf(
     "morphe_ghost_play_anonymize_requests" to "privacy_key",
     "morphe_ghost_play_auto_shorts" to "revanced_preference_screen_shorts",
     "morphe_ghost_play_auto_search" to "revanced_hide_shorts_shelf_search",
+    "morphe_ghost_play_external_links" to "revanced_open_links_externally",
+    "morphe_ghost_play_external_links_share" to "revanced_hide_shorts_share_button",
     "morphe_ghost_play_manage_channels" to "account_switcher_key",
     "morphe_ghost_play_local_history" to "history_key",
     "morphe_ghost_play_view_history" to "history_key",

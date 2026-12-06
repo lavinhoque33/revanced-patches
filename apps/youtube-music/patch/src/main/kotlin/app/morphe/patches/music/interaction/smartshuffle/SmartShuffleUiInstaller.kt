@@ -21,6 +21,8 @@ import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.AccessFlags
+import app.reseam.patch.dex.DexClass
+import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.isSet
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
@@ -49,15 +51,18 @@ internal fun Instruction.isSmartShuffleHeaderAttach(): Boolean {
         call.parameterTypes[3].startsWith("L")
 }
 
+/** The bind that attaches the header content in [this], when this class has exactly one such method. */
+private fun DexClass.headerBind(): Method? = methods.singleOrNull { method ->
+    AccessFlags.PUBLIC.isSet(method.info.accessFlags) && AccessFlags.FINAL.isSet(method.info.accessFlags) &&
+        !AccessFlags.SYNTHETIC.isSet(method.info.accessFlags) && method.returnType == "V" &&
+        method.parameterTypes.size == HEADER_BIND_PARAMETERS && method.parameterTypes[1] != OBJECT &&
+        method.instructions.any { it.isSmartShuffleHeaderAttach() }
+}
+
 /** Resolves every UI boundary without adding a hook. The queue bridge and the playlist tap are already installed. */
 internal fun PatchRuntime.resolveSmartShuffleUi(queue: NativeQueueAbi): () -> Unit {
-    val header = ElementsContainerFingerprint.method.classDef
-    val headerBind = header.methods.single { method ->
-        AccessFlags.PUBLIC.isSet(method.info.accessFlags) && AccessFlags.FINAL.isSet(method.info.accessFlags) &&
-            !AccessFlags.SYNTHETIC.isSet(method.info.accessFlags) && method.returnType == "V" &&
-            method.parameterTypes.size == HEADER_BIND_PARAMETERS && method.parameterTypes[1] != OBJECT &&
-            method.instructions.any { it.isSmartShuffleHeaderAttach() }
-    }
+    val headerBind = ElementsContainerFingerprint.method.classDef.headerBind()
+        ?: error("The playlist header bind is missing or ambiguous")
     val attachIndex = headerBind.instructions.indexOfFirst { it.isSmartShuffleHeaderAttach() }
 
     val activity = bytecode.findClass(ACTIVITY) ?: error("Missing native MusicActivity")
@@ -88,7 +93,7 @@ internal fun PatchRuntime.resolveSmartShuffleUi(queue: NativeQueueAbi): () -> Un
 }
 
 /** The Activity sees every touch, which Smart Shuffle uses to tell a long press on the header's Shuffle button. */
-private fun PatchRuntime.installTouch(superclass: String?, touch: app.reseam.patch.dex.Method?) {
+private fun PatchRuntime.installTouch(superclass: String?, touch: Method?) {
     if (touch != null) {
         touch.target().before { SmartShuffleUi.onTouch(param(0)) }
         return

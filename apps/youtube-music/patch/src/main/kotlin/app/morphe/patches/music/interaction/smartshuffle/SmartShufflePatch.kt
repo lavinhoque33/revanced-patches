@@ -13,6 +13,7 @@ import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUT
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
 import app.morphe.patches.music.utils.queue.nativeQueue
 import app.morphe.patches.music.utils.queue.nativeQueueBridgePatch
+import app.morphe.patches.music.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.video.information.videoInformationPatch
@@ -35,13 +36,20 @@ internal fun preflightSmartShuffle(vararg resolvers: () -> (() -> Unit)): () -> 
 val smartShufflePatch = patch(MusicPatchStrings.smartShuffle) {
     description(MusicPatchStrings.smartShuffleDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
-    dependsOn(sharedExtensionPatch, authHeadersPatch, nativeQueueBridgePatch, playlistTrackTapPatch, videoInformationPatch)
+    dependsOn(
+        sharedExtensionPatch,
+        sharedResourceIdPatch,
+        authHeadersPatch,
+        nativeQueueBridgePatch,
+        playlistTrackTapPatch,
+        videoInformationPatch,
+    )
     settings(musicSettings) { rows.sections() }
 
     execute {
         val version = manifest.versionName
         if (!supportsSmartShuffle(version)) {
-            return@execute log.warn("Smart Shuffle requires Music ${SUPPORTED_VERSIONS.joinToString(", ")}. $SKIPPED")
+            return@execute log.warn("Smart Shuffle requires Music 9.15.51, 9.40.51 or 9.45.51. $SKIPPED")
         }
         val queue = nativeQueue ?: return@execute log.warn(
             "Smart Shuffle needs the native queue bridge, which is unavailable on Music $version. $SKIPPED"

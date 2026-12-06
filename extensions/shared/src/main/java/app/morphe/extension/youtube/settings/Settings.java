@@ -72,6 +72,7 @@ import app.morphe.extension.shared.spoof.ClientType;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.CustomScaleTarget;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode;
 import app.morphe.extension.youtube.videoplayer.PlayerIcons;
 import app.morphe.extension.youtube.patches.misc.BackgroundPlaybackPatch.AutoPauseOnLockMode;
@@ -1025,6 +1026,15 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting FULLSCREEN_VIDEO_SCALE_BUTTON = new BooleanSetting("morphe_fullscreen_video_scale_button", FALSE, true);
     public static final BooleanSetting FULLSCREEN_VIDEO_SCALE_BUTTON_FULLSCREEN_ONLY = new BooleanSetting("morphe_fullscreen_video_scale_button_fullscreen_only", FALSE, parent(FULLSCREEN_VIDEO_SCALE_BUTTON));
     public static final EnumSetting<VideoScaleMode> FULLSCREEN_VIDEO_SCALE = new EnumSetting<>("morphe_fullscreen_video_scale", VideoScaleMode.DEFAULT);
+    public static final EnumSetting<CustomScaleTarget> FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET = new EnumSetting<>("morphe_fullscreen_video_scale_custom_target", CustomScaleTarget.PERCENT,
+            FULLSCREEN_VIDEO_SCALE.availability(VideoScaleMode.CUSTOM));
+    private static final Setting.Availability FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY = parentsAll(
+            FULLSCREEN_VIDEO_SCALE.availability(VideoScaleMode.CUSTOM),
+            FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.availability(CustomScaleTarget.PERCENT));
+    public static final IntegerSetting FULLSCREEN_VIDEO_SCALE_WIDTH = new IntegerSetting("morphe_fullscreen_video_scale_width", 0,
+            new SliderConfig(0, 100, 1, "%"), FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY);
+    public static final IntegerSetting FULLSCREEN_VIDEO_SCALE_HEIGHT = new IntegerSetting("morphe_fullscreen_video_scale_height", 0,
+            new SliderConfig(0, 100, 1, "%"), FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY);
 
     public static final BooleanSetting OVERLAY_BUTTON_SPEED_DIALOG = new BooleanSetting("revanced_overlay_button_speed_dialog", FALSE);
     public static final EnumSetting<PlaybackSpeedMenuType> OVERLAY_BUTTON_SPEED_DIALOG_TYPE = new EnumSetting<>("revanced_overlay_button_speed_dialog_type", PlaybackSpeedMenuType.CUSTOM_MODERN, parent(OVERLAY_BUTTON_SPEED_DIALOG));

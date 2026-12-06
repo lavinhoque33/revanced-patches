@@ -406,11 +406,20 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_fullscreen_large_seekbar_title">Enable fullscreen large seekbar</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_summary">Hide the video scale button in the portrait player</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_title">Show only in fullscreen</string>
-    <string name="morphe_fullscreen_video_scale_button_summary">Tap to cycle Default, Stretch, and Zoom</string>
+    <string name="morphe_fullscreen_video_scale_button_summary">Tap to cycle Default, Stretch, Zoom, and Custom once it is set up</string>
     <string name="morphe_fullscreen_video_scale_button_title">Show video scale button</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_entry_percent">Width and height</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_entry_ratio_16_10">16:10 area</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_entry_ratio_3_2">3:2 area</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_title">Custom video shape</string>
+    <string name="morphe_fullscreen_video_scale_entry_custom">Custom (between Default and Stretch)</string>
     <string name="morphe_fullscreen_video_scale_entry_stretch">Stretch (fill screen)</string>
     <string name="morphe_fullscreen_video_scale_entry_zoom">Zoom (crop to fill)</string>
+    <string name="morphe_fullscreen_video_scale_height_summary" formatted="false">How much of the gap between Default and Stretch the video grows in height. 0% keeps the Default height and 100% fills the screen height. Nothing is cropped or zoomed.</string>
+    <string name="morphe_fullscreen_video_scale_height_title">Custom video height</string>
     <string name="morphe_fullscreen_video_scale_title">Fullscreen video scale</string>
+    <string name="morphe_fullscreen_video_scale_width_summary" formatted="false">How much of the gap between Default and Stretch the video grows in width. 0% keeps the Default width and 100% fills the screen width. Nothing is cropped or zoomed.</string>
+    <string name="morphe_fullscreen_video_scale_width_title">Custom video width</string>
     <string name="morphe_hide_aislist_about_summary">"Home and search results are filtered to hide videos from channels flagged by AiSList
 
 Limitations:

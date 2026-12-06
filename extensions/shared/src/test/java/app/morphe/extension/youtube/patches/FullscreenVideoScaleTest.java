@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavinhoque33, 2026-11-20.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 package app.morphe.extension.youtube.patches;
 
@@ -13,6 +14,9 @@ import android.app.Activity;
 import android.content.pm.PackageInfo;
 import android.view.View;
 import android.widget.FrameLayout;
+
+import java.util.HashSet;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
@@ -27,6 +31,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.CustomScaleTarget;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.PlayerType;
@@ -35,6 +40,10 @@ import app.morphe.extension.youtube.shared.PlayerType;
 @Config(manifest = Config.NONE, sdk = 34)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class FullscreenVideoScaleTest {
+    // The video content rectangle inside the 320x180 player view, as left, top, right and bottom.
+    private static final float[] WIDESCREEN = {0f, 0f, 320f, 180f};
+    private static final float[] FOUR_BY_THREE = {40f, 0f, 280f, 180f};
+
     private ActivityController<Activity> activity;
     private FrameLayout root;
     private View player;
@@ -58,17 +67,56 @@ public class FullscreenVideoScaleTest {
         activity.get().getWindow().getDecorView().layout(0, 0, 800, 480);
         root.layout(0, 0, 800, 480);
         player.layout(0, 0, 320, 180);
+        resetCustomScale();
         Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.DEFAULT);
         PlayerType.setFromString("WATCH_WHILE_FULLSCREEN");
     }
 
     @After
     public void tearDown() {
+        resetCustomScale();
         Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.DEFAULT);
         PlayerType.setFromString("NONE");
         FullscreenVideoScalePatch.onPlayerViewLayout(player);
         Utils.setActivity(null);
         activity.close();
+    }
+
+    private static void resetCustomScale() {
+        Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.save(CustomScaleTarget.PERCENT);
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(0);
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(0);
+        FullscreenVideoScalePatch.setVideoSize(16, 9);
+    }
+
+    private float landedX(float contentX) {
+        View decor = activity.get().getWindow().getDecorView();
+        float origin = 0f;
+        for (View view = player; view != decor; view = (View) view.getParent()) {
+            origin += view.getLeft();
+        }
+
+        return origin + player.getPivotX() + (contentX - player.getPivotX()) * player.getScaleX()
+                + player.getTranslationX();
+    }
+
+    private float landedY(float contentY) {
+        View decor = activity.get().getWindow().getDecorView();
+        float origin = 0f;
+        for (View view = player; view != decor; view = (View) view.getParent()) {
+            origin += view.getTop();
+        }
+
+        return origin + player.getPivotY() + (contentY - player.getPivotY()) * player.getScaleY()
+                + player.getTranslationY();
+    }
+
+    /** Where the video content ends up in the window, which is what the user sees. */
+    private void assertPicture(float[] content, float left, float top, float right, float bottom) {
+        assertEquals("left", left, landedX(content[0]), 0.05f);
+        assertEquals("top", top, landedY(content[1]), 0.05f);
+        assertEquals("right", right, landedX(content[2]), 0.05f);
+        assertEquals("bottom", bottom, landedY(content[3]), 0.05f);
     }
 
     @Test
@@ -164,5 +212,220 @@ public class FullscreenVideoScaleTest {
 
         assertEquals(left, player.getTranslationX(), 0f);
         assertEquals(top, player.getTranslationY(), 0f);
+    }
+
+    @Test
+    public void legacyStretchAndZoomIgnoreTheCustomSettings() {
+        Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.save(CustomScaleTarget.RATIO_3_2);
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(40);
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(60);
+
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.STRETCH);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertEquals(800f / 320f, player.getScaleX(), 0.001f);
+        assertEquals(480f / 180f, player.getScaleY(), 0.001f);
+        assertPicture(WIDESCREEN, 0f, 0f, 800f, 480f);
+
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.ZOOM);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertEquals(480f / 180f, player.getScaleX(), 0.001f);
+        assertEquals(player.getScaleX(), player.getScaleY(), 0.001f);
+        assertEquals(400f, landedX(160f), 0.05f);
+        assertEquals(240f, landedY(90f), 0.05f);
+    }
+
+    @Test
+    public void customWithoutPercentagesIsTheFittedPicture() {
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        // 16:9 fills the 800 pixel width of the window and leaves 15 pixels above and below.
+        assertEquals(2.5f, player.getScaleX(), 0.001f);
+        assertEquals(2.5f, player.getScaleY(), 0.001f);
+        assertPicture(WIDESCREEN, 0f, 15f, 800f, 465f);
+    }
+
+    @Test
+    public void customAtFullPercentagesMatchesStretch() {
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.STRETCH);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        float stretchScaleX = player.getScaleX();
+        float stretchScaleY = player.getScaleY();
+        float stretchTranslationX = player.getTranslationX();
+        float stretchTranslationY = player.getTranslationY();
+
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(100);
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(100);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        assertEquals(stretchScaleX, player.getScaleX(), 0.001f);
+        assertEquals(stretchScaleY, player.getScaleY(), 0.001f);
+        assertEquals(stretchTranslationX, player.getTranslationX(), 0.01f);
+        assertEquals(stretchTranslationY, player.getTranslationY(), 0.01f);
+        assertPicture(WIDESCREEN, 0f, 0f, 800f, 480f);
+    }
+
+    @Test
+    public void customHeightGrowsOnlyTheAxisThatHasRoom() {
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(50);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        // The 16:9 picture is already as wide as the window, so only the height goes from 450 to 465.
+        assertPicture(WIDESCREEN, 0f, 7.5f, 800f, 472.5f);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(100);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertPicture(WIDESCREEN, 0f, 7.5f, 800f, 472.5f);
+    }
+
+    @Test
+    public void customWidthAndHeightAreIndependentForANarrowVideo() {
+        FullscreenVideoScalePatch.setVideoSize(640, 480);
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        // A 4:3 picture is as tall as the window, 640 wide and centered.
+        assertPicture(FOUR_BY_THREE, 80f, 0f, 720f, 480f);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(50);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertPicture(FOUR_BY_THREE, 40f, 0f, 760f, 480f);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(100);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertPicture(FOUR_BY_THREE, 40f, 0f, 760f, 480f);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(100);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertPicture(FOUR_BY_THREE, 0f, 0f, 800f, 480f);
+    }
+
+    @Test
+    public void customNeverZoomsPastTheWindow() {
+        FullscreenVideoScalePatch.setVideoSize(640, 480);
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        // Stored values beyond the slider range are clamped, never used as a zoom.
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(250);
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(-30);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        assertPicture(FOUR_BY_THREE, 0f, 0f, 800f, 480f);
+    }
+
+    @Test
+    public void presetsFillTheLargestCenteredAreaWhateverThePercentages() {
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(100);
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(100);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.save(CustomScaleTarget.RATIO_16_10);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        // The window is wider than 16:10, so the area is as tall as the window with bars at the sides.
+        assertPicture(WIDESCREEN, 16f, 0f, 784f, 480f);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.save(CustomScaleTarget.RATIO_3_2);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertPicture(WIDESCREEN, 40f, 0f, 760f, 480f);
+
+        // The whole video fills the area even when its own shape differs, so nothing is cropped.
+        FullscreenVideoScalePatch.setVideoSize(640, 480);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertPicture(FOUR_BY_THREE, 40f, 0f, 760f, 480f);
+    }
+
+    @Test
+    public void changingTheSettingsMovesThePictureOnTheNextDrawWithoutALayout() {
+        FullscreenVideoScalePatch.setVideoSize(640, 480);
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertPicture(FOUR_BY_THREE, 80f, 0f, 720f, 480f);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(100);
+        player.getViewTreeObserver().dispatchOnPreDraw();
+        assertPicture(FOUR_BY_THREE, 0f, 0f, 800f, 480f);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.save(CustomScaleTarget.RATIO_3_2);
+        player.getViewTreeObserver().dispatchOnPreDraw();
+        assertPicture(FOUR_BY_THREE, 40f, 0f, 760f, 480f);
+    }
+
+    @Test
+    public void leavingCustomOrFullscreenReleasesTheHostView() {
+        player.setScaleX(0.8f);
+        player.setTranslationY(5f);
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(100);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertTrue(player.getScaleX() > 1f);
+        assertFalse(root.getClipChildren());
+
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.DEFAULT);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertEquals(0.8f, player.getScaleX(), 0f);
+        assertEquals(5f, player.getTranslationY(), 0f);
+        assertFalse(player.isPivotSet());
+
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertTrue(player.getScaleX() > 1f);
+
+        PlayerType.setFromString("WATCH_WHILE_MAXIMIZED");
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertEquals(0.8f, player.getScaleX(), 0f);
+        assertEquals(5f, player.getTranslationY(), 0f);
+        assertTrue(root.getClipChildren());
+    }
+
+    @Test
+    public void customDoesNotScaleTheTabletWatchPane() {
+        PlayerType.setFromString("WATCH_WHILE_MAXIMIZED");
+        Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(100);
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(100);
+
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        assertEquals(1f, player.getScaleX(), 0f);
+        assertEquals(1f, player.getScaleY(), 0f);
+        assertEquals(0f, player.getTranslationX(), 0f);
+        assertEquals(0f, player.getTranslationY(), 0f);
+    }
+
+    @Test
+    public void customIsOnlyConfiguredOnceItDiffersFromFit() {
+        assertFalse(FullscreenVideoScalePatch.isCustomScaleConfigured());
+
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(1);
+        assertTrue(FullscreenVideoScalePatch.isCustomScaleConfigured());
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(0);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(1);
+        assertTrue(FullscreenVideoScalePatch.isCustomScaleConfigured());
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(0);
+
+        Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.save(CustomScaleTarget.RATIO_16_10);
+        assertTrue(FullscreenVideoScalePatch.isCustomScaleConfigured());
+        Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.save(CustomScaleTarget.PERCENT);
+        assertFalse(FullscreenVideoScalePatch.isCustomScaleConfigured());
+    }
+
+    @Test
+    public void everyCustomSettingChangesTheKeyThatRefreshesCaptions() {
+        int initial = FullscreenVideoScalePatch.customScaleKey();
+
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(7);
+        int width = FullscreenVideoScalePatch.customScaleKey();
+        Settings.FULLSCREEN_VIDEO_SCALE_WIDTH.save(0);
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(7);
+        int height = FullscreenVideoScalePatch.customScaleKey();
+        Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT.save(0);
+        Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.save(CustomScaleTarget.RATIO_3_2);
+        int target = FullscreenVideoScalePatch.customScaleKey();
+        Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.save(CustomScaleTarget.PERCENT);
+
+        assertEquals(initial, FullscreenVideoScalePatch.customScaleKey());
+        assertEquals(4, new HashSet<>(List.of(initial, width, height, target)).size());
     }
 }

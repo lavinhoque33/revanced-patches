@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04
+// Modified by lavinhoque33, 2026-12-05
 package app.morphe.patches.music.utils.settings
 
 internal enum class CategoryType(val value: String, var added: Boolean) {
@@ -15,5 +15,6 @@ internal enum class CategoryType(val value: String, var added: Boolean) {
     RETURN_YOUTUBE_DISLIKE("ryd", false),
     RETURN_YOUTUBE_USERNAME("return_youtube_username", false),
     SPONSOR_BLOCK("sb", false),
+    SCROBBLING("scrobbling", false),
     MISC("misc", false)
 }

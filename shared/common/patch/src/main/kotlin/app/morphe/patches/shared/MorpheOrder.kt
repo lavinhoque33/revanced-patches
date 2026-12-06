@@ -10,6 +10,7 @@ import app.morphe.extension.music.patches.applemusicartwork.bindings.AppleMusicA
 import app.morphe.extension.music.patches.lyrics.bindings.LockScreenLyrics
 import app.morphe.extension.music.patches.lyrics.bindings.LyricsPatch
 import app.morphe.extension.music.patches.lyrics.bindings.MiniPlayerLyrics
+import app.morphe.extension.music.patches.scrobbling.bindings.ScrobblePatch
 import app.morphe.extension.music.patches.spoof.bindings.SpoofVideoStreamsPatch as MusicSpoofVideoStreamsPatch
 import app.morphe.extension.music.patches.utils.bindings.DrawableColorPatch as MusicDrawableColorPatch
 import app.morphe.extension.music.patches.utils.bindings.InitializationPatch
@@ -136,6 +137,8 @@ private val placedOrder = listOf(
     LockScreenLyrics.onMediaSessionSetMetadata,
     MusicGlassMiniplayer.onSetPlaybackState,
     LyricsPatch.onSetPlaybackState,
+    ScrobblePatch.onSetMetadata,
+    ScrobblePatch.onSetPlaybackState,
 )
 
 /**

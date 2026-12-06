@@ -15,6 +15,7 @@ import app.morphe.extension.music.settings.MiscellaneousSettings
 import app.morphe.extension.music.settings.NavigationBarSettings
 import app.morphe.extension.music.settings.PlayerSettings
 import app.morphe.extension.music.settings.ReturnYouTubeDislikeSettings
+import app.morphe.extension.music.settings.ScrobblingSettings
 import app.morphe.extension.music.settings.SbSettings
 import app.morphe.extension.music.settings.VideoSettings
 import app.morphe.extension.shared.settings.BaseAppSettings
@@ -38,7 +39,8 @@ internal object MusicSettingsPages {
     val returnYoutubeDislike = SettingsPage("revanced_preference_screen_ryd", MusicSettingsStrings.pageRevancedPreferenceScreenRydTitle, order = 10, icon = PreferenceIcons.icon("revanced_preference_screen_ryd"))
     val returnYoutubeUsername = SettingsPage("revanced_preference_screen_return_youtube_username", MusicSettingsStrings.pageRevancedPreferenceScreenReturnYoutubeUsernameTitle, order = 11, icon = PreferenceIcons.icon("revanced_preference_screen_return_youtube_username"))
     val sponsorBlock = SettingsPage("revanced_preference_screen_sb", MusicSettingsStrings.pageRevancedPreferenceScreenSbTitle, order = 12, icon = PreferenceIcons.icon("revanced_preference_screen_sb"))
-    val misc = SettingsPage("revanced_preference_screen_misc", MusicSettingsStrings.pageRevancedPreferenceScreenMiscTitle, order = 13, icon = PreferenceIcons.icon("revanced_preference_screen_misc"))
+    val scrobbling = SettingsPage("revanced_preference_screen_scrobbling", MusicSettingsStrings.pageRevancedPreferenceScreenScrobblingTitle, order = 13, icon = PreferenceIcons.icon("revanced_preference_screen_scrobbling"))
+    val misc = SettingsPage("revanced_preference_screen_misc", MusicSettingsStrings.pageRevancedPreferenceScreenMiscTitle, order = 14, icon = PreferenceIcons.icon("revanced_preference_screen_misc"))
 
     fun of(category: CategoryType): SettingsPage = when (category) {
         CategoryType.GENERAL -> general
@@ -54,6 +56,7 @@ internal object MusicSettingsPages {
         CategoryType.RETURN_YOUTUBE_DISLIKE -> returnYoutubeDislike
         CategoryType.RETURN_YOUTUBE_USERNAME -> returnYoutubeUsername
         CategoryType.SPONSOR_BLOCK -> sponsorBlock
+        CategoryType.SCROBBLING -> scrobbling
         CategoryType.MISC -> misc
     }
 }
@@ -428,6 +431,24 @@ internal object MusicSettingsLayout {
         "sb_music_offtopic" to SbSettings.sbCategoryMusicOfftopic,
         "sb_music_offtopic_color" to SbSettings.sbCategoryMusicOfftopicColor,
         "sb_last_vip_check" to SbSettings.sbLastVipCheck,
+        "morphe_music_listenbrainz_enabled" to ScrobblingSettings.listenbrainzEnabled,
+        "morphe_music_listenbrainz_account" to ScrobblingSettings.listenbrainzAccount,
+        "morphe_music_listenbrainz_now_playing" to ScrobblingSettings.listenbrainzNowPlaying,
+        "morphe_music_listenbrainz_min_song_duration" to ScrobblingSettings.listenbrainzMinSongDuration,
+        "morphe_music_listenbrainz_delay_percent" to ScrobblingSettings.listenbrainzDelayPercent,
+        "morphe_music_listenbrainz_delay_seconds" to ScrobblingSettings.listenbrainzDelaySeconds,
+        "morphe_music_lastfm_enabled" to ScrobblingSettings.lastfmEnabled,
+        "morphe_music_lastfm_account" to ScrobblingSettings.lastfmAccount,
+        "morphe_music_lastfm_now_playing" to ScrobblingSettings.lastfmNowPlaying,
+        "morphe_music_lastfm_love_on_like" to ScrobblingSettings.lastfmLoveOnLike,
+        "morphe_music_lastfm_min_song_duration" to ScrobblingSettings.lastfmMinSongDuration,
+        "morphe_music_lastfm_delay_percent" to ScrobblingSettings.lastfmDelayPercent,
+        "morphe_music_lastfm_delay_seconds" to ScrobblingSettings.lastfmDelaySeconds,
+        "morphe_music_scrobbling_metadata_cleanup" to ScrobblingSettings.scrobblingMetadataCleanup,
+        "morphe_music_scrobbling_custom_regex" to ScrobblingSettings.scrobblingCustomRegex,
+        "morphe_music_scrobbling_parse_title" to ScrobblingSettings.scrobblingParseTitle,
+        "morphe_music_scrobbling_guess_album" to ScrobblingSettings.scrobblingGuessAlbum,
+        "morphe_music_scrobbling_about" to ScrobblingSettings.scrobblingAbout,
         // Navigation tabs, Premium offers, Feed screen, overlay filters, portrait lock, media notification
         "revanced_hide_navigation_search_tab" to NavigationBarSettings.hideNavigationSearchTab,
         "revanced_restore_navigation_samples_tab" to NavigationBarSettings.restoreNavigationSamplesTab,

@@ -210,4 +210,6 @@
     <string name="playlist_track_tap_action_description">Adds an option to play only the tapped track of a playlist or album, or add it to the queue.</string>
     <string name="ab_repeat">A–B repeat</string>
     <string name="ab_repeat_description">Adds optional Now Playing controls to repeat a section of a track.</string>
+    <string name="scrobbling">Scrobbling</string>
+    <string name="scrobbling_description">Adds options to add played tracks to Last.fm and ListenBrainz.</string>
 </resources>

@@ -35,6 +35,7 @@ import app.reseam.patch.types.MethodRef
 private const val ACTIVITY = "Lcom/google/android/apps/youtube/music/activities/MusicActivity;"
 private const val ACTIVITY_ACCESS =
     $$"Lapp/morphe/extension/music/patches/smartshuffle/SmartShuffleNative$ActivityAccess;"
+private const val ROUTE_CAST = 3
 private const val ROUTE_PRELUDE = 4
 
 private val INTERFACE_CALLS = setOf(Opcode.INVOKE_INTERFACE, Opcode.INVOKE_INTERFACE_RANGE)
@@ -47,9 +48,11 @@ internal data class SmartActivityDispatcherRoute(
     val dispatch: MethodRef,
 )
 
-private fun MethodRef.matchesDispatch(nativeDispatch: Method) =
-    name == nativeDispatch.name && returnType == nativeDispatch.returnType &&
-        parameterTypes == nativeDispatch.parameterTypes
+/** The dispatch call that the activity makes, by what identifies it across versions: name, parameters and return. */
+internal class DispatchShape(val name: String, val returnType: String, val parameterTypes: List<String>)
+
+private fun MethodRef.matchesDispatch(shape: DispatchShape) =
+    name == shape.name && returnType == shape.returnType && parameterTypes == shape.parameterTypes
 
 /** Resolves only a provider value that stock Activity code actually uses for the single-root dispatch. */
 internal fun PatchRuntime.smartShuffleActivityRoute(activity: String, nativeDispatch: Method): SmartActivityDispatcherRoute {
@@ -57,9 +60,10 @@ internal fun PatchRuntime.smartShuffleActivityRoute(activity: String, nativeDisp
         "Smart Shuffle requires a single-root native dispatcher"
     }
     val owner = classOf(activity)
+    val shape = DispatchShape(nativeDispatch.name, nativeDispatch.returnType, nativeDispatch.parameterTypes)
     val routes = owner.methods.filter { it.instructionCount > 0 }.flatMap { method ->
         val code = method.instructions
-        code.indices.flatMap { index -> activityRoutesAt(owner.instanceFieldRefs(), method, code, index, nativeDispatch) }
+        code.indices.flatMap { index -> activityRoutesAt(owner.instanceFieldRefs(), method, code, index, shape) }
     }.distinctBy { listOf(it.peer, it.provider, it.getter, it.dispatch) }
 
     check(routes.size == 1) { "Missing or ambiguous current MusicActivity dispatcher provider route (${routes.size})" }
@@ -69,54 +73,61 @@ internal fun PatchRuntime.smartShuffleActivityRoute(activity: String, nativeDisp
 
 private fun DexClass.instanceFieldRefs(): List<FieldRef> = instanceFields.map { it.ref }
 
+/** One activity code sequence that reads a provider, calls its getter, casts it and dispatches on the result. */
+internal class ActivityDispatchMatch(
+    val provider: FieldRef,
+    val getter: MethodRef,
+    val dispatch: MethodRef,
+    val castIndex: Int,
+    val dispatchIndex: Int,
+    val receiver: Int,
+)
+
+/**
+ * The dispatcher route that starts at [index] of [code]: an `iget-object` of the provider, a no-argument interface
+ * call on it, the cast of the result and a later dispatch call of [shape] on the cast value. Instruction shape only;
+ * that nothing writes the cast register in between is left to the caller, which has the method's flow.
+ */
+internal fun activityDispatchMatchAt(code: List<Instruction>, index: Int, shape: DispatchShape): ActivityDispatchMatch? {
+    val read = code[index]
+    val provider = read.fieldRef?.takeIf { read.opcode == Opcode.IGET_OBJECT } ?: return null
+    val getterCall = code.getOrNull(index + 1)?.takeIf { it.opcode in INTERFACE_CALLS } ?: return null
+    val getter = getterCall.methodRef ?: return null
+    if (getter.parameterTypes.isNotEmpty() || getter.returnType != OBJECT || getter.definingClass != provider.fieldType ||
+        getterCall.invokeRegisters?.firstOrNull() != read.regA) return null
+
+    val result = code.getOrNull(index + 2) ?: return null
+    val cast = code.getOrNull(index + ROUTE_CAST) ?: return null
+    if (result.opcode != Opcode.MOVE_RESULT_OBJECT || cast.opcode != Opcode.CHECK_CAST || cast.regA != result.regA) {
+        return null
+    }
+
+    val receiver = result.regA ?: return null
+    val dispatcherType = cast.typeRef ?: return null
+    val dispatchIndex = (index + ROUTE_PRELUDE until code.size).firstOrNull { at ->
+        code[at].opcode in INTERFACE_CALLS && code[at].methodRef?.let {
+            it.definingClass == dispatcherType && it.matchesDispatch(shape)
+        } == true && code[at].invokeRegisters?.firstOrNull() == receiver
+    } ?: return null
+
+    return ActivityDispatchMatch(provider, getter, checkNotNull(code[dispatchIndex].methodRef), index + ROUTE_CAST,
+        dispatchIndex, receiver)
+}
+
 private fun activityRoutesAt(
     peers: List<FieldRef>,
     method: Method,
     code: List<Instruction>,
     index: Int,
-    nativeDispatch: Method,
+    shape: DispatchShape,
 ): List<SmartActivityDispatcherRoute> {
-    val read = code[index]
-    val provider = read.fieldRef?.takeIf { read.opcode == Opcode.IGET_OBJECT } ?: return emptyList()
-    val getterCall = code.getOrNull(index + 1)?.takeIf { it.opcode in INTERFACE_CALLS } ?: return emptyList()
-    val getter = getterCall.methodRef ?: return emptyList()
-    if (getter.parameterTypes.isNotEmpty() || getter.returnType != OBJECT || getter.definingClass != provider.fieldType ||
-        getterCall.invokeRegisters?.firstOrNull() != read.regA) return emptyList()
+    val match = activityDispatchMatchAt(code, index, shape) ?: return emptyList()
+    val writers = method.writers(match.dispatchIndex, match.receiver) ?: return emptyList()
+    if (writers.fromEntry || writers.indices != listOf(match.castIndex)) return emptyList()
 
-    val result = code.getOrNull(index + 2) ?: return emptyList()
-    val cast = code.getOrNull(index + 3) ?: return emptyList()
-    if (result.opcode != Opcode.MOVE_RESULT_OBJECT || cast.opcode != Opcode.CHECK_CAST || cast.regA != result.regA) {
-        return emptyList()
+    return peers.filter { it.fieldType == match.provider.definingClass }.map {
+        SmartActivityDispatcherRoute(it, match.provider, match.getter, match.dispatch)
     }
-
-    val dispatcherType = cast.typeRef ?: return emptyList()
-    val receiver = result.regA ?: return emptyList()
-    val dispatchIndex = observedDispatch(method, code, index + ROUTE_PRELUDE, receiver, dispatcherType, nativeDispatch)
-        ?: return emptyList()
-    val dispatch = checkNotNull(code[dispatchIndex].methodRef)
-
-    return peers.filter { it.fieldType == provider.definingClass }.map {
-        SmartActivityDispatcherRoute(it, provider, getter, dispatch)
-    }
-}
-
-/** The dispatch call on the cast dispatcher, provided no instruction between them writes the dispatcher register. */
-private fun observedDispatch(
-    method: Method,
-    code: List<Instruction>,
-    start: Int,
-    receiver: Int,
-    dispatcherType: String,
-    nativeDispatch: Method,
-): Int? {
-    val dispatch = (start until code.size).firstOrNull { index ->
-        code[index].opcode in INTERFACE_CALLS && code[index].methodRef?.let {
-            it.definingClass == dispatcherType && it.matchesDispatch(nativeDispatch)
-        } == true && code[index].invokeRegisters?.firstOrNull() == receiver
-    } ?: return null
-    val writers = method.writers(dispatch, receiver) ?: return null
-
-    return dispatch.takeIf { !writers.fromEntry && writers.indices == listOf(start - 1) }
 }
 
 /** Resolves every reference and both added methods before the caller changes anything native. */

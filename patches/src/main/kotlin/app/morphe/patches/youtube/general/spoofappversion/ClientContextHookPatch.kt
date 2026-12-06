@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.spoofappversion
@@ -12,6 +12,7 @@ package app.morphe.patches.youtube.general.spoofappversion
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
@@ -20,6 +21,7 @@ import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.cloneMutableAndPreserveParameters
 import app.morphe.util.findInstructionIndicesReversedOrThrow
+import app.morphe.util.fingerprint.matchSingle
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
@@ -47,6 +49,15 @@ internal enum class Endpoint(
     NEXT(NextEndpointParentFingerprint),
     REEL(
         ReelCreateItemsEndpointConstructorFingerprint,
+        ReelItemWatchEndpointConstructorFingerprint,
+        ReelWatchSequenceEndpointConstructorFingerprint,
+    ),
+
+    /**
+     * Shorts feed requests only. Unlike [REEL] it leaves out "reel/create_reel_items",
+     * which is the Shorts upload request and not part of the feed.
+     */
+    REEL_FEED(
         ReelItemWatchEndpointConstructorFingerprint,
         ReelWatchSequenceEndpointConstructorFingerprint,
     ),
@@ -102,65 +113,111 @@ internal val clientContextHookPatch = bytecodePatch(
     finalize {
         if (!contextHookInitialized) return@finalize
 
-        Endpoint.entries.filter { it.smaliInstructions.isNotEmpty() }.forEach { endpoint ->
-            endpoint.parentFingerprints.forEach { parentFingerprint ->
-                // YouTube 21.39 removed the "reel/create_reel_items"
-                // endpoint class, so a parent that no longer matches is skipped instead of failing.
-                // The app no longer sends that request, and the remaining Shorts endpoints are still hooked.
-                val endpointClassDef = runCatching { parentFingerprint.originalClassDef }.getOrNull()
-                    ?: return@forEach
+        smaliByParentFingerprint().forEach { (parentFingerprint, smaliInstructions) ->
+            // YouTube 21.39 removed the "reel/create_reel_items"
+            // endpoint class, so a parent that no longer matches is skipped instead of failing.
+            // The app no longer sends that request, and the remaining Shorts endpoints are still hooked.
+            val endpointClassDef = runCatching { parentFingerprint.originalClassDef }.getOrNull()
+                ?: return@forEach
 
-                // Use a local fingerprint because Fingerprint caches its match.
-                val endpointRequestBodyFingerprint = Fingerprint(
-                    classFingerprint = parentFingerprint,
-                    accessFlags = listOf(AccessFlags.PROTECTED, AccessFlags.FINAL),
-                    returnType = "V",
-                    parameters = emptyList(),
-                )
-
-                endpointRequestBodyFingerprint.match(endpointClassDef).let { match ->
-                    // 21.05+ clobbers the p0 register while building the request body.
-                    match.method.cloneMutableAndPreserveParameters(match.classDef).apply {
-                        match.classDef.methods.add(
-                            ImmutableMethod(
-                                definingClass,
-                                "patch_setClientContext",
-                                emptyList(),
-                                "V",
-                                AccessFlags.PRIVATE.value or AccessFlags.FINAL.value,
-                                annotations,
-                                null,
-                                MutableMethodImplementation(5),
-                            ).toMutable().apply {
-                                addInstructionsWithLabels(
-                                    0,
-                                    """
-                                        invoke-virtual { p0 }, $messageLiteBuilderMethod
-                                        move-result-object v0
-                                        iget-object v0, v0, $messageLiteBuilderField
-                                        check-cast v0, ${clientInfoField.definingClass}
-                                        iget-object v1, v0, $clientInfoField
-                                        if-eqz v1, :ignore
-                                        ${endpoint.smaliInstructions}
-                                        :ignore
-                                        return-void
-                                    """,
-                                )
-                            },
-                        )
-
-                        findInstructionIndicesReversedOrThrow(Opcode.RETURN_VOID).forEach { index ->
-                            addInstructionsAtControlFlowLabel(
-                                index,
-                                "invoke-direct/range { p0 .. p0 }, " +
-                                        "$definingClass->patch_setClientContext()V",
+            endpointRequestBodyFingerprint(parentFingerprint).match(endpointClassDef).let { match ->
+                // 21.05+ clobbers the p0 register while building the request body.
+                match.method.cloneMutableAndPreserveParameters(match.classDef).apply {
+                    match.classDef.methods.add(
+                        ImmutableMethod(
+                            definingClass,
+                            "patch_setClientContext",
+                            emptyList(),
+                            "V",
+                            AccessFlags.PRIVATE.value or AccessFlags.FINAL.value,
+                            annotations,
+                            null,
+                            // v0 to v4 are scratch registers, and p0 is v5.
+                            MutableMethodImplementation(6),
+                        ).toMutable().apply {
+                            addInstructionsWithLabels(
+                                0,
+                                """
+                                    invoke-virtual { p0 }, $messageLiteBuilderMethod
+                                    move-result-object v0
+                                    iget-object v0, v0, $messageLiteBuilderField
+                                    check-cast v0, ${clientInfoField.definingClass}
+                                    iget-object v1, v0, $clientInfoField
+                                    if-eqz v1, :ignore
+                                    $smaliInstructions
+                                    :ignore
+                                    return-void
+                                """,
                             )
-                        }
+                        },
+                    )
+
+                    findInstructionIndicesReversedOrThrow(Opcode.RETURN_VOID).forEach { index ->
+                        addInstructionsAtControlFlowLabel(
+                            index,
+                            "invoke-direct/range { p0 .. p0 }, " +
+                                    "$definingClass->patch_setClientContext()V",
+                        )
                     }
                 }
             }
         }
     }
+}
+
+/**
+ * Smali of every hooked endpoint by parent class. A class that several endpoints share gets one request
+ * body hook with all their instructions, because adding the hook method twice would break the class.
+ */
+internal fun smaliByParentFingerprint(): Map<Fingerprint, String> {
+    val smaliByParent = LinkedHashMap<Fingerprint, String>()
+
+    Endpoint.entries.filter { it.smaliInstructions.isNotEmpty() }.forEach { endpoint ->
+        endpoint.parentFingerprints.forEach { parentFingerprint ->
+            smaliByParent.merge(parentFingerprint, endpoint.smaliInstructions) { merged, added -> merged + added }
+        }
+    }
+
+    return smaliByParent
+}
+
+/** Matches the request body method of an endpoint class. Local because Fingerprint caches its match. */
+private fun endpointRequestBodyFingerprint(parentFingerprint: Fingerprint) = Fingerprint(
+    classFingerprint = parentFingerprint,
+    accessFlags = listOf(AccessFlags.PROTECTED, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = emptyList(),
+)
+
+/**
+ * Whether every parent class of the endpoint exists and has the request body method that gets the hook.
+ * Lets a patch skip its hook with a warning, instead of failing the whole patching run when the hooks are added.
+ */
+internal fun BytecodePatchContext.canHookRequestBodies(endpoint: Endpoint) =
+    endpoint.parentFingerprints.all { parentFingerprint ->
+        val endpointClassDef = parentFingerprint.originalClassDefOrNull
+
+        endpointClassDef != null &&
+                endpointRequestBodyFingerprint(parentFingerprint).matchOrNull(endpointClassDef) != null
+    }
+
+/** The incognito flag of the user info of the context, and the context field that holds the user info. */
+internal class UserIncognitoFields(val incognito: FieldReference, val userInfo: FieldReference)
+
+/**
+ * Finds the fields that [addUserIncognitoHook] reads and writes.
+ *
+ * @return null when the app code that builds the user info is not found exactly once.
+ */
+internal fun BytecodePatchContext.resolveUserIncognitoFields(): UserIncognitoFields? {
+    val match = runCatching {
+        BuildIncognitoUserInfoFingerprint(clientInfoField.definingClass).matchSingle()
+    }.getOrNull() ?: return null
+
+    return UserIncognitoFields(
+        incognito = match.instructionMatches[1].fieldReference,
+        userInfo = match.instructionMatches.last().fieldReference,
+    )
 }
 
 internal fun addClientVersionHook(endpoint: Endpoint, descriptor: String) {
@@ -182,4 +239,52 @@ internal fun addOSNameHook(endPoint: Endpoint, descriptor: String) {
         """
 
     endPoint.smaliInstructions += smaliInstructions
+}
+
+/**
+ * Smali of the hook that overrides the incognito flag of the user info of the context.
+ * Reads `v0` as the context, and uses `v2` to `v4`.
+ * The user info is copied before the flag is changed, because the app reuses the same user info object
+ * for requests of other endpoints.
+ *
+ * @param messageLiteBuilderField The `instance` field of the message builder class.
+ * @param descriptor Method that takes the incognito flag and returns the flag to send.
+ */
+internal fun userIncognitoHookSmali(
+    fields: UserIncognitoFields,
+    messageLiteBuilderField: FieldReference,
+    descriptor: String,
+): String {
+    val messageLiteBuilderClass = messageLiteBuilderField.definingClass
+    val messageLiteClass = messageLiteBuilderField.type
+    val userInfoClass = fields.userInfo.type
+
+    return """
+        iget-object v2, v0, ${fields.userInfo}
+        if-eqz v2, :skip_user_incognito
+        iget-boolean v3, v2, ${fields.incognito}
+        invoke-static { v3 }, $descriptor
+        move-result v4
+        if-eq v3, v4, :skip_user_incognito
+        invoke-virtual { v2 }, $messageLiteClass->toBuilder()$messageLiteBuilderClass
+        move-result-object v2
+        invoke-virtual { v2 }, $messageLiteBuilderClass->copyOnWrite()V
+        iget-object v3, v2, $messageLiteBuilderField
+        check-cast v3, $userInfoClass
+        iput-boolean v4, v3, ${fields.incognito}
+        invoke-virtual { v2 }, $messageLiteBuilderClass->build()$messageLiteClass
+        move-result-object v2
+        check-cast v2, $userInfoClass
+        iput-object v2, v0, ${fields.userInfo}
+        :skip_user_incognito
+        """
+}
+
+/**
+ * Overrides the incognito flag of the user info of the context.
+ *
+ * @param descriptor Method that takes the incognito flag and returns the flag to send.
+ */
+internal fun addUserIncognitoHook(endpoint: Endpoint, fields: UserIncognitoFields, descriptor: String) {
+    endpoint.smaliInstructions += userIncognitoHookSmali(fields, messageLiteBuilderField, descriptor)
 }

@@ -134,6 +134,10 @@ internal enum class PatchList(
         "Enable gradient loading screen",
         "Adds an option to enable the gradient loading screen."
     ),
+    ENABLE_SHORTS_INCOGNITO_SCROLLING(
+        "Enable Shorts scrolling in incognito",
+        "Adds an option to scroll through Shorts while in incognito mode."
+    ),
     FEED_CARD_LAYOUT(
         "Feed card layout",
         "Adds an option to show or hide the card layout of feed videos, which YouTube sends as an A/B test."

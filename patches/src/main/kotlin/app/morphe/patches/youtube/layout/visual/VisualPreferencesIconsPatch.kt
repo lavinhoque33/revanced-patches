@@ -1101,6 +1101,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_disable_icon_only_navigation_buttons" to "revanced_hide_navigation_label",
     "morphe_disable_system_splash" to "morphe_custom_branding_icon",
     "morphe_disable_toolbar_navigation_tabs" to "revanced_preference_screen_toolbar",
+    "morphe_enable_shorts_incognito_scrolling" to "privacy_key",
     "morphe_fullscreen_video_scale" to "revanced_preference_screen_fullscreen",
     "morphe_fullscreen_video_scale_button_fullscreen_only" to "revanced_preference_screen_fullscreen",
     "morphe_fullscreen_video_scale_custom_target" to "revanced_preference_screen_fullscreen",

@@ -11,6 +11,8 @@
 
 package app.morphe.extension.music.patches.jam;
 
+import app.reseam.runtime.Export;
+
 import static app.morphe.extension.music.patches.jam.JamStrings.STRINGS;
 
 import android.content.Context;
@@ -233,12 +235,14 @@ public final class JamMirror {
         return row == null ? null : row.optString(key, "");
     }
 
+    @Export
     public static int current(Object list) {
         if (list == null) return -2;
 
         return list == mirror ? current : list == autoplay ? -1 : -2;
     }
 
+    @Export
     public static int selection(Object item) {
         NativeQueueList main = mirror,
                 future = autoplay;
@@ -253,10 +257,12 @@ public final class JamMirror {
                 : -1;
     }
 
+    @Export
     public static boolean active() {
         return mirror != null;
     }
 
+    @Export
     public static boolean move(Object list, int from, int to) {
         return (
                 (list == mirror || list == autoplay) &&

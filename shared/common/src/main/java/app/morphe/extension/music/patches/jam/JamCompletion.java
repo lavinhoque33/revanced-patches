@@ -8,6 +8,8 @@
 
 package app.morphe.extension.music.patches.jam;
 
+import app.reseam.runtime.Export;
+
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -39,12 +41,14 @@ public final class JamCompletion {
     }
 
     @SuppressWarnings("unused")
+    @Export
     public static void attach(Object callback) {
         Ticket ticket = dispatch.get();
         if (ticket != null) callbacks.put(callback, ticket);
     }
 
     @SuppressWarnings("unused")
+    @Export
     public static void succeeded(
         Object callback,
         List<?> items,
@@ -64,6 +68,7 @@ public final class JamCompletion {
         }
     }
 
+    @Export
     public static void failed(Object callback) {
         Ticket ticket = callbacks.remove(callback);
         if (ticket != null) ticket.result.completeExceptionally(

@@ -12,6 +12,8 @@
 
 package app.morphe.extension.music.patches.jam;
 
+import app.reseam.runtime.Export;
+
 import static app.morphe.extension.music.patches.jam.JamStrings.STRINGS;
 
 import android.view.View;
@@ -32,6 +34,7 @@ public final class JamMenu {
 
     private static boolean loading;
 
+    @Export
     public static void bind(View view, Row row, Object item) {
         if (!JamUI.enabled()) return;
 

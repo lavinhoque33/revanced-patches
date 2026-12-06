@@ -9,6 +9,8 @@
 
 package app.morphe.extension.music.patches.jam;
 
+import app.reseam.runtime.Export;
+
 import static app.morphe.extension.music.patches.jam.JamStrings.STRINGS;
 
 import android.content.Context;
@@ -162,6 +164,7 @@ public final class JamBar extends LinearLayout {
     /**
      * Injection point. Makes room for this bar in the collapsed player bottom sheet.
      */
+    @Export
     public static int getBottomSheetPeekHeight(View watchWhileLayout, int original) {
         if (!JamUI.enabled()) return original;
         return original + JamUI.dp(watchWhileLayout.getContext(), HEIGHT_DP);

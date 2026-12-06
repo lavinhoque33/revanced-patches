@@ -7,6 +7,7 @@ import app.morphe.extension.music.patches.discordrpc.bindings.DiscordRpcPatch
 import app.morphe.extension.music.patches.downloads.bindings.LocalDownloadManager
 import app.morphe.extension.music.patches.flyout.bindings.FlyoutPatch
 import app.morphe.extension.music.patches.general.bindings.ForcePortraitOrientationPatch
+import app.morphe.extension.music.patches.jam.bindings.JamUI
 import app.morphe.extension.music.patches.applemusicartwork.bindings.AppleMusicArtworkPatch
 import app.morphe.extension.music.patches.lyrics.bindings.LockScreenLyrics
 import app.morphe.extension.music.patches.lyrics.bindings.LyricsPatch
@@ -90,6 +91,7 @@ private val placedOrder = listOf(
     AppRefreshRatePatch.initialize,
     InitializationPatch.onCreate,
     ForcePortraitOrientationPatch.setRequestedOrientation,
+    JamUI.install,
     AutoCaptionsPatch.videoInformationLoaded,
     AutoCaptionsPatch.setCaptionsButtonStatus,
     PreferredCaptionLanguagePatch.videoInformationLoaded,

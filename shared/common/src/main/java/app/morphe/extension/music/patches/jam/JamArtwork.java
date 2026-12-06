@@ -11,6 +11,7 @@
 
 package app.morphe.extension.music.patches.jam;
 
+
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;

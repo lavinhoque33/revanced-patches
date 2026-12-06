@@ -11,6 +11,7 @@
 
 package app.morphe.extension.music.patches.jam;
 
+
 import android.graphics.Bitmap;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;

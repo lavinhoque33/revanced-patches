@@ -11,6 +11,7 @@
 
 package app.morphe.extension.music.patches.jam;
 
+
 import static app.morphe.extension.music.patches.jam.JamStrings.STRINGS;
 
 import android.app.Activity;

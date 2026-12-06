@@ -11,6 +11,8 @@
 
 package app.morphe.extension.music.patches.jam;
 
+import app.reseam.runtime.Export;
+
 import static app.morphe.extension.music.patches.jam.JamStrings.STRINGS;
 
 import app.morphe.extension.music.patches.utils.queue.QueueCommand;
@@ -152,6 +154,7 @@ public final class JamPlayback {
     }
 
     @SuppressWarnings("unused")
+    @Export
     public static boolean queueTap(Object item) {
         if (!participant()) return false;
         if (JamMirror.selection(item) < 0) {
@@ -178,6 +181,7 @@ public final class JamPlayback {
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    @Export
     public static boolean playButton(View view) {
         try {
             return playButtonSafely(view);

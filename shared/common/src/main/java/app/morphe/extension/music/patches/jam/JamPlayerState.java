@@ -8,6 +8,7 @@
  */
 package app.morphe.extension.music.patches.jam;
 
+
 import android.view.View;
 import app.morphe.extension.shared.utils.Logger;
 import java.util.ArrayList;

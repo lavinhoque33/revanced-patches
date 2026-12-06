@@ -55,7 +55,9 @@ import app.morphe.extension.youtube.swipecontrols.misc.SwipeSide;
 import app.morphe.extension.youtube.videoplayer.PlayerIcons;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(manifest = Config.NONE, sdk = 34, qualifiers = "mdpi")
+// Keep PlayerIcons' process-wide style and StringRef's cache with this localized resource fixture.
+@Config(manifest = Config.NONE, sdk = 34, qualifiers = "mdpi",
+        instrumentedPackages = "app.morphe.extension.youtube.swipecontrols.views.SwipeControlsOverlayLayoutTest")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class SwipeControlsOverlayLayoutTest {
     private static final Locale ARABIC = Locale.forLanguageTag("ar-EG");

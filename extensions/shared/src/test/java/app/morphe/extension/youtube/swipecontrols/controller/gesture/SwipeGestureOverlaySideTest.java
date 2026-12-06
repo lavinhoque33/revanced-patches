@@ -59,7 +59,9 @@ import app.morphe.extension.youtube.swipecontrols.views.SwipeControlsOverlayLayo
  * the overlay for one that finds the icons without the app's resources, the zones for fixed player bounds.
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(manifest = Config.NONE, sdk = 34, qualifiers = "mdpi")
+// The harness supplies different app resources from the overlay rendering tests.
+@Config(manifest = Config.NONE, sdk = 34, qualifiers = "mdpi",
+        instrumentedPackages = "app.morphe.extension.youtube.swipecontrols.controller.gesture.SwipeGestureOverlaySideTest")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class SwipeGestureOverlaySideTest {
     private static final int ICON_ID = 0x7f080010;

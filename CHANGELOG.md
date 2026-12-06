@@ -20,6 +20,14 @@
   effect menu** in **RVX → Video**. This patch works with YouTube Music 9.15 and newer and is skipped on older
   versions.
   ([#132](https://github.com/lavinhoque33/revanced-patches/issues/132))
+* **YouTube – Shorts:** On YouTube 21.39 and newer, turn on **Clear screen button** in **RVX → Shorts →
+  Shorts player → Action buttons** to enter YouTube's Clear screen mode from the Shorts action rail.
+  Use YouTube's **Restore screen** button to bring the controls back.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube – Swipe controls:** Assign **Volume**, **Brightness**, **Speed**, or **Seek** to the top and bottom
+  horizontal swipe areas independently under **Shorts swipe gestures**. Adjust the area size and use your
+  existing swipe overlay style. Both areas are off by default; vertical swipes still move between Shorts.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
 
 ### Bug Fixes
 

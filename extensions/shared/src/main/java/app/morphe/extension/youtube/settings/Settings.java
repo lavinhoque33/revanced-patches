@@ -72,6 +72,7 @@ import app.morphe.extension.shared.spoof.ClientType;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.CustomScaleTarget;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode;
 import app.morphe.extension.youtube.videoplayer.PlayerIcons;
 import app.morphe.extension.youtube.patches.misc.BackgroundPlaybackPatch.AutoPauseOnLockMode;
@@ -110,6 +111,9 @@ import app.morphe.extension.youtube.sponsorblock.SponsorBlockSettings;
 import app.morphe.extension.youtube.sponsorblock.ui.NewSegmentAlignment;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.AnySwipeZoneAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.HorizontalSwipeZonesAvailability;
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.PlayerHorizontalSwipeZonesAvailability;
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.PlayerSwipeZonesAvailability;
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.ShortsHorizontalSwipeZonesAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SideSwipeZonesAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeActionAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeOverlayStyle;
@@ -1022,6 +1026,15 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting FULLSCREEN_VIDEO_SCALE_BUTTON = new BooleanSetting("morphe_fullscreen_video_scale_button", FALSE, true);
     public static final BooleanSetting FULLSCREEN_VIDEO_SCALE_BUTTON_FULLSCREEN_ONLY = new BooleanSetting("morphe_fullscreen_video_scale_button_fullscreen_only", FALSE, parent(FULLSCREEN_VIDEO_SCALE_BUTTON));
     public static final EnumSetting<VideoScaleMode> FULLSCREEN_VIDEO_SCALE = new EnumSetting<>("morphe_fullscreen_video_scale", VideoScaleMode.DEFAULT);
+    public static final EnumSetting<CustomScaleTarget> FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET = new EnumSetting<>("morphe_fullscreen_video_scale_custom_target", CustomScaleTarget.PERCENT,
+            FULLSCREEN_VIDEO_SCALE.availability(VideoScaleMode.CUSTOM));
+    private static final Setting.Availability FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY = parentsAll(
+            FULLSCREEN_VIDEO_SCALE.availability(VideoScaleMode.CUSTOM),
+            FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.availability(CustomScaleTarget.PERCENT));
+    public static final IntegerSetting FULLSCREEN_VIDEO_SCALE_WIDTH = new IntegerSetting("morphe_fullscreen_video_scale_width", 0,
+            new SliderConfig(0, 100, 1, "%"), FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY);
+    public static final IntegerSetting FULLSCREEN_VIDEO_SCALE_HEIGHT = new IntegerSetting("morphe_fullscreen_video_scale_height", 0,
+            new SliderConfig(0, 100, 1, "%"), FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY);
 
     public static final BooleanSetting OVERLAY_BUTTON_SPEED_DIALOG = new BooleanSetting("revanced_overlay_button_speed_dialog", FALSE);
     public static final EnumSetting<PlaybackSpeedMenuType> OVERLAY_BUTTON_SPEED_DIALOG_TYPE = new EnumSetting<>("revanced_overlay_button_speed_dialog_type", PlaybackSpeedMenuType.CUSTOM_MODERN, parent(OVERLAY_BUTTON_SPEED_DIALOG));
@@ -1200,6 +1213,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_SHORTS_REMIX_BUTTON = new BooleanSetting("revanced_hide_shorts_remix_button", FALSE);
     public static final BooleanSetting HIDE_SHORTS_SHARE_BUTTON = new BooleanSetting("revanced_hide_shorts_share_button", FALSE);
     public static final BooleanSetting HIDE_SHORTS_SOUND_BUTTON = new BooleanSetting("revanced_hide_shorts_sound_button", FALSE);
+    public static final BooleanSetting SHORTS_CLEAR_SCREEN_BUTTON = new BooleanSetting("revanced_shorts_clear_screen_button", FALSE, true);
 
     // PreferenceScreen: Shorts - Shorts player components - Menu items
     public static final BooleanSetting HIDE_SHORTS_MENU_REPORT = new BooleanSetting("revanced_hide_shorts_menu_report", FALSE);
@@ -1290,8 +1304,15 @@ public class Settings extends SharedYouTubeSettings {
     public static final EnumSetting<SwipeZoneAction> SWIPE_BOTTOM_ZONE = new EnumSetting<>(
             "revanced_swipe_bottom_zone", SwipeZoneAction.SPEED, true);
 
+    /** Assigns brightness, volume, speed, seek, or no action to the top edge of a Short. */
+    public static final EnumSetting<SwipeZoneAction> SWIPE_SHORTS_TOP_ZONE = new EnumSetting<>(
+            "revanced_swipe_shorts_top_zone", SwipeZoneAction.OFF, true);
+    /** Assigns brightness, volume, speed, seek, or no action to the bottom edge of a Short. */
+    public static final EnumSetting<SwipeZoneAction> SWIPE_SHORTS_BOTTOM_ZONE = new EnumSetting<>(
+            "revanced_swipe_shorts_bottom_zone", SwipeZoneAction.OFF, true);
+
     public static final BooleanSetting SWIPE_PORTRAIT = new BooleanSetting("revanced_swipe_portrait", FALSE, true,
-            new AnySwipeZoneAvailability());
+            new PlayerSwipeZonesAvailability());
 
     public static final LongSetting SWIPE_DELAY = new LongSetting("revanced_swipe_delay", 50L,
             true, new SliderConfig(0, 1_000, 10, "ms"), new AnySwipeZoneAvailability());
@@ -1305,7 +1326,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SWIPE_SAVE_AND_RESTORE_BRIGHTNESS = new BooleanSetting("revanced_swipe_save_and_restore_brightness", TRUE, true,
             new SwipeActionAvailability(SwipeZoneAction.BRIGHTNESS));
     public static final BooleanSetting SWIPE_LOCK_MODE = new BooleanSetting("revanced_swipe_gestures_lock_mode", FALSE, true,
-            new AnySwipeZoneAvailability());
+            new PlayerSwipeZonesAvailability());
     public static final IntegerSetting SWIPE_MAGNITUDE_THRESHOLD = new IntegerSetting("revanced_swipe_threshold", 30,
             true, new SliderConfig(0, 100, 1, "px"),
             new AnySwipeZoneAvailability());
@@ -1341,7 +1362,10 @@ public class Settings extends SharedYouTubeSettings {
             new SideSwipeZonesAvailability());
     public static final IntegerSetting SWIPE_HORIZONTAL_ZONE = new IntegerSetting("revanced_swipe_horizontal_zone", 20,
             true, new SliderConfig(0, 50, 1, "%"),
-            new HorizontalSwipeZonesAvailability());
+            new PlayerHorizontalSwipeZonesAvailability());
+    public static final IntegerSetting SWIPE_SHORTS_HORIZONTAL_ZONE = new IntegerSetting("revanced_swipe_shorts_horizontal_zone", 20,
+            true, new SliderConfig(0, 50, 1, "%"),
+            new ShortsHorizontalSwipeZonesAvailability());
     public static final IntegerSetting SWIPE_OVERLAY_TEXT_SIZE = new IntegerSetting("revanced_swipe_text_overlay_size", 14,
             true, new SliderConfig(1, 30, 1, "sp"),
             new AnySwipeZoneAvailability());

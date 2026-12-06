@@ -170,6 +170,7 @@ main/dev are Manager metadata mirrors, not source or release build branches.
 | `Ungroup notifications` | Adds an option to show each video in grouped uploads as a separate entry in YouTube's Notifications tab. | 21.39.525 ~ 20.05.46 |
 | `Unlock queue` | Adds an option to unlock YouTube’s video queue. | 21.39.525 ~ 20.05.46 |
 | `Video delay` | Adds an option to delay the video, to keep it in sync with laggy Bluetooth audio. | 21.39.525 ~ 20.05.46 |
+| `Video effects` | Adds an option to change the colors of videos or add visual effects, such as black and white. This patch works with YouTube 20.51 and newer. | 21.39.525 ~ 20.05.46 |
 | `Video playback` | Adds options to customize settings related to video playback, such as default video quality and playback speed. | 21.39.525 ~ 20.05.46 |
 | `Visual preferences icons for YouTube` | Adds icons to the preferences in the settings, with the icon style and the RVX menu icon in the app. | 21.39.525 ~ 20.05.46 |
 | `Voice Over Translation` | Adds an option to enable Yandex voice-over translation of video audio tracks. | 21.39.525 ~ 20.05.46 |
@@ -246,6 +247,7 @@ main/dev are Manager metadata mirrors, not source or release build branches.
 | `Third-party lyrics` | Adds an option to show synced lyrics with experience enhancement from 19+ providers in the lyrics panel. | 9.40.51 ~ 9.15.51 |
 | `Track crossfade` | Adds a true dual-player crossfade between consecutive tracks. Requires YouTube Music 9.00 or newer; on older versions the patch is a no-op. | 9.40.51 ~ 8.12.54 |
 | `Translations for YouTube Music` | Add translations or remove string resources. | 9.40.51 ~ 8.12.54 |
+| `Video effects` | Adds an option to change the colors of videos or add visual effects, such as black and white. This patch works with YouTube Music 9.15 and newer. | 9.40.51 ~ 8.12.54 |
 | `Video playback` | Adds options to customize settings related to video playback, such as default video quality and playback speed. | 9.40.51 ~ 8.12.54 |
 | `Visual preferences icons for YouTube Music` | Adds icons to specific preferences in the settings. | 9.40.51 ~ 8.12.54 |
 | `Watch history` | Adds an option to change the domain of the watch history or check its status. | 9.40.51 ~ 8.12.54 |

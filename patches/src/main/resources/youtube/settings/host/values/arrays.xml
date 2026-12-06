@@ -827,11 +827,23 @@
         <item>@string/morphe_app_refresh_rate_default</item>
         <item>@string/morphe_fullscreen_video_scale_entry_stretch</item>
         <item>@string/morphe_fullscreen_video_scale_entry_zoom</item>
+        <item>@string/morphe_fullscreen_video_scale_entry_custom</item>
     </string-array>
     <string-array name="morphe_fullscreen_video_scale_entry_values">
         <item>DEFAULT</item>
         <item>STRETCH</item>
         <item>ZOOM</item>
+        <item>CUSTOM</item>
+    </string-array>
+    <string-array name="morphe_fullscreen_video_scale_custom_target_entries">
+        <item>@string/morphe_fullscreen_video_scale_custom_target_entry_percent</item>
+        <item>@string/morphe_fullscreen_video_scale_custom_target_entry_ratio_16_10</item>
+        <item>@string/morphe_fullscreen_video_scale_custom_target_entry_ratio_3_2</item>
+    </string-array>
+    <string-array name="morphe_fullscreen_video_scale_custom_target_entry_values" translatable="false">
+        <item>PERCENT</item>
+        <item>RATIO_16_10</item>
+        <item>RATIO_3_2</item>
     </string-array>
     <string-array name="morphe_playback_in_feeds_entries">
         <item>@string/morphe_playback_in_feeds_entry_always_on</item>

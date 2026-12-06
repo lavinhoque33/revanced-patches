@@ -2,6 +2,24 @@
 
 ### Features
 
+* **YouTube Music – Glass miniplayer:** Turn on **Merge glass miniplayer and navigation bar** to join the collapsed
+  miniplayer and navigation bar in one glass dock. On Music 9.39 and newer, the option is off by default and
+  requires both surfaces to use glass and the navigation bar to be visible.
+  ([#133](https://github.com/lavinhoque33/revanced-patches/issues/133))
+* **YouTube – Fullscreen video scale:** **Custom** adjusts how much of the available width and height a video fills
+  independently, without cropping it. Your adjustments are saved. **16:10** and **3:2** presets are also available.
+  ([#139](https://github.com/lavinhoque33/revanced-patches/issues/139))
+
+### Bug Fixes
+
+* **YouTube – Swipe controls:** The vertical volume and brightness overlays now appear on the opposite side from
+  where you started swiping, so your finger does not cover the overlay.
+  ([#82](https://github.com/lavinhoque33/revanced-patches/issues/82))
+
+## [1.61.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.60.0...v1.61.0) (2026-12-06)
+
+### Features
+
 * **YouTube – Video effects:** The new **Video effects** patch, on by default, changes the colors of videos or adds
   visual effects. Pick an effect in the new **Video effect** row of the player's gear menu or in **RVX → Video →
   Video effects**: **Enhance** in three strengths, more contrast, sharpen, black and white, color blind assist,
@@ -20,6 +38,14 @@
   effect menu** in **RVX → Video**. This patch works with YouTube Music 9.15 and newer and is skipped on older
   versions.
   ([#132](https://github.com/lavinhoque33/revanced-patches/issues/132))
+* **YouTube – Shorts:** On YouTube 21.39 and newer, turn on **Clear screen button** in **RVX → Shorts →
+  Shorts player → Action buttons** to enter YouTube's Clear screen mode from the Shorts action rail.
+  Use YouTube's **Restore screen** button to bring the controls back.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube – Swipe controls:** Assign **Volume**, **Brightness**, **Speed**, or **Seek** to the top and bottom
+  horizontal swipe areas independently under **Shorts swipe gestures**. Adjust the area size and use your
+  existing swipe overlay style. Both areas are off by default; vertical swipes still move between Shorts.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
 
 ### Bug Fixes
 
@@ -30,6 +56,16 @@
   autoplay play the next video in the background until the app restarts. Without the part of YouTube that plays a
   video in the background, the patch warns, YouTube's own Next and autoplay play there, and the queue keeps its
   videos for the next time the app is on screen.
+* **YouTube – Built-in downloader:** **Audio language** and **Subtitle format** now open as compact sheets in the
+  colors of the downloader's own sheet, in dark and light mode, instead of a gray list.
+  **Audio language** has a handle and a title with the hint **Choose one audio track**, and keeps a fixed **OK**
+  button: pick a language and tap **OK** to apply it, and Back or dragging the sheet down keeps the language you had.
+  A long list of languages scrolls inside the free height of the screen, so the last language, such as Vietnamese,
+  can be scrolled fully into view and selected, in landscape and with large fonts too. **Subtitle format** keeps
+  choosing SRT or VTT with one tap. With **Glass menus** on, the sheets are glass like the downloader's other
+  sheets, and they stay solid in the theme color otherwise. The other lists of the built-in player and the playlist
+  picker are not changed.
+  ([#135](https://github.com/lavinhoque33/revanced-patches/issues/135))
 * **YouTube – Glass menus:** The highlight of the selected row of a menu that opens as a small
   popup, such as **Sort comments** over a Short, no longer shows as a square, lighter rectangle past the rounded
   corners of the glass. The corners outside the rounded panel are clear now, with the live blur of the system, with

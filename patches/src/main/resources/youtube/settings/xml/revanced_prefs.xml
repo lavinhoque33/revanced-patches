@@ -872,7 +872,10 @@
             <!-- SETTINGS: FULLSCREEN_VIDEO_SCALE
             <SwitchPreference android:title="@string/morphe_fullscreen_video_scale_button_title" android:key="morphe_fullscreen_video_scale_button" android:summary="@string/morphe_fullscreen_video_scale_button_summary" />
             <SwitchPreference android:title="@string/morphe_fullscreen_video_scale_button_fullscreen_only_title" android:key="morphe_fullscreen_video_scale_button_fullscreen_only" android:summary="@string/morphe_fullscreen_video_scale_button_fullscreen_only_summary" />
-            <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/morphe_fullscreen_video_scale_entries" android:title="@string/morphe_fullscreen_video_scale_title" android:key="morphe_fullscreen_video_scale" android:entryValues="@array/morphe_fullscreen_video_scale_entry_values" />SETTINGS: FULLSCREEN_VIDEO_SCALE -->
+            <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/morphe_fullscreen_video_scale_entries" android:title="@string/morphe_fullscreen_video_scale_title" android:key="morphe_fullscreen_video_scale" android:entryValues="@array/morphe_fullscreen_video_scale_entry_values" />
+            <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/morphe_fullscreen_video_scale_custom_target_entries" android:title="@string/morphe_fullscreen_video_scale_custom_target_title" android:key="morphe_fullscreen_video_scale_custom_target" android:entryValues="@array/morphe_fullscreen_video_scale_custom_target_entry_values" />
+            <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/morphe_fullscreen_video_scale_width_title" android:key="morphe_fullscreen_video_scale_width" android:summary="@string/morphe_fullscreen_video_scale_width_summary" android:inputType="number" />
+            <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/morphe_fullscreen_video_scale_height_title" android:key="morphe_fullscreen_video_scale_height" android:summary="@string/morphe_fullscreen_video_scale_height_summary" android:inputType="number" />SETTINGS: FULLSCREEN_VIDEO_SCALE -->
 
             <!-- SETTINGS: OVERLAY_BUTTONS
             <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/revanced_overlay_buttons_max_portrait_title" android:key="revanced_overlay_buttons_max_portrait" android:summary="@string/revanced_overlay_buttons_max_portrait_summary" android:inputType="number" />
@@ -1390,6 +1393,9 @@
             <SwitchPreference android:title="@string/revanced_hide_remix_button_title" android:key="revanced_hide_shorts_remix_button" android:summaryOn="@string/revanced_hide_remix_button_summary_on" android:summaryOff="@string/revanced_hide_remix_button_summary_off" />
             <SwitchPreference android:title="@string/revanced_hide_shorts_sound_button_title" android:key="revanced_hide_shorts_sound_button" android:summaryOn="@string/revanced_hide_shorts_sound_button_summary_on" android:summaryOff="@string/revanced_hide_shorts_sound_button_summary_off" />SETTINGS: SHORTS_COMPONENTS -->
 
+            <!-- SETTINGS: SHORTS_CLEAR_SCREEN_BUTTON
+            <SwitchPreference android:title="@string/revanced_shorts_clear_screen_button_title" android:key="revanced_shorts_clear_screen_button" android:summaryOn="@string/revanced_shorts_clear_screen_button_summary_on" android:summaryOff="@string/revanced_shorts_clear_screen_button_summary_off" />SETTINGS: SHORTS_CLEAR_SCREEN_BUTTON -->
+
             <!-- SETTINGS: SHORTS_MENU_ITEMS
             <PreferenceCategory android:title="@string/revanced_preference_category_shorts_menu_items" android:layout="@layout/revanced_settings_preferences_category"/>
             <SwitchPreference android:title="@string/revanced_hide_shorts_menu_report_title" android:key="revanced_hide_shorts_menu_report" android:summaryOn="@string/revanced_hide_shorts_menu_report_summary_on" android:summaryOff="@string/revanced_hide_shorts_menu_report_summary_off" />
@@ -1542,6 +1548,11 @@
         <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/revanced_swipe_threshold_title" android:key="revanced_swipe_threshold" android:summary="@string/revanced_swipe_threshold_summary" android:inputType="number" />
         <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/revanced_swipe_overlay_timeout_title" android:key="revanced_swipe_overlay_timeout" android:summary="@string/revanced_swipe_overlay_timeout_summary" android:inputType="number" />
         <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/revanced_swipe_text_overlay_size_title" android:key="revanced_swipe_text_overlay_size" android:summary="@string/revanced_swipe_text_overlay_size_summary" android:inputType="number" />
+
+        <PreferenceCategory android:title="@string/revanced_preference_category_shorts_swipe_gestures" android:layout="@layout/revanced_settings_preferences_category"/>
+        <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/revanced_swipe_zone_action_entries" android:title="@string/revanced_swipe_shorts_top_zone_title" android:key="revanced_swipe_shorts_top_zone" android:entryValues="@array/revanced_swipe_zone_action_entry_values" />
+        <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/revanced_swipe_zone_action_entries" android:title="@string/revanced_swipe_shorts_bottom_zone_title" android:key="revanced_swipe_shorts_bottom_zone" android:entryValues="@array/revanced_swipe_zone_action_entry_values" />
+        <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/revanced_swipe_shorts_horizontal_zone_title" android:key="revanced_swipe_shorts_horizontal_zone" android:summary="@string/revanced_swipe_shorts_horizontal_zone_summary" android:inputType="number" />
 
         <PreferenceCategory android:title="@string/revanced_preference_category_experimental_flag" android:layout="@layout/revanced_settings_preferences_category"/>PREFERENCE_SCREEN: SWIPE_CONTROLS -->
 

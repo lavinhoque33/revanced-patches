@@ -5,17 +5,21 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-11-20
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches;
 
 import android.app.Activity;
+import android.os.Build;
+import android.view.DisplayCutout;
 import android.view.SurfaceView;
 import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
+import android.view.WindowInsets;
 
 import androidx.annotation.Nullable;
 
@@ -23,6 +27,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
+import app.morphe.extension.shared.settings.preference.SeekBarPreference;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.settings.Settings;
@@ -39,6 +44,9 @@ import kotlin.Unit;
  * <p>
  * Stretch fills the screen for any source aspect ratio by distorting.
  * Zoom covers the screen uniformly (crops). Default leaves YouTube letterboxing.
+ * Custom grows the letterboxed video toward the screen by its own share of the gap on each axis,
+ * or fills a centered 16:10 or 3:2 area. It never crops, because the whole video is mapped onto
+ * a rectangle that stays inside the window and its display cutout.
  */
 @SuppressWarnings("unused")
 public class FullscreenVideoScalePatch {
@@ -46,12 +54,31 @@ public class FullscreenVideoScalePatch {
     public enum VideoScaleMode {
         DEFAULT("revanced_fullscreen_video_scale_fit"),
         STRETCH("revanced_fullscreen_video_scale_stretch"),
-        ZOOM("revanced_fullscreen_video_scale_zoom");
+        ZOOM("revanced_fullscreen_video_scale_zoom"),
+        CUSTOM("revanced_fullscreen_video_scale_custom");
 
         public final String iconBaseName;
 
         VideoScaleMode(String iconBaseName) {
             this.iconBaseName = iconBaseName;
+        }
+    }
+
+    /**
+     * What {@link VideoScaleMode#CUSTOM} fills. It is kept apart from the mode, so choosing another
+     * mode with the player button does not forget it.
+     */
+    public enum CustomScaleTarget {
+        /** The width and height percentages. */
+        PERCENT(0f),
+        RATIO_16_10(VideoScaleGeometry.RATIO_16_10),
+        RATIO_3_2(VideoScaleGeometry.RATIO_3_2);
+
+        /** Landscape width to height of the area a preset fills, or 0 for {@link #PERCENT}. */
+        final float landscapeRatio;
+
+        CustomScaleTarget(float landscapeRatio) {
+            this.landscapeRatio = landscapeRatio;
         }
     }
 
@@ -62,6 +89,10 @@ public class FullscreenVideoScalePatch {
 
     private static final int MAX_CLIP_DEPTH = 16;
     private static final float[] rootPoint = new float[2];
+
+    // Reused for every drawn frame of Custom, only the main thread uses them.
+    private static final VideoScaleGeometry.Region usableRegion = new VideoScaleGeometry.Region();
+    private static final VideoScaleGeometry.Region pictureRegion = new VideoScaleGeometry.Region();
 
     private static final View.OnLayoutChangeListener overlayLayoutListener =
             (v, l, t, r, b, ol, ot, or, ob) -> applyScale();
@@ -178,7 +209,8 @@ public class FullscreenVideoScalePatch {
     }
 
     /**
-     * Scale {@code view} so the letterboxed video content fills the current window.
+     * Scale {@code view} so the letterboxed video content fills the area the mode picks: the window for
+     * Stretch and Zoom, or the picture of Custom, which stays inside the window and its display cutout.
      * Does not change layout bounds (that would make the native player letterbox again).
      */
     private static void mapContentToDisplay(View view, ViewTreeObserver observer, View root,
@@ -222,9 +254,84 @@ public class FullscreenVideoScalePatch {
             final float scale = Math.max(scaleX, scaleY);
             owner.applyTransform(view, scale, scale, contentLeft + contentW / 2f, contentTop + contentH / 2f,
                     displayW / 2f, displayH / 2f);
+        } else if (mode == VideoScaleMode.CUSTOM) {
+            final VideoScaleGeometry.Region picture = resolveCustomPicture(root, displayW, displayH, videoAR);
+            owner.applyTransform(view, picture.width() / contentW, picture.height() / contentH,
+                    contentLeft, contentTop, picture.left, picture.top);
         } else {
             owner.applyTransform(view, scaleX, scaleY, contentLeft, contentTop, 0f, 0f);
         }
+    }
+
+    /**
+     * Where the whole video goes for {@link VideoScaleMode#CUSTOM}. The rectangle is inside the window
+     * and its display cutout, and the video is mapped onto all of it, so nothing is cropped.
+     */
+    private static VideoScaleGeometry.Region resolveCustomPicture(View root, int displayW, int displayH,
+                                                                  float videoAspect) {
+        resolveUsableRegion(root, displayW, displayH);
+
+        final CustomScaleTarget target = Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.get();
+        if (target == CustomScaleTarget.PERCENT) {
+            VideoScaleGeometry.custom(usableRegion, videoAspect,
+                    SeekBarPreference.clampToRange(Settings.FULLSCREEN_VIDEO_SCALE_WIDTH),
+                    SeekBarPreference.clampToRange(Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT),
+                    pictureRegion);
+        } else {
+            VideoScaleGeometry.ratio(usableRegion, videoAspect, target.landscapeRatio, pictureRegion);
+        }
+        return pictureRegion;
+    }
+
+    /**
+     * The system bars are hidden in fullscreen, so only the display cutout takes room from the window.
+     */
+    private static void resolveUsableRegion(View root, int displayW, int displayH) {
+        int left = 0;
+        int top = 0;
+        int right = 0;
+        int bottom = 0;
+
+        final DisplayCutout cutout = getDisplayCutout(root);
+        if (cutout != null) {
+            left = cutout.getSafeInsetLeft();
+            top = cutout.getSafeInsetTop();
+            right = cutout.getSafeInsetRight();
+            bottom = cutout.getSafeInsetBottom();
+        }
+
+        VideoScaleGeometry.usableRegion(displayW, displayH, left, top, right, bottom, usableRegion);
+    }
+
+    @Nullable
+    private static DisplayCutout getDisplayCutout(View root) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return null;
+        }
+
+        final WindowInsets insets = root.getRootWindowInsets();
+        return insets == null ? null : insets.getDisplayCutout();
+    }
+
+    /**
+     * @return If Custom shows something other than Fit, so it is worth a step of the player button.
+     */
+    public static boolean isCustomScaleConfigured() {
+        return Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.get() != CustomScaleTarget.PERCENT
+                || SeekBarPreference.clampToRange(Settings.FULLSCREEN_VIDEO_SCALE_WIDTH) > 0
+                || SeekBarPreference.clampToRange(Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT) > 0;
+    }
+
+    /**
+     * @return A number that changes with every setting that moves or resizes the picture of Custom.
+     */
+    static int customScaleKey() {
+        final int percentRange = VideoScaleGeometry.MAX_PERCENT + 1;
+        final int target = Settings.FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.get().ordinal();
+        final int width = SeekBarPreference.clampToRange(Settings.FULLSCREEN_VIDEO_SCALE_WIDTH);
+        final int height = SeekBarPreference.clampToRange(Settings.FULLSCREEN_VIDEO_SCALE_HEIGHT);
+
+        return (target * percentRange + width) * percentRange + height;
     }
 
     private static float getVideoAspectRatio(View view, int viewW, int viewH) {
@@ -276,7 +383,7 @@ public class FullscreenVideoScalePatch {
     }
 
     /**
-     * Stretch/Zoom maps the player onto the full window, which is only valid in
+     * Stretch, Zoom and Custom map the player onto the window, which is only valid in
      * true fullscreen.
      * <p>
      * Landscape {@link PlayerType#WATCH_WHILE_MAXIMIZED} is the tablet / foldable

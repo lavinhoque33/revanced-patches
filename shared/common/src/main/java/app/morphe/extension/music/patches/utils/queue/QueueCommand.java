@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
  */
 
 package app.morphe.extension.music.patches.utils.queue;
@@ -181,6 +181,19 @@ public final class QueueCommand {
         bytes(operation, QUEUE_EDIT_TARGET_FIELD, target.toByteArray());
         varint(operation, QUEUE_EDIT_MODE_FIELD << 3);
         varint(operation, playNext ? MODE_PLAY_NEXT : MODE_ADD);
+        ByteArrayOutputStream endpoint = new ByteArrayOutputStream();
+        bytes(endpoint, QUEUE_EDIT_ENDPOINT_FIELD, operation.toByteArray());
+        return endpoint.toByteArray();
+    }
+
+    /** The queue-edit endpoint without a mode, which asks the native queue for one song's menu. */
+    public static byte[] menuRequest(String videoId) {
+        ByteArrayOutputStream target = new ByteArrayOutputStream();
+        bytes(target, VIDEO_ID_FIELD, videoId.getBytes(StandardCharsets.US_ASCII));
+
+        ByteArrayOutputStream operation = new ByteArrayOutputStream();
+        bytes(operation, QUEUE_EDIT_TARGET_FIELD, target.toByteArray());
+
         ByteArrayOutputStream endpoint = new ByteArrayOutputStream();
         bytes(endpoint, QUEUE_EDIT_ENDPOINT_FIELD, operation.toByteArray());
         return endpoint.toByteArray();

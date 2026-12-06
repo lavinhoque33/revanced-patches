@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-05.
  * Modified by lavinhoque33, 2026-11-15.
  * Written by lavinhoque33, 2026-11-15.
@@ -18,14 +19,31 @@ import app.morphe.extension.music.settings.MusicSettingsStrings;
 import app.morphe.extension.shared.utils.Utils;
 import app.reseam.runtime.Export;
 
-/** Correlates the native playlist picker's real edit response, never its command dispatch, with Keep. */
+/**
+ * Correlates the native playlist picker's real server response, never its command dispatch, with Keep. The picker
+ * saves into an existing playlist through an edit request and into a new one through a create-playlist request.
+ */
 public final class SmartShuffleKeep {
     public interface Request {
         byte[] rvxKeepRequest();
     }
 
+    /** The create-playlist request: serializes the same state the native builder would send. */
+    public interface CreateRequest {
+        byte[] rvxKeepCreateRequest();
+    }
+
+    /** Marks the one native response class that answers the create-playlist request; no other message is a result. */
+    public interface CreateResponse {
+    }
+
     private static final int ADD_TO_PLAYLIST = 69487224;
     private static final int VIDEO_ADDED_RESULT = 138418859;
+    private static final int CREATE_VIDEO_ID = 3 << 3 | 2;
+    private static final int CREATE_SOURCE_PLAYLIST = 6 << 3 | 2;
+    private static final int CREATE_PLAYLIST_ID = 2;
+    private static final int MIN_PLAYLIST_ID_BYTES = 11;
+    private static final int MAX_PLAYLIST_ID_BYTES = 64;
     private static final int MAX_PROTO_BYTES = 1024 * 1024;
     private static Pending pending;
 
@@ -36,12 +54,18 @@ public final class SmartShuffleKeep {
         boolean dispatched;
         boolean confirmationDumped;
         Object request;
+        Object createRequest;
         String destination;
 
         Pending(String videoId, long occurrenceId, Consumer<Boolean> confirmed) {
             this.videoId = videoId;
             this.occurrenceId = occurrenceId;
             this.confirmed = confirmed;
+        }
+
+        /** Whether a native edit or create request already carries this Keep; call while holding the class lock. */
+        boolean owned() {
+            return request != null || createRequest != null;
         }
     }
 
@@ -111,7 +135,7 @@ public final class SmartShuffleKeep {
         try {
             synchronized (SmartShuffleKeep.class) {
                 if (pending != selection || !selection.dispatched) return;
-                if (selection.request != null) {
+                if (selection.owned()) {
                     reject(selection, "request-already-owned");
                     return;
                 }
@@ -122,7 +146,7 @@ public final class SmartShuffleKeep {
             if (edit == null) return;
 
             synchronized (SmartShuffleKeep.class) {
-                if (pending != selection || !selection.dispatched || selection.request != null) {
+                if (pending != selection || !selection.dispatched || selection.owned()) {
                     reject(selection, "request-owner-changed");
                     return;
                 }
@@ -184,6 +208,87 @@ public final class SmartShuffleKeep {
         } catch (Exception exception) {
             rejectCompletion(selection, "response-parse-failed", request, response, requestBytes, responseBytes);
         }
+    }
+
+    /** Receives the fully built native create-playlist request just before it leaves for the network. */
+    @Export
+    public static void onCreateStarted(Object request) {
+        Pending selection = currentPending();
+        if (selection == null) return;
+
+        try {
+            synchronized (SmartShuffleKeep.class) {
+                if (pending != selection || !selection.dispatched) return;
+                if (selection.owned()) {
+                    reject(selection, "request-already-owned");
+                    return;
+                }
+            }
+
+            byte[] bytes = ((CreateRequest) request).rvxKeepCreateRequest();
+            if (!selection.videoId.equals(createdVideo(bytes))) {
+                reject(selection, "create-request-not-single-picked-video");
+                return;
+            }
+
+            synchronized (SmartShuffleKeep.class) {
+                if (pending != selection || !selection.dispatched || selection.owned()) {
+                    reject(selection, "request-owner-changed");
+                    return;
+                }
+                selection.createRequest = request;
+            }
+            log(selection, "create-started");
+        } catch (Exception exception) {
+            reject(selection, "create-request-parse-failed");
+        }
+    }
+
+    /**
+     * The parsed server response reaches native code together with the exact request it answers. Every other
+     * response through this hook, and every response after cancellation or replacement, is ignored silently.
+     *
+     * <p>A create is confirmed only when the native response class carries exactly one playlist id: a single
+     * length-delimited field 2 holding an id-shaped token. That is what the server returns once the playlist exists.
+     */
+    @Export
+    public static void onCreateCompleted(Object request, Object response) {
+        Pending selection = ownerOfCreate(request);
+        if (selection == null) return;
+
+        String rejection = createRejection(selection, request, response);
+        if (rejection != null) {
+            reject(selection, rejection);
+            return;
+        }
+
+        synchronized (SmartShuffleKeep.class) {
+            if (pending != selection || !selection.dispatched || selection.createRequest != request) return;
+
+            pending = null;
+        }
+        log(selection, "result confirmed=true path=create");
+        selection.confirmed.accept(true);
+    }
+
+    private static String createRejection(Pending selection, Object request, Object response) {
+        try {
+            byte[] requestBytes = ((CreateRequest) request).rvxKeepCreateRequest();
+            if (!selection.videoId.equals(createdVideo(requestBytes))) return "create-request-mismatch";
+            if (!(response instanceof CreateResponse) || !(response instanceof MessageLite message)) {
+                return "create-response-wrong-type";
+            }
+
+            return createdPlaylistRejection(message.toByteArray());
+        } catch (Exception exception) {
+            return "create-response-parse-failed";
+        }
+    }
+
+    private static synchronized Pending ownerOfCreate(Object request) {
+        Pending selection = pending;
+        return selection != null && selection.dispatched && request != null && selection.createRequest == request
+                ? selection : null;
     }
 
     private static Edit matchingEdit(Pending selection, Object request, byte[] bytes) throws IOException {
@@ -266,6 +371,64 @@ public final class SmartShuffleKeep {
         }
         return destinations == 1 && !playlistId.isEmpty() && actions == 1 && !videoId.isEmpty()
                 ? new Edit(playlistId, videoId) : null;
+    }
+
+    /** The one picked video of a create-playlist request, or empty unless it is exactly that and nothing else. */
+    static String createdVideo(byte[] bytes) throws IOException {
+        if (bytes == null || bytes.length > MAX_PROTO_BYTES) return "";
+
+        CodedInputStream input = CodedInputStream.newInstance(bytes);
+        String videoId = "";
+        int videos = 0;
+        int sources = 0;
+        for (int tag; (tag = input.readTag()) != 0;) {
+            if (tag == CREATE_VIDEO_ID) {
+                videoId = input.readStringRequireUtf8();
+                videos++;
+            } else {
+                if (tag == CREATE_SOURCE_PLAYLIST) sources++;
+                skip(input, tag);
+            }
+        }
+        return videos == 1 && sources == 0 ? videoId : "";
+    }
+
+    /**
+     * Why a create response does not carry exactly one playlist id, or null when it does. Everything else in the
+     * message is skipped, but it must still parse to the end.
+     */
+    static String createdPlaylistRejection(byte[] bytes) throws IOException {
+        if (bytes.length > MAX_PROTO_BYTES) return "create-response-oversized";
+
+        CodedInputStream input = CodedInputStream.newInstance(bytes);
+        int ids = 0;
+        boolean validId = false;
+        for (int tag; (tag = input.readTag()) != 0;) {
+            if (tag >>> 3 != CREATE_PLAYLIST_ID) {
+                skip(input, tag);
+                continue;
+            }
+
+            ids++;
+            boolean lengthDelimited = (tag & 7) == 2;
+            validId = lengthDelimited && playlistIdShaped(input.readByteArray());
+            if (!lengthDelimited) skip(input, tag);
+        }
+        return ids == 0 ? "create-response-playlist-id-missing"
+                : ids > 1 ? "create-response-playlist-id-duplicate"
+                : validId ? null : "create-response-playlist-id-invalid";
+    }
+
+    /** Whether bytes are a playlist id's shape, a short URL-safe token; never a claim about the id itself. */
+    private static boolean playlistIdShaped(byte[] id) {
+        if (id.length < MIN_PLAYLIST_ID_BYTES || id.length > MAX_PLAYLIST_ID_BYTES) return false;
+
+        for (byte value : id) {
+            boolean token = value >= '0' && value <= '9' || value >= 'A' && value <= 'Z'
+                    || value >= 'a' && value <= 'z' || value == '_' || value == '-';
+            if (!token) return false;
+        }
+        return true;
     }
 
     private static String addedVideo(byte[] bytes) throws IOException {

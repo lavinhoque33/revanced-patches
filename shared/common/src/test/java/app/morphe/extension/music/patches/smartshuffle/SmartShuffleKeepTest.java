@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-15.
  * Written by lavinhoque33, 2026-11-15.
  */
@@ -95,6 +96,42 @@ public class SmartShuffleKeepTest {
         });
     }
 
+    private static byte[] createRequest(String... videoIds) throws IOException {
+        return message(output -> {
+            output.writeByteArray(1, wrap(1, new byte[]{1}));
+            output.writeString(2, "synthetic-private-title");
+            for (String videoId : videoIds) output.writeString(3, videoId);
+            output.writeInt32(4, 1);
+        });
+    }
+
+    private static final String PLAYLIST_ID = "PLsynthetic0123456789abcdefghijkl";
+
+    /** The native create response: context, actions, the playlist id as an undeclared field 2, framework updates. */
+    private static byte[] createResponse(Fields playlistId) throws IOException {
+        return message(output -> {
+            output.writeByteArray(1, wrap(1, new byte[]{1, 2, 3}));
+            output.writeByteArray(6, wrap(7, new byte[]{8}));
+            output.writeByteArray(6, wrap(7, new byte[]{9}));
+            playlistId.write(output);
+            output.writeByteArray(7, wrap(123456, new byte[0]));
+        });
+    }
+
+    private static byte[] createResponse(String playlistId) throws IOException {
+        return createResponse(output -> output.writeString(2, playlistId));
+    }
+
+    private static byte[] createResponse() throws IOException {
+        return createResponse(PLAYLIST_ID);
+    }
+
+    private record Unusable(byte[] response, String rejection) {}
+
+    private static Object ownedCreateRequest(RuntimeState state) throws Exception {
+        return field(state.selection.getClass(), "createRequest").get(state.selection);
+    }
+
     private static Field field(Class<?> owner, String name) throws Exception {
         Field field = owner.getDeclaredField(name);
         field.setAccessible(true);
@@ -108,9 +145,19 @@ public class SmartShuffleKeepTest {
         return constructor.newInstance("suggestion", occurrenceId, confirmed);
     }
 
+    /** The native create-playlist response class, as the patch marks it: a message that is also a create response. */
     private static MessageLite nativeMessage(Supplier<byte[]> bytes) {
-        return (MessageLite) Proxy.newProxyInstance(SmartShuffleKeepTest.class.getClassLoader(),
-                new Class<?>[]{MessageLite.class}, (proxy, method, arguments) -> {
+        return proxyMessage(bytes, MessageLite.class, SmartShuffleKeep.CreateResponse.class);
+    }
+
+    /** A native message that is not the create-playlist response class. */
+    private static MessageLite foreignMessage(Supplier<byte[]> bytes) {
+        return proxyMessage(bytes, MessageLite.class);
+    }
+
+    private static MessageLite proxyMessage(Supplier<byte[]> bytes, Class<?>... interfaces) {
+        return (MessageLite) Proxy.newProxyInstance(SmartShuffleKeepTest.class.getClassLoader(), interfaces,
+                (proxy, method, arguments) -> {
                     if (method.getName().equals("toByteArray")) return bytes.get();
                     throw new AssertionError("Keep must not invoke native " + method.getName());
                 });
@@ -548,6 +595,353 @@ public class SmartShuffleKeepTest {
                     new byte[]{18, 10, 1}, null);
             assertTrue(state.logs().contains("status=malformed"));
             assertTrue(state.logs().contains("status=encoding-unavailable"));
+        }
+    }
+
+    @Test
+    public void createIdentityRequiresExactlyOnePickedVideoAndNoSourcePlaylist() throws Exception {
+        assertEquals("suggestion", SmartShuffleKeep.createdVideo(createRequest("suggestion")));
+        assertEquals("", SmartShuffleKeep.createdVideo(createRequest()));
+        assertEquals("", SmartShuffleKeep.createdVideo(createRequest("suggestion", "suggestion")));
+        assertEquals("", SmartShuffleKeep.createdVideo(createRequest("suggestion", "neighbor")));
+        byte[] fromSource = message(output -> {
+            output.writeString(3, "suggestion");
+            output.writeString(6, "source-playlist");
+        });
+        assertEquals("", SmartShuffleKeep.createdVideo(fromSource));
+        assertEquals("", SmartShuffleKeep.createdVideo(null));
+        assertEquals("", SmartShuffleKeep.createdVideo(new byte[1024 * 1024 + 1]));
+        assertThrows(IOException.class, () -> SmartShuffleKeep.createdVideo(new byte[]{26, 10, 1}));
+        assertThrows(IOException.class, () -> SmartShuffleKeep.createdVideo(new byte[]{59}));
+    }
+
+    @Test
+    public void createResponseMustCarryExactlyOneWellShapedPlaylistIdInFieldTwo() throws Exception {
+        for (String id : new String[]{"abcdefghijk", "abcdefgh_-012", PLAYLIST_ID, "A".repeat(64)}) {
+            assertNull(id, SmartShuffleKeep.createdPlaylistRejection(createResponse(id)));
+        }
+        assertNull(SmartShuffleKeep.createdPlaylistRejection(message(output -> output.writeString(2, PLAYLIST_ID))));
+
+        String missing = "create-response-playlist-id-missing";
+        assertEquals(missing, SmartShuffleKeep.createdPlaylistRejection(new byte[0]));
+        assertEquals(missing, SmartShuffleKeep.createdPlaylistRejection(createResponse(output -> {})));
+        for (int field : new int[]{1, 3, 6, 7, 777}) {
+            byte[] elsewhere = createResponse(output -> output.writeString(field, PLAYLIST_ID));
+            assertEquals("field " + field, missing, SmartShuffleKeep.createdPlaylistRejection(elsewhere));
+        }
+
+        String invalid = "create-response-playlist-id-invalid";
+        assertEquals(invalid, SmartShuffleKeep.createdPlaylistRejection(createResponse(o -> o.writeInt32(2, 7))));
+        assertEquals(invalid, SmartShuffleKeep.createdPlaylistRejection(createResponse(o -> o.writeFixed32(2, 7))));
+        assertEquals(invalid, SmartShuffleKeep.createdPlaylistRejection(createResponse(o -> o.writeFixed64(2, 7))));
+        for (String id : new String[]{"", "abcdefghij", "A".repeat(65), "PL has space 123", "PL.dot/slash=1234",
+                "PL\u00fc\u00f1\u00ed12345678", "PLsynthetic\n0123456789"}) {
+            assertEquals(id, invalid, SmartShuffleKeep.createdPlaylistRejection(createResponse(id)));
+        }
+
+        String duplicate = "create-response-playlist-id-duplicate";
+        assertEquals(duplicate, SmartShuffleKeep.createdPlaylistRejection(createResponse(output -> {
+            output.writeString(2, PLAYLIST_ID);
+            output.writeString(2, PLAYLIST_ID);
+        })));
+        assertEquals(duplicate, SmartShuffleKeep.createdPlaylistRejection(createResponse(output -> {
+            output.writeString(2, PLAYLIST_ID);
+            output.writeString(2, "abcdefghijk");
+        })));
+        assertEquals(duplicate, SmartShuffleKeep.createdPlaylistRejection(createResponse(output -> {
+            output.writeString(2, PLAYLIST_ID);
+            output.writeInt32(2, 7);
+        })));
+
+        assertEquals("create-response-oversized", SmartShuffleKeep.createdPlaylistRejection(new byte[1024 * 1024 + 1]));
+        assertThrows(IOException.class, () -> SmartShuffleKeep.createdPlaylistRejection(new byte[]{10, 5, 1}));
+        assertThrows(IOException.class, () -> SmartShuffleKeep.createdPlaylistRejection(new byte[]{18, 40, 1, 2}));
+        assertThrows(IOException.class, () -> SmartShuffleKeep.createdPlaylistRejection(new byte[]{19}));
+        assertThrows(IOException.class, () -> SmartShuffleKeep.createdPlaylistRejection(new byte[]{59}));
+        byte[] valid = createResponse();
+        byte[] trailingGarbage = message(output -> {
+            output.writeRawBytes(valid);
+            output.writeRawBytes(new byte[]{10, 5, 1});
+        });
+        assertThrows(IOException.class, () -> SmartShuffleKeep.createdPlaylistRejection(trailingGarbage));
+    }
+
+    @Test
+    public void completedCreateRequestForThePickedVideoConfirmsExactlyOnceWithDebugOff() throws Exception {
+        try (RuntimeState state = new RuntimeState(93001, false)) {
+            byte[] bytes = createRequest("suggestion");
+            SmartShuffleKeep.CreateRequest owned = () -> bytes;
+            SmartShuffleKeep.onCreateStarted(owned);
+            assertSame(owned, ownedCreateRequest(state));
+            assertNull(state.ownedRequest());
+
+            byte[] response = createResponse();
+            AtomicInteger encodings = new AtomicInteger();
+            MessageLite result = nativeMessage(() -> {
+                encodings.incrementAndGet();
+                return response;
+            });
+            SmartShuffleKeep.onCreateCompleted(owned, result);
+            SmartShuffleKeep.onCreateCompleted(owned, result);
+            assertEquals(1, encodings.get());
+            assertNull(state.pendingField.get(null));
+            assertEquals(List.of(true), state.confirmations);
+        }
+    }
+
+    @Test
+    public void createCompletionsOfOtherRequestsAreIgnoredWithoutInspectingThem() throws Exception {
+        try (RuntimeState state = new RuntimeState(93002, true)) {
+            byte[] bytes = createRequest("suggestion");
+            SmartShuffleKeep.CreateRequest owned = () -> bytes;
+            SmartShuffleKeep.CreateRequest unrelated = () -> {
+                throw new AssertionError("Unrelated request must not be inspected");
+            };
+            MessageLite foreign = nativeMessage(() -> {
+                throw new AssertionError("Unrelated response must not be serialized");
+            });
+
+            SmartShuffleKeep.onCreateCompleted(owned, foreign);
+            SmartShuffleKeep.onCreateStarted(owned);
+            SmartShuffleKeep.onCreateCompleted(unrelated, foreign);
+            SmartShuffleKeep.onCreateCompleted(new Object(), foreign);
+            SmartShuffleKeep.onCreateCompleted(null, foreign);
+
+            assertSame(owned, ownedCreateRequest(state));
+            assertSame(state.selection, state.pendingField.get(null));
+            assertTrue(state.confirmations.isEmpty());
+            assertFalse(state.logs().contains("rejected="));
+        }
+    }
+
+    @Test
+    public void createRequestsOfOtherVideosSourcesOrShapesNeverAcquireOwnershipOrConfirm() throws Exception {
+        try (RuntimeState state = new RuntimeState(93003, true)) {
+            byte[] otherVideo = createRequest("neighbor");
+            byte[] noVideo = createRequest();
+            byte[] twoVideos = createRequest("suggestion", "neighbor");
+            byte[] fromSource = message(output -> {
+                output.writeString(3, "suggestion");
+                output.writeString(6, "source-playlist");
+            });
+            byte[] success = createResponse();
+            for (Object request : new Object[]{new Object(), (SmartShuffleKeep.CreateRequest) () -> null,
+                    (SmartShuffleKeep.CreateRequest) () -> otherVideo, (SmartShuffleKeep.CreateRequest) () -> noVideo,
+                    (SmartShuffleKeep.CreateRequest) () -> twoVideos, (SmartShuffleKeep.CreateRequest) () -> fromSource,
+                    (SmartShuffleKeep.CreateRequest) () -> new byte[]{26, 10, 1}}) {
+                SmartShuffleKeep.onCreateStarted(request);
+                SmartShuffleKeep.onCreateCompleted(request, nativeMessage(() -> success));
+                assertNull(ownedCreateRequest(state));
+                assertSame(state.selection, state.pendingField.get(null));
+                assertTrue(state.confirmations.isEmpty());
+            }
+            assertTrue(state.logs().contains("rejected=create-request-not-single-picked-video"));
+            assertTrue(state.logs().contains("rejected=create-request-parse-failed"));
+        }
+    }
+
+    @Test
+    public void undispatchedAndAbsentPendingKeepDoNotInspectNativeCreateObjects() throws Exception {
+        try (RuntimeState state = new RuntimeState(93004, true)) {
+            SmartShuffleKeep.CreateRequest request = () -> {
+                throw new AssertionError("Inactive Keep must not inspect requests");
+            };
+            MessageLite response = nativeMessage(() -> {
+                throw new AssertionError("Inactive Keep must not serialize responses");
+            });
+            field(state.selection.getClass(), "dispatched").setBoolean(state.selection, false);
+            SmartShuffleKeep.onCreateStarted(request);
+            SmartShuffleKeep.onCreateCompleted(request, response);
+            assertNull(ownedCreateRequest(state));
+            state.replace(null);
+            SmartShuffleKeep.onCreateStarted(request);
+            SmartShuffleKeep.onCreateCompleted(request, response);
+            assertTrue(state.confirmations.isEmpty());
+        }
+    }
+
+    @Test
+    public void aKeepIsOwnedByExactlyOneOfAnEditOrACreateRequest() throws Exception {
+        byte[] createBytes = createRequest("suggestion");
+        byte[] editBytes = request("chosen-playlist", "suggestion", 1);
+        byte[] createdPlaylist = createResponse();
+        byte[] addedVideo = response(1, "suggestion", "new-entry");
+        try (RuntimeState state = new RuntimeState(93005, true)) {
+            SmartShuffleKeep.CreateRequest create = () -> createBytes;
+            SmartShuffleKeep.Request edit = () -> editBytes;
+            SmartShuffleKeep.onCreateStarted(create);
+            SmartShuffleKeep.onEditStarted(edit);
+            assertNull(state.ownedRequest());
+            SmartShuffleKeep.onEditCompleted(edit, nativeMessage(() -> addedVideo));
+            assertSame(create, ownedCreateRequest(state));
+            assertSame(state.selection, state.pendingField.get(null));
+            assertTrue(state.confirmations.isEmpty());
+            assertTrue(state.logs().contains("rejected=request-already-owned"));
+            SmartShuffleKeep.onCreateCompleted(create, nativeMessage(() -> createdPlaylist));
+            assertEquals(List.of(true), state.confirmations);
+        }
+        try (RuntimeState state = new RuntimeState(93006, true)) {
+            SmartShuffleKeep.CreateRequest create = () -> createBytes;
+            SmartShuffleKeep.Request edit = () -> editBytes;
+            SmartShuffleKeep.onEditStarted(edit);
+            SmartShuffleKeep.onCreateStarted(create);
+            assertNull(ownedCreateRequest(state));
+            SmartShuffleKeep.onCreateCompleted(create, nativeMessage(() -> createdPlaylist));
+            assertSame(edit, state.ownedRequest());
+            assertSame(state.selection, state.pendingField.get(null));
+            assertTrue(state.confirmations.isEmpty());
+            assertTrue(state.logs().contains("rejected=request-already-owned"));
+        }
+    }
+
+    @Test
+    public void createCompletionRevalidatesTheRequestAndRejectsUnusableResponses() throws Exception {
+        byte[] original = createRequest("suggestion");
+        byte[] changed = createRequest("neighbor");
+        byte[] success = createResponse();
+        Unusable[] unusable = {
+                new Unusable(new byte[0], "create-response-playlist-id-missing"),
+                new Unusable(createResponse(output -> {}), "create-response-playlist-id-missing"),
+                new Unusable(createResponse(output -> output.writeString(3, PLAYLIST_ID)),
+                        "create-response-playlist-id-missing"),
+                new Unusable(createResponse(output -> output.writeInt32(2, 7)), "create-response-playlist-id-invalid"),
+                new Unusable(createResponse("short"), "create-response-playlist-id-invalid"),
+                new Unusable(createResponse("PL not a playlist id"), "create-response-playlist-id-invalid"),
+                new Unusable(createResponse(output -> {
+                    output.writeString(2, PLAYLIST_ID);
+                    output.writeString(2, PLAYLIST_ID);
+                }), "create-response-playlist-id-duplicate"),
+                new Unusable(new byte[]{10, 5, 1}, "create-response-parse-failed"),
+                new Unusable(new byte[]{59}, "create-response-parse-failed"),
+        };
+        for (int index = 0; index < unusable.length; index++) {
+            try (RuntimeState state = new RuntimeState(94000 + index, true)) {
+                SmartShuffleKeep.CreateRequest owned = () -> original;
+                SmartShuffleKeep.onCreateStarted(owned);
+                byte[] response = unusable[index].response();
+                SmartShuffleKeep.onCreateCompleted(owned, nativeMessage(() -> response));
+                assertSame(owned, ownedCreateRequest(state));
+                assertSame(state.selection, state.pendingField.get(null));
+                assertTrue(state.confirmations.isEmpty());
+                assertTrue(state.logs(), state.logs().contains("rejected=" + unusable[index].rejection()));
+                SmartShuffleKeep.cancelPending();
+                assertEquals(List.of(false), state.confirmations);
+            }
+        }
+        try (RuntimeState state = new RuntimeState(93008, true)) {
+            AtomicInteger calls = new AtomicInteger();
+            SmartShuffleKeep.CreateRequest owned = () -> calls.getAndIncrement() == 0 ? original : changed;
+            SmartShuffleKeep.onCreateStarted(owned);
+            SmartShuffleKeep.onCreateCompleted(owned, nativeMessage(() -> success));
+            assertSame(state.selection, state.pendingField.get(null));
+            assertTrue(state.confirmations.isEmpty());
+            assertTrue(state.logs().contains("rejected=create-request-mismatch"));
+        }
+        try (RuntimeState state = new RuntimeState(93009, true)) {
+            SmartShuffleKeep.CreateRequest owned = () -> original;
+            SmartShuffleKeep.onCreateStarted(owned);
+            for (Object response : new Object[]{new Object(), foreignMessage(() -> success),
+                    new SmartShuffleKeep.CreateResponse() {}}) {
+                SmartShuffleKeep.onCreateCompleted(owned, response);
+                assertSame(state.selection, state.pendingField.get(null));
+                assertTrue(state.confirmations.isEmpty());
+            }
+            String logs = state.logs();
+            assertEquals(logs, 3, logs.lines()
+                    .filter(line -> line.contains("rejected=create-response-wrong-type")).count());
+            assertFalse(logs.contains("result confirmed=true"));
+        }
+    }
+
+    @Test
+    public void cancelledOrReplacedKeepCannotBeConfirmedByALateCreateResponse() throws Exception {
+        byte[] bytes = createRequest("suggestion");
+        byte[] success = createResponse();
+        try (RuntimeState state = new RuntimeState(93010, true)) {
+            SmartShuffleKeep.CreateRequest old = () -> bytes;
+            SmartShuffleKeep.onCreateStarted(old);
+            SmartShuffleKeep.cancelPending();
+            SmartShuffleKeep.cancelPending();
+            SmartShuffleKeep.onCreateCompleted(old, nativeMessage(() -> {
+                throw new AssertionError("Cancelled window must not inspect a response");
+            }));
+            assertNull(state.pendingField.get(null));
+            assertEquals(List.of(false), state.confirmations);
+        }
+        try (RuntimeState state = new RuntimeState(93011, true)) {
+            SmartShuffleKeep.CreateRequest previous = () -> bytes;
+            SmartShuffleKeep.onCreateStarted(previous);
+
+            List<Boolean> replacementResults = new ArrayList<>();
+            Object replacement = selection(93012, replacementResults::add);
+            field(replacement.getClass(), "dispatched").setBoolean(replacement, true);
+            state.replace(replacement);
+            MessageLite result = nativeMessage(() -> success);
+            SmartShuffleKeep.onCreateCompleted(previous, result);
+            assertNull(field(replacement.getClass(), "createRequest").get(replacement));
+            assertSame(replacement, state.pendingField.get(null));
+            assertTrue(replacementResults.isEmpty());
+
+            SmartShuffleKeep.CreateRequest current = () -> bytes;
+            SmartShuffleKeep.onCreateStarted(current);
+            SmartShuffleKeep.onCreateCompleted(previous, result);
+            assertSame(replacement, state.pendingField.get(null));
+            assertTrue(replacementResults.isEmpty());
+            SmartShuffleKeep.onCreateCompleted(current, result);
+            assertNull(state.pendingField.get(null));
+            assertEquals(List.of(true), replacementResults);
+            assertTrue(state.confirmations.isEmpty());
+        }
+    }
+
+    @Test
+    public void replacementDuringCreateResponseParsingCannotConfirmNewOwner() throws Exception {
+        try (RuntimeState state = new RuntimeState(93013, true)) {
+            List<Boolean> replacementResults = new ArrayList<>();
+            Object replacement = selection(93014, replacementResults::add);
+            byte[] bytes = createRequest("suggestion");
+            byte[] success = createResponse();
+            SmartShuffleKeep.CreateRequest owned = () -> bytes;
+            SmartShuffleKeep.onCreateStarted(owned);
+            SmartShuffleKeep.onCreateCompleted(owned, nativeMessage(() -> {
+                state.replace(replacement);
+                return success;
+            }));
+            assertSame(replacement, state.pendingField.get(null));
+            assertTrue(replacementResults.isEmpty());
+            assertTrue(state.confirmations.isEmpty());
+        }
+    }
+
+    @Test
+    public void createLogsAreLifecycleOnlyAndNeverCarryTheTitleOrThePlaylistId() throws Exception {
+        try (RuntimeState state = new RuntimeState(93015, true)) {
+            byte[] bytes = createRequest("suggestion");
+            SmartShuffleKeep.CreateRequest owned = () -> bytes;
+            SmartShuffleKeep.onCreateStarted(owned);
+            byte[] success = createResponse();
+            SmartShuffleKeep.onCreateCompleted(owned, nativeMessage(() -> success));
+
+            String logs = state.logs();
+            assertTrue(logs.contains("create-started"));
+            assertTrue(logs.contains("result confirmed=true path=create"));
+            assertFalse(logs.contains("Keep confirmation"));
+            assertFalse(logs.contains("synthetic-private-title"));
+            assertFalse(logs.contains(PLAYLIST_ID));
+        }
+        try (RuntimeState state = new RuntimeState(93016, true)) {
+            byte[] bytes = createRequest("suggestion");
+            byte[] withoutId = createResponse(output -> {});
+            SmartShuffleKeep.CreateRequest owned = () -> bytes;
+            SmartShuffleKeep.onCreateStarted(owned);
+            SmartShuffleKeep.onCreateCompleted(owned, nativeMessage(() -> withoutId));
+
+            String logs = state.logs();
+            assertEquals(logs, 1, logs.lines()
+                    .filter(line -> line.contains("rejected=create-response-playlist-id-missing")).count());
+            assertFalse(logs.contains("Keep confirmation"));
+            assertTrue(state.confirmations.isEmpty());
+            assertSame(state.selection, state.pendingField.get(null));
         }
     }
 }

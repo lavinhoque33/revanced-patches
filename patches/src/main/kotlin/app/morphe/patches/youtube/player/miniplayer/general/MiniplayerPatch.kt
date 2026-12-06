@@ -5,7 +5,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-11-23
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.patches.youtube.player.miniplayer.general
@@ -49,6 +49,7 @@ import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_17_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_29_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_32_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_39_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.modernMiniPlayerClose
 import app.morphe.patches.youtube.utils.resourceid.modernMiniPlayerExpand
@@ -122,6 +123,39 @@ private fun ResourcePatchContext.installLegacyOverlayButtons(): Boolean {
     }
 
     return true
+}
+
+/**
+ * The index of the call that sets the visibility of the minimal miniplayer container of the watch layout,
+ * which is the static call taking the container view and whether it is shown. -1 in any other method.
+ */
+private fun Method.indexOfContainerVisibilityCall(containerField: FieldReference): Int {
+    if (returnType != "V" || parameterTypes.isNotEmpty()) return -1
+
+    val instructions = implementation?.instructions?.toList() ?: return -1
+    val viewSetter = listOf("Landroid/view/View;", "Z")
+
+    for (fieldIndex in 0 until instructions.size - 2) {
+        if (instructions[fieldIndex].opcode != Opcode.IGET_OBJECT ||
+            instructions[fieldIndex].getReference<FieldReference>() != containerField
+        ) continue
+
+        val view = instructions[fieldIndex + 1]
+        if (view.opcode != Opcode.IGET_OBJECT ||
+            view.getReference<FieldReference>()?.type != "Landroid/view/View;"
+        ) continue
+
+        val callRange = fieldIndex + 2..minOf(fieldIndex + 11, instructions.lastIndex)
+        val callIndex = callRange.firstOrNull { index ->
+            val call = instructions[index]
+            call.opcode == Opcode.INVOKE_STATIC && call.getReference<MethodReference>()?.let {
+                it.parameterTypes == viewSetter && it.returnType == "V"
+            } == true
+        }
+        if (callIndex != null) return callIndex
+    }
+
+    return -1
 }
 
 context(_: BytecodePatchContext)
@@ -904,6 +938,46 @@ val miniplayerPatch = bytecodePatch(
                             invoke-static { v$register }, $MINIMAL_EXTENSION_CLASS_DESCRIPTOR->getLegacyControlsVisibility(I)I
                             move-result v$register
                         """
+                    )
+                }
+            }
+
+            // The glass and the contents of the bar are drawn in the bar container while the player slides, which
+            // 21.39+ hides once it has faded it out. Earlier versions only fade it, nothing is hooked there.
+            // Without this hook the extension leaves the slide as it was, see isBarContainerVisibilityHooked().
+            if (is_21_39_or_greater) {
+                try {
+                    val containerField = MiniplayerContainerMeasureFingerprint.instructionMatches[7].fieldReference
+                    val visibilityMethods = MiniplayerContainerMeasureFingerprint.classDef.methods.filter {
+                        it.indexOfContainerVisibilityCall(containerField) >= 0
+                    }
+                    if (visibilityMethods.size != 1) {
+                        throw IllegalStateException("Expected one visibility method, found ${visibilityMethods.size}")
+                    }
+
+                    visibilityMethods.first().apply {
+                        val index = indexOfContainerVisibilityCall(containerField)
+                        val call = getInstruction<FiveRegisterInstruction>(index)
+
+                        addInstructionsAtControlFlowLabel(
+                            index,
+                            """
+                                invoke-static { v${call.registerC}, v${call.registerD} }, $MINIMAL_EXTENSION_CLASS_DESCRIPTOR->showBarContainer(Landroid/view/View;Z)Z
+                                move-result v${call.registerD}
+                            """
+                        )
+                    }
+
+                    Fingerprint(
+                        definingClass = "$PLAYER_PATH/MinimalMiniplayerPatch;",
+                        name = "isBarContainerVisibilityHooked",
+                        returnType = "Z",
+                        parameters = emptyList(),
+                    ).method.returnEarly(true)
+                } catch (_: Exception) {
+                    printWarn(
+                        "Visibility of the minimal miniplayer container not found, " +
+                                "the contents of the minimal bar are not shown while the player slides."
                     )
                 }
             }

@@ -47,6 +47,13 @@
   top of the RVX settings now has the height and rounded corners of the bar, so the bar no longer gets shorter when
   you tap it.
   ([#127](https://github.com/lavinhoque33/revanced-patches/issues/127))
+* **YouTube Music – Discord Rich Presence:** Tapping **Discord account** to log in no longer closes the app when
+  YouTube Music runs from a root module. The login needed a screen that only an installed patched APK has, and
+  the module keeps the screens of the original app. The Discord login page opens in a full screen window over the
+  RVX settings now, in every kind of install, instead of in the browser, and the login completes there. If the
+  page can not open, for example without Android System WebView, a message is shown. The Discord session of the
+  page is removed when the window opens and when it closes.
+  ([#137](https://github.com/lavinhoque33/revanced-patches/issues/137))
 
 ## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
 

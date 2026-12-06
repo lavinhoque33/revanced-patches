@@ -189,7 +189,7 @@ To keep it working during background playback, set the battery usage of YouTube 
 Logging out also removes the authorization from the authorized apps of your Discord account"</string>
     <!-- %s is the error, such as 'HTTP 400'. -->
     <string name="morphe_music_discord_rpc_account_login_failed">Could not log in to Discord: %s</string>
-    <string name="morphe_music_discord_rpc_account_no_browser">Could not log in to Discord, no web browser is installed</string>
+    <string name="morphe_music_discord_rpc_account_login_unavailable">Could not open the Discord login page. Android System WebView may be missing or turned off</string>
     <string name="morphe_music_discord_rpc_account_revoke_failed">Logged out, but Discord could not be reached to remove the authorization. You can remove it in Discord under Authorized Apps</string>
     <string name="morphe_music_discord_rpc_account_summary_discord_app">The Discord app on this device shows the track. Tap to log in and use your own account instead</string>
     <!-- %s is the Discord user name. -->

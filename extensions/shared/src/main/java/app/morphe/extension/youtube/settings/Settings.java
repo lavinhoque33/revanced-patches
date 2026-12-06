@@ -1442,7 +1442,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final StringSetting REMEMBER_LIVESTREAM_POSITION_TIMES = new StringSetting("morphe_remember_livestream_position_times", "", false, false);
     public static final BooleanSetting RESTORE_CAST_PLAY_QUEUE =
             new BooleanSetting("morphe_restore_cast_play_queue", FALSE);
-    public static final IntegerSetting VIDEO_DELAY = new IntegerSetting("morphe_video_delay", 0, new SliderConfig(0, 5000, 25, "ms"));
+    public static final IntegerSetting VIDEO_DELAY =
+            new IntegerSetting("morphe_video_delay", 0, new SliderConfig(-5000, 5000, 25, "ms"));
     public static final BooleanSetting VIDEO_DELAY_BLUETOOTH_ONLY = new BooleanSetting("morphe_video_delay_bluetooth_only", TRUE);
     public static final BooleanSetting ADVANCED_VIDEO_QUALITY_MENU = new BooleanSetting("revanced_advanced_video_quality_menu", TRUE, true);
     public static final BooleanSetting ADVANCED_VIDEO_QUALITY_MENU_TYPE = new BooleanSetting("revanced_advanced_video_quality_menu_type", TRUE, true, parent(ADVANCED_VIDEO_QUALITY_MENU));

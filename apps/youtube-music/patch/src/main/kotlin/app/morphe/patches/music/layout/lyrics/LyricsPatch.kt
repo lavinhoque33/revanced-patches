@@ -21,7 +21,6 @@ import app.morphe.extension.music.settings.MusicSettingsStrings
 import app.morphe.extension.music.settings.preference.bindings.LyricsAbout
 import app.morphe.extension.music.settings.preference.bindings.LyricsClearCache
 import app.morphe.patches.music.MusicPatchStrings
-import app.morphe.patches.music.player.components.ModernMiniPlayerConstructorFingerprint
 import app.morphe.patches.music.player.components.ModernMiniPlayerConstructorFingerprintMatch1
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC_THIRD_PARTY_LYRICS
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
@@ -40,6 +39,7 @@ import app.morphe.patches.music.video.information.videoInformationPatch
 import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.descendants
 import app.morphe.patches.shared.litho.addLithoFilter
+import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.patches.shared.misc.fix.proto.ProtobufClassParseByteArrayFingerprint
 import app.morphe.patches.shared.misc.media.MediaSessionSetMetadataFingerprintMatch0
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
@@ -91,6 +91,7 @@ val lyricsPatch = patch(THIRD_PARTY_LYRICS.title) {
         versionCheckPatch,
         morpheOrderPatch,
         elementProtoParserHookPatch,
+        resourceMappingPatch,
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC_THIRD_PARTY_LYRICS)
@@ -246,7 +247,7 @@ val lyricsPatch = patch(THIRD_PARTY_LYRICS.title) {
 
         // The miniplayer constructor looks up the title and subtitle of the miniplayer, which is where the lyrics
         // line is written.
-        if (ModernMiniPlayerConstructorFingerprint.all.size == 1) {
+        if (LyricsMiniPlayerConstructorFingerprint.all.size == 1) {
             ModernMiniPlayerConstructorFingerprintMatch1.captureArgumentAs("parent", 0).before {
                 MiniPlayerLyrics.onMiniPlayerViewCreated(capture("parent"))
             }
@@ -259,8 +260,8 @@ val lyricsPatch = patch(THIRD_PARTY_LYRICS.title) {
 
         // Explicit playback controls keep the lyrics clock in sync before MediaSession reports the change.
         if (LyricsPauseVideoFingerprint.all.size == 1 && LyricsPlayVideoFingerprint.all.size == 1) {
-            LyricsPauseVideoFingerprint.before { LyricsPatch.onPauseVideo() }
-            LyricsPlayVideoFingerprint.before { LyricsPatch.onPlayVideo() }
+            LyricsPauseVideoFingerprint.single().before { LyricsPatch.onPauseVideo() }
+            LyricsPlayVideoFingerprint.single().before { LyricsPatch.onPlayVideo() }
         } else {
             log.warn("Third-party lyrics: playback clock hooks unavailable on ${manifest.versionName}.")
         }

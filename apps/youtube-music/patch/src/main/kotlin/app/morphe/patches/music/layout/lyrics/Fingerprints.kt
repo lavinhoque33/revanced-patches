@@ -11,6 +11,8 @@ package app.morphe.patches.music.layout.lyrics
 
 import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.exactFlags
+import app.morphe.patches.shared.mapping.ResourceType
+import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.paramsLike
 import app.reseam.patch.MethodRefMatch
 import app.reseam.patch.classTarget
@@ -21,6 +23,7 @@ import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.klass
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.point
 
 internal const val TABBED_VIEW_CLASS = "Lcom/google/android/apps/youtube/music/ui/tabs/TabbedView;"
@@ -173,13 +176,22 @@ internal fun tabModelConstructorFingerprintMatch0(tabModelType: String, tabRende
         field { owner(tabModelType) }
     }
 
+/** Counted before the miniplayer hook, since the miniplayer is missing from older versions. */
+internal val LyricsMiniPlayerConstructorFingerprint = methods("LyricsMiniPlayerConstructorFingerprint") {
+    name("<init>")
+    literals(getResourceId(ResourceType.ID, "mini_player_play_pause_replay_button"))
+    opcode(Opcode.INVOKE_VIRTUAL)
+    calls { name("findViewById") }
+    strings("sharedToggleMenuItemMutations")
+}
+
 /** Explicit playback controls keep the lyrics clock in sync before MediaSession reports the change. */
-internal val LyricsPauseVideoFingerprint = method("LyricsPauseVideoFingerprint") {
+internal val LyricsPauseVideoFingerprint = methods("LyricsPauseVideoFingerprint") {
     returns("V")
     stringsStartingWith("MedialibPlayer.pauseVideo()")
 }
 
-internal val LyricsPlayVideoFingerprint = method("LyricsPlayVideoFingerprint") {
+internal val LyricsPlayVideoFingerprint = methods("LyricsPlayVideoFingerprint") {
     returns("V")
     stringsContaining("playVideo")
     stringsStartingWith("MedialibPlayer.playVideo()")

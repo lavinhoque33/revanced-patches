@@ -9,6 +9,7 @@
 package app.morphe.extension.youtube.patches;
 
 import app.morphe.extension.shared.utils.Logger;
+import app.morphe.extension.youtube.patches.spoof.SpoofOSNamePatch;
 import app.morphe.extension.youtube.settings.Settings;
 
 @SuppressWarnings("unused")
@@ -32,6 +33,27 @@ public class EnableShortsIncognitoScrollingPatch {
         }
 
         return sendIncognito;
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * Called with the OS name of a Shorts feed request, only when its incognito flag is cleared.
+     *
+     * @return The OS name the request is sent with. The same string when it stays.
+     */
+    public static String restoreDeviceOSName(String osName) {
+        String restoredOsName = ShortsIncognitoPolicy.osNameForClearedIncognito(
+                osName,
+                SpoofOSNamePatch.getOSName(true),
+                SpoofOSNamePatch.getOSName(false)
+        );
+
+        if (restoredOsName != osName) {
+            Logger.printDebug(() -> "Restored the device OS name of a Shorts feed request: " + restoredOsName);
+        }
+
+        return restoredOsName;
     }
 
     /**

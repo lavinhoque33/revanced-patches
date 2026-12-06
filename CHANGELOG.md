@@ -22,8 +22,9 @@
 * **YouTube – Ghost mode:** Choose whether to open video links from other apps normally, ask each time,
   or open them in Ghost mode. The choice applies only to the linked video.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
-* **YouTube – Shorts:** Turn on **Enable Shorts scrolling in incognito** to swipe to more Shorts without
-  signing in or changing other incognito requests. The option is off by default.
+* **YouTube – Shorts:** Turn on **Enable scrolling in incognito** to swipe to more Shorts without
+  signing in or changing other Incognito requests. The option is off by default. Shorts ads may still
+  appear in that Incognito feed even if **Hide video ads** is on.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ### Bug Fixes

@@ -243,17 +243,26 @@ internal fun addOSNameHook(endPoint: Endpoint, descriptor: String) {
 
 /**
  * Smali of the hook that overrides the incognito flag of the user info of the context.
- * Reads `v0` as the context, and uses `v2` to `v4`.
+ * Reads `v0` as the context and `v1` as its client info, and uses `v2` to `v4`.
  * The user info is copied before the flag is changed, because the app reuses the same user info object
  * for requests of other endpoints.
  *
+ * The OS name of the client info is only restored in the same branch that changes the flag,
+ * so requests that keep their flag keep their client info.
+ *
  * @param messageLiteBuilderField The `instance` field of the message builder class.
+ * @param clientInfo The context field that holds the client info.
+ * @param osName The OS name field of the client info.
  * @param descriptor Method that takes the incognito flag and returns the flag to send.
+ * @param osNameDescriptor Method that takes the OS name and returns the OS name to send.
  */
 internal fun userIncognitoHookSmali(
     fields: UserIncognitoFields,
     messageLiteBuilderField: FieldReference,
+    clientInfo: FieldReference,
+    osName: FieldReference,
     descriptor: String,
+    osNameDescriptor: String,
 ): String {
     val messageLiteBuilderClass = messageLiteBuilderField.definingClass
     val messageLiteClass = messageLiteBuilderField.type
@@ -276,15 +285,65 @@ internal fun userIncognitoHookSmali(
         move-result-object v2
         check-cast v2, $userInfoClass
         iput-object v2, v0, ${fields.userInfo}
+        ${restoreOsNameSmali(messageLiteBuilderField, clientInfo, osName, osNameDescriptor)}
         :skip_user_incognito
         """
 }
 
 /**
- * Overrides the incognito flag of the user info of the context.
+ * Smali that sends the OS name that [descriptor] returns. It copies the client info, because the app may reuse
+ * it, and only when the returned OS name is another string than the current one.
+ * Reads `v0` as the context and `v1` as its client info, and uses `v2` to `v4`.
+ */
+private fun restoreOsNameSmali(
+    messageLiteBuilderField: FieldReference,
+    clientInfo: FieldReference,
+    osName: FieldReference,
+    descriptor: String,
+): String {
+    val messageLiteBuilderClass = messageLiteBuilderField.definingClass
+    val messageLiteClass = messageLiteBuilderField.type
+    val clientInfoClass = clientInfo.type
+
+    return """
+        iget-object v2, v1, $osName
+        invoke-static { v2 }, $descriptor
+        move-result-object v3
+        if-eq v2, v3, :skip_client_os_name
+        invoke-virtual { v1 }, $messageLiteClass->toBuilder()$messageLiteBuilderClass
+        move-result-object v2
+        invoke-virtual { v2 }, $messageLiteBuilderClass->copyOnWrite()V
+        iget-object v4, v2, $messageLiteBuilderField
+        check-cast v4, $clientInfoClass
+        iput-object v3, v4, $osName
+        invoke-virtual { v2 }, $messageLiteBuilderClass->build()$messageLiteClass
+        move-result-object v2
+        check-cast v2, $clientInfoClass
+        iput-object v2, v0, $clientInfo
+        :skip_client_os_name
+        """
+}
+
+/**
+ * Overrides the incognito flag of the user info of the context, and restores the OS name of its client info
+ * when the flag is changed.
  *
  * @param descriptor Method that takes the incognito flag and returns the flag to send.
+ * @param osNameDescriptor Method that takes the OS name and returns the OS name to send.
+ *                         It must return the same string it gets when the OS name stays.
  */
-internal fun addUserIncognitoHook(endpoint: Endpoint, fields: UserIncognitoFields, descriptor: String) {
-    endpoint.smaliInstructions += userIncognitoHookSmali(fields, messageLiteBuilderField, descriptor)
+internal fun addUserIncognitoHook(
+    endpoint: Endpoint,
+    fields: UserIncognitoFields,
+    descriptor: String,
+    osNameDescriptor: String,
+) {
+    endpoint.smaliInstructions += userIncognitoHookSmali(
+        fields,
+        messageLiteBuilderField,
+        clientInfoField,
+        osNameFieldRef.get()!!,
+        descriptor,
+        osNameDescriptor,
+    )
 }

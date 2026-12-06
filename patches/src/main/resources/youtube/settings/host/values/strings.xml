@@ -777,7 +777,8 @@ Not used while Unlock queue or Premium-style queue is on"</string>
     <string name="morphe_shorts_icon_style_title">Shorts icon style</string>
     <string name="morphe_skip_live_shorts_summary">Skips live streams that appear in the Shorts feed</string>
     <string name="morphe_skip_live_shorts_title">Skip live Shorts</string>
-    <string name="morphe_enable_shorts_incognito_scrolling_summary">Shows recommended Shorts while incognito, without using your watch history</string>
+    <string name="morphe_enable_shorts_incognito_scrolling_summary">Shows more Shorts while incognito without
+        using your watch history. Shorts ads may still appear even with Hide video ads on</string>
     <string name="morphe_enable_shorts_incognito_scrolling_title">Enable scrolling in incognito</string>
     <string name="morphe_settings_new_indicator_days_summary">Maximum number of days new settings and options are highlighted. Dots fade after viewing</string>
     <string name="morphe_settings_new_indicator_days_title">Highlight new settings</string>

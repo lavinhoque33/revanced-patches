@@ -98,6 +98,7 @@ val enableShortsIncognitoScrollingPatch = bytecodePatch(
             Endpoint.REEL_FEED,
             userIncognitoFields,
             "$EXTENSION_CLASS->overrideIncognito(Z)Z",
+            "$EXTENSION_CLASS->restoreDeviceOSName(Ljava/lang/String;)Ljava/lang/String;",
         )
 
         softRefreshMethod?.skipSoftRefreshWhileIncognito()

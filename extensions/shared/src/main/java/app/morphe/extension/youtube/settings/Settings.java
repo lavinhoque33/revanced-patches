@@ -110,6 +110,9 @@ import app.morphe.extension.youtube.sponsorblock.SponsorBlockSettings;
 import app.morphe.extension.youtube.sponsorblock.ui.NewSegmentAlignment;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.AnySwipeZoneAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.HorizontalSwipeZonesAvailability;
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.PlayerHorizontalSwipeZonesAvailability;
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.PlayerSwipeZonesAvailability;
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.ShortsHorizontalSwipeZonesAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SideSwipeZonesAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeActionAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeOverlayStyle;
@@ -1291,8 +1294,15 @@ public class Settings extends SharedYouTubeSettings {
     public static final EnumSetting<SwipeZoneAction> SWIPE_BOTTOM_ZONE = new EnumSetting<>(
             "revanced_swipe_bottom_zone", SwipeZoneAction.SPEED, true);
 
+    /** Assigns brightness, volume, speed, seek, or no action to the top edge of a Short. */
+    public static final EnumSetting<SwipeZoneAction> SWIPE_SHORTS_TOP_ZONE = new EnumSetting<>(
+            "revanced_swipe_shorts_top_zone", SwipeZoneAction.OFF, true);
+    /** Assigns brightness, volume, speed, seek, or no action to the bottom edge of a Short. */
+    public static final EnumSetting<SwipeZoneAction> SWIPE_SHORTS_BOTTOM_ZONE = new EnumSetting<>(
+            "revanced_swipe_shorts_bottom_zone", SwipeZoneAction.OFF, true);
+
     public static final BooleanSetting SWIPE_PORTRAIT = new BooleanSetting("revanced_swipe_portrait", FALSE, true,
-            new AnySwipeZoneAvailability());
+            new PlayerSwipeZonesAvailability());
 
     public static final LongSetting SWIPE_DELAY = new LongSetting("revanced_swipe_delay", 50L,
             true, new SliderConfig(0, 1_000, 10, "ms"), new AnySwipeZoneAvailability());
@@ -1306,7 +1316,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SWIPE_SAVE_AND_RESTORE_BRIGHTNESS = new BooleanSetting("revanced_swipe_save_and_restore_brightness", TRUE, true,
             new SwipeActionAvailability(SwipeZoneAction.BRIGHTNESS));
     public static final BooleanSetting SWIPE_LOCK_MODE = new BooleanSetting("revanced_swipe_gestures_lock_mode", FALSE, true,
-            new AnySwipeZoneAvailability());
+            new PlayerSwipeZonesAvailability());
     public static final IntegerSetting SWIPE_MAGNITUDE_THRESHOLD = new IntegerSetting("revanced_swipe_threshold", 30,
             true, new SliderConfig(0, 100, 1, "px"),
             new AnySwipeZoneAvailability());
@@ -1342,7 +1352,10 @@ public class Settings extends SharedYouTubeSettings {
             new SideSwipeZonesAvailability());
     public static final IntegerSetting SWIPE_HORIZONTAL_ZONE = new IntegerSetting("revanced_swipe_horizontal_zone", 20,
             true, new SliderConfig(0, 50, 1, "%"),
-            new HorizontalSwipeZonesAvailability());
+            new PlayerHorizontalSwipeZonesAvailability());
+    public static final IntegerSetting SWIPE_SHORTS_HORIZONTAL_ZONE = new IntegerSetting("revanced_swipe_shorts_horizontal_zone", 20,
+            true, new SliderConfig(0, 50, 1, "%"),
+            new ShortsHorizontalSwipeZonesAvailability());
     public static final IntegerSetting SWIPE_OVERLAY_TEXT_SIZE = new IntegerSetting("revanced_swipe_text_overlay_size", 14,
             true, new SliderConfig(1, 30, 1, "sp"),
             new AnySwipeZoneAvailability());

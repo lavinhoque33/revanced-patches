@@ -1162,7 +1162,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final EnumSetting<ShortsPlayerType> SHORTS_PLAYER_TYPE = new EnumSetting<>("revanced_shorts_player_type", ShortsPlayerType.SHORTS_PLAYER);
     public static final BooleanSetting SKIP_LIVE_SHORTS = new BooleanSetting("morphe_skip_live_shorts", FALSE);
     public static final BooleanSetting ENABLE_SHORTS_INCOGNITO_SCROLLING =
-            new BooleanSetting("morphe_enable_shorts_incognito_scrolling", TRUE, true);
+            new BooleanSetting("morphe_enable_shorts_incognito_scrolling", FALSE, true);
     public static final BooleanSetting HIDE_SHORTS_DIMMING =
             new BooleanSetting("revanced_hide_shorts_dimming", FALSE);
     public static final IntegerSetting SHORTS_OVERLAY_OPACITY =

@@ -1110,6 +1110,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_hide_aislist_about" to "about_key",
     "morphe_hide_aislist_attribution" to "about_key",
     "morphe_hide_comments_gifs_and_images" to "revanced_hide_image_shelf",
+    "morphe_hide_comments_visit_the_community_section" to "revanced_hide_community_button",
     "morphe_hide_live_chat_gift_animation_and_cards" to "morphe_hide_live_chat_gift_button",
     "morphe_hide_members_only_videos" to "revanced_hide_members_shelf",
     "morphe_hide_seekbar_thumbnail_preview_border" to "morphe_seekbar_thumbnail_preview",

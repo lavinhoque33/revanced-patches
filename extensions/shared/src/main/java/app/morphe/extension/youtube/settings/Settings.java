@@ -234,6 +234,16 @@ public class Settings extends SharedYouTubeSettings {
             false,
             false
     );
+    /**
+     * Ensures the 'Visit the Community' section of the comments, which followed the community posts before it
+     * got its own switch, is migrated only once and a later choice of the user is kept.
+     */
+    static final BooleanSetting COMMENTS_VISIT_THE_COMMUNITY_MIGRATED = new BooleanSetting(
+            "morphe_comments_visit_the_community_migrated",
+            FALSE,
+            false,
+            false
+    );
     public static final BooleanSetting SPOOF_VIDEO_STREAMS_AV1 = new BooleanSetting(
             "morphe_spoof_video_streams_av1",
             FALSE,
@@ -879,6 +889,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_COMMENTS_MENU_BUTTON = new BooleanSetting("revanced_hide_comments_menu_button", FALSE);
     public static final BooleanSetting HIDE_COMMENTS_TRANSLATE_BUTTON = new BooleanSetting("revanced_hide_comments_translate_button", FALSE);
     public static final BooleanSetting HIDE_COMMENTS_ZERO_STATE = new BooleanSetting("revanced_hide_comments_zero_state", FALSE);
+    public static final BooleanSetting HIDE_COMMENTS_VISIT_THE_COMMUNITY_SECTION =
+            new BooleanSetting("morphe_hide_comments_visit_the_community_section", FALSE);
     public static final BooleanSetting MINIMAL_COMMENTS_BUTTON = new BooleanSetting("revanced_minimal_comments_button", FALSE);
     public static final BooleanSetting HIDE_COMMENTS_THANKS_BUTTON = new BooleanSetting("revanced_hide_comments_thanks_button", FALSE, true);
     public static final BooleanSetting SANITIZE_COMMENTS_CATEGORY_BAR = new BooleanSetting("revanced_sanitize_comments_category_bar", FALSE);
@@ -1606,6 +1618,28 @@ public class Settings extends SharedYouTubeSettings {
     private static final FloatSetting DEPRECATED_SB_CATEGORY_MUSIC_OFFTOPIC_OPACITY = new FloatSetting("sb_music_offtopic_opacity", 0.8f, false, false);
 
     /**
+     * Whether the 'Visit the Community' section of the comments was hidden in every place a video is
+     * watched from. It followed the community posts of the Home feed and related videos, except when the
+     * Subscriptions tab was selected. Only a user who hid the posts in both is migrated, as the
+     * Home switch is on by default and a default is not told apart from a choice.
+     */
+    static boolean wasVisitTheCommunityHiddenEverywhere(boolean hiddenInHomeAndRelated, boolean hiddenInSubscriptions) {
+        return hiddenInHomeAndRelated && hiddenInSubscriptions;
+    }
+
+    static void migrateCommentsVisitTheCommunity() {
+        if (COMMENTS_VISIT_THE_COMMUNITY_MIGRATED.get()) {
+            return;
+        }
+
+        if (wasVisitTheCommunityHiddenEverywhere(
+                HIDE_COMMUNITY_POSTS_HOME_RELATED_VIDEOS.get(), HIDE_COMMUNITY_POSTS_SUBSCRIPTIONS.get())) {
+            HIDE_COMMENTS_VISIT_THE_COMMUNITY_SECTION.save(TRUE);
+        }
+        COMMENTS_VISIT_THE_COMMUNITY_MIGRATED.save(TRUE);
+    }
+
+    /**
      * Converts the former independent gesture switches to the four edge actions once.
      *
      * <p>The new defaults intentionally match the old layout: brightness on the left, volume on
@@ -1858,6 +1892,9 @@ public class Settings extends SharedYouTubeSettings {
             }
             AUTO_CAPTIONS_STYLE_MIGRATED.save(TRUE);
         }
+
+        // The section got its own switch, which keeps it hidden for a user who hid it with the community posts.
+        migrateCommentsVisitTheCommunity();
 
         // Migrate old open Shorts in regular player to new Shorts player type.
         final String oldOpenShortsInRegularPlayerKey = "revanced_open_shorts_in_regular_player";

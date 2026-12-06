@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-05
 
 package app.morphe.extension.shared.settings
 
@@ -7,6 +7,13 @@ import android.widget.Toast
 import app.reseam.runtime.Export
 import app.reseam.runtime.ReseamBundle
 import org.json.JSONObject
+
+/** The Music scrobbling logins. Their settings live in the Music module, which this shared code cannot see. */
+private val SCROBBLING_LOGIN_KEYS = listOf(
+    "morphe_music_lastfm_session_key",
+    "morphe_music_lastfm_username",
+    "morphe_music_listenbrainz_token",
+)
 
 @Suppress("unused")
 object LegacySettingsImport {

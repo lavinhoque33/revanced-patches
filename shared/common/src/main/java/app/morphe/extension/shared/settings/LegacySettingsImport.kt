@@ -42,6 +42,7 @@ object LegacySettingsImport {
             values.remove(BaseAppSettings.settingsSearchEntries.key)
             values.remove(BaseAppSettings.settingsColorHistory.key)
             values.remove(SpoofWarningSettings.spoofVideoStreamsClientFailingDialogLastShown.key)
+            SCROBBLING_LOGIN_KEYS.forEach { values.remove(it) }
         }
     }
 }

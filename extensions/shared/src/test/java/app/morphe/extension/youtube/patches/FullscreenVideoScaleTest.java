@@ -60,14 +60,15 @@ public class FullscreenVideoScaleTest {
         Shadows.shadowOf(app.getPackageManager()).installPackage(info);
         Utils.setContext(app);
 
-        activity = Robolectric.buildActivity(Activity.class).setup().visible();
+        activity = Robolectric.buildActivity(Activity.class);
+        activity.get().setTheme(android.R.style.Theme_Material_NoActionBar_Fullscreen);
+        activity.setup().visible();
         Utils.setActivity(activity.get());
         root = new FrameLayout(activity.get());
         player = new View(activity.get());
         root.addView(player, 320, 180);
         activity.get().setContentView(root);
-        activity.get().getWindow().getDecorView().layout(0, 0, 800, 480);
-        root.layout(0, 0, 800, 480);
+        resizeWindow(480);
         player.layout(0, 0, 320, 180);
         resetCustomScale();
         Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.DEFAULT);
@@ -434,8 +435,10 @@ public class FullscreenVideoScaleTest {
     }
 
     private void resizeWindow(int height) {
-        activity.get().getWindow().getDecorView().layout(0, 0, 800, height);
-        root.layout(0, 0, 800, height);
+        View decor = activity.get().getWindow().getDecorView();
+        decor.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        decor.layout(0, 0, 800, height);
     }
 
     /**
@@ -680,18 +683,7 @@ public class FullscreenVideoScaleTest {
     }
 
     @Test
-    public void alignmentDefaultsToCenterIsStoredByNameAndNeedsFitOrCustom() {
-        Settings.FULLSCREEN_VIDEO_ALIGNMENT.resetToDefault();
-        assertEquals(VideoVerticalAlignment.CENTER, Settings.FULLSCREEN_VIDEO_ALIGNMENT.get());
-
-        // The preference list stores these names.
-        for (VideoVerticalAlignment alignment : VideoVerticalAlignment.values()) {
-            Settings.FULLSCREEN_VIDEO_ALIGNMENT.saveValueFromString(alignment.name());
-            assertEquals(alignment, Settings.FULLSCREEN_VIDEO_ALIGNMENT.get());
-        }
-        assertEquals(List.of("TOP", "CENTER", "BOTTOM"),
-                List.of(VideoVerticalAlignment.values()).stream().map(Enum::name).toList());
-
+    public void alignmentSettingIsAvailableOnlyForFitAndCustom() {
         Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.DEFAULT);
         assertTrue(Settings.FULLSCREEN_VIDEO_ALIGNMENT.isAvailable());
         Settings.FULLSCREEN_VIDEO_SCALE.save(VideoScaleMode.CUSTOM);

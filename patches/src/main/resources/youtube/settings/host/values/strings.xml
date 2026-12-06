@@ -445,6 +445,9 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_auto_dubbed_label_title">Hide \'Auto-dubbed\' label</string>
     <string name="morphe_hide_channel_buttons_summary">Hides buttons such as Subscribe, View Channel, Community, and YouTube Music from channel profiles in search results</string>
     <string name="morphe_hide_channel_buttons_title">Hide channel buttons</string>
+    <string name="morphe_hide_chapters_button_summary_off">Chapters button next to the timestamp is shown</string>
+    <string name="morphe_hide_chapters_button_summary_on">Chapters button next to the timestamp is hidden</string>
+    <string name="morphe_hide_chapters_button_title">Hide Chapters button</string>
     <string name="morphe_hide_comments_gif_button_summary_off">GIF button in the comment box is shown</string>
     <string name="morphe_hide_comments_gif_button_summary_on">GIF button in the comment box is hidden</string>
     <string name="morphe_hide_comments_gif_button_title">Hide GIF button</string>
@@ -466,6 +469,9 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="morphe_hide_get_premium_button_title">Hide \'Get Premium\' button</string>
     <string name="morphe_hide_hype_menu_title">Hide Hype menu</string>
     <string name="morphe_hide_hyped_label_title">Hide Hyped label</string>
+    <string name="morphe_hide_in_this_video_button_summary_off">\'In this video\' button next to the timestamp is shown</string>
+    <string name="morphe_hide_in_this_video_button_summary_on">\'In this video\' button next to the timestamp is hidden</string>
+    <string name="morphe_hide_in_this_video_button_title">Hide \'In this video\' button</string>
     <string name="morphe_hide_invite_to_message_card_summary">Hides the invite card shown in the Notifications tab Messages section</string>
     <string name="morphe_hide_invite_to_message_card_title">Hide \'Invite others to message\' card</string>
     <string name="morphe_hide_learning_menu_title">Hide Learning menu</string>

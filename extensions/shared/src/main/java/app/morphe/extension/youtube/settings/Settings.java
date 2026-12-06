@@ -1119,6 +1119,10 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting DISABLE_PRECISE_SEEKING_GESTURE =
             new BooleanSetting("revanced_disable_precise_seeking_gesture", FALSE);
     public static final BooleanSetting HIDE_SEEKBAR_CHAPTER_LABEL = new BooleanSetting("revanced_hide_seekbar_chapter_label", FALSE, true);
+    public static final BooleanSetting HIDE_CHAPTERS_BUTTON =
+            new BooleanSetting("morphe_hide_chapters_button", FALSE, true);
+    public static final BooleanSetting HIDE_IN_THIS_VIDEO_BUTTON =
+            new BooleanSetting("morphe_hide_in_this_video_button", FALSE, true);
     public static final BooleanSetting HIDE_SEEKBAR = new BooleanSetting("revanced_hide_seekbar", FALSE, true);
     public static final BooleanSetting CUSTOM_SEEKBAR_THUMB =
             new BooleanSetting("morphe_custom_seekbar_thumb", FALSE);

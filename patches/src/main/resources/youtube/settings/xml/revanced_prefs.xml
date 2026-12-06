@@ -1243,6 +1243,18 @@
             <SwitchPreference android:title="@string/revanced_hide_seekbar_title" android:key="revanced_hide_seekbar" android:summaryOn="@string/revanced_hide_seekbar_summary_on" android:summaryOff="@string/revanced_hide_seekbar_summary_off" />
             <SwitchPreference android:title="@string/revanced_hide_seekbar_thumbnail_title" android:key="revanced_hide_seekbar_thumbnail" android:summaryOn="@string/revanced_hide_seekbar_thumbnail_summary_on" android:summaryOff="@string/revanced_hide_seekbar_thumbnail_summary_off" />SETTINGS: SEEKBAR_COMPONENTS -->
 
+            <!-- SETTINGS: HIDE_TIME_BAR_ENTRY_POINT_BUTTONS
+            <SwitchPreference
+                android:key="morphe_hide_chapters_button"
+                android:title="@string/morphe_hide_chapters_button_title"
+                android:summaryOn="@string/morphe_hide_chapters_button_summary_on"
+                android:summaryOff="@string/morphe_hide_chapters_button_summary_off" />
+            <SwitchPreference
+                android:key="morphe_hide_in_this_video_button"
+                android:title="@string/morphe_hide_in_this_video_button_title"
+                android:summaryOn="@string/morphe_hide_in_this_video_button_summary_on"
+                android:summaryOff="@string/morphe_hide_in_this_video_button_summary_off" />SETTINGS: HIDE_TIME_BAR_ENTRY_POINT_BUTTONS -->
+
             <!-- SETTINGS: LIVESTREAM_DVR
             <app.morphe.extension.youtube.settings.preference.LivestreamDVRPreference android:title="@string/morphe_livestream_dvr_title" android:key="morphe_livestream_dvr" />
             <app.morphe.extension.youtube.settings.preference.LivestreamDVRDurationPreference android:title="@string/morphe_expand_livestream_dvr_duration_title" android:key="morphe_expand_livestream_dvr_duration" />SETTINGS: LIVESTREAM_DVR -->

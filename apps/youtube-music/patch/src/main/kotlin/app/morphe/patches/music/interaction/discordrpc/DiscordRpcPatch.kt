@@ -26,6 +26,7 @@ import app.morphe.patches.shared.misc.media.MediaSessionSetMetadataFingerprintMa
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
 import app.morphe.patches.shared.morpheOrderPatch
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.patch
 import app.reseam.patch.settings.enabledWhile
 import app.reseam.patch.settings.onAction
@@ -48,7 +49,6 @@ private const val REDIRECT_PATH = "/callback"
 private const val DISCORD_PACKAGE = "com.discord"
 
 private val rows = SettingsRows()
-private val accountRows = SettingsRows()
 
 /** The rows of the Display and Text sections depend on the enable switch. */
 private val rowsOfEnableSwitch = listOf(
@@ -82,6 +82,8 @@ private fun addDiscordRows() {
     val about = MusicSettingsStrings.sectionMorpheMusicCrossfadeAboutTitle
 
     rows.add(CategoryType.DISCORD_RPC, "morphe_music_discord_rpc_enabled")
+    // The account row does not depend on the enable switch, so the user can log in before turning it on.
+    rows.add(CategoryType.DISCORD_RPC, "morphe_music_discord_rpc_account")
     for (key in listOf("show_timestamps", "show_album", "show_buttons", "hide_when_paused", "metadata_cleanup")) {
         rows.add(CategoryType.DISCORD_RPC, "morphe_music_discord_rpc_$key", display)
     }
@@ -91,11 +93,22 @@ private fun addDiscordRows() {
     rows.add(CategoryType.DISCORD_RPC, "morphe_music_discord_rpc_about", about)
 }
 
+/** A row follows the enable switch, and a change of a setting shows or removes the presence at once. */
+private fun PatchRuntime.reactToSettings() {
+    rowsOfEnableSwitch.forEach { enabledWhile(it, DiscordSettings.discordRpcEnabled) }
+    onEnabled(DiscordSettings.discordRpcButtonLabel) { returnValue(DiscordRpcPatch.isButtonLabelEnabled()) }
+    presenceSettings.forEach { setting -> onChange(setting) { DiscordRpcPatch.onSettingsChanged() } }
+    onAction(DiscordSettings.discordRpcAccount) { DiscordAccount.show(activity) }
+    onSummary(DiscordSettings.discordRpcAccount) { returnValue(DiscordAccount.summary()) }
+}
+
 /**
- * Shows the playing track on the Discord profile of the user.
+ * Observes the playing track for Discord Rich Presence.
  *
- * The presence can go through the Discord app or through a login of the user, and both need the manifest entries of
- * [discordRpcLoginPatch], so a mount build, which does not change the manifest, has no presence that can show.
+ * The presence can go through the Discord app or through a login of the user, and both need what
+ * [discordRpcLoginPatch] adds: the manifest entries and every row of the settings page. A mount build, which does not
+ * change the manifest, therefore has no Discord page, and these observers stay inert there while the enable switch
+ * keeps its default of off.
  */
 @Suppress("unused")
 val discordRpcPatch = patch(MusicPatchStrings.discordRichPresence) {
@@ -103,22 +116,15 @@ val discordRpcPatch = patch(MusicPatchStrings.discordRichPresence) {
     dependsOn(sharedExtensionPatch, settingsPatch, videoInformationPatch, morpheOrderPatch)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
 
-    settings(musicSettings) { rows.sections() }
-
     execute {
         MediaSessionSetMetadataFingerprintMatch0.hookMediaSessionArgument(DiscordRpcPatch.onSetMetadata)
         MediaSessionSetPlaybackStateFingerprintMatch0.hookMediaSessionArgument(DiscordRpcPatch.onSetPlaybackState)
-
-        addDiscordRows()
-        rowsOfEnableSwitch.forEach { enabledWhile(it, DiscordSettings.discordRpcEnabled) }
-        onEnabled(DiscordSettings.discordRpcButtonLabel) { returnValue(DiscordRpcPatch.isButtonLabelEnabled()) }
-        presenceSettings.forEach { setting -> onChange(setting) { DiscordRpcPatch.onSettingsChanged() } }
     }
 }
 
 /**
- * Install-only: the mount engine leaves out patches that change the manifest. Adds the login of the Discord account,
- * its redirect, and the visibility of the Discord app, and so the account row that opens the login.
+ * Install-only: the mount engine leaves out patches that change the manifest, and with it the Discord page. Adds the
+ * login of the Discord account, its redirect, the visibility of the Discord app, and every row of the settings page.
  */
 @Suppress("unused")
 val discordRpcLoginPatch = patch(MusicPatchStrings.discordRichPresenceLogin) {
@@ -126,7 +132,7 @@ val discordRpcLoginPatch = patch(MusicPatchStrings.discordRichPresenceLogin) {
     dependsOn(discordRpcPatch)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
 
-    settings(musicSettings) { accountRows.sections() }
+    settings(musicSettings) { rows.sections() }
 
     execute {
         manifest.edit {
@@ -179,9 +185,7 @@ val discordRpcLoginPatch = patch(MusicPatchStrings.discordRichPresenceLogin) {
             })
         }
 
-        // The account row does not depend on the enable switch, so the user can log in before turning it on.
-        accountRows.add(CategoryType.DISCORD_RPC, "morphe_music_discord_rpc_account")
-        onAction(DiscordSettings.discordRpcAccount) { DiscordAccount.show(activity) }
-        onSummary(DiscordSettings.discordRpcAccount) { returnValue(DiscordAccount.summary()) }
+        addDiscordRows()
+        reactToSettings()
     }
 }

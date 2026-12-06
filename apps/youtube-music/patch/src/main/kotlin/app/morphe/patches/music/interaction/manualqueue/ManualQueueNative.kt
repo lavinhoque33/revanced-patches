@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
+ * Modified by lavinhoque33, 2026-12-05.
  * Written by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-04.
  */
@@ -131,13 +132,15 @@ private fun PatchRuntime.resolveStorageBridges(
         method.target().points { opcode(Opcode.IPUT_OBJECT); where { fieldRef == model } }.all
     }.flatten()
     check(resets.isNotEmpty()) { "Native queue model replacement is unavailable" }
-    val clear = store.classDef.methods.single { method ->
+    val clear = store.classDef.methods.singleOrNull { method ->
+        // Other queue observers can add code before the return without changing the native clear delegation.
         val code = method.instructions
-        method.proto == "()V" && code.size == 3 && code[0].fieldRef == model &&
-            code[1].opcode == Opcode.INVOKE_INTERFACE && code[1].methodRef?.let {
+        val call = code.getOrNull(1)
+        method.proto == "()V" && code.firstOrNull()?.fieldRef == model &&
+            call?.opcode == Opcode.INVOKE_INTERFACE && call.methodRef?.let {
                 it.definingClass == model.fieldType && it.proto == "()V"
-            } == true
-    }.target()
+            } == true && code.last().opcode == Opcode.RETURN_VOID
+    }?.target() ?: error("Native queue clear method is missing or ambiguous")
     val replace = store.classDef.methods.single { method ->
         method.instructions.any { it.stringValue?.contains("replaceQueueContents") == true }
     }.target().point {

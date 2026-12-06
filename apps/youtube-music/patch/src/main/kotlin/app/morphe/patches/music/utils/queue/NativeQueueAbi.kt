@@ -27,6 +27,7 @@ import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.stringValue
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.types.FieldRef
 import app.reseam.patch.types.Instruction
 import app.reseam.patch.types.MethodRef
@@ -394,16 +395,7 @@ private fun PatchRuntime.resolveQueueRow(
     current: CurrentItemAbi,
 ): QueueRowAbi {
     val currentCall = current.accessor.ref()
-    val entry = watchPage.methods.single { method ->
-        method.returnType == "V" && method.containsInOrder(
-            { it.methodRef?.let { call -> call.name == "requireActivity" && call.parameterTypes.isEmpty() } == true },
-            { it.opcode == Opcode.IGET_OBJECT && it.fieldRef?.definingClass == watchPage.descriptor &&
-                it.fieldRef?.fieldType == current.type },
-            { it.methodRef == currentCall },
-            { it.methodRef?.isOptionalPresent() == true },
-            { it.methodRef?.let(::isMenuDispatch) == true },
-        )
-    }
+    val entry = resolveMenuEntry(watchPage, current, currentCall)
     val menuDispatch = checkNotNull(entry.instructions.firstNotNullOf { instruction ->
         instruction.methodRef?.takeIf(::isMenuDispatch)
     })
@@ -413,9 +405,9 @@ private fun PatchRuntime.resolveQueueRow(
             ?: return@mapNotNull null
         val click = row.methods.filter { it.proto == "($VIEW)Z" }.singleOrNull() ?: return@mapNotNull null
         val menuType = menuDispatch.parameterTypes[0]
-        val menuAccessor = classOf(item.metadataType).methods.first {
+        val menuAccessor = classOf(item.metadataType).methods.firstOrNull {
             it.parameterTypes.isEmpty() && it.returnType == menuType
-        }
+        } ?: return@mapNotNull null
         val payloads = entry.instructions.mapNotNull { it.methodRef }.filter { call ->
             call.parameterTypes.isEmpty() && call.returnType == menuAccessor.returnType &&
                 bytecode.findClass(call.definingClass)?.isInterface == true &&
@@ -444,6 +436,32 @@ private fun PatchRuntime.resolveQueueRow(
 
     return candidates.singleOrNull() ?: error("Missing or ambiguous native queue row (${candidates.size} candidates)")
 }
+
+/** The method that opens the menu of the current item. It may sit in a helper class of the watch page. */
+private fun PatchRuntime.resolveMenuEntry(
+    watchPage: DexClass,
+    current: CurrentItemAbi,
+    currentCall: MethodRef,
+): Method {
+    val entries = methods("JamQueueMenuEntry") {
+        returns("V")
+        calls(currentCall)
+        custom {
+            containsInOrder(
+                { it.methodRef?.let(::isRequireActivity) == true },
+                { it.opcode == Opcode.IGET_OBJECT && it.fieldRef?.definingClass == watchPage.descriptor &&
+                    it.fieldRef?.fieldType == current.type },
+                { it.methodRef == currentCall },
+                { it.methodRef?.isOptionalPresent() == true },
+                { it.methodRef?.let(::isMenuDispatch) == true },
+            )
+        }
+    }.all.map { it.method }
+
+    return entries.singleOrNull() ?: error("Missing or ambiguous native queue menu entry (${entries.size} candidates)")
+}
+
+private fun isRequireActivity(call: MethodRef) = call.name == "requireActivity" && call.parameterTypes.isEmpty()
 
 private fun MethodRef.isOptionalPresent() = definingClass == OPTIONAL && name == "isPresent"
 

@@ -48,7 +48,8 @@ val nativeQueueBridgePatch = patch {
         val queue = try {
             resolveNativeQueue()
         } catch (error: Exception) {
-            return@execute log.warn("The native queue bridge could not resolve the queue: ${error.message}. Skipping.")
+            val reason = "${error.message} (${error.resolverLine()})"
+            return@execute log.warn("The native queue bridge could not resolve the queue: $reason. Skipping.")
         }
 
         installNativeQueueBridge(queue)
@@ -149,3 +150,13 @@ private fun PatchRuntime.installMetadataAccess(item: QueueItemAbi) {
         target.addMethod("patch_jamArtist", "()$STRING") { returnValue(thisObject.call(item.artist.target())) }
     }
 }
+
+/** Where in the resolver the failure happened, so a warning from an unknown app version is actionable. */
+private fun Throwable.resolverLine(): String {
+    val frames = stackTrace.filter { it.fileName == "NativeQueueAbi.kt" }
+    if (frames.isEmpty()) return "unknown location"
+
+    return frames.take(MAX_RESOLVER_FRAMES).joinToString(" < ") { "${it.methodName}:${it.lineNumber}" }
+}
+
+private const val MAX_RESOLVER_FRAMES = 3

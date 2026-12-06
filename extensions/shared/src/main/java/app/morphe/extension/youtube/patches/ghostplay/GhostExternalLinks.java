@@ -357,7 +357,8 @@ public final class GhostExternalLinks {
         String ownPackage = context.getPackageName();
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
                 .setComponent(new ComponentName(ownPackage, INTERNAL_URL_ACTIVITY));
-        if (intent.resolveActivity(context.getPackageManager()) == null) {
+        // Intent.resolveActivity returns the explicit component without checking whether it exists.
+        if (context.getPackageManager().resolveActivity(intent, 0) == null) {
             // The referrer of this intent is the app itself, which also counts as internal.
             intent.setComponent(new ComponentName(ownPackage, URL_ACTIVITY));
         }

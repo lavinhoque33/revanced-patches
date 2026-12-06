@@ -1181,6 +1181,12 @@
             <!-- SETTINGS: MINIPLAYER_DISABLE_HORIZONTAL_REPOSITION
             <SwitchPreference android:title="@string/revanced_miniplayer_disable_horizontal_reposition_title" android:key="revanced_miniplayer_disable_horizontal_reposition" android:summaryOn="@string/revanced_miniplayer_disable_horizontal_reposition_summary_on" android:summaryOff="@string/revanced_miniplayer_disable_horizontal_reposition_summary_off" />SETTINGS: MINIPLAYER_DISABLE_HORIZONTAL_REPOSITION -->
 
+            <!-- SETTINGS: MINIPLAYER_SNAP_TO_SIDES
+            <SwitchPreference android:title="@string/revanced_miniplayer_snap_to_sides_title" android:key="revanced_miniplayer_snap_to_sides" android:summaryOn="@string/revanced_miniplayer_snap_to_sides_summary_on" android:summaryOff="@string/revanced_miniplayer_snap_to_sides_summary_off" />SETTINGS: MINIPLAYER_SNAP_TO_SIDES -->
+
+            <!-- SETTINGS: MINIPLAYER_STOP_AUTO_MOVE_ON_SCROLL
+            <SwitchPreference android:title="@string/revanced_miniplayer_stop_auto_move_on_scroll_title" android:key="revanced_miniplayer_stop_auto_move_on_scroll" android:summaryOn="@string/revanced_miniplayer_stop_auto_move_on_scroll_summary_on" android:summaryOff="@string/revanced_miniplayer_stop_auto_move_on_scroll_summary_off" />SETTINGS: MINIPLAYER_STOP_AUTO_MOVE_ON_SCROLL -->
+
             <!-- SETTINGS: MINIPLAYER_ROUNDED_CORNERS
             <SwitchPreference android:title="@string/revanced_miniplayer_rounded_corners_title" android:key="revanced_miniplayer_rounded_corners" android:summaryOn="@string/revanced_miniplayer_rounded_corners_summary_on" android:summaryOff="@string/revanced_miniplayer_rounded_corners_summary_off" />SETTINGS: MINIPLAYER_ROUNDED_CORNERS -->
 

@@ -46,6 +46,12 @@
 * **YouTube – Fullscreen video scale:** In **Fit** and **Custom**, align the picture to the top, center or
   bottom. An optional player button cycles between them.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Floating miniplayer:** **Snap to nearest side** keeps the dropped height instead of snapping to a
+  corner. **Stop auto-move on scroll** keeps the miniplayer in place when the navigation bar hides or reappears.
+  The two options are independent and off by default. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Minimal miniplayer:** The title and controls fade with the drag in Type 1 and Type 2, including
+  glass styles, instead of waiting for the bar to settle.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ### Bug Fixes
 

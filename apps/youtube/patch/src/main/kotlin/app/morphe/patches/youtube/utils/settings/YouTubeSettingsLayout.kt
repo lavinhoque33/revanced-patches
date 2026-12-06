@@ -65,6 +65,7 @@ import app.morphe.extension.youtube.settings.ShortsPlayerComponentsSuggestedActi
 import app.morphe.extension.youtube.settings.ShortsSettings
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
 import app.morphe.extension.youtube.settings.VideoCodecSettings
+import app.morphe.extension.youtube.settings.VideoEffectsSettings
 import app.morphe.extension.youtube.settings.VideoPlaybackSpeedSettings
 import app.morphe.extension.youtube.settings.VideoQualitySettings
 import app.morphe.extension.youtube.settings.VoiceOverTranslationGoogleSettings
@@ -452,6 +453,21 @@ object YouTubeSettingsLayout {
             YouTubeSettingsPages.playerFlyoutMenu,
             YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedFlyoutMenuTitle,
             FeedVideoActionsSettings.videoDelayFlyoutButton,
+        ),
+    )
+
+    val VIDEO_EFFECTS: Array<SettingsContribution> = arrayOf(
+        section(
+            YouTubeSettingsPages.video,
+            YouTubeSettingsStrings.sectionMorpheVideoEffectsCategoryTitle,
+            VideoEffectsSettings.videoEffectDialog,
+            VideoEffectsSettings.videoEffectsCustomEditor,
+        ),
+        stored(VideoEffectsSettings.videoEffect, VideoEffectsSettings.videoEffectsCustom),
+        section(
+            YouTubeSettingsPages.playerFlyoutMenu,
+            YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedFlyoutMenuTitle,
+            VideoEffectsSettings.videoEffectButtonFlyout,
         ),
     )
 
@@ -884,6 +900,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: FULLSCREEN_VIDEO_SCALE" to FULLSCREEN_VIDEO_SCALE,
         "SETTINGS: VIDEO_ACTION_BAR_LAYOUT" to VIDEO_ACTION_BAR_LAYOUT,
         "SETTINGS: VIDEO_DELAY" to VIDEO_DELAY,
+        "SETTINGS: VIDEO_EFFECTS" to VIDEO_EFFECTS,
         "SETTINGS: QUEUE_THUMBNAIL_BUTTON" to QUEUE_THUMBNAIL_BUTTON,
         "SETTINGS: ADD_TO_QUEUE" to ADD_TO_QUEUE,
         "SETTINGS: HIDE_ACTION_BUTTONS" to HIDE_ACTION_BUTTONS,

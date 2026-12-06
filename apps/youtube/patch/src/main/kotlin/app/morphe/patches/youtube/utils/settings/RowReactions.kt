@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-05.
+
 package app.morphe.patches.youtube.utils.settings
 
 import app.morphe.extension.shared.patches.bindings.PoTokenProviderPatch
@@ -36,6 +38,7 @@ import app.morphe.extension.youtube.settings.SbSettings
 import app.morphe.extension.youtube.settings.ShortsExperimentalFlagsSettings
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
 import app.morphe.extension.youtube.settings.VideoCodecSettings
+import app.morphe.extension.youtube.settings.VideoEffectsSettings
 import app.morphe.extension.youtube.settings.VideoPlaybackSpeedSettings
 import app.morphe.extension.youtube.settings.VideoQualitySettings
 import app.morphe.extension.youtube.settings.VoiceOverTranslationGoogleSettings
@@ -48,6 +51,8 @@ import app.morphe.extension.youtube.settings.preference.bindings.ToolbarButtonOr
 import app.morphe.extension.youtube.settings.preference.bindings.PlaybackListDialog
 import app.morphe.extension.youtube.settings.preference.bindings.PlaylistDownloaders
 import app.morphe.extension.youtube.settings.preference.bindings.VideoDownloaders
+import app.morphe.extension.youtube.settings.preference.bindings.VideoEffectCustomEffectsDialog
+import app.morphe.extension.youtube.settings.preference.bindings.VideoEffectListDialog
 import app.morphe.extension.youtube.settings.preference.bindings.VideoLongPressDownloaders
 import app.morphe.extension.youtube.settings.preference.bindings.VotOAuthDialog
 import app.morphe.extension.youtube.settings.preference.bindings.VotOpenRouterModelDialog
@@ -125,6 +130,9 @@ internal fun reactLikeRvxRows() {
     onSummary(VideoPlaybackSpeedSettings.defaultPlaybackSpeedShortsDialog) { returnValue(PlaybackListDialog.summary(int(1))) }
     onAction(VideoPlaybackSpeedSettings.defaultPlaybackAudioPitchDialog) { PlaybackListDialog.show(activity, int(2)) }
     onSummary(VideoPlaybackSpeedSettings.defaultPlaybackAudioPitchDialog) { returnValue(PlaybackListDialog.summary(int(2))) }
+    onAction(VideoEffectsSettings.videoEffectDialog) { VideoEffectListDialog.show(activity) }
+    onSummary(VideoEffectsSettings.videoEffectDialog) { returnValue(VideoEffectListDialog.summary()) }
+    onAction(VideoEffectsSettings.videoEffectsCustomEditor) { VideoEffectCustomEffectsDialog.show(activity) }
     onAction(GeneralOverrideButtonsSettings.externalDownloaderPackageNamePlaylistDialog) { PlaylistDownloaders.show(activity) }
     onAction(GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoDialog) { VideoDownloaders.show(activity) }
     onAction(GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoLongPressDialog) { VideoLongPressDownloaders.show(activity) }

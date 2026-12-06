@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04.
+// Modified by lavinhoque33, 2026-12-05.
 
 package app.morphe.patches.youtube.video.videoid
 
@@ -6,6 +6,7 @@ import app.morphe.extension.youtube.patches.bindings.CaptionTracks
 import app.morphe.extension.youtube.patches.bindings.CaptionViewportPatch
 import app.morphe.extension.youtube.patches.bindings.ChaptersHookPatch
 import app.morphe.extension.youtube.patches.bindings.UngroupNotificationsPatch
+import app.morphe.extension.youtube.patches.bindings.VideoEffectsPatch
 import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayPatch
 import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOriginalTitlesPatch
 import app.morphe.extension.youtube.patches.utils.bindings.FeedVideoCards
@@ -87,6 +88,7 @@ private val videoIdHookOrder = listOf(
     UngroupNotificationsPatch.onVideoLoaded,
     TranslationPlaybackController.newVideoLoaded,
     GoogleVoiceOverTranslationPatch.newVideoLoaded,
+    VideoEffectsPatch.setVideoId,
 )
 
 /**

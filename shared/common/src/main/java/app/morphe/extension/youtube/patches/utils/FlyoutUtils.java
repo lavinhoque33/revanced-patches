@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04.
+// Modified by lavinhoque33, 2026-12-05.
 
 /*
  * Copyright (C) 2026 anddea
@@ -317,6 +317,11 @@ public final class FlyoutUtils {
 
         if (app.morphe.extension.youtube.patches.VideoDelayPatch.isPatchIncluded()) {
             nextButtonIndex = app.morphe.extension.youtube.videoplayer.VideoDelayDialogButton.addFlyoutButton(
+                    flyoutPanel, nextButtonIndex, PlayerFlyoutMenuFilter.getTopFlyoutMenuVisible());
+        }
+
+        if (app.morphe.extension.youtube.patches.VideoEffectsPatch.isPatchIncluded()) {
+            nextButtonIndex = app.morphe.extension.youtube.videoplayer.VideoEffectFlyoutButton.addFlyoutButton(
                     flyoutPanel, nextButtonIndex, PlayerFlyoutMenuFilter.getTopFlyoutMenuVisible());
         }
 

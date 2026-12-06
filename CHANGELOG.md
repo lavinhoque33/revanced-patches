@@ -9,6 +9,22 @@
 * **YouTube – Fullscreen video scale:** **Custom** adjusts how much of the available width and height a video fills
   independently, without cropping it. Your adjustments are saved. **16:10** and **3:2** presets are also available.
   ([#139](https://github.com/lavinhoque33/revanced-patches/issues/139))
+* **YouTube – Video delay:** Set a Bluetooth video delay between −5,000 and +5,000 ms. A negative value
+  advances the video relative to the audio. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Playlists:** **Restore old playlist button** brings back the previous next-video bar
+  on supported newer versions. Leaving it off keeps YouTube's choice.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Comments:** **Hide 'Visit the Community'** controls that entry separately from community posts.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Ghost mode:** During an active Ghost session, searches are sent without your account, even
+  with **Anonymize playback requests** off. This does not change searches outside the session.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Ghost mode:** Choose whether to open video links from other apps normally, ask each time,
+  or open them in Ghost mode. The choice applies only to the linked video.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Shorts:** **Enable Shorts scrolling in incognito** lets you swipe to more Shorts without
+  signing in or changing other incognito requests.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ### Bug Fixes
 

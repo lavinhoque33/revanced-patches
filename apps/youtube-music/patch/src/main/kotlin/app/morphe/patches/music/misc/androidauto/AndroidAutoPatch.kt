@@ -22,10 +22,9 @@ import app.morphe.patches.music.utils.queue.classOf
 import app.morphe.patches.music.utils.queue.decode
 import app.morphe.patches.music.utils.queue.resolveProto
 import app.morphe.patches.music.utils.queue.target
-import app.morphe.patches.shared.bundledResource
-import app.morphe.patches.music.utils.settings.CategoryType
-import app.morphe.patches.music.utils.settings.SettingsRows
+import app.morphe.patches.music.utils.settings.MusicSettingsPages
 import app.morphe.patches.music.utils.settings.musicSettings
+import app.morphe.patches.shared.bundledResource
 import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.shared.settings.addValues
@@ -55,6 +54,7 @@ import app.reseam.patch.patch
 import app.reseam.patch.points
 import app.reseam.patch.settings.onChange
 import app.reseam.patch.settings.onEnabled
+import app.reseam.patch.settings.section
 import app.reseam.patch.types.FieldRef
 import app.reseam.patch.types.MethodRef
 
@@ -72,14 +72,11 @@ private const val BROWSE_REQUEST = "${AUTO}\$BrowseRequest;"
 private const val BROWSE_CACHE = "${AUTO}\$BrowseCache;"
 private const val MAP = "Ljava/util/Map;"
 
-private val rows = SettingsRows()
-
 @Suppress("unused")
 val androidAutoPatch = patch(MusicPatchStrings.androidAuto) {
     description(MusicPatchStrings.androidAutoDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
-    dependsOn(androidAutoCertificatePredicatePatch, sharedExtensionPatch, versionCheckPatch)
-    settings(musicSettings) { if (DOWNLOADS.included) rows.sections() else emptyList() }
+    dependsOn(androidAutoCertificatePredicatePatch, sharedExtensionPatch, versionCheckPatch, musicSettings)
     val stockBuilder = boolOption("useStockDownloadedPlaylistBuilder",
         title = MusicPatchStrings.androidAutoUseStockDownloadedPlaylistBuilder,
         description = MusicPatchStrings.androidAutoUseStockDownloadedPlaylistBuilderDescription,
@@ -111,15 +108,21 @@ val androidAutoPatch = patch(MusicPatchStrings.androidAuto) {
         installSettings()
         installPlayback()
         installCovers?.invoke()
-        val setting = MiscellaneousSettings.androidAutoDownloadedPlaylists
-        rows.show(CategoryType.MISC, setting)
-        onEnabled(setting) { returnValue(DownloadSettingsActions.keepsDownloads()) }
-        onChange(setting) { Auto.onPlaylistsChanged() }
     }
 
     afterDependents {
-        if (is_9_15_or_greater && DOWNLOADS.included) prepareAutoQueue().invoke()
+        if (!is_9_15_or_greater || !DOWNLOADS.included) return@afterDependents
+        prepareAutoQueue().invoke()
+        installDownloadsSetting()
     }
+}
+
+private fun PatchRuntime.installDownloadsSetting() {
+    val setting = MiscellaneousSettings.androidAutoDownloadedPlaylists
+    // Downloads may run after Auto. Register only once both integrations have been installed.
+    musicSettings.register(androidAutoPatch, listOf(section(MusicSettingsPages.misc, setting)))
+    onEnabled(setting) { returnValue(DownloadSettingsActions.keepsDownloads()) }
+    onChange(setting) { Auto.onPlaylistsChanged() }
 }
 
 /** Resolve the provider actually read from the browser's generated component, not any provider of the type. */

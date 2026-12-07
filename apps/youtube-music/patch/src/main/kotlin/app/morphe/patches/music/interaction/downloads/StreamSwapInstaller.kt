@@ -20,6 +20,7 @@ import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.descriptor
 import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.dex.invokeRegisters
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
@@ -118,21 +119,34 @@ internal fun PatchRuntime.prepareStreamSwap(): PreparedStreamSwap {
                 instructions[2].methodRef?.definingClass == response && instructions[2].methodRef?.returnType == "J"
         }
     }.also { it.method }
-    val producers = bytecode.classes.flatMap { owner ->
-        owner.methods.mapNotNull { m ->
-            m.takeIf { it.instructions.any { insn -> insn.methodRef == transform } }?.downloadTarget()
-        }
-    }.flatMap { target ->
-        target.points { where { methodRef == transform } }.all.map { call ->
-            call.next { opcode(Opcode.MOVE_RESULT_OBJECT) }
-        }
-    }
-    check(producers.isNotEmpty())
 
     val constructor = bytecode.classesImplementing(response).flatMap { it.methods }.single { m ->
         m.name == "<init>" && m.parameterTypes.map { if (it.startsWith('L') && it != INSTANT) "L" else it } in
             listOf(listOf("L", INSTANT, "J", "L", "L", "Z"), listOf("L", "J", "L", "L", "Z"))
     }
+    val producers = bytecode.classes.flatMap { owner ->
+        owner.methods.flatMap { method ->
+            val code = method.instructions
+            val transforms = code.indices.filter { code[it].methodRef == transform }
+            if (transforms.isEmpty()) return@flatMap emptyList()
+            val target = method.downloadTarget()
+            val calls = target.points { where { methodRef == transform } }.all
+            transforms.zip(calls).map { (index, call) ->
+                val argument = code[index].invokeRegisters?.lastOrNull()
+                val build = (index - 2 downTo 0).firstNotNullOfOrNull { at ->
+                    code[at].methodRef?.takeIf {
+                        it.returnType == constructor.owner && code[at + 1].opcode == Opcode.MOVE_RESULT_OBJECT &&
+                            code[at + 1].regA == argument
+                    }
+                }
+                // Legacy producers fan out the built wrapper to player listeners before the transform.
+                val producer = build?.let { ref -> target.points { where { methodRef == ref } }.all.singleOrNull() }
+                (producer ?: call).next { opcode(Opcode.MOVE_RESULT_OBJECT) } to
+                    if (producer == null) response else constructor.owner
+            }
+        }
+    }
+    check(producers.isNotEmpty())
     val wrapper = klass(constructor.owner)
     val types = constructor.parameterTypes
     val proto = types.first()
@@ -247,7 +261,9 @@ internal fun PatchRuntime.prepareStreamSwap(): PreparedStreamSwap {
             parsed.set(marker, bool(false))
             returnValue(saved)
         }
-        producers.forEach { site -> site.overrideResult { value -> StreamSwap.swap(value).cast(response) } }
+        producers.distinctBy { (site, _) -> site }.forEach { (site, type) ->
+            site.overrideResult { value -> StreamSwap.swap(value).cast(type) }
+        }
         consumer.before { param(0).assign(StreamSwap.swap(param(0)).cast(response)) }
         installFileSource()
         installClip()

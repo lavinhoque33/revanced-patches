@@ -95,6 +95,22 @@ public class StreamSwapLogicTest {
                 .setVideoDetails(alias.getVideoDetails().toBuilder().setLengthSeconds(250)).build(), saved));
     }
 
+    @Test public void aNativeMetadataOnlyAnswerUsesTheCopyWithoutReplacingItsMetadata() {
+        PlayerResponse live = online().clearStreamingData().setVideoDetails(VideoDetails.newBuilder()
+                .setVideoId("track").setTitle("Live title").setLengthSeconds(200)).build();
+        PlayerResponse saved = online().setVideoDetails(VideoDetails.newBuilder()
+                .setVideoId("track").setTitle("Stored title").setLengthSeconds(200)).build();
+        Format selected = StreamSwapLogic.savedAudio("track", "track", raw(), live, saved);
+        assertNotNull(selected);
+        Format local = selected.toBuilder().setUrl("http://127.0.0.1:1/rvx").build();
+        PlayerResponse swapped = StreamSwapLogic.replaceAudio(live, local);
+        assertEquals(live.getVideoDetails(), swapped.getVideoDetails());
+        assertEquals(local, swapped.getStreamingData().getAdaptiveFormats(0));
+        PlayerResponse liveEvent = live.toBuilder()
+                .setVideoDetails(live.getVideoDetails().toBuilder().setIsLiveContent(true)).build();
+        assertNull(StreamSwapLogic.savedAudio("track", "track", raw(), liveEvent, saved));
+    }
+
     /** The 9.40.51 SABR shape from device round P1: empty Format.url, routing URL in StreamingData field 15. */
     @Test public void sabrFormatWithoutUrlSwapsAndDropsTheSabrRoute() {
         Format audio = audio().build();

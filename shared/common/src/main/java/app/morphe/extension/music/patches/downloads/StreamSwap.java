@@ -159,8 +159,9 @@ public final class StreamSwap {
             if (pair != null) {
                 byte[] onlineBytes = adapter.rvxBytes();
                 PlayerResponse online = PlayerResponse.parseFrom(onlineBytes);
-                if (online.hasStreamingData() && VideoCopyLogic.sameLength(
-                        online.getVideoDetails().getLengthSeconds(), pair.copy().durationMs())) {
+                if (!online.getVideoDetails().getIsLiveContent()
+                        && VideoCopyLogic.sameLength(online.getVideoDetails().getLengthSeconds(),
+                        pair.copy().durationMs())) {
                     Object video = swapVideo(original, adapter, pair, stored, onlineBytes, online);
                     if (video != null) return video;
                 }
@@ -178,10 +179,11 @@ public final class StreamSwap {
                 return unchanged(original, videoId, "video mode", false);
             }
             PlayerResponse online = PlayerResponse.parseFrom(adapter.rvxBytes());
-            if (!online.hasStreamingData()) return unchanged(original, videoId, "no StreamingData", stored);
             // The online answer holds the video the Video pill may ask for; the swap keeps it only when it is direct.
             if (!stored) PillVideoSwitch.rememberOnlineVideo(videoId, online);
             Format live = VideoCopyLogic.adaptiveOf(online, raw.itag());
+            // When the spoof client supplies streams to the native builder, the app's own response can have
+            // metadata only. The verified saved descriptor fills that gap without replacing the native response.
             Format selected = live;
             if (selected == null || StreamSwapLogic.mismatch(raw, selected, online) != null) {
                 byte[] savedBytes = OfflineCopyStore.response(copyId);

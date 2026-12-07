@@ -41,7 +41,8 @@ final class StreamSwapLogic {
         if (!raw.mime().equals(audio.getMimeType())) return "mime differs";
         if (raw.length() <= 0 || raw.length() != audio.getContentLength()) return "contentLength differs";
         if (raw.modified() <= 0 || raw.modified() != audio.getLastModified()) return "lmt differs or missing";
-        if (online.getVideoDetails().getLengthSeconds() <= 0 || online.getStreamingData().hasHlsManifestUrl()) {
+        if (online.getVideoDetails().getLengthSeconds() <= 0 || online.getVideoDetails().getIsLiveContent()
+                || online.getStreamingData().hasHlsManifestUrl()) {
             return "live or segmented stream";
         }
         if (!validRange(audio.hasInitRange(), audio.getInitRange().getStart(),
@@ -61,6 +62,7 @@ final class StreamSwapLogic {
         if (saved == null || !copyId.equals(saved.getVideoDetails().getVideoId())
                 || !videoId.equals(online.getVideoDetails().getVideoId())
                 || online.getVideoDetails().getLengthSeconds() <= 0
+                || online.getVideoDetails().getIsLiveContent()
                 || online.getStreamingData().hasHlsManifestUrl()
                 || !VideoCopyLogic.sameLength(online.getVideoDetails().getLengthSeconds(),
                 saved.getVideoDetails().getLengthSeconds() * 1000L)) return null;

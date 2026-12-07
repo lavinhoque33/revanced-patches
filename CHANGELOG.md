@@ -68,6 +68,24 @@
   them again. Segments of downloaded videos are stored with the offline index, so the **Offline segments** row is gone.
 
 * **YouTube and YouTube Music – Settings search:** Find settings pages by name and tap a result to open the page.
+* **YouTube – Shorts:** On YouTube 21.39 and newer, turn on **Clear screen button** in **RVX → Shorts →
+  Shorts player → Action buttons** to enter YouTube's Clear screen mode from the Shorts action rail.
+  Use YouTube's **Restore screen** button to bring the controls back.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube – Swipe controls:** Assign **Volume**, **Brightness**, **Speed**, or **Seek** to the top and bottom
+  horizontal swipe areas independently under **Shorts swipe gestures**. Adjust the area size and use your
+  existing swipe overlay style. Both areas are off by default; vertical swipes still move between Shorts.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube – Shorts:** Turn on **Enable scrolling in incognito** to swipe to more Shorts without
+  signing in or changing other Incognito requests. The option is off by default. Shorts ads may still
+  appear in that Incognito feed even if **Hide video ads** is on.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+
+### Bug Fixes
+
+* **YouTube – Swipe controls:** The vertical volume and brightness overlays now appear on the opposite side from
+  where you started swiping, so your finger does not cover the overlay.
+  ([#82](https://github.com/lavinhoque33/revanced-patches/issues/82))
 
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 

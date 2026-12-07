@@ -3909,6 +3909,9 @@ Authorization is required to request translation with live voices for videos tha
     <string name="disable_precise_seeking_gesture_summary_off">Swipe up on the seekbar to open precise seeking</string>
     <string name="disable_precise_seeking_gesture_summary_on">Swiping up on the seekbar no longer opens precise seeking</string>
     <string name="disable_precise_seeking_gesture">Disable swipe-up precise seeking</string>
+    <string name="smooth_seekbar">Smooth seekbar</string>
+    <string name="smooth_seekbar_summary_on">The seekbar progress moves continuously while the video plays</string>
+    <string name="smooth_seekbar_summary_off">The seekbar progress jumps once per second while the video plays</string>
     <string name="double_tap_seek_backward">Double-tap to seek backward</string>
     <string name="double_tap_seek_forward">Double-tap to seek forward</string>
     <string name="revanced_double_tap_seek_length_entry_youtube">Use YouTube setting</string>

@@ -4315,6 +4315,7 @@ object PreferenceIcons {
     "revanced_settings_menu_icon" to "morphe_custom_branding_icon",
     "morphe_show_full_video_title" to "morphe_restore_original_titles",
     "morphe_video_effect_button_flyout" to "morphe_video_effect",
+    "morphe_smooth_seekbar" to "revanced_preference_screen_seekbar",
     "morphe_skip_silence_minimum_pause" to "morphe_skip_silence",
     "morphe_spoof_video_streams_client_type" to "morphe_spoof_video_streams",
     "morphe_spoof_video_streams_player_js_variant" to "revanced_debug",

@@ -18,6 +18,10 @@
 * **YouTube – Seekbar:** **Hide Chapters button** and **Hide 'In this video' button** hide each of the two buttons
   next to the timestamp on its own, without touching the chapter labels, the markers or the description sections.
   They are available on the versions that have that button (21.39 and newer) and need a restart.
+* **YouTube – Seekbar:** **Smooth seekbar** makes the played part and the thumb of the player seekbar move
+  continuously while the video plays, instead of once per second, and moves them to the new time with a short
+  transition after a double tap or a chapter selected from a list. Dragging, live streams and Shorts are drawn as
+  before. It is off by default, takes effect at once and is available on YouTube 20.05, 21.13, 21.39 and 21.45.
 * **YouTube – Return YouTube Dislike:** Counts update without reopening the video. An optional pill puts the count
   beside the dislike icon.
 * **YouTube – Channel search:** Search a channel's videos without leaving its page.

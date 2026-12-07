@@ -121,6 +121,9 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
                     "the button visibility of the time bar was not found."
             )
         }
+        if (installSmoothSeekbar()) {
+            settingArray += "SETTINGS: SMOOTH_SEEKBAR"
+        }
         onAction(PlayerSeekbarSettings.customSeekbarThumbFilePicker) { CustomSeekbarThumbPicker.pick(activity) }
         onAction(PlayerSeekbarSettings.customSeekbarThumbReset) { CustomSeekbarThumbPicker.reset(activity) }
         onSummary(PlayerSeekbarSettings.customSeekbarThumbFilePicker) { returnValue(CustomSeekbarThumbPicker.summary()) }

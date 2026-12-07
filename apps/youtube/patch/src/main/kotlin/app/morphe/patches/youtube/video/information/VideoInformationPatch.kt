@@ -56,6 +56,7 @@ import app.morphe.extension.youtube.patches.overlaybutton.bindings.LoopSegmentBu
 import app.morphe.extension.youtube.patches.playback.livestreams.bindings.RememberLivestreamPositionPatch
 import app.morphe.extension.youtube.patches.player.bindings.OpenVideosFullscreenHookPatch
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
+import app.morphe.extension.youtube.patches.player.bindings.SmoothSeekbarPatch
 import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeChannelNamePatch
 import app.morphe.extension.youtube.patches.video.bindings.PlaybackSpeedPatch
 import app.morphe.extension.youtube.patches.video.bindings.VideoQualityPatch
@@ -820,6 +821,7 @@ private val playerHookOrder = listOf(
     TranslationPlaybackController.initialize,
     VoiceOverTranslationPatch.initialize,
     VideoInformation.initialize,
+    SmoothSeekbarPatch.setPlayer,
 )
 
 /**

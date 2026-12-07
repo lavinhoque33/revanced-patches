@@ -68,6 +68,12 @@ object PlayerSeekbarSettings : SettingsGroup(YouTubeSettingsStrings) {
         takesEffect = TakesEffect.IMMEDIATELY,
         icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),
     )
+    val smoothSeekbar by
+        toggle(
+            default = false,
+            key = "morphe_smooth_seekbar",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
     val enableSeekbarTapping by
         toggle(
             default = true,

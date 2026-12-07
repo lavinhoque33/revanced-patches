@@ -653,7 +653,17 @@ object YouTubeSettingsLayout {
     val BASE: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.themeSettings, SharedSettingsStrings.sectionRvxSettingsTitle, YouTubeSharedSettings.settingsAccentColor, YouTubeSharedSettings.settingsWinterStyle),
         section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.disableResumingMiniplayer),
-        section(YouTubeSettingsPages.misc, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiscTitle, MiscellaneousSettings.backButtonAlwaysExitsFeed, BaseAppSettings.defaultAppSettings, BaseAppSettings.revancedLanguage.listing("DEFAULT", "AM", "AR", "AZ", "BE", "BG", "BN", "CA", "CS", "DA", "DE", "EL", "EN", "ES", "ET", "FA", "FI", "FR", "GU", "HI", "HR", "HU", "ID", "IT", "JA", "KK", "KO", "LT", "LV", "MK", "MN", "MR", "MS", "MY", "NL", "OR", "PA", "PL", "PT", "RO", "RU", "SK", "SQ", "SL", "SR", "SV", "SW", "TA", "TE", "TH", "TL", "TR", "UK", "UR", "VI", "ZH"), YouTubeSharedSettings.settingsNewIndicatorDays),
+        section(
+            YouTubeSettingsPages.misc, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiscTitle,
+            MiscellaneousSettings.backButtonAlwaysExitsFeed, BaseAppSettings.defaultAppSettings,
+            BaseAppSettings.revancedLanguage.listing(
+                "DEFAULT", "AM", "AR", "AZ", "BE", "BG", "BN", "CA", "CS", "DA", "DE", "EL", "EN", "ES", "ET",
+                "FA", "FI", "FR", "GA", "GU", "HE", "HI", "HR", "HU", "ID", "IT", "JA", "KK", "KO", "LT", "LV",
+                "MK", "MN", "MR", "MS", "MY", "NL", "OR", "PA", "PL", "PT", "RO", "RU", "SK", "SQ", "SL", "SR",
+                "SV", "SW", "TA", "TE", "TH", "TL", "TR", "UK", "UR", "VI", "ZH",
+            ),
+            YouTubeSharedSettings.settingsNewIndicatorDays,
+        ),
         section(YouTubeSettingsPages.misc, YouTubeSettingsStrings.sectionRevancedSearchSettingsCategoryTitle, BaseAppSettings.settingsSearchHistory, BaseAppSettings.showSliderSummaries),
         section(YouTubeSettingsPages.patchInformation, MiscellaneousSettings.appName, MiscellaneousSettings.appVersion, MiscellaneousSettings.patchesVersion, MiscellaneousSettings.patchedDate),
     )

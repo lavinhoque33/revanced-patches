@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 // Modified by lavinhoque33, 2026-12-05
 // Modified by lavinhoque33, 2026-12-04
 package app.morphe.patches.music.utils.settings
@@ -20,6 +21,8 @@ import app.morphe.extension.music.settings.SbSettings
 import app.morphe.extension.music.settings.VideoSettings
 import app.morphe.extension.youtube.settings.VideoEffectsSettings
 import app.morphe.extension.shared.settings.BaseAppSettings
+import app.morphe.extension.shared.settings.PatchesUpdateSettings
+import app.morphe.extension.shared.settings.TranslationSettings
 import app.morphe.extension.shared.settings.SharedSettingsStrings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 import app.reseam.patch.settings.SettingsContribution
@@ -148,6 +151,8 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
             BaseAppSettings.debugProtobuffer, BaseAppSettings.debugSpannable, YouTubeSharedSettings.sanitizeSharingLinks,
             YouTubeSharedSettings.replaceMusicLinksWithYoutube, BaseAppSettings.watchHistoryType,
             BaseAppSettings.defaultAppSettings, BaseAppSettings.gmsCoreSettings, BaseAppSettings.gmsShowDialog,
+            TranslationSettings.translations,
+            PatchesUpdateSettings.patchesUpdateNotice, PatchesUpdateSettings.patchesUpdateCheck,
             MiscellaneousSettings.appInfo,
         ),
         section(MusicSettingsPages.discordRpc, DiscordSettings.discordRpcEnabled, DiscordSettings.discordRpcAccount),

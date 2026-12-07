@@ -4,6 +4,13 @@
 
 ### Features
 
+* **YouTube and YouTube Music – Translations:** Import a custom strings file, choose which RVX translations to bundle,
+  or keep only the app languages you use. The **Translations** settings row opens the translation site.
+* **YouTube and YouTube Music – Patches update notice:** Check for patches updates from RVX settings. Update in your
+  Reseam-compatible manager and repatch; preview bundles default to the Development channel.
+* **Experimental compatibility:** Reseam lists YouTube 21.45.90 and YouTube Music 9.45.51 without a force flag.
+  Reseam 1.4 cannot label individual versions as experimental in Manager.
+
 * **YouTube:** Adds Ghost playback, a long-press account picker on the You tab, individual notification inbox entries,
   Cast Play/Queue, and controls for the status bar, font, animations, and playback notification.
 * **YouTube – Queue:** Add videos from feed menus or thumbnail buttons, or use a local queue that works without

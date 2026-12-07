@@ -11,6 +11,7 @@ import app.morphe.patches.shared.settings.applyPreferenceIcons
 import app.morphe.patches.shared.settings.applySettingsSections
 import app.morphe.patches.shared.settings.installNewSettingsIndicator
 import app.morphe.patches.shared.settings.installRvxSettingsUi
+import app.morphe.patches.shared.translations.applyTranslations
 import app.morphe.patches.shared.settings.openSettingsFromPreferenceIntents
 import app.morphe.patches.shared.settings.rvxAbout
 import app.morphe.patches.shared.settings.rvxBrand
@@ -37,6 +38,7 @@ val youtubeSettings = settingsHost("youtube") {
         installRvxSettingsUi(music = false)
         applyPreferenceIcons()
         if (applySettingsSections()) groupCairoSettingsEntry()
+        applyTranslations(filterRvxPicker = true)
     }
 }
 

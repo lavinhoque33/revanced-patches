@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04
 // Modified by lavinhoque33, 2026-12-05.
 
 package app.morphe.patches.music.utils.settings
@@ -12,6 +13,7 @@ import app.morphe.patches.shared.settings.installRvxSettingsUi
 import app.morphe.patches.shared.settings.openSettingsFromPreferenceIntents
 import app.morphe.patches.shared.settings.rvxAbout
 import app.morphe.patches.shared.settings.rvxBrand
+import app.morphe.patches.shared.translations.applyTranslations
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.settings.opensSettings
 import app.reseam.patch.settings.SettingsSection
@@ -36,6 +38,7 @@ val musicSettings = settingsHost("youtube-music") {
         installRvxSettingsUi(music = true)
         applyPreferenceIcons()
         applySettingsSections()
+        applyTranslations(filterRvxPicker = false)
     }
 }
 

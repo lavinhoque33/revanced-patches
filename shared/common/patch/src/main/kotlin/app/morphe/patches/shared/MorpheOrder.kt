@@ -26,6 +26,7 @@ import app.morphe.extension.music.patches.utils.bindings.InitializationPatch
 import app.morphe.extension.shared.patches.bindings.AutoCaptionsPatch
 import app.morphe.extension.shared.patches.bindings.CustomBrandingPatch
 import app.morphe.extension.shared.patches.bindings.GmsCoreSupport
+import app.morphe.extension.shared.patches.bindings.PatchesUpdateNoticePatch
 import app.morphe.extension.youtube.ambientlight.bindings.AmbientLightController
 import app.morphe.extension.youtube.patches.bindings.AppRefreshRatePatch
 import app.morphe.extension.youtube.patches.bindings.CaptionMenu
@@ -96,6 +97,7 @@ private val placedOrder = listOf(
     CustomBrandingPatch.applySplashAnimation,
     AppRefreshRatePatch.initialize,
     InitializationPatch.onCreate,
+    PatchesUpdateNoticePatch.showNoticeIfNeeded,
     ForcePortraitOrientationPatch.setRequestedOrientation,
     JamUI.install,
     OfflineReplayHooks.warmPlayback,

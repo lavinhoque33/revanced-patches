@@ -37,6 +37,7 @@
  *    derived from this material must maintain a visible credit or
  *    acknowledgment to the original author(s) within the application's
  *    user interface (e.g., in an "About" or "Credits" section).
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.patches.music.utils.settings
@@ -72,7 +73,6 @@ import app.morphe.patches.shared.mainactivity.injectOnCreateMethodCall
 import app.morphe.patches.shared.misc.settingsmenu.PreferenceSetTitleFingerprint
 import app.morphe.patches.shared.settingmenu.PreferenceGroupFindPreferenceFingerprint
 import app.morphe.patches.shared.settings.addSharedSettingsResources
-import app.morphe.patches.shared.settings.addTranslations
 import app.morphe.patches.shared.settings.addValues
 import app.morphe.patches.shared.settings.baseSettingsPatch
 import app.reseam.patch.after
@@ -84,25 +84,6 @@ import app.reseam.patch.point
 import app.reseam.patch.settings.onAction
 import app.reseam.patch.settings.section
 import app.reseam.patch.OptionPreset
-
-private val TRANSLATIONS = setOf(
-    "ar",
-    "de-rDE",
-    "es-rES",
-    "fr-rFR",
-    "hu-rHU",
-    "in",
-    "it-rIT",
-    "ja-rJP",
-    "ko-rKR",
-    "pl-rPL",
-    "pt-rBR",
-    "ru-rRU",
-    "tr-rTR",
-    "uk-rUA",
-    "zh-rCN",
-    "zh-rTW",
-)
 
 private const val SETTINGS_HEADERS_FRAGMENT_CLASS =
     "Lcom/google/android/apps/youtube/music/settings/fragment/SettingsHeadersFragment;"
@@ -269,7 +250,6 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE_MUSIC.title) {
         listOf("strings", "colors", "styles", "arrays").forEach {
             addValues(bundledResource("music/settings", "host/values/$it.xml").inputStream())
         }
-        addTranslations("music", TRANSLATIONS)
 
         /**
          * hide divider

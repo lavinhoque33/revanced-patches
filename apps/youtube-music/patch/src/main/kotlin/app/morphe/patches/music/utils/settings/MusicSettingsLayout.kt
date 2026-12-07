@@ -148,6 +148,7 @@ internal object MusicSettingsLayout {
         "revanced_external_downloader_flyout_menu" to MiscellaneousSettings.externalDownloaderFlyoutMenu,
         "revanced_external_downloader_package_name_dialog" to MiscellaneousSettings.externalDownloaderPackageNameDialog,
         "morphe_music_download_method_selector" to MiscellaneousSettings.downloadMethodSelector,
+        "morphe_music_android_auto_downloaded_playlists" to MiscellaneousSettings.androidAutoDownloadedPlaylists,
         "morphe_music_download_quality" to MiscellaneousSettings.downloadQuality,
         "morphe_music_download_video_quality" to MiscellaneousSettings.downloadVideoQuality,
         "morphe_music_downloaded_checkmarks" to MiscellaneousSettings.downloadedCheckmarks,

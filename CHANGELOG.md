@@ -36,6 +36,10 @@
   page, and **Hide 'You may also like' section**, **Hide Your downloads shelf** and **Hide playlist card shelf** show
   an icon like their neighbors. The settings keep their keys and values.
 * **YouTube Music – Settings:** **Hide handle** is off by default and is offered on every supported version.
+* **YouTube Music – Android Auto:** Browse Home, Playlists, Podcasts, search, and Music settings from the car on
+  supported Music versions 9.15 and newer. Open a playlist to see its songs, or choose **Play all** to start it.
+  Stream downloads stay in **Playlists**, with a **Downloaded songs** card. **Downloaded playlists** shows device
+  files only. Saved stream copies can play offline, or use local audio while keeping online features when connected.
 * **YouTube Music – Navigation bar:** New **Hide Search tab**, **Restore Samples button** and **Show Settings button**
   settings in **RVX → Navigation**, all off by default. The Settings button opens the YouTube Music settings when you
   tap it and the RVX settings when you touch and hold it. **Hide toolbar Samples button** hides the Samples button on

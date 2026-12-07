@@ -742,6 +742,31 @@ The device evidence is in `work/reseam/stage6/device-production-int26-moto/summa
 The earlier `proof3/device` Music replay uses donor-saved data; `proof4/device` tests seeded YouTube
 H.264/PCM and activity recreation. Neither substitutes for a production acquisition result.
 
+## Stage 7 result — Android Auto
+
+The Morphe Android Auto patch is on by default for Music 9.15 and newer. It adds car browse, search,
+and Settings without needing Downloads. Opening a playlist shows its songs; **Play all** starts it.
+Stream copies stay in **Library → Playlists**, including **Downloaded songs**. **Downloaded playlists**
+contains only device-file playlists. The **Android Auto downloaded playlists** setting keeps
+its existing key and default.
+
+### Host verification
+
+The focused run passed 276 tests, including 108 Android Auto tests. On Music 9.40.51 ARM64 the
+Auto-only mount and the combined Auto + Downloads mount both applied without failures. The combined
+mount retained the stock manifest byte for byte. It added no stock media or car classes and no
+duplicate RVX runtime classes. The Moto install also applied GmsCore support, under the dedicated
+test package `com.lavinhoque33.rvx.resume`; `apksigner` verified both artifacts.
+
+| 9.40.51 ARM64 pilot | SHA-256 |
+| --- | --- |
+| Auto + Downloads mount | `ace675c38899d57170ce20573f9de7db7083016177aa41002a06aecd6bc8f9a0` |
+| Auto + Downloads + GmsCore install | `6b28be5a5f56b7277e9055a6cac3af8ec838ae82993e45e460769d98ef1cccf6` |
+
+Receipts are under `work/reseam/stage7/pilot10/`; the Auto-only receipt is in `pilot06/auto-only/`.
+The final 9.15/forced 9.45, older-version skip, and Downloads-only matrix is still pending. ART and
+DHU checks are separate: no Moto run has been performed for this candidate.
+
 ## How to resume
 
 1. **Refresh the inputs.** Fetch anddea (`origin`), and look at what changed on `origin/dev` after `3c2620137` and in

@@ -363,6 +363,7 @@ final class OfflineCopyStore {
         if (!header.hasTitle()) throw new IOException("the page has no title");
 
         Storage.sources.updateHeader(sourceId, header, System.currentTimeMillis());
+        OfflineStreamBrowse.notifyBrowseChanged();
 
         return header.title();
     }
@@ -497,6 +498,7 @@ final class OfflineCopyStore {
                 + metadata.responseSource());
         DownloadedMarkers.onStreamCopyKept(metadata.videoId());
         StreamDownloads.readinessChanged();
+        OfflineStreamBrowse.notifyBrowseChanged();
         return written;
     }
 
@@ -509,7 +511,7 @@ final class OfflineCopyStore {
         if (!StreamSwap.supported()) return;
         Utils.verifyOffMainThread();
         Storage.sources.remember(sourceId, header, videoIds, System.currentTimeMillis(), explicitStream);
-
+        OfflineStreamBrowse.notifyBrowseChanged();
     }
 
     /**
@@ -537,6 +539,7 @@ final class OfflineCopyStore {
         try {
             Storage.sources.remove(sourceId);
             OfflineBrowsePages.retainOnly(Storage.sources.ids());
+            OfflineStreamBrowse.notifyBrowseChanged();
         } catch (Exception ex) {
             Logger.printException(() -> "OfflineCopyStore: could not forget the source " + sourceId, ex);
         }
@@ -545,6 +548,7 @@ final class OfflineCopyStore {
     /** The stream copy is deleted: its stored data goes with it. */
     static void delete(String videoId) {
         Storage.copies.delete(videoId);
+        OfflineStreamBrowse.notifyBrowseChanged();
     }
 
     /** Every stream copy is deleted: so is every stored response and source. */
@@ -553,6 +557,7 @@ final class OfflineCopyStore {
             Storage.copies.clear();
             Storage.sources.clear();
             OfflineBrowsePages.retainOnly(Collections.emptySet());
+            OfflineStreamBrowse.notifyBrowseChanged();
         } catch (Exception ex) {
             Logger.printException(() -> "OfflineCopyStore: could not clear the stored data", ex);
         }

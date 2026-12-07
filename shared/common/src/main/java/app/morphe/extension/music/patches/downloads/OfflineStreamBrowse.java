@@ -34,7 +34,19 @@ public final class OfflineStreamBrowse {
     /** All remembered source tracks, including tracks whose stream copy is not ready. */
     public record Track(String videoId, String title, String artist, String artwork, boolean ready) {}
 
+    private static volatile Runnable browseChanged;
+
     private OfflineStreamBrowse() {}
+
+    /** Registers the active car browser's coalesced refresh; Downloads works without a car connection. */
+    public static void listenForBrowseChanges(Runnable listener) {
+        browseChanged = listener;
+    }
+
+    static void notifyBrowseChanged() {
+        Runnable listener = browseChanged;
+        if (listener != null) listener.run();
+    }
 
     /** Whether stream copies play offline at all: the replay is installed and its setting is on. No disk access. */
     public static boolean enabled() {
@@ -53,7 +65,9 @@ public final class OfflineStreamBrowse {
      */
     public static List<Source> sources() {
         List<Source> sources = new ArrayList<>();
-        List<OfflineSourceStore.Source> stored = OfflineCopyStore.sources();
+        List<OfflineSourceStore.Source> stored = OfflineCopyStore.sources().stream()
+                .filter(OfflineCopyStore::ownsStreamSource)
+                .toList();
         Map<String, OfflineSourceStore.Source> byId = new HashMap<>();
         for (OfflineSourceStore.Source source : stored) byId.put(source.id(), source);
         OfflineBrowsePages.load();
@@ -134,7 +148,7 @@ public final class OfflineStreamBrowse {
     /** A new session selection cancels queued Play-next work from the previous one. No disk access. */
     public static void onPlaybackRequested() {
         OfflineReplay.cancelQueuedSongs();
-
+        AndroidAutoQueue.cancel();
     }
 
     /** The cover stored with a song, or null. A worker thread. */

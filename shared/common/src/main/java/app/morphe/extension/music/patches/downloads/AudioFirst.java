@@ -63,6 +63,7 @@ public final class AudioFirst {
     /** The last mode the app set, null until it first does. The app starts in the audio mode. */
     @Nullable
     private static volatile String lastMode;
+    private static volatile long androidAutoAt;
 
     /** The app's mode holder, by the two methods the patch adds to it. */
     public interface ModeHolder {
@@ -230,6 +231,11 @@ public final class AudioFirst {
         return mode != null ? mode : AudioFirstLogic.ATV_PREFERRED;
     }
 
+    /** Keep the car's resolved Song ID; the local stream can supply the video copy's audio track. */
+    public static void onAndroidAutoStart() {
+        androidAutoAt = SystemClock.elapsedRealtime();
+    }
+
     /** Injection point where the app cannot rebuild a command: arms the start, never changes the command. */
     @Export
     public static void onCommand(@Nullable Object command) {
@@ -301,7 +307,8 @@ public final class AudioFirst {
             // The song of a video copy starts as its music video, which the copy answers: the app's own switch then
             // flips Song and Video on the one stream. The car keeps the song ids.
             String video = AudioFirstLogic.startItemFor(tap.videoId, VideoCopyStore.pairsIfLoaded());
-            if (video != null) {
+            if (video != null && !AudioFirstLogic.duringAndroidAutoStart(
+                    SystemClock.elapsedRealtime(), androidAutoAt)) {
                 return retargetAtVideoCopy(rebuildable, bytes, tap.videoId, video, AudioFirstLogic.hintsIn(mode));
             }
             if (!AudioFirstLogic.namesTheRow(arm.rule(), arm.videoId(), tap.videoId, registry::hasOwnCopy)) {

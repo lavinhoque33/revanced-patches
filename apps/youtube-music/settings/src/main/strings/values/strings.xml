@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Add miniplayer next button</string>
     <string name="add_miniplayer_next_button_summary">Adds a next track button to the miniplayer</string>
     <string name="add_miniplayer_previous_button">Add miniplayer previous button</string>
     <string name="add_miniplayer_previous_button_summary">Adds a previous track button to the miniplayer</string>
     <string name="always_shuffle">Always shuffle</string>
+    <string name="android_auto_downloaded_playlists">Android Auto downloaded playlists</string>
+    <string name="android_auto_downloaded_playlists_summary">Show stream copies in Playlists and
+        device-file playlists in Downloaded playlists, including offline</string>
     <string name="app_info">App info</string>
     <string name="app_info_summary">Click to check the app name, app version, patch version, and patched date</string>
     <string name="app_refresh_rate_default">Default</string>

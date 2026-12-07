@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 package app.morphe.patches.music.utils.queue
 
@@ -133,6 +134,21 @@ internal data class NativeQueueAbi(
     val row: QueueRowAbi,
 )
 
+/** Playback and queue mutation ABI; independent of handset row and watch-page binders. */
+internal data class NativeQueueOwnerAbi(
+    val manager: DexClass,
+    val constructor: Method,
+    val enqueue: Method,
+    val command: ProtoAbi,
+    val executor: FieldRef,
+    val storage: QueueStorageAbi,
+    val primary: QueueDisplayAbi,
+    val autoplay: QueueDisplayAbi,
+    val callback: QueueCallbackAbi,
+    val remove: Method,
+    val menu: QueueMenuAbi,
+)
+
 internal fun Method.ref() = MethodRef(owner, name, proto)
 
 /** The type names this method casts to, constructs or tests. */
@@ -169,6 +185,16 @@ internal fun PatchRuntime.concreteImplementationsOf(type: String): List<DexClass
  * observed relationship and fails with a message naming the subsystem instead of picking a host member.
  */
 internal fun PatchRuntime.resolveNativeQueue(): NativeQueueAbi {
+    val owner = resolveNativeQueueOwner()
+    val watchPage = WatchPageStateFingerprint.method.classDef
+    val item = resolveItem(owner.remove, owner.command, watchPage)
+    val currentItem = resolveCurrentItem(watchPage)
+    return NativeQueueAbi(owner.manager, owner.constructor, owner.enqueue, owner.command, owner.executor,
+        owner.storage, owner.primary, owner.autoplay, owner.callback, item, owner.remove, owner.menu, watchPage,
+        currentItem, resolveQueueRow(item, watchPage, currentItem))
+}
+
+internal fun PatchRuntime.resolveNativeQueueOwner(): NativeQueueOwnerAbi {
     val enqueue = QueueEnqueueFingerprint.method
     val manager = enqueue.classDef
     val command = resolveProto(enqueue.parameterTypes.single(), "queue command")
@@ -178,27 +204,9 @@ internal fun PatchRuntime.resolveNativeQueue(): NativeQueueAbi {
     val storage = resolveStorage(manager, enqueue)
     val (primary, autoplay) = resolveDisplays(manager, constructor, storage)
     val remove = resolveRemove(manager, primary, autoplay)
-    val watchPage = WatchPageStateFingerprint.method.classDef
-    val item = resolveItem(manager, remove, command, watchPage)
-    val currentItem = resolveCurrentItem(watchPage)
 
-    return NativeQueueAbi(
-        manager = manager,
-        constructor = constructor,
-        enqueue = enqueue,
-        command = command,
-        executor = executor,
-        storage = storage,
-        primary = primary,
-        autoplay = autoplay,
-        callback = resolveCallback(enqueue, manager.descriptor),
-        item = item,
-        remove = remove,
-        menu = resolveMenu(manager, enqueue, command),
-        watchPage = watchPage,
-        currentItem = currentItem,
-        row = resolveQueueRow(item, watchPage, currentItem),
-    )
+    return NativeQueueOwnerAbi(manager, constructor, enqueue, command, executor, storage, primary, autoplay,
+        resolveCallback(enqueue, manager.descriptor), remove, resolveMenu(manager, enqueue, command))
 }
 
 private fun PatchRuntime.resolveDisplays(
@@ -284,7 +292,6 @@ private fun resolveRemove(manager: DexClass, primary: QueueDisplayAbi, autoplay:
     }
 
 private fun PatchRuntime.resolveItem(
-    manager: DexClass,
     remove: Method,
     command: ProtoAbi,
     watchPage: DexClass,
@@ -292,13 +299,7 @@ private fun PatchRuntime.resolveItem(
     val itemType = remove.parameterTypes.single()
     val implementations = concreteImplementationsOf(itemType)
     check(implementations.isNotEmpty()) { "Missing native queue item implementations" }
-    val closure = interfaceClosure(itemType).mapNotNull(bytecode::findClass)
-    val persistentId = closure.filter { owner ->
-        owner.methods.any { it.returnType == command.type && it.parameterTypes.isEmpty() }
-    }.flatMap { it.methods }.single { it.returnType == "J" && it.parameterTypes.isEmpty() }
-    val videoId = closure.mapNotNull { owner ->
-        owner.methods.singleOrNull { it.parameterTypes.isEmpty() && it.returnType == STRING }
-    }.single()
+    val (videoId, persistentId) = resolveQueueOccurrenceIds(itemType, command.type)
     val shared = implementations.map { interfaceClosure(it.descriptor) }.reduce { left, right -> left intersect right }
     val metadata = shared.mapNotNull(bytecode::findClass).filter { owner ->
         owner.methods.any {
@@ -313,11 +314,22 @@ private fun PatchRuntime.resolveItem(
     }
     val title = texts.single { text -> binding.instructions.count { it.methodRef == text.ref() } >= 2 }
     val artist = (texts - title).single()
-    check(manager.methods.any { it.name == "<init>" })
 
     return QueueItemAbi(
         itemType, implementations.map { it.descriptor }, videoId, persistentId, metadata.descriptor, title, artist,
     )
+}
+
+/** Both identities belong to the native occurrence, not to the enclosing media item or a handset row. */
+internal fun PatchRuntime.resolveQueueOccurrenceIds(itemType: String, commandType: String): Pair<Method, Method> {
+    val closure = interfaceClosure(itemType).mapNotNull(bytecode::findClass)
+    val persistentId = closure.filter { owner ->
+        owner.methods.any { it.returnType == commandType && it.parameterTypes.isEmpty() }
+    }.flatMap { it.methods }.single { it.returnType == "J" && it.parameterTypes.isEmpty() }
+    val videoId = closure.mapNotNull { owner ->
+        owner.methods.singleOrNull { it.parameterTypes.isEmpty() && it.returnType == STRING }
+    }.single()
+    return videoId to persistentId
 }
 
 private fun PatchRuntime.hasListField(type: String) =

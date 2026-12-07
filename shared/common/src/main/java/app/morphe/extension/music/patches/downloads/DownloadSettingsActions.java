@@ -74,6 +74,7 @@ public final class DownloadSettingsActions {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         list.setOnItemClickListener((parent, row, position, id) -> {
             MiscellaneousSettings.downloadMethod.setValue(methods[position].name());
+            OfflineStreamBrowse.notifyBrowseChanged();
             picker.first.dismiss();
         });
         show(context, picker);

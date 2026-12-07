@@ -114,6 +114,7 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
             MiscellaneousSettings.externalDownloaderActionButton, MiscellaneousSettings.externalDownloaderPackageNameDialog,
             MiscellaneousSettings.externalDownloaderFlyoutMenu, MiscellaneousSettings.downloadedCheckmarks,
             MiscellaneousSettings.startDownloadedInAudio, MiscellaneousSettings.openDownloads,
+            MiscellaneousSettings.androidAutoDownloadedPlaylists,
             MiscellaneousSettings.exportDeviceFiles, MiscellaneousSettings.streamDownloads, BaseAppSettings.debug,
             BaseAppSettings.debugProtobuffer, BaseAppSettings.debugSpannable, YouTubeSharedSettings.sanitizeSharingLinks,
             YouTubeSharedSettings.replaceMusicLinksWithYoutube, BaseAppSettings.watchHistoryType,

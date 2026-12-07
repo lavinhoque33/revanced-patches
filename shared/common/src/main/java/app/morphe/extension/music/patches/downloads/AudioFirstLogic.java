@@ -161,6 +161,11 @@ final class AudioFirstLogic {
     /** How long after an Android Auto play request a phone command is left to the app: the car keeps its ids. */
     static final long ANDROID_AUTO_WINDOW_MILLIS = 3_000;
 
+    /** A car start retains Song identity while the source boundary chooses the cached audio. */
+    static boolean duringAndroidAutoStart(long now, long androidAutoAt) {
+        return androidAutoAt > 0 && now >= androidAutoAt && now - androidAutoAt <= ANDROID_AUTO_WINDOW_MILLIS;
+    }
+
     /**
      * The music video a tapped song starts as, or null: the id the command carries is the song of a committed video
      * copy, which plays the same song as the video the app lists in the queue, from the file, in either display. A

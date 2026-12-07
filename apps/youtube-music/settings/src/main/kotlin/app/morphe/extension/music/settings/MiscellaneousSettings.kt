@@ -154,6 +154,12 @@ object MiscellaneousSettings : SettingsGroup(MusicSettingsStrings) {
         key = "morphe_music_download_method_selector",
         icon = PreferenceIcons.icon("morphe_music_download_method_selector"),
     )
+    val androidAutoDownloadedPlaylists by toggle(
+        default = true,
+        key = "morphe_music_android_auto_downloaded_playlists",
+        icon = PreferenceIcons.icon("morphe_music_android_auto_downloaded_playlists"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+    )
     val downloadQuality by choice(
         key = "morphe_music_download_quality",
         default = "HIGHEST",

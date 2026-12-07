@@ -53,6 +53,50 @@ public final class NativePlaylistStore {
 
     private NativePlaylistStore() {}
 
+    /** A playable entry retains the original native position even when neighboring files are unavailable. */
+    public record PlaylistPosition(long mediaId, long position) {}
+
+    public record OwnedPlaylist(long id, String sourceId, String title, List<PlaylistPosition> tracks) {}
+
+    public static boolean deviceFilesEnabled() {
+        return filesChosen();
+    }
+
+    /** Reads only our published playlists. This is a worker-only view of Music's playlist database. */
+    public static List<OwnedPlaylist> ownedPlaylists() {
+        Utils.verifyOffMainThread();
+        var context = Utils.getContext();
+        File file = context.getDatabasePath(DATABASE_NAME);
+        if (!file.isFile()) return List.of();
+
+        Map<Long, String> sources = new HashMap<>();
+        context.getSharedPreferences(PREFERENCES, 0).getAll().forEach((key, value) -> {
+            if (value instanceof Long id && id >= 0) sources.put(id, key);
+        });
+        if (sources.isEmpty()) return List.of();
+
+        List<OwnedPlaylist> playlists = new ArrayList<>();
+        try (SQLiteDatabase db = SQLiteDatabase.openDatabase(file.getPath(), null,
+                SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
+             Cursor cursor = db.rawQuery("SELECT p.id, p.title, t.audio_media_id, t.position"
+                     + " FROM music_sideloaded_playlist p"
+                     + " JOIN music_sideloaded_playlist_track t ON p.id = t.playlist_id"
+                     + " ORDER BY p.id, t.position", null)) {
+            OwnedPlaylist current = null;
+            while (cursor.moveToNext()) {
+                long id = cursor.getLong(0);
+                String source = sources.get(id);
+                if (source == null) continue;
+                if (current == null || id != current.id()) {
+                    current = new OwnedPlaylist(id, source, cursor.getString(1), new ArrayList<>());
+                    playlists.add(current);
+                }
+                current.tracks().add(new PlaylistPosition(cursor.getLong(2), cursor.getLong(3)));
+            }
+        }
+        return playlists;
+    }
+
     /** Called at the end of Music's own repository constructor. */
     @Export
     public static void onDatabase(Object instance) {
@@ -92,7 +136,7 @@ public final class NativePlaylistStore {
                 Logger.printException(() -> "Could not remove the previous downloaded playlist", ex);
             }
         }
-
+        OfflineStreamBrowse.notifyBrowseChanged();
     }
 
     /** The native playlist of every playlist or album the app downloaded, by the id it was downloaded from. */
@@ -244,6 +288,7 @@ public final class NativePlaylistStore {
             if (current >= 0 && !preferences.edit().remove(UNSORTED).commit()) {
                 throw new IOException("Could not forget the Not in a playlist playlist");
             }
+            if (current >= 0) OfflineStreamBrowse.notifyBrowseChanged();
             return;
         }
         if (exists && wanted.equals(existing)) return;

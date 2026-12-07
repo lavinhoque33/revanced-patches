@@ -252,6 +252,9 @@
                 <PreferenceCategory android:title="@string/revanced_offline_category_thumbnails" android:layout="@layout/revanced_settings_preferences_category">
                     <SwitchPreference android:title="@string/revanced_offline_save_thumbnail_title" android:key="revanced_offline_save_thumbnail" android:summaryOn="@string/revanced_offline_save_thumbnail_summary_on" android:summaryOff="@string/revanced_offline_save_thumbnail_summary_off" />
                 </PreferenceCategory>
+                <PreferenceCategory android:title="@string/revanced_offline_category_watch_history" android:layout="@layout/revanced_settings_preferences_category">
+                    <SwitchPreference android:title="@string/morphe_mark_downloads_as_watched_title" android:key="morphe_mark_downloads_as_watched" android:summaryOn="@string/morphe_mark_downloads_as_watched_summary_on" android:summaryOff="@string/morphe_mark_downloads_as_watched_summary_off" />
+                </PreferenceCategory>
             </PreferenceScreen>SETTINGS: OFFLINE_DOWNLOAD_OPTIONS -->
 
             <!-- SETTINGS: SHOW_OFFLINE_LIBRARY_BUTTON
@@ -778,7 +781,8 @@
 
         <!-- SETTINGS: FEED_VIDEO_ACTIONS
         <SwitchPreference android:title="@string/morphe_feed_long_press_menu_title" android:key="morphe_feed_long_press_menu" android:summary="@string/morphe_feed_long_press_menu_summary" />
-        <SwitchPreference android:title="@string/morphe_feed_watch_later_button_title" android:key="morphe_feed_watch_later_button" android:summary="@string/morphe_feed_watch_later_button_summary" />SETTINGS: FEED_VIDEO_ACTIONS -->
+        <SwitchPreference android:title="@string/morphe_feed_watch_later_button_title" android:key="morphe_feed_watch_later_button" android:summary="@string/morphe_feed_watch_later_button_summary" />
+        <SwitchPreference android:title="@string/morphe_mark_as_watched_flyout_button_title" android:key="morphe_mark_as_watched_flyout_button" android:summary="@string/morphe_mark_as_watched_flyout_button_summary" />SETTINGS: FEED_VIDEO_ACTIONS -->
 
         <!-- SETTINGS: PLAYLIST_IMPROVEMENTS
         <SwitchPreference android:key="morphe_playlist_wide_drag_handles"

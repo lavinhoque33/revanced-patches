@@ -393,6 +393,11 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_feed_long_press_menu_title">Tap and hold to open video menu</string>
     <string name="morphe_feed_watch_later_button_summary">A Watch later button is shown on the thumbnails of feed videos. Tapping and holding it opens Save to playlist</string>
     <string name="morphe_feed_watch_later_button_title">Show Watch later button on thumbnails</string>
+    <string name="morphe_mark_as_watched_done">Marked as watched</string>
+    <string name="morphe_mark_as_watched_failed">Could not mark as watched</string>
+    <string name="morphe_mark_as_watched_flyout_action">Mark as watched</string>
+    <string name="morphe_mark_as_watched_flyout_button_summary">Adds Mark as watched to the menu of feed videos. Tapping it adds the video to your watch history without playing it. Not available while signed out, in incognito or Ghost mode, or when watch history is blocked</string>
+    <string name="morphe_mark_as_watched_flyout_button_title">Show Mark as watched in video menus</string>
     <string name="morphe_force_animations_entry_always_off">Always off</string>
     <string name="morphe_force_animations_entry_always_on">Always on</string>
     <string name="morphe_force_animations_entry_default">Default</string>
@@ -2753,7 +2758,7 @@ Works with YTDLnis and YTindir as the video downloader</string>
     <string name="revanced_offline_use_youtube_player_summary_on">"Downloads open on the video page of YouTube, with comments, SponsorBlock and player buttons. Needs an internet connection, otherwise the built-in player opens"</string>
     <string name="revanced_offline_use_youtube_player_summary_off">Downloads open in the built-in player</string>
     <string name="revanced_offline_download_options_title">Download options</string>
-    <string name="revanced_offline_download_options_summary">Codecs, quality range, folders, file names and thumbnails of the built-in downloader</string>
+    <string name="revanced_offline_download_options_summary">Codecs, quality range, folders, file names, thumbnails and watch history of the built-in downloader</string>
     <string name="revanced_offline_category_formats">Formats</string>
     <string name="revanced_offline_category_quality">Quality range</string>
     <string name="revanced_offline_category_folders">Folders</string>
@@ -2794,6 +2799,10 @@ Works with YTDLnis and YTindir as the video downloader</string>
     <string name="revanced_offline_save_thumbnail_title">Save thumbnail with downloads</string>
     <string name="revanced_offline_save_thumbnail_summary_on">Every download also saves the thumbnail of the video to the thumbnail folder</string>
     <string name="revanced_offline_save_thumbnail_summary_off">Only the downloaded video or audio is saved</string>
+    <string name="revanced_offline_category_watch_history">Watch history</string>
+    <string name="morphe_mark_downloads_as_watched_title">Mark downloads as watched</string>
+    <string name="morphe_mark_downloads_as_watched_summary_on">"A video is added to your YouTube watch history when its download is saved. Not done when signed out, in incognito mode, in Ghost mode or while watch history is blocked"</string>
+    <string name="morphe_mark_downloads_as_watched_summary_off">Downloaded videos are not added to your watch history</string>
     <string name="revanced_open_offline_library_title">Open offline library</string>
     <string name="revanced_open_offline_library_summary">Videos downloaded with the built-in downloader</string>
     <string name="revanced_offline_notification_channel_downloads">Video downloads</string>

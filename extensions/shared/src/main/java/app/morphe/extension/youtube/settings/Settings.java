@@ -684,6 +684,8 @@ public class Settings extends SharedYouTubeSettings {
             "revanced_offline_save_thumbnail", FALSE, parent(IN_APP_DOWNLOADER));
     public static final BooleanSetting OFFLINE_FILE_NAME_VIDEO_ID = new BooleanSetting(
             "revanced_offline_file_name_video_id", TRUE, parent(IN_APP_DOWNLOADER));
+    public static final BooleanSetting MARK_DOWNLOADS_AS_WATCHED = new BooleanSetting(
+            "morphe_mark_downloads_as_watched", FALSE, parent(IN_APP_DOWNLOADER));
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_PLAYLIST = new StringSetting("revanced_external_downloader_package_name_playlist", "com.deniscerri.ytdl");
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_VIDEO = new StringSetting("revanced_external_downloader_package_name_video", "com.deniscerri.ytdl", false, parentInverted(IN_APP_DOWNLOADER));
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_VIDEO_LONG_PRESS = new StringSetting("revanced_external_downloader_package_name_video_long_press", "com.maheshtechnicals.sealplus");
@@ -1043,6 +1045,9 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting FEED_LONG_PRESS_MENU = new BooleanSetting("morphe_feed_long_press_menu", FALSE, true);
     public static final BooleanSetting FEED_WATCH_LATER_BUTTON = new BooleanSetting("morphe_feed_watch_later_button", FALSE, true);
     public static final StringSetting FEED_MENU_BUTTON_DESCRIPTION = new StringSetting("morphe_feed_menu_button_description", "", false, false);
+    public static final BooleanSetting MARK_AS_WATCHED_FLYOUT_BUTTON = new BooleanSetting(
+            "morphe_mark_as_watched_flyout_button", FALSE, true,
+            new app.morphe.extension.youtube.patches.MarkAsWatchedFlyoutButton.SwitchAvailability());
 
     // Post image download
     public static final BooleanSetting POST_IMAGE_DOWNLOAD = new BooleanSetting("morphe_post_image_download", TRUE);

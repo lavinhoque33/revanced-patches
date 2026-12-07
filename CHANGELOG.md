@@ -52,6 +52,12 @@
 * **YouTube – Minimal miniplayer:** The title and controls fade with the drag in Type 1 and Type 2, including
   glass styles, instead of waiting for the bar to settle.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Feed:** Enable **Mark as watched** to add a video to your signed-in watch history from its feed menu
+  without playing it. The action respects Ghost mode and **Block watch history**.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Downloads:** **Mark downloads as watched** adds successfully saved in-app downloads to your
+  signed-in watch history. It is off by default and respects the same privacy settings.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ### Bug Fixes
 

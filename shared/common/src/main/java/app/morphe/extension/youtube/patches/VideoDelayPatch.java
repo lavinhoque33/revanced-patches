@@ -38,6 +38,9 @@ public class VideoDelayPatch {
      * Injection point.
      * <p>
      * Called by the audio renderer every playback loop, so this must stay cheap.
+     * <p>
+     * Video frames are released against the audio position. A positive delay reports an earlier position,
+     * which holds the video back. A negative delay reports a later position, which advances the video.
      */
     @Export
     public static long delayPositionUs(long positionUs) {
@@ -56,7 +59,7 @@ public class VideoDelayPatch {
 
         if (lastLoggedDelayMs != delayMs) {
             lastLoggedDelayMs = delayMs;
-            Logger.printInfo(() -> "Delaying video by " + delayMs + " ms");
+            Logger.printDebug(() -> "Applying video sync offset of " + delayMs + " ms");
         }
 
         return positionUs - delayMs * 1000L;

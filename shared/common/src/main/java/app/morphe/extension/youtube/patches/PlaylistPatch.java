@@ -50,6 +50,11 @@ public final class PlaylistPatch {
     private static final String PLAYLIST_BROWSE_ID_PREFIX = "VL";
 
     /**
+     * Read once, as the setting needs a restart and the hook is called by every read of the flag.
+     */
+    private static final boolean RESTORE_OLD_PLAYLIST_BUTTON = PlaylistsSettings.restoreOldPlaylistButton.getValue();
+
+    /**
      * Width of a widened drag handle and of its touch area.
      */
     private static final int DRAG_HANDLE_WIDTH_DIP = 32;
@@ -110,6 +115,21 @@ public final class PlaylistPatch {
     @Export
     public static void clearBrowseId() {
         playlistShown = false;
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * Accounts get the bar or the round button that opens the playlist below the player depending on a
+     * server experiment. The setting only turns the round button off, so accounts without it keep the bar.
+     */
+    @Export
+    public static boolean usePlaylistRoundButton(boolean original) {
+        return useRoundButton(original, RESTORE_OLD_PLAYLIST_BUTTON);
+    }
+
+    static boolean useRoundButton(boolean original, boolean restoreOldButton) {
+        return original && !restoreOldButton;
     }
 
     private static boolean isPlaylistShown() {

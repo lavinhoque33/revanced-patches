@@ -68,6 +68,12 @@ object PlayerSeekbarSettings : SettingsGroup(YouTubeSettingsStrings) {
         takesEffect = TakesEffect.IMMEDIATELY,
         icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),
     )
+    val smoothSeekbar by
+        toggle(
+            default = false,
+            key = "morphe_smooth_seekbar",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
     val enableSeekbarTapping by
         toggle(
             default = true,
@@ -76,6 +82,8 @@ object PlayerSeekbarSettings : SettingsGroup(YouTubeSettingsStrings) {
         )
     val hideSeekbarChapterLabel by
         toggle(default = false, key = "revanced_hide_seekbar_chapter_label")
+    val hideChaptersButton by toggle(default = false, key = "morphe_hide_chapters_button")
+    val hideInThisVideoButton by toggle(default = false, key = "morphe_hide_in_this_video_button")
     val hideSeekbar by toggle(default = false, key = "revanced_hide_seekbar")
     val customSeekbarThumb by
         toggle(

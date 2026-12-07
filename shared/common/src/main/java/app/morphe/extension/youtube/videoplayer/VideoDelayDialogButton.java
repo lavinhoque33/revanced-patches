@@ -36,6 +36,7 @@ import androidx.annotation.Nullable;
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
 import app.reseam.runtime.Export;
 import app.morphe.extension.shared.settings.SeekBarRanges;
+import app.morphe.extension.shared.settings.SeekBarRanges.SeekBarConfig;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.SheetBottomDialog;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
@@ -139,11 +140,11 @@ public class VideoDelayDialogButton {
         VideoPlaybackSpeedSettings.videoDelay.setValue((double) delayMs);
     }
 
-    private static int progressToDelay(DelayRange config, int progress) {
+    static int progressToDelay(DelayRange config, int progress) {
         return (int) (config.min() + progress * config.step());
     }
 
-    private static int delayToProgress(DelayRange config, int delayMs) {
+    static int delayToProgress(DelayRange config, int delayMs) {
         return (int) Math.round((delayMs - config.min()) / config.step());
     }
 
@@ -151,8 +152,23 @@ public class VideoDelayDialogButton {
         return SeekBarRanges.clampToRange(VideoPlaybackSpeedSettings.videoDelay);
     }
 
-    private static int clampToConfig(DelayRange config, int delayMs) {
+    static int clampToConfig(DelayRange config, int delayMs) {
         return (int) Math.max(config.min(), Math.min(config.max(), delayMs));
+    }
+
+    /**
+     * The number field accepts a minus sign, as the delay is negative to advance the video.
+     */
+    static int inputType() {
+        return InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED;
+    }
+
+    /**
+     * The longest text of the number field, which is the longer of both ends of the range
+     * as the minus sign of the lower end takes a character.
+     */
+    static int maxInputLength(DelayRange config) {
+        return Math.max(String.valueOf(config.min()).length(), String.valueOf(config.max()).length());
     }
 
     private static TextView createTitleView(Context context, int foregroundColor) {
@@ -203,10 +219,10 @@ public class VideoDelayDialogButton {
     private static EditText createInputField(Context context, DelayRange config, int foregroundColor) {
         EditText inputField = new EditText(context);
         inputField.setHint(YouTubeSettingsStrings.INSTANCE.getMorpheVideoDelayDialogInputHint());
-        inputField.setInputType(InputType.TYPE_CLASS_NUMBER);
+        inputField.setInputType(inputType());
         inputField.setImeOptions(EditorInfo.IME_ACTION_DONE);
         inputField.setFilters(new InputFilter[]{
-                new InputFilter.LengthFilter(String.valueOf((int) config.max()).length())
+                new InputFilter.LengthFilter(maxInputLength(config))
         });
         inputField.setTextColor(foregroundColor);
         inputField.setHintTextColor(Color.GRAY);
@@ -238,16 +254,22 @@ public class VideoDelayDialogButton {
     }
 
     /**
+     * The range of the video delay slider, which is the range registered for the setting.
+     */
+    record DelayRange(int min, int max, double step, String unit) {
+        static DelayRange registered() {
+            SeekBarConfig config = SeekBarRanges.configFor(VideoPlaybackSpeedSettings.videoDelay);
+            return new DelayRange(config.min(), config.max(), config.step(), config.unit());
+        }
+    }
+
+    /**
      * Shows a dialog with a slider and a number field for adjusting the delay.
      * Changes are applied immediately, so the sync can be adjusted while the video plays.
      */
-    private record DelayRange(int min, int max, double step, String unit) {
-        private DelayRange() { this(0, 5000, 25.0, "ms"); }
-    }
-
     private static void showDialog(Context context) {
         try {
-            var config = new DelayRange();
+            var config = DelayRange.registered();
 
             final int foregroundColor = BaseThemeUtils.getAppForegroundColor();
 

@@ -502,6 +502,9 @@ object YouTubeSettingsLayout {
     val PLAYLIST_LONG_PRESS_DRAG: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, PlaylistsSettings.playlistLongPressDrag),
     )
+    val PLAYLIST_RESTORE_OLD_BUTTON: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, PlaylistsSettings.restoreOldPlaylistButton),
+    )
     val HIDE_PLAYER_BUTTONS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, PlayerButtonsSettings.hidePlayerAutoplayButton, PlayerButtonsSettings.hidePlayerCaptionsButton, PlayerButtonsSettings.hidePlayerCastButton, PlayerButtonsSettings.hidePlayerCollapseButton, PlayerButtonsSettings.hidePlayerFullscreenButton, PlayerButtonsSettings.hidePlayerControlButtonsBackground, PlayerButtonsSettings.playerTransportBackgroundOpacity, PlayerButtonsSettings.playerOtherOverlayBackgroundOpacity, PlayerButtonsSettings.hidePlayerPreviousNextButton, PlayerButtonsSettings.hidePlayerYoutubeMusicButton, PlayerButtonsSettings.centerPlaybackButtonSize),
     )
@@ -524,7 +527,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.overlayButtonVideoQuality, FeedVideoActionsSettings.overlayButtonVideoQualityResolution),
     )
     val FULLSCREEN_VIDEO_SCALE: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.fullscreenVideoScaleButton, FeedVideoActionsSettings.fullscreenVideoScaleButtonFullscreenOnly, FeedVideoActionsSettings.fullscreenVideoScale),
+        section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.fullscreenVideoScaleButton, FeedVideoActionsSettings.fullscreenVideoScaleButtonFullscreenOnly, FeedVideoActionsSettings.fullscreenVideoScale, FeedVideoActionsSettings.fullscreenVideoScaleCustomTarget, FeedVideoActionsSettings.fullscreenVideoScaleWidth, FeedVideoActionsSettings.fullscreenVideoScaleHeight, FeedVideoActionsSettings.fullscreenVideoAlignment, FeedVideoActionsSettings.fullscreenVideoAlignmentButton),
     )
     val VIDEO_ACTION_BAR_LAYOUT: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.actionButtons, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryActionButtons, PlayerActionButtonsSettings.videoActionBarLayout, PlayerActionButtonsSettings.showFullVideoTitle),
@@ -723,6 +726,14 @@ object YouTubeSettingsLayout {
     val DISABLE_PRECISE_SEEKING_GESTURE: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle,
             PlayerSeekbarSettings.disablePreciseSeekingGesture),
+    )
+    val SMOOTH_SEEKBAR: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle,
+            PlayerSeekbarSettings.smoothSeekbar),
+    )
+    val HIDE_TIME_BAR_ENTRY_POINT_BUTTONS: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle,
+            PlayerSeekbarSettings.hideChaptersButton, PlayerSeekbarSettings.hideInThisVideoButton),
     )
     val DIRECTIONAL_DOUBLE_TAP_SEEK: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.player, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerTitle,
@@ -999,6 +1010,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: FEED_VIDEO_ACTIONS" to FEED_VIDEO_ACTIONS,
         "SETTINGS: PLAYLIST_IMPROVEMENTS" to PLAYLIST_IMPROVEMENTS,
         "SETTINGS: PLAYLIST_LONG_PRESS_DRAG" to PLAYLIST_LONG_PRESS_DRAG,
+        "SETTINGS: PLAYLIST_RESTORE_OLD_BUTTON" to PLAYLIST_RESTORE_OLD_BUTTON,
         "SETTINGS: HIDE_PLAYER_BUTTONS" to HIDE_PLAYER_BUTTONS,
         "SETTINGS: PICTURE_IN_PICTURE_OVERLAY_BUTTON" to PICTURE_IN_PICTURE_OVERLAY_BUTTON,
         "SETTINGS: RELOAD_VIDEO" to RELOAD_VIDEO,
@@ -1048,6 +1060,8 @@ object YouTubeSettingsLayout {
         "SETTINGS: SEEKBAR_COMPONENTS" to SEEKBAR_COMPONENTS,
         "SETTINGS: DIRECTIONAL_DOUBLE_TAP_SEEK" to DIRECTIONAL_DOUBLE_TAP_SEEK,
         "SETTINGS: DISABLE_PRECISE_SEEKING_GESTURE" to DISABLE_PRECISE_SEEKING_GESTURE,
+        "SETTINGS: SMOOTH_SEEKBAR" to SMOOTH_SEEKBAR,
+        "SETTINGS: HIDE_TIME_BAR_ENTRY_POINT_BUTTONS" to HIDE_TIME_BAR_ENTRY_POINT_BUTTONS,
         "SETTINGS: CUSTOM_SEEKBAR_COLOR_ACCENT" to CUSTOM_SEEKBAR_COLOR_ACCENT,
         "SETTINGS: LIVESTREAM_DVR" to LIVESTREAM_DVR,
         "SETTINGS: DISABLE_ROLLING_NUMBER_ANIMATIONS" to DISABLE_ROLLING_NUMBER_ANIMATIONS,

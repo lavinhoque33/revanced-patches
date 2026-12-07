@@ -3,13 +3,13 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4149
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ *
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches;
 
 import app.morphe.extension.youtube.settings.CoreSettings;
-import app.morphe.extension.youtube.settings.FeedVideoActionsSettings;
-import app.morphe.extension.shared.settings.SettingValues;
 import android.content.res.Configuration;
 import android.view.View;
 
@@ -19,16 +19,22 @@ import java.util.List;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.shared.settings.SeekBarRanges;
+import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.CustomScaleTarget;
+import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.reseam.runtime.Export;
 
-/** Preserve YouTube's font formula and preference scale, using known fitted content height. */
+/**
+ * Preserve YouTube's font formula and preference scale, using known fitted content height. The custom fullscreen
+ * video scale shows the video between the fitted and the full-window picture, so captions follow that height.
+ */
 @SuppressWarnings("unused")
 public final class CaptionViewportPatch {
     private static final CaptionViewportPolicy policy = new CaptionViewportPolicy();
     private static volatile WeakReference<View> latestView = new WeakReference<>(null);
     private static boolean lastFullscreen;
-    private static FullscreenVideoScalePatch.VideoScaleMode lastScale;
+    private static VideoScaleMode lastScale;
+    private static int lastCustomKey;
 
     static {
         PlayerType.getOnChange().addObserver(type -> { onPresentationChanged(); return kotlin.Unit.INSTANCE; });
@@ -99,8 +105,13 @@ public final class CaptionViewportPatch {
             final boolean landscapeTransition = type == PlayerType.WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN
                     && view.getResources().getConfiguration().orientation
                     == Configuration.ORIENTATION_LANDSCAPE;
+            final VideoScaleMode videoScale = FullscreenVideoScalePatch.scaleMode();
+            if (type == PlayerType.WATCH_WHILE_FULLSCREEN && videoScale == VideoScaleMode.CUSTOM) {
+                return customHeight(width, height);
+            }
+
             final boolean fullscreenFit = (type == PlayerType.WATCH_WHILE_FULLSCREEN || landscapeTransition)
-                    && SettingValues.enumValue(FeedVideoActionsSettings.fullscreenVideoScale, app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode.class) == FullscreenVideoScalePatch.VideoScaleMode.DEFAULT;
+                    && videoScale == VideoScaleMode.DEFAULT;
             return policy.height(width, height, fullscreenFit, landscapeTransition);
         } catch (Exception ex) {
             Logger.printException(() -> "normalizeHeight failure", ex);
@@ -111,11 +122,22 @@ public final class CaptionViewportPatch {
     /** A paused cue must be resized even when no new subtitle or format arrives. */
     public static synchronized void onPresentationChanged() {
         final boolean fullscreen = PlayerType.getCurrent() == PlayerType.WATCH_WHILE_FULLSCREEN;
-        FullscreenVideoScalePatch.VideoScaleMode scale = SettingValues.enumValue(FeedVideoActionsSettings.fullscreenVideoScale, app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode.class);
-        if (fullscreen == lastFullscreen && scale == lastScale) return;
+        VideoScaleMode scale = FullscreenVideoScalePatch.scaleMode();
+        final int customKey = FullscreenVideoScalePatch.customScaleKey();
+        if (fullscreen == lastFullscreen && scale == lastScale && customKey == lastCustomKey) return;
         lastFullscreen = fullscreen;
         lastScale = scale;
+        lastCustomKey = customKey;
         remeasure();
+    }
+
+    /** Captions follow the height of the picture that Custom shows, so they are sized like the video. */
+    private static int customHeight(int width, int height) {
+        final CustomScaleTarget target = FullscreenVideoScalePatch.customTarget();
+        if (target == CustomScaleTarget.PERCENT) {
+            return policy.heightBetweenFitAndStretch(width, height, FullscreenVideoScalePatch.customHeightPercent());
+        }
+        return policy.presetHeight(width, height, target.landscapeRatio);
     }
 
     private static void remeasure() {

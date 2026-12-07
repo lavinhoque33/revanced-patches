@@ -14,7 +14,7 @@ import app.reseam.patch.settings.toggle
 
 object VideoPlaybackSpeedSettings : SettingsGroup(YouTubeSettingsStrings) {
     val videoDelay by number(
-        default = 0.0, key = "morphe_video_delay", slider = Slider(0.0, 5000.0, 25.0, "ms"),
+        default = 0.0, key = "morphe_video_delay", slider = Slider(-5000.0, 5000.0, 25.0, "ms"),
         takesEffect = TakesEffect.IMMEDIATELY,
     )
     val videoDelayBluetoothOnly by toggle(

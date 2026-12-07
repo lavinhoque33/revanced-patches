@@ -161,7 +161,7 @@
     <string name="player_components">Player components</string>
     <string name="player_components_description">Adds player settings such as disabling ‘Continue watching?’</string>
     <string name="playlist_improvements">Playlist improvements</string>
-    <string name="playlist_improvements_description">Adds options to widen playlist drag handles, reorder videos by long press, and hide removal confirmations</string>
+    <string name="playlist_improvements_description">Adds options to widen playlist drag handles, reorder videos by long press, hide removal confirmations, and restore the old button that opens the playlist below the player</string>
     <string name="potoken_provider">PoToken provider</string>
     <string name="potoken_provider_description">Adds option to get PoToken using the built-in PoToken provider</string>
     <string name="preferred_caption_language">Preferred caption language</string>

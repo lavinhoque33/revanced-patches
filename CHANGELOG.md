@@ -10,9 +10,25 @@
   signing in.
 * **YouTube – Playback:** Adjust video delay for Bluetooth audio, use custom speeds below 0.1×, and reset the
   custom seekbar thumb. The delay slider and buttons work in mount builds; automation broadcasts require an install build.
+* **YouTube – Video delay:** A negative delay (-5000 to 5000 ms) plays the video earlier than the audio. The slider,
+  the number field in the dialog and automation broadcasts accept it.
+* **YouTube – Playlist improvements:** **Restore old playlist button** brings back the bar with the next video that
+  opens the playlist below the player, instead of the round button. It is available on the versions that have the
+  round button and needs a restart.
+* **YouTube – Seekbar:** **Hide Chapters button** and **Hide 'In this video' button** hide each of the two buttons
+  next to the timestamp on its own, without touching the chapter labels, the markers or the description sections.
+  They are available on the versions that have that button (21.39 and newer) and need a restart.
+* **YouTube – Seekbar:** **Smooth seekbar** makes the played part and the thumb of the player seekbar move
+  continuously while the video plays, instead of once per second, and moves them to the new time with a short
+  transition after a double tap or a chapter selected from a list. Dragging, live streams and Shorts are drawn as
+  before. It is off by default, takes effect at once and is available on YouTube 20.05, 21.13, 21.39 and 21.45.
 * **YouTube – Return YouTube Dislike:** Counts update without reopening the video. An optional pill puts the count
   beside the dislike icon.
 * **YouTube – Channel search:** Search a channel's videos without leaving its page.
+* **YouTube – Fullscreen video scale:** **Custom** adjusts how much of the available width and height a video fills
+  independently, without cropping it. Your adjustments are saved. **16:10** and **3:2** presets are also available.
+* **YouTube – Fullscreen video scale:** In **Fit** and **Custom**, align the picture to the top, center or
+  bottom. An optional player button cycles between them.
 
 * **YouTube – Comments and descriptions:** Hide GIFs, images, gift buttons and animations, and the Ask Gemini
   promotion independently.

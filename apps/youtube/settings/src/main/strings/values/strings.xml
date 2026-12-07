@@ -587,13 +587,28 @@ Known issue: Sometimes the swipe overlay appears before switching to fullscreen 
     <string name="force_hdr_video">Force HDR video</string>
     <string name="force_hdr_video_summary">Forces app to recognize this device as HDR‑capable</string>
     <string name="fullscreen_large_seekbar">Enable fullscreen large seekbar</string>
+    <string name="fullscreen_video_alignment">Fullscreen video alignment</string>
+    <string name="fullscreen_video_alignment_bottom">Bottom</string>
+    <string name="fullscreen_video_alignment_button">Show video alignment button</string>
+    <string name="fullscreen_video_alignment_button_summary">Tap to cycle Top, Center, and Bottom in fullscreen</string>
+    <string name="fullscreen_video_alignment_center">Center</string>
+    <string name="fullscreen_video_alignment_top">Top</string>
     <string name="fullscreen_video_scale">Fullscreen video scale</string>
     <string name="fullscreen_video_scale_button">Show video scale button</string>
     <string name="fullscreen_video_scale_button_fullscreen_only">Show only in fullscreen</string>
     <string name="fullscreen_video_scale_button_fullscreen_only_summary">Hide the video scale button in the portrait player</string>
-    <string name="fullscreen_video_scale_button_summary">Tap to cycle Default, Stretch, and Zoom</string>
+    <string name="fullscreen_video_scale_button_summary">Tap to cycle Default, Stretch, Zoom, and Custom once it is set up</string>
+    <string name="fullscreen_video_scale_custom">Custom (between Default and Stretch)</string>
+    <string name="fullscreen_video_scale_custom_target">Custom video shape</string>
+    <string name="fullscreen_video_scale_custom_target_percent">Width and height</string>
+    <string name="fullscreen_video_scale_custom_target_ratio_16_10">16:10 area</string>
+    <string name="fullscreen_video_scale_custom_target_ratio_3_2">3:2 area</string>
     <string name="fullscreen_video_scale_default">Default</string>
+    <string name="fullscreen_video_scale_height">Custom video height</string>
+    <string name="fullscreen_video_scale_height_summary" formatted="false">How much of the gap between Default and Stretch the video grows in height. 0% keeps the Default height and 100% fills the screen height. Nothing is cropped or zoomed.</string>
     <string name="fullscreen_video_scale_stretch">Stretch (fill screen)</string>
+    <string name="fullscreen_video_scale_width">Custom video width</string>
+    <string name="fullscreen_video_scale_width_summary" formatted="false">How much of the gap between Default and Stretch the video grows in width. 0% keeps the Default width and 100% fills the screen width. Nothing is cropped or zoomed.</string>
     <string name="fullscreen_video_scale_zoom">Zoom (crop to fill)</string>
     <string name="gemini_api_key">Gemini API keys</string>
     <string name="gemini_api_key_summary">"Enter one Gemini API key per line. Get API keys at https://aistudio.google.com/apikey"</string>
@@ -765,6 +780,10 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="hide_channel_watermark_summary">Channel watermark is hidden</string>
     <string name="hide_channel_watermark_summary_off">"Channel watermark is shown"</string>
     <string name="hide_channel_watermark_summary_on">"Channel watermark is hidden"</string>
+    <string name="hide_chapters_button">Hide Chapters button</string>
+    <string name="hide_chapters_button_summary">Chapters button next to the timestamp is hidden</string>
+    <string name="hide_chapters_button_summary_off">"Chapters button next to the timestamp is shown"</string>
+    <string name="hide_chapters_button_summary_on">"Chapters button next to the timestamp is hidden"</string>
     <string name="hide_chapters_section">Hide Chapters section</string>
     <string name="hide_chapters_section_summary">Chapters section is hidden</string>
     <string name="hide_chapters_section_summary_off">"Chapters section is shown"</string>
@@ -988,6 +1007,10 @@ Settings → Autoplay / Playback → Autoplay next video"</string>
     <string name="hide_image_shelf_summary">Image shelves are hidden</string>
     <string name="hide_image_shelf_summary_off">"Image shelves are shown"</string>
     <string name="hide_image_shelf_summary_on">"Image shelves are hidden"</string>
+    <string name="hide_in_this_video_button">Hide \'In this video\' button</string>
+    <string name="hide_in_this_video_button_summary">\'In this video\' button next to the timestamp is hidden</string>
+    <string name="hide_in_this_video_button_summary_off">"\'In this video\' button next to the timestamp is shown"</string>
+    <string name="hide_in_this_video_button_summary_on">"\'In this video\' button next to the timestamp is hidden"</string>
     <string name="hide_info_cards">Hide info cards</string>
     <string name="hide_info_cards_section">Hide Info cards section</string>
     <string name="hide_info_cards_section_summary">Info cards section is hidden</string>
@@ -2347,6 +2370,8 @@ Only for the old player button style, the new player has no space to change"</st
     <string name="playlist_long_press_drag_summary">Touch and hold a video of your playlist to drag it to a new position</string>
     <string name="playlist_wide_drag_handles">Widen playlist drag handles</string>
     <string name="playlist_wide_drag_handles_summary">Playlist drag handles are easier to grab</string>
+    <string name="restore_old_playlist_button">Restore old playlist button</string>
+    <string name="restore_old_playlist_button_summary">The bar with the next video opens the playlist below the player, instead of the round button</string>
     <string name="post_buttons_layout">Post buttons layout</string>
     <string name="post_buttons_layout_enforced">Enforced</string>
     <string name="post_buttons_layout_server">Server</string>
@@ -3755,7 +3780,7 @@ Authorization is required to request translation with live voices for videos tha
     <string name="morphe_channel_search_sort_shortest">Shortest</string>
     <string name="channel_search_summary">Adds a second search button on channel pages to search only that channel</string>
     <string name="channel_search">Search within channel</string>
-    <string name="video_delay_summary">Delays video to keep it in sync with laggy audio</string>
+    <string name="video_delay_summary">Delays video to keep it in sync with laggy audio. A negative value plays the video earlier (-5000 to 5000 ms)</string>
     <string name="video_delay_bluetooth_only_summary">Only delay video while Bluetooth audio is connected</string>
     <string name="queue_add_flyout_menu_summary">Adds an additional queue item to the feed menu</string>
     <string name="queue_thumbnail_button_summary">Show the queue action on supported video thumbnails</string>
@@ -3800,7 +3825,7 @@ Authorization is required to request translation with live voices for videos tha
     <string name="morphe_video_delay_button_overlay_summary">Tap and hold to reset the delay to 0 ms</string>
     <string name="morphe_video_delay_button_overlay_title">Show Video delay button</string>
     <string name="morphe_video_delay_dialog_input_hint">Delay in milliseconds</string>
-    <string name="morphe_video_delay_summary">Delays the video to keep it in sync with laggy audio, such as Bluetooth headphones (0-5000 ms)</string>
+    <string name="morphe_video_delay_summary">Delays the video to keep it in sync with laggy audio, such as Bluetooth headphones. A negative value plays the video earlier (-5000 to 5000 ms)</string>
     <string name="morphe_video_delay_title">Video delay</string>
     <string name="video_delay_bluetooth_only">Only delay with Bluetooth audio</string>
     <string name="video_delay_flyout_button">Show Video delay menu</string>
@@ -3903,6 +3928,9 @@ Authorization is required to request translation with live voices for videos tha
     <string name="disable_precise_seeking_gesture_summary_off">Swipe up on the seekbar to open precise seeking</string>
     <string name="disable_precise_seeking_gesture_summary_on">Swiping up on the seekbar no longer opens precise seeking</string>
     <string name="disable_precise_seeking_gesture">Disable swipe-up precise seeking</string>
+    <string name="smooth_seekbar">Smooth seekbar</string>
+    <string name="smooth_seekbar_summary_on">The seekbar progress moves continuously while the video plays</string>
+    <string name="smooth_seekbar_summary_off">The seekbar progress jumps once per second while the video plays</string>
     <string name="double_tap_seek_backward">Double-tap to seek backward</string>
     <string name="double_tap_seek_forward">Double-tap to seek forward</string>
     <string name="revanced_double_tap_seek_length_entry_youtube">Use YouTube setting</string>

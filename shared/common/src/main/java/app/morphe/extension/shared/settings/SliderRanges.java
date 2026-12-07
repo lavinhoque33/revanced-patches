@@ -8,6 +8,7 @@ import app.morphe.extension.shared.settings.SeekBarRanges;
 import app.morphe.extension.shared.settings.SeekBarRanges.SeekBarConfig;
 import app.morphe.extension.youtube.patches.LiveChatTranslatePatch;
 import app.morphe.extension.youtube.settings.CoreSettings;
+import app.morphe.extension.youtube.settings.FeedVideoActionsSettings;
 import app.morphe.extension.youtube.settings.GeneralNavigationBarSettings;
 import app.morphe.extension.shared.settings.GlassMenusSettings;
 import app.morphe.extension.youtube.settings.LiveChatTranslationSettings;
@@ -43,6 +44,8 @@ public final class SliderRanges {
         SeekBarRanges.register(new SeekBarConfig(PlayerAmbientModeSettings.enhancedAmbientModeBlur, 0, 100, 5, "%"));
         SeekBarRanges.register(new SeekBarConfig(PlayerAmbientModeSettings.enhancedAmbientModeDimDuration, 0, 10, 1, "s"));
         SeekBarRanges.register(new SeekBarConfig(CoreSettings.captionScale, 30, 150, 5, "%"));
+        SeekBarRanges.register(new SeekBarConfig(FeedVideoActionsSettings.fullscreenVideoScaleWidth, 0, 100, 1, "%"));
+        SeekBarRanges.register(new SeekBarConfig(FeedVideoActionsSettings.fullscreenVideoScaleHeight, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(LiveChatTranslationSettings.liveChatTranslateMaxLength,
                 20, LiveChatTranslatePatch.MAX_LENGTH_NO_LIMIT, 20, "", 1,
                 SharedSettingsStrings.INSTANCE::getMorpheLiveChatTranslateMaxLengthNoLimit));
@@ -54,7 +57,7 @@ public final class SliderRanges {
         SeekBarRanges.register(new SeekBarConfig(PlayerButtonsSettings.playerOtherOverlayBackgroundOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(SwipeControlsSettings.swipeOverlayOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(SwipeControlsSettings.swipeOverlayTextSize, 1, 30, 1, "sp"));
-        SeekBarRanges.register(new SeekBarConfig(VideoPlaybackSpeedSettings.videoDelay, 0, 5000, 25, "ms"));
+        SeekBarRanges.register(new SeekBarConfig(VideoPlaybackSpeedSettings.videoDelay, -5000, 5000, 25, "ms"));
         SeekBarRanges.register(new SeekBarConfig(ShortsSettings.shortsOverlayOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(
                 ShortsPlayerComponentsAnimationFeedbackSettings.shortsPlayPauseButtonBackgroundOpacity, 0, 100, 5, "%"));

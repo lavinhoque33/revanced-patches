@@ -1,5 +1,12 @@
 ## Unreleased
 
+### Features
+
+* **YouTube – Shorts ambient mode:** When enabled, the glow now reaches the visible status and navigation bars,
+  including behind the system gesture handle and around the **Glass** navigation capsule. The video and bar icons
+  stay unobscured.
+  ([#142](https://github.com/lavinhoque33/revanced-patches/issues/142))
+
 ### Bug Fixes
 
 * **YouTube Music – Discord Rich Presence:** Fixed an Android error that prevented activity updates from being

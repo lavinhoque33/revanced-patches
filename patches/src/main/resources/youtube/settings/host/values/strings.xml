@@ -2235,7 +2235,7 @@ Info:
     <string name="revanced_shorts_immersive_status_bar_title">Immersive status bar</string>
     <string name="revanced_shorts_immersive_status_bar_summary">Hide the system status bar only while the Shorts player is open. Swipe down from the top to temporarily show it.</string>
     <string name="revanced_shorts_ambient_mode_title">Shorts ambient mode</string>
-    <string name="revanced_shorts_ambient_mode_summary">Fill the empty areas around a Short that does not fill the screen, such as a wide video, with a soft glow in the colors of the video. Uses more battery while a Short plays. Applies to Shorts opened after you change it.</string>
+    <string name="revanced_shorts_ambient_mode_summary">Fill the empty areas around a Short that does not fill the screen, such as a wide video, and the status bar and navigation bars around it, with a soft glow in the colors of the video. Uses more battery while a Short plays. Applies to Shorts opened after you change it.</string>
     <string name="revanced_hide_shorts_floating_button_summary_off">Floating buttons in Shorts pages are shown</string>
     <string name="revanced_hide_shorts_floating_button_summary_on">Floating buttons in Shorts pages are hidden</string>
     <string name="revanced_hide_shorts_floating_button_title">Hide floating buttons</string>

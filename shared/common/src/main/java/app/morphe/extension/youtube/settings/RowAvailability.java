@@ -163,6 +163,8 @@ public final class RowAvailability {
             case "revanced_hide_video_view_counts_multiplier" -> AisListSettings.hideVideoByViewCountsHome.getValue() || AisListSettings.hideVideoByViewCountsSearch.getValue() || AisListSettings.hideVideoByViewCountsSubscriptions.getValue();
             case "revanced_miniplayer_disable_horizontal_drag_playback" -> MiniplayerPatch.isDraggableMiniplayer() && PlayerMiniplayerSettings.miniplayerDragAndDrop.getValue();
             case "revanced_miniplayer_disable_horizontal_reposition" -> MiniplayerPatch.isDraggableMiniplayer() && PlayerMiniplayerSettings.miniplayerDragAndDrop.getValue();
+            case "revanced_miniplayer_snap_to_sides" -> MiniplayerPatch.isDraggableMiniplayer() && PlayerMiniplayerSettings.miniplayerDragAndDrop.getValue();
+            case "revanced_miniplayer_stop_auto_move_on_scroll" -> MiniplayerPatch.isDraggableMiniplayer();
             case "revanced_miniplayer_double_tap_action" -> miniplayer().isModern();
             case "revanced_miniplayer_drag_and_drop" -> MiniplayerPatch.isDraggableMiniplayer();
             case "revanced_miniplayer_hide_overlay_buttons" -> MiniplayerPatch.isHideOverlayButtonsAvailable();

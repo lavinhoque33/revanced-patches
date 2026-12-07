@@ -55,8 +55,10 @@ import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.isSet
 import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.regB
+import app.reseam.patch.dex.returnType
 import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.method
@@ -65,6 +67,8 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.resourceRef
+import app.reseam.patch.types.FieldRef
+import app.reseam.patch.types.Instruction
 
 private val rows = SettingsRows()
 
@@ -310,6 +314,10 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
         rows.show(PlayerMiniplayerSettings.miniplayerDisableHorizontalDragPlayback.copy(default = is_21_39_or_greater))
         settingArray += "SETTINGS: MINIPLAYER_DISABLE_HORIZONTAL_REPOSITION"
 
+        // Snap to sides and stop auto-move on scroll. Must run before the minimal miniplayer region,
+        // which adds a method to the same controller class.
+        settingArray += installFloatingMiniplayerMotion()
+
         settingArray += if (is_21_29_or_greater) {
             "SETTINGS: MINIPLAYER_TYPE_21_29"
         } else if (is_20_37_or_greater) {
@@ -409,6 +417,9 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
                 param(3).assign(bounds.field(rectBottom))
             }
         }
+
+        // 21.39+ hides the container of the minimal bar once it has faded it out, and nothing is drawn in a hidden one.
+        if (is_21_39_or_greater) hookMinimalBarContainerVisibility()
 
         // The progress bar under the glass bar is cut to the straight bottom edge of the glass.
         seekbarOnDrawFingerprint.before { MinimalMiniplayerPatch.clipSeekbar(thisObject, param(0)) }
@@ -566,3 +577,65 @@ private fun PointMatch.playerModeResult(playerType: String) {
 
 /** How many instructions after the first test's result the second test's call may start. */
 private const val PLAYER_MODE_TEST_WINDOW = 5
+
+/**
+ * The glass and the contents of the bar are drawn in the bar container while the player slides, which 21.39+ hides
+ * once it has faded it out. Earlier versions only fade it, so nothing is hooked there.
+ * Without this hook the extension leaves the slide as it was, see `isBarContainerVisibilityHooked`.
+ * Ported from Morphe bd962fb68 (0xrxL).
+ */
+private fun PatchRuntime.hookMinimalBarContainerVisibility() {
+    val measure = MiniplayerContainerMeasureFingerprint.all.firstOrNull()
+    val read = measure?.points("minimal miniplayer container read") { minimalContainerRead() }?.all?.singleOrNull()
+    val containerField = read?.let { measure.method.instructions.getOrNull(it.index - 1)?.fieldRef }
+    val visibility = containerField?.let { field ->
+        klass(measure.owner).methods("minimal miniplayer container visibility") {
+            returns("V")
+            params()
+            custom { instructions.indexOfContainerVisibilityCall(field) >= 0 }
+        }.all.singleOrNull()
+    }
+
+    if (containerField == null || visibility == null) {
+        log.warn(
+            "Visibility of the minimal miniplayer container not found, " +
+                "the contents of the minimal bar are not shown while the player slides."
+        )
+        return
+    }
+
+    val body = visibility.method.instructions
+    val call = body[body.indexOfContainerVisibilityCall(containerField)]
+    visibility.point { where { this == call } }
+        .captureArgumentAs("view", 0)
+        .captureArgumentAs("show", 1, "Z")
+        .before { capture("show").assign(MinimalMiniplayerPatch.showBarContainer(capture("view"), capture("show"))) }
+
+    MinimalMiniplayerPatch.isBarContainerVisibilityHooked.target.alwaysReturn(true)
+}
+
+/**
+ * The index of the call that sets the visibility of the minimal miniplayer container of the watch layout, which is
+ * the static call taking the container view and whether it is shown. -1 in any other method.
+ */
+private fun List<Instruction>.indexOfContainerVisibilityCall(containerField: FieldRef): Int {
+    val viewSetter = listOf("Landroid/view/View;", "Z")
+
+    for (fieldIndex in 0 until size - 2) {
+        if (this[fieldIndex].opcode != Opcode.IGET_OBJECT || this[fieldIndex].fieldRef != containerField) continue
+
+        val view = this[fieldIndex + 1]
+        if (view.opcode != Opcode.IGET_OBJECT || view.fieldRef?.fieldType != "Landroid/view/View;") continue
+
+        val callRange = fieldIndex + 2..minOf(fieldIndex + 11, lastIndex)
+        val callIndex = callRange.firstOrNull { index ->
+            val call = this[index]
+            call.opcode == Opcode.INVOKE_STATIC && call.methodRef?.let {
+                it.parameterTypes == viewSetter && it.returnType == "V"
+            } == true
+        }
+        if (callIndex != null) return callIndex
+    }
+
+    return -1
+}

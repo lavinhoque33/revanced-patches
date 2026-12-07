@@ -45,6 +45,10 @@ object PlayerMiniplayerSettings : SettingsGroup(YouTubeSettingsStrings) {
         toggle(default = true, key = "revanced_miniplayer_disable_horizontal_drag_playback")
     val miniplayerDisableHorizontalReposition by
         toggle(default = false, key = "revanced_miniplayer_disable_horizontal_reposition")
+    val miniplayerSnapToSides by
+        toggle(default = false, key = "revanced_miniplayer_snap_to_sides")
+    val miniplayerStopAutoMoveOnScroll by
+        toggle(default = false, key = "revanced_miniplayer_stop_auto_move_on_scroll")
     val miniplayerHideOverlayButtons by
         toggle(default = false, key = "revanced_miniplayer_hide_overlay_buttons")
     val miniplayerHideSubtext by toggle(default = false, key = "revanced_miniplayer_hide_subtext")

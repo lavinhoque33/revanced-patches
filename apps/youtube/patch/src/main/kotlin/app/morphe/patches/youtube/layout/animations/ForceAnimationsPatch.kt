@@ -9,6 +9,7 @@ package app.morphe.patches.youtube.layout.animations
 import app.morphe.extension.youtube.patches.bindings.ForceAnimationsPatch
 import app.morphe.extension.youtube.settings.GeneralSettings
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings
+import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.inlinedFeatureFlagReads
 import app.morphe.patches.shared.overrideResult
 import app.morphe.patches.youtube.YouTubePatchStrings
@@ -31,6 +32,8 @@ import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
+import app.reseam.patch.PatchRuntime
+import app.reseam.patch.before
 import app.reseam.patch.points
 import app.reseam.patch.settings.section
 
@@ -51,6 +54,60 @@ private fun overrideAnimationFlag(flag: Long, hook: ExtMethod) {
         then(within = 5) { invoke { returns("Z") } }
         then { opcode(Opcode.MOVE_RESULT) }
     }.all.forEach { it.overrideResult { original -> call(hook, original) } }
+}
+
+private const val POPUP_WINDOW = "Landroid/widget/PopupWindow;"
+private const val FLOATING_MENU_ANIMATION_STYLE = "morphe_floating_menu_animation"
+private const val FLOATING_MENU_EXIT_ANIMATION = "morphe_floating_menu_exit"
+
+/**
+ * Creates and shows the popup window of a floating menu, such as the menu of a feed video on a tablet.
+ * Matches 1 method on 20.05 and 2 methods on 21.13 - 21.45 (a newer version of the menu).
+ */
+private val floatingMenuPopupShows = methods("Floating menu popup show") {
+    returns("V")
+    params()
+    calls { owner(POPUP_WINDOW); name("<init>"); params("Landroid/content/Context;") }
+    calls { owner(POPUP_WINDOW); name("showAtLocation"); params("Landroid/view/View;", "I", "I", "I") }
+    calls { owner(POPUP_WINDOW); name("setOnDismissListener") }
+}.points {
+    invokeVirtual { owner(POPUP_WINDOW); name("showAtLocation"); params("Landroid/view/View;", "I", "I", "I") }
+}
+
+/**
+ * Adds the exit animation of the floating menus, and the window animation style that holds it.
+ * The style is only used by the popups of the floating menus, when the animations are always on.
+ * The system window animation style has no items, so it is the same as a style without a parent.
+ */
+private fun PatchRuntime.addFloatingMenuResources() {
+    resources.copyResources("youtube/animations", "anim", "$FLOATING_MENU_EXIT_ANIMATION.xml")
+    resources.style(FLOATING_MENU_ANIMATION_STYLE, "@android:style/Animation") {
+        this["android:windowExitAnimation"] = "@anim/$FLOATING_MENU_EXIT_ANIMATION"
+    }
+}
+
+/**
+ * The extension gets each floating menu popup twice: before it is shown, to give it its animation style, and
+ * right after, to fade and zoom its views in. The calls sit around the first show call of each method, which the
+ * glass menus hook as well. A version without the menus keeps them unchanged.
+ */
+private fun PatchRuntime.hookFloatingMenus() {
+    val shows = floatingMenuPopupShows.all
+    if (shows.size !in 1..2) {
+        log.warn("Force animations: the floating menu hook is unavailable; the menus are not animated.")
+        return
+    }
+
+    addFloatingMenuResources()
+
+    shows.forEach { show ->
+        show.captureArgumentAs("popup", 0).before {
+            ForceAnimationsPatch.setFloatingMenuAnimation(capture("popup"))
+        }
+        show.captureArgumentAs("popup", 0).after {
+            ForceAnimationsPatch.onFloatingMenuShown(capture("popup"))
+        }
+    }
 }
 
 @Suppress("unused")
@@ -88,5 +145,9 @@ val forceAnimationsPatch = patch(YouTubePatchStrings.forceAnimations) {
                 returns("I")
             }.after { result.assign(ForceAnimationsPatch.pageAnimationType(result)) }
         }
+
+        // The floating menus, such as the menu of a feed video on a tablet, are shown without an animation.
+        // When the animations are always on they fade and zoom in and out.
+        hookFloatingMenus()
     }
 }

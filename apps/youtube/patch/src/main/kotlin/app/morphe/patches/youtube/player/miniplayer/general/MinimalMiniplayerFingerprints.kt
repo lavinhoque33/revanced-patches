@@ -4,6 +4,8 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
+ *
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 @file:Suppress("SpellCheckingInspection")
@@ -16,6 +18,7 @@ import app.morphe.patches.shared.mapping.ResourceType
 import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.paramsLike
 import app.reseam.patch.classTarget
+import app.reseam.patch.PointMatch
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.descriptor
@@ -23,6 +26,8 @@ import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.method
+import app.reseam.patch.methods
+import app.reseam.patch.klass
 import app.reseam.patch.point
 
 private const val RECT_SET = "Landroid/graphics/Rect;->set(IIII)V"
@@ -86,3 +91,31 @@ internal val MiniplayerLegacyControlsVisibilityFingerprintMatch1 = MiniplayerLeg
         where { methodRef?.descriptor == SET_VISIBILITY }
     }
 }.previous { literal(8L) }
+
+/**
+ * Measures the minimal miniplayer container in the bounds of the bar, while YouTube shows it.
+ * Ported from Morphe bd962fb68 (0xrxL).
+ */
+internal val MiniplayerContainerMeasureFingerprint = methods("MiniplayerContainerMeasureFingerprint") {
+    inClass(klass("Lcom/google/android/apps/youtube/app/watch/nextgenwatch/ui/NextGenWatchLayout;"))
+    name("onMeasure")
+}
+
+/**
+ * Whether the container is shown, the bounds of the bar, then the read of the container field and of the view of it.
+ * The point is the read of the view, and the read of the container field is the instruction before it.
+ */
+internal fun PointMatch.minimalContainerRead() {
+    invoke(Opcode.INVOKE_VIRTUAL) { params(); returns("Z") }
+    then { opcode(Opcode.MOVE_RESULT) }
+    then { opcode(Opcode.IF_EQZ) }
+    then { invokeInterface { returns("Landroid/graphics/Rect;") } }
+    then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+    then { invokeInterface { returns("Landroid/graphics/Rect;") } }
+    then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+    then { opcode(Opcode.IGET_OBJECT) }
+    then {
+        opcode(Opcode.IGET_OBJECT)
+        field { type("Landroid/view/View;") }
+    }
+}

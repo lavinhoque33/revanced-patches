@@ -4385,6 +4385,8 @@ object PreferenceIcons {
     "revanced_miniplayer_horizontal_drag" to "revanced_swipe_horizontal_zone",
     "revanced_miniplayer_opacity" to "revanced_swipe_overlay_background_opacity",
     "revanced_miniplayer_rounded_corners" to "morphe_feed_card_layout_corner_radius",
+    "revanced_miniplayer_snap_to_sides" to "revanced_swipe_horizontal_zone",
+    "revanced_miniplayer_stop_auto_move_on_scroll" to "morphe_disable_scrolling_speed_limit",
     "revanced_miniplayer_width_dip" to "morphe_custom_dpi",
     "revanced_overlay_button_external_downloader_queue_manager" to "morphe_local_queue",
     "revanced_overlay_button_gemini_about" to "about_key",

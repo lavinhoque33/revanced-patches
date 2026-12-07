@@ -7,6 +7,7 @@
  *
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 @file:Suppress("SpellCheckingInspection")
@@ -177,7 +178,7 @@ internal val MiniplayerRectDragFieldsNameFingerprintMatch1 = MiniplayerRectDragF
     field { type("Landroid/graphics/Rect;") }
 }
 
-private val miniplayerRectDragClass = classTarget("MiniplayerRectDragFieldsNameFingerprint class") {
+internal val miniplayerRectDragClass = classTarget("MiniplayerRectDragFieldsNameFingerprint class") {
     MiniplayerRectDragFieldsNameFingerprint.method.classDef
 }
 

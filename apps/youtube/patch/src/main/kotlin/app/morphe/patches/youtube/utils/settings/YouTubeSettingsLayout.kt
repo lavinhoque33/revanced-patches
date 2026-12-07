@@ -672,6 +672,12 @@ object YouTubeSettingsLayout {
     val MINIPLAYER_DISABLE_HORIZONTAL_REPOSITION: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.miniplayerDisableHorizontalReposition),
     )
+    val MINIPLAYER_SNAP_TO_SIDES: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.miniplayerSnapToSides),
+    )
+    val MINIPLAYER_STOP_AUTO_MOVE_ON_SCROLL: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.miniplayerStopAutoMoveOnScroll),
+    )
     val MINIPLAYER_ROUNDED_CORNERS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.miniplayerRoundedCorners),
     )
@@ -1004,6 +1010,8 @@ object YouTubeSettingsLayout {
         "SETTINGS: MINIPLAYER_HORIZONTAL_DRAG" to MINIPLAYER_HORIZONTAL_DRAG,
         "SETTINGS: MINIPLAYER_DISABLE_HORIZONTAL_DRAG_PLAYBACK" to MINIPLAYER_DISABLE_HORIZONTAL_DRAG_PLAYBACK,
         "SETTINGS: MINIPLAYER_DISABLE_HORIZONTAL_REPOSITION" to MINIPLAYER_DISABLE_HORIZONTAL_REPOSITION,
+        "SETTINGS: MINIPLAYER_SNAP_TO_SIDES" to MINIPLAYER_SNAP_TO_SIDES,
+        "SETTINGS: MINIPLAYER_STOP_AUTO_MOVE_ON_SCROLL" to MINIPLAYER_STOP_AUTO_MOVE_ON_SCROLL,
         "SETTINGS: MINIPLAYER_ROUNDED_CORNERS" to MINIPLAYER_ROUNDED_CORNERS,
         "SETTINGS: MINIPLAYER_OVERLAY_BUTTONS_19_25" to MINIPLAYER_OVERLAY_BUTTONS_19_25,
         "SETTINGS: MINIPLAYER_OVERLAY_BUTTONS_19_26" to MINIPLAYER_OVERLAY_BUTTONS_19_26,

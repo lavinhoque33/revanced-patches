@@ -644,6 +644,12 @@ internal fun enableRowsLikeRvx() {
     onEnabled(PlayerMiniplayerSettings.miniplayerDisableHorizontalReposition) {
         returnValue(RowAvailability.isEnabled(string("revanced_miniplayer_disable_horizontal_reposition")))
     }
+    onEnabled(PlayerMiniplayerSettings.miniplayerSnapToSides) {
+        returnValue(RowAvailability.isEnabled(string("revanced_miniplayer_snap_to_sides")))
+    }
+    onEnabled(PlayerMiniplayerSettings.miniplayerStopAutoMoveOnScroll) {
+        returnValue(RowAvailability.isEnabled(string("revanced_miniplayer_stop_auto_move_on_scroll")))
+    }
     onEnabled(PlayerMiniplayerSettings.miniplayerDoubleTapAction) {
         returnValue(RowAvailability.isEnabled(string("revanced_miniplayer_double_tap_action")))
     }

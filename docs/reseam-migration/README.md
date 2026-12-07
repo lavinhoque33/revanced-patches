@@ -1,6 +1,6 @@
 # Reseam migration: experimental branch
 
-Modified by lavinhoque33, 2026-12-05.
+Modified by lavinhoque33, 2026-12-04.
 
 **Status: revived by the owner on 2026-12-03; stages 0–3 done, with production v1.60.0 ported; stage 4 is next.**
 The fork's releases stay on Morphe (`rvx-latest`). Never merge this branch into `rvx-latest`, and never publish a
@@ -783,7 +783,21 @@ test signer as the `pilot10` install.
 
 ### ARM64 Moto verification
 
-_Moto ART and DHU results: pending._
+- `int12` (minimal selection): Car browse and search results, the switch after reopening Playlists, and warm
+  offline playback worked. Online car starts and cold offline **Play all** hit the background gate.
+  Receipt: `work/reseam/stage7/device-int12-dhu/summary.md`.
+- `int14` (full defaults): Car search, playlists and radio played online; lyrics rendered; cold and warm offline
+  starts worked. Connected stream-copy playback still used network audio.
+  Receipt: `work/reseam/stage7/device-int14-dhu/summary.md`.
+- `int16` (full defaults): Car and handset played connected stream copies from local files without a failed
+  online request. Lyrics, an online-only mix track, switch refresh within one second, and cold offline
+  **Play all** at about 1.2 s passed. A separate mix start crashed in the queue callback.
+  Receipt: `work/reseam/stage7/device-int16-dhu/summary.md`.
+
+On the handset, open **Profile → Settings → RVX** and tap the **RVX** pill with the magnifying glass to search
+settings (`device-int16-dhu/shots/034-rvx-settings.png`). The entry point is visible; a search for the switch
+was not tested. To open the switch directly with Settings sections enabled, use **Miscellaneous → Advanced**.
+A rooted ART scan and a physical mount were not performed.
 
 ## How to resume
 

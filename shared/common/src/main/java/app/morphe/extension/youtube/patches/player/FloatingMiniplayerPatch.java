@@ -16,6 +16,7 @@ import android.graphics.Rect;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.shared.PlayerType;
+import app.reseam.runtime.Export;
 
 /**
  * Motion of the floating miniplayer, which is the one YouTube lets the user drag to the screen corners.
@@ -33,6 +34,7 @@ public final class FloatingMiniplayerPatch {
     /**
      * Floating miniplayer controller. Methods are added during patching.
      */
+    @Export
     public interface MiniplayerCornerController {
         /**
          * @return The rect the miniplayer has now.
@@ -132,6 +134,7 @@ public final class FloatingMiniplayerPatch {
      * Injection point.
      * Called when a fling of the miniplayer starts.
      */
+    @Export
     public static void setFlingVelocity(float velocityX) {
         if (MiniplayerPatch.isSnapToSidesEnabled()) {
             beginFling(velocityX);
@@ -147,6 +150,7 @@ public final class FloatingMiniplayerPatch {
      * Injection point.
      * Called when a fling of the miniplayer ends, which may not snap the miniplayer.
      */
+    @Export
     public static void clearFlingVelocity() {
         flinging = false;
         flingVelocityX = 0;
@@ -157,6 +161,7 @@ public final class FloatingMiniplayerPatch {
      * Called when the stock code moves the miniplayer to the nearest corner after it was dropped.
      * The snap that follows is a drop and not an action such as the TalkBack one, which names the corner.
      */
+    @Export
     public static void startDrop() {
         if (MiniplayerPatch.isSnapToSidesEnabled()) {
             beginDrop();
@@ -188,6 +193,7 @@ public final class FloatingMiniplayerPatch {
      *
      * @param target The rect of the corner the miniplayer is about to move to.
      */
+    @Export
     public static void snapToSide(MiniplayerCornerController controller, Rect target) {
         if (!MiniplayerPatch.isSnapToSidesEnabled()) return;
 
@@ -207,6 +213,7 @@ public final class FloatingMiniplayerPatch {
      *
      * @param bounds The new rect of the miniplayer.
      */
+    @Export
     public static void keepPositionOnLayout(MiniplayerCornerController controller, Rect bounds) {
         if (!MiniplayerPatch.isStopAutoMoveOnScrollEnabled()) return;
 
@@ -223,6 +230,7 @@ public final class FloatingMiniplayerPatch {
      *
      * @param target The rect the miniplayer is about to move to.
      */
+    @Export
     public static void keepPositionOnBottomBarChange(MiniplayerCornerController controller, Rect target) {
         if (!MiniplayerPatch.isStopAutoMoveOnScrollEnabled()) return;
 

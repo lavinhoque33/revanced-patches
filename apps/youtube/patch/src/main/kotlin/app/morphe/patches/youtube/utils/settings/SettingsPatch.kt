@@ -45,6 +45,7 @@
  *    derived from this material must maintain a visible credit or
  *    acknowledgment to the original author(s) within the application's
  *    user interface (e.g., in an "About" or "Credits" section).
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.patches.youtube.utils.settings
@@ -67,7 +68,6 @@ import app.morphe.patches.shared.misc.settings.YOUTUBE_SETTINGS_ENTRY_KEY
 import app.morphe.patches.shared.misc.settings.YOUTUBE_SETTINGS_SECTION_KEY
 import app.morphe.patches.shared.misc.settings.applyCustomSettingsName
 import app.morphe.patches.shared.settings.addSharedSettingsResources
-import app.morphe.patches.shared.settings.addTranslations
 import app.morphe.patches.shared.settings.addValues
 import app.morphe.patches.shared.settings.baseSettingsPatch
 import app.morphe.patches.youtube.YouTubePatchStrings
@@ -106,33 +106,6 @@ import app.reseam.patch.points
 import app.reseam.patch.resourceRef
 import app.reseam.patch.settings.onAction
 import app.reseam.patch.OptionPreset
-
-private val TRANSLATIONS = setOf(
-    "ar",
-    "az-rAZ",
-    "bn",
-    "cs-rCZ",
-    "de-rDE",
-    "el-rGR",
-    "es-rES",
-    "fa-rIR",
-    "fr-rFR",
-    "hu-rHU",
-    "in",
-    "it-rIT",
-    "iw-rIL",
-    "ja-rJP",
-    "ko-rKR",
-    "pl-rPL",
-    "pt-rBR",
-    "ru-rRU",
-    "th-rTH",
-    "tr-rTR",
-    "uk-rUA",
-    "vi-rVN",
-    "zh-rCN",
-    "zh-rTW",
-)
 
 private val inflateCairoSettings = method("Cairo settings XML inflation") {
     name("run")
@@ -297,7 +270,6 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE.title) {
 
         // The styles use the drawables.
         listOf("strings", "dimens", "styles", "arrays").forEach { addValues(bundled("host/values/$it.xml")) }
-        addTranslations("youtube", TRANSLATIONS)
 
         /**
          * initialize ReVanced Extended Settings

@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Modified by lavinhoque33, 2026-12-05. -->
+    <!-- Modified by lavinhoque33, 2026-12-04 -->
+    <string name="patches_update_notice">Patches update notice</string>
+    <string name="patches_update_notice_description">Notifies about newer fork patches and opens Manager to repatch.
+        Does not download APKs.</string>
+    <string name="translations_custom">Custom translations</string>
+    <string name="translations_custom_description">Select a strings.xml file or its containing folder.
+        The file replaces matching default strings instead of adding the bundled translations.</string>
+    <string name="translations_selected">Translations to add</string>
+    <string name="translations_selected_description">A list of translations to add for the RVX settings,
+        separated by commas.</string>
+    <string name="translations_resources_description">A list of locales to keep, separated by commas. Choosing a
+        language also keeps its regional variants. Locale-specific resources outside the selection are removed.
+        Use "all" to keep every locale. The default English resources are always kept.</string>
     <string name="settings_sections">Settings sections</string>
     <string name="settings_sections_description">
     Organizes RVX settings into sections, with dedicated screens and a search bar. Exclude to keep the classic layout.

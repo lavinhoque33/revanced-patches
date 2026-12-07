@@ -817,8 +817,14 @@ A rooted ART scan and a physical mount were not performed.
 ## Production v1.62.0 port
 
 Ported on 2026-12-07 on `reseam/p162` (from `82484f9865`), in six slices merged into one integration branch. All 38
-production commits from v1.60.0 to v1.62.0 are covered. Gap audit and per-slice receipts are in `work/reseam/p162/`
-(`parity-audit.md`, `{settings,music,player,shorts,overlay,feed}.md`).
+production commits from v1.60.0 to v1.62.0 are covered. A re-audit against Morphe v1.62.0 (`bdbd72591`) then found
+smaller gaps. Four fix slices and a last build (`int6`) closed every one that app code can close.
+
+Parity here means: all app features of Morphe v1.62.0, except the differences listed under "Differences from Morphe
+v1.62.0" below. Gap audit and per-slice receipts are in `work/reseam/p162/` (`parity-audit.md`,
+`{settings,music,player,shorts,overlay,feed}.md`, `fix-{ytrows,ytflags,music,shared}.md`, `int6/summary.md`).
+
+Ported in the six slices:
 - **Settings:** title-only root rows, the RVX entry under its heading on 21.45, Experimental flags titles kept with
   moved settings, Change share sheet back in Advanced, and a 56 dp search pill.
 - **Music:** Video effects (9.15+), the merged glass miniplayer and navigation dock (9.39+, opt-in), and Discord
@@ -832,35 +838,113 @@ production commits from v1.60.0 to v1.62.0 are covered. Gap audit and per-slice 
 - **Feed:** independent Visit the Community filter, Premium and per-feed duration filters, the description Dislikes
   row and like-count badge positions, Ghost search privacy and external-link prompt, and Mark as watched.
 
-Deliberate differences:
-- `30589ff45` (search field size) only resizes the idle pill. The expanded field is the runtime's `SearchBar`,
-  which already has the native geometry.
-- `287ab84c5` keeps Reseam's inline glass Minimal miniplayer. `MinimalSlideContent` is ported, `GlassMinimalMiniplayer`
-  is not wired.
-- The Ghost link prompt opens a plain chooser through YouTube's private URL alias, so the mount manifest stays stock.
-  The opt-in Ghost share target is the new install-only leaf `ghostShareTargetPatch`.
-- Remaining inventory differences against Morphe v1.62.0: no Patches update notice; Disable continue watching prompt
-  and Hide Shorts dimming are hidden dependencies; Video delay automation and Apple Music animated artwork are
-  Reseam-only.
+Fixed after the re-audit:
+- **YouTube settings:** Channel search dialog switch, the Additional settings (More) flyout switch with migration of
+  its preview key, thumbnail-border switch, You-tab account switcher shortcut, Ghost mode active switch, and both
+  fullscreen swipe switches (also on 20.05.46). The language list has Irish and Hebrew, default video quality stops
+  at 2160p, and the Start page order, the Hide handle, Search comments and glass navigation bar defaults match.
+  Ghost history offers 100, 500, 2,000 or Unlimited. The downloader selections and the seekbar thumb file name
+  migrate, and the rows that lacked icons have them.
+- **YouTube Debugging and spoofing:** the Feature flags manager, Morphe's spoof default (`VISIONOS_1_02`) and
+  playback fallback (`TV_SIMPLY`, `ANDROID_CREATOR`), and Custom player icons from a ZIP.
+- **Music:** Playback source inspector (row and player-menu shortcut, on versions with stream downloads), Export logs
+  to file, the 12 lyrics keys and the settings menu filter keys migrate, the Jam participant autoplay header, Discord
+  app visibility on install, Zen mode and Hide Song/Video on 6.20, glass miniplayer defaults (25%, album tint on),
+  and Morphe's Start page order (no Search on 6.20).
+- **Both apps:** Custom translations and the bundled translation selection, locale filtering of the compiled
+  resources and of YouTube's language picker, the Translations link, and the Patches update notice with a message
+  when a manual check fails. YouTube 21.45.90 and Music 9.45.51 are catalog entries and patch without
+  `--ignore-versions`. Android Auto on Music below 9.15 no longer forces Certificate spoof, and the Material You
+  labels, required options and two warning texts match Morphe.
+
+### Differences from Morphe v1.62.0
+
+The re-audit's open list is empty: every difference that app code can fix is fixed (`int6/summary.md`). What remains
+comes from the engine, the root packaging, or a deliberate choice.
+
+**Engine and Manager limits (engine 1.4.0):**
+- **Music Light theme** is not offered. The engine can't write the `mcc816` resource qualifier it needs yet. Stored
+  or imported `light` values are kept and read as the default.
+- **Precompile legacy themes** (both apps, off by default) is accepted and then skipped with a warning, for the same
+  reason. Android 8–10 get the colors they get with the option off.
+- **YouTube Feature flags manager:** double and long flags are hooked only on 21.35 and newer, so on 20.05.46 and
+  21.13.164 the manager can't change them (the engine's register allocator rejects the injection there; Morphe hooks
+  them). Boolean, string and bootstrap flags work on every version.
+- **Custom player icons ZIP:** the CLI takes the ZIP directly. Reseam Manager's path picker takes folders only, so
+  pick a folder that holds the ZIP or the unpacked icons. **Custom translations** works the same way: the CLI takes
+  `strings.xml`, Manager needs its folder.
+- **Experimental versions:** YouTube 21.45.90 and Music 9.45.51 are listed without an "experimental" label. Morphe
+  marks both experimental. Reseam 1.4.0 has no such flag. Both patch with no failures on the host.
+
+**Root (mount) installs.** Mount output keeps the stock manifest, so the patches that change it are left out:
+- YouTube (6): Override YouTube Music buttons, PoToken provider, Custom branding, GmsCore support, Video delay
+  automation, Ghost mode share target.
+- Music (5): Jam queue sharing, Custom branding, PoToken provider, GmsCore support, Discord app visibility.
+- The rest of each app mounts: manual video delay, Ghost's external-link chooser, and Music's Discord dialog and media
+  hooks stay. Only the `com.discord` visibility query goes.
+- Morphe's root build packages the PoToken provider, Override YouTube Music buttons, Ghost share target, Video delay
+  automation and Jam queue sharing. The Override and Jam settings and hooks are missing on Reseam mount. Morphe's root
+  selections leave out GmsCore support and Custom branding too.
+- Mount manifests were compared byte for byte with stock on the host. The fixes after `int4` have not been mounted
+  on a device.
+
+**Patch selection:**
+- Disable continue watching prompt and Hide Shorts dimming are part of their parent patches, not separate entries in
+  a manager's patch list. Their in-app switches stay.
+- Video delay automation, Ghost mode share target and Discord app visibility are separate patches that apply to
+  normal installs only.
+
+**Settings and player presentation:**
+- **Settings search:** only the idle search pill is resized (56 dp, `30589ff45`). The open search field is the
+  runtime's own `SearchBar`, which already has the native geometry.
+- **Minimal miniplayer** keeps Reseam's inline glass layout and padding (`287ab84c5`). `MinimalSlideContent` is
+  ported, so its controls still fade with the drag. `GlassMinimalMiniplayer` is not wired.
+- **Ghost link chooser** is plain, not translucent. It opens through YouTube's private URL alias, so the mount
+  manifest stays stock.
+
+**Updates, settings and data:**
+- **Update notice** reads the Reseam bundle index and opens a compatible manager to repatch. It never offers an APK.
+  A prerelease defaults to Development, where stable Morphe v1.62.0 defaults to Stable. A stable Reseam build
+  defaults to Stable.
+- **Settings migration is one-way.** A same-package, same-signature upgrade fills recognized keys into Reseam's store
+  without overwriting existing Reseam values. Nothing syncs back. Morphe's flat backup imports as fill-only. Reseam's
+  own backup is a different format and is not a Morphe backup.
+- **Crash reports and settings snapshots are local only.** The Reseam runtime saves recent crash reports and redacted
+  snapshots of changed settings on the device. Nothing is uploaded. Normal installs get the crash provider; mount
+  installs don't.
+
+**Reseam-only extras:** both apps add settings accent and winter controls. YouTube adds the independent feed
+download flyout and autogenerated-chapter controls, glass edge and round switches, miniplayer spacing, and the patch
+options `rvxSettingsLabel` and `useStockIcons`. Music adds glass spacing and opt-in Apple Music animated artwork.
+
+**Distribution and platform:** one signed `.reseam` bundle and index, for a Reseam-compatible manager. Morphe Manager
+can't load it. There are no prebuilt APKs or root modules for the preview: you patch your own APK, and root users
+mount locally. Patched apps need Android 7 (API 24) or newer; Android 5–6 are not supported.
 
 ### Host verification
 
-- Full suite at `c807bb3f2`: 5,125 tests, 0 failures, 1 skipped. Two integration fixes came from the merged run:
-  `c807bb3f2` gives `AsyncVoteCountsTest` its own Robolectric sandbox (restart-bound flags were frozen by an earlier
-  class), and `425651101` places Video effects in the Music video id hook order (the recommended preset failed
-  without it).
-- Full-default matrix on `int3`, 0 failed in all 13 cases, both mount manifests byte-identical to stock:
+- Full suite at `int6` (`reseam/p162` at `15c592eae3`): 5,174 tests, 0 failures, 0 errors, 1 skipped
+  (`WordAnimationUtilsTest`, not touched). The first merged run at `c807bb3f2` had 5,125 tests. Two integration
+  fixes came from it: `c807bb3f2` gives `AsyncVoteCountsTest` its own Robolectric sandbox (restart-bound flags were
+  frozen by an earlier class), and `425651101` places Video effects in the Music video id hook order (the
+  recommended preset failed without it).
+- Full-default matrix on `int6`, 0 failed in all 13 cases, every APK passes `apksigner verify`, both mount manifests
+  byte-identical to stock:
 
 | Case | Applied | Skipped | Unmountable |
 | --- | ---: | ---: | ---: |
-| YouTube 21.39.525 ARM64 install / mount | 110 / 104 | 0 | 0 / 6 |
-| YouTube 21.13.164, 20.05.46, 21.45.90 (forced) install | 110 | 0 | 0 |
-| Music 9.40.51 ARM64 install / mount | 66 / 62 | 0 | 0 / 4 |
-| Music 9.15.51, 9.45.51 (forced), 6.20.51 (forced) install | 66 | 0 | 0 |
-| Music 8.30.54, 8.28.54, 8.12.54 install | 65 | 1 | 0 |
+| YouTube 21.39.525 ARM64 install / mount | 111 / 105 | 0 | 0 / 6 |
+| YouTube 21.13.164, 20.05.46, 21.45.90 install | 111 | 0 | 0 |
+| Music 9.40.51 ARM64 install / mount | 68 / 63 | 0 | 0 / 5 |
+| Music 9.15.51, 9.45.51, 6.20.51 (forced) install | 68 | 0 | 0 |
+| Music 8.30.54, 8.28.54, 8.12.54 install | 67 | 1 | 0 |
 
-New warnings are only the intended version gates: Clear screen needs 21.39, the glass dock needs Music 9.39, and
-Video effects skips below Music 9.15. Receipts: `work/reseam/p162/int2/matrix.md`.
+Against the first merged matrix (`int3`), YouTube has one more selected patch (the Patches update notice) and Music
+has two more (the update notice and Discord app visibility). Discord app visibility is install-only, so Music mount
+applies one more patch and leaves out one more. YouTube 21.45.90 and Music 9.45.51 now run without
+`--ignore-versions`. New warnings are only the intended version gates: Clear screen needs 21.39, the glass dock needs
+Music 9.39, Video effects skips below Music 9.15, and the Feature flags double and long hooks need YouTube 21.35.
+Receipts: `work/reseam/p162/int2/matrix.md`, `int5/matrix.md` and `int6/summary.md`.
 
 ### ARM64 Moto verification
 
@@ -881,6 +965,9 @@ Full-default APKs over the test apps, signed in as the test account:
 Not proven on the device: the description Dislikes row, which 21.39.525 does not render in its horizontal
 Likes/Views/Date strip (production rewrites the same element); the Hide Chapters button (no chaptered fixture);
 Bottom alignment on a 16:9 video; and Discord presence.
+
+The fixes after `int4` (the re-audit fixes above) are host-verified only. Their ARM64 APKs for YouTube 21.39.525 and
+Music 9.40.51 are built (`work/reseam/p162/int6/run/moto/`) and have not been run on a device.
 
 ## How to resume
 

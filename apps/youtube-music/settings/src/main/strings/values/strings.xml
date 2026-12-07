@@ -95,6 +95,8 @@ Use dark colors if possible, as the app does not support light themes"</string>
     <string name="dark_theme">App theme</string>
     <string name="dark_theme_custom_color">Custom theme color</string>
     <string name="dark_theme_custom_color_summary">Used when Custom is selected</string>
+    <string name="debug_export_logs_to_file">Export debug logs</string>
+    <string name="debug_export_logs_to_file_summary">Export RVX debug logs to a file</string>
     <string name="deezer_arl" translatable="false">Deezer ARL</string>
     <string name="default_playback_speed">Default playback speed</string>
     <string name="default_video_quality_mobile">Default video quality on mobile network</string>
@@ -1110,6 +1112,7 @@ Some features may not work properly in the old player layout"</string>
     <string name="section_morphe_settings_music_lyrics_metadata_title">Filters</string>
     <string name="section_revanced_sb_diff_segments">Change segment behavior</string>
     <string name="settings_menu_filter_discovered">Discovered settings menu entries</string>
+    <string name="settings_menu_filter_keys">Hidden settings menu keys</string>
     <string name="settings_menu_filter_screen">Settings menu filter</string>
     <string name="settings_menu_filter_screen_summary">Hide items on the standard app settings screen by their visible name</string>
     <string name="settings_menu_filter_strings">Settings menu filter</string>
@@ -1204,6 +1207,8 @@ Some features may not work properly in the old player layout"</string>
     <string name="ab_repeat_invalid_start">Set A earlier in the track, leaving room for B.</string>
     <string name="ab_repeat_invalid_end">Set B at least 0.25 seconds after A and 0.5 seconds before the end.</string>
     <string name="ab_repeat_unavailable">A–B repeat is unavailable for the current playback.</string>
+    <string name="playback_source_inspector">Playback source inspector</string>
+    <string name="playback_source_inspector_summary">View confirmed audio and video sources for the current playback</string>
     <string name="playback_speed_change_pitch">Change pitch with speed</string>
     <string name="playback_speed_change_pitch_summary">Pitch rises and falls with playback speed</string>
     <string name="playback_speed">Playback speed</string>

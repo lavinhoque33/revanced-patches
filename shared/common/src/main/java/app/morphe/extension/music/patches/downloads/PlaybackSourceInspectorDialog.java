@@ -41,8 +41,17 @@ public final class PlaybackSourceInspectorDialog {
     private PlaybackSourceInspectorDialog() {}
 
     /** Enabled only when the expanded player's own menu binding was resolved. */
+    @Export
     public static boolean hasNowPlayingShortcut() {
         return false;
+    }
+
+    /** The settings row tells where the shortcut is only when the player menu was bound. */
+    @Export
+    public static String settingsSummary() {
+        return str(hasNowPlayingShortcut()
+                ? "morphe_music_playback_source_inspector_now_playing_summary"
+                : "morphe_music_playback_source_inspector_summary");
     }
 
     @SuppressWarnings("unused") // Native hook.

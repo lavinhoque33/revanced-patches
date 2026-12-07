@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2029
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.settingsmenu
@@ -26,6 +27,18 @@ private const val ARRAY_LIST = "Ljava/util/ArrayList;"
  * made public.
  */
 fun PatchRuntime.injectSettingsMenuFilterHook(needles: ExtMethod) {
+    implementSettingsMenuPreferences()
+
+    PreferenceSetTitleFingerprint.before {
+        BaseSettingsMenuFilter.onSetTitle(thisObject, param(0), needles())
+    }
+}
+
+/**
+ * Implements the bridges that read a preference screen: its children, titles and visibility. Filters
+ * that identify rows by something other than their titles hook the title and visibility setters themselves.
+ */
+fun PatchRuntime.implementSettingsMenuPreferences() {
     val listField = PreferenceGroupGetPreferenceFingerprintMatch0.field("listField")
     val visibleField = PreferenceSetVisibleFingerprintMatch0.field("visibleField")
     val textFields = klass(PREFERENCE).classDef.instanceFields
@@ -53,9 +66,5 @@ fun PatchRuntime.injectSettingsMenuFilterHook(needles: ExtMethod) {
     SettingsMenuPreferences.setVisible.implement {
         param(0).cast(PREFERENCE).call(PreferenceSetVisibleFingerprint, param(1))
         returnVoid()
-    }
-
-    PreferenceSetTitleFingerprint.before {
-        BaseSettingsMenuFilter.onSetTitle(thisObject, param(0), needles())
     }
 }

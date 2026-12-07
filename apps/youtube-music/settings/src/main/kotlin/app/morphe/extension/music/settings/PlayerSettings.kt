@@ -27,7 +27,7 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
     )
     val miniplayerGlassOpacity by
         number(
-            default = 20.0,
+            default = 25.0,
             key = "morphe_music_miniplayer_glass_opacity",
             takesEffect = TakesEffect.IMMEDIATELY,
             slider = Slider(0.0, 100.0, 1.0, "%"),
@@ -54,7 +54,7 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
         )
     val miniplayerGlassAlbumTint by
         toggle(
-            default = false,
+            default = true,
             key = "morphe_music_miniplayer_glass_album_tint",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
@@ -449,5 +449,9 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
         key = "morphe_music_ab_repeat",
         takesEffect = TakesEffect.IMMEDIATELY,
         icon = PreferenceIcons.icon("morphe_music_ab_repeat"),
+    )
+    val playbackSourceInspector by action(
+        key = "morphe_music_playback_source_inspector",
+        icon = PreferenceIcons.icon("morphe_music_playback_source_inspector"),
     )
 }

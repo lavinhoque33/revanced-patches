@@ -11,6 +11,8 @@
  *
  * Licensed under the GNU General Public License v3.0.
  *
+ * Modified by lavinhoque33, 2026-12-04.
+ *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
  * ------------------------------------------------------------------------
@@ -43,8 +45,10 @@
 package app.morphe.patches.music.general.startpage
 
 import app.morphe.extension.music.patches.general.bindings.ChangeStartPagePatch
+import app.morphe.extension.music.settings.GeneralSettings
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.utils.patch.PatchList.CHANGE_START_PAGE
+import app.morphe.patches.music.utils.playservice.is_6_27_or_greater
 import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
@@ -56,6 +60,17 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 
 private val rows = SettingsRows()
+
+/** Versions before 6.27 have no Search tab to start on, so the choice is not offered there. */
+private fun addStartPageRow() {
+    if (is_6_27_or_greater) {
+        rows.addListPreference(CategoryType.GENERAL, "revanced_change_start_page")
+        return
+    }
+
+    val startPage = GeneralSettings.changeStartPage
+    rows.show(CategoryType.GENERAL, startPage.copy(choices = startPage.choices.filter { it.value != "SEARCH" }))
+}
 
 @Suppress("unused")
 val changeStartPagePatch = patch(CHANGE_START_PAGE.title) {
@@ -74,7 +89,7 @@ val changeStartPagePatch = patch(CHANGE_START_PAGE.title) {
             .previous { opcode(Opcode.IGET_OBJECT); field { type("Ljava/lang/String;") } }
             .overrideResult { ChangeStartPagePatch.overrideBrowseId(it) }
 
-        rows.addListPreference(CategoryType.GENERAL, "revanced_change_start_page")
+        addStartPageRow()
 
         CHANGE_START_PAGE.markIncluded()
 

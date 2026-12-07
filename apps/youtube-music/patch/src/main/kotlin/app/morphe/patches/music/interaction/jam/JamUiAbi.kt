@@ -24,6 +24,7 @@ import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.descriptor
 import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.dex.invokeRegisters
 import app.reseam.patch.dex.isSet
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
@@ -122,6 +123,10 @@ internal data class AutoplayUiAbi(
     val setLimit: CallSite,
     val header: FieldRef,
     val clearHeader: CallSite,
+    /** Index of the instruction that reads the header field to create it. */
+    val headerStart: Int,
+    /** Register holding the position the header is added at. */
+    val headerIndexRegister: Int,
 )
 
 private val playbackTimeBarFingerprint = method("JamPlaybackTimeBarFingerprint") {
@@ -601,5 +606,21 @@ private fun PatchRuntime.resolveAutoplayUi(queue: NativeQueueAbi): AutoplayUiAbi
         .filter { it.definingClass == ownerType && it.fieldType == setLimit.ref.definingClass }.distinct()
         .singleOrNull() ?: error("Missing or ambiguous Jam autoplay display limiter")
 
-    return AutoplayUiAbi(ownerType, refresh, limiter, setLimit, header, list[steps[2]].callSite())
+    val isAddHeader = { i: Instruction ->
+        i.methodRef?.let { it.name == "add" && it.proto == "(ILjava/lang/Object;)V" } == true
+    }
+    // Feature-flag branches may precede the block that creates the header, which is the one that reads the field
+    // right before asking whether it is empty, and adds it later.
+    val headerStart = list.indices.firstOrNull { at ->
+        list[at].let { it.opcode == Opcode.IGET_OBJECT && it.fieldRef == header } &&
+            list.getOrNull(at + 1)?.let(isEmpty) == true && list.drop(at + 2).any(isAddHeader)
+    } ?: error("Missing Jam autoplay header creation")
+    val addHeader = list.single(isAddHeader)
+    val headerIndexRegister = addHeader.invokeRegisters!![1]
+    val locals = refresh.registersSize - refresh.insSize
+    check(headerIndexRegister < locals && locals > 0) { "Unexpected Jam autoplay header index register" }
+
+    return AutoplayUiAbi(
+        ownerType, refresh, limiter, setLimit, header, list[steps[2]].callSite(), headerStart, headerIndexRegister,
+    )
 }

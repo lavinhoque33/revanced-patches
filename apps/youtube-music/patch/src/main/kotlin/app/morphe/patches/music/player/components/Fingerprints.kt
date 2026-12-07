@@ -11,6 +11,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -74,7 +75,6 @@ import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
-import app.reseam.patch.types.MethodRef
 
 const val AUDIO_VIDEO_SWITCHER_TOGGLE_VIEW =
     "Lcom/google/android/apps/youtube/music/player/audiovideoswitcher/ui/AudioVideoSwitcherToggleView;"
@@ -103,7 +103,8 @@ internal val audioVideoSwitchToggleFingerprint = methods("audioVideoSwitchToggle
     returns("V")
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     params()
-    calls(MethodRef(AUDIO_VIDEO_SWITCHER_TOGGLE_VIEW, "setVisibility", "(I)V"))
+    // The toggle view moved between packages, so only its class name is compared.
+    callsMethod { descriptor.endsWith(AUDIO_VIDEO_SWITCH_TOGGLE_VISIBILITY) }
 }
 
 internal val engagementPanelHeightFingerprint = method("engagementPanelHeightFingerprint") {

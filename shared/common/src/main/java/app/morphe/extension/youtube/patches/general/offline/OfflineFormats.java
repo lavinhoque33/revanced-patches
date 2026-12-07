@@ -14,7 +14,7 @@
 
 package app.morphe.extension.youtube.patches.general.offline;
 
-import static app.morphe.extension.youtube.patches.spoof.SpoofVideoStreamsPatch.AVAILABLE_CLIENTS;
+import static app.morphe.extension.youtube.patches.spoof.SpoofVideoStreamsPatch.DOWNLOAD_CLIENTS;
 
 import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
@@ -230,7 +230,7 @@ final class OfflineFormats {
     }
 
     static int clientCount() {
-        return AVAILABLE_CLIENTS.size();
+        return DOWNLOAD_CLIENTS.size();
     }
 
     /**
@@ -243,8 +243,8 @@ final class OfflineFormats {
     @Nullable
     static Resolved resolve(String videoId, int firstClient, boolean withPremium, boolean withCaptions) {
         Map<String, String> headers = requestHeaders();
-        for (int index = Math.max(0, firstClient); index < AVAILABLE_CLIENTS.size(); index++) {
-            ClientType client = AVAILABLE_CLIENTS.get(index);
+        for (int index = Math.max(0, firstClient); index < DOWNLOAD_CLIENTS.size(); index++) {
+            ClientType client = DOWNLOAD_CLIENTS.get(index);
             final int clientIndex = index;
             try {
                 Logger.printInfo(() -> "Resolving " + videoId + " with client " + client.name());
@@ -273,7 +273,7 @@ final class OfflineFormats {
     @Nullable
     static Stream refreshDash(String videoId, int clientIndex, Stream original, OfflineTransferControl.Attempt attempt)
             throws IOException {
-        ClientType client = AVAILABLE_CLIENTS.get(clientIndex);
+        ClientType client = DOWNLOAD_CLIENTS.get(clientIndex);
         StreamOrDetailsDataRequest.StreamData data =
                 StreamOrDetailsDataRequest.fetchDownloadStream(videoId, client, requestHeaders());
         if (data == null) {

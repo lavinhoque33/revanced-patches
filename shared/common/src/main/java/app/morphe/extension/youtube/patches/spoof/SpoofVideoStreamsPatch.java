@@ -1,3 +1,7 @@
+/*
+ * Modified by lavinhoque33, 2026-12-04.
+ */
+
 package app.morphe.extension.youtube.patches.spoof;
 
 import app.morphe.extension.youtube.settings.LiveChatTranslationSettings;
@@ -14,7 +18,7 @@ import app.reseam.runtime.Export;
 @SuppressWarnings("unused")
 public class SpoofVideoStreamsPatch {
 
-    /** Default YouTube fallback order shared by playback spoofing and VOT audio downloads. */
+    /** Default YouTube fallback order of playback spoofing. */
     public static final List<ClientType> AVAILABLE_CLIENTS = List.of(
             ClientType.TV_SABR,
             // The visionOS client is removed from the automatic fallback (Morphe 1438ba62).
@@ -22,6 +26,16 @@ public class SpoofVideoStreamsPatch {
             // If not signed in to Android VR, there may be playback issues.
             // Only use it if the user has selected it.
             // ClientType.ANDROID_VR_DASH
+    );
+
+    /**
+     * Client order of the built-in downloader and VOT audio downloads. They need plain format URLs,
+     * which SABR clients such as {@link ClientType#TV_SABR} do not send, and {@link ClientType#ANDROID_CREATOR}
+     * is skipped while signed out. {@link ClientType#TV_SIMPLY} answers signed out with a generated PoToken.
+     */
+    public static final List<ClientType> DOWNLOAD_CLIENTS = List.of(
+            ClientType.TV_SIMPLY,
+            ClientType.ANDROID_CREATOR
     );
 
     /**

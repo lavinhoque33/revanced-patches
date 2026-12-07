@@ -37,6 +37,8 @@
  *    derived from this material must maintain a visible credit or
  *    acknowledgment to the original author(s) within the application's
  *    user interface (e.g., in an "About" or "Credits" section).
+ *
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 /*
@@ -69,7 +71,7 @@
 
 package app.morphe.extension.youtube.patches.voiceovertranslation;
 
-import static app.morphe.extension.youtube.patches.spoof.SpoofVideoStreamsPatch.AVAILABLE_CLIENTS;
+import static app.morphe.extension.youtube.patches.spoof.SpoofVideoStreamsPatch.DOWNLOAD_CLIENTS;
 
 import android.net.Uri;
 
@@ -145,7 +147,7 @@ public final class VotAudioDownloader {
             headers = AuthUtils.getRequestHeader();
         }
         if (headers == null) headers = Collections.emptyMap();
-        for (ClientType client : AVAILABLE_CLIENTS) {
+        for (ClientType client : DOWNLOAD_CLIENTS) {
             String source = "spoof client " + client.name();
             String userAgent = client.userAgent;
             Logger.printInfo(() -> "VOT audio downloader: trying " + source + " for " + videoId);

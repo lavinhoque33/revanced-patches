@@ -714,6 +714,23 @@ The device evidence is in `work/reseam/stage6/device-production-int26-moto/summa
   APK contains both hooks, but the Moto run showed no action to invoke. Playlist acquisition and
   the stock eligibility decision remain unverified. The Moto independently verified that feed and
   Shorts actions open the picker for the correct video.
+- Signed out, the 21.39.525 mount's Watch → Download showed "No downloadable quality found for this
+  video" for Sintel. The cause is not the mount. Both YouTube downloaders used the playback list
+  `TV_SABR, ANDROID_CREATOR`, inherited from anddea `6a53d5aaae`. `TV_SABR` answers without format
+  URLs, and `ANDROID_CREATOR` is skipped without a sign-in, so no client was left. The built-in
+  downloader and the VOT audio downloader now use their own `DOWNLOAD_CLIENTS` list, `TV_SIMPLY,
+  ANDROID_CREATOR`. This is the order that fixed anddea#1934 on a signed-out Moto. Playback keeps
+  `TV_SABR`. The Moto A/B (`work/reseam/stage6/device-int27-moto/summary.md`) confirmed it with Sintel
+  in YouTube incognito. The Stage 6 APK showed the toast: `TV_SABR` returned no stream, and
+  `ANDROID_CREATOR` was skipped as not logged in. The `int27` APK (`6790fb50…`) resolved 5 video streams
+  through `TV_SIMPLY`, in incognito and signed in. The VOT path was not exercised on a device.
+- In incognito, this build's Watch page for Sintel stops with "This action isn't allowed", for both the
+  Stage 6 and `int27` APKs. The Moto A/B therefore opened Download from the search result's card menu.
+  Incognito playback is unresolved.
+- `:shared:common:test` has one failure that predates this fix: `ThemeColorListPreferenceTest >
+  arbitraryColorsAreOfferedOnAndroid11` runs out of memory in Robolectric (`ShadowArscApkAssets9`) late
+  in the full 4,453-test run. It fails the same way on a clean `303b84cc3`, and passes when run alone.
+  The `int26` build used a cached result for this suite, which is why it showed no failure.
 - The SAF picker cancellation was verified on the Moto. Active-copy cancellation, revoked destination
   access and repeated Music queue positions passed focused tests but were not exercised on a device.
 - Music's video-backed playlist replay was exercised on x86_64, not ARM. No physical root mount,

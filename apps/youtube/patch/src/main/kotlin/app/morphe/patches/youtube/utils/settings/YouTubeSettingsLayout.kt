@@ -905,6 +905,10 @@ object YouTubeSettingsLayout {
     val WATCH_NEXT_PROCESSING_DELAY: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.debugging, YouTubeSettingsStrings.sectionRevancedPreferenceScreenDebuggingTitle, MiscellaneousSettings.enableWatchNextProcessingDelay, MiscellaneousSettings.watchNextProcessingDelay),
     )
+    val FEATURE_FLAGS_MANAGER: Array<SettingsContribution> = arrayOf(
+        section(YouTubeSettingsPages.debugging, YouTubeSettingsStrings.sectionRevancedPreferenceScreenDebuggingTitle, MiscellaneousSettings.debugFeatureFlagsManager),
+        stored(YouTubeSharedSettings.disabledFeatureFlags, YouTubeSharedSettings.forcedFeatureFlags, YouTubeSharedSettings.featureFlagsBisect),
+    )
     val WATCH_HISTORY: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.watchHistory, YouTubeSettingsStrings.sectionRevancedPreferenceScreenWatchHistoryTitle, MiscellaneousSettings.watchHistoryManagement, BaseAppSettings.watchHistoryType, MiscellaneousSettings.watchHistoryAbout),
     )
@@ -1108,6 +1112,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: SPOOF_VIDEO_STREAMS" to SPOOF_VIDEO_STREAMS,
         "SETTINGS: DEBUGGING" to DEBUGGING,
         "SETTINGS: WATCH_NEXT_PROCESSING_DELAY" to WATCH_NEXT_PROCESSING_DELAY,
+        "SETTINGS: FEATURE_FLAGS_MANAGER" to FEATURE_FLAGS_MANAGER,
         "SETTINGS: WATCH_HISTORY" to WATCH_HISTORY,
         "SETTINGS: APP_REFRESH_RATE" to APP_REFRESH_RATE,
         "SETTINGS: AUTO_PAUSE_ON_SCREEN_LOCK" to AUTO_PAUSE_ON_SCREEN_LOCK,

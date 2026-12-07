@@ -18,9 +18,12 @@ import app.reseam.runtime.Export;
 @SuppressWarnings("unused")
 public class SpoofVideoStreamsPatch {
 
-    /** Default YouTube fallback order of playback spoofing. */
+    /**
+     * Default YouTube fallback order of playback spoofing, as in Morphe. {@link ClientType#TV_SIMPLY} answers
+     * with plain format URLs and a generated PoToken, also when signed out.
+     */
     public static final List<ClientType> AVAILABLE_CLIENTS = List.of(
-            ClientType.TV_SABR,
+            ClientType.TV_SIMPLY,
             // The visionOS client is removed from the automatic fallback (Morphe 1438ba62).
             ClientType.ANDROID_CREATOR
             // If not signed in to Android VR, there may be playback issues.

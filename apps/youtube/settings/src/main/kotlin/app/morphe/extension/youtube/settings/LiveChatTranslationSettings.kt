@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -190,7 +192,7 @@ object LiveChatTranslationSettings : SettingsGroup(YouTubeSettingsStrings) {
     val restoreOriginalTitles by toggle(default = false, key = "morphe_restore_original_titles")
     val spoofVideoStreamsClientType by
         choice(
-            default = "TV_SABR",
+            default = "VISIONOS_1_02",
             choices =
                 listOf(
                     Choice("ANDROID_MUSIC_NO_SDK", YouTubeSettingsStrings.spoofVideoStreamsClientTypeAndroidMusicNoSdk),

@@ -719,8 +719,10 @@ The device evidence is in `work/reseam/stage6/device-production-int26-moto/summa
   `TV_SABR, ANDROID_CREATOR`, inherited from anddea `6a53d5aaae`. `TV_SABR` answers without format
   URLs, and `ANDROID_CREATOR` is skipped without a sign-in, so no client was left. The built-in
   downloader and the VOT audio downloader now use their own `DOWNLOAD_CLIENTS` list, `TV_SIMPLY,
-  ANDROID_CREATOR`. This is the order that fixed anddea#1934 on a signed-out Moto. Playback keeps
-  `TV_SABR`. The Moto A/B (`work/reseam/stage6/device-int27-moto/summary.md`) confirmed it with Sintel
+  ANDROID_CREATOR`. This is the order that fixed anddea#1934 on a signed-out Moto. The playback
+  fallback list and the default client later followed Morphe 1.62.0 (`TV_SIMPLY, ANDROID_CREATOR`,
+  default `VISIONOS_1_02`), so `TV_SABR` is only an optional choice. The Moto A/B
+  (`work/reseam/stage6/device-int27-moto/summary.md`) confirmed it with Sintel
   in YouTube incognito. The Stage 6 APK showed the toast: `TV_SABR` returned no stream, and
   `ANDROID_CREATOR` was skipped as not logged in. The `int27` APK (`6790fb50…`) resolved 5 video streams
   through `TV_SIMPLY`, in incognito and signed in. The VOT path was not exercised on a device.

@@ -3,6 +3,8 @@ package app.morphe.patches.youtube.player.icons
 
 import app.reseam.patch.OptionPath
 import app.reseam.patch.PatchRuntime
+import java.io.File
+import java.io.InputStream
 import java.util.zip.ZipInputStream
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -26,22 +28,56 @@ private val morpheIconNamesByBaseName = morpheIconNames.entries.associate { (mor
     baseName to morpheName
 }
 
+// Archives made on macOS carry a "._" metadata file next to every file.
+private fun isIcon(name: String) =
+    (name.endsWith(".xml") || name.endsWith(".png")) && !name.startsWith("._")
+
+/**
+ * @return The file name and content of every icon in the option: in a zip file given directly, as Morphe's
+ * option does, or in a folder, whose icons and zip files are all read.
+ */
+internal fun readIconFiles(source: OptionPath): List<Pair<String, ByteArray>> {
+    // A file has no folder contents to list or read from, so it is opened by its path.
+    val file = File(source.path)
+    if (file.isFile) return file.inputStream().use(::readZipIcons)
+
+    return buildList {
+        for (name in source.listContents().sorted()) {
+            if (isIcon(name)) source.readFile(name)?.let { add(name to it) }
+            if (!name.endsWith(".zip", ignoreCase = true)) continue
+
+            val archive = source.readFile(name) ?: continue
+            addAll(readZipIcons(archive.inputStream()))
+        }
+    }
+}
+
+internal fun readZipIcons(archive: InputStream): List<Pair<String, ByteArray>> = buildList {
+    ZipInputStream(archive).use { zip ->
+        while (true) {
+            val entry = zip.nextEntry ?: break
+            val fileName = entry.name.substringAfterLast('/')
+            if (!entry.isDirectory && isIcon(fileName)) add(fileName to zip.readBytes())
+        }
+    }
+}
+
 /**
  * User provided icons of the Custom style, by the base name of the icon each one replaces.
  * Only the icons of the included patches are copied, so the file can have more than those.
  */
-internal class CustomIcons(folder: OptionPath) {
+internal class CustomIcons(source: OptionPath) {
     private class Icon(val bytes: ByteArray, val png: Boolean)
 
     private val icons: Map<String, Icon>
     private val copied = mutableSetOf<String>()
 
     init {
-        icons = readIconFiles(folder)
+        icons = readIconFiles(source)
             .groupBy { (name, _) -> name.substringBeforeLast('.') }
             .mapValues { (baseName, found) -> toIcon(baseName, found) }
 
-        require(icons.isNotEmpty()) { "No icons found in the custom icon folder" }
+        require(icons.isNotEmpty()) { "No icons found in the custom icons zip file or folder" }
     }
 
     fun copy(context: PatchRuntime, baseNames: Array<out String>) {
@@ -75,29 +111,6 @@ internal class CustomIcons(folder: OptionPath) {
 
     private companion object {
         val PNG_SIGNATURE = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
-
-        // Archives made on macOS carry a "._" metadata file next to every file.
-        fun isIcon(name: String) =
-            (name.endsWith(".xml") || name.endsWith(".png")) && !name.startsWith("._")
-
-        /**
-         * @return The file name and content of every icon in the zip file or folder.
-         */
-        fun readIconFiles(folder: OptionPath): List<Pair<String, ByteArray>> = buildList {
-            for (name in folder.listContents().sorted()) {
-                if (isIcon(name)) folder.readFile(name)?.let { add(name to it) }
-                if (!name.endsWith(".zip", ignoreCase = true)) continue
-
-                val archive = folder.readFile(name) ?: continue
-                ZipInputStream(archive.inputStream()).use { zip ->
-                    while (true) {
-                        val entry = zip.nextEntry ?: break
-                        val fileName = entry.name.substringAfterLast('/')
-                        if (!entry.isDirectory && isIcon(fileName)) add(fileName to zip.readBytes())
-                    }
-                }
-            }
-        }
 
         fun toIcon(baseName: String, found: List<Pair<String, ByteArray>>): Icon {
             // Two files for one icon, either in both formats or in two folders, leave it unclear which one to use.

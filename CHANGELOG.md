@@ -116,6 +116,14 @@
   signing in or changing other Incognito requests. The option is off by default. Shorts ads may still
   appear in that Incognito feed even if **Hide video ads** is on.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Debugging:** **Feature flags manager** (with **Enable debug logging** on) lists the feature flags the
+  app has read, and lets you block or force them on, export or import the list as text or a file, and find the flag
+  behind an app behavior with a binary search. Blocked and forced flags apply after a restart. If the app fails to
+  start twice with flags set, they are reset and a notice explains why.
+* **YouTube – Spoof video streams:** The default client is now **visionOS** and the clients tried for playback are
+  **TV Simply** and **Android Creator**, as in Morphe. A client you chose yourself is still tried first.
+* **YouTube – Player icon style:** The **Custom icons** option accepts a ZIP file you select directly, as well as a
+  folder of icons or ZIP files.
 
 ### Bug Fixes
 

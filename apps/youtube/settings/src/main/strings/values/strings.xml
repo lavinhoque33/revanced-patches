@@ -246,6 +246,8 @@ Tap here to open DeArrow.ajay.app"</string>
     <string name="debug_export_logs_to_clipboard_summary">Copies RVX debug logs to the clipboard</string>
     <string name="debug_export_logs_to_file">Export debug logs</string>
     <string name="debug_export_logs_to_file_summary">Export RVX debug logs to a file</string>
+    <string name="debug_feature_flags_manager">Feature flags manager</string>
+    <string name="debug_feature_flags_manager_summary">Manage boolean feature flags</string>
     <string name="debug_logs_clear_buffer">Clear debug logs</string>
     <string name="debug_logs_clear_buffer_summary">Clears all stored RVX debug logs</string>
     <string name="debug_save_push_notifications">Save push notifications</string>
@@ -1985,6 +1987,39 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="morphe_dearrow_vote_titles">"Titles"</string>
     <string name="morphe_dearrow_vote_unverified">"Unverified"</string>
     <string name="morphe_dearrow_vote_upvoted">"Vote submitted to DeArrow"</string>
+    <string name="morphe_debug_feature_flags_manager_action_force_off">"Block"</string>
+    <string name="morphe_debug_feature_flags_manager_action_force_on">"Force on"</string>
+    <string name="morphe_debug_feature_flags_manager_action_remove">"Remove"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_absent">"Behavior is not present"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_cancel">"Cancel binary search"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_canceled">"Binary search canceled"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_exhausted">"Could not find a feature flag.\n\nThe app behavior does not appear to be controlled by a feature flag"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_exhausted_multiple">"Could not find a single feature flag.\n\nThe behavior went away earlier in the search, so more than one flag may be involved or one of the answers was wrong"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_found">"Feature flag <xliff:g id="arg1">%1$s</xliff:g> causes the behavior.\n\nIt is now blocked"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_in_progress">"Feature flag search in progress"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_no_candidates">"No feature flags to search.\n\nOnly flags that the app has hit and are not currently forced on can be used in a binary search"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_present">"Behavior is present"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_start_button">"Start"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_start_message">"Finds which feature flag causes an app behavior.\n\nHalf of the <xliff:g id="arg1">%1$s</xliff:g> flags are blocked, and after each restart you tell if the behavior is still present.\n\nReproduce the behavior once before starting, otherwise flags the app has not asked for yet are missing from the search"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_status">"Step <xliff:g id="arg1">%1$s</xliff:g>\n\n<xliff:g id="arg2">%2$s</xliff:g> flags left, <xliff:g id="arg3">%3$s</xliff:g> of them blocked for this step.\n\nRestart the app, check if the behavior is present, then answer below"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_title">"Binary search"</string>
+    <string name="morphe_debug_feature_flags_manager_export_file_failed">"Failed to export feature flags"</string>
+    <string name="morphe_debug_feature_flags_manager_export_file_success">"Feature flags exported successfully"</string>
+    <string name="morphe_debug_feature_flags_manager_filter_active">"Active (<xliff:g id="arg1">%1$s</xliff:g>)"</string>
+    <string name="morphe_debug_feature_flags_manager_filter_blocked">"Blocked (<xliff:g id="arg1">%1$s</xliff:g>)"</string>
+    <string name="morphe_debug_feature_flags_manager_filter_forced">"Forced (<xliff:g id="arg1">%1$s</xliff:g>)"</string>
+    <string name="morphe_debug_feature_flags_manager_filter_inactive">"Not active (<xliff:g id="arg1">%1$s</xliff:g>)"</string>
+    <string name="morphe_debug_feature_flags_manager_import_export_title">"Export and import"</string>
+    <string name="morphe_debug_feature_flags_manager_import_failed">"No feature flags found"</string>
+    <string name="morphe_debug_feature_flags_manager_import_file_failed">"Failed to read the file"</string>
+    <string name="morphe_debug_feature_flags_manager_import_file_success">"Feature flags loaded, tap Save to apply"</string>
+    <string name="morphe_debug_feature_flags_manager_import_success">"Imported <xliff:g id="arg1">%1$s</xliff:g> feature flags"</string>
+    <string name="morphe_debug_feature_flags_manager_search_hint">"Search feature flags…"</string>
+    <string name="morphe_debug_feature_flags_manager_startup_reset">"Feature flag overrides were reset because the app failed to start. Any binary search was canceled"</string>
+    <string name="morphe_debug_feature_flags_manager_toast_copied">"Feature flags copied to clipboard"</string>
+    <string name="morphe_debug_feature_flags_manager_toast_no_flags">"Restart the app to use this setting"</string>
+    <string name="morphe_debug_feature_flags_manager_toast_reset">"Feature flags reset"</string>
+    <string name="morphe_debug_feature_flags_manager_toast_saved">"Feature flags saved"</string>
     <string name="morphe_debug_saved_push_notifications_cleared">"Saved push notifications cleared"</string>
     <string name="morphe_debug_saved_push_notifications_count">"Saved push notifications: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_debug_saved_push_notifications_export_failed">"Failed to export push notifications"</string>
@@ -3856,6 +3891,8 @@ Authorization is required to request translation with live voices for videos tha
     <string name="morphe_video_effects_custom_delete_message">%s will be deleted.</string>
     <string name="morphe_name">Name</string>
     <string name="morphe_copy_code">Copy code</string>
+    <string name="morphe_settings_export_file">"Export to file"</string>
+    <string name="morphe_settings_import_file">"Import from file"</string>
     <string name="morphe_settings_save">"Save"</string>
     <string name="playback_in_feeds_imported">Playback in feeds import pending</string>
     <string name="local_queue_items">Local queue entries</string>

@@ -57,7 +57,7 @@ public final class SliderRanges {
         SeekBarRanges.register(new SeekBarConfig(PlayerButtonsSettings.playerOtherOverlayBackgroundOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(SwipeControlsSettings.swipeOverlayOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(SwipeControlsSettings.swipeOverlayTextSize, 1, 30, 1, "sp"));
-        SeekBarRanges.register(new SeekBarConfig(VideoPlaybackSpeedSettings.videoDelay, 0, 5000, 25, "ms"));
+        SeekBarRanges.register(new SeekBarConfig(VideoPlaybackSpeedSettings.videoDelay, -5000, 5000, 25, "ms"));
         SeekBarRanges.register(new SeekBarConfig(ShortsSettings.shortsOverlayOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(
                 ShortsPlayerComponentsAnimationFeedbackSettings.shortsPlayPauseButtonBackgroundOpacity, 0, 100, 5, "%"));

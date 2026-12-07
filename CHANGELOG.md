@@ -10,6 +10,8 @@
   signing in.
 * **YouTube – Playback:** Adjust video delay for Bluetooth audio, use custom speeds below 0.1×, and reset the
   custom seekbar thumb. The delay slider and buttons work in mount builds; automation broadcasts require an install build.
+* **YouTube – Video delay:** A negative delay (-5000 to 5000 ms) plays the video earlier than the audio. The slider,
+  the number field in the dialog and automation broadcasts accept it.
 * **YouTube – Return YouTube Dislike:** Counts update without reopening the video. An optional pill puts the count
   beside the dislike icon.
 * **YouTube – Channel search:** Search a channel's videos without leaving its page.

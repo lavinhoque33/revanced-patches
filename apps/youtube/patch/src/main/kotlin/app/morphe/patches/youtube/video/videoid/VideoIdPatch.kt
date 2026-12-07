@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavinhoque33, 2026-12-04.
 
 package app.morphe.patches.youtube.video.videoid
 
@@ -7,6 +8,7 @@ import app.morphe.extension.youtube.patches.bindings.CaptionViewportPatch
 import app.morphe.extension.youtube.patches.bindings.ChaptersHookPatch
 import app.morphe.extension.youtube.patches.bindings.UngroupNotificationsPatch
 import app.morphe.extension.youtube.patches.bindings.VideoEffectsPatch
+import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineStreamSource
 import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayPatch
 import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOriginalTitlesPatch
 import app.morphe.extension.youtube.patches.utils.bindings.FeedVideoCards
@@ -77,6 +79,7 @@ internal fun hookVideoId(hook: ExtMethod) = videoIdHooks.add(hook)
 // VideoInformation's id comes first, which the others read.
 private val videoIdHookOrder = listOf(
     VideoInformation.setVideoId,
+    OfflineStreamSource.onVideoLoaded,
     GhostPlayPatch.onVideoStarted,
     CaptionTracks.onVideoId,
     CaptionViewportPatch.onVideoId,

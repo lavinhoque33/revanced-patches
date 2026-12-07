@@ -382,8 +382,6 @@ Megjegyzés:
 • A HDR lejátszáshoz a HDR videó továbbra is a VP9 kodeket használja"</string>
     <string name="disable_vp9_codec_summary_off">"VP9 kodek engedélyezve van"</string>
     <string name="disable_vp9_codec_summary_on">"A VP9 kodek le van tiltva\n\n• A maximális felbontás 1080p\n• A videolejátszás több internetes adatot használ, mint a VP9\n• A HDR lejátszáshoz a HDR videó továbbra is a VP9 kodeket használja"</string>
-    <string name="download_force4k">4K letöltés kényszerítése</string>
-    <string name="download_force4k_summary">Lehetővé teszi a 1440p és 4K felbontású letöltéseket, még akkor is, ha a YouTube úgy dönti, hogy ez az eszköz nem képes lejátszani őket</string>
     <string name="dual_captions_enabled">Kétnyelvű feliratok</string>
     <string name="enable_compact_controls_overlay">Kompakt vezérlők engedélyezése</string>
     <string name="enable_compact_controls_overlay_summary">A vezérlők nem töltik ki a teljes képernyőt</string>

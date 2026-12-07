@@ -406,8 +406,6 @@ Chi tiết:
 • Codec VP9 vẫn được sử dụng cho video HDR"</string>
     <string name="disable_vp9_codec_summary_off">"Codec VP9 được kích hoạt"</string>
     <string name="disable_vp9_codec_summary_on">"Codec VP9 đã bị vô hiệu hóa\n\nChi tiết:\n• Độ phân giải tối đa lúc này là 1080p\n• Phát video sẽ sử dụng nhiều dữ liệu di động hơn so với VP9\n• Codec VP9 vẫn được sử dụng cho video HDR"</string>
-    <string name="download_force4k">Bắt buộc khả dụng tải xuống 4K</string>
-    <string name="download_force4k_summary">Cung cấp tùy chọn tải xuống 1440p và 4K ngay cả khi YouTube quyết định thiết bị này không thể phát được</string>
     <string name="dual_captions_enabled">Phụ đề song ngữ</string>
     <string name="enable_compact_controls_overlay">Lớp phủ điều khiển trình phát thu gọn</string>
     <string name="enable_compact_controls_overlay_summary">Lớp phủ điều khiển trình phát thu gọn đã bật</string>

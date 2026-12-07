@@ -5,23 +5,33 @@
  * https://github.com/anddea/revanced-patches
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-11-10.
  * Written by lavinhoque33, 2026-11-05.
+ * Modified by lavinhoque33, 2026-12-04
  */
 package app.morphe.extension.youtube.patches.general.offline;
 
-import java.util.List;
+import static app.morphe.extension.shared.utils.ResourceUtils.getString;
 
+import android.app.Activity;
+import android.content.res.ColorStateList;
+import android.view.View;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
+import android.widget.Switch;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+
+import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.settings.GeneralOverrideButtonsSettings;
 import app.morphe.extension.youtube.sponsorblock.objects.SegmentCategory;
 import app.morphe.extension.youtube.sponsorblock.requests.SBRequester;
 
-/**
- * The storage of the SponsorBlock segments of downloaded videos, in the offline index.
- * <p>
- * Download-scoped choices and snapshots; never changes the category list of the online player.
- * The online player does not read this, the offline player decides what to skip with
- * {@link OfflineSponsorSegments}.
- */
+/** Download-scoped choices and segment snapshots; never changes the online player's category list. */
 final class OfflineSponsorBlock {
     record Result(SBRequester.DownloadStatus status, List<OfflineSponsorSegments.Segment> segments, long durationMs) {
     }
@@ -29,7 +39,6 @@ final class OfflineSponsorBlock {
     record Selection(boolean include, List<String> categories, Result result) {
     }
 
-    /** Must be called off the main thread. */
     static Result fetch(String videoId) {
         SBRequester.DownloadSegments result = SBRequester.getSegments(videoId, OfflineSponsorSegments.CATEGORIES);
         List<OfflineSponsorSegments.Segment> segments = OfflineSponsorSegments.fromJson(result.segments(), true);
@@ -46,10 +55,94 @@ final class OfflineSponsorBlock {
         video.sponsorSegments = result.segments();
     }
 
-    /** The live skip behavior of a category, read from the settings on every call. */
     static String behavior(String key) {
         SegmentCategory category = SegmentCategory.byCategoryKey(key);
         return category == null ? "ignore" : category.behaviorSetting.getValue();
+    }
+
+    static final class Picker {
+        private final Set<String> categories = new LinkedHashSet<>();
+        private final boolean batch;
+        private boolean include = GeneralOverrideButtonsSettings.offlineSponsorblockInclude.getValue();
+        private Result result;
+        private Activity activity;
+        private LinearLayout container;
+        private int foreground;
+        private final BooleanSupplier active;
+
+        Picker(boolean batch, BooleanSupplier active) {
+            this.batch = batch;
+            this.active = active;
+            for (String key : OfflineSponsorSegments.CATEGORIES) {
+                if (!"ignore".equals(behavior(key))) categories.add(key);
+            }
+        }
+
+        void fetch(String videoId) {
+            Utils.runOnBackgroundThread(() -> {
+                Result fetched = OfflineSponsorBlock.fetch(videoId);
+                Utils.runOnMainThread(() -> {
+                    if (!active.getAsBoolean()) return;
+                    result = fetched;
+                    render();
+                });
+            });
+        }
+
+        void add(Activity activity, LinearLayout parent, int foreground) {
+            this.activity = activity;
+            this.foreground = foreground;
+            container = new LinearLayout(activity);
+            container.setOrientation(LinearLayout.VERTICAL);
+            parent.addView(container);
+            render();
+        }
+
+        Selection selection() {
+            boolean available = batch || (result != null && result.status() == SBRequester.DownloadStatus.OK);
+            return new Selection(include && available, List.copyOf(categories), result);
+        }
+
+        private void render() {
+            if (container == null || !active.getAsBoolean()) return;
+            container.removeAllViews();
+            boolean available = batch || (result != null && result.status() == SBRequester.DownloadStatus.OK);
+            String summary = batch ? "revanced_offline_sponsorblock_summary"
+                    : result == null ? "revanced_offline_sponsorblock_loading"
+                    : switch (result.status()) {
+                        case OK -> "revanced_offline_sponsorblock_summary";
+                        case NONE -> "revanced_offline_sponsorblock_none";
+                        case ERROR -> "revanced_offline_sponsorblock_error";
+                    };
+            Switch toggle = OfflineUi.toggleRow(activity, container, "sponsorblock",
+                    getString("revanced_offline_sponsorblock_include"), getString(summary), foreground, available,
+                            include);
+            LinearLayout choices = new LinearLayout(activity);
+            choices.setOrientation(LinearLayout.VERTICAL);
+            choices.setVisibility(toggle.isChecked() ? View.VISIBLE : View.GONE);
+            container.addView(choices);
+            for (String key : OfflineSponsorSegments.CATEGORIES) {
+                SegmentCategory category = SegmentCategory.byCategoryKey(key);
+                if (category == null) continue;
+                CheckBox box = new CheckBox(activity);
+                box.setText(category.title.toString());
+                box.setTextColor(foreground);
+                box.setButtonTintList(ColorStateList.valueOf(category.colorSetting.getValue()));
+                int startPadding = GeneralOverrideButtonsSettings.offlineShowOptionIcons.getValue() ? 48 : 16;
+                box.setPadding(Utils.dipToPixels(startPadding), 0, Utils.dipToPixels(16), 0);
+                box.setChecked(categories.contains(key));
+                box.setOnCheckedChangeListener((button, checked) -> {
+                    if (checked) categories.add(key);
+                    else categories.remove(key);
+                });
+                choices.addView(box);
+            }
+            toggle.setOnCheckedChangeListener((button, checked) -> {
+                include = checked;
+                GeneralOverrideButtonsSettings.offlineSponsorblockInclude.setValue(checked);
+                choices.setVisibility(checked ? View.VISIBLE : View.GONE);
+            });
+        }
     }
 
     private OfflineSponsorBlock() {

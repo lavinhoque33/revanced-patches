@@ -270,6 +270,7 @@ internal val downloadPlaylistButtonOnClickFingerprintMatch0 = downloadPlaylistBu
 
 internal val offlinePlaylistEndpointFingerprint = method("offlinePlaylistEndpointFingerprint") {
     returns("V")
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     stringsStartingWith("Object is not an offlineable playlist: ")
 }
 
@@ -290,6 +291,7 @@ internal val setPlaylistDownloadButtonVisibilityFingerprint = method("setPlaylis
         accessibilityOfflineButtonSyncFingerprint.method.classDef
     })
     returns("V")
+    params("Ljava/lang/Boolean;")
     opcodeSequence(
         Opcode.INVOKE_VIRTUAL,
         Opcode.MOVE_RESULT,
@@ -299,45 +301,53 @@ internal val setPlaylistDownloadButtonVisibilityFingerprint = method("setPlaylis
     )
 }
 
-internal val setPlaylistDownloadButtonVisibilityFingerprintMatch0 = setPlaylistDownloadButtonVisibilityFingerprint.point {
-    opcode(Opcode.INVOKE_VIRTUAL)
-    then { opcode(Opcode.MOVE_RESULT) }
-    then { opcode(Opcode.IF_NEZ) }
-    then { opcode(Opcode.IGET) }
-    then { opcode(Opcode.CONST_4) }
-}.previous { opcode(Opcode.INVOKE_VIRTUAL) }
+internal val setPlaylistDownloadButtonVisibilityFingerprintMatch0 = setPlaylistDownloadButtonVisibilityFingerprint
+    .point {
+        opcode(Opcode.INVOKE_VIRTUAL)
+        then { opcode(Opcode.MOVE_RESULT) }
+        then { opcode(Opcode.IF_NEZ) }
+        then { opcode(Opcode.IGET) }
+        then { opcode(Opcode.CONST_4) }
+    }.previous { opcode(Opcode.MOVE_RESULT) }
 
 // region built-in downloader and offline player
 
 // The stock service class names are kept by R8 because the manifest references them.
-private const val BACKGROUND_PLAYER_SERVICE_SUFFIX = "/BackgroundPlayerService;"
-private const val OFFLINE_KEEP_ALIVE_SERVICE_SUFFIX = "/OfflineKeepAliveService;"
+private const val BACKGROUND_PLAYER_SERVICE =
+    "Lcom/google/android/libraries/youtube/player/background/service/BackgroundPlayerService;"
+private const val OFFLINE_KEEP_ALIVE_SERVICE =
+    "Lcom/google/android/libraries/youtube/offline/transfer/service/OfflineKeepAliveService;"
 
-private fun serviceMethodFingerprint(classSuffix: String, methodName: String) =
-    methods("serviceMethodFingerprint($classSuffix, $methodName)") {
+private fun serviceMethodFingerprint(service: String, methodName: String, result: String, vararg args: String) =
+    methods("$service->$methodName(${args.joinToString("")})$result") {
         name(methodName)
-        custom { owner.endsWith(classSuffix) }
+        returns(result)
+        params(*args)
+        custom { owner == service }
     }
 
 internal val backgroundPlayerServiceOnCreateFingerprint =
-    serviceMethodFingerprint(BACKGROUND_PLAYER_SERVICE_SUFFIX, "onCreate")
-internal val backgroundPlayerServiceOnStartCommandFingerprint =
-    serviceMethodFingerprint(BACKGROUND_PLAYER_SERVICE_SUFFIX, "onStartCommand")
-internal val backgroundPlayerServiceOnBindFingerprint =
-    serviceMethodFingerprint(BACKGROUND_PLAYER_SERVICE_SUFFIX, "onBind")
+    serviceMethodFingerprint(BACKGROUND_PLAYER_SERVICE, "onCreate", "V")
+internal val backgroundPlayerServiceOnStartCommandFingerprint = serviceMethodFingerprint(
+    BACKGROUND_PLAYER_SERVICE, "onStartCommand", "I", "Landroid/content/Intent;", "I", "I",
+)
+internal val backgroundPlayerServiceOnBindFingerprint = serviceMethodFingerprint(
+    BACKGROUND_PLAYER_SERVICE, "onBind", "Landroid/os/IBinder;", "Landroid/content/Intent;",
+)
 internal val backgroundPlayerServiceOnTaskRemovedFingerprint =
-    serviceMethodFingerprint(BACKGROUND_PLAYER_SERVICE_SUFFIX, "onTaskRemoved")
+    serviceMethodFingerprint(BACKGROUND_PLAYER_SERVICE, "onTaskRemoved", "V", "Landroid/content/Intent;")
 internal val backgroundPlayerServiceOnDestroyFingerprint =
-    serviceMethodFingerprint(BACKGROUND_PLAYER_SERVICE_SUFFIX, "onDestroy")
+    serviceMethodFingerprint(BACKGROUND_PLAYER_SERVICE, "onDestroy", "V")
 
 internal val offlineKeepAliveServiceOnCreateFingerprint =
-    serviceMethodFingerprint(OFFLINE_KEEP_ALIVE_SERVICE_SUFFIX, "onCreate")
-internal val offlineKeepAliveServiceOnStartCommandFingerprint =
-    serviceMethodFingerprint(OFFLINE_KEEP_ALIVE_SERVICE_SUFFIX, "onStartCommand")
+    serviceMethodFingerprint(OFFLINE_KEEP_ALIVE_SERVICE, "onCreate", "V")
+internal val offlineKeepAliveServiceOnStartCommandFingerprint = serviceMethodFingerprint(
+    OFFLINE_KEEP_ALIVE_SERVICE, "onStartCommand", "I", "Landroid/content/Intent;", "I", "I",
+)
 internal val offlineKeepAliveServiceOnDestroyFingerprint =
-    serviceMethodFingerprint(OFFLINE_KEEP_ALIVE_SERVICE_SUFFIX, "onDestroy")
+    serviceMethodFingerprint(OFFLINE_KEEP_ALIVE_SERVICE, "onDestroy", "V")
 internal val offlineKeepAliveServiceOnTimeoutFingerprint =
-    serviceMethodFingerprint(OFFLINE_KEEP_ALIVE_SERVICE_SUFFIX, "onTimeout")
+    serviceMethodFingerprint(OFFLINE_KEEP_ALIVE_SERVICE, "onTimeout", "V", "I", "I")
 
 /**
  * The command handler of browse endpoints (navigation to a browse page such as "FEdownloads").

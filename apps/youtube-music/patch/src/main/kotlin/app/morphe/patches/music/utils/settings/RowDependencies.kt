@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05
+// Modified by lavinhoque33, 2026-12-04.
 
 package app.morphe.patches.music.utils.settings
 
@@ -13,12 +14,14 @@ import app.morphe.extension.music.settings.PlayerSettings
 import app.morphe.extension.music.settings.ReturnYouTubeDislikeSettings
 import app.morphe.extension.music.settings.SbSettings
 import app.morphe.extension.music.settings.VideoSettings
+import app.morphe.extension.music.patches.downloads.bindings.DownloadSettingsActions
 import app.morphe.extension.music.settings.bindings.RowAvailability
 import app.morphe.extension.shared.settings.BaseAppSettings
 import app.morphe.extension.shared.settings.ProxySettings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 import app.reseam.patch.settings.enabledWhile
 import app.reseam.patch.settings.onEnabled
+import app.reseam.patch.settings.valueOf
 
 /** When RVX let each row take changes: while another switch was on, or by its own condition. */
 internal fun enableRowsLikeRvx() {
@@ -42,7 +45,6 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(LyricsSettings.lyricsSourceAdvice, LyricsSettings.lyricsEnabled)
     enabledWhile(LyricsSettings.lyricsTextFilter, LyricsSettings.lyricsEnabled)
     enabledWhile(MiscellaneousSettings.disableMusicVideoInAlbumRedirectType, MiscellaneousSettings.disableMusicVideoInAlbum)
-    enabledWhile(MiscellaneousSettings.externalDownloaderPackageNameDialog, MiscellaneousSettings.externalDownloaderActionButton)
     enabledWhile(NavigationBarSettings.enableCustomNavigationBarColorValue, NavigationBarSettings.enableCustomNavigationBarColor)
     enabledWhile(PlayerSettings.customPlayerBackgroundColorPrimary, PlayerSettings.changePlayerBackgroundColor)
     enabledWhile(PlayerSettings.customPlayerBackgroundColorSecondary, PlayerSettings.changePlayerBackgroundColor)
@@ -67,7 +69,6 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(VideoSettings.rememberVideoQualityLastSelectedToast, VideoSettings.rememberVideoQualityLastSelected)
     enabledWhile(YouTubeSharedSettings.spoofVideoStreamsSignInAndroidVrAbout, YouTubeSharedSettings.spoofVideoStreams)
     enabledWhile(YouTubeSharedSettings.spoofVideoStreamsSignInMwebAbout, YouTubeSharedSettings.spoofVideoStreams)
-    enabledWhile(MiscellaneousSettings.downloadsMark, MiscellaneousSettings.inAppDownloads)
     enabledWhile(LyricsSettings.lyricsDynamicBackground, LyricsSettings.lyricsEnabled)
     enabledWhile(LyricsSettings.lyricsFocusSpotlight, LyricsSettings.lyricsEnabled)
     enabledWhile(LyricsSettings.lyricsForceCapitalize, LyricsSettings.lyricsEnabled)
@@ -115,11 +116,21 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(MiscellaneousSettings.spoofVideoStreamsClientType, YouTubeSharedSettings.spoofVideoStreams)
     enabledWhile(BaseAppSettings.debugProtobuffer, BaseAppSettings.debug)
     enabledWhile(BaseAppSettings.debugSpannable, BaseAppSettings.debug)
-    enabledWhile(MiscellaneousSettings.externalDownloaderFlyoutMenu, MiscellaneousSettings.externalDownloaderActionButton)
     enabledWhile(BaseAppSettings.returnYoutubeUsernameDisplayFormat, BaseAppSettings.returnYoutubeUsernameEnabled)
     enabledWhile(BaseAppSettings.returnYoutubeUsernameYoutubeDataApiV3DeveloperKey, BaseAppSettings.returnYoutubeUsernameEnabled)
     enabledWhile(YouTubeSharedSettings.skipSilenceMinimumPause, YouTubeSharedSettings.skipSilence)
     enabledWhile(YouTubeSharedSettings.spoofVideoStreamsStatsForNerds, YouTubeSharedSettings.spoofVideoStreams)
+    onEnabled(MiscellaneousSettings.externalDownloaderActionButton) {
+        returnValue(DownloadSettingsActions.isDelegated())
+    }
+    onEnabled(MiscellaneousSettings.externalDownloaderPackageNameDialog) {
+        whenFalse(DownloadSettingsActions.isDelegated()) { returnFalse() }
+        returnValue(valueOf(MiscellaneousSettings.externalDownloaderActionButton))
+    }
+    onEnabled(MiscellaneousSettings.externalDownloaderFlyoutMenu) {
+        whenFalse(DownloadSettingsActions.isDelegated()) { returnFalse() }
+        returnValue(valueOf(MiscellaneousSettings.externalDownloaderActionButton))
+    }
     onEnabled(YouTubeSharedSettings.customBrandingSplashAnimationSize) {
         returnValue(RowAvailability.isEnabled(string("morphe_custom_branding_splash_animation_size")))
     }

@@ -11,7 +11,7 @@ import app.morphe.extension.youtube.patches.bindings.VideoDelayPatch
 import app.morphe.extension.youtube.videoplayer.bindings.VideoDelayDialogButton
 import app.morphe.patches.shared.copyResources
 import app.morphe.patches.youtube.YouTubePatchStrings
-import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+import app.morphe.patches.youtube.general.downloads.videoFlyoutMenuHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.playercontrols.addTopControl
@@ -54,7 +54,7 @@ private fun rendererPosition(tag: String) = method("$tag clock position") {
 val videoDelayPatch = patch(YouTubePatchStrings.videoDelay) {
     description(YouTubePatchStrings.videoDelayDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE)
-    dependsOn(sharedExtensionPatch, settingsPatch, playerControlsPatch, downloadActionsPatch)
+    dependsOn(sharedExtensionPatch, settingsPatch, playerControlsPatch, videoFlyoutMenuHookPatch)
     settings(youtubeSettings) { rows.sections() }
 
     execute {

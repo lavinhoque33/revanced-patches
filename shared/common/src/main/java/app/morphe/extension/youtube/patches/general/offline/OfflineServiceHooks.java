@@ -6,6 +6,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-10-10.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -52,7 +53,11 @@ public final class OfflineServiceHooks {
     static final String ACTION_PLAYBACK_PREVIOUS = ACTION_PREFIX + "PLAYBACK_PREVIOUS";
     static final String ACTION_PLAYBACK_CLOSE = ACTION_PREFIX + "PLAYBACK_CLOSE";
     static final String ACTION_DOWNLOAD_START = ACTION_PREFIX + "DOWNLOAD_START";
+    static final String ACTION_DOWNLOAD_PAUSE = ACTION_PREFIX + "DOWNLOAD_PAUSE";
+    static final String ACTION_DOWNLOAD_RESUME = ACTION_PREFIX + "DOWNLOAD_RESUME";
     static final String ACTION_DOWNLOAD_CANCEL = ACTION_PREFIX + "DOWNLOAD_CANCEL";
+    static final String ACTION_DOWNLOAD_CANCEL_ALL = ACTION_PREFIX + "DOWNLOAD_CANCEL_ALL";
+    static final String EXTRA_DOWNLOAD_ID = ACTION_PREFIX + "DOWNLOAD_ID";
 
     private static final class ServiceState {
         final String name;
@@ -79,11 +84,6 @@ public final class OfflineServiceHooks {
     private OfflineServiceHooks() {
     }
 
-    private static boolean isOurs(@Nullable Intent intent) {
-        String action = intent == null ? null : intent.getAction();
-        return action != null && action.startsWith(ACTION_PREFIX);
-    }
-
     // region shared lifecycle
 
     private static boolean onCreate(ServiceState state, Service service) {
@@ -107,6 +107,7 @@ public final class OfflineServiceHooks {
         Logger.printInfo(() -> state.name + " destroyed, offline only: " + skipYouTube);
         state.service = new WeakReference<>(null);
         state.foreground = false;
+        state.lastStartId = 0;
         state.youTubeAttached = false;
         state.claimed = false;
         return skipYouTube;
@@ -167,15 +168,11 @@ public final class OfflineServiceHooks {
 
     // region BackgroundPlayerService
 
-    /**
-     * Injection point. Called after the Hilt injection in onCreate.
-     *
-     * @return True to skip YouTube's own setup, which would register the instance with
-     * YouTube's background-playback notification controller.
-     */
+    /** Tracks the stock service without skipping its initialization. */
     @Export
     public static boolean onPlaybackServiceCreate(Service service) {
-        return onCreate(playback, service);
+        onCreate(playback, service);
+        return false;
     }
 
     /**
@@ -185,14 +182,18 @@ public final class OfflineServiceHooks {
      */
     @Export
     public static boolean onPlaybackServiceStartCommand(Service service, @Nullable Intent intent, int startId) {
-        if (!isOurs(intent)) {
+        final String action = intent == null ? null : intent.getAction();
+        if (action == null || switch (action) {
+            case ACTION_PLAYBACK_START, ACTION_PLAYBACK_TOGGLE, ACTION_PLAYBACK_NEXT,
+                    ACTION_PLAYBACK_PREVIOUS, ACTION_PLAYBACK_CLOSE -> false;
+            default -> true;
+        }) {
             markAttached(playback, "start command");
             return false;
         }
         playback.service = new WeakReference<>(service);
         playback.claimed = false;
         playback.lastStartId = startId;
-        final String action = intent.getAction();
         Logger.printDebug(() -> "Playback command: " + action);
         try {
             if (ACTION_PLAYBACK_START.equals(action)) {
@@ -200,7 +201,7 @@ public final class OfflineServiceHooks {
                 // session ended in the meantime, or the app is killed.
                 Notification notification = OfflinePlayer.buildNotification(service);
                 startForeground(playback, service, OfflineNotifications.PLAYBACK_ID,
-                        notification != null ? notification : OfflineNotifications.buildDownloadProgress(service, null, 0));
+                        notification != null ? notification : OfflineNotifications.buildPlaybackStopping(service));
                 if (notification == null) stopPlaybackForeground();
             } else if (ACTION_PLAYBACK_TOGGLE.equals(action)) {
                 OfflinePlayer.togglePlayPause();
@@ -233,7 +234,7 @@ public final class OfflineServiceHooks {
      */
     @Export
     public static boolean onPlaybackServiceTaskRemoved(Service service) {
-        if (OfflinePlayer.isSessionActive() && !OfflinePlayer.isPlaying()) {
+        if (OfflinePlayer.isSessionActive() && !OfflinePlayer.isPlayRequested()) {
             Logger.printInfo(() -> "Task removed while offline playback is paused, closing");
             OfflinePlayer.close();
         }
@@ -243,22 +244,22 @@ public final class OfflineServiceHooks {
     /**
      * Injection point.
      *
-     * @return True to skip YouTube's own teardown, because YouTube never set the instance up.
+     * @return False so stock teardown still runs.
      */
     @Export
     public static boolean onPlaybackServiceDestroy(Service service) {
-        final boolean skipYouTube = onDestroy(playback, service);
-        if (OfflinePlayer.isSessionActive()) {
+        onDestroy(playback, service);
+        if (OfflinePlayer.isPlayRequested()) {
             // YouTube stopped the shared instance (it stops every service it registered) while
             // offline playback still runs. Start it again; this succeeds while the app is visible.
             Utils.runOnMainThreadDelayed(() -> {
-                if (OfflinePlayer.isSessionActive() && playback.service.get() == null) {
+                if (OfflinePlayer.isPlayRequested() && playback.service.get() == null) {
                     Logger.printInfo(() -> "Restarting the playback service for offline playback");
                     startPlaybackForeground();
                 }
             }, 500);
         }
-        return skipYouTube;
+        return false;
     }
 
     /** Must be called while the app is in the foreground (Android 12+ restriction). */
@@ -273,7 +274,7 @@ public final class OfflineServiceHooks {
 
     static void updatePlaybackNotification() {
         Service service = playback.service.get();
-        if (service == null) return;
+        if (service == null || !playback.foreground) return;
         Notification notification = OfflinePlayer.buildNotification(service);
         if (notification == null) return;
         // startForeground again rather than notify: it re-promotes the instance if YouTube demoted it.
@@ -303,7 +304,12 @@ public final class OfflineServiceHooks {
     }
 
     static void stopPlaybackForeground() {
+        if (playback.lastStartId == 0) {
+            playback.claimed = false;
+            return;
+        }
         stop(playback, OfflineNotifications.PLAYBACK_ID);
+        playback.lastStartId = 0;
     }
 
     // endregion
@@ -327,22 +333,30 @@ public final class OfflineServiceHooks {
      */
     @Export
     public static boolean onKeepAliveServiceStartCommand(Service service, @Nullable Intent intent, int startId) {
-        if (!isOurs(intent)) {
+        final String action = intent == null ? null : intent.getAction();
+        if (action == null || switch (action) {
+            case ACTION_DOWNLOAD_START, ACTION_DOWNLOAD_PAUSE, ACTION_DOWNLOAD_RESUME,
+                    ACTION_DOWNLOAD_CANCEL, ACTION_DOWNLOAD_CANCEL_ALL -> false;
+            default -> true;
+        }) {
             markAttached(keepAlive, "start command");
             return false;
         }
         keepAlive.service = new WeakReference<>(service);
         keepAlive.claimed = false;
         keepAlive.lastStartId = startId;
-        final String action = intent.getAction();
         try {
             if (ACTION_DOWNLOAD_START.equals(action)) {
                 startForeground(keepAlive, service, OfflineNotifications.DOWNLOAD_PROGRESS_ID,
                         OfflineDownloader.buildProgressNotification(service));
                 if (!OfflineDownloader.hasWork()) stopDownloadForeground();
             } else if (ACTION_DOWNLOAD_CANCEL.equals(action)) {
-                String videoId = intent.getStringExtra(OfflineScreens.EXTRA_VIDEO_ID);
-                if (videoId != null) OfflineDownloader.cancel(videoId);
+                OfflineDownloader.cancel(intent.getIntExtra(EXTRA_DOWNLOAD_ID, 0));
+            } else if (ACTION_DOWNLOAD_PAUSE.equals(action) || ACTION_DOWNLOAD_RESUME.equals(action)) {
+                OfflineDownloader.setPaused(intent.getIntExtra(EXTRA_DOWNLOAD_ID, 0),
+                        ACTION_DOWNLOAD_PAUSE.equals(action));
+            } else if (ACTION_DOWNLOAD_CANCEL_ALL.equals(action)) {
+                OfflineDownloader.cancelAll(false);
             }
         } catch (Exception ex) {
             Logger.printException(() -> "Download command failed: " + action, ex);
@@ -358,6 +372,7 @@ public final class OfflineServiceHooks {
      */
     @Export
     public static boolean onKeepAliveServiceTimeout(Service service) {
+        if (!keepAlive.foreground && keepAlive.lastStartId == 0) return false;
         if (OfflineDownloader.hasWork()) {
             Logger.printInfo(() -> "Download foreground time limit reached, cancelling downloads");
             OfflineDownloader.cancelAll(true);
@@ -393,7 +408,12 @@ public final class OfflineServiceHooks {
     }
 
     static void stopDownloadForeground() {
+        if (keepAlive.lastStartId == 0) {
+            keepAlive.claimed = false;
+            return;
+        }
         stop(keepAlive, OfflineNotifications.DOWNLOAD_PROGRESS_ID);
+        keepAlive.lastStartId = 0;
     }
 
     // endregion

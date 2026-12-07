@@ -427,6 +427,7 @@ object PreferenceIcons {
     "morphe_custom_branding_splash_icon" to "morphe_custom_branding_icon",
     "morphe_dark_theme_custom_color" to "revanced_custom_navigation_bar_color_value",
     "morphe_music_download_method" to "morphe_music_jam_download",
+    "morphe_music_download_method_selector" to "morphe_music_jam_download",
     "morphe_music_download_quality" to "morphe_music_jam_download",
     "morphe_music_download_video_quality" to "morphe_music_jam_download",
     "morphe_music_downloaded_checkmarks" to "morphe_music_jam_download",

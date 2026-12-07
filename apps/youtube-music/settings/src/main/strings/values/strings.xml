@@ -594,6 +594,54 @@ crossfade for the current session, press and hold Shuffle in the player or queue
     <string name="morphe_music_downloads_starting">"Starting download…"</string>
     <string name="morphe_music_downloads_storage_permission">"Allow storage access, then tap Download again"</string>
     <string name="morphe_music_downloads_unknown_track">"Could not identify the track to download"</string>
+    <!-- Modified by lavinhoque33, 2026-12-04. -->
+    <string name="download_method_selector">Download method</string>
+    <string name="download_method">Download method</string>
+    <string name="download_method_migrated">Download method migration</string>
+    <string name="morphe_music_download_method_entry_stream">Stream download (default)</string>
+    <string name="morphe_music_download_method_entry_device_files">Device files</string>
+    <string name="morphe_music_download_method_entry_delegated">YouTube Music / external app</string>
+    <string name="morphe_music_download_method_info">Info</string>
+    <string name="morphe_music_download_method_info_title">About download methods</string>
+    <string name="morphe_music_download_method_help_stream">
+        Saves songs, albums and playlists in Music for offline playback.
+        When connected, lyrics and radio are still available.
+    </string>
+    <string name="morphe_music_download_method_help_device_files">
+        Saves audio in Music/RVX as files other players can open. The files remain if you uninstall Music.
+    </string>
+    <string name="morphe_music_download_method_help_delegated">
+        Uses YouTube Music or your configured external app. The Library Downloads card uses YouTube Music.
+    </string>
+    <string name="download_quality">Audio download quality</string>
+    <string name="download_quality_summary">
+        Applies to new Stream and Device files downloads. The highest available quality depends on the source.
+    </string>
+    <string name="morphe_music_download_quality_highest">Highest</string>
+    <string name="morphe_music_download_quality_high">High</string>
+    <string name="morphe_music_download_quality_normal">Normal</string>
+    <string name="morphe_music_download_quality_low">Low</string>
+    <string name="download_video_quality">Video download quality</string>
+    <string name="download_video_quality_summary">
+        Maximum picture quality for new Stream downloads of albums and playlists.
+    </string>
+    <string name="morphe_music_download_video_quality_low">Low (144p)</string>
+    <string name="morphe_music_download_video_quality_medium">Medium (360p)</string>
+    <string name="morphe_music_download_video_quality_medium_high">Medium high (480p)</string>
+    <string name="morphe_music_download_video_quality_high">High (720p)</string>
+    <string name="morphe_music_download_video_quality_full_hd">Full HD (1080p)</string>
+    <string name="downloaded_checkmarks">Downloaded checkmarks</string>
+    <string name="downloaded_checkmarks_summary">Marks songs, albums and playlists saved as streams.</string>
+    <string name="start_downloaded_in_audio">Start downloaded songs in audio mode</string>
+    <string name="start_downloaded_in_audio_summary">
+        Plays the saved audio copy first. You can still switch to the online video.
+    </string>
+    <string name="open_downloads">Open stream downloads</string>
+    <string name="open_downloads_summary">Opens the Downloads filter in your Library.</string>
+    <string name="export_device_files">Export device files</string>
+    <string name="export_device_files_summary">Copies saved files to a folder you choose.</string>
+    <string name="stream_downloads">Manage stream downloads</string>
+    <string name="stream_downloads_summary">Manage the copies saved for local playback.</string>
     <string name="morphe_music_in_app_downloads_user_dialog_message">"Songs and playlists are saved to Music/RVX and played by YouTube Music’s native local-file player. Allow audio access when Music asks\n\nDownloads (in Library or the account menu) opens the native device-files library. Choose Songs, Playlists, Albums or Artists there. Tracks keep their title, artist, album and cover. Downloaded songs that are in no playlist are listed in the “Not in a playlist” playlist. Existing in-app downloads are migrated without redownloading\n\nAudio files remain after uninstalling Music; playlist organization is app data. Turning this option off restores stock Downloads navigation. Premium downloads are never changed"</string>
     <string name="morphe_music_lyrics_about_summary">"Lyrics are matched by title and artist, unusual metadata may find nothing or the wrong version. Use refresh to switch versions. Providers marked * require a token. All enabled providers are not always requested in your order, but respond based on their speed.\n\nLyrics come from third-party services that are not affiliated with, sponsored, or endorsed by RVX. Each one is used as it is: the lyrics, their availability, and their licensing stay with those services and their licensors, and using them can be subject to their terms of service. What reaches an enabled service is only the lookup you asked for - the title, the artist, and, where that service needs it, the video ID. The optional AI endpoint and QuickLRC transcription run only after you configure them, and receive the lyrics text or the track\'s video URL"</string>
     <string name="morphe_music_lyrics_ai_config_api_token_label">"API key (optional)"</string>

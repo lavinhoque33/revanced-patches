@@ -405,8 +405,6 @@ Nota:
 • Para fazer com que o HDR reproduza, o vídeo HDR ainda usa o codec VP9"</string>
     <string name="disable_vp9_codec_summary_off">"O codec VP9 está ativado"</string>
     <string name="disable_vp9_codec_summary_on">"O codec VP9 está desativado\n\n• A resolução máxima é 1080p\n• A reprodução de vídeos usará mais dados na internet do que VP9\n• Para fazer com que o HDR reproduza, o vídeo HDR ainda usa o codec VP9"</string>
-    <string name="download_force4k">Forçar disponibilidade de download 4K</string>
-    <string name="download_force4k_summary">Oferece downloads em 1440p e 4K mesmo que o YouTube decida que este dispositivo não possa reproduzi-los</string>
     <string name="dual_captions_enabled">Legendas bilíngues</string>
     <string name="enable_compact_controls_overlay">Ativar sobreposição de controles compactos</string>
     <string name="enable_compact_controls_overlay_summary">A sobreposição de controles não preenche a tela inteira</string>
@@ -1958,8 +1956,6 @@ O Miniplayer pode ser arrastado para fora da tela para a esquerda ou direita"</s
     <string name="morphe_vot_voice_gender_female_multilingual">"Feminino multilíngue"</string>
     <string name="morphe_vot_voice_gender_male">"Masculino"</string>
     <string name="morphe_vot_voice_gender_male_multilingual">"Masculino multilíngue"</string>
-    <string name="native_downloads">"Downloads nativos"</string>
-    <string name="native_downloads_summary">"Salve vídeos e listas de reprodução usando os downloads do YouTube. Desative para usar o downloader configurado"</string>
     <string name="navigation_bar_animations">Ativar animações da barra de navegação</string>
     <string name="navigation_bar_animations_summary">Anima as transições ao alternar entre as abas</string>
     <string name="navigation_bar_glass">Ativar barra de navegação de vidro</string>

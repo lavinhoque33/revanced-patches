@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavinhoque33, 2026-12-04.
 
 package app.morphe.patches.youtube.utils.settings
 
@@ -78,6 +79,14 @@ object YouTubeSettingsPages {
     val customFilter = SettingsPage("revanced_preference_screen_custom_filter", YouTubeSettingsStrings.pageRevancedCustomFilterStringsTitle, parent = general, order = 3, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenCustomFilterSummary, icon = PreferenceIcons.icon("revanced_preference_screen_custom_filter"))
     val exploreMenu = SettingsPage("morphe_preference_screen_explore_menu", YouTubeSettingsStrings.pageMorpheExploreMenuScreenTitle, parent = general, order = 4, summary = YouTubeSettingsStrings.pageMorpheExploreMenuScreenSummary, icon = PreferenceIcons.icon("morphe_preference_screen_explore_menu"))
     val hookButtons = SettingsPage("revanced_preference_screen_hook_buttons", YouTubeSettingsStrings.pageRevancedPreferenceScreenHookButtonsTitle, parent = general, order = 5, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenHookButtonsSummary, icon = PreferenceIcons.icon("revanced_preference_screen_player_buttons"))
+    val offlineDownloadOptions = SettingsPage(
+        "revanced_preference_screen_offline_download_options",
+        YouTubeSettingsStrings.pageRevancedOfflineDownloadOptionsTitle,
+        parent = hookButtons,
+        order = 1,
+        summary = YouTubeSettingsStrings.pageRevancedOfflineDownloadOptionsSummary,
+        icon = PreferenceIcons.icon("revanced_in_app_downloader"),
+    )
     val navigationBar = SettingsPage("revanced_preference_screen_navigation_bar", YouTubeSettingsStrings.pageRevancedPreferenceScreenNavigationBarTitle, parent = general, order = 6, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenNavigationBarSummary, icon = PreferenceIcons.icon("revanced_preference_screen_navigation_bar"))
     val settingsMenu = SettingsPage("revanced_preference_screen_settings_menu", YouTubeSettingsStrings.pageRevancedPreferenceScreenSettingsMenuTitle, parent = general, order = 7, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenSettingsMenuSummary, icon = PreferenceIcons.icon("revanced_preference_screen_settings_menu"))
     val snackBar = SettingsPage("revanced_preference_screen_snack_bar", YouTubeSettingsStrings.pageRevancedPreferenceScreenSnackBarTitle, parent = general, order = 8, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenSnackBarSummary, icon = PreferenceIcons.icon("revanced_preference_screen_action_buttons"))
@@ -175,7 +184,73 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.postButtonsScreen, YouTubeSettingsStrings.sectionMorphePostButtonsScreenTitle, FeedSettings.postButtonsLayout, FeedVideoActionsSettings.postImageDownload, FeedSettings.hidePostLikeDislikeButtons, FeedSettings.hidePostDislikeButton, FeedSettings.hidePostCommentButton, FeedSettings.hidePostCommentsPreview, FeedSettings.hidePostShareButton),
     )
     val HOOK_DOWNLOAD_ACTIONS: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.hookButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenHookButtonsTitle, GeneralOverrideButtonsSettings.overridePlaylistDownloadButton, GeneralOverrideButtonsSettings.externalDownloaderPackageNamePlaylistDialog, GeneralOverrideButtonsSettings.overrideVideoDownloadButton, GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoDialog, GeneralOverrideButtonsSettings.overrideVideoDownloadButtonQueueManager, GeneralOverrideButtonsSettings.feedDownloadFlyoutButton, GeneralOverrideButtonsSettings.nativeDownloads, GeneralOverrideButtonsSettings.downloadForce4k, GeneralOverrideButtonsSettings.inAppDownloader, GeneralOverrideButtonsSettings.replaceDownloadsPage, GeneralOverrideButtonsSettings.openOfflineLibrary),
+        section(
+            YouTubeSettingsPages.hookButtons,
+            YouTubeSettingsStrings.sectionRevancedPreferenceScreenHookButtonsTitle,
+            GeneralOverrideButtonsSettings.overridePlaylistDownloadButton,
+            GeneralOverrideButtonsSettings.externalDownloaderPackageNamePlaylistDialog,
+            GeneralOverrideButtonsSettings.overrideVideoDownloadButton,
+            GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoDialog,
+            GeneralOverrideButtonsSettings.externalDownloaderQuickMenu,
+            GeneralOverrideButtonsSettings.overrideVideoDownloadButtonQueueManager,
+            GeneralOverrideButtonsSettings.feedDownloadFlyoutButton,
+            GeneralOverrideButtonsSettings.inAppDownloader,
+            GeneralOverrideButtonsSettings.replaceDownloadsPage,
+        ),
+    )
+    val OFFLINE_USE_YOUTUBE_PLAYER: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.hookButtons,
+            YouTubeSettingsStrings.sectionRevancedPreferenceScreenHookButtonsTitle,
+            GeneralOverrideButtonsSettings.offlineUseYoutubePlayer,
+        ),
+    )
+    val OFFLINE_DOWNLOAD_OPTIONS: Array<SettingsContribution> = arrayOf(
+        section(
+            YouTubeSettingsPages.offlineDownloadOptions,
+            YouTubeSettingsStrings.sectionRevancedOfflineCategoryFormats,
+            GeneralOverrideButtonsSettings.offlineCodecH264,
+            GeneralOverrideButtonsSettings.offlineCodecVp9,
+            GeneralOverrideButtonsSettings.offlineCodecAv1,
+            GeneralOverrideButtonsSettings.offlineAudioOpus,
+            GeneralOverrideButtonsSettings.offlineAudioAac,
+            GeneralOverrideButtonsSettings.offlineShowFormatIds,
+            GeneralOverrideButtonsSettings.offlineShowOptionIcons,
+        ),
+        section(
+            YouTubeSettingsPages.offlineDownloadOptions,
+            YouTubeSettingsStrings.sectionRevancedOfflineCategoryQuality,
+            GeneralOverrideButtonsSettings.offlineMinHeight,
+            GeneralOverrideButtonsSettings.offlineMaxHeight,
+        ),
+        section(
+            YouTubeSettingsPages.offlineDownloadOptions,
+            YouTubeSettingsStrings.sectionRevancedOfflineCategoryFolders,
+            GeneralOverrideButtonsSettings.offlineVideoFolder,
+            GeneralOverrideButtonsSettings.offlineAudioFolder,
+            GeneralOverrideButtonsSettings.offlineThumbnailFolder,
+        ),
+        section(
+            YouTubeSettingsPages.offlineDownloadOptions,
+            YouTubeSettingsStrings.sectionRevancedOfflineCategoryFileNames,
+            GeneralOverrideButtonsSettings.offlineFileNameVideoId,
+        ),
+        section(
+            YouTubeSettingsPages.offlineDownloadOptions,
+            YouTubeSettingsStrings.sectionRevancedOfflineCategoryThumbnails,
+            GeneralOverrideButtonsSettings.offlineSaveThumbnail,
+        ),
+        stored(
+            GeneralOverrideButtonsSettings.offlineLibrarySort,
+            GeneralOverrideButtonsSettings.offlineAspectMode,
+            GeneralOverrideButtonsSettings.offlineRemainingTime,
+            GeneralOverrideButtonsSettings.offlineSubtitlesInclude,
+            GeneralOverrideButtonsSettings.offlineSponsorblockInclude,
+            GeneralOverrideButtonsSettings.offlineVoiceOverInclude,
+            GeneralOverrideButtonsSettings.offlineSubtitlesLanguages,
+            GeneralOverrideButtonsSettings.offlineSubtitlesFormat,
+            GeneralOverrideButtonsSettings.offlineSubtitlesStyle,
+        ),
     )
     val SHOW_OFFLINE_LIBRARY_BUTTON: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.hookButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenHookButtonsTitle, GeneralOverrideButtonsSettings.showOfflineLibraryButton),
@@ -829,6 +904,8 @@ object YouTubeSettingsLayout {
         "SETTINGS: HIDE_SEARCH_ASK" to HIDE_SEARCH_ASK,
         "SETTINGS: HIDE_LAYOUT_COMPONENTS" to HIDE_LAYOUT_COMPONENTS,
         "SETTINGS: HOOK_DOWNLOAD_ACTIONS" to HOOK_DOWNLOAD_ACTIONS,
+        "SETTINGS: OFFLINE_DOWNLOAD_OPTIONS" to OFFLINE_DOWNLOAD_OPTIONS,
+        "SETTINGS: OFFLINE_USE_YOUTUBE_PLAYER" to OFFLINE_USE_YOUTUBE_PLAYER,
         "SETTINGS: SHOW_OFFLINE_LIBRARY_BUTTON" to SHOW_OFFLINE_LIBRARY_BUTTON,
         "SETTINGS: OVERRIDE_PLAY_NEXT_IN_QUEUE" to OVERRIDE_PLAY_NEXT_IN_QUEUE,
         "SETTINGS: OVERRIDE_YOUTUBE_MUSIC_BUTTONS" to OVERRIDE_YOUTUBE_MUSIC_BUTTONS,

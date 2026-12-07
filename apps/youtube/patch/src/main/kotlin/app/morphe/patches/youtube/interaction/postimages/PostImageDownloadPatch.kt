@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3966
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.interaction.postimages
@@ -10,7 +11,7 @@ package app.morphe.patches.youtube.interaction.postimages
 import app.morphe.extension.youtube.patches.bindings.PostImageDownloadPatch
 import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.morpheOrderPatch
-import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+import app.morphe.patches.youtube.general.downloads.videoFlyoutMenuHookPatch
 import app.morphe.patches.youtube.interaction.feedactions.FeedComponentHostTouchFingerprint
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
@@ -36,7 +37,7 @@ val postImageDownloadPatch = patch(DOWNLOAD_POST_IMAGES.title) {
         settingsPatch,
         elementProtoParserHookPatch,
         // Adds the item to the menu of the post.
-        downloadActionsPatch,
+        videoFlyoutMenuHookPatch,
         // Finds the root host of each post when it is laid out.
         feedVideoCardsHookPatch,
     )

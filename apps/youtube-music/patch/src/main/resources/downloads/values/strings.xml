@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="morphe_music_downloads_already_running">Download already in progress</string>
+    <string name="morphe_music_downloads_already_saved">Device file already saved</string>
+    <string name="morphe_music_downloads_complete">Device file saved</string>
+    <string name="morphe_music_downloads_failed_reason">Download failed: %s</string>
+    <string name="morphe_music_downloads_notification_channel">Audio downloads</string>
+    <string name="morphe_music_downloads_open_file">Open file</string>
+    <string name="morphe_music_downloads_progress">Downloading %s%%</string>
+    <string name="morphe_music_downloads_started">Download started</string>
+    <string name="morphe_music_downloads_stream_already_saved">Stream download already saved</string>
+    <string name="morphe_music_downloads_stream_complete">Stream download saved</string>
+    <string name="morphe_music_downloads_starting">Starting download…</string>
+    <string name="morphe_music_downloads_waiting_for_connection">Waiting for connection</string>
+    <string name="morphe_music_downloads_storage_permission">Allow storage access, then tap Download again</string>
+    <string name="morphe_music_downloads_unknown_track">Could not identify the track to download</string>
+    <string name="morphe_music_download_method_title">Download method</string>
+    <string name="morphe_music_download_method_entry_stream">Stream download (default)</string>
+    <string name="morphe_music_download_method_entry_device_files">Device files</string>
+    <string name="morphe_music_download_method_entry_delegated">YouTube Music / external app</string>
+    <string name="morphe_music_download_method_info">Info</string>
+    <string name="morphe_music_download_method_info_title">About download methods</string>
+    <string name="morphe_music_download_method_help_stream">Applies to songs, albums and playlists.
+        Saves private copies inside the app for online and offline playback, with green checks in Library, Downloads.
+        Single songs save audio; playlists and albums also save the video when one exists.
+        Other apps and Device files cannot see these copies. Radio and lyrics need internet.
+        Download again to remove a copy. Changing this never deletes saved downloads</string>
+    <string name="morphe_music_download_method_help_device_files">This is the older method.
+        Applies to songs, albums and playlists. Saves audio files in Music/RVX that Device files and other apps can see;
+        albums and playlists also create a Device files playlist. Library, Downloads opens the device files library.
+        Files do not get stream-download checkmarks. Changing this never deletes saved downloads</string>
+    <string name="morphe_music_download_method_help_delegated">Leaves all downloads to YouTube Music,
+        which normally needs Premium. The external overrides below can send single songs to your downloader app instead;
+        they do not send albums or playlists. This patch saves no new copies or files.
+        Changing this never deletes saved downloads</string>
+    <string name="morphe_music_open_downloads_title">Open stream downloads</string>
+    <string name="morphe_music_open_downloads_summary">
+        Opens Library, Downloads: the playlists, albums and No Playlist songs saved with Stream download, with or
+        without a connection
+    </string>
+    <string name="morphe_music_open_downloads_ready">
+        Offline ready: %1$s of %2$s. Songs that are not ready fill in while you are online
+    </string>
+    <string name="morphe_music_export_device_files_title">Export device files</string>
+    <string name="morphe_music_export_device_files_summary">
+        Copy a saved device file or playlist to a folder you choose
+    </string>
+    <string name="morphe_music_stream_downloads_title">Stream downloads</string>
+    <string name="morphe_music_stream_downloads_summary">
+        %1$s saved for local playback, %2$s MB. Tap to delete them
+    </string>
+    <string name="morphe_music_stream_downloads_count_song_one">1 song</string>
+    <string name="morphe_music_stream_downloads_count_songs">%d songs</string>
+    <string name="morphe_music_stream_downloads_count_copy_one">1 stream download</string>
+    <string name="morphe_music_stream_downloads_count_copies">%d stream downloads</string>
+    <string name="morphe_music_stream_downloads_count_video_one">1 video</string>
+    <string name="morphe_music_stream_downloads_count_videos">%d videos</string>
+    <string name="morphe_music_stream_downloads_count_and">%1$s and %2$s</string>
+    <string name="morphe_music_stream_downloads_none">No stream downloads saved</string>
+    <string name="morphe_music_stream_downloads_pending_summary">
+        No stream downloads saved yet. A download is running or waiting to resume. Tap to cancel it
+    </string>
+    <string name="morphe_music_stream_downloads_cancel_title">Cancel pending stream downloads?</string>
+    <string name="morphe_music_stream_downloads_cancel_message">
+        Stream downloads that are running or waiting to resume are canceled, and anything they saved so far is
+        deleted. Songs saved as device files in Music/RVX and Device files are not affected
+    </string>
+    <string name="morphe_music_stream_downloads_cancel_confirm">Stop downloads</string>
+    <string name="morphe_music_stream_downloads_canceled">Pending stream downloads canceled</string>
+    <string name="morphe_music_stream_downloads_delete_title">Delete all stream downloads</string>
+    <string name="morphe_music_stream_downloads_delete_message">
+        Delete %1$s (%2$s MB)? Songs saved as device files in Music/RVX and Device files are not affected
+    </string>
+    <string name="morphe_music_stream_downloads_deleted">Deleted %1$s</string>
+    <string name="morphe_music_download_item">Download</string>
+    <string name="morphe_music_remove_download">Remove download</string>
+    <string name="morphe_music_song_menu_needs_connection">
+        Song options have not been saved yet. Open this page with internet to load the regular song menu
+    </string>
+    <string name="morphe_music_remove_song_title">Remove this download?</string>
+    <string name="morphe_music_remove_song_message">
+        The saved stream copy of this song is deleted from the app. Songs saved as device files are not affected
+    </string>
+    <string name="morphe_music_remove_song_message_lists">
+        The saved stream copy of this song is deleted from the app. It also belongs to %s, which will lack it. Songs
+        saved as device files are not affected
+    </string>
+    <string name="morphe_music_remove_list_title">Remove this playlist download?</string>
+    <string name="morphe_music_remove_list_message">
+        The saved stream copies of this playlist or album are deleted from the app. Songs that another downloaded
+        playlist or album needs, or that you downloaded on their own, are kept. Songs saved as device files are not
+        affected
+    </string>
+    <string name="morphe_music_remove_song_done">Download removed</string>
+    <string name="morphe_music_remove_list_done">Playlist download removed: %s deleted</string>
+    <string name="morphe_music_remove_failed">Could not remove the download: %s</string>
+    <string name="morphe_music_offline_library_albums">Albums and playlists</string>
+    <string name="morphe_music_offline_library_untitled">Playlist</string>
+    <string name="morphe_music_downloads_no_playlist">No Playlist</string>
+    <string name="morphe_music_offline_library_song_one">1 song</string>
+    <string name="morphe_music_offline_library_songs_count">%d songs</string>
+    <string name="morphe_music_offline_library_not_enabled">
+        Offline downloads are not available in this app version
+    </string>
+    <string name="morphe_music_offline_library_not_ready">Could not start playback yet. Play any song first</string>
+    <string name="morphe_music_player_unavailable_offline">Unavailable offline</string>
+    <string name="morphe_music_not_in_playlist">Not in a playlist</string>
+    <string name="morphe_music_playlist_download_complete">Playlist ready in Device files: %s tracks</string>
+    <string name="morphe_music_playlist_download_complete_one">Playlist ready in Device files: 1 track</string>
+    <string name="morphe_music_playlist_download_failed">Playlist download failed: %s</string>
+    <string name="morphe_music_playlist_download_progress">Downloading track %1$s of %2$s</string>
+    <string name="morphe_music_playlist_download_connect">Connect to the internet to continue this download</string>
+    <string name="morphe_music_playlist_ready">%1$d of %2$d ready</string>
+    <string name="morphe_music_playlist_resume">%1$d of %2$d ready · Resume</string>
+    <string name="morphe_music_playlist_partial_failed">%1$d of %2$d ready (%3$d failed) · Resume</string>
+    <string name="morphe_music_downloads_pause">Pause</string>
+    <string name="morphe_music_downloads_resume">Resume</string>
+    <string name="morphe_music_downloads_paused">Download paused</string>
+    <string name="morphe_music_downloads_resume_wait">Wait a moment or check your connection</string>
+    <string name="morphe_music_playlist_download_started">Playlist download started</string>
+    <string name="morphe_music_playlist_stream_already_saved">Stream downloads already saved: %s</string>
+    <string name="morphe_music_playlist_stream_complete">Stream downloads saved: %s</string>
+    <string name="morphe_music_playlist_videos_failed">%s not saved</string>
+    <string name="morphe_music_playlist_video_progress">Saving video %1$s of %2$s</string>
+    <string name="morphe_music_playlist_unavailable_skipped">%s unavailable skipped</string>
+    <string name="morphe_music_playlist_count_track_one">1 track</string>
+    <string name="morphe_music_playlist_count_tracks">%d tracks</string>
+    <string name="morphe_music_playlist_count_list_one">1 downloaded playlist or album</string>
+    <string name="morphe_music_playlist_count_lists">%d downloaded playlists or albums</string>
+    <string name="morphe_music_playback_source_inspector_title">Playback source inspector</string>
+    <string name="morphe_music_playback_source_inspector_snapshot">
+        Snapshot from when you opened this dialog or last refreshed it.
+    </string>
+    <string name="morphe_music_playback_source_inspector_audio">Audio source: %1$s</string>
+    <string name="morphe_music_playback_source_inspector_video">Video source: %1$s</string>
+    <string name="morphe_music_playback_source_inspector_audio_format">Audio format: itag %1$d</string>
+    <string name="morphe_music_playback_source_inspector_video_format">Video format: itag %1$d</string>
+    <string name="morphe_music_playback_source_inspector_unconfirmed">Unconfirmed</string>
+    <string name="morphe_music_playback_source_inspector_cached_audio">Cached song audio</string>
+    <string name="morphe_music_playback_source_inspector_cached_video_audio">Audio from cached video</string>
+    <string name="morphe_music_playback_source_inspector_cached_video">Cached video</string>
+    <string name="morphe_music_playback_source_inspector_refresh">Refresh</string>
+    <string name="morphe_music_playback_source_inspector_close">Close</string>
+</resources>

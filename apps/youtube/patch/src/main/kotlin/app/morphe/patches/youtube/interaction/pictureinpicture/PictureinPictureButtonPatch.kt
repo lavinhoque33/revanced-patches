@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3397
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.interaction.pictureinpicture
@@ -10,7 +11,7 @@ package app.morphe.patches.youtube.interaction.pictureinpicture
 import app.morphe.extension.youtube.patches.bindings.PictureinPictureButtonPatch
 import app.morphe.extension.youtube.videoplayer.bindings.PictureinPictureButton
 import app.morphe.patches.shared.copyResources
-import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+import app.morphe.patches.youtube.general.downloads.videoFlyoutMenuHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.PICTURE_IN_PICTURE_BUTTON
@@ -60,7 +61,7 @@ val pictureinPictureButtonPatch = patch(PICTURE_IN_PICTURE_BUTTON.title) {
         sharedExtensionPatch,
         settingsPatch,
         playerControlsPatch,
-        downloadActionsPatch,
+        videoFlyoutMenuHookPatch,
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE)

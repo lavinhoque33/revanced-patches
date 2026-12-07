@@ -78,7 +78,9 @@
     <string name="discord_rich_presence">Discord Rich Presence</string>
     <string name="discord_rich_presence_description">Shows your Music track on Discord. Install builds only.</string>
     <string name="downloads">Downloads</string>
-    <string name="downloads_description">Adds support to download songs and playlists for offline playback in YouTube Music\'s own device files library and player</string>
+    <!-- Modified by lavinhoque33, 2026-12-04. -->
+    <string name="downloads_description">Saves songs, albums and playlists for offline playback in YouTube Music
+        or as device files. Also supports YouTube Music or an external downloader.</string>
     <string name="enable_debug_logging">Enable debug logging</string>
     <string name="enable_debug_logging_description">Adds an option for debugging</string>
     <string name="enable_landscape_mode">Enable landscape mode</string>

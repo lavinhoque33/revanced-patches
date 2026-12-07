@@ -25,18 +25,12 @@ import android.net.Uri;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 
-import app.morphe.extension.music.patches.DownloadsPatch;
 import app.morphe.extension.shared.patches.MediaHttpRequest;
 import app.morphe.extension.shared.patches.PatchStatus;
 import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import java.util.ArrayDeque;
-import java.lang.ref.WeakReference;
-import com.google.protobuf.MessageLite;
-import app.morphe.extension.shared.innertube.SavedVideo.SavedPlayerResponse;
-import app.morphe.extension.shared.innertube.SavedVideo.OfflineStateAction;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,7 +41,7 @@ import app.morphe.extension.shared.settings.AppLanguage;
 import app.morphe.extension.shared.spoof.requests.StreamOrDetailsDataRequest;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
-import app.morphe.extension.youtube.patches.InAppDownloadsPatch;
+import app.morphe.extension.youtube.patches.general.offline.OfflineStreamSource;
 import app.reseam.runtime.Export;
 
 @SuppressWarnings("unused")
@@ -326,74 +320,6 @@ public class SpoofVideoStreamsPatch {
         return !SPOOF_VIDEO_STREAMS || preferredClient.requireSABR;
     }
 
-    /** The summary of a row whose feature SABR playback lacks, saying so while it is in use. */
-
-    private static final ThreadLocal<Boolean> keepStreamsOnThread = ThreadLocal.withInitial(() -> false);
-
-    /**
-     * @param keepStreams If the streams of the player responses created on the current thread are not overridden.
-     */
-    @Export
-    public static void setKeepStreamsOnThread(boolean keepStreams) {
-        keepStreamsOnThread.set(keepStreams);
-    }
-
-    private record OfflineCheck(WeakReference<Object> playerProto, boolean offline) {}
-
-    /**
-     * Number of recently checked player responses to remember.
-     * Inline feed playback can check several responses before checking the first one again.
-     */
-    private static final int OFFLINE_CHECKS_TO_REMEMBER = 16;
-
-    /**
-     * Recently checked player responses and their results, newest first. The app can create the
-     * player response model again from a response that was already checked. Checking serializes
-     * the player response, which caches its size, and patch_setStreamingData then sets the player
-     * config of that same response. Serializing it again fails because the cached size no longer
-     * matches. Every response patch_setStreamingData changes was checked first, so it is in here.
-     */
-    private static final ArrayDeque<OfflineCheck> offlineChecks = new ArrayDeque<>(OFFLINE_CHECKS_TO_REMEMBER);
-
-    /**
-     * @return If the player response is of a video that is saved and can be played,
-     *         such as a video the app is saving. Its streams are the streams the app saves.
-     */
-    private static boolean isOfflinePlayerResponse(@NonNull String videoId, @Nullable Object playerProto) {
-        try {
-            if (!(playerProto instanceof MessageLite message)) {
-                return false;
-            }
-
-            synchronized (offlineChecks) {
-                for (OfflineCheck check : offlineChecks) {
-                    if (check.playerProto().get() == playerProto) {
-                        return check.offline();
-                    }
-                }
-            }
-
-            SavedPlayerResponse response = SavedPlayerResponse.parseFrom(message.toByteArray());
-            final boolean offline = response.hasOfflineState()
-                    && response.getOfflineState().getAction() == OfflineStateAction.OFFLINE_STATE_ACTION_OK;
-            if (response.hasOfflineState() && !offline) {
-                Logger.printDebug(() -> "Offline state action is not OK: "
-                        + response.getOfflineState().getActionValue() + " for: " + videoId);
-            }
-            synchronized (offlineChecks) {
-                offlineChecks.removeIf(check -> check.playerProto().get() == null);
-                if (offlineChecks.size() >= OFFLINE_CHECKS_TO_REMEMBER) {
-                    offlineChecks.removeLast();
-                }
-                offlineChecks.addFirst(new OfflineCheck(new WeakReference<>(playerProto), offline));
-            }
-            return offline;
-        } catch (Exception ex) {
-            Logger.printException(() -> "isOfflinePlayerResponse failure", ex);
-        }
-        return false;
-    }
-
     /**
      * Injection point.
      */
@@ -411,16 +337,18 @@ public class SpoofVideoStreamsPatch {
      */
     @Export
     public static void setStreamingData(Object streamingDataHolder, @Nullable Object videoDetails, Object playerResponse) {
-        if (!isSpoofingEnabled()) return;
+        if (!isSpoofingEnabled() && (IS_YOUTUBE_MUSIC || !OfflineStreamSource.isActive())) return;
         String videoId = StreamingDataFields.videoId(videoDetails);
         if (videoId == null) return;
 
-        byte[] streamingData = getStreamingData(videoId, playerResponse);
+        byte[] streamingData = getStreamingData(videoId);
         if (streamingData == null) return;
         Object spoofedStreamingData = StreamingDataFields.streamingData(
                 Objects.requireNonNull(StreamingDataFields.parsePlayerResponse(streamingData)));
         if (spoofedStreamingData == null) return;
         StreamingDataFields.setStreamingData(streamingDataHolder, spoofedStreamingData);
+        // The download supplies the media, but the stock response still owns playback config and details.
+        if (!IS_YOUTUBE_MUSIC && OfflineStreamSource.isServing(videoId)) return;
         long length = resolvePlaybackLength(videoId, 0);
         if (length > 0) setPlaybackLength(videoDetails, length);
 
@@ -463,6 +391,7 @@ public class SpoofVideoStreamsPatch {
      */
     @Export
     public static boolean disableSABR(@Nullable String videoId) {
+        if (!IS_YOUTUBE_MUSIC && videoId != null && OfflineStreamSource.isServing(videoId)) return true;
         if (!SPOOF_VIDEO_STREAMS) {
             return false;
         }
@@ -475,7 +404,8 @@ public class SpoofVideoStreamsPatch {
      * @return If SABR is turned off for the streams last given to the player.
      */
     public static boolean disableSABR() {
-        return SPOOF_VIDEO_STREAMS && !StreamOrDetailsDataRequest.getLastSpoofedClientUseSABR();
+        return (!IS_YOUTUBE_MUSIC && OfflineStreamSource.isServingAny())
+                || (SPOOF_VIDEO_STREAMS && !StreamOrDetailsDataRequest.getLastSpoofedClientUseSABR());
     }
 
     @Export
@@ -583,19 +513,13 @@ public class SpoofVideoStreamsPatch {
 
     @Nullable
     public static byte[] getStreamingData(String videoId) {
-        return getStreamingData(videoId, null);
-    }
-
-    @Nullable
-    public static byte[] getStreamingData(String videoId, @Nullable Object playerProto) {
+        if (!IS_YOUTUBE_MUSIC) {
+            byte[] local = OfflineStreamSource.streamingData(videoId);
+            if (local != null) return local;
+        }
         if (SPOOF_VIDEO_STREAMS) {
-            if (Boolean.TRUE.equals(keepStreamsOnThread.get())) {
-                Logger.printDebug(() -> "Keeping the streams of the player response: " + videoId);
-                return null;
-            }
-
-            if (isOfflinePlayerResponse(videoId, playerProto)) {
-                Logger.printDebug(() -> "Not overriding streaming data (saved offline video): " + videoId);
+            // Keep the app's response offline instead of waiting for a spoof request that cannot succeed.
+            if (!Utils.isInternetReachable()) {
                 StreamOrDetailsDataRequest.setPlayerClient(videoId, null);
                 return null;
             }
@@ -626,6 +550,7 @@ public class SpoofVideoStreamsPatch {
      */
     @Nullable
     public static byte[] getPlayerConfig(String videoId, @Nullable byte[] appPlayerConfig) {
+        if (!IS_YOUTUBE_MUSIC && OfflineStreamSource.isServing(videoId)) return null;
         if (SPOOF_VIDEO_STREAMS) {
             try {
                 StreamOrDetailsDataRequest request = StreamOrDetailsDataRequest.getStreamRequestForVideoId(videoId);
@@ -769,12 +694,7 @@ public class SpoofVideoStreamsPatch {
     @Export
     public static boolean isPlainStreamRequest(@Nullable String url) {
         try {
-            // Saved videos use plain streams of other clients, even if spoofing is off.
-            boolean inAppDownloads = IS_YOUTUBE_MUSIC
-                    ? DownloadsPatch.isEnabled()
-                    : InAppDownloadsPatch.isEnabled();
-            if ((!SPOOF_VIDEO_STREAMS && !inAppDownloads)
-                    || url == null || !url.contains(STREAM_URL_PATH)) {
+            if (!SPOOF_VIDEO_STREAMS || url == null || !url.contains(STREAM_URL_PATH)) {
                 return false;
             }
 

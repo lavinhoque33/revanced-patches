@@ -11,6 +11,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -41,26 +42,39 @@
  *    user interface (e.g., in an "About" or "Credits" section).
  */
 
+/*
+ * Portions of this file are ported from Morphe:
+ * Copyright 2026 Morphe.
+ * https://github.com/MorpheApp/morphe-patches
+ *
+ * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
+ */
+
 package app.morphe.patches.youtube.general.downloads
 
 import app.morphe.extension.youtube.patches.general.bindings.DownloadActionsPatch
 import app.morphe.extension.youtube.patches.general.bindings.NavigationButtonsPatch
+import app.morphe.extension.youtube.patches.general.offline.bindings.OfflinePcmPlayer
+import app.morphe.extension.youtube.patches.general.offline.bindings.OfflinePlayer
 import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineScreens
 import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineServiceHooks
 import app.morphe.extension.youtube.patches.utils.bindings.FlyoutUtils
-import app.morphe.extension.youtube.settings.GeneralOverrideButtonsSettings
 import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.addInMorpheOrder
+import app.morphe.patches.shared.bundledResource
 import app.morphe.patches.shared.exactFlags
+import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.litho.addLithoFilter
 import app.morphe.patches.shared.misc.fix.proto.ProtobufClassParseByteArrayFingerprint
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
+import app.morphe.patches.shared.misc.portableexport.portableExportResources
 import app.morphe.patches.shared.morpheOrderPatch
-import app.morphe.patches.youtube.general.downloads.native.nativeDownloadsPatch
+import app.morphe.patches.shared.settings.addValues
 import app.morphe.patches.youtube.utils.bottomsheet.bottomSheetFlyoutMenuPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.litho.lithoFilterPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.HOOK_DOWNLOAD_ACTIONS
+import app.morphe.patches.youtube.utils.patch.PatchList.SPOOF_VIDEO_STREAMS
 import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_05_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
@@ -70,8 +84,10 @@ import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.morphe.patches.youtube.utils.toolBarButtonFingerprint
 import app.morphe.patches.youtube.utils.toolbar.hookToolBar
 import app.morphe.patches.youtube.utils.toolbar.toolBarHookPatch
+import app.morphe.patches.youtube.video.information.hookPlayWhenReady
+import app.morphe.patches.youtube.video.information.videoInformationPatch
 import app.reseam.patch.CodeScope
-import app.reseam.patch.MethodTarget
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.PointMatch
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
@@ -88,12 +104,13 @@ import app.reseam.patch.dex.typeRef
 import app.reseam.patch.field
 import app.reseam.patch.fieldOfType
 import app.reseam.patch.klass
+import app.reseam.patch.invoke
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
-import app.reseam.patch.settings.onAction
+import app.reseam.patch.replace
 import app.reseam.patch.types.MethodRef
 
 private const val OFFLINE_PLAYLIST_ENDPOINT_OUTER_CLASS_DESCRIPTOR =
@@ -114,43 +131,13 @@ private val FeedPopupWindowFlyoutFingerprint = methods("FeedPopupWindowFlyoutFin
 
 private val rows = SettingsRows()
 
-@Suppress("unused")
-val downloadActionsPatch = patch(HOOK_DOWNLOAD_ACTIONS.title) {
-    description(HOOK_DOWNLOAD_ACTIONS.summary)
-    compatibleWith(COMPATIBILITY_YOUTUBE)
-
-    dependsOn(
-        morpheOrderPatch,
-        morpheOrderPatch,
-        nativeDownloadsPatch,
-        offlinePlayerHostPatch,
-        lithoFilterPatch,
-        sharedResourceIdPatch,
-        versionCheckPatch,
-        // Keep the bottom sheet 3-dots menu that the custom flyout items
-        // (Save to Watch later, download) are added to.
-        bottomSheetFlyoutMenuPatch,
-        // Downloads button in the "You" tab.
-        fixProtoLibraryPatch,
-        toolBarHookPatch,
-    )
-
-    settings(youtubeSettings) { rows.sections() }
+/** Track menu identity independently of which actions are selected. */
+internal val videoFlyoutMenuHookPatch = patch {
+    dependsOn(morpheOrderPatch, lithoFilterPatch, sharedResourceIdPatch, versionCheckPatch, bottomSheetFlyoutMenuPatch)
 
     execute {
-
         // Track the top-level player menu even when Hide player flyout menu is excluded.
         addLithoFilter("Lapp/morphe/extension/youtube/patches/components/PlayerFlyoutMenuFilter;")
-
-        // The modern endpoint handles download actions on 21.04+. Flyout hooks below are still
-        // required on modern targets because Save to Watch later uses the flyout lifecycle.
-        addInMorpheOrder(offlineVideoEndpointFingerprint, DownloadActionsPatch.inAppVideoDownloadButtonOnClick) {
-            offlineVideoEndpointFingerprint.before {
-                whenTrue(DownloadActionsPatch.inAppVideoDownloadButtonOnClick(param(0), param(1), param(2))) { returnVoid() }
-            }
-        }
-
-        // region patch Play next in queue flyout action
 
         val flyoutBufferClass = classTarget("FlyoutBufferClassFingerprint class") { FlyoutBufferClassFingerprint.method.classDef }
         val bufferField = flyoutBufferClass.fieldOfType("[B")
@@ -198,10 +185,6 @@ val downloadActionsPatch = patch(HOOK_DOWNLOAD_ACTIONS.title) {
             DownloadActionsPatch.extractFlyoutVideoId(capture("bufferObject"))
         }
 
-        FeedFlyoutButtonsInitializerFingerprintMatch10.captureArgumentAs("runnable", 1).before {
-            capture("runnable").assign(DownloadActionsPatch.replaceQueueButtonRunnable(capture("runnable")))
-        }
-
         val enumIntField = FeedFlyoutButtonsInitializerFingerprintMatch7.field("enumIntField")
         val enumMethod = FeedFlyoutButtonsInitializerFingerprintMatch8.callee("enumMethod")
         FeedFlyoutButtonsInitializerFingerprintMatch1.captureAs("enum").next {
@@ -210,20 +193,6 @@ val downloadActionsPatch = patch(HOOK_DOWNLOAD_ACTIONS.title) {
         }.captureArgumentAs("text", 0).before {
             val button = call(enumMethod, capture("enum").field(enumIntField))
             DownloadActionsPatch.setCurrentFlyoutButton(button, capture("text"))
-        }
-
-        // Removes the right-side native queue badge
-        FeedFlyoutButtonsInitializerFingerprint.points {
-            invoke(Opcode.INVOKE_DIRECT, Opcode.INVOKE_STATIC) { returns("Landroid/graphics/drawable/Drawable;") }
-            then { resultOf() }
-        }.all.lastOrNull()?.captureAs("badge")?.after {
-            capture("badge").assign(DownloadActionsPatch.hideQueueFlyoutBadge(capture("badge")))
-        }
-
-        if (!is_21_05_or_greater) {
-            FeedFlyoutButtonsInitializerOnItemClickFingerprint.before {
-                whenTrue(DownloadActionsPatch.replaceQueueOnItemClick(param(2))) { returnVoid() }
-            }
         }
 
         val feedBottomSheetFlyoutFingerprint =
@@ -248,242 +217,250 @@ val downloadActionsPatch = patch(HOOK_DOWNLOAD_ACTIONS.title) {
                 FlyoutUtils.setPopupWindowFlyout(capture("popupWindow"))
             }
         }
+    }
+}
 
-        // endregion
+@Suppress("unused")
+val downloadActionsPatch = patch(HOOK_DOWNLOAD_ACTIONS.title) {
+    description(HOOK_DOWNLOAD_ACTIONS.summary)
+    compatibleWith(COMPATIBILITY_YOUTUBE)
 
-        if (!is_21_04_or_greater) {
-            // region patch for hook download actions (playlist)
+    dependsOn(
+        morpheOrderPatch,
+        offlinePlayerHostPatch,
+        portableExportResources,
+        videoInformationPatch,
+        videoFlyoutMenuHookPatch,
+        fixProtoLibraryPatch,
+        toolBarHookPatch,
+    )
 
-            val onClickListenerClass = downloadPlaylistButtonOnClickFingerprintMatch0.previous {
-                opcode(Opcode.INVOKE_VIRTUAL_RANGE)
-                where { methodRef?.parameterTypes?.firstOrNull() == "Ljava/lang/String;" }
-            }.instruction.methodRef!!.returnType
+    settings(youtubeSettings) { rows.sections() }
 
-            klass(onClickListenerClass).method("onClick").point { invokeStatic { name("isEmpty") } }
-                .captureArgumentAs("playlistId", 0).before {
-                    capture("playlistId").assign(DownloadActionsPatch.inAppPlaylistDownloadButtonOnClick(capture("playlistId")))
-                }
-
-            if ("Ljava/lang/String;" in offlinePlaylistEndpointFingerprint.parameterTypes) {
-                offlinePlaylistEndpointFingerprint.before {
-                    whenTrue(DownloadActionsPatch.inAppPlaylistDownloadMenuOnClick(paramOfType("Ljava/lang/String;"))) { returnVoid() }
-                }
-            } else {
-                val playlistIdField = offlinePlaylistEndpointFingerprint.point {
-                    opcode(Opcode.IGET_OBJECT)
-                    field { owner(OFFLINE_PLAYLIST_ENDPOINT_OUTER_CLASS_DESCRIPTOR); type("Ljava/lang/String;") }
-                }.field("playlistIdField")
-
-                offlinePlaylistEndpointFingerprint.point { checkCast(OFFLINE_PLAYLIST_ENDPOINT_OUTER_CLASS_DESCRIPTOR) }
-                    .captureAs("endpoint").after {
-                        val playlistId = capture("endpoint").field(playlistIdField)
-                        whenTrue(DownloadActionsPatch.inAppPlaylistDownloadMenuOnClick(playlistId)) { returnVoid() }
-                    }
-            }
-
-            // endregion
-
-            // region patch for show the playlist download button
-
-            setPlaylistDownloadButtonVisibilityFingerprintMatch0.next { opcode(Opcode.IF_NEZ) }
-                .captureArgumentAs("visible", 0).before {
-                    capture("visible").assign(DownloadActionsPatch.overridePlaylistDownloadButtonVisibility(capture("visible")))
-                }
-
-            // endregion
+    execute {
+        DownloadActionsPatch.isPatchIncluded.target.replace { returnTrue() }
+        OfflinePlayer.createPlaybackEngine.target.replace {
+            returnValue(OfflinePcmPlayer.create(param(0), param(1), param(2)))
         }
+        // YouTube's main player does not request audio focus; notify the PCM player explicitly.
+        hookPlayWhenReady(OfflinePlayer.onMainPlayerPlayWhenReady)
 
-        // region built-in downloader and offline player
-
-        // Every hook is optional: a missing match only disables that part and is logged.
-        fun hookOptional(name: String, block: () -> Unit) {
-            runCatching(block).onFailure { log.warn("$name: ${it.message}") }
-        }
-
-        fun MethodTarget.superclass() = method.classDef.superclass!!
-
-        // BackgroundPlayerService is the only stock service with the mediaPlayback foreground
-        // type. Offline playback borrows it with its own intent actions.
-        hookOptional("BackgroundPlayerService.onCreate") {
-            // After the Hilt injection in the super call, before YouTube's own setup.
-            backgroundPlayerServiceOnCreateFingerprint.single().point { opcode(Opcode.INVOKE_SUPER) }.after {
-                whenTrue(OfflineServiceHooks.onPlaybackServiceCreate(thisObject)) { returnVoid() }
-            }
-        }
-        hookOptional("BackgroundPlayerService.onStartCommand") {
-            backgroundPlayerServiceOnStartCommandFingerprint.single().before {
-                whenTrue(OfflineServiceHooks.onPlaybackServiceStartCommand(thisObject, param(0), param(2))) {
-                    returnValue(int(2))
-                }
-            }
-        }
-        hookOptional("BackgroundPlayerService.onBind") {
-            backgroundPlayerServiceOnBindFingerprint.single().before { OfflineServiceHooks.onPlaybackServiceBind(thisObject) }
-        }
-        hookOptional("BackgroundPlayerService.onTaskRemoved") {
-            backgroundPlayerServiceOnTaskRemovedFingerprint.single().before {
-                whenTrue(OfflineServiceHooks.onPlaybackServiceTaskRemoved(thisObject)) { returnVoid() }
-            }
-        }
-        hookOptional("BackgroundPlayerService.onDestroy") {
-            val onDestroy = backgroundPlayerServiceOnDestroyFingerprint.single()
-            val superclass = onDestroy.superclass()
-            onDestroy.before {
-                whenTrue(OfflineServiceHooks.onPlaybackServiceDestroy(thisObject)) {
-                    thisObject.callSuper(superclass, "onDestroy", "()V")
+        addInMorpheOrder(offlineVideoEndpointFingerprint, DownloadActionsPatch.inAppVideoDownloadButtonOnClick) {
+            offlineVideoEndpointFingerprint.before {
+                whenTrue(DownloadActionsPatch.inAppVideoDownloadButtonOnClick(param(0), param(1), param(2))) {
                     returnVoid()
                 }
             }
         }
 
-        // OfflineKeepAliveService (dataSync foreground type) is only used by Premium downloads.
-        // The built-in downloader borrows it to keep the process alive while downloading.
-        hookOptional("OfflineKeepAliveService.onCreate") {
-            val onCreate = offlineKeepAliveServiceOnCreateFingerprint.single()
-            val serviceType = onCreate.owner
-            // Before startForegroundIfApplicable(), after the field injection.
-            onCreate.point {
-                invokeDirect { owner(serviceType); params() }
-                where { methodRef?.name != "<init>" }
-            }.before {
-                whenTrue(OfflineServiceHooks.onKeepAliveServiceCreate(thisObject)) { returnVoid() }
-            }
+        FeedFlyoutButtonsInitializerFingerprintMatch10.captureArgumentAs("runnable", 1).before {
+            capture("runnable").assign(DownloadActionsPatch.replaceQueueButtonRunnable(capture("runnable")))
         }
-        hookOptional("OfflineKeepAliveService.onStartCommand") {
-            offlineKeepAliveServiceOnStartCommandFingerprint.single().before {
-                whenTrue(OfflineServiceHooks.onKeepAliveServiceStartCommand(thisObject, param(0), param(2))) {
-                    returnValue(int(2))
-                }
-            }
+        // Removes the right-side native queue badge when the action is overridden.
+        FeedFlyoutButtonsInitializerFingerprint.points {
+            invoke(Opcode.INVOKE_DIRECT, Opcode.INVOKE_STATIC) { returns("Landroid/graphics/drawable/Drawable;") }
+            then { resultOf() }
+        }.all.lastOrNull()?.captureAs("badge")?.after {
+            capture("badge").assign(DownloadActionsPatch.hideQueueFlyoutBadge(capture("badge")))
         }
-        hookOptional("OfflineKeepAliveService.onDestroy") {
-            val onDestroy = offlineKeepAliveServiceOnDestroyFingerprint.all.singleOrNull()
-            if (onDestroy != null) {
-                val superclass = onDestroy.superclass()
-                onDestroy.before {
-                    whenTrue(OfflineServiceHooks.onKeepAliveServiceDestroy(thisObject)) {
-                        thisObject.callSuper(superclass, "onDestroy", "()V")
-                        returnVoid()
-                    }
-                }
-            } else {
-                // Some versions (21.13) do not override onDestroy. Nothing of YouTube's to skip.
-                val onCreate = offlineKeepAliveServiceOnCreateFingerprint.single()
-                val superclass = onCreate.superclass()
-                classTarget("OfflineKeepAliveService") { onCreate.method.classDef }
-                    .addMethod("onDestroy", "()V", AccessFlags.PUBLIC) {
-                        OfflineServiceHooks.onKeepAliveServiceDestroy(thisObject)
-                        thisObject.callSuper(superclass, "onDestroy", "()V")
-                        returnVoid()
-                    }
-            }
-        }
-        // Service.onTimeout exists since Android 15; older targets do not override it.
-        offlineKeepAliveServiceOnTimeoutFingerprint.all.singleOrNull()?.let { onTimeout ->
-            hookOptional("OfflineKeepAliveService.onTimeout") {
-                onTimeout.before {
-                    whenTrue(OfflineServiceHooks.onKeepAliveServiceTimeout(thisObject)) { returnVoid() }
-                }
+        if (!is_21_05_or_greater) {
+            FeedFlyoutButtonsInitializerOnItemClickFingerprint.before {
+                whenTrue(DownloadActionsPatch.replaceQueueOnItemClick(param(2))) { returnVoid() }
             }
         }
 
-        // Replace the Downloads page: cancel the navigation to "FEdownloads" in the browse
-        // command handler and open the offline library on top of the current page instead.
-        hookOptional("Browse endpoint command") {
-            val browseIdCheck = browseEndpointCommandFingerprintMatch0.next { invokeVirtual { name("equals") } }
-            val constant = browseEndpointCommandFingerprintMatch0.instruction.regA
-            val browseIdArgument = if (browseIdCheck.instruction.invokeRegisters!!.first() == constant) 1 else 0
-            browseIdCheck.captureArgumentAs("browseId", browseIdArgument).before {
-                whenTrue(OfflineScreens.openLibraryInsteadOfBrowse(capture("browseId"))) { returnVoid() }
+        hookPlaylistDownload()
+        hookDownloadKeepAlive()
+
+        // The Downloads page can be reached directly by a browse or as a command from the You tab.
+        val browseIdCheck = browseEndpointCommandFingerprintMatch0.next { invokeVirtual { name("equals") } }
+        val constant = browseEndpointCommandFingerprintMatch0.instruction.regA
+        val browseIdArgument = if (browseIdCheck.instruction.invokeRegisters!!.first() == constant) 1 else 0
+        browseIdCheck.captureArgumentAs("browseId", browseIdArgument).before {
+            whenTrue(OfflineScreens.openLibraryInsteadOfBrowse(capture("browseId"))) { returnVoid() }
+        }
+        addInMorpheOrder(commandResolverFingerprint, OfflineScreens.openLibraryInsteadOfCommand) {
+            commandResolverFingerprint.before {
+                whenTrue(OfflineScreens.openLibraryInsteadOfCommand(param(0))) { returnVoid() }
             }
         }
 
-        // the library row of the You tab opens the Downloads page
-        // with its own command, which never reaches the browse command handler above. The command
-        // resolver sees the commands of taps, links and rows, so both forms are replaced there; the
-        // browse hook above stays for handlers that are called without the resolver.
-        hookOptional("Command resolver") {
-            addInMorpheOrder(commandResolverFingerprint, OfflineScreens.openLibraryInsteadOfCommand) {
-                commandResolverFingerprint.before {
-                    whenTrue(OfflineScreens.openLibraryInsteadOfCommand(param(0))) { returnVoid() }
-                }
-            }
-        }
-
-        // endregion
-
-        // region Downloads button in the You tab
-
-        // Downloads button of the offline library in the You tab.
-        // The You tab builds its toolbar from page renderers in a loop that creates a menu item for each
-        // button (21.39.525: Lpvt;->aI(Ljava/util/List;...)). A copy of YouTube's own Settings button with
-        // the download icon is added after it, and its click opens the offline library.
-        val toolbarMenuItemClass = toolBarButtonFingerprint.owner
-        val isToolbarMenuItemFactory: MethodRef.() -> Boolean = {
-            returnType == toolbarMenuItemClass && parameterTypes.size == 4 && parameterTypes[2] == "Ljava/util/List;"
-        }
-        val addsMenuItem: PointMatch.() -> Unit = {
-            invokeVirtual { paramCount(1) }
-            argument(1) { resultOf(toolbarMenuItemClass) }
-        }
-        val youTabButtonMethods = methods("You tab toolbar builders") {
-            param(0, "Ljava/util/List;")
-            calls { returns(toolbarMenuItemClass); hasParam("Ljava/util/List;") }
-            callsMethod(isToolbarMenuItemFactory)
-        }
-        val factoryCalls = youTabButtonMethods.points {
-            invokeVirtual()
-            where { methodRef?.isToolbarMenuItemFactory() == true }
-        }.all
-        // The menu item is added to the list builder right after it is created,
-        // then the loop continues with the next button.
-        val loopSites = youTabButtonMethods.points {
-            invokeVirtual()
-            where { methodRef?.isToolbarMenuItemFactory() == true }
-            then { opcode(Opcode.MOVE_RESULT_OBJECT) }
-            then(block = addsMenuItem)
-            then { opcode(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32) }
-        }.all
-
-        val youTabButtonHooked = factoryCalls.isNotEmpty() && factoryCalls.size == loopSites.size
-        if (youTabButtonHooked) {
-            factoryCalls.forEach { factoryCall ->
-                val factoryReference = factoryCall.instruction.methodRef!!
-                val rendererClass = factoryReference.parameterTypes[1]
-                val factory = factoryCall
-                    .captureArgumentAs("toolbar", 0)
-                    .captureArgumentAs("context", 1)
-                    .captureArgumentAs("renderer", 2)
-                    .captureArgumentAs("extra", 4)
-                factory.before { NavigationButtonsPatch.prepareToolbarDownloadsButton(capture("renderer")) }
-
-                val add = factory.next {
-                    resultOf()
-                    then(block = addsMenuItem)
-                }
-                val addReference = add.instruction.methodRef!!
-                add.captureArgumentAs("builder", 0).after {
-                    addDownloadsButton(rendererClass, factoryReference, addReference)
-                }
-            }
-            hookToolBar(NavigationButtonsPatch.setToolbarDownloadsOnClickListener)
-        } else {
-            log.warn("\"Downloads button in You tab\" is not supported in this version. Use YouTube 21.39.525.")
-        }
-
-        // endregion
-
+        val youTabButtonHooked = hookYouTabDownloadsButton()
         rows.addPreference(
             listOfNotNull(
                 "SETTINGS: HOOK_DOWNLOAD_ACTIONS",
+                "SETTINGS: OFFLINE_DOWNLOAD_OPTIONS",
                 "SETTINGS: OVERRIDE_PLAY_NEXT_IN_QUEUE",
-                // the setting is not shown when it has no effect.
                 "SETTINGS: SHOW_OFFLINE_LIBRARY_BUTTON".takeIf { youTabButtonHooked },
             ).toTypedArray()
         )
-        onAction(GeneralOverrideButtonsSettings.openOfflineLibrary) { OfflineScreens.openLibrary(activity) }
+
+        addValues(bundledResource("youtube/downloads", "strings.xml").inputStream())
+        resources.copyResources("youtube/swipecontrols", "drawable", "revanced_ic_sc_brightness_auto.xml")
         HOOK_DOWNLOAD_ACTIONS.markIncluded()
     }
+
+    afterDependents { installStockWatchPreference() }
+}
+
+private fun PatchRuntime.installStockWatchPreference() {
+    // Spoof is optional, so wait until all selected patches have executed to consult its run-scoped status.
+    if (!SPOOF_VIDEO_STREAMS.included || !installOfflineStockWatch()) return
+    rows.addPreference(arrayOf("SETTINGS: OFFLINE_USE_YOUTUBE_PLAYER"))
+    youtubeSettings.register(downloadActionsPatch, rows.sections())
+}
+
+private fun PatchRuntime.hookPlaylistDownload() {
+    if (!is_21_04_or_greater) {
+        // Before 21.04 the playlist header constructs a separate click listener.
+        val onClickListenerClass = downloadPlaylistButtonOnClickFingerprintMatch0.previous {
+            opcode(Opcode.INVOKE_VIRTUAL_RANGE)
+            where { methodRef?.parameterTypes?.firstOrNull() == "Ljava/lang/String;" }
+        }.instruction.methodRef!!.returnType
+
+        klass(onClickListenerClass).method("onClick").point { invokeStatic { name("isEmpty") } }
+            .captureArgumentAs("playlistId", 0, "Ljava/lang/String;").before {
+                val id = capture("playlistId")
+                id.assign(DownloadActionsPatch.inAppPlaylistDownloadButtonOnClick(id))
+            }
+    }
+
+    // Newer playlist commands carry the id directly; older handlers can decode it from the endpoint.
+    if ("Ljava/lang/String;" in offlinePlaylistEndpointFingerprint.parameterTypes) {
+        offlinePlaylistEndpointFingerprint.before {
+            whenTrue(DownloadActionsPatch.inAppPlaylistDownloadMenuOnClick(paramOfType("Ljava/lang/String;"))) {
+                returnVoid()
+            }
+        }
+    } else {
+        check(!is_21_04_or_greater) {
+            "YouTube ${manifest.versionName}: the 21.04+ playlist download command has no String playlist id"
+        }
+        val playlistIdField = offlinePlaylistEndpointFingerprint.point {
+            opcode(Opcode.IGET_OBJECT)
+            field { owner(OFFLINE_PLAYLIST_ENDPOINT_OUTER_CLASS_DESCRIPTOR); type("Ljava/lang/String;") }
+        }.field("playlistIdField")
+
+        offlinePlaylistEndpointFingerprint.point { checkCast(OFFLINE_PLAYLIST_ENDPOINT_OUTER_CLASS_DESCRIPTOR) }
+            .captureAs("endpoint").after {
+                val playlistId = capture("endpoint").field(playlistIdField)
+                whenTrue(DownloadActionsPatch.inAppPlaylistDownloadMenuOnClick(playlistId)) { returnVoid() }
+            }
+    }
+
+    setPlaylistDownloadButtonVisibilityFingerprintMatch0.captureAs("visible").after {
+        val visible = capture("visible")
+        visible.assign(DownloadActionsPatch.overridePlaylistDownloadButtonVisibility(visible))
+    }
+}
+
+private fun PatchRuntime.hookDownloadKeepAlive() {
+    // Only fork acquisition actions claim this stock dataSync service.
+    val onCreate = offlineKeepAliveServiceOnCreateFingerprint.single()
+    val service = klass(onCreate.owner)
+    val superclass = requireNotNull(onCreate.method.classDef.superclass)
+    onCreate.point {
+        invokeDirect { owner(service.descriptor); params() }
+        where { methodRef?.name != "<init>" }
+    }.before {
+        whenTrue(OfflineServiceHooks.onKeepAliveServiceCreate(thisObject)) { returnVoid() }
+    }
+    offlineKeepAliveServiceOnStartCommandFingerprint.single().before {
+        whenTrue(OfflineServiceHooks.onKeepAliveServiceStartCommand(thisObject, param(0), param(2))) {
+            returnValue(int(START_NOT_STICKY))
+        }
+    }
+
+    if (offlineKeepAliveServiceOnDestroyFingerprint.all.isEmpty()) {
+        // 21.13.164 inherits onDestroy. Preserve the inherited lifecycle.
+        check(superclass == "Landroid/app/Service;") {
+            "YouTube ${manifest.versionName}: dataSync service teardown changed ($superclass)"
+        }
+        service.addMethod("onDestroy", "()V", AccessFlags.PUBLIC) {
+            OfflineServiceHooks.onKeepAliveServiceDestroy(thisObject)
+            thisObject.callSuper(superclass, "onDestroy", "()V")
+            returnVoid()
+        }
+    } else {
+        offlineKeepAliveServiceOnDestroyFingerprint.single().before {
+            whenTrue(OfflineServiceHooks.onKeepAliveServiceDestroy(thisObject)) {
+                thisObject.callSuper(superclass, "onDestroy", "()V")
+                returnVoid()
+            }
+        }
+    }
+
+    if (offlineKeepAliveServiceOnTimeoutFingerprint.all.isEmpty()) {
+        // 20.05.46 predates Service.onTimeout(int, int). The platform's default is a no-op.
+        check(superclass == "Landroid/app/Service;") {
+            "YouTube ${manifest.versionName}: dataSync service timeout inheritance changed ($superclass)"
+        }
+        service.addMethod("onTimeout", "(II)V", AccessFlags.PUBLIC) {
+            OfflineServiceHooks.onKeepAliveServiceTimeout(thisObject)
+            returnVoid()
+        }
+    } else {
+        offlineKeepAliveServiceOnTimeoutFingerprint.single().before {
+            whenTrue(OfflineServiceHooks.onKeepAliveServiceTimeout(thisObject)) { returnVoid() }
+        }
+    }
+}
+
+private fun PatchRuntime.hookYouTabDownloadsButton(): Boolean {
+    // The You tab builds its toolbar from page renderers in a loop (21.39.525: Lpvt;->aI).
+    // Add a copy of YouTube's Settings button with the download icon and our library click action.
+    val toolbarMenuItemClass = toolBarButtonFingerprint.owner
+    val isToolbarMenuItemFactory: MethodRef.() -> Boolean = {
+        returnType == toolbarMenuItemClass && parameterTypes.size == 4 && parameterTypes[2] == "Ljava/util/List;"
+    }
+    val addsMenuItem: PointMatch.() -> Unit = {
+        invokeVirtual { paramCount(1) }
+        argument(1) { resultOf(toolbarMenuItemClass) }
+    }
+    val builders = methods("You tab toolbar builders") {
+        param(0, "Ljava/util/List;")
+        calls { returns(toolbarMenuItemClass); hasParam("Ljava/util/List;") }
+        callsMethod(isToolbarMenuItemFactory)
+    }
+    val factoryCalls = builders.points {
+        invokeVirtual()
+        where { methodRef?.isToolbarMenuItemFactory() == true }
+    }.all
+    val loopSites = builders.points {
+        invokeVirtual()
+        where { methodRef?.isToolbarMenuItemFactory() == true }
+        then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+        then(block = addsMenuItem)
+        then { opcode(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32) }
+    }.all
+    if (factoryCalls.isEmpty() || factoryCalls.size != loopSites.size) {
+        log.warn(
+            "YouTube ${manifest.versionName}: Downloads toolbar unavailable " +
+                "(${factoryCalls.size} menu factories, ${loopSites.size} append-loop sites).",
+        )
+        return false
+    }
+    factoryCalls.forEach { factoryCall ->
+        val factoryReference = factoryCall.instruction.methodRef!!
+        val rendererClass = factoryReference.parameterTypes[1]
+        val factory = factoryCall
+            .captureArgumentAs("toolbar", 0)
+            .captureArgumentAs("context", 1)
+            .captureArgumentAs("renderer", 2)
+            .captureArgumentAs("extra", 4)
+        factory.before { NavigationButtonsPatch.prepareToolbarDownloadsButton(capture("renderer")) }
+
+        val add = factory.next {
+            resultOf()
+            then(block = addsMenuItem)
+        }
+        val addReference = add.instruction.methodRef!!
+        add.captureArgumentAs("builder", 0).after {
+            addDownloadsButton(rendererClass, factoryReference, addReference)
+        }
+    }
+    hookToolBar(NavigationButtonsPatch.setToolbarDownloadsOnClickListener)
+    return true
 }
 
 /** Adds YouTube's Settings button, rebuilt with the download icon, as the next menu item of the You tab toolbar. */

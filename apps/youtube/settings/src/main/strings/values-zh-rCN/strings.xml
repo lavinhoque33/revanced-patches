@@ -379,8 +379,6 @@
 要获取 HDR 播放，HDR 视频仍使用VP9 编解码器"</string>
     <string name="disable_vp9_codec_summary_off">"VP9 编解码器已启用"</string>
     <string name="disable_vp9_codec_summary_on">"VP9 编解码器已禁用\n\n• 最大分辨率是 1080p\n• 视频播放将使用比 VP9 更多的网络数据\n要获取 HDR 播放，HDR 视频仍使用VP9 编解码器"</string>
-    <string name="download_force4k">强制 4K 下载可用性</string>
-    <string name="download_force4k_summary">即使 YouTube 认为此设备无法播放，仍提供 1440p 和 4K 下载</string>
     <string name="dual_captions_enabled">双语字幕</string>
     <string name="enable_compact_controls_overlay">启用紧凑的播放器布局叠加层</string>
     <string name="enable_compact_controls_overlay_summary">紧凑的播放器布局已启用</string>

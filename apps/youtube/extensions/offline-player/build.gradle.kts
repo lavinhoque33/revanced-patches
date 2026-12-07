@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04.
 // Copyright (C) 2026 lavinhoque33
 // Licensed under the GNU General Public License v3.0.
 // Written by lavinhoque33, 2026-11-24.
@@ -44,7 +45,7 @@ dependencies {
     // The consumer must gate playback to API 26+, the fork's minimum for these library APIs.
     compileOnly("androidx.annotation:annotation:1.11.0")
     compileOnly(project(path = ":shared:common", configuration = "offlinePlaybackAbi"))
-    testRuntimeOnly(project(path = ":shared:common", configuration = "offlinePlaybackAbi"))
+    testImplementation(project(path = ":shared:common", configuration = "offlinePlaybackAbi"))
     // Guava's compile-time annotations aren't part of the relocated runtime. Let R8 resolve them.
     compileOnly("com.google.code.findbugs:jsr305:3.0.2")
     compileOnly("org.checkerframework:checker-qual:3.43.0")

@@ -6,8 +6,12 @@ import app.morphe.extension.music.patches.actionbar.bindings.ActionBarPatch
 import app.morphe.extension.music.patches.bindings.CrossfadeManager
 import app.morphe.extension.music.patches.bindings.ForceOriginalAudioPatch as MusicForceOriginalAudioPatch
 import app.morphe.extension.music.patches.bindings.MusicGlassMiniplayer
+import app.morphe.extension.music.patches.bindings.PlaylistTrackTapPatch
 import app.morphe.extension.music.patches.discordrpc.bindings.DiscordRpcPatch
+import app.morphe.extension.music.patches.downloads.bindings.AudioFirst
 import app.morphe.extension.music.patches.downloads.bindings.LocalDownloadManager
+import app.morphe.extension.music.patches.downloads.bindings.OfflineReplayHooks
+import app.morphe.extension.music.patches.downloads.bindings.PlaylistSync
 import app.morphe.extension.music.patches.flyout.bindings.FlyoutPatch
 import app.morphe.extension.music.patches.general.bindings.ForcePortraitOrientationPatch
 import app.morphe.extension.music.patches.jam.bindings.JamUI
@@ -29,7 +33,6 @@ import app.morphe.extension.youtube.patches.bindings.CopyTextPatch
 import app.morphe.extension.youtube.patches.bindings.FeedVideoActionsPatch
 import app.morphe.extension.youtube.patches.bindings.ForceOriginalAudioPatch as YouTubeForceOriginalAudioPatch
 import app.morphe.extension.youtube.patches.bindings.FullscreenVideoScalePatch
-import app.morphe.extension.youtube.patches.bindings.InAppDownloadsPatch
 import app.morphe.extension.youtube.patches.bindings.OpenChannelOfLiveAvatarPatch
 import app.morphe.extension.youtube.patches.bindings.PlaylistPatch
 import app.morphe.extension.youtube.patches.bindings.PostImageDownloadPatch
@@ -95,13 +98,14 @@ private val placedOrder = listOf(
     InitializationPatch.onCreate,
     ForcePortraitOrientationPatch.setRequestedOrientation,
     JamUI.install,
+    OfflineReplayHooks.warmPlayback,
+    PlaylistSync.install,
     AutoCaptionsPatch.videoInformationLoaded,
     AutoCaptionsPatch.setCaptionsButtonStatus,
     PreferredCaptionLanguagePatch.videoInformationLoaded,
     TranslationPlaybackController.nativeVideoLoaded,
     VideoInformation.setChannelId,
     OfflineScreens.openLibraryInsteadOfCommand,
-    InAppDownloadsPatch.replaceDownloadActionCommand,
     DownloadActionsPatch.inAppVideoDownloadButtonOnClick,
     PlaylistPatch.onComponentHostTouch,
     FeedVideoActionsPatch.onComponentHostTouch,
@@ -112,6 +116,8 @@ private val placedOrder = listOf(
     ShortsPatch.openShortInRegularPlayer,
     FlyoutPatch.commandResolverOnClick,
     ActionBarPatch.inAppDownloadButtonOnClick,
+    AudioFirst.overrideCommand,
+    PlaylistTrackTapPatch.overrideCommand,
     SponsorBlockViewController.initialize,
     AmbientLightController.initialize,
     CommentsFilter.hideInComments,

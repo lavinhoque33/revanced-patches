@@ -66,7 +66,6 @@ import java.util.Locale;
 import java.util.Map;
 
 import app.morphe.extension.shared.utils.Logger;
-import app.morphe.extension.youtube.patches.InAppDownloadsPatch;
 import app.morphe.extension.youtube.patches.AddToQueuePatch;
 import app.morphe.extension.youtube.patches.utils.FlyoutUtils;
 import app.morphe.extension.youtube.patches.utils.PlaylistPatch;
@@ -75,6 +74,15 @@ import app.reseam.runtime.Export;
 
 @SuppressWarnings("unused")
 public final class DownloadActionsPatch {
+    @Export
+    public static boolean isPatchIncluded() {
+        return false;
+    }
+
+    public static boolean isBuiltInDownloaderEnabled() {
+        return isPatchIncluded() && GeneralOverrideButtonsSettings.inAppDownloader.getValue();
+    }
+
 
     /**
      * Interface added to YouTube's flyout protocol-buffer holder during patching.
@@ -218,6 +226,8 @@ public final class DownloadActionsPatch {
     public static void extractFlyoutVideoId(@Nullable Object bufferObject) {
         try {
             FlyoutUtils.setVideoMarkedAsShorts(null);
+            visibleFlyoutButtons.clear();
+            currentFlyoutButtonIndex = 0;
             FlyoutUtils.resetSaveButton();
             flyoutBuffer = null;
             flyoutVideoId = "";
@@ -228,7 +238,6 @@ public final class DownloadActionsPatch {
                 String videoId = videoIdInterface.patch_getVideoId();
                 if (videoId != null) {
                     flyoutVideoId = videoId;
-                    visibleFlyoutButtons.clear();
                     Logger.printDebug(() -> "Found flyout videoId: " + videoId);
                 }
                 return;
@@ -238,7 +247,6 @@ public final class DownloadActionsPatch {
                 return;
             }
 
-            visibleFlyoutButtons.clear();
             byte[] flyoutBuffer = bufferInterface.patch_getBuffer();
             if (flyoutBuffer == null) {
                 return;
@@ -517,14 +525,13 @@ public final class DownloadActionsPatch {
      * Appears to always be called from the main thread.
      */
     @Export
-    public static boolean inAppVideoDownloadButtonOnClick(@Nullable Map<Object, Object> map, Object offlineVideoEndpointOuterClass,
+    public static boolean inAppVideoDownloadButtonOnClick(@Nullable Map<Object, Object> map,
+                                                          Object offlineVideoEndpointOuterClass,
                                                           @Nullable String videoId) {
         try {
-            // the built-in downloader replaces the native
-            // (Premium) downloader on its own, without the external-downloader override.
-            if (!InAppDownloadsPatch.isEnabled() && (OVERRIDE_VIDEO_DOWNLOAD_BUTTON || GeneralOverrideButtonsSettings.inAppDownloader.getValue())
-                    && StringUtils.isNotEmpty(videoId)) {
-                if (OVERRIDE_VIDEO_DOWNLOAD_BUTTON_QUEUE_MANAGER) {
+            boolean builtIn = isBuiltInDownloaderEnabled();
+            if ((builtIn || OVERRIDE_VIDEO_DOWNLOAD_BUTTON) && StringUtils.isNotEmpty(videoId)) {
+                if (!builtIn && OVERRIDE_VIDEO_DOWNLOAD_BUTTON_QUEUE_MANAGER) {
                     PlaylistPatch.prepareDialogBuilder(videoId);
                 } else {
                     launchVideoExternalDownloader(videoId);
@@ -548,7 +555,8 @@ public final class DownloadActionsPatch {
     @Export
     public static String inAppPlaylistDownloadButtonOnClick(String playlistId) {
         try {
-            if (!InAppDownloadsPatch.isEnabled() && OVERRIDE_PLAYLIST_DOWNLOAD_BUTTON && StringUtils.isNotEmpty(playlistId)) {
+            if ((isBuiltInDownloaderEnabled() || OVERRIDE_PLAYLIST_DOWNLOAD_BUTTON)
+                    && StringUtils.isNotEmpty(playlistId)) {
                 launchPlaylistExternalDownloader(playlistId);
                 return "";
             }
@@ -568,7 +576,8 @@ public final class DownloadActionsPatch {
     @Export
     public static boolean inAppPlaylistDownloadMenuOnClick(String playlistId) {
         try {
-            if (!InAppDownloadsPatch.isEnabled() && OVERRIDE_PLAYLIST_DOWNLOAD_BUTTON && StringUtils.isNotEmpty(playlistId)) {
+            if ((isBuiltInDownloaderEnabled() || OVERRIDE_PLAYLIST_DOWNLOAD_BUTTON)
+                    && StringUtils.isNotEmpty(playlistId)) {
                 launchPlaylistExternalDownloader(playlistId);
                 return true;
             }
@@ -583,7 +592,7 @@ public final class DownloadActionsPatch {
      */
     @Export
     public static boolean overridePlaylistDownloadButtonVisibility(boolean original) {
-        return OVERRIDE_PLAYLIST_DOWNLOAD_BUTTON || original;
+        return isBuiltInDownloaderEnabled() || OVERRIDE_PLAYLIST_DOWNLOAD_BUTTON || original;
     }
 
 }

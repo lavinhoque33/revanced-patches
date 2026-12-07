@@ -381,8 +381,6 @@
 • Για την αναπαραγωγή βίντεο τύπου HDR, ο κωδικοποιητής VP9 εξακολουθεί να χρησιμοποιείται"</string>
     <string name="disable_vp9_codec_summary_off">"Ο κωδικοποιητής VP9 είναι ενεργοποιημένος"</string>
     <string name="disable_vp9_codec_summary_on">"Ο κωδικοποιητής VP9 είναι απενεργοποιημένος\n\n• Η μέγιστη ανάλυση είναι 1080p\n• Η αναπαραγωγή βίντεο θα χρησιμοποιεί περισσότερα δεδομένα Internet από τον VP9\n• Για την αναπαραγωγή βίντεο τύπου HDR, ο κωδικοποιητής VP9 εξακολουθεί να χρησιμοποιείται"</string>
-    <string name="download_force4k">Επιβολή διαθεσιμότητας λήψης 4K</string>
-    <string name="download_force4k_summary">Προσφέρει λήψεις 1440p και 4K ακόμα και αν το YouTube αποφασίσει ότι αυτή η συσκευή δεν μπορεί να τις αναπαράγει</string>
     <string name="dual_captions_enabled">Δίγλωσσοι υπότιτλοι</string>
     <string name="enable_compact_controls_overlay">Στοιχεία ελέγχου μικρότερου στυλ</string>
     <string name="enable_compact_controls_overlay_summary">Τα στοιχεία ελέγχου μικρότερου στυλ είναι ενεργοποιημένα</string>

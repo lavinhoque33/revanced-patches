@@ -406,8 +406,6 @@ Nota:
 • Para obtener reproducción HDR, el vídeo HDR sigue utilizando el códec VP9"</string>
     <string name="disable_vp9_codec_summary_off">"El códec VP9 está activado"</string>
     <string name="disable_vp9_codec_summary_on">"El códec VP9 está desactivado\n\n• La resolución máxima es 1080p\n• La reproducción de vídeo utilizará más datos de Internet que VP9\n• Para obtener reproducción HDR, el vídeo HDR sigue utilizando el códec VP9"</string>
-    <string name="download_force4k">Forzar disponibilidad de descarga 4K</string>
-    <string name="download_force4k_summary">Ofrece descargas en 1440p y 4K incluso si YouTube decide que este dispositivo no puede reproducirlas</string>
     <string name="dual_captions_enabled">Subtítulos bilingües</string>
     <string name="enable_compact_controls_overlay">Activar superposición compacta de controles</string>
     <string name="enable_compact_controls_overlay_summary">La superposición de controles no ocupa la pantalla completa</string>
@@ -1972,8 +1970,6 @@ Para solucionar esto, activa \'Suplantar transmisiones de video\' y cambia \'Cli
     <string name="morphe_vot_voice_gender_female_multilingual">"Multilingüe femenino"</string>
     <string name="morphe_vot_voice_gender_male">"Masculino"</string>
     <string name="morphe_vot_voice_gender_male_multilingual">"Multilingüe masculino"</string>
-    <string name="native_downloads">Descargas nativas</string>
-    <string name="native_downloads_summary">Guarda vídeos y listas de reproducción usando las descargas de YouTube. Desactiva para usar el descargador configurado</string>
     <string name="navigation_bar_animations">Activar animaciones de barra de navegación</string>
     <string name="navigation_bar_animations_summary">Anima las transiciones al cambiar entre pestañas</string>
     <string name="navigation_bar_glass">Activar barra de navegación de cristal</string>

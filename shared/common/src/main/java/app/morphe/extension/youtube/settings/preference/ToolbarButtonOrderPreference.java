@@ -40,6 +40,7 @@ import java.util.List;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.general.DownloadActionsPatch;
 import app.morphe.extension.youtube.patches.general.ToolbarButton;
 import app.morphe.extension.youtube.patches.general.ToolbarButtonOrder;
 import app.morphe.extension.youtube.patches.general.ToolbarButtonOrderPatch;
@@ -173,7 +174,8 @@ public final class ToolbarButtonOrderPreference {
             case GHOST -> !(GhostPlayPatch.isEnabled() && GhostSettings.ghostPlayToolbarButton.getValue());
             case SEARCH -> GeneralToolbarSettings.hideToolbarSearchButton.getValue();
             case SETTINGS -> false;
-            case DOWNLOADS -> !(GeneralOverrideButtonsSettings.inAppDownloader.getValue() && GeneralOverrideButtonsSettings.showOfflineLibraryButton.getValue());
+            case DOWNLOADS -> !DownloadActionsPatch.isBuiltInDownloaderEnabled()
+                    || !GeneralOverrideButtonsSettings.showOfflineLibraryButton.getValue();
         };
     }
 

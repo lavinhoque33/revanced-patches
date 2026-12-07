@@ -43,7 +43,6 @@ internal fun reactLikeRvxRows() {
     }
     onChange(ReturnYouTubeDislikeSettings.rydDislikePercentage) { ReturnYouTubeDislike.clearAllUICaches() }
     onChange(ReturnYouTubeDislikeSettings.rydCompactLayout) { ReturnYouTubeDislike.clearAllUICaches() }
-    onChange(MiscellaneousSettings.inAppDownloads) { ConfirmChanges.inAppDownloads(activity, previous) }
     onChange(YouTubeSharedSettings.potokenProvider) { ConfirmChanges.potokenProvider(activity, previous) }
     onChange(YouTubeSharedSettings.spoofVideoStreams) { ConfirmChanges.spoofVideoStreams(activity, previous) }
     onChange(GeneralSettings.spoofAppVersion) { ConfirmChanges.spoofAppVersion(activity, previous) }

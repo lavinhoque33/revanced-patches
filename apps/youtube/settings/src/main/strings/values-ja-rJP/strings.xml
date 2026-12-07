@@ -409,8 +409,6 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
 ・HDR 動画では引き続き VP9 コーデックが使用されます。"</string>
     <string name="disable_vp9_codec_summary_off">"VP9 コーデックを無効にします。\n\n注意: \n・最大解像度は 1080p です。\n・動画を再生する際には VP9 コーデックよりも多くの通信量を消費します。\n・HDR 動画では引き続き VP9 コーデックが使用されます。"</string>
     <string name="disable_vp9_codec_summary_on">"VP9 コーデックを無効にします。\n\n注意:\n・最大解像度は 1080p です。\n・動画を再生する際には VP9 コーデックよりも多くの通信量を消費します。\n・HDR 動画では引き続き VP9 コーデックが使用されます。"</string>
-    <string name="download_force4k">"4K ダウンロードを強制的に有効化"</string>
-    <string name="download_force4k_summary">"YouTube がこのデバイスでは再生できないと判断した場合でも、1440p や 4K の動画をダウンロードできるようにします。これらの動画は YouTube 内では映像が表示されずに再生される場合がありますが、デバイスにエクスポートできます。"</string>
     <string name="dual_captions_enabled">"2 言語字幕"</string>
     <string name="enable_compact_controls_overlay">コンパクトなコントロールオーバーレイを有効化</string>
     <string name="enable_compact_controls_overlay_summary">コントロールのオーバーレイを全画面に表示せず、コンパクトに表示します。</string>
@@ -2079,8 +2077,6 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="morphe_vot_voice_gender_female_multilingual">女性 (多言語)</string>
     <string name="morphe_vot_voice_gender_male">男性</string>
     <string name="morphe_vot_voice_gender_male_multilingual">男性 (多言語)</string>
-    <string name="native_downloads">"YouTube 標準のダウンロード機能"</string>
-    <string name="native_downloads_summary">"YouTube 標準のダウンロード機能を使用して、動画や再生リストを保存します。設定済みのダウンローダーを使用するには、この設定をオフにしてください。"</string>
     <string name="navigation_bar_animations">ナビゲーションバーのアニメーションを有効化</string>
     <string name="navigation_bar_animations_summary">タブを切り替える際のアニメーションを有効にします。</string>
     <string name="navigation_bar_glass">"ガラス風ナビゲーションバーを有効化"</string>

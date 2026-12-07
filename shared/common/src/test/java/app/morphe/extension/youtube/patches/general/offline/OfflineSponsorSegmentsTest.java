@@ -5,8 +5,9 @@
  * https://github.com/anddea/revanced-patches
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-11-05.
  * Written by lavinhoque33, 2026-11-05.
+ * Modified by lavinhoque33, 2026-12-04
  */
 package app.morphe.extension.youtube.patches.general.offline;
 

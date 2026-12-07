@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-04
+// Modified by lavinhoque33, 2026-12-04.
 
 plugins {
     id("com.google.protobuf") version "0.10.1"
@@ -36,6 +36,11 @@ dependencies {
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     testImplementation("org.json:json:20240303")
     testImplementation("org.nanohttpd:nanohttpd:2.3.1")
+}
+
+tasks.withType<Test>().configureEach {
+    // Robolectric's ParcelFileDescriptor close path accesses the JDK's FileDescriptor.
+    jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED")
 }
 
 protobuf {

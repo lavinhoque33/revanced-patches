@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04.
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
@@ -7,6 +8,7 @@
 package app.morphe.extension.youtube.patches.general.offline;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.nio.ByteBuffer;
@@ -15,13 +17,17 @@ import java.nio.ByteOrder;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import rvx.offline.pcm.androidx.media3.common.C;
+import rvx.offline.pcm.androidx.media3.common.Format;
+import rvx.offline.pcm.androidx.media3.common.MimeTypes;
 import rvx.offline.pcm.androidx.media3.common.PlaybackParameters;
 import rvx.offline.pcm.androidx.media3.common.audio.AudioProcessor;
 import rvx.offline.pcm.androidx.media3.common.audio.SonicAudioProcessor;
-import rvx.offline.pcm.androidx.media3.exoplayer.audio.DefaultAudioSink;
+import rvx.offline.pcm.androidx.media3.exoplayer.audio.AudioOffloadSupport;
+import rvx.offline.pcm.androidx.media3.exoplayer.audio.AudioSink;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, manifest = Config.NONE)
@@ -32,15 +38,26 @@ public class OfflinePcmRateTest {
 
     @Test
     public void softwareSinkDoesNotClampCustomRatesOrChangePitch() {
-        DefaultAudioSink sink = new DefaultAudioSink.Builder()
-                .setEnableAudioOutputPlaybackParameters(false)
-                .build();
+        AudioSink sink = OfflinePcmPlayer.createPcmAudioSink(RuntimeEnvironment.getApplication());
 
         for (float rate : RATES) {
             sink.setPlaybackParameters(new PlaybackParameters(rate, 1f));
             assertEquals(rate, sink.getPlaybackParameters().speed, 0f);
             assertEquals(1f, sink.getPlaybackParameters().pitch, 0f);
         }
+    }
+
+    @Test
+    public void compressedTracksMustBeDecodedRatherThanSentToAudioTrack() {
+        AudioSink sink = OfflinePcmPlayer.createPcmAudioSink(RuntimeEnvironment.getApplication());
+        Format aac = new Format.Builder()
+                .setSampleMimeType(MimeTypes.AUDIO_AAC)
+                .setSampleRate(SAMPLE_RATE)
+                .setChannelCount(2)
+                .build();
+
+        assertFalse(sink.supportsFormat(aac));
+        assertEquals(AudioOffloadSupport.DEFAULT_UNSUPPORTED, sink.getFormatOffloadSupport(aac));
     }
 
     @Test

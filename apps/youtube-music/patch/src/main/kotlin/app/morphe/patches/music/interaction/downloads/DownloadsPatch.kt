@@ -5,42 +5,50 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.music.interaction.downloads
 
+import app.morphe.extension.music.patches.downloads.bindings.DownloadSettingsActions
 import app.morphe.extension.music.patches.downloads.bindings.LocalDownloadManager
 import app.morphe.extension.music.patches.downloads.bindings.NativeDownloads
-import app.morphe.extension.music.patches.downloads.bindings.NativeDownloadsBridge
 import app.morphe.extension.music.patches.downloads.bindings.NativePlaylistStore
-import app.morphe.extension.music.patches.flyout.bindings.FlyoutPatch
+import app.morphe.extension.music.patches.downloads.bindings.OfflineReplayHooks
+import app.morphe.extension.music.patches.downloads.bindings.PlaylistSync
+import app.morphe.extension.music.patches.downloads.bindings.StreamSwap
+import app.morphe.extension.music.settings.MiscellaneousSettings
 import app.morphe.patches.music.actionbar.components.actionBarComponentsPatch
 import app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch
+import app.morphe.patches.music.utils.fix.streamingdata.spoofStreamingDataPatch
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
-import app.morphe.patches.music.utils.litho.lithoFilterPatch
+import app.morphe.patches.music.utils.mainactivity.mainActivityResolvePatch
 import app.morphe.patches.music.utils.patch.PatchList.DOWNLOADS
 import app.morphe.patches.music.utils.playservice.is_7_25_or_greater
+import app.morphe.patches.music.utils.playservice.versionCheckPatch
 import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
-import app.morphe.patches.shared.copyResources
-import app.morphe.patches.shared.litho.addLithoFilter
+import app.morphe.patches.shared.bundledResource
+import app.morphe.patches.shared.mainactivity.injectOnCreateMethodCall
+import app.morphe.patches.shared.misc.portableexport.portableExportResources
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.misc.media.MediaSessionSetMetadataFingerprintMatch0
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
 import app.morphe.patches.shared.misc.request.authHeadersPatch
 import app.morphe.patches.shared.morpheOrderPatch
-import app.morphe.patches.shared.textcomponent.hookSpannableStringResult
-import app.morphe.patches.shared.textcomponent.textComponentPatch
+import app.morphe.patches.shared.settings.addValues
 import app.reseam.patch.Type
 import app.reseam.patch.addMethod
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.invokeRegisters
 import app.reseam.patch.dex.literal
 import app.reseam.patch.dex.methodRef
@@ -54,16 +62,14 @@ import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methodTarget
 import app.reseam.patch.patch
-import app.reseam.patch.point
 import app.reseam.patch.points
+import app.reseam.patch.settings.onAction
+import app.reseam.patch.settings.onEnabled
 import app.reseam.patch.types.Instruction
 
-private const val EXTENSION_PROTOCOL_BUFFER_INTERFACE =
-    $$"Lapp/morphe/extension/music/patches/flyout/FlyoutPatch$ProtocolBufferFieldInterface;"
-
-private const val DOWNLOADS_PATH = "Lapp/morphe/extension/music/patches/downloads"
-private const val NATIVE_COMMAND = $$"$$DOWNLOADS_PATH/NativeDownloads$Command;"
-private const val PLAYLIST_DATABASE = $$"$$DOWNLOADS_PATH/NativePlaylistStore$Database;"
+private const val NATIVE_COMMAND = $$"$${DOWNLOADS_PACKAGE}NativeDownloads$Command;"
+private const val PLAYLIST_DATABASE = $$"$${DOWNLOADS_PACKAGE}NativePlaylistStore$Database;"
+private const val OFFLINE_DISPATCHER = $$"$${DOWNLOADS_PACKAGE}OfflineReplay$Dispatcher;"
 private const val FUTURE = "Ljava/util/concurrent/Future;"
 private const val NATIVE_FUTURE = "Lcom/google/common/util/concurrent/ListenableFuture;"
 
@@ -88,15 +94,17 @@ private val rows = SettingsRows()
 val downloadsPatch = patch(DOWNLOADS.title) {
     description(DOWNLOADS.summary)
     dependsOn(
-        nativeDownloadsPatch,
+        versionCheckPatch,
         actionBarComponentsPatch,
         authHeadersPatch,
-        lithoFilterPatch,
-        textComponentPatch,
+        mainActivityResolvePatch,
+        portableExportResources,
         fixProtoLibraryPatch,
         flyoutMenuComponentsPatch,
         settingsPatch,
-        sharedExtensionPatch,        morpheOrderPatch,
+        sharedExtensionPatch,
+        spoofStreamingDataPatch,
+        morpheOrderPatch,
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
@@ -104,41 +112,81 @@ val downloadsPatch = patch(DOWNLOADS.title) {
     settings(musicSettings) { rows.sections() }
 
     execute {
-        resources.copyResources("downloads", "drawable", "morphe_music_downloaded_mark.xml")
-        listOf(
-            "morphe_music_in_app_downloads",
-            "morphe_music_native_downloads",
-            "morphe_music_downloads_mark",
-        ).forEach { rows.addSwitchPreference(CategoryType.MISC, it) }
-        DOWNLOADS.markIncluded()
-
         if (!is_7_25_or_greater) {
             log.warn("\"Downloads\" is not supported in this version. Use YouTube Music v7.25 or later.")
             return@execute
         }
+        addValues(bundledResource("downloads", "values/strings.xml").inputStream())
 
         MediaSessionSetMetadataFingerprintMatch0.hookMediaSessionArgument(LocalDownloadManager.onSetMetadata)
 
-        // reparse with the generated registry so browse endpoint extensions survive.
+        val stream = manifest.versionName in STREAM_DOWNLOAD_VERSIONS
+        val settings = MiscellaneousSettings
+        onAction(settings.downloadMethodSelector) { DownloadSettingsActions.selectMethod(activity) }
+        onAction(settings.exportDeviceFiles) { DownloadSettingsActions.exportDeviceFiles(activity) }
+        onEnabled(settings.downloadQuality) { returnValue(DownloadSettingsActions.keepsDownloads()) }
+        if (stream) {
+            onAction(settings.openDownloads) { DownloadSettingsActions.openDownloads(activity) }
+            onAction(settings.streamDownloads) { DownloadSettingsActions.streamDownloads(activity) }
+            onEnabled(settings.downloadVideoQuality) { returnValue(DownloadSettingsActions.isStream()) }
+        }
+
+        val method = settings.downloadMethod
+        rows.store(
+            if (stream) method else method.copy(default = "DEVICE_FILES", choices = method.choices.drop(1)),
+            settings.downloadMethodMigrated,
+            settings.downloadsSort,
+        )
+        rows.show(CategoryType.MISC, settings.downloadMethodSelector)
+        rows.show(CategoryType.MISC, settings.downloadQuality)
+        rows.show(CategoryType.MISC, settings.exportDeviceFiles)
+        if (stream) {
+            listOf(settings.downloadVideoQuality, settings.downloadedCheckmarks, settings.startDownloadedInAudio,
+                settings.openDownloads, settings.streamDownloads).forEach { rows.show(CategoryType.MISC, it) }
+        } else {
+            log.info("Downloads: device files and YouTube Music / external app only on ${manifest.versionName}.")
+        }
+
         val resolver = nativeDownloadsCommandResolverFingerprint
         val commandType = resolver.parameterTypes[1]
         val command = klass(commandType)
+        val defaultCommand = downloadProtoDefault(commandType)
+        val installLibraryChips = prepareDeviceLibraryChips()
+        val installMenuItem = prepareDownloadMenuItem()
+        val keepAlive = prepareDownloadKeepAlive()
+        val playback = if (stream) prepareStreamSwap() else null
+        val replay = playback?.let { prepareOfflineReplay(commandType, it.factory) }
+        val chip = if (stream) prepareDownloadsChip() else null
+        val detail = if (stream) prepareSavedDetails() else null
+        val restore = if (stream) prepareLibraryRestore(commandType) else null
+        val markers = if (stream) prepareDownloadedMarkers() else null
+        val seek = if (stream) prepareDownloadedSeek() else null
+        val songVideo = if (stream) prepareDownloadedSongVideo(commandType) else null
+        val savedMenus = if (stream) prepareSavedSongMenus(commandType) else null
+
         command.classDef.addInterface(NATIVE_COMMAND)
-        val defaultCommand = command.classDef.staticFields.single { it.fieldType == commandType }
-        command.addMethod("rvxWithBytes", "([B)Ljava/lang/Object;", AccessFlags.PUBLIC) {
-            returnValue(NativeDownloadsBridge.parseMessage(staticField(defaultCommand.ref), param(0)))
+        command.addMethod("rvxWithBytes", "([B)$DOWNLOAD_OBJECT", AccessFlags.PUBLIC) {
+            returnValue(parseDownloadProto(defaultCommand, param(0)))
         }
 
         // hook the dispatcher that calls tryResolve, before it picks a resolver.
         // Signed-in resolvers are bound to the command they were selected for, so rewriting inside tryResolve is too late.
         // The context map is passed because signed-in header Download buttons carry the playlist only in its endpoint tag.
-        method("nativeDownloadsCommandDispatcher") {
+        val dispatcher = method("nativeDownloadsCommandDispatcher") {
             inClass(classTarget("nativeDownloadsCommandResolverFingerprint class") { resolver.method.classDef })
             returns("V")
             params(commandType, "Ljava/util/Map;")
             calls(resolver)
-        }.before {
-            val rewritten = NativeDownloads.rewriteCommand(param(0), param(1))
+        }
+        klass(dispatcher.owner).let { owner ->
+            owner.classDef.addInterface(OFFLINE_DISPATCHER)
+            owner.addMethod("rvxDispatch", "($DOWNLOAD_OBJECT$DOWNLOAD_MAP)V") {
+                thisObject.call(dispatcher, param(0).cast(commandType), param(1))
+                returnVoid()
+            }
+        }
+        dispatcher.before {
+            val rewritten = NativeDownloads.rewriteCommand(thisObject, param(0), param(1))
             whenNull(rewritten) { returnVoid() }
             param(0).assign(rewritten.cast(commandType))
         }
@@ -199,29 +247,36 @@ val downloadsPatch = patch(DOWNLOADS.title) {
         constructor.points { opcode(Opcode.RETURN_VOID) }.all.last()
             .before { NativePlaylistStore.onDatabase(thisObject) }
 
-        // Once the style runs are applied, so the downloaded mark does not shift them.
-        hookSpannableStringResult(FlyoutPatch.onDownloadedTextLoaded)
-        addLithoFilter("Lapp/morphe/extension/music/patches/components/DownloadedMarkFilter;")
-
-        // The rows of the playlists, of Liked music and of the song results are native views,
-        // bound by two presenters. One binds the renderer of the row, the other a wrapper of it.
-        val wrapperType = TwoColumnItemWrapperBindFingerprint.owner
-        val rendererField = TwoColumnItemWrapperBindFingerprintMatch1.field()
-        // The renderer is read as a buffer, like the commands.
-        klass(rendererField.type).classDef.addInterface(EXTENSION_PROTOCOL_BUFFER_INTERFACE)
-
-        TwoColumnItemPresenterConstructorFingerprintMatch2.forEach {
-            val presenterType = method.owner
-            val detailsField = field()
-
-            twoColumnItemBindFingerprintMatch1(presenterType).before {
-                val renderer = if (presenterType == wrapperType) {
-                    param(1).cast(rendererField.owner).field(rendererField)
-                } else {
-                    param(1)
-                }
-                FlyoutPatch.onTwoColumnItemBound(thisObject.field(detailsField), renderer)
+        keepAlive?.invoke()
+        installLibraryChips()
+        installMenuItem()
+        NativeDownloads.supported.target.alwaysReturn(true)
+        if (playback != null) {
+            checkNotNull(replay).invoke()
+            checkNotNull(chip).invoke()
+            checkNotNull(detail).invoke()
+            restore?.invoke()
+            markers?.invoke()
+            songVideo?.invoke()
+            savedMenus?.invoke()
+            seek?.invoke()
+            playback.install()
+            StreamSwap.supported.target.alwaysReturn(true)
+            OfflineReplayHooks.localDetailSupported.target.alwaysReturn(true)
+            OfflineReplayHooks.supported.target.alwaysReturn(true)
+            injectOnCreateMethodCall(OfflineReplayHooks.warmPlayback)
+            injectOnCreateMethodCall(PlaylistSync.install)
+            if (manifest.versionName !in setOf("8.12.54", "8.28.54")) {
+                PlaylistSync.syncSupported.target.alwaysReturn(true)
             }
         }
+        DOWNLOADS.markIncluded()
+    }
+
+    afterDependents {
+        if (manifest.versionName !in STREAM_DOWNLOAD_VERSIONS) return@afterDependents
+        // Discover the stock queue and player boundaries after Jam, Smart Shuffle and FIFO install their hooks.
+        installOfflineQueueActions(nativeDownloadsCommandResolverFingerprint.parameterTypes[1])
+        prepareOfflinePlayerActions().invoke()
     }
 }

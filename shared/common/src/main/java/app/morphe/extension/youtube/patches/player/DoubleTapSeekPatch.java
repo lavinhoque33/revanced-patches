@@ -19,6 +19,17 @@ public final class DoubleTapSeekPatch {
     private DoubleTapSeekPatch() {
     }
 
+    public static int getOfflineSeconds(boolean forward) {
+        int configured = forward ? SettingValues.intValue(PlayerSettings.doubleTapSeekForward)
+                : SettingValues.intValue(PlayerSettings.doubleTapSeekBackward);
+        return offlineSeconds(forward, configured);
+    }
+
+    public static int offlineSeconds(boolean forward, int configured) {
+        int override = signedOverrideSeconds(forward, configured);
+        return override != 0 ? override : forward ? 10 : -10;
+    }
+
     /** Injection point: signed seconds, or zero to keep the original YouTube duration object. */
     @Export
     public static long getOverrideSeconds(int direction) {

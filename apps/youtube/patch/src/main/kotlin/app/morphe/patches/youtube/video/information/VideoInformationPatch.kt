@@ -40,6 +40,7 @@
  *    derived from this material must maintain a visible credit or
  *    acknowledgment to the original author(s) within the application's
  *    user interface (e.g., in an "About" or "Credits" section).
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.video.information
@@ -48,6 +49,7 @@ import app.morphe.extension.shared.patches.bindings.AutoCaptionsPatch
 import app.morphe.extension.youtube.ambientlight.bindings.AmbientLightController
 import app.morphe.extension.youtube.patches.bindings.PreferredCaptionLanguagePatch
 import app.morphe.extension.youtube.patches.components.bindings.ShortsCustomActionsFilter
+import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineStreamSource
 import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayPatch
 import app.morphe.extension.youtube.patches.misc.bindings.BackgroundPlaybackPatch
 import app.morphe.extension.youtube.patches.overlaybutton.bindings.LoopSegmentButton
@@ -839,6 +841,7 @@ private val videoTimeHooks = RunList<ExtMethod>()
 
 private val videoTimeHookOrder = listOf(
     VideoInformation.setVideoTime,
+    OfflineStreamSource.onPlayerTime,
     AmbientLightController.setVideoTime,
     LoopSegmentButton.videoTimeChanged,
     RememberLivestreamPositionPatch.videoTimeChanged,

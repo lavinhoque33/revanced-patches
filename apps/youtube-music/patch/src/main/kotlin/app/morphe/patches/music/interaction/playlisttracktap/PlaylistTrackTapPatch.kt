@@ -17,6 +17,8 @@ import app.morphe.patches.music.utils.playservice.versionCheckPatch
 import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
+import app.morphe.patches.shared.addInMorpheOrder
+import app.morphe.patches.shared.morpheOrderPatch
 import app.reseam.patch.CodeScope
 import app.reseam.patch.addMethod
 import app.reseam.patch.before
@@ -40,7 +42,7 @@ private val rows = SettingsRows()
 val playlistTrackTapPatch = patch(MusicPatchStrings.playlistTrackTapAction) {
     description(MusicPatchStrings.playlistTrackTapActionDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
-    dependsOn(sharedExtensionPatch, versionCheckPatch)
+    dependsOn(sharedExtensionPatch, versionCheckPatch, morpheOrderPatch)
     settings(musicSettings) { rows.sections() }
 
     execute {
@@ -127,8 +129,11 @@ val playlistTrackTapPatch = patch(MusicPatchStrings.playlistTrackTapAction) {
             edited.callVirtual(set.definingClass, set.name, set.proto, staticField(addExtension), endpoint)
             returnValue(edited.callVirtual(builderType, "build", "()$message"))
         }
-        CommandResolverFingerprint.before {
-            param(0).assign(PlaylistTrackTapPatch.overrideCommand(param(0)).cast(commandDefault.fieldType))
+        val commandResolver = CommandResolverFingerprint
+        addInMorpheOrder(commandResolver, PlaylistTrackTapPatch.overrideCommand) {
+            commandResolver.before {
+                param(0).assign(PlaylistTrackTapPatch.overrideCommand(param(0)).cast(commandDefault.fieldType))
+            }
         }
         rows.show(CategoryType.PLAYER, PlayerSettings.playlistTrackTapAction)
     }

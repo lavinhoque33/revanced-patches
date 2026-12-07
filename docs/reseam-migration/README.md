@@ -536,6 +536,192 @@ Every stage ends with:
 - patch runs on all supported versions (Music 6.20.51 forced where supported);
 - an emulator or Moto round for the features in that stage.
 
+## Stage 6 scope — downloads
+
+Base: `1a6f3775f1e1c91967e1af5d5e20b9eea5f79c19` on `fork/exp/reseam`. Behavior reference: fork Morphe
+`33bce57f803eb61b8cd871d8ff5e19629cbbb1f6`. Replace both legacy stacks, not just their settings. Use the
+existing Reseam settings, app hosts, and optional YouTube player packaging; do not merge the production branch.
+
+| Slice | Deliverable |
+| --- | --- |
+| Music routing and storage | One compact global selector: Stream download (default), Device files, or YouTube Music / external app. Port the actual song, album and playlist actions, quality controls, storage, export and deletion. Device files and private stream copies retain separate ownership. Delegated mode keeps the Downloads card on YouTube Music's native path. |
+| Music offline playback and Library | Port StreamSwap, OfflineReplay and the native queue/Library hooks. Keep Downloads a chip in the Library; keep stream-copy playlists in Library → Playlists and group loose downloads under **No Playlist** in the download flow. Online chip rows open the normal playlist. Restart restores the Library, not the chip, with working Back. Restore stream-copy badges on the header and track rows (including album rows), not device-file marks. |
+| YouTube actions and playback | Port built-in/external actions, including playlist, feed and cold-first Shorts; resolve both sides of the 21.04 playlist hook split. Wire the existing optional PCM DEX into the real download player's factory. Keep offline Library and resume, the separate online watch route for eligible local video, captions, offline SponsorBlock and the offline loop glyph. Preserve the optional VoT MP3, batch controls and portable export. |
+| Joint cutover | After both replacements work, remove the old native download bridges, settings, proto hooks, legacy marks, and the obsolete response cache. Remove `offline.proto`, `saved_video.proto` and `EntityKeys` only after migrating their direct callers in both apps. Keep the shared parser, live spoof hooks and settings migration. |
+
+### First proofs — x86_64, Android 14
+
+- **Music 9.40.51:** With legacy Downloads disabled, cold-started without a default network or any prior online
+  playback template. Opened a genuinely saved two-track playlist through Library → Downloads → native playlist
+  detail. Both tracks read committed local files and advanced PCM output. Native Next selected the second track.
+- **YouTube 21.39.525:** Used a Reseam mount with the stock manifest unchanged. Opened a seeded local MP4 from
+  the offline Library. H.264 video and decoded 48 kHz PCM advanced through the whole clip and after seeking.
+  Back returned to the Library and settings, including after the Library activity was destroyed and recreated.
+
+Both proofs require explicit patch selection and are limited to the versions above. Host tests, APK signatures,
+and ART verification passed. See `work/reseam/stage6/proof3/device/summary.md` for Music and
+`work/reseam/stage6/proof4/device/summary.md` for the fixed YouTube mount. The emulator was restored and stopped.
+
+This is not full Stage 6 acceptance: Music used downloads saved by the existing fork; YouTube used a seeded file
+and did not test acquisition. No acoustic capture, ARM device, or Android Auto checks were run. YouTube's ordinary
+software-license screen could not be reached from About in the signed-out test. The restored Music APK and state
+were verified; its launch with the stock packages visible remained blocked by the known emulator microG issue.
+
+### Integration and compatibility
+
+- Use stock activities and download/playback services in mount builds, without adding a manifest dependency.
+  Preserve ordinary license launches and service lifecycle. Cover Android 15 timeout handling on YouTube
+  20.05.46, whose stock service lacks the timeout override; cover the missing destroy override on 21.13.164.
+  Keep one shared `OfflinePlaybackEngine` ABI and one optional relocated YouTube PCM implementation.
+- Prove local bytes with the network on and lyrics/radio still working, then cut the network and prove the
+  Library and playback work immediately, including after a previous online session. Individual song copies
+  start from local audio by default; a saved playlist video rendition supplies both Song and Video on one
+  timeline. Both pills must seek and switch without audio interruption. Check every downloaded album row,
+  native Next/Previous, and that single-song Download never redirects to the stock Premium card.
+- Let Jam and Smart Shuffle find their stock queue hooks before download wrappers. Reuse the existing queue
+  helpers and trailing indicator slot where supported; their 9.00+ gate is not a substitute for the fork's
+  8.x route. Compose FIFO enqueue, Playlist Track Tap, local-source priority, Song/Video ownership and PCM
+  crossfade through their existing boundaries. Check repeated occurrences, Next after a mode switch, and
+  coexistence of Smart Shuffle and stream-copy badges.
+- Music StreamSwap/replay candidates: 8.12.54, 8.28.54, 8.30.54, 9.15.51, 9.40.51 and experimental 9.45.51.
+  7.25.53 is a forced device-file control, not a Stream target; forced 6.20.51 is a gated control. Gate
+  optional Library, resume and sync paths on their own native hooks; do not advertise unsupported modes.
+  YouTube: 20.05.46, 21.13.164, 21.39.525 and experimental 21.45.90; separately verify the offline player's
+  API 26 minimum and pre-29 storage path.
+
+### Acceptance and handoff
+
+- Run focused store/migration, stream/seek, queue, PCM and export tests. Verify emitted install and mount APKs
+  with the production **Downloads** (Music) or **Hook download actions** (YouTube) patch selected, and with that
+  patch excluded as the stock control. The preview selectors and legacy stacks have been removed.
+- Check signatures, stock mount manifests, ART, and the version gates. The optional PCM DEX must not link into
+  Music or YouTube with **Hook download actions** excluded. With **Spoof video streams** excluded, YouTube
+  must still play downloads in the built-in player, without offering the stock watch route.
+- Run signed-in online/offline and reconnect checks on 5556, including previously saved data, restart and
+  rollback. Verify export cancellation, revoked storage access, and audio/video and metadata retention.
+  Keep the same package and certificate for upgrade tests. Real ARM codecs, root mount and storage access
+  on the Moto need a separately approved round; emulator and host checks are not hardware proof.
+- Hand Stage 7 saved playlist IDs, order, artwork, availability and local playback dispatch. Android Auto
+  browse/Play All and downloaded-playlist presentation belong to Stage 7, not this stage. Stage 8 owns the
+  builder, root modules, feed, update notice, pilot and eventual stable cutover.
+
+### Host verification
+
+The `v0.0.0-s6-int26` bundle passed 568 focused tests with zero failures or skips. The signed bundle SHA-256 is
+`1ef92105e363f06d1069dd7c1ba4cb8bd699a417dddacd8d0fc98c9e42ef2471`; the unsigned SHA-256 is
+`69800ae8e4ca543677759bc1906cc832c3cb1e40bdb78715b43cd1ca1cd5f554`.
+
+| Install and mount targets | Emitted behavior |
+| --- | --- |
+| Music 8.12.54 and 8.28.54 | Downloads actions, Stream, replay and queue enabled; playlist sync unavailable. |
+| Music 8.30.54, 9.15.51, 9.40.51 and experimental 9.45.51 | Downloads actions, Stream, replay, queue and playlist sync enabled. |
+| Forced Music 7.25.53 and 6.20.51 | 7.25.53 exposes Device files and delegated actions only. 6.20.51 has no download hooks; its v2-only APKs verify from API 24, not API 23. |
+| YouTube 20.05.46, 21.13.164, 21.39.525 and experimental 21.45.90 | Built-in downloader, one PCM provider and the Spoof-dependent stock watch route. The Downloads toolbar entry is available on 21.39.525 and 21.45.90. The older versions retain their stock service lifecycle, including the inherited timeout or teardown callbacks. |
+| Both download patches excluded; YouTube Spoof excluded separately | Excluding a download patch removes its capabilities and optional PCM provider. Excluding only Spoof keeps the built-in downloader and PCM, and removes **Play downloads in YouTube's player** and the native watch hooks. |
+
+All mount manifests match stock byte for byte. The Music 8.x targets skip the separate Lyrics patch by design;
+that skip does not remove the download hooks. The verified Music artifacts are in `work/reseam/stage6/int26/matrix`
+and the forced controls are in `int21/matrix`. The YouTube artifacts are in `int24/matrix`, whose YouTube bundle
+members are byte-identical to `int26`. The Spoof exclusion is in `int22/matrix/youtube-spoof-off`; its install
+package is stock because the GmsCore rename depends on Spoof.
+
+### Production emulator evidence
+
+The signed-in installs on 5556 (Android 14, x86_64) and the exact mount ART scans are recorded in
+`work/reseam/stage6/device-production-int26/summary.md`. Connected playback and the stock mount runs
+are recorded in `device-production-int26-r3/summary.md` alongside it. The loose-download, restart,
+license and Spoof-off controls are in `device-production-int26-r4/summary.md`. All four production APKs
+passed ART with zero hard rejections; Music's previous `gll` rejection did not recur.
+
+| APK | SHA-256 | ART VerifyClass lines |
+| --- | --- | ---: |
+| Music 9.40.51 install | `c796ba0e0301da620609e99bdf4a52ceb32647eae1b4a250d711b92cae274362` | 52,445 |
+| Music 9.40.51 mount | `42fe0362adb4787458d07ea2f6352b1b6e6e54991727b4ed3d8f6e8b10857f6b` | 51,987 |
+| YouTube 21.39.525 install | `c2963368ada1feeb0631b3d5de32d6e5f1d0d7d1487c3501f17cffce4e9b695a` | 71,740 |
+| YouTube 21.39.525 mount | `d1dbf164240ca61d867dc97fb9ce61ad97b4879421c34b7e650ef732683cec5f` | 71,948 |
+
+- **Music:** Signed-in Home and Library rendered. The download selector showed its icon, three compact
+  translucent rows and Info; both Stream quality controls remained enabled. An individual download
+  committed 3,916,043 bytes of Opus audio (itag 251) without opening Premium. The app also committed an
+  audio-only playlist and a video-backed playlist (VP9 243 and AVC 134 with Opus 251). Saved playlists
+  appeared among normal Library playlists; header, track and album-row checkmarks appeared. After a
+  network cut following online playback, Library → Downloads showed the playlists without a spinner.
+  Playback advanced from 0:41 to 0:48 with 48 kHz stereo PCM while the network was unreachable.
+  A separate connected run logged local reads of both the raw audio copy and the video pair's Opus
+  audio (`logs/music-online-streamswap.txt`, `logs/music-online-cwz.txt`). The same video later swapped
+  into a live response (`logs/music-current-item.txt`, `stored=false`). The Downloads chip opened the
+  ordinary playlist without prompting for a redownload. Start mix played an online-only item; the
+  device run reported successful lyrics fetch/cache writes but did not capture a rendered lyrics panel.
+  With the network cut, separate seeks advanced the Song and Video pills, and native Next and Previous
+  selected the expected tracks. The timeline advanced across a Song → Video → Song round trip; no
+  sample-level interruption or acoustic measurement was made. After cold restart, the Library screenshot
+  shows unselected Downloads/Device files chips, unlike the selected chip after tapping Downloads.
+  Back returns to the launcher (`shots/46`–`48`, the unselected and selected states are distinct).
+  A separate run captured selected Downloads before force-stop and unselected Library after relaunch
+  with no network; an online cold start also showed the ordinary Library. A fresh individual stream
+  copy appeared only inside **No Playlist**, not as a loose row on the Downloads shelf.
+- **YouTube:** The typed **Built-in downloader** switch was enabled through the UI. Watch → Download
+  opened the quality picker and saved the CC-BY Sintel Trailer through MediaStore: 12,035,291 bytes,
+  SHA-256 `321ee77f…f32dc`, H.264 1920×818 with stereo AAC. With the network unreachable the Downloads
+  page opened the acquired video, showed resume state, and rendered moving frames including after
+  a seek to 0:33. No fixture was used for either app's acquisition.
+  Another real 360p acquisition (2,229,478 bytes) opened from Downloads into the native watch player
+  while connected: the log announces the local stream for the acquired ID, and watch frames advanced.
+- **Mounts:** Binding over the preinstalled APK made PackageManager drop both stock packages on rescan.
+  Unmount and reboot restored them. Using temporary stock overrides under `/data/app` and `reseam mount`
+  instead worked: the live hashes matched, both mounted apps launched signed out, Music showed RVX's
+  download selector, and YouTube survived activity recreation. Ordinary **Third Party Notices** opened
+  through the stock license activity; the About link itself was not exercised. Reopening the library
+  with activity destruction enabled preserved the resume row.
+- **Spoof-off:** The exact mount (`69bbe93702c092e02fc7eb52617258f96202a7279704ead3f8b4951bf47c52b3`)
+  had no stock-watch setting. With no network, the built-in player decoded H.264, advanced frames,
+  sought to the requested position, and wrote 44.1 kHz stereo PCM. This control indexed the unchanged
+  Sintel file acquired in the install test; it proves playback, not acquisition in the mounted app.
+- **Rollback:** Baseline APKs and preference sets re-hashed exactly. Temporary overrides, test media and
+  mounts were removed, and stock APK paths, network and emulator settings were restored before
+  shutdown. The final receipt records app-managed cache churn and an app-removed Music `.guide` file;
+  the existing test account and microG were not modified.
+
+### ARM64 Moto verification
+
+The dedicated Moto (Android 14, arm64-v8a) ran same-package, same-certificate updates of the two GmsCore
+test apps. The signed `int26/moto-arm64` patch runs completed without failures; `apksigner` verified both.
+The device evidence is in `work/reseam/stage6/device-production-int26-moto/summary.md`.
+
+| Signed install | SHA-256 |
+| --- | --- |
+| Music 9.40.51 | `c007ce0ad715ac54b8cccf2cb307913ba12dd7ad32393965e89bd37171725548` |
+| YouTube 21.39.525 | `5310dd29aefeed74e5fbafb23cb67ee138efc726b75dca9525341961d93d027e` |
+
+- **Music:** Stream saved a private Opus copy and showed the green badge. Device files saved a different
+  track as a shared Ogg/Opus file without the Stream badge. Canceling the SAF folder picker left the
+  source files unchanged and produced no copy. The delegated mode opened the stock Downloads UI.
+  With no default network, the Stream copy supplied local reads, played 48 kHz PCM and sought forward.
+- **YouTube:** A feed-card Download opened the correct video's picker. After enabling **Show external
+  downloader menu** and force-stopping the app, the first Short's Download resolved the currently
+  displayed Short. A separate Watch acquisition of the CC-BY Sintel trailer yielded a 2,229,478-byte
+  H.264/AAC file; fully offline, the built-in player advanced frames with active 48 kHz PCM. The seek
+  control was not exposed in the sampled Moto player state; the emulator seek proof is separate.
+- **Rollback:** Both baseline APKs re-hashed exactly. The test media was removed, existing shared media
+  remained intact, app settings and permissions were restored, and network connectivity returned.
+  No root-module app or account was changed.
+
+### Remaining rollout checks
+
+- The tested public YouTube playlist exposed no Download action in its header or overflow. On
+  21.39.525 the patch changes visibility on an existing `OfflineArrowView` and intercepts the native
+  playlist download command. Neither hook adds a missing header action or overflow item. The exact
+  APK contains both hooks, but the Moto run showed no action to invoke. Playlist acquisition and
+  the stock eligibility decision remain unverified. The Moto independently verified that feed and
+  Shorts actions open the picker for the correct video.
+- The SAF picker cancellation was verified on the Moto. Active-copy cancellation, revoked destination
+  access and repeated Music queue positions passed focused tests but were not exercised on a device.
+- Music's video-backed playlist replay was exercised on x86_64, not ARM. No physical root mount,
+  pre-29 device storage, Android 15+ service timeout or acoustic output was verified.
+
+The earlier `proof3/device` Music replay uses donor-saved data; `proof4/device` tests seeded YouTube
+H.264/PCM and activity recreation. Neither substitutes for a production acquisition result.
+
 ## How to resume
 
 1. **Refresh the inputs.** Fetch anddea (`origin`), and look at what changed on `origin/dev` after `3c2620137` and in

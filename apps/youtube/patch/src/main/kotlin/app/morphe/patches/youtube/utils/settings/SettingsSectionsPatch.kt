@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.utils.settings
@@ -44,10 +45,11 @@ private fun SettingsSections.arrangeYouTube() = with(YouTubeSettingsPages) {
         "revanced_override_playlist_download_button", "revanced_external_downloader_package_name_playlist_dialog",
         "revanced_override_video_download_button", "revanced_external_downloader_package_name_video_dialog",
         "morphe_external_downloader_quick_menu", "revanced_override_video_download_button_queue_manager",
+        "morphe_feed_download_flyout_button",
         "revanced_in_app_downloader", "revanced_replace_downloads_page", "revanced_open_offline_library",
         "revanced_offline_use_youtube_player", "revanced_show_offline_library_button",
     )
-    promote("revanced_preference_screen_offline_download_options", SETTINGS_DOWNLOADS)
+    promote(offlineDownloadOptions.id, SETTINGS_DOWNLOADS)
 
     screen(themeSettings.id, Strings.rvxSettingsScreenAppearance, themeSettings.id)
     promote(snackBar.id, themeSettings.id)

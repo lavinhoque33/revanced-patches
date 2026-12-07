@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavinhoque33, 2026-12-04.
 
 /*
  * Copyright 2026 Morphe.
@@ -8,7 +9,6 @@
  */
 package app.morphe.patches.youtube.utils.proto
 
-import app.morphe.extension.youtube.patches.bindings.InAppDownloadsPatch
 import app.morphe.extension.youtube.patches.bindings.PostImageDownloadPatch
 import app.morphe.extension.youtube.patches.bindings.VideoActionBarLayoutPatch
 import app.morphe.extension.youtube.patches.components.bindings.ActionButtonsFilter
@@ -38,7 +38,6 @@ private val morpheOrder = listOf(
     ActionButtonsFilter.hideActionButtons,
     VideoActionBarLayoutPatch.setVideoMetadata,
     RestoreOriginalTitlesPatch.restoreOriginalElementTitle,
-    InAppDownloadsPatch.addPlaylistDownloadButton,
     HomeFeedChannelNamesPatch.onElementLoaded,
     FeedCardLayoutPatch.setFeedCardLayout,
     FeedVideoCards.onElementLoaded,

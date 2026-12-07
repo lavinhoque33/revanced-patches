@@ -76,7 +76,24 @@ internal val YOUTUBE_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
         section(YouTubeSettingsPages.accountMenu, GeneralAccountMenuSettings.hideAccountMenu, GeneralAccountMenuSettings.hideAccountMenuFilterType, GeneralAccountMenuSettings.hideAccountMenuFilterStrings, GeneralAccountMenuSettings.hideHandle),
         section(YouTubeSettingsPages.customFilter, GeneralCustomFilterSettings.customFilter, GeneralCustomFilterSettings.customFilterStrings),
         section(YouTubeSettingsPages.exploreMenu, ExploreMenuComponentsSettings.hideExploreButton, ExploreMenuComponentsSettings.hideShoppingMenu, ExploreMenuComponentsSettings.hideMusicMenu, ExploreMenuComponentsSettings.hideMoviesMenu, ExploreMenuComponentsSettings.hideHypeMenu, ExploreMenuComponentsSettings.hideLiveMenu, ExploreMenuComponentsSettings.hideGamingMenu, ExploreMenuComponentsSettings.hideNewsMenu, ExploreMenuComponentsSettings.hideSportsMenu, ExploreMenuComponentsSettings.hideCoursesMenu, ExploreMenuComponentsSettings.hideFashionMenu, ExploreMenuComponentsSettings.hidePodcastsMenu, ExploreMenuComponentsSettings.hidePlayablesMenu, ExploreMenuComponentsSettings.hideMembershipsMenu, ExploreMenuComponentsSettings.hideLearningMenu, ExploreMenuComponentsSettings.hideYoutubePremiumMenu, ExploreMenuComponentsSettings.hideYoutubeStudioMenu, ExploreMenuComponentsSettings.hideYoutubeMusicMenu, ExploreMenuComponentsSettings.hideYoutubeKidsMenu, ExploreMenuComponentsSettings.hideYoutubeCreateMenu, ExploreMenuComponentsSettings.hideYoutubeWorksMenu, ExploreMenuComponentsSettings.hidePrivacyTosFooter),
-        section(YouTubeSettingsPages.hookButtons, GeneralOverrideButtonsSettings.overridePlaylistDownloadButton, GeneralOverrideButtonsSettings.externalDownloaderPackageNamePlaylistDialog, GeneralOverrideButtonsSettings.overrideVideoDownloadButton, GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoDialog, GeneralOverrideButtonsSettings.overrideVideoDownloadButtonQueueManager, GeneralOverrideButtonsSettings.feedDownloadFlyoutButton, GeneralOverrideButtonsSettings.nativeDownloads, GeneralOverrideButtonsSettings.downloadForce4k, GeneralOverrideButtonsSettings.inAppDownloader, GeneralOverrideButtonsSettings.replaceDownloadsPage, GeneralOverrideButtonsSettings.openOfflineLibrary, GeneralOverrideButtonsSettings.showOfflineLibraryButton, GeneralOverrideButtonsSettings.overridePlayNextInQueue, GeneralOverrideButtonsSettings.overrideYoutubeMusicButtons, GeneralOverrideButtonsSettings.morpheMusicPackageName),
+        section(
+            YouTubeSettingsPages.hookButtons,
+            GeneralOverrideButtonsSettings.overridePlaylistDownloadButton,
+            GeneralOverrideButtonsSettings.externalDownloaderPackageNamePlaylistDialog,
+            GeneralOverrideButtonsSettings.overrideVideoDownloadButton,
+            GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoDialog,
+            GeneralOverrideButtonsSettings.externalDownloaderQuickMenu,
+            GeneralOverrideButtonsSettings.overrideVideoDownloadButtonQueueManager,
+            GeneralOverrideButtonsSettings.feedDownloadFlyoutButton,
+            GeneralOverrideButtonsSettings.inAppDownloader,
+            GeneralOverrideButtonsSettings.replaceDownloadsPage,
+            GeneralOverrideButtonsSettings.openOfflineLibrary,
+            GeneralOverrideButtonsSettings.offlineUseYoutubePlayer,
+            GeneralOverrideButtonsSettings.showOfflineLibraryButton,
+            GeneralOverrideButtonsSettings.overridePlayNextInQueue,
+            GeneralOverrideButtonsSettings.overrideYoutubeMusicButtons,
+            GeneralOverrideButtonsSettings.morpheMusicPackageName,
+        ),
         section(YouTubeSettingsPages.navigationBar, GeneralNavigationBarSettings.swipeNavigation, GeneralNavigationBarSettings.navigationBarOrderDialog, GeneralNavigationBarSettings.enableNarrowNavigationButtons, GeneralNavigationBarSettings.navigationBarGlass, GeneralNavigationBarSettings.navigationBarGlassOpacity, PlayerMiniplayerSettings.navigationBarGlassRound, PlayerMiniplayerSettings.navigationBarGlassEdge, GeneralNavigationBarSettings.navigationBarGlassSize, GeneralNavigationBarSettings.navigationBarAnimations, GeneralNavigationBarSettings.hideNavigationLabel, GeneralNavigationBarSettings.hideNavigationNewContentDot, GeneralNavigationBarSettings.showSettingsButtonType),
         section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryExperimentalFlag, GeneralNavigationBarSettings.disableIconOnlyNavigationButtons, GeneralNavigationBarSettings.disableToolbarNavigationTabs, GeneralNavigationBarSettings.disableAutoHideNavigationBar, GeneralNavigationBarSettings.hideNavigationBar, GeneralNavigationBarSettings.navigationBarStyle, GeneralNavigationBarSettings.opaqueSystemNavigationBarLight, GeneralNavigationBarSettings.opaqueSystemNavigationBarDark, GeneralSettings.hideStatusBar, GeneralSettings.fixStatusBarLayout, GeneralSettings.statusBarTranslucency),
         section(YouTubeSettingsPages.settingsMenu, SettingsMenuFilterSettings.settingsMenuFilter, GeneralSettings.restoreOldSettingsMenus),
@@ -190,5 +207,6 @@ internal fun SettingsHostBuilder.placePagesLikeRvx() {
     place(YouTubeSettingsPages.spoofVideoStreamsScreen, after = YouTubeSharedSettings.potokenProvider)
     place(YouTubeSettingsPages.debugging, after = YouTubeSharedSettings.potokenProvider)
     place(YouTubeSettingsPages.watchHistory, after = YouTubeSharedSettings.potokenProvider)
+    place(YouTubeSettingsPages.offlineDownloadOptions, after = GeneralOverrideButtonsSettings.replaceDownloadsPage)
     place(YouTubeSettingsPages.patchInformation, after = MiscellaneousExperimentalFlagsSettings.changeShareSheet, heading = YouTubeSettingsStrings.sectionRevancedPreferenceCategoryPatchInformation)
 }

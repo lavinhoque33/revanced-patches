@@ -10,7 +10,7 @@ package app.morphe.patches.youtube.interaction.savetowatchlater
 
 import app.morphe.extension.youtube.videoplayer.bindings.SaveToWatchLaterButton
 import app.morphe.patches.shared.copyResources
-import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+import app.morphe.patches.youtube.general.downloads.videoFlyoutMenuHookPatch
 import app.morphe.patches.youtube.utils.auth.authHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.patch.PatchList.SAVE_TO_WATCH_LATER
@@ -63,7 +63,7 @@ val saveToWatchLaterButtonPatch = patch(SAVE_TO_WATCH_LATER.title) {
         playlistPatch,
         videoInformationPatch,
         authHookPatch,
-        downloadActionsPatch,
+        videoFlyoutMenuHookPatch,
     )
 
     compatibleWith(COMPATIBILITY_YOUTUBE)

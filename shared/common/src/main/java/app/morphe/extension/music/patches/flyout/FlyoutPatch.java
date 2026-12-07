@@ -46,7 +46,6 @@ package app.morphe.extension.music.patches.flyout;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.music.settings.MusicSettingsStrings;
 import app.reseam.runtime.ToggleValue;
-import app.morphe.extension.music.settings.MiscellaneousSettings;
 import app.morphe.extension.music.settings.FlyoutMenuSettings;
 import static app.morphe.extension.shared.utils.ResourceUtils.getIdentifier;
 import static app.morphe.extension.shared.utils.Utils.clickView;
@@ -64,20 +63,19 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import app.morphe.extension.music.patches.DownloadsPatch;
-import app.morphe.extension.music.patches.downloads.DownloadedMark;
-import app.morphe.extension.music.patches.components.DownloadedMarkFilter;
-import app.morphe.extension.shared.patches.components.ContextInterface;
+import app.morphe.extension.music.patches.downloads.LocalDownloadManager;
+import app.morphe.extension.music.patches.downloads.OfflinePlayerActions;
+import app.morphe.extension.music.patches.downloads.SongDownloadRoute;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
 import app.morphe.extension.music.patches.actionbar.ActionBarPatch;
-import app.morphe.extension.music.shared.VideoInformation;
 import app.morphe.extension.music.shared.VideoType;
 import app.morphe.extension.music.utils.ExtendedUtils;
 import app.morphe.extension.music.utils.VideoUtils;
@@ -93,6 +91,16 @@ public class FlyoutPatch {
      */
     public interface ProtocolBufferFieldInterface {
         byte[] toByteArray();
+    }
+
+    /** Builds the same type of native menu item with the generated extension registry. */
+    public interface ItemFactory {
+        Object rvxWithBytes(byte[] bytes);
+    }
+
+    @Export
+    public static List<?> withDownloadItem(List<?> items) {
+        return FlyoutDownloadEntry.withDownloadItem(items);
     }
 
     private static final ToggleValue DISABLE_TRIM_SILENCE =
@@ -148,23 +156,25 @@ public class FlyoutPatch {
         VideoUtils.launchExternalDownloader(videoId);
     }
 
-    private static boolean isFlyoutMenuOverridden() {
-        return !DownloadsPatch.isEnabled() && (MiscellaneousSettings.inAppDownloads.getValue() || MiscellaneousSettings.externalDownloaderFlyoutMenu.getValue());
-    }
-
     /**
      * The player button is handled by the command resolver, so a Download command that reaches
      * the app is from a menu, unless the player button was just left to the app.
      */
     private static boolean onMenuDownload(String videoId) {
-        if (!isFlyoutMenuOverridden()) return false;
+        if (SongMenus.isOpenFor(videoId)) {
+            LocalDownloadManager.onDownloadTap(videoId);
+            SongMenus.clear();
+            return true;
+        }
+        SongDownloadRoute route = LocalDownloadManager.menuRoute();
+        if (route == SongDownloadRoute.STOCK) return false;
 
         final long now = System.currentTimeMillis();
         if (now - lastStockPlayerButtonTime < IGNORE_DOUBLE_CLICK_DURATION_MS) return false;
-        // The song menu stays open after Download, so repeated taps can repeat the request.
-        // Keep this timer separate from the player button so a menu download of another song is not blocked.
-        if (now - lastFlyoutDownloadTime < IGNORE_DOUBLE_CLICK_DURATION_MS) return true;
-        lastFlyoutDownloadTime = now;
+        if (route == SongDownloadRoute.EXTERNAL_APP) {
+            if (now - lastFlyoutDownloadTime < IGNORE_DOUBLE_CLICK_DURATION_MS) return true;
+            lastFlyoutDownloadTime = now;
+        }
 
         Logger.printDebug(() -> "Menu download of " + videoId);
         launchExternalDownloader(videoId);
@@ -176,7 +186,7 @@ public class FlyoutPatch {
      *
      * @return The video ID, or an empty string for albums and playlists.
      */
-    private static String getOfflineUpsellVideoId(byte[] command) {
+    static String offlineUpsellVideoId(byte[] command) {
         String value = new ProtoMessage(command).messageField(OFFLINE_UPSELL_ENDPOINT).stringField(1);
         if (value.isEmpty() || VIDEO_ID.matcher(value).matches()) return value;
 
@@ -204,13 +214,10 @@ public class FlyoutPatch {
     @Export
     public static boolean offlineUpsellOnClick(@Nullable Object command) {
         try {
-            if (!isFlyoutMenuOverridden()
-                    || !(command instanceof ProtocolBufferFieldInterface message)) {
-                return false;
-            }
+            if (!(command instanceof ProtocolBufferFieldInterface message)) return false;
             Utils.verifyOnMainThread();
 
-            String videoId = getOfflineUpsellVideoId(message.toByteArray());
+            String videoId = offlineUpsellVideoId(message.toByteArray());
             // Albums and playlists are left to the app.
             if (videoId.isEmpty()) return false;
 
@@ -243,13 +250,14 @@ public class FlyoutPatch {
     public static boolean commandResolverOnClick(ProtocolBufferFieldInterface command,
                                                   Map<Object, Object> map) {
         try {
-            if (DownloadsPatch.isEnabled() || command == null || map == null) {
+            if (command == null || map == null) {
                 return false;
             }
 
             if (ActionBarPatch.inAppDownloadButtonOnClick(map)) {
                 return true;
             }
+            if (OfflinePlayerActions.staleQueueCommand(command)) return true;
 
             // Menu Download commands have no sender view, and are handled when they reach
             // the offline video endpoint or the offline upsell.
@@ -257,70 +265,6 @@ public class FlyoutPatch {
             Logger.printException(() -> "commandResolverOnClick failure", ex);
         }
         return false;
-    }
-
-    /** Field of the renderer of a native song row that holds the command of a tap on the row. */
-    private static final int ROW_TAP_COMMAND = 5;
-    /** Extension of a command that holds the watch endpoint, with the video ID in its field 1. */
-    private static final int WATCH_ENDPOINT = 48_687_757;
-    private static final int WATCH_ENDPOINT_VIDEO_ID = 1;
-    /**
-     * Field of the renderer of a native song row of a playlist page that describes its entry in
-     * the playlist, with the video ID in its field 6.
-     */
-    private static final int ROW_PLAYLIST_ITEM = 12;
-    private static final int PLAYLIST_ITEM_VIDEO_ID = 6;
-
-    /**
-     * Injection point.
-     * Called on the main thread when a song is bound to a native row of a playlist, of Liked
-     * music or of the song results, once the details text of the row is set.
-     *
-     * @param details  The text of the row with the artist, the album and the length of the song.
-     * @param renderer The renderer of the row, which holds its song in the command of a tap.
-     */
-    @Export
-    public static void onTwoColumnItemBound(TextView details, Object renderer) {
-        try {
-            if (!DownloadedMark.isEnabled()
-                    || !(renderer instanceof ProtocolBufferFieldInterface message)) {
-                return;
-            }
-
-            ProtoMessage row = new ProtoMessage(message.toByteArray());
-            String videoId = row.messagePath(ROW_TAP_COMMAND, WATCH_ENDPOINT)
-                    .stringField(WATCH_ENDPOINT_VIDEO_ID);
-            if (videoId.isEmpty()) {
-                videoId = row.messageField(ROW_PLAYLIST_ITEM).stringField(PLAYLIST_ITEM_VIDEO_ID);
-            }
-            // The rows of albums, artists and playlists have no video ID, and open a page instead.
-            if (DownloadedMark.isDownloaded(videoId)) {
-                details.setText(DownloadedMark.addTo(details.getText()));
-            }
-        } catch (Exception ex) {
-            Logger.printException(() -> "onTwoColumnItemBound failure", ex);
-        }
-    }
-
-    /**
-     * Injection point.
-     * Usually is called off the main thread, when a litho text is created and its style runs
-     * are applied.
-     *
-     * @return The text, with the downloaded mark if it is the details text of a downloaded song.
-     */
-    @Export
-    public static CharSequence onDownloadedTextLoaded(Object context, CharSequence original) {
-        try {
-            if (original.length() != 0 && DownloadedMark.isEnabled()
-                    && context instanceof ContextInterface conversionContext
-                    && DownloadedMarkFilter.isDownloadedSongDetails(conversionContext.patch_getPathBuilder())) {
-                return DownloadedMark.addTo(original);
-            }
-        } catch (Exception ex) {
-            Logger.printException(() -> "onDownloadedTextLoaded failure", ex);
-        }
-        return original;
     }
 
     @Export
@@ -369,11 +313,13 @@ public class FlyoutPatch {
     }
 
     @Export
-    public static void replaceComponents(@Nullable Enum<?> flyoutPanelEnum, @NonNull TextView textView, @NonNull ImageView imageView) {
+    public static void replaceComponents(@Nullable Enum<?> flyoutPanelEnum, @NonNull TextView textView,
+                                         @NonNull ImageView imageView, @Nullable Object presenter) {
         if (flyoutPanelEnum == null)
             return;
 
         final String enumString = flyoutPanelEnum.name();
+        if (enumString.equals("OFFLINE_DOWNLOAD")) FlyoutDownloadItem.relabel(textView, presenter);
         final boolean isDismissQue = enumString.equals("DISMISS_QUEUE");
         final boolean isReport = enumString.equals("FLAG");
 

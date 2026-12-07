@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.shared.utils;
 
 import app.reseam.runtime.Export;
@@ -25,6 +27,8 @@ import android.graphics.Color;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RoundRectShape;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
@@ -958,6 +962,30 @@ public class Utils {
         NetworkType networkType = getNetworkType();
         return networkType == NetworkType.MOBILE
                 || networkType == NetworkType.WIFI;
+    }
+
+    /**
+     * Whether the active network reaches the internet, rather than just being connected.
+     * If network state is unavailable, keep the normal online behavior.
+     */
+    @SuppressLint("MissingPermission")
+    public static boolean isInternetReachable() {
+        Context appContext = context;
+        if (appContext == null || !(appContext.getSystemService(Context.CONNECTIVITY_SERVICE)
+                instanceof ConnectivityManager manager)) {
+            return true;
+        }
+        try {
+            Network network = manager.getActiveNetwork();
+            if (network == null) return false;
+            NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
+            return capabilities != null
+                    && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (SecurityException ex) {
+            Logger.printDebug(() -> "Network state is not accessible", ex);
+            return true;
+        }
     }
 
     /**

@@ -10,6 +10,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-11-13
@@ -509,6 +510,19 @@ public class StreamOrDetailsDataRequest {
         return new StreamOrDetailsDataRequest(null, videoId, false, headers, clientOrder, true);
     }
 
+    private static final Map<String, String> downloadOutcomes =
+            Collections.synchronizedMap(Utils.createSizeRestrictedMap(40));
+
+    private static void noteDownloadOutcome(String videoId, ClientType client, String outcome) {
+        downloadOutcomes.put(videoId + "/" + client.name(), outcome);
+    }
+
+    /** Last download-only verdict for this client and video, or null if it has not been observed. */
+    @Nullable
+    public static String downloadOutcome(String videoId, ClientType client) {
+        return downloadOutcomes.get(videoId + "/" + client.name());
+    }
+
     @Nullable
     public static StreamOrDetailsDataRequest getStreamRequestForVideoId(String videoId) {
         return streamCache.get(videoId);
@@ -575,7 +589,7 @@ public class StreamOrDetailsDataRequest {
                 if (clientType.canLogin && clientType.requireLogin && !authHeadersIncludes) {
                     Logger.printDebug(() -> "Skipping client since user is not logged in: " + clientType
                             + ", videoId: " + videoId);
-
+                    if (forDownload) noteDownloadOutcome(videoId, clientType, "skipped, not logged in");
                     return null;
                 }
                 // If the Bearer token is compatible and the user is logged in, the header is set:
@@ -598,7 +612,7 @@ public class StreamOrDetailsDataRequest {
                     else {
                         Logger.printDebug(() -> "Skipping client since user is not signed in to " + clientType
                                 + ", videoId: " + videoId);
-
+                        if (forDownload) noteDownloadOutcome(videoId, clientType, "skipped, not signed in");
                         return null;
                     }
                 }
@@ -641,18 +655,22 @@ public class StreamOrDetailsDataRequest {
             final int responseCode = connection.getResponseCode();
             if (responseCode == HttpURLConnection.HTTP_OK) return connection;
 
-
+            if (forDownload) noteDownloadOutcome(videoId, clientType, "HTTP " + responseCode);
             if (isStream) {
                 handleConnectionError("Playback error " + clientType + ": " + responseCode + " " + connection.getResponseMessage(), null, showErrorToasts);
             }
         } catch (SocketTimeoutException ex) {
-
+            if (forDownload) noteDownloadOutcome(videoId, clientType, "timeout");
             handleConnectionError("Connection timeout", ex, showErrorToasts);
         } catch (IOException ex) {
-
+            if (forDownload) {
+                noteDownloadOutcome(videoId, clientType, "network error " + ex.getClass().getSimpleName());
+            }
             handleConnectionError("Network error", ex, showErrorToasts);
         } catch (Exception ex) {
-
+            if (forDownload) {
+                noteDownloadOutcome(videoId, clientType, "send failed " + ex.getClass().getSimpleName());
+            }
             Logger.printException(() -> "send failed", ex);
         }
 
@@ -753,7 +771,7 @@ public class StreamOrDetailsDataRequest {
                 Logger.printDebug(() -> "Mobile Web: empty metadata response for " + videoId);
                 return null;
             }
-
+            if (forDownload) noteDownloadOutcome(videoId, clientType, "empty response");
             handleDebugToast(String.format("Debug: Ignoring empty %s client (%%s)", returnStreamObject ? "spoof stream" : "get details"), clientType);
             return null;
         }
@@ -786,7 +804,10 @@ public class StreamOrDetailsDataRequest {
                         Logger.printDebug(() -> "Mobile Web: metadata playability " + status + " for " + videoId);
                         return null;
                     }
-
+                    if (forDownload) {
+                        noteDownloadOutcome(videoId, clientType, "playability " + status + " "
+                                + playabilityStatus.getReason());
+                    }
                     return null;
                 }
 
@@ -796,7 +817,7 @@ public class StreamOrDetailsDataRequest {
                         Logger.printDebug(() -> "Mobile Web: metadata missing streaming data for " + videoId);
                         return null;
                     }
-
+                    if (forDownload) noteDownloadOutcome(videoId, clientType, "no streamingData");
                     return null;
                 }
 
@@ -806,7 +827,7 @@ public class StreamOrDetailsDataRequest {
                         Logger.printDebug(() -> "Mobile Web: metadata has no adaptive formats for " + videoId);
                         return null;
                     }
-
+                    if (forDownload) noteDownloadOutcome(videoId, clientType, "no adaptive formats");
                     return null;
                 }
 
@@ -847,7 +868,7 @@ public class StreamOrDetailsDataRequest {
 
                     var deobfuscatedStreamingData = getDeobfuscatedStreamingData(streamingData, poToken, !forDownload && clientType.requireSABR);
                     if (deobfuscatedStreamingData == null) {
-
+                        if (forDownload) noteDownloadOutcome(videoId, clientType, "deobfuscation failed");
                         return null;
                     }
                     responseBuilder.setStreamingData(deobfuscatedStreamingData);
@@ -925,6 +946,7 @@ public class StreamOrDetailsDataRequest {
                     Logger.printDebug(() -> "Mobile Web: unusable SABR session for " + videoId);
                     return null;
                 }
+                if (forDownload) noteDownloadOutcome(videoId, clientType, "OK");
                 return new StreamData(streamingDataBuffer, playerConfigBuffer, hasAndroidMedia, clientType, webStream);
             } else {
                 String response = new BufferedReader(new InputStreamReader(inputStream))
@@ -942,6 +964,7 @@ public class StreamOrDetailsDataRequest {
                 }
             }
         } catch (IOException | JSONException ex) {
+            if (forDownload) noteDownloadOutcome(videoId, clientType, "read failed " + ex.getClass().getSimpleName());
             if (webSession == null) {
                 Logger.printException(() -> "Failed to write player response", ex);
             } else if (ex instanceof InvalidProtocolBufferException proto && proto.unwrapIOException() == proto) {

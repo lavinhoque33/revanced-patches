@@ -406,8 +406,6 @@ Notki:
 • Kodek VP9 jest używany do filmów z HDR"</string>
     <string name="disable_vp9_codec_summary_off">"Włączone"</string>
     <string name="disable_vp9_codec_summary_on">"Wyłączone\n\n• Maksymalną rozdzielczością filmów jest 1080p\n• Odtwarzanie filmów wykorzystuje więcej danych internetowych niż VP9\n• Kodek VP9 jest używany do filmów z HDR"</string>
-    <string name="download_force4k">Wymuś dostępność pobierania w 4K</string>
-    <string name="download_force4k_summary">Umożliwia pobieranie w jakości 1440p i 4K, nawet jeśli YouTube uzna, że to urządzenie nie jest w stanie ich odtworzyć</string>
     <string name="dual_captions_enabled">Napisy dwujęzyczne</string>
     <string name="enable_compact_controls_overlay">Przyciski w odtwarzaczu bliżej środka</string>
     <string name="enable_compact_controls_overlay_summary">Przyciski w odtwarzaczu nie zajmują całego ekranu</string>
@@ -1969,8 +1967,6 @@ Miniodtwarzacz można przeciągnąć poza ekran w lewo lub prawo"</string>
     <string name="morphe_vot_voice_gender_female_multilingual">"Żeński wielojęzyczny"</string>
     <string name="morphe_vot_voice_gender_male">"Męski"</string>
     <string name="morphe_vot_voice_gender_male_multilingual">"Męski wielojęzyczny"</string>
-    <string name="native_downloads">Natywne pobrania</string>
-    <string name="native_downloads_summary">Zapisuj filmy i playlisty za pomocą pobrań z YouTube. Wyłącz, aby korzystać ze skonfigurowanego programu do pobierania</string>
     <string name="navigation_bar_animations">Włącz animacje paska nawigacji</string>
     <string name="navigation_bar_animations_summary">Animuje przejścia podczas przełączania między kartami</string>
     <string name="navigation_bar_glass">Włącz przeźroczysty pasek nawigacji</string>

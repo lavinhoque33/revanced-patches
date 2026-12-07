@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.Choice
@@ -138,24 +140,75 @@ object MiscellaneousSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_external_downloader_package_name",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
-    val nativeDownloads by
-        toggle(
-            default = true,
-            key = "morphe_music_native_downloads",
-            takesEffect = TakesEffect.IMMEDIATELY,
-        )
-    val inAppDownloads by
-        toggle(
-            default = true,
-            key = "morphe_music_in_app_downloads",
-            takesEffect = TakesEffect.IMMEDIATELY,
-        )
-    val downloadsMark by
-        toggle(
-            default = true,
-            key = "morphe_music_downloads_mark",
-            takesEffect = TakesEffect.IMMEDIATELY,
-        )
+    val downloadMethod by choice(
+        key = "morphe_music_download_method",
+        default = "STREAM",
+        choices = listOf(
+            Choice("STREAM", MusicSettingsStrings.morpheMusicDownloadMethodEntryStream),
+            Choice("DEVICE_FILES", MusicSettingsStrings.morpheMusicDownloadMethodEntryDeviceFiles),
+            Choice("DELEGATED", MusicSettingsStrings.morpheMusicDownloadMethodEntryDelegated),
+        ),
+        takesEffect = TakesEffect.IMMEDIATELY,
+    )
+    val downloadMethodSelector by action(
+        key = "morphe_music_download_method_selector",
+        icon = PreferenceIcons.icon("morphe_music_download_method_selector"),
+    )
+    val downloadQuality by choice(
+        key = "morphe_music_download_quality",
+        default = "HIGHEST",
+        choices = listOf(
+            Choice("HIGHEST", MusicSettingsStrings.morpheMusicDownloadQualityHighest),
+            Choice("HIGH", MusicSettingsStrings.morpheMusicDownloadQualityHigh),
+            Choice("NORMAL", MusicSettingsStrings.morpheMusicDownloadQualityNormal),
+            Choice("LOW", MusicSettingsStrings.morpheMusicDownloadQualityLow),
+        ),
+        icon = PreferenceIcons.icon("settings_header_downloads_and_storage"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+    )
+    val downloadVideoQuality by choice(
+        key = "morphe_music_download_video_quality",
+        default = "MEDIUM",
+        choices = listOf(
+            Choice("LOW", MusicSettingsStrings.morpheMusicDownloadVideoQualityLow),
+            Choice("MEDIUM", MusicSettingsStrings.morpheMusicDownloadVideoQualityMedium),
+            Choice("MEDIUM_HIGH", MusicSettingsStrings.morpheMusicDownloadVideoQualityMediumHigh),
+            Choice("HIGH", MusicSettingsStrings.morpheMusicDownloadVideoQualityHigh),
+            Choice("FULL_HD", MusicSettingsStrings.morpheMusicDownloadVideoQualityFullHd),
+        ),
+        icon = PreferenceIcons.icon("settings_header_downloads_and_storage"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+    )
+    val downloadedCheckmarks by toggle(
+        key = "morphe_music_downloaded_checkmarks",
+        default = true,
+        icon = PreferenceIcons.icon("settings_header_downloads_and_storage"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+    )
+    val startDownloadedInAudio by toggle(
+        key = "morphe_music_start_downloaded_in_audio",
+        default = true,
+        icon = PreferenceIcons.icon("settings_header_downloads_and_storage"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+    )
+    val openDownloads by action(
+        key = "morphe_music_open_downloads",
+        icon = PreferenceIcons.icon("settings_header_downloads_and_storage"),
+    )
+    val exportDeviceFiles by action(
+        key = "morphe_music_export_device_files",
+        icon = PreferenceIcons.icon("settings_header_downloads_and_storage"),
+    )
+    val streamDownloads by action(
+        key = "morphe_music_stream_downloads",
+        icon = PreferenceIcons.icon("settings_header_downloads_and_storage"),
+    )
+    val downloadMethodMigrated by toggle(
+        key = "morphe_music_download_method_migrated",
+        default = false,
+        takesEffect = TakesEffect.IMMEDIATELY,
+    )
+
     val downloadsSort by
         text(
             default = "ARTIST",

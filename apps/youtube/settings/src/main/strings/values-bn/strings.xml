@@ -246,8 +246,6 @@
     <string name="disable_signin_to_tv_popup_summary_on">"টিভিতে সাইন ইন পপআপ অক্ষম করা হয়েছে"</string>
     <string name="disable_toolbar_navigation_tabs">টুলবার নেভিগেশন ট্যাব নিষ্ক্রিয় করুন</string>
     <string name="disable_toolbar_navigation_tabs_summary">যদি YouTube এটিকে হোমের উপরের একটি ট্যাবে সরিয়ে নেয়, তবে এটি নেভিগেশন বারে সাবস্ক্রিপশনগুলো দেখাবে</string>
-    <string name="download_force4k">4K ডাউনলোড প্রাপ্যতা জোর করে চালু করুন</string>
-    <string name="download_force4k_summary">YouTube যদি সিদ্ধান্ত নেয় যে এই ডিভাইসটি প্লে করতে পারবে না, তবুও এটি 1440p এবং 4K ডাউনলোড অফার করে</string>
     <string name="dual_captions_enabled">দ্বিভাষিক ক্যাপশন</string>
     <string name="enable_playback_audio_pitch">অডিও পিচ নিয়ন্ত্রণ সক্রিয় করুন</string>
     <string name="enhanced_ambient_mode">উন্নত অ্যাম্বিয়েন্ট মোড</string>

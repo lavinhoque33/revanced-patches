@@ -474,7 +474,7 @@ public final class CustomActionsPatch {
         ),
         EXTERNAL_DOWNLOADER(
                 ShortsPlayerComponentsCustomActionsSettings.shortsCustomActionsExternalDownloader,
-                YouTubeSettingsStrings.INSTANCE::getRevancedShortsCustomActionsExternalDownloaderLabel,
+                VideoUtils::getVideoDownloadLabel,
                 "yt_outline_download_black_24",
                 "yt_outline_experimental_download_vd_theme_24",
                 () -> launchShortDownload(null)

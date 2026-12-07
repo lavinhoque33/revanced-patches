@@ -406,8 +406,6 @@ Note:
 • VP9 è comunque usato per la riproduzione HDR"</string>
     <string name="disable_vp9_codec_summary_off">"Il codec VP9 è attivato"</string>
     <string name="disable_vp9_codec_summary_on">"Il codec VP9 è disattivato\n\nNote:\n• La risoluzione massima è 1080p\n• La riproduzione userà più dati internet di VP9\n• VP9 è comunque usato per la riproduzione HDR"</string>
-    <string name="download_force4k">Forza la disponibilità del download 4K</string>
-    <string name="download_force4k_summary">Offre download in 1440p e 4K anche se YouTube decide che questo dispositivo non può riprodurli</string>
     <string name="dual_captions_enabled">Sottotitoli bilingue</string>
     <string name="enable_compact_controls_overlay">Attiva i controlli compatti</string>
     <string name="enable_compact_controls_overlay_summary">I controlli compatti sono attivati</string>
@@ -1986,8 +1984,6 @@ Per risolvere il problema, attiva \'Falsificazione dei flussi video\' e modifica
     <string name="morphe_vot_voice_gender_female_multilingual">"Multilingue femminile"</string>
     <string name="morphe_vot_voice_gender_male">"Maschile"</string>
     <string name="morphe_vot_voice_gender_male_multilingual">"Multilingue maschile"</string>
-    <string name="native_downloads">Scarimanenti nativi</string>
-    <string name="native_downloads_summary">Salva video e liste di riproduzione tramite gli scaricamenti di YouTube. Disattiva questa opzione per utilizzare il programma di scaricamento configurato</string>
     <string name="navigation_bar_animations">Abilita animazioni della barra di navigazione</string>
     <string name="navigation_bar_animations_summary">Anima le transizioni quando si passa tra le schede</string>
     <string name="navigation_bar_glass">Abilita barra di navigazione glass</string>

@@ -8,6 +8,8 @@ package app.morphe.patches.music.misc.audiovideoswitch
 
 import app.morphe.extension.music.patches.misc.bindings.EnableAudioVideoSwitchPatch
 import app.morphe.patches.music.utils.queue.target
+import app.reseam.patch.ClassTarget
+import app.reseam.patch.MethodTarget
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
@@ -61,14 +63,7 @@ internal fun PatchRuntime.prepareSongVideoMode(): () -> Unit {
     }
     nativePress.index
     return {
-        holder.classDef.addInterface(HOLDER)
-        holder.addMethod("rvxMode", "()$OBJECT") {
-            returnValue(thisObject.call(nativeGetter))
-        }
-        holder.addMethod("rvxSetMode", "($OBJECT)V") {
-            thisObject.call(nativeSetter, param(0).cast(type))
-            returnVoid()
-        }
+        installModeHolderAccess(holder, HOLDER, nativeGetter, nativeSetter, type)
         holder.classDef.methods.singleOrNull { it.name == "<init>" }?.target()?.after {
             EnableAudioVideoSwitchPatch.captureModeHolder(thisObject)
         }
@@ -89,5 +84,18 @@ internal fun PatchRuntime.prepareSongVideoMode(): () -> Unit {
                 }
             }
         }
+    }
+}
+
+/** Both native consumers use the same stock mode holder; implement their common methods only once. */
+internal fun installModeHolderAccess(
+    holder: ClassTarget, access: String, getter: MethodTarget, setter: MethodTarget, mode: String,
+) {
+    holder.classDef.addInterface(access)
+    if (holder.classDef.method("rvxMode", "()$OBJECT") != null) return
+    holder.addMethod("rvxMode", "()$OBJECT") { returnValue(thisObject.call(getter)) }
+    holder.addMethod("rvxSetMode", "($OBJECT)V") {
+        thisObject.call(setter, param(0).cast(mode))
+        returnVoid()
     }
 }

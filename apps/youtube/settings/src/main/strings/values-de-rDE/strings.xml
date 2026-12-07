@@ -381,8 +381,6 @@ Information:
 • VP9-Codec wird immer noch für HDR-Videos verwendet"</string>
     <string name="disable_vp9_codec_summary_off">"VP9-Codec ist aktiviert"</string>
     <string name="disable_vp9_codec_summary_on">"VP9-Codec ist deaktiviert\n\n• Maximale Auflösung beträgt 1080p\n• Videowiedergabe wird mehr Internet-Daten als VP9 verwenden\n• VP9-Codec wird immer noch für HDR-Videos verwendet"</string>
-    <string name="download_force4k">Verfügbarkeit von 4K-Downloads erzwingen</string>
-    <string name="download_force4k_summary">Bietet 1440p- und 4K-Downloads an, selbst wenn YouTube entscheidet, dass dieses Gerät sie nicht abspielen kann</string>
     <string name="dual_captions_enabled">Zweisprachige Untertitel</string>
     <string name="enable_compact_controls_overlay">Kompaktes Steuerungs-Overlay aktivieren</string>
     <string name="enable_compact_controls_overlay_summary">Kompaktes Steuerungs-Overlay ist aktiviert</string>

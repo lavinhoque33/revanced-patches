@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-03
+// Modified by lavinhoque33, 2026-12-04.
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
@@ -9,6 +10,7 @@ package app.morphe.extension.youtube.patches.general.offline;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.Build;
 import android.view.Surface;
 
 import androidx.annotation.Nullable;
@@ -34,37 +36,21 @@ public final class OfflinePcmPlayer implements OfflinePlaybackEngine {
     private final ExoPlayer player;
     private boolean readyDispatched;
 
-    /** Factory linked into the offline player by the Downloads patch. */
+    /** Factory linked by the YouTube download actions patch. */
     @Export
     public static OfflinePlaybackEngine create(Context context, boolean audioOnly, Listener listener) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            throw new IllegalStateException("Offline PCM playback requires Android 8 or newer");
+        }
         return new OfflinePcmPlayer(context, audioOnly, listener);
     }
 
     private OfflinePcmPlayer(Context context, boolean audioOnly, Listener listener) {
-        // The platform AudioTrack still plays the PCM, but never has to change its rate or pitch.
+        // The platform AudioTrack plays the decoded PCM without changing its rate or pitch.
         DefaultRenderersFactory renderers = new DefaultRenderersFactory(context) {
             @Override
             protected AudioSink buildAudioSink(Context sinkContext, boolean floatOutput, boolean platformParameters) {
-                AudioSink sink = new DefaultAudioSink.Builder(sinkContext)
-                        .setEnableAudioOutputPlaybackParameters(false)
-                        .build();
-                return new ForwardingAudioSink(sink) {
-                    @Override
-                    public boolean supportsFormat(Format format) {
-                        return getFormatSupport(format) != SINK_FORMAT_UNSUPPORTED;
-                    }
-
-                    @Override
-                    public int getFormatSupport(Format format) {
-                        return MimeTypes.AUDIO_RAW.equals(format.sampleMimeType)
-                                ? super.getFormatSupport(format) : SINK_FORMAT_UNSUPPORTED;
-                    }
-
-                    @Override
-                    public AudioOffloadSupport getFormatOffloadSupport(Format format) {
-                        return AudioOffloadSupport.DEFAULT_UNSUPPORTED;
-                    }
-                };
+                return createPcmAudioSink(sinkContext);
             }
         };
         AudioAttributes audioAttributes = new AudioAttributes.Builder()
@@ -101,6 +87,29 @@ public final class OfflinePcmPlayer implements OfflinePlaybackEngine {
                 listener.onError(error);
             }
         });
+    }
+
+    static AudioSink createPcmAudioSink(Context context) {
+        AudioSink sink = new DefaultAudioSink.Builder(context)
+                .setEnableAudioOutputPlaybackParameters(false)
+                .build();
+        return new ForwardingAudioSink(sink) {
+            @Override
+            public boolean supportsFormat(Format format) {
+                return getFormatSupport(format) != SINK_FORMAT_UNSUPPORTED;
+            }
+
+            @Override
+            public int getFormatSupport(Format format) {
+                return MimeTypes.AUDIO_RAW.equals(format.sampleMimeType)
+                        ? super.getFormatSupport(format) : SINK_FORMAT_UNSUPPORTED;
+            }
+
+            @Override
+            public AudioOffloadSupport getFormatOffloadSupport(Format format) {
+                return AudioOffloadSupport.DEFAULT_UNSUPPORTED;
+            }
+        };
     }
 
     @Override

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by lavinhoque33, 2026-12-05 -->
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ads_channel_whitelist">Channel ad whitelist</string>
     <string name="advanced_video_quality_menu">Show advanced video quality menu</string>
@@ -443,8 +444,6 @@ Info:
     <string name="disable_vp9_codec_summary_off">"VP9 codec is enabled"</string>
     <string name="disable_vp9_codec_summary_on">"VP9 codec is disabled\n\nInfo:\n• Maximum resolution is 1080p\n• Video playback will use more internet data than VP9\n• VP9 codec is still used for HDR video"</string>
     <string name="double_back_to_close_timeout">Double back to close timeout</string>
-    <string name="download_force4k">Force 4K download availability</string>
-    <string name="download_force4k_summary">Offers 1440p and 4K downloads even if YouTube decides this device cannot play them. Such videos may play without video inside YouTube, but can be exported to your device</string>
     <string name="dual_captions_enabled">Bilingual captions</string>
     <string name="enable_compact_controls_overlay">Enable compact controls overlay</string>
     <string name="enable_compact_controls_overlay_summary">Controls overlay does not fill the fullscreen</string>
@@ -2071,8 +2070,6 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="morphe_vot_voice_gender_female_multilingual">"Multilingual female"</string>
     <string name="morphe_vot_voice_gender_male">"Male"</string>
     <string name="morphe_vot_voice_gender_male_multilingual">"Multilingual male"</string>
-    <string name="native_downloads">Native downloads</string>
-    <string name="native_downloads_summary">Save videos and playlists using YouTube downloads. Disable to use the configured downloader</string>
     <string name="navigation_bar_animations">Enable navigation bar animations</string>
     <string name="navigation_bar_animations_summary">Animates transitions when switching between tabs</string>
     <string name="navigation_bar_glass">Enable glass navigation bar</string>
@@ -3890,4 +3887,64 @@ Authorization is required to request translation with live voices for videos tha
     <string name="double_tap_seek_backward">Double-tap to seek backward</string>
     <string name="double_tap_seek_forward">Double-tap to seek forward</string>
     <string name="revanced_double_tap_seek_length_entry_youtube">Use YouTube setting</string>
+
+    <string name="external_downloader_quick_menu">Quick download menu</string>
+    <string name="external_downloader_quick_menu_summary"
+        >Choose video or audio, or open the downloader. Works with YTDLnis and YTindir.</string>
+    <string name="offline_use_youtube_player">Play downloads in YouTube\'s player</string>
+    <string name="offline_use_youtube_player_summary_on"
+        >Online playback uses YouTube’s watch page. Requires the Spoof video streams patch.</string>
+    <string name="offline_use_youtube_player_summary_off">Downloads open in the built-in player</string>
+    <string name="offline_aspect_mode">Aspect ratio</string>
+    <string name="offline_remaining_time">Show remaining time</string>
+    <string name="offline_subtitles_include">Include subtitles</string>
+    <string name="offline_sponsorblock_include">Include SponsorBlock</string>
+    <string name="offline_voice_over_include">Include voice-over translation</string>
+    <string name="offline_subtitles_languages">Subtitle languages</string>
+    <string name="offline_subtitles_format">Subtitle format</string>
+    <string name="offline_subtitles_style">Subtitle style</string>
+    <string name="offline_codec_h264">H.264 video</string>
+    <string name="offline_codec_h264_summary_on">H.264 (MP4) qualities are offered</string>
+    <string name="offline_codec_h264_summary_off">H.264 qualities are hidden</string>
+    <string name="offline_codec_vp9">VP9 video</string>
+    <string name="offline_codec_vp9_summary_on">VP9 (WebM) qualities are offered</string>
+    <string name="offline_codec_vp9_summary_off">VP9 qualities are hidden</string>
+    <string name="offline_codec_av1">AV1 video</string>
+    <string name="offline_codec_av1_summary_on">AV1 (MP4) qualities are offered</string>
+    <string name="offline_codec_av1_summary_off">AV1 qualities are hidden</string>
+    <string name="offline_audio_opus">Opus audio</string>
+    <string name="offline_audio_opus_summary_on">Audio-only Opus downloads are offered</string>
+    <string name="offline_audio_opus_summary_off">Audio-only Opus downloads are hidden</string>
+    <string name="offline_audio_aac">M4A audio</string>
+    <string name="offline_audio_aac_summary_on">Audio-only M4A (AAC) downloads are offered</string>
+    <string name="offline_audio_aac_summary_off">Audio-only M4A downloads are hidden</string>
+    <string name="offline_show_format_ids">Show format IDs</string>
+    <string name="offline_show_format_ids_summary_on">The quality picker shows the format ID of each stream</string>
+    <string name="offline_show_format_ids_summary_off">Format IDs are hidden</string>
+    <string name="offline_show_option_icons">Show download option icons</string>
+    <string name="offline_show_option_icons_summary"
+        >Show icons for subtitles, SponsorBlock, audio language, and voice-over.</string>
+    <string name="offline_min_height">Lowest quality</string>
+    <string name="offline_max_height">Highest quality</string>
+    <string name="offline_video_folder">Video folder</string>
+    <string name="offline_video_folder_summary">Folder inside Movies for downloaded videos</string>
+    <string name="offline_audio_folder">Audio folder</string>
+    <string name="offline_audio_folder_summary">Folder inside Music for downloaded audio</string>
+    <string name="offline_thumbnail_folder">Thumbnail folder</string>
+    <string name="offline_thumbnail_folder_summary">Folder inside Pictures for saved thumbnails</string>
+    <string name="offline_save_thumbnail">Save thumbnail with downloads</string>
+    <string name="offline_save_thumbnail_summary_on"
+        >Every download also saves the thumbnail of the video to the thumbnail folder</string>
+    <string name="offline_save_thumbnail_summary_off">Only the downloaded video or audio is saved</string>
+    <string name="offline_file_name_video_id">Include video ID in file names</string>
+    <string name="offline_file_name_video_id_summary_on">"Files are named like Title [videoId]"</string>
+    <string name="offline_file_name_video_id_summary_off"
+        >"Files are named like Title. A number is added when that name is taken"</string>
+    <string name="page_revanced_offline_download_options_title">Download options</string>
+    <string name="page_revanced_offline_download_options_summary">Choose formats, quality, and folders</string>
+    <string name="section_revanced_offline_category_formats">Formats</string>
+    <string name="section_revanced_offline_category_quality">Quality range</string>
+    <string name="section_revanced_offline_category_folders">Folders</string>
+    <string name="section_revanced_offline_category_file_names">File names</string>
+    <string name="section_revanced_offline_category_thumbnails">Thumbnails</string>
 </resources>

@@ -408,8 +408,6 @@
 • HDR 동영상에는 VP9 코덱이 사용될 수 있습니다"</string>
     <string name="disable_vp9_codec_summary_off">"동영상 코덱이 AVC (H.264), VP9 또는 AV1으로 결정됩니다"</string>
     <string name="disable_vp9_codec_summary_on">"동영상 코덱이 AVC (H.264) 또는 AV1으로 결정됩니다\n\n알림:\n• 최대 해상도는 1080p일 수 있습니다\n• 동영상 재생 시 VP9보다 더 많은 인터넷 데이터가 사용될 수 있습니다\n• HDR 동영상에는 VP9 코덱이 사용될 수 있습니다"</string>
-    <string name="download_force4k">4K 다운로드 강제 활성화</string>
-    <string name="download_force4k_summary">YouTube에서 이 기기가 재생할 수 없다고 판단하더라도 1440p 및 4K 다운로드를 제공합니다</string>
     <string name="dual_captions_enabled">이중 언어 자막</string>
     <string name="enable_compact_controls_overlay">좁은 컨트롤 오버레이 활성화하기</string>
     <string name="enable_compact_controls_overlay_summary">전체 화면에서 컨트롤 오버레이가 좁아집니다</string>

@@ -272,8 +272,6 @@
     <string name="disable_signin_to_tv_popup_summary_on">"חלון קופץ של כניסה לטלוויזיה מושבת"</string>
     <string name="disable_toolbar_navigation_tabs">השבת לשוניות ניווט בסרגל הכלים</string>
     <string name="disable_toolbar_navigation_tabs_summary">מציג את \"מנויים\" בסרגל הניווט, אם YouTube מעביר זאת ללשונית בחלק העליון של דף הבית</string>
-    <string name="download_force4k">כפה זמינות הורדה ב-4K</string>
-    <string name="download_force4k_summary">מציע הורדות ב-1440p וב-4K גם אם YouTube מחליט שמכשיר זה אינו יכול להריץ אותן</string>
     <string name="dual_captions_enabled">כתוביות דו-לשוניות</string>
     <string name="enable_playback_audio_pitch">הפעל בקרות גובה צליל (Pitch) של האודיו</string>
     <string name="enable_seekbar_tapping">אפשר הקשה בסרגל החיפוש</string>

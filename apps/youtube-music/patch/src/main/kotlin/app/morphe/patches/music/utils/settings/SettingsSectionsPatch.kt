@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.music.utils.settings
@@ -28,12 +29,15 @@ val settingsSectionsPatch = patch(SharedPatchStrings.settingsSections) {
 }
 
 private fun SettingsSections.arrangeMusic() = with(MusicSettingsPages) {
+    screen(SETTINGS_DOWNLOADS, Strings.rvxSettingsScreenDownloads, "morphe_music_download_method_selector")
     screen(SETTINGS_DOWNLOADS, Strings.rvxSettingsScreenDownloads, "revanced_external_downloader_action")
     move(
         misc.id, SETTINGS_DOWNLOADS,
-        "revanced_external_downloader_action", "revanced_external_downloader_package_name_dialog",
-        "revanced_external_downloader_flyout_menu", "morphe_music_native_downloads", "morphe_music_in_app_downloads",
-        "morphe_music_downloads_mark", "morphe_music_downloads_sort",
+        "morphe_music_download_method_selector", "morphe_music_download_quality",
+        "morphe_music_download_video_quality", "revanced_external_downloader_action",
+        "revanced_external_downloader_package_name_dialog", "revanced_external_downloader_flyout_menu",
+        "morphe_music_downloaded_checkmarks", "morphe_music_start_downloaded_in_audio",
+        "morphe_music_open_downloads", "morphe_music_export_device_files", "morphe_music_stream_downloads",
     )
     promote("morphe_music_downloads_category", SETTINGS_DOWNLOADS)
 

@@ -1,14 +1,24 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-11-26.
+ * Modified by lavinhoque33, 2026-11-11.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.downloads;
 
-import app.morphe.extension.music.settings.MusicSettingsStrings;
+import app.reseam.runtime.Export;
+
+import app.morphe.extension.shared.settings.SettingValues;
+
 import app.morphe.extension.music.settings.MiscellaneousSettings;
+
+import static app.morphe.extension.music.patches.downloads.DownloadUi.str;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -22,11 +32,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-import app.morphe.extension.music.patches.DownloadsPatch;
 import app.morphe.extension.music.patches.flyout.FlyoutPatch.ProtocolBufferFieldInterface;
+import app.morphe.extension.music.patches.flyout.FlyoutMenuScan;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
-import app.reseam.runtime.Export;
 
 // let native browse resolution and local-file playback own the Library Downloads flow.
 @SuppressWarnings("unused")
@@ -42,12 +51,58 @@ public final class NativeDownloads {
 
     private NativeDownloads() {}
 
+    /** Set by the native patch only when the device-file and command hooks were installed. */
+    @Export
+    public static boolean supported() {
+        return false;
+    }
+
+    static boolean streamSupported() {
+        return StreamSwap.supported() && OfflineReplayHooks.supported();
+    }
+
+    static DownloadMethod method() {
+        if (!supported()) return DownloadMethod.DELEGATED;
+        if (!MiscellaneousSettings.downloadMethodMigrated.getValue()) migrateMethod();
+        DownloadMethod selected = SettingValues.enumValue(MiscellaneousSettings.downloadMethod, DownloadMethod.class);
+        return selected == DownloadMethod.STREAM && !streamSupported() ? DownloadMethod.DEVICE_FILES : selected;
+    }
+
+    /** Old preferences describe one global choice now; neither migration nor mode changes move any media. */
+    private static synchronized void migrateMethod() {
+        if (MiscellaneousSettings.downloadMethodMigrated.getValue()) return;
+        Context context = Utils.getContext();
+        SharedPreferences current = context.getSharedPreferences(
+                "reseam." + MiscellaneousSettings.downloadMethod.getBundle(), Context.MODE_PRIVATE);
+        SharedPreferences legacy = context.getSharedPreferences("revanced", Context.MODE_PRIVATE);
+        String key = "morphe_music_download_method";
+        String selected = current.getString(key, legacy.getString(key, null));
+        DownloadMethod global = switch (selected == null ? "" : selected) {
+            case "STREAM" -> DownloadMethod.STREAM;
+            case "DEVICE_FILES" -> DownloadMethod.DEVICE_FILES;
+            case "DELEGATED" -> DownloadMethod.DELEGATED;
+            default -> null;
+        };
+        DownloadMethod migrated = DownloadMethodMigration.resolve(global, false,
+                legacy.getString("morphe_music_song_download_method", null),
+                legacy.getString("morphe_music_playlist_download_method", null),
+                legacy.getBoolean("morphe_music_download_methods_migrated", false),
+                current.getBoolean("morphe_music_in_app_downloads",
+                        legacy.getBoolean("morphe_music_in_app_downloads", false)),
+                legacy.getBoolean("morphe_music_play_downloads_locally", false),
+                MiscellaneousSettings.externalDownloaderActionButton.getValue(),
+                MiscellaneousSettings.externalDownloaderFlyoutMenu.getValue());
+        MiscellaneousSettings.downloadMethod.setValue(migrated.name());
+        MiscellaneousSettings.downloadMethodMigrated.setValue(true);
+    }
+
     static boolean ensureStoragePermission() {
         if (Build.VERSION.SDK_INT >= 29 || Utils.getContext().checkSelfPermission(
                 Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) return true;
         Activity activity = Utils.getActivity();
-        if (activity != null) activity.requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 20842);
-        Utils.showToastLong(MusicSettingsStrings.INSTANCE.getMorpheMusicDownloadsStoragePermission());
+        if (activity != null)
+            activity.requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 20842);
+        Utils.showToastLong(str("morphe_music_downloads_storage_permission"));
         return false;
     }
 
@@ -70,21 +125,60 @@ public final class NativeDownloads {
         });
     }
 
+    /**
+     * Injection point: every command the app dispatches. The offline replay sees it first (it only remembers how to
+     * dispatch one); then either kind of download takes over the download command.
+     */
     @Export
-    public static Object rewriteCommand(Object original, java.util.Map<?, ?> context) {
-        if (DownloadsPatch.isEnabled() || !MiscellaneousSettings.inAppDownloads.getValue() || !(original instanceof Command command)) return original;
+    public static Object rewriteCommand(Object dispatcher, Object original, java.util.Map<?, ?> context) {
+        app.morphe.extension.music.patches.flyout.SongMenus.onCommand(original);
+        Object rewritten = rewriteDownloadCommand(original, context);
+        if (rewritten == null || OfflineReplayHooks.onCommand(dispatcher, rewritten, context)) return null;
+        return rewritten;
+    }
+
+    static boolean deviceLibrary() {
+        return method() == DownloadMethod.DEVICE_FILES;
+    }
+
+    /** Both native continuation consumers must choose the same library before constructing their request. */
+    @Export
+    public static String libraryContinuation(String token) {
+        return DownloadsPageLogic.libraryToken(method(), token);
+    }
+
+    private static Object rewriteDownloadCommand(Object original, java.util.Map<?, ?> context) {
+        // The global method handles all Download commands, or leaves them with stock/external delegation.
+        if (!(original instanceof Command command)) return original;
+
+        final byte[] bytes;
+        final String copyId;
+        try {
+            bytes = command.toByteArray();
+            copyId = OfflinePlayerMenu.removalFromCommand(bytes);
+        } catch (Exception ex) {
+            Logger.printException(() -> "Could not read native Music download command", ex);
+            return original;
+        }
+
+        if (copyId != null) {
+            OfflinePlayerActions.requestRemoval(copyId);
+            return null;
+        }
+
+        boolean playlists = LocalDownloadManager.interceptsPlaylists();
+        if (!playlists && !deviceLibrary()) return original;
         try {
             // signed-in non-Premium accounts receive an upsell batch without a playlist id.
-            String headerPlaylist = playlistFromHeaderUpsell(command.toByteArray(), context);
-            if (headerPlaylist != null) {
-                PlaylistDownloads.enqueue(headerPlaylist);
+            String playlistId = playlists ? playlistFromContextUpsell(bytes, context) : null;
+            if (playlistId != null) {
+                PlaylistDownloads.onDownloadButton(playlistId);
                 return null;
             }
         } catch (Exception ex) {
             Logger.printException(() -> "Could not resolve signed-in playlist download", ex);
         }
         try {
-            byte[] bytes = command.toByteArray();
             CodedInputStream input = CodedInputStream.newInstance(bytes);
             while (!input.isAtEnd()) {
                 int start = input.getTotalBytesRead();
@@ -95,14 +189,16 @@ public final class NativeDownloads {
                     byte[] endpoint = input.readByteArray();
                     String playlistId = number == OFFLINE_PLAYLIST_ENDPOINT
                             ? playlistFromDownload(endpoint) : playlistFromUpsell(endpoint);
-                    if (playlistId != null && !playlistId.isEmpty()) {
+                    if (playlists && playlistId != null && !playlistId.isEmpty()) {
                         if (playlistId.startsWith("VL")) playlistId = playlistId.substring(2);
-                        PlaylistDownloads.enqueue(playlistId);
+                        PlaylistDownloads.onDownloadButton(playlistId);
                         return null; // The patch consumes only this concrete playlist-download intent.
                     }
                     continue;
                 }
-                if (WireFormat.getTagFieldNumber(tag) == BROWSE_ENDPOINT
+                // Navigation to Downloads is the device-files library only while that is what the methods save to;
+                // a stream copy is private and leaves the stock navigation (and our Downloads chip) alone.
+                if (deviceLibrary() && WireFormat.getTagFieldNumber(tag) == BROWSE_ENDPOINT
                         && WireFormat.getTagWireType(tag) == WireFormat.WIRETYPE_LENGTH_DELIMITED) {
                     byte[] endpoint = input.readByteArray();
                     byte[] rewritten = rewriteBrowse(endpoint);
@@ -121,17 +217,13 @@ public final class NativeDownloads {
 
     private static final int COMMAND_EXECUTOR = 204158123;
     private static final int UPSELL_COMMAND = 443434441;
-    // Download-state entity types in the header button's key: playlists use 24, albums use 17 (id is the OLAK audio playlist id).
-    private static final int PLAYLIST_DOWNLOAD_ENTITY = 24;
-    private static final int ALBUM_DOWNLOAD_ENTITY = 17;
     private static final String ENDPOINT_TAG = "com.google.android.libraries.youtube.innertube.endpoint.tag";
 
     /**
-     * The playlist header's Download button sends a command batch whose only stock action is the Premium upsell.
-     * The tapped button model is located in the header element by that exact batch; its download-state entity key
-     * names the playlist. Any other upsell, or a header without that structure, keeps stock behavior.
+     * Header buttons name their playlist with a download-state entity key. Library row menus instead name it in
+     * Add to queue. Both must contain the exact tapped Download batch; neither uses the current page or player.
      */
-    private static String playlistFromHeaderUpsell(byte[] command, java.util.Map<?, ?> context) throws IOException {
+    private static String playlistFromContextUpsell(byte[] command, java.util.Map<?, ?> context) throws IOException {
         byte[] executor = fieldBytes(command, COMMAND_EXECUTOR);
         if (executor == null || !containsField(executor, UPSELL_COMMAND, 0) || context == null) return null;
         Object tag = context.get(ENDPOINT_TAG);
@@ -145,9 +237,12 @@ public final class NativeDownloads {
             } catch (IllegalAccessException ex) {
                 continue;
             }
-            byte[] header = value instanceof com.google.protobuf.MessageLite message ? message.toByteArray()
+            byte[] model = value instanceof com.google.protobuf.MessageLite message ? message.toByteArray()
                     : value instanceof byte[] raw ? raw : null;
-            String playlistId = header == null ? null : playlistForButton(header, executor, 0);
+            if (model == null) continue;
+
+            String playlistId = FlyoutMenuScan.playlistForDownload(method(), command, model);
+            if (playlistId == null) playlistId = playlistForButton(model, executor, 0);
             if (playlistId != null) return playlistId;
         }
         return null;
@@ -180,17 +275,7 @@ public final class NativeDownloads {
     }
 
     private static String playlistFromEntityKey(byte[] value) {
-        try {
-            String text = new String(value, StandardCharsets.US_ASCII);
-            if (!text.matches("[A-Za-z0-9_%=+/-]{8,}")) return null;
-            byte[] key = Base64.decode(Uri.decode(text), Base64.URL_SAFE);
-            int entityType = fieldNumber(key, 4);
-            if (entityType != PLAYLIST_DOWNLOAD_ENTITY && entityType != ALBUM_DOWNLOAD_ENTITY) return null;
-            byte[] id = fieldBytes(key, 2);
-            return id == null ? null : new String(id, StandardCharsets.UTF_8);
-        } catch (IllegalArgumentException | IOException ex) {
-            return null;
-        }
+        return HeaderPlaylistId.playlistFromKey(value);
     }
 
     private static boolean containsField(byte[] message, int number, int depth) {
@@ -211,14 +296,15 @@ public final class NativeDownloads {
     }
 
     /** Returns the length-delimited fields of a well-formed message, or null when the bytes are not a message. */
-    private static java.util.List<byte[]> lengthDelimited(byte[] message) {
+    static java.util.List<byte[]> lengthDelimited(byte[] message) {
         java.util.List<byte[]> fields = new java.util.ArrayList<>();
         try {
             CodedInputStream input = CodedInputStream.newInstance(message);
             while (!input.isAtEnd()) {
                 int tag = input.readTag();
                 if (WireFormat.getTagFieldNumber(tag) == 0) return null;
-                if (WireFormat.getTagWireType(tag) == WireFormat.WIRETYPE_LENGTH_DELIMITED) fields.add(input.readByteArray());
+                if (WireFormat.getTagWireType(tag) == WireFormat.WIRETYPE_LENGTH_DELIMITED)
+                fields.add(input.readByteArray());
                 else if (!input.skipField(tag)) return null;
             }
         } catch (IOException ex) {
@@ -281,7 +367,7 @@ public final class NativeDownloads {
         return id == null ? null : new String(id, StandardCharsets.UTF_8);
     }
 
-    private static byte[] fieldBytes(byte[] message, int number) throws IOException {
+    static byte[] fieldBytes(byte[] message, int number) throws IOException {
         CodedInputStream input = CodedInputStream.newInstance(message);
         while (!input.isAtEnd()) {
             int tag = input.readTag();
@@ -291,7 +377,7 @@ public final class NativeDownloads {
         return null;
     }
 
-    private static int fieldNumber(byte[] message, int number) throws IOException {
+    static int fieldNumber(byte[] message, int number) throws IOException {
         CodedInputStream input = CodedInputStream.newInstance(message);
         while (!input.isAtEnd()) {
             int tag = input.readTag();

@@ -2,14 +2,15 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 package app.morphe.patches.music.utils.queue
 
 import app.morphe.extension.music.patches.utils.queue.bindings.IsolatedMenuLookup
 import app.reseam.patch.PatchRuntime
+import app.reseam.patch.RunList
 import app.reseam.patch.before
 import app.reseam.patch.dex.AccessFlags
-import app.reseam.patch.dex.DexClass
 import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
@@ -32,11 +33,13 @@ private const val QUEUE_REQUEST_URL = "music/get_queue"
 private const val QUEUE_REQUEST_PARAMETERS = 8
 private const val CONTEXT_FIRST_OPTIONAL = 5
 private const val RAW_TRANSPORT_PARAMETERS = 3
+private val isolatedLookups = RunList<MethodRef>()
 
 /** The native lookup's calls that the isolation changes, found from the lookup's own shape. */
 internal class IsolatedMenuLookupShape(
     val lookup: Method,
     val request: MethodRef,
+    val contextArgument: Int,
     val requestIndex: Int,
     val send: Method,
     val raw: RawTransport,
@@ -51,13 +54,20 @@ internal class RawTransport(val lower: Method, val receiver: FieldRef?)
  * Resolves the native menu lookup of [queue] once, without changing anything. The lookup builds a request
  * with the live queue context, sends it, registers a reply observer on the future and maps the reply.
  */
-internal fun PatchRuntime.resolveIsolatedMenuLookupShape(queue: NativeQueueAbi): IsolatedMenuLookupShape {
-    val lookup = queue.menu.dispatch
+internal fun PatchRuntime.resolveIsolatedMenuLookupShape(queue: NativeQueueAbi): IsolatedMenuLookupShape =
+    resolveIsolatedMenuLookupShape(queue.menu.dispatch)
+
+private fun PatchRuntime.resolveIsolatedMenuLookupShape(lookup: Method): IsolatedMenuLookupShape {
     val code = lookup.instructions
     val requestIndex = code.indices.single { index ->
-        code[index].methodRef?.let { call -> call.isMenuRequestConstructor() } == true
+        val instruction = code[index]
+        instruction.methodRef?.let { call ->
+            call.isMenuRequestConstructor() || call.parameterTypes == listOf(STRING, LIST, STRING, "I", OPTIONAL) &&
+                (instruction.opcode == Opcode.INVOKE_VIRTUAL || instruction.opcode == Opcode.INVOKE_VIRTUAL_RANGE)
+        } == true
     }
     val request = checkNotNull(code[requestIndex].methodRef)
+    val context = if (request.name == "<init>") CONTEXT_FIRST_OPTIONAL + 1 else 5
     val sendIndex = (requestIndex + 1 until code.size).first { index ->
         code[index].methodRef?.let { call ->
             call.parameterTypes.size == 2 && call.parameterTypes[1] == EXECUTOR && call.returnType == lookup.returnType
@@ -83,7 +93,7 @@ internal fun PatchRuntime.resolveIsolatedMenuLookupShape(queue: NativeQueueAbi):
     }
     check(mapper.definingClass == registration.definingClass) { "The menu item mapping is not independent of its observer" }
 
-    return IsolatedMenuLookupShape(lookup, request, requestIndex, sendMethod, resolveRawTransport(send), registration,
+    return IsolatedMenuLookupShape(lookup, request, context, requestIndex, sendMethod, resolveRawTransport(send), registration,
         registrationIndex)
 }
 
@@ -142,27 +152,33 @@ private fun Method.readsFieldOfThis(): Boolean {
 }
 
 /**
- * Makes the native menu lookup of [queue] isolated while [IsolatedMenuLookup.isolating] is true on the calling
+ * Makes the native menu [lookup] isolated while [IsolatedMenuLookup.isolating] is true on the calling
  * thread, and unchanged otherwise: it sends an empty queue context, does not register the reply observer and sends
  * through the raw transport. The lookup is changed in place, so no copy of it has to take extra parameters.
  */
-internal fun PatchRuntime.resolveIsolatedMenuLookup(queue: NativeQueueAbi): () -> Unit {
-    val shape = resolveIsolatedMenuLookupShape(queue)
-    val requestClass: DexClass = classOf(shape.request.definingClass)
-    check(requestClass.methods.any { method ->
+internal fun PatchRuntime.resolveIsolatedMenuLookup(queue: NativeQueueAbi): () -> Unit =
+    resolveIsolatedMenuLookup(queue.menu.dispatch)
+
+internal fun PatchRuntime.resolveIsolatedMenuLookup(lookup: Method): () -> Unit {
+    val identity = lookup.ref()
+    if (identity in isolatedLookups.values) return {}
+    val shape = resolveIsolatedMenuLookupShape(lookup)
+    val requestType = if (shape.request.name == "<init>") shape.request.definingClass else shape.request.returnType
+    check(classOf(requestType).methods.any { method ->
         method.name == "<init>" && method.instructions.any { it.stringValue == QUEUE_REQUEST_URL }
     }) { "The menu request is not the queue request" }
-
-    val lookup = shape.lookup.target()
+    val target = shape.lookup.target()
     val send = shape.send.target()
     val raw = shape.raw
-    val construction = lookup.points { where { methodRef == shape.request } }.all.single { it.index == shape.requestIndex }
-    val registration = lookup.points { where { methodRef == shape.registration } }.all
+    val construction = target.points { where { methodRef == shape.request } }.all.single { it.index == shape.requestIndex }
+    val registration = target.points { where { methodRef == shape.registration } }.all
         .single { it.index == shape.registrationIndex }
 
-    return {
-        construction.captureArgumentAs("context", CONTEXT_FIRST_OPTIONAL + 1, OPTIONAL).before {
-            whenTrue(IsolatedMenuLookup.isolating()) {
+    return install@{
+        if (identity in isolatedLookups.values) return@install
+        isolatedLookups.add(identity)
+        construction.captureArgumentAs("context", shape.contextArgument, OPTIONAL).before {
+            whenTrue(IsolatedMenuLookup.omitContext()) {
                 capture("context").assign(callStatic(OPTIONAL, "empty", "()$OPTIONAL"))
             }
         }

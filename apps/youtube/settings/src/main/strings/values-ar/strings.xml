@@ -406,8 +406,6 @@
 • لا يزال برنامج ترميز VP9 مستخدمًا لفيديو HDR"</string>
     <string name="disable_vp9_codec_summary_off">"تم تمكين ترميز VP9"</string>
     <string name="disable_vp9_codec_summary_on">"تم تعطيل برنامج ترميز VP9\n\nمعلومات:\n• الحد الأقصى للدقة هو 1080P\n• سيستهلك تشغيل الفيديو بيانات إنترنت أكثر من VP9\n• لا يزال برنامج ترميز VP9 مستخدمًا لفيديو HDR"</string>
-    <string name="download_force4k">فرض توفُّر تنزيل 4K</string>
-    <string name="download_force4k_summary">يتيح تنزيلات بدقة 1440p و4K حتى لو قرر YouTube أن هذا الجهاز لا يمكنه تشغيلها</string>
     <string name="dual_captions_enabled">ترجمات ثنائية اللغة</string>
     <string name="enable_compact_controls_overlay">تمكين نمط التحكم المدمج</string>
     <string name="enable_compact_controls_overlay_summary">لا يملأ نمط عناصر التحكم الشاشة الكاملة</string>

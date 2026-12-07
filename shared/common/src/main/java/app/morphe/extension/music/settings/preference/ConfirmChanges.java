@@ -1,8 +1,10 @@
+/*
+ * Modified by lavinhoque33, 2026-12-04.
+ */
 package app.morphe.extension.music.settings.preference;
 
 import android.app.Activity;
 import app.morphe.extension.music.settings.GeneralSettings;
-import app.morphe.extension.music.settings.MiscellaneousSettings;
 import app.morphe.extension.music.settings.MusicSettingsStrings;
 import app.morphe.extension.shared.settings.BaseAppSettings;
 import app.morphe.extension.shared.settings.YouTubeSharedSettings;
@@ -10,11 +12,6 @@ import app.morphe.extension.shared.ui.ConfirmChangeDialog;
 import app.reseam.runtime.Export;
 
 public final class ConfirmChanges {
-
-    @Export
-    public static void inAppDownloads(Activity activity, String previous) {
-        ConfirmChangeDialog.toggle(activity, MiscellaneousSettings.inAppDownloads, previous, MusicSettingsStrings.INSTANCE.getMorpheMusicInAppDownloadsUserDialogMessage());
-    }
 
     @Export
     public static void potokenProvider(Activity activity, String previous) {

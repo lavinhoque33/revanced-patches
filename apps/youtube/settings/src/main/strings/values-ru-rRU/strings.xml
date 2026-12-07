@@ -405,8 +405,6 @@
 • HDR просмотр недоступен, HDR видео все еще использует VP9 кодек"</string>
     <string name="disable_vp9_codec_summary_off">"VP9 кодек включен"</string>
     <string name="disable_vp9_codec_summary_on">"VP9 кодек отключен\n\n• Максимальное разрешение 1080p\n• Просмотр будет использовать больше трафика, чем с VP9\n• HDR просмотр недоступен, HDR видео все еще использует VP9 кодек"</string>
-    <string name="download_force4k">Принудительная доступность загрузки 4K</string>
-    <string name="download_force4k_summary">Предлагает загрузку в 1440p и 4K, даже если YouTube считает, что это устройство не может их воспроизвести</string>
     <string name="dual_captions_enabled">Двуязычные субтитры</string>
     <string name="enable_compact_controls_overlay">Компактные элементы управления</string>
     <string name="enable_compact_controls_overlay_summary">Наложение элементов управления не полноэкранное</string>
@@ -1965,8 +1963,6 @@
     <string name="morphe_vot_voice_gender_female_multilingual">"Мультиязычный женский"</string>
     <string name="morphe_vot_voice_gender_male">"Мужской"</string>
     <string name="morphe_vot_voice_gender_male_multilingual">"Мультиязычный мужской"</string>
-    <string name="native_downloads">Нативные загрузки</string>
-    <string name="native_downloads_summary">Сохраняйте видео и плейлисты с помощью загрузок YouTube. Отключите, чтобы использовать настроенный загрузчик</string>
     <string name="navigation_bar_animations">Включить анимацию панели навигации</string>
     <string name="navigation_bar_animations_summary">Анимирует переходы между вкладками</string>
     <string name="navigation_bar_glass">Включить стеклянную панель навигации</string>

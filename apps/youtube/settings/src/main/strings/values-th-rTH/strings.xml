@@ -224,8 +224,6 @@
     <string name="disable_signin_to_tv_popup_summary_on">"ปิดใช้งานป๊อปอัปเข้าสู่ระบบไปยังทีวีแล้ว"</string>
     <string name="disable_toolbar_navigation_tabs">ปิดใช้งานแท็บการนำทางบนแถบเครื่องมือ</string>
     <string name="disable_toolbar_navigation_tabs_summary">แสดงการติดตามในแถบนำทาง หาก YouTube ย้ายไปไว้ในแท็บที่ด้านบนของหน้าหลัก</string>
-    <string name="download_force4k">บังคับให้ดาวน์โหลด 4K ได้</string>
-    <string name="download_force4k_summary">ให้ดาวน์โหลดแบบ 1440p และ 4K ได้ แม้ว่า YouTube จะตัดสินว่าอุปกรณ์นี้ไม่สามารถเล่นได้</string>
     <string name="dual_captions_enabled">คำบรรยายสองภาษา</string>
     <string name="enable_playback_audio_pitch">เปิดใช้งานการควบคุมระดับเสียง</string>
     <string name="enable_shorts_time_stamp">gms_core_dialog_dismiss_text</string>

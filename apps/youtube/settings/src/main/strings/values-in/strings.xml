@@ -388,8 +388,6 @@ Info:
 • VP9 codec is still used for HDR video"</string>
     <string name="disable_vp9_codec_summary_off">"VP9 codec diaktifkan"</string>
     <string name="disable_vp9_codec_summary_on">"VP9 codec dimatikan\n\nInfo:\n• Maximum resolution is 1080p\n• Video playback will use more internet data than VP9\n• VP9 codec is still used for HDR video"</string>
-    <string name="download_force4k">Paksa ketersediaan unduhan 4K</string>
-    <string name="download_force4k_summary">Menawarkan download 1440p dan 4K meskipun YouTube memutuskan bahwa perangkat ini tidak dapat memutarnya</string>
     <string name="dual_captions_enabled">Teks Dwibahasa</string>
     <string name="enable_compact_controls_overlay">Aktifkan overlay kontrol ringkas</string>
     <string name="enable_compact_controls_overlay_summary">Overlay kontrol tidak memenuhi layar penuh</string>
@@ -1483,7 +1481,6 @@ Pemutaran video dengan AV1 mungkin tersendat atau kehilangan bingkai"</string>
     <string name="morphe_vot_voice_gender_female_multilingual">"Wanita multibahasa"</string>
     <string name="morphe_vot_voice_gender_male">"Pria"</string>
     <string name="morphe_vot_voice_gender_male_multilingual">"Pria multibahasa"</string>
-    <string name="native_downloads">Unduhan asli</string>
     <string name="navigation_bar_animations">Aktifkan animasi bilah navigasi</string>
     <string name="navigation_bar_animations_summary">Menganimasikan transisi saat beralih antar tab</string>
     <string name="navigation_bar_glass">Aktifkan bilah navigasi kaca</string>

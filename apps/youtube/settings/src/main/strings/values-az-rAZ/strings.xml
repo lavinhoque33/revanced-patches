@@ -215,8 +215,6 @@ Məhdudiyyət: \'Köhnə video fəaliyyət cizgisini bərpa et\' qapadılıbsa, 
     <string name="disable_signin_to_tv_popup_summary_on">"TV ani görüntüyə giriş qapadılıb"</string>
     <string name="disable_toolbar_navigation_tabs">Alət cərgəsi fəaliyyət səhifələrini qapat</string>
     <string name="disable_toolbar_navigation_tabs_summary">YouTube onu Əsas Səhifənin yuxarısındakı vərəqə köçürərsə, fəaliyyət cərgəsində Abunəlikləri göstərir</string>
-    <string name="download_force4k">4K yükləmə əlçatanlığını məcbur et</string>
-    <string name="download_force4k_summary">YouTube bu cihazın oynatmadığını bildirsə belə, 1440p və 4K yükləmələri təklif edir</string>
     <string name="dual_captions_enabled">İkidilli titrlər</string>
     <string name="enable_gradient_loading_screen">Qradiyent yüklənmə ekranını aktivləşdir</string>
     <string name="enable_gradient_loading_screen_summary">Qradiyent yüklənmə ekranı aktivdir</string>

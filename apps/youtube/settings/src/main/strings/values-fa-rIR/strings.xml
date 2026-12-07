@@ -176,8 +176,6 @@
     <string name="disable_system_splash_summary">آیکون ثابتِ صفحه شروع (اسپلش) را شفاف می‌کند</string>
     <string name="disable_toolbar_navigation_tabs">غیرفعال‌کردن تب‌های پیمایش نوار ابزار</string>
     <string name="disable_toolbar_navigation_tabs_summary">اگر YouTube بخش اشتراکات را به تبی در بالای صفحه اصلی منتقل کرد، این گزینه آن را در نوار پیمایش نمایش می‌دهد</string>
-    <string name="download_force4k">اجبار به در دسترس بودن دانلود 4K</string>
-    <string name="download_force4k_summary">امکان دانلود با کیفیت 1440p و 4K را فراهم می‌کند، حتی اگر YouTube تشخیص دهد که این دستگاه قادر به پخش آن‌ها نیست</string>
     <string name="dual_captions_enabled">زیرنویس‌های دو زبانه</string>
     <string name="enable_playback_audio_pitch">فعال‌کردن کنترل‌های زیر و بمی صدا</string>
     <string name="enhanced_ambient_mode">حالت محیطی پیشرفته</string>

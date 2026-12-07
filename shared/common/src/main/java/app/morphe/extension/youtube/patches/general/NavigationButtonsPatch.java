@@ -1502,7 +1502,8 @@ public final class NavigationButtonsPatch {
 
     // Downloads button of the offline library in the "You" tab.
     private static final boolean SHOW_TOOLBAR_DOWNLOADS_BUTTON =
-            GeneralOverrideButtonsSettings.inAppDownloader.getValue() && GeneralOverrideButtonsSettings.showOfflineLibraryButton.getValue();
+            DownloadActionsPatch.isBuiltInDownloaderEnabled()
+                    && GeneralOverrideButtonsSettings.showOfflineLibraryButton.getValue();
 
     private static final ThreadLocal<byte[]> pendingToolbarDownloadsButton = new ThreadLocal<>();
 

@@ -387,8 +387,6 @@ Bilgi:
 • HDR video için VP9 codec\'i hala kullanılmaktadır"</string>
     <string name="disable_vp9_codec_summary_off">"VP9 codec\'i etkin"</string>
     <string name="disable_vp9_codec_summary_on">"VP9 codec\'i devre dışı bırakıldı\n\nBilgi:\n• Maksimum çözünürlük 1080p\'dir\n• Video oynatma VP9\'a göre daha fazla internet verisi kullanacaktır\n• HDR video için VP9 codec\'i hala kullanılmaktadır"</string>
-    <string name="download_force4k">4K indirme kullanılabilirliğini zorla</string>
-    <string name="download_force4k_summary">YouTube bu cihazın oynatamayacağına karar verse bile 1440p ve 4K indirmeler sunar</string>
     <string name="dual_captions_enabled">İki dilli altyazılar</string>
     <string name="enable_compact_controls_overlay">Tam ekranda sıkışık oynatıcıyı etkinleştir</string>
     <string name="enable_compact_controls_overlay_summary">Tam ekran videoda sıkışık oynatıcı etkin</string>

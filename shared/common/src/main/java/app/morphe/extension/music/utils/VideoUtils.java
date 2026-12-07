@@ -1,3 +1,6 @@
+/*
+ * Modified by lavinhoque33, 2026-12-04.
+ */
 package app.morphe.extension.music.utils;
 
 import app.morphe.extension.music.settings.MusicSettingsStrings;
@@ -39,8 +42,8 @@ public class VideoUtils extends IntentUtils {
 
     public static void launchExternalDownloader(@NonNull String videoId) {
         try {
-            if (MiscellaneousSettings.inAppDownloads.getValue()) {
-                LocalDownloadManager.enqueue(videoId);
+            if (LocalDownloadManager.interceptsSongs()) {
+                LocalDownloadManager.onDownloadTap(videoId);
                 return;
             }
 

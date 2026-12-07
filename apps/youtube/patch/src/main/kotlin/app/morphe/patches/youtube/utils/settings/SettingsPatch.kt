@@ -16,6 +16,7 @@
  * Modified by lavinhoque33, 2026-12-05.
  * Modified by lavinhoque33, 2026-10-23.
  * Modified by lavinhoque33, 2026-12-03
+ * Modified by lavinhoque33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -285,18 +286,6 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE.title) {
             "drawable" to listOf(
                 "morphe_settings_screen_02_dearrow",
                 "morphe_settings_screen_02_dearrow_bold",
-                // Icons of the built-in offline library and player.
-                "revanced_offline_back",
-                "revanced_offline_check",
-                "revanced_offline_close",
-                "revanced_offline_next",
-                "revanced_offline_pause",
-                "revanced_offline_play",
-                "revanced_offline_previous",
-                "revanced_offline_rotate",
-                "revanced_offline_search",
-                "revanced_offline_sort",
-                "revanced_offline_speed",
                 "revanced_settings_icon",
                 "revanced_settings_toolbar_arrow_left",
             ),

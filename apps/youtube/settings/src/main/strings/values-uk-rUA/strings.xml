@@ -406,8 +406,6 @@
 • Кодек VP9 все ще використовується для HDR відео"</string>
     <string name="disable_vp9_codec_summary_off">"Кодек VP9 увімкнено"</string>
     <string name="disable_vp9_codec_summary_on">"Кодек VP9 вимкнено\n\nІнформація:\n• Максимальна роздільна здатність - 1080p\n• Відтворення відео використовуватиме більше інтернет даних ніж VP9\n• Кодек VP9 все ще використовується для HDR відео"</string>
-    <string name="download_force4k">Примусова доступність завантаження 4K</string>
-    <string name="download_force4k_summary">Пропонує завантаження у 1440p та 4K, навіть якщо YouTube вирішить, що цей пристрій не може їх відтворити</string>
     <string name="dual_captions_enabled">Двомовні субтитри</string>
     <string name="enable_compact_controls_overlay">Увімкнути компактне керування</string>
     <string name="enable_compact_controls_overlay_summary">Компактне керування не заповнює весь екран</string>

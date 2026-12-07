@@ -77,7 +77,6 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(AlternativeThumbnailsSettings.dearrowCasualMode, AlternativeThumbnailsSettings.dearrowTitles)
     enabledWhile(AlternativeThumbnailsSettings.dearrowTitlesIcon, AlternativeThumbnailsSettings.dearrowTitles)
     enabledWhile(AlternativeThumbnailsSettings.dearrowVoteTimeStep, AlternativeThumbnailsSettings.dearrowVoteButton)
-    enabledWhile(GeneralOverrideButtonsSettings.downloadForce4k, GeneralOverrideButtonsSettings.nativeDownloads)
     enabledWhile(PlayerAmbientModeSettings.enhancedAmbientModeBlur, PlayerAmbientModeSettings.enhancedAmbientMode)
     enabledWhile(PlayerAmbientModeSettings.enhancedAmbientModeDimWhileScrolling, PlayerAmbientModeSettings.enhancedAmbientMode)
     enabledWhile(PlayerAmbientModeSettings.enhancedAmbientModeReadableText, PlayerAmbientModeSettings.enhancedAmbientMode)
@@ -151,6 +150,23 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(VideoQualitySettings.rememberVideoQualityLastSelectedToast, VideoQualitySettings.rememberVideoQualityLastSelected)
     enabledWhile(VideoQualitySettings.rememberVideoQualityShortsLastSelectedToast, VideoQualitySettings.rememberVideoQualityShortsLastSelected)
     enabledWhile(GeneralOverrideButtonsSettings.replaceDownloadsPage, GeneralOverrideButtonsSettings.inAppDownloader)
+    listOf(
+        GeneralOverrideButtonsSettings.offlineUseYoutubePlayer,
+        GeneralOverrideButtonsSettings.offlineCodecH264,
+        GeneralOverrideButtonsSettings.offlineCodecVp9,
+        GeneralOverrideButtonsSettings.offlineCodecAv1,
+        GeneralOverrideButtonsSettings.offlineAudioOpus,
+        GeneralOverrideButtonsSettings.offlineAudioAac,
+        GeneralOverrideButtonsSettings.offlineShowFormatIds,
+        GeneralOverrideButtonsSettings.offlineShowOptionIcons,
+        GeneralOverrideButtonsSettings.offlineMinHeight,
+        GeneralOverrideButtonsSettings.offlineMaxHeight,
+        GeneralOverrideButtonsSettings.offlineVideoFolder,
+        GeneralOverrideButtonsSettings.offlineAudioFolder,
+        GeneralOverrideButtonsSettings.offlineThumbnailFolder,
+        GeneralOverrideButtonsSettings.offlineFileNameVideoId,
+        GeneralOverrideButtonsSettings.offlineSaveThumbnail,
+    ).forEach { enabledWhile(it, GeneralOverrideButtonsSettings.inAppDownloader) }
     enabledWhile(PlayerSeekbarSettings.replaceTimeStampAction, PlayerSeekbarSettings.appendTimeStampInformation)
     enabledWhile(BaseAppSettings.returnYoutubeUsernameDisplayFormat, BaseAppSettings.returnYoutubeUsernameEnabled)
     enabledWhile(BaseAppSettings.returnYoutubeUsernameYoutubeDataApiV3DeveloperKey, BaseAppSettings.returnYoutubeUsernameEnabled)
@@ -453,6 +469,10 @@ internal fun enableRowsLikeRvx() {
     }
     onEnabled(PlaylistsSettings.enableShortsCustomActionsToolbar) {
         returnValue(RowAvailability.isEnabled(string("revanced_enable_shorts_custom_actions_toolbar")))
+    }
+    onEnabled(GeneralOverrideButtonsSettings.externalDownloaderQuickMenu) {
+        whenTrue(valueOf(GeneralOverrideButtonsSettings.inAppDownloader)) { returnFalse() }
+        returnTrue()
     }
     onEnabled(GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoDialog) {
         returnValue(RowAvailability.isEnabled(string("revanced_external_downloader_package_name_video")))

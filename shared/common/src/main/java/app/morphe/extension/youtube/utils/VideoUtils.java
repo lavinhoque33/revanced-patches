@@ -59,9 +59,11 @@ import static app.morphe.extension.youtube.patches.video.PlaybackSpeedPatch.user
 import static app.morphe.extension.youtube.patches.video.VideoQualityPatch.AUTOMATIC_VIDEO_QUALITY_VALUE;
 import static app.morphe.extension.youtube.utils.ThemeUtils.getAdjustedBackgroundColor;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
@@ -75,6 +77,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RoundRectShape;
 import android.media.AudioManager;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
@@ -120,7 +123,8 @@ import app.morphe.extension.shared.utils.IntentUtils;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
-import app.morphe.extension.youtube.patches.InAppDownloadsPatch;
+import app.morphe.extension.youtube.patches.general.DownloadActionsPatch;
+import app.morphe.extension.youtube.patches.general.ExternalDownloaderQuickMenu;
 import app.morphe.extension.youtube.patches.general.offline.OfflineDownloader;
 import app.morphe.extension.youtube.patches.video.CustomPlaybackAudioPitchPatch;
 import app.morphe.extension.youtube.patches.video.CustomPlaybackSpeedPatch;
@@ -222,31 +226,58 @@ public class VideoUtils extends IntentUtils {
         setClipboard(timeStamp, YouTubeSettingsStrings.INSTANCE.revancedShareCopyTimestampSuccess(timeStamp));
     }
 
+    public static String getVideoDownloadLabel() {
+        return getString(DownloadActionsPatch.isBuiltInDownloaderEnabled()
+                ? "revanced_video_download_label" : "revanced_shorts_custom_actions_external_downloader_label");
+    }
+
     public static void launchVideoExternalDownloader() {
         launchVideoExternalDownloader(VideoInformation.getVideoId());
     }
 
     public static void launchVideoExternalDownloader(@NonNull String videoId) {
-        if (InAppDownloadsPatch.isEnabled()) {
-            InAppDownloadsPatch.saveVideo(videoId);
-            return;
-        }
-        // every video download entry point funnels through here.
-        if (GeneralOverrideButtonsSettings.inAppDownloader.getValue()) {
+        if (DownloadActionsPatch.isBuiltInDownloaderEnabled()) {
             OfflineDownloader.download(videoId);
             return;
         }
         try {
-            final String downloaderPackageName = GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideo.getValue();
+            final String downloaderPackageName =
+                    GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideo.getValue();
             // If the package is not installed, show a dialog.
             if (VideoDownloaders.showDialogIfAppIsNotInstalled(RootView.getContext(), downloaderPackageName)) {
                 return;
             }
 
-            isExternalDownloaderLaunched.compareAndSet(false, true);
-            launchExternalDownloader(getVideoUrl(videoId), downloaderPackageName);
+            if (DownloadActionsPatch.isPatchIncluded()
+                    && ExternalDownloaderQuickMenu.isAvailable(downloaderPackageName)) {
+                ExternalDownloaderQuickMenu.show(downloaderPackageName,
+                        extras -> launchVideoDownloader(videoId, downloaderPackageName, extras));
+            } else {
+                launchVideoDownloader(videoId, downloaderPackageName, null);
+            }
         } catch (Exception ex) {
-            Logger.printException(() -> "launchExternalDownloader failure", ex);
+            Logger.printException(() -> "launchVideoExternalDownloader failure", ex);
+        }
+    }
+
+    private static void launchVideoDownloader(String videoId, String downloaderPackageName, @Nullable Bundle extras) {
+        try {
+            isExternalDownloaderLaunched.set(true);
+            String url = getVideoUrl(videoId);
+            if (extras == null) {
+                launchExternalDownloader(url, downloaderPackageName);
+            } else {
+                Intent intent = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                        .setPackage(downloaderPackageName).putExtra(Intent.EXTRA_TEXT, url).putExtras(extras);
+                Activity activity = Utils.getActivity();
+                if (activity == null) {
+                    Utils.getContext().startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } else {
+                    activity.startActivity(intent);
+                }
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "launchVideoDownloader failure", ex);
         } finally {
             runOnMainThreadDelayed(() -> isExternalDownloaderLaunched.compareAndSet(true, false), 500);
         }
@@ -274,8 +305,8 @@ public class VideoUtils extends IntentUtils {
     }
 
     public static void launchPlaylistExternalDownloader(@NonNull String playlistId) {
-        if (InAppDownloadsPatch.isEnabled()) {
-            InAppDownloadsPatch.savePlaylist(playlistId);
+        if (DownloadActionsPatch.isBuiltInDownloaderEnabled()) {
+            OfflineDownloader.downloadPlaylist(playlistId);
             return;
         }
         try {

@@ -260,7 +260,7 @@ val flyoutMenuComponentsPatch = patch(FLYOUT_MENU_COMPONENTS.title) {
                 .next { resultOf() }
                 .captureAs("enum")
                 .after {
-                    FlyoutPatch.replaceComponents(capture("enum"), capture("textView"), capture("imageView"))
+                    FlyoutPatch.replaceComponents(capture("enum"), capture("textView"), capture("imageView"), thisObject)
                 }
         } else {
             menuItemViews.captureAs("textView")
@@ -273,7 +273,7 @@ val flyoutMenuComponentsPatch = patch(FLYOUT_MENU_COMPONENTS.title) {
                 .next { resultOf() }
                 .captureAs("enum")
                 .after {
-                    FlyoutPatch.replaceComponents(capture("enum"), capture("textView"), capture("imageView"))
+                    FlyoutPatch.replaceComponents(capture("enum"), capture("textView"), capture("imageView"), thisObject)
                     whenTrue(call(hideComponents, capture("enum"))) { returnVoid() }
                 }
         }

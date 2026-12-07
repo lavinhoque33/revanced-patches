@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/1881
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.actionbar;
@@ -10,9 +11,9 @@ package app.morphe.extension.music.patches.actionbar;
 import app.morphe.extension.shared.settings.BaseAppSettings;
 import app.reseam.runtime.Export;
 
-import app.morphe.extension.music.settings.MiscellaneousSettings;
 import app.morphe.extension.music.settings.ActionBarSettings;
-import app.morphe.extension.music.patches.DownloadsPatch;
+import app.morphe.extension.music.patches.downloads.LocalDownloadManager;
+import app.morphe.extension.music.patches.downloads.SongDownloadRoute;
 import app.morphe.extension.music.patches.flyout.FlyoutPatch;
 
 import static app.morphe.extension.shared.utils.Utils.hideViewBy0dpUnderCondition;
@@ -44,8 +45,6 @@ public class ActionBarPatch {
             ActionBarSettings.hideActionButtonLabel.getValue();
     private static final boolean HIDE_ACTION_BUTTON_LIKE_DISLIKE =
             ActionBarSettings.hideActionButtonLikeDislike.getValue() || PackageUtils.getAppVersionName().compareTo("7.25.00") >= 0;
-    private static final boolean EXTERNAL_DOWNLOADER_ACTION_BUTTON =
-            MiscellaneousSettings.externalDownloaderActionButton.getValue();
     private static final boolean REPLACE_ACTION_BUTTON_LIKE =
             ActionBarSettings.replaceActionButtonLike.getValue();
     private static final boolean REPLACE_ACTION_BUTTON_LIKE_TYPE =
@@ -112,8 +111,8 @@ public class ActionBarPatch {
 
     @Export(name = "inAppDownloadButtonOnClickView")
     public static void inAppDownloadButtonOnClick(View view) {
-        if (!DownloadsPatch.isEnabled() && (EXTERNAL_DOWNLOADER_ACTION_BUTTON || MiscellaneousSettings.inAppDownloads.getValue()) &&
-                buttonType.equals(ActionButton.DOWNLOAD.name)) {
+        if (LocalDownloadManager.playerButtonRoute() != SongDownloadRoute.STOCK
+                && buttonType.equals(ActionButton.DOWNLOAD.name)) {
             view.setOnClickListener(imageView -> VideoUtils.launchExternalDownloader());
         }
     }
@@ -147,7 +146,7 @@ public class ActionBarPatch {
         try {
             if (FlyoutPatch.isViewInsideDialog(map == null ? null : map.get(ELEMENTS_SENDER_VIEW))
                     || !isPlayerDownloadButton(map)) return false;
-            if (!(EXTERNAL_DOWNLOADER_ACTION_BUTTON || MiscellaneousSettings.inAppDownloads.getValue())) {
+            if (LocalDownloadManager.playerButtonRoute() == SongDownloadRoute.STOCK) {
                 FlyoutPatch.onStockPlayerDownload();
                 return false;
             }
@@ -170,12 +169,13 @@ public class ActionBarPatch {
 
     private static boolean playerDownloadOnClick(String videoId) {
         try {
-            if (!(EXTERNAL_DOWNLOADER_ACTION_BUTTON || MiscellaneousSettings.inAppDownloads.getValue())) {
-                return false;
+            SongDownloadRoute route = LocalDownloadManager.playerButtonRoute();
+            if (route == SongDownloadRoute.STOCK) return false;
+            if (route == SongDownloadRoute.EXTERNAL_APP) {
+                long now = System.currentTimeMillis();
+                if (now - lastMainPlayerDownloadTime < IGNORE_DOUBLE_CLICK_DURATION_MS) return true;
+                lastMainPlayerDownloadTime = now;
             }
-            long now = System.currentTimeMillis();
-            if (now - lastMainPlayerDownloadTime < IGNORE_DOUBLE_CLICK_DURATION_MS) return true;
-            lastMainPlayerDownloadTime = now;
             Utils.runOnMainThreadNowOrLater(() -> VideoUtils.launchExternalDownloader(videoId));
             return true;
         } catch (Exception ex) {
@@ -187,9 +187,7 @@ public class ActionBarPatch {
     @Export
     public static CharSequence onLithoTextLoaded(@NonNull Object conversionContext,
                                                  @NonNull CharSequence original) {
-        if ((EXTERNAL_DOWNLOADER_ACTION_BUTTON || MiscellaneousSettings.inAppDownloads.getValue()) &&
-                downloadButtonLabel.isEmpty() &&
-                conversionContext.toString().contains("music_download_button.")) {
+        if (downloadButtonLabel.isEmpty() && conversionContext.toString().contains("music_download_button.")) {
             downloadButtonLabel = original.toString();
             Logger.printDebug(() -> "set download button label: " + original);
         }

@@ -27,9 +27,16 @@ import app.morphe.extension.shared.utils.Logger.printException
 import app.morphe.extension.shared.utils.ResourceType
 import app.morphe.extension.shared.utils.ResourceUtils.getIdentifier
 import app.morphe.extension.shared.utils.Utils.dipToPixels
+import app.morphe.extension.youtube.patches.utils.PlayerTypeHookPatch
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
+import app.morphe.extension.youtube.shared.BottomSheetState
+import app.morphe.extension.youtube.shared.EngagementPanel
 import app.morphe.extension.youtube.shared.PlayerType
+import app.morphe.extension.youtube.shared.ShortsPlayerState
+import app.morphe.extension.youtube.shared.ShortsSeekbar
 import app.morphe.extension.youtube.sponsorblock.ui.SponsorBlockViewController
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeSurface
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeZoneAction
 import app.morphe.extension.youtube.swipecontrols.controller.AudioVolumeController
 import app.morphe.extension.youtube.swipecontrols.controller.ScreenBrightnessController
 import app.morphe.extension.youtube.swipecontrols.controller.SwipeZonesController
@@ -97,6 +104,8 @@ class SwipeControlsHostActivity : Activity() {
     private var largeTimeBarId = 0
     private var engagementPanelContentId = 0
     private var maxTimeBarHeight = 0
+    private var shortsSeekbarTouchMargin = 0
+    private var shortsSeekbarFallbackHeight = 0
     private lateinit var touchBounds: Rect
     private lateinit var windowLocation: IntArray
     private lateinit var regularScrubber: PreciseSeekOverlay
@@ -136,7 +145,8 @@ class SwipeControlsHostActivity : Activity() {
             if (swipeGestureInProgress) gesture.cancelTouchEvent(ev)
             swipeGestureInProgress = prepareSwipeGesture(ev)
         } else if (swipeGestureInProgress &&
-            (!canContinueSwipe() || (portraitSwipeInProgress && ev.pointerCount > 1))
+            (!canContinueSwipe() ||
+                ((portraitSwipeInProgress || config.surface == SwipeSurface.SHORTS) && ev.pointerCount > 1))
         ) {
             // Cancel only RVX's detector, including any delayed action. Native fine scrubbing
             // keeps the original DOWN/MOVE/UP sequence even if its overlay closes before UP.
@@ -160,9 +170,14 @@ class SwipeControlsHostActivity : Activity() {
     }
 
     private fun prepareSwipeGesture(event: MotionEvent): Boolean {
+        val shortsPlayer = visibleShortsPlayer()
+        config.surface = if (shortsPlayer != null) SwipeSurface.SHORTS else SwipeSurface.PLAYER
+
         if (!config.enableSwipeControls ||
             SponsorBlockViewController.isNewSegmentLayoutVisibleAndContains(event.rawX, event.rawY)
         ) return false
+
+        if (shortsPlayer != null) return prepareShortsGesture(shortsPlayer, event)
 
         val controlsOverlay = findViewById<View>(controlsOverlayId)
         regularScrubber.bind(controlsOverlay)
@@ -194,6 +209,51 @@ class SwipeControlsHostActivity : Activity() {
         return true
     }
 
+    private fun isShortsOnScreen(): Boolean =
+        ShortsPlayerState.current.isOpen() && PlayerType.current.isNoneHiddenOrMinimized()
+
+    /** The Short that is on screen right now, or null if the touch belongs to the watch player. */
+    private fun visibleShortsPlayer(): View? =
+        if (isShortsOnScreen()) PlayerTypeHookPatch.getVisibleShortsPlayerView() else null
+
+    /**
+     * Comments, sheets and dialogs cover a Short and handle their own touches.
+     * Only the Short itself can be swiped.
+     */
+    private fun isShortsSwipeAvailable(): Boolean = isShortsOnScreen() && hasWindowFocus() &&
+        !EngagementPanel.isOpen() && !BottomSheetState.current.isOpen()
+
+    private fun prepareShortsGesture(shortsPlayer: View, event: MotionEvent): Boolean {
+        portraitSwipeInProgress = false
+        setPortraitOverlayBounds(null)
+        ShortsSeekGesture.reset()
+
+        // Leave multi-finger gestures, the Shorts seekbar and covered Shorts to the native player.
+        if (event.pointerCount != 1 || !isShortsSwipeAvailable() || touchesShortsSeekbar(shortsPlayer, event)) {
+            return false
+        }
+
+        return zones.prepareShortsTouch(shortsPlayer, event)
+    }
+
+    /**
+     * The Shorts seekbar scrubs on a touch near it, so the swipe zones stay clear of it.
+     * Without a known seekbar, the bottom edge of the Short is kept clear instead.
+     */
+    private fun touchesShortsSeekbar(shortsPlayer: View, event: MotionEvent): Boolean {
+        if (ShortsSeekbar.getBoundsInWindow(touchBounds)) {
+            touchBounds.inset(0, -shortsSeekbarTouchMargin)
+        } else {
+            if (!shortsPlayer.getLocalVisibleRect(touchBounds)) return false
+
+            shortsPlayer.getLocationInWindow(windowLocation)
+            touchBounds.offset(windowLocation[0], windowLocation[1])
+            touchBounds.top = touchBounds.bottom - shortsSeekbarFallbackHeight
+        }
+
+        return touchBounds.contains(event.x.toInt(), event.y.toInt())
+    }
+
     private fun playerViewId(name: String) = getIdentifier(name, ResourceType.ID, this)
 
     private fun isPreciseSeekActive(): Boolean = regularScrubber.isShown() || elevatedScrubber.isShown()
@@ -201,8 +261,12 @@ class SwipeControlsHostActivity : Activity() {
     private fun isPortraitSwipeAvailable(): Boolean =
         config.enablePortraitSwipeControls && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
 
-    internal fun canContinueSwipe(): Boolean = swipeGestureInProgress &&
-        config.enableSwipeControls && (!portraitSwipeInProgress || isPortraitSwipeAvailable()) && !isPreciseSeekActive()
+    internal fun canContinueSwipe(): Boolean {
+        if (!swipeGestureInProgress || !config.enableSwipeControls) return false
+        if (config.surface == SwipeSurface.SHORTS) return isShortsSwipeAvailable()
+
+        return (!portraitSwipeInProgress || isPortraitSwipeAvailable()) && !isPreciseSeekActive()
+    }
 
     private fun touchesVisibleBar(view: View?, event: MotionEvent): Boolean =
         view != null && view.height <= maxTimeBarHeight && touchesVisibleView(view, event)
@@ -319,6 +383,8 @@ class SwipeControlsHostActivity : Activity() {
         largeTimeBarId = playerViewId("large_controls_time_bar")
         engagementPanelContentId = playerViewId("engagement_panel_content")
         maxTimeBarHeight = dipToPixels(64f)
+        shortsSeekbarTouchMargin = dipToPixels(24f)
+        shortsSeekbarFallbackHeight = dipToPixels(48f)
         touchBounds = Rect()
         windowLocation = IntArray(2)
 
@@ -396,7 +462,7 @@ class SwipeControlsHostActivity : Activity() {
      * create the audio volume controller
      */
     private fun createAudioController() =
-        if (config.enableVolumeControls) {
+        if (config.isActionAssignedOnAnySurface(SwipeZoneAction.VOLUME)) {
             AudioVolumeController(this)
         } else {
             null
@@ -406,7 +472,7 @@ class SwipeControlsHostActivity : Activity() {
      * create the screen brightness controller instance
      */
     private fun createScreenController() =
-        if (config.enableBrightnessControl) {
+        if (config.isActionAssignedOnAnySurface(SwipeZoneAction.BRIGHTNESS)) {
             ScreenBrightnessController(window, config)
         } else {
             null

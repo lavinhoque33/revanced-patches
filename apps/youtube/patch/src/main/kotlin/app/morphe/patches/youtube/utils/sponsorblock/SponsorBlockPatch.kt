@@ -3,6 +3,8 @@
  *
  * This file is part of the revanced-patches project:
  * https://github.com/anddea/revanced-patches
+ *
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.utils.sponsorblock
@@ -29,6 +31,8 @@ import app.morphe.patches.youtube.utils.playercontrols.injectControl
 import app.morphe.patches.youtube.utils.playercontrols.playerControlsPatch
 import app.morphe.patches.youtube.utils.resourceid.insetOverlayViewLayout
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
+import app.morphe.patches.youtube.utils.seekbar.shortsSeekbarHooked
+import app.morphe.patches.youtube.utils.seekbar.shortsSeekbarPatch
 import app.morphe.patches.youtube.utils.seekbarFingerprint
 import app.morphe.patches.youtube.utils.seekbarOnDrawFingerprint
 import app.morphe.patches.youtube.utils.settings.SettingsRows
@@ -53,33 +57,23 @@ import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.settings.onAction
 
-private const val SHORTS_SEEKBAR_INTERFACE =
-    $$"Lapp/morphe/extension/youtube/sponsorblock/ShortsSponsorBlockController$Seekbar;"
-
 val sponsorBlockBytecodePatch = patch {
     dependsOn(
         morpheOrderPatch,
         sharedResourceIdPatch,
+        shortsSeekbarPatch,
         videoInformationPatch,
     )
 
     execute {
+        check(shortsSeekbarHooked) { "Could not find Shorts seekbar scrub completion" }
+
         // Hook the video time method
         videoTimeHook(SegmentPlaybackController.setVideoTime)
         // Initialize the player controller
         onCreateHook(SegmentPlaybackController.initialize)
 
         val seekbarClass = classTarget("seekbarClass") { seekbarFingerprint.method.classDef }
-
-        // The inherited scrub-completion callback is resolved without depending on obfuscated names.
-        seekbarClass.classDef.addInterface(SHORTS_SEEKBAR_INTERFACE)
-        seekbarClass.addMethod("patch_seekTo", "(J)V") {
-            thisObject.call(shortsSeekCompleteFingerprint, param(0))
-            returnVoid()
-        }
-        seekbarClass.addMethod("patch_isScrubbing", "()Z") {
-            returnValue(thisObject.call(shortsIsScrubbingFingerprint))
-        }
 
         seekbarOnDrawFingerprint.before { ShortsSponsorBlockController.setSeekbar(thisObject) }
 

@@ -78,6 +78,7 @@ import app.morphe.patches.youtube.player.overlaybuttons.geminiButton
 import app.morphe.patches.youtube.utils.bottomSheetMenuItemBuilderFingerprint
 import app.morphe.patches.youtube.utils.indexOfSpannedCharSequenceInstruction
 import app.morphe.patches.youtube.utils.bottomsheet.bottomSheetFlyoutMenuPatch
+import app.morphe.patches.youtube.utils.commandrouter.commandRouterHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.engagement.engagementPanelHookPatch
 import app.morphe.patches.youtube.utils.extension.Constants.COMPONENTS_PATH
@@ -782,6 +783,7 @@ val shortsComponentPatch = patch(SHORTS_COMPONENTS.title) {
         shortsTimeStampPatch,
         shortsToolBarPatch,
 
+        commandRouterHookPatch,
         engagementPanelHookPatch,
         lithoFilterPatch,
         lithoLayoutPatch,
@@ -846,6 +848,10 @@ val shortsComponentPatch = patch(SHORTS_COMPONENTS.title) {
             settingArray += "SETTINGS: SHORTS_MENU_ITEMS"
         } else {
             log.warn("Hiding Shorts menu items is not supported on this YouTube version.")
+        }
+
+        if (hookShortsClearScreenButton()) {
+            settingArray += "SETTINGS: SHORTS_CLEAR_SCREEN_BUTTON"
         }
 
         // region patch for hide comments button (non-litho)

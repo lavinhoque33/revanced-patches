@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.swipecontrols.controller
 
 import android.view.KeyEvent
@@ -45,7 +47,8 @@ class VolumeKeysController(
         if (event.action == KeyEvent.ACTION_DOWN) {
             controller.audio?.apply {
                 adjustVolumeBySteps(controller.config.volumeSwipeSensitivity * if (volumeUp) 1 else -1)
-                controller.overlay.selectGestureStyle(SwipeDirection.NONE)
+                // A key press has no touch, so the overlay keeps the default side of each bar.
+                controller.overlay.selectGestureStyle(SwipeDirection.NONE, null)
                 controller.overlay.onVolumeChanged(volume, maxVolume, boostStep)
             }
         }

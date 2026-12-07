@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -73,6 +75,41 @@ object SwipeControlsSettings : SettingsGroup(YouTubeSettingsStrings) {
                 ),
             key = "revanced_swipe_bottom_zone",
             icon = PreferenceIcons.icon("revanced_swipe_bottom_zone"),
+        )
+    val swipeShortsTopZone by
+        choice(
+            default = "OFF",
+            choices =
+                listOf(
+                    Choice("OFF", YouTubeSettingsStrings.swipeTopZoneOff),
+                    Choice("VOLUME", YouTubeSettingsStrings.swipeTopZoneVolume),
+                    Choice("BRIGHTNESS", YouTubeSettingsStrings.swipeTopZoneBrightness),
+                    Choice("SPEED", YouTubeSettingsStrings.swipeTopZoneSpeed),
+                    Choice("SEEK", YouTubeSettingsStrings.swipeTopZoneSeek),
+                ),
+            key = "revanced_swipe_shorts_top_zone",
+            icon = PreferenceIcons.icon("revanced_swipe_shorts_top_zone"),
+        )
+    val swipeShortsBottomZone by
+        choice(
+            default = "OFF",
+            choices =
+                listOf(
+                    Choice("OFF", YouTubeSettingsStrings.swipeBottomZoneOff),
+                    Choice("VOLUME", YouTubeSettingsStrings.swipeBottomZoneVolume),
+                    Choice("BRIGHTNESS", YouTubeSettingsStrings.swipeBottomZoneBrightness),
+                    Choice("SPEED", YouTubeSettingsStrings.swipeBottomZoneSpeed),
+                    Choice("SEEK", YouTubeSettingsStrings.swipeBottomZoneSeek),
+                ),
+            key = "revanced_swipe_shorts_bottom_zone",
+            icon = PreferenceIcons.icon("revanced_swipe_shorts_bottom_zone"),
+        )
+    val swipeShortsHorizontalZone by
+        number(
+            default = 20.0,
+            key = "revanced_swipe_shorts_horizontal_zone",
+            slider = Slider(0.0, 50.0, 1.0, "%"),
+            icon = PreferenceIcons.icon("revanced_swipe_shorts_horizontal_zone"),
         )
     val swipePortrait by
         toggle(

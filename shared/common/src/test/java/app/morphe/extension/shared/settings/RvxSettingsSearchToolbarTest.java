@@ -2,15 +2,19 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.settings;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -69,6 +73,27 @@ public class RvxSettingsSearchToolbarTest {
             assertEquals(View.VISIBLE, language.getVisibility());
             assertEquals(View.GONE, search.getVisibility());
             assertEquals(1, opens.get());
+        }
+    }
+
+    @Test
+    public void idlePillTakesTheHeightAndCornerRadiusOfTheSearchBarThatReplacesIt() throws Exception {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            var activity = controller.get();
+            SettingsMigrationTest.installSettingsAssets(activity);
+            Reseam.init(activity);
+            var ui = Reseam.bundle("rvx-lavin").ui(activity);
+            var bar = ui.topBar("Settings", () -> {});
+            var searchBar = ui.searchBar("Search settings");
+            new RvxSettingsSearchToolbar(bar, searchBar, ui, "My RVX settings", "Search My RVX settings",
+                    () -> Unit.INSTANCE);
+
+            var pill = (Button) bar.getChildAt(1);
+            var pillShape = (GradientDrawable) ((RippleDrawable) pill.getBackground()).getDrawable(0);
+            var searchBarShape = (GradientDrawable) searchBar.getBackground();
+
+            assertEquals(searchBar.getMinimumHeight(), pill.getLayoutParams().height);
+            assertArrayEquals(searchBarShape.getCornerRadii(), pillShape.getCornerRadii(), 0f);
         }
     }
 }

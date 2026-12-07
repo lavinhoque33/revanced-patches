@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.settings
@@ -19,7 +20,12 @@ import app.reseam.runtime.ui.Tokens
 import app.reseam.runtime.ui.TopBar
 import app.reseam.runtime.ui.Ui
 
-/** The idle pill is a button; text entry and history stay in Reseam's search bar. */
+/**
+ * The idle pill is a button; text entry and history stay in Reseam's search bar.
+ *
+ * The pill takes the height and the fully rounded corners of that search bar, so opening search does not change
+ * the size of the field.
+ */
 internal class RvxSettingsSearchToolbar(
     toolbar: TopBar,
     private val editor: View,
@@ -49,13 +55,13 @@ internal class RvxSettingsSearchToolbar(
         backgroundTintList = null
         background = RippleDrawable(
             ColorStateList.valueOf(ui.colors.onSurface and 0x00ffffff or 0x30000000),
-            ui.shape(ui.colors.surfaceContainerHigh, 20f), null,
+            ui.shape(ui.colors.surfaceContainerHigh, Tokens.SEARCH_BAR / 2f), null,
         )
         setOnClickListener { openSearch() }
     }
 
     init {
-        toolbar.addView(pill, 1, LinearLayout.LayoutParams(0, ui.px(40f), 1f))
+        toolbar.addView(pill, 1, LinearLayout.LayoutParams(0, ui.px(Tokens.SEARCH_BAR.toFloat()), 1f))
         setSearching(false)
     }
 

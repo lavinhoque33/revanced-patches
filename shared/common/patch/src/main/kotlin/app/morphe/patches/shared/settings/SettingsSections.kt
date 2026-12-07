@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.settings
@@ -43,6 +44,7 @@ class SettingsSections(private val schema: JsonObject) {
     private val pages = schema.objects("pages").associateByTo(linkedMapOf()) { it.text("id") }
     private val sections = schema.objects("sections").toMutableList()
     private val groups = mutableListOf<Pair<StringRef, Array<out String>>>()
+    private var flagsTitle: JsonObject? = null
 
     fun screen(id: String, title: StringRef, iconFrom: String, parent: String? = null) {
         val page = pages.getOrPut(id) {
@@ -70,28 +72,66 @@ class SettingsSections(private val schema: JsonObject) {
         page.remove("heading")
     }
 
+    /**
+     * Declares the title that sets the experimental flags of a page apart. A flag moved to another page keeps the
+     * title there, and the other moved rows go above the flags of that page, not under their title.
+     */
+    fun experimentalFlags(title: StringRef) {
+        flagsTitle = title.json()
+    }
+
     fun move(from: String, to: String, vararg keys: String, heading: StringRef? = null, prepend: Boolean = false) {
         val wanted = keys.toSet()
-        val moved = JsonArray()
+        // An explicit heading puts every moved row under it, flags included.
+        val flagsTitle = flagsTitle.takeIf { heading == null }
+        val plain = JsonArray()
+        val flags = JsonArray()
         for (section in sections) {
             if (section.text("page") != from) continue
-            val rows = section.getAsJsonArray("settings")
-            val iterator = rows.iterator()
-            while (iterator.hasNext()) {
-                val row = iterator.next().asJsonObject
-                if (row.text("key") in wanted) {
-                    iterator.remove()
-                    moved.add(row)
-                }
-            }
+            val isFlagsSection = flagsTitle != null && section.get("title") == flagsTitle
+            takeRows(section, wanted, if (isFlagsSection) flags else plain)
         }
-        if (moved.isEmpty) return
+        appendFlags(to, flags, flagsTitle)
+        if (plain.isEmpty) return
+
         val section = JsonObject().apply {
             addProperty("page", to)
             heading?.let { add("title", it.json()) }
-            add("settings", moved)
+            add("settings", plain)
         }
-        if (prepend) sections.add(0, section) else sections += section
+        // Rows without a heading go above the flags of the page: a section without a title joins the one before it.
+        val index = if (prepend) 0 else flagsTitle?.let { flagsSectionIndex(to, it) } ?: sections.size
+        sections.add(index, section)
+    }
+
+    private fun takeRows(section: JsonObject, keys: Set<String>, into: JsonArray) {
+        val iterator = section.getAsJsonArray("settings").iterator()
+        while (iterator.hasNext()) {
+            val row = iterator.next().asJsonObject
+            if (row.text("key") in keys) {
+                iterator.remove()
+                into.add(row)
+            }
+        }
+    }
+
+    private fun flagsSectionIndex(page: String, title: JsonObject): Int? =
+        sections.indexOfFirst { it.text("page") == page && it.get("title") == title }.takeIf { it >= 0 }
+
+    /** Adds the flags to the flags of the page, or under a new copy of their title when the page has none. */
+    private fun appendFlags(page: String, flags: JsonArray, title: JsonObject?) {
+        if (flags.isEmpty || title == null) return
+
+        val existing = flagsSectionIndex(page, title)?.let(sections::get)
+        if (existing != null) {
+            existing.getAsJsonArray("settings").addAll(flags)
+            return
+        }
+        sections += JsonObject().apply {
+            addProperty("page", page)
+            add("title", title.deepCopy())
+            add("settings", flags)
+        }
     }
 
     fun moveChapter(from: String, to: String, title: StringRef) {
@@ -117,7 +157,11 @@ class SettingsSections(private val schema: JsonObject) {
         for ((heading, ids) in groups) {
             val present = ids.mapNotNull(pages::remove)
             val label = heading.json()
-            present.forEach { it.add("heading", label) }
+            present.forEach {
+                it.add("heading", label)
+                // The rows of the root page are plain titles, whatever summary the page has as a nested row.
+                it.remove("summary")
+            }
             present.forEach(ordered::add)
         }
         pages.values.forEach(ordered::add)

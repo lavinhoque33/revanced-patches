@@ -27,7 +27,9 @@ val settingsSectionsPatch = patch(SharedPatchStrings.settingsSections) {
     execute { registerSettingsSections { arrangeYouTube() } }
 }
 
-private fun SettingsSections.arrangeYouTube() = with(YouTubeSettingsPages) {
+internal fun SettingsSections.arrangeYouTube() = with(YouTubeSettingsPages) {
+    experimentalFlags(YouTubeSettingsStrings.sectionRevancedPreferenceCategoryExperimentalFlag)
+
     screen(comments.id, comments.title, "morphe_copy_comments")
     move(general.id, comments.id, "morphe_copy_comments")
     move(player.id, comments.id, "morphe_copy_comments")
@@ -70,9 +72,10 @@ private fun SettingsSections.arrangeYouTube() = with(YouTubeSettingsPages) {
 
     screen(SETTINGS_PRIVACY, Strings.rvxSettingsScreenPrivacyLinks, watchHistory.id)
     promote(watchHistory.id, SETTINGS_PRIVACY)
+    // Change share sheet is an experimental flag: it stays in Advanced, under the Experimental flags title.
     move(
         misc.id, SETTINGS_PRIVACY, "revanced_bypass_url_redirects", "revanced_open_links_externally",
-        "morphe_sanitize_sharing_links", "morphe_replace_links_with_shortener", "revanced_change_share_sheet",
+        "morphe_sanitize_sharing_links", "morphe_replace_links_with_shortener",
     )
 
     screen(SETTINGS_BACKUP, Strings.rvxSettingsScreenBackup, patchInformation.id)

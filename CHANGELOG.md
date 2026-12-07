@@ -68,6 +68,17 @@
   them again. Segments of downloaded videos are stored with the offline index, so the **Offline segments** row is gone.
 
 * **YouTube and YouTube Music – Settings search:** Find settings pages by name and tap a result to open the page.
+* **YouTube and YouTube Music – Settings sections:** The rows of the RVX main screen show only a title, with no
+  summary line under it. **Experimental flags** is no longer a title with no setting under it, such as at the bottom
+  of **Advanced**, where **Change share sheet** moved to another screen and left the title alone. **Change share
+  sheet** now stays in **Advanced**, under its title, and any title with no setting under it is hidden. A setting
+  that moves to another screen, such as **Force system font**, keeps an **Experimental flags** title there. The
+  settings that join a screen that has experimental flags, such as **Change start page** in **Navigation**, are shown
+  above the **Experimental flags** title. The search pill at the top of the RVX settings has the height and rounded
+  ends of the search field that opens when you tap it.
+  ([#134](https://github.com/lavinhoque33/revanced-patches/issues/134))
+* **YouTube – Settings sections:** On YouTube 21.45, the RVX entry in the app settings is under a heading with the
+  RVX name, as on older versions.
 
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 

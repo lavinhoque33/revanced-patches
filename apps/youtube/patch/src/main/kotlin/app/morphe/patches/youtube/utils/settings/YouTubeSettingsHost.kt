@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavinhoque33, 2026-12-04.
 
 package app.morphe.patches.youtube.utils.settings
 
@@ -59,11 +60,20 @@ internal fun PatchRuntime.addSettingsEntry(label: String) {
         }
 }
 
+/**
+ * The layout of the stock category titles of YouTube's Cairo settings, given the tag and layout of each of its rows.
+ *
+ * YouTube 21.45 and newer inflate their own category class (`SettingsSectionHeaderCategory`) instead of
+ * `PreferenceCategory`, so a category is any element whose tag ends with `Category`.
+ */
+internal fun cairoCategoryLayout(rows: List<Pair<String, String?>>): String? =
+    rows.firstOrNull { (tag, layout) -> tag.endsWith("Category") && !layout.isNullOrEmpty() }?.second
+
 private fun PatchRuntime.groupCairoSettingsEntry() {
     if (!resources.exists("xml", YOUTUBE_CAIRO_SETTINGS)) return
     resources.editXml("xml", YOUTUBE_CAIRO_SETTINGS) {
         val entry = root.children.first { it["android:key"] == YOUTUBE_SETTINGS_ENTRY_KEY }
-        val layout = findByTag("PreferenceCategory").firstNotNullOfOrNull { it["android:layout"] }
+        val layout = cairoCategoryLayout(root.children.map { it.tag to it["android:layout"] })
         if (layout == null || !resources.exists("string", "settings")) {
             log.warn("Settings sections: no Cairo category layout or Settings label; keeping the native RVX entry.")
             return@editXml

@@ -88,7 +88,9 @@ import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.VideoInformation;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(manifest = Config.NONE, sdk = 34)
+// Feed engagement caches restart-bound settings. A different test can initialize it with RYD disabled.
+@Config(manifest = Config.NONE, sdk = 34,
+        instrumentedPackages = "app.morphe.extension.youtube.returnyoutubedislike.AsyncVoteCountsTest")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @LooperMode(LooperMode.Mode.PAUSED)
 public class AsyncVoteCountsTest {

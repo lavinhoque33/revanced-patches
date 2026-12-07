@@ -349,8 +349,9 @@ private fun PatchRuntime.resolveCallback(enqueue: Method, managerType: String): 
     }
     val responseType = success.typeReferences().filter { hasListField(it) }.single()
     val responseItems = classOf(responseType).fields.single { isList(it.fieldType) }.ref
+    // This is the native future failure callback, not another patch's success adapter.
     val failure = callback.methods.single {
-        it.name != "<init>" && it != success && it.returnType == "V" && it.parameterTypes.size == 1
+        it.returnType == "V" && it.parameterTypes == listOf("Ljava/lang/Throwable;")
     }
 
     return QueueCallbackAbi(callback.descriptor, constructor, manager, success, failure, responseType, responseItems)

@@ -724,9 +724,12 @@ The device evidence is in `work/reseam/stage6/device-production-int26-moto/summa
   in YouTube incognito. The Stage 6 APK showed the toast: `TV_SABR` returned no stream, and
   `ANDROID_CREATOR` was skipped as not logged in. The `int27` APK (`6790fb50…`) resolved 5 video streams
   through `TV_SIMPLY`, in incognito and signed in. The VOT path was not exercised on a device.
-- In incognito, this build's Watch page for Sintel stops with "This action isn't allowed", for both the
-  Stage 6 and `int27` APKs. The Moto A/B therefore opened Download from the search result's card menu.
-  Incognito playback is unresolved.
+- In incognito, the Sintel Watch page stops with "This action isn't allowed" on the Stage 6 and `int27` APKs, so
+  the Moto A/B opened Download from the search result's card menu. Stage 6 did not cause it: the Stage 4 build
+  (`fcb1ff46…`) fails the same way, while the root-module stock YouTube 21.39.525 plays in incognito.
+  TV SABR, TV Simply and visionOS 1.02 all fail. The app's own Onesie request breaks with `ERR_QUIC_PROTOCOL_ERROR`,
+  or `ERR_INCOMPLETE_CHUNKED_ENCODING` with QUIC disabled, and signed-in playback works.
+  Receipts: `work/reseam/stage6/device-int27-incognito-watch/` and `work/reseam/stage6/device-incognito-quic/`.
 - `:shared:common:test` used to fail on `ThemeColorListPreferenceTest > arbitraryColorsAreOfferedOnAndroid11`:
   Robolectric (`ShadowArscApkAssets9`) ran out of memory late in the full run, under Gradle's 512 MB default
   heap. It failed the same way on a clean `303b84cc3`; the `int26` build had only reused a cached result.

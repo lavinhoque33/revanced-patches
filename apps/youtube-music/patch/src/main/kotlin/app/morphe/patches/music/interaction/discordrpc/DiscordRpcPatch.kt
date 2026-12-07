@@ -107,3 +107,28 @@ val discordRpcPatch = patch(MusicPatchStrings.discordRichPresence) {
         MediaSessionSetPlaybackStateFingerprintMatch0.hookMediaSessionArgument(DiscordRpcPatch.onSetPlaybackState)
     }
 }
+
+private const val DISCORD_PACKAGE = "com.discord"
+
+/**
+ * Install-only: since Android 11 the Discord app and its RPC service are only visible to an app that declares
+ * them, which needs a new manifest entry. A mounted app keeps the manifest of the installed app, so the entry
+ * lives in its own leaf and the presence itself still works in a mount build.
+ */
+@Suppress("unused")
+val discordAppVisibilityPatch = patch(MusicPatchStrings.discordAppVisibility) {
+    description(MusicPatchStrings.discordAppVisibilityDescription)
+    compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
+    dependsOn(discordRpcPatch)
+
+    execute {
+        manifest.edit {
+            val queries = findByTag("queries").firstOrNull()
+                ?: createElement("queries").also { root.appendChild(it) }
+            val declared = findByTag("package").any { it["android:name"] == DISCORD_PACKAGE }
+            if (!declared) {
+                queries.appendChild(createElement("package").apply { this["android:name"] = DISCORD_PACKAGE })
+            }
+        }
+    }
+}

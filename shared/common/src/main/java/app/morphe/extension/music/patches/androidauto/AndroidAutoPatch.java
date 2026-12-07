@@ -254,25 +254,30 @@ public final class AndroidAutoPatch {
     }
 
     /** Remembers which Auto page (such as Albums) to reload on a connection after Library changes. */
-    private record FolderSubscription(WeakReference<FolderReload> browserService,
-                                           String parentMediaId, WeakReference<Object> connection) {
-        private FolderSubscription(FolderReload browserService,
-                                        String parentMediaId, Object connection) {
-            this(new WeakReference<>(browserService), parentMediaId, new WeakReference<>(connection));
+    record FolderSubscription(WeakReference<FolderReload> browserService,
+                              String parentMediaId, WeakReference<Object> connection, @Nullable Bundle options) {
+        FolderSubscription(FolderReload browserService, String parentMediaId, Object connection,
+                           @Nullable Bundle options) {
+            this(new WeakReference<>(browserService), parentMediaId, new WeakReference<>(connection), options);
         }
 
-        private void reload(boolean forceRefresh) {
+        void reloadDownloadedRows() {
+            // Owned folders rebuild their rows without a hint. Keep the original compat callback options.
+            reload(ROOT_MEDIA_ID.equals(parentMediaId));
+        }
+
+        void reload(boolean forceRefresh) {
             FolderReload service = browserService.get();
             Object connectedBrowser = connection.get();
             // Weak references allow the browser service and connection to be released after disconnection.
             if (service == null || connectedBrowser == null) return;
             try {
-                Bundle options = null;
+                Bundle reloadOptions = options;
                 if (forceRefresh) {
-                    options = new Bundle();
-                    options.putBoolean(FORCE_REFRESH, true);
+                    reloadOptions = options == null ? new Bundle() : new Bundle(options);
+                    reloadOptions.putBoolean(FORCE_REFRESH, true);
                 }
-                service.patch_reloadFolder(parentMediaId, connectedBrowser, options);
+                service.patch_reloadFolder(parentMediaId, connectedBrowser, reloadOptions);
             } catch (RuntimeException ex) {
                 Logger.printException(() -> "Could not refresh Android Auto folder: " + parentMediaId, ex);
             }
@@ -1153,9 +1158,9 @@ public final class AndroidAutoPatch {
     /** Injection point. Remembers the folder subscriptions that Library changes can refresh. */
     @Export
     public static synchronized void rememberSubscription(FolderReload browserService,
-            @Nullable String parentMediaId, Object connection) {
+            @Nullable String parentMediaId, Object connection, @Nullable Bundle options) {
         if (parentMediaId == null) return;
-        FolderSubscription subscription = new FolderSubscription(browserService, parentMediaId, connection);
+        FolderSubscription subscription = new FolderSubscription(browserService, parentMediaId, connection, options);
         boolean playlists = parentMediaId.equals(LibraryFolder.PLAYLISTS.mediaId())
                 || playlistsTitleMatchMediaIds.contains(parentMediaId);
         boolean playlistChildren = parentMediaId.startsWith(AndroidAutoPlaylistChildren.LIST_PREFIX);
@@ -1165,7 +1170,7 @@ public final class AndroidAutoPatch {
             subscriptions.put(connection, Page.ROOT, subscription);
             // Settings can be reopened before root delivery; authorize it when this root starts loading.
             subscriptions.put(connection, Page.SETTINGS,
-                    new FolderSubscription(browserService, SETTINGS_MEDIA_ID, connection));
+                    new FolderSubscription(browserService, SETTINGS_MEDIA_ID, connection, null));
         }
         if (parentMediaId.equals(libraryMediaId) || AndroidAutoDownloadsData.LIBRARY_ID.equals(parentMediaId)) {
             subscriptions.put(connection, Page.LIBRARY_ROOT, subscription);
@@ -1202,9 +1207,9 @@ public final class AndroidAutoPatch {
 
     // Reload after releasing the subscription lock: native delivery can reenter rememberSubscription.
     private static final Runnable REFRESH_PLAYLISTS = () -> {
-        subscriptions.pages(Page.PLAYLISTS).forEach(subscription -> subscription.reload(true));
-        subscriptions.pages(Page.PLAYLIST_DETAIL).forEach(subscription -> subscription.reload(true));
-        subscriptions.downloadRefresh().forEach(subscription -> subscription.reload(true));
+        subscriptions.pages(Page.PLAYLISTS).forEach(FolderSubscription::reloadDownloadedRows);
+        subscriptions.pages(Page.PLAYLIST_DETAIL).forEach(FolderSubscription::reloadDownloadedRows);
+        subscriptions.downloadRefresh().forEach(FolderSubscription::reloadDownloadedRows);
     };
 
     /** Copy/catalog/connectivity updates are coalesced, without relying on a native device-file transaction. */

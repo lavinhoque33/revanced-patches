@@ -7,13 +7,23 @@ package app.morphe.extension.music.patches.androidauto;
 
 import static app.morphe.extension.music.patches.androidauto.AndroidAutoSubscriptions.Page;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+import android.os.Bundle;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
 public class AndroidAutoSubscriptionsTest {
     @Test public void suggestionRootAfterPlaybackCannotStealSettingsOrOpenDownloadRefresh() {
         var subscriptions = new AndroidAutoSubscriptions<Runnable>();
@@ -39,5 +49,35 @@ public class AndroidAutoSubscriptionsTest {
         subscriptions.downloadRefresh().forEach(Runnable::run);
         assertEquals(List.of("suggestions-root"), refreshes);
         assertNull(subscriptions.settings(projection));
+    }
+
+    @Test public void refreshPreservesTheCallbackVariantAndPageOfAnOpenCarFolder() {
+        String folder = "playlists";
+        Object projection = new Object();
+        Object suggestions = new Object();
+        var deliveredOptions = new ArrayList<Bundle>();
+        AndroidAutoPatch.FolderReload browser = (requestedFolder, connection, options) -> {
+            assertEquals(folder, requestedFolder);
+            deliveredOptions.add(options);
+        };
+
+        var direct = new AndroidAutoPatch.FolderSubscription(browser, folder, projection, null);
+        direct.reloadDownloadedRows();
+        assertNull(deliveredOptions.remove(0));
+
+        Bundle page = new Bundle();
+        page.putInt("android.media.browse.extra.PAGE", 2);
+        page.putInt("android.media.browse.extra.PAGE_SIZE", 20);
+        var paged = new AndroidAutoPatch.FolderSubscription(browser, folder, suggestions, page);
+        paged.reloadDownloadedRows();
+        assertSame(page, deliveredOptions.remove(0));
+
+        paged.reload(true);
+        Bundle forced = deliveredOptions.remove(0);
+        assertEquals(2, forced.getInt("android.media.browse.extra.PAGE"));
+        assertEquals(20, forced.getInt("android.media.browse.extra.PAGE_SIZE"));
+        String refresh = "com.google.android.apps.youtube.music.mediabrowser.force_refresh";
+        assertTrue(forced.getBoolean(refresh));
+        assertFalse(page.containsKey(refresh));
     }
 }

@@ -157,7 +157,7 @@ internal fun PatchRuntime.prepareRefresh(requestType: String): () -> Unit {
             thisObject.call(reload, param(0), param(1).cast(connectionType), param(2))
             returnVoid()
         }
-        reload.before { Auto.rememberSubscription(thisObject, param(0), param(1)) }
+        reload.before { Auto.rememberSubscription(thisObject, param(0), param(1), param(2)) }
         disconnects.forEach { site ->
             site.captureArgumentAs("aaConnectionMap", 0, lookup.definingClass)
                 .captureArgumentAs("aaConnectionKey", 1, OBJECT).before {

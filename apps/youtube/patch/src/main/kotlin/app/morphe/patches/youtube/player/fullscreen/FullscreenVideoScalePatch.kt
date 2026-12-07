@@ -3,12 +3,13 @@
  * https://github.com/anddea/revanced-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.fullscreen
 
 import app.morphe.extension.youtube.patches.bindings.FullscreenVideoScalePatch
+import app.morphe.extension.youtube.videoplayer.bindings.FullscreenVideoAlignmentButton
 import app.morphe.extension.youtube.videoplayer.bindings.FullscreenVideoScaleButton
 import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.exactFlags
@@ -95,6 +96,13 @@ val fullscreenVideoScalePatch = patch(FULLSCREEN_VIDEO_SCALE.title) {
             FullscreenVideoScaleButton.setVisibility,
             FullscreenVideoScaleButton.setVisibilityImmediate,
             FullscreenVideoScaleButton.setVisibilityNegatedImmediate,
+            topControl = false,
+        )
+        injectControl(
+            FullscreenVideoAlignmentButton.initializeButton,
+            FullscreenVideoAlignmentButton.setVisibility,
+            FullscreenVideoAlignmentButton.setVisibilityImmediate,
+            FullscreenVideoAlignmentButton.setVisibilityNegatedImmediate,
             topControl = false,
         )
 

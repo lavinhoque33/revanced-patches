@@ -22,6 +22,7 @@ import app.morphe.extension.youtube.patches.utils.bindings.PlayerControlsVisibil
 import app.morphe.extension.youtube.sponsorblock.bindings.SegmentPlaybackController
 import app.morphe.extension.youtube.sponsorblock.ui.bindings.CreateSegmentButton
 import app.morphe.extension.youtube.sponsorblock.ui.bindings.VotingButton
+import app.morphe.extension.youtube.videoplayer.bindings.FullscreenVideoAlignmentButton
 import app.morphe.extension.youtube.videoplayer.bindings.FullscreenVideoScaleButton
 import app.morphe.extension.youtube.videoplayer.bindings.GhostPlayButton
 import app.morphe.extension.youtube.videoplayer.bindings.PictureinPictureButton
@@ -195,6 +196,7 @@ private val controlOrder = listOf(
     VideoQualityDialogButton.setVisibility,
     OverlayButtonsLayout.setVisibility,
     FullscreenVideoScaleButton.setVisibility,
+    FullscreenVideoAlignmentButton.setVisibility,
     PictureinPictureButton.setVisibility,
     ReloadVideoButton.setVisibility,
     SaveToWatchLaterButton.setVisibility,

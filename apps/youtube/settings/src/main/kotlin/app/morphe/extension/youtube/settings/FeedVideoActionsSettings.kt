@@ -174,6 +174,24 @@ object FeedVideoActionsSettings : SettingsGroup(YouTubeSettingsStrings) {
             slider = Slider(0.0, 100.0, 1.0, "%"),
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+    val fullscreenVideoAlignment by
+        choice(
+            default = "CENTER",
+            choices =
+                listOf(
+                    Choice("TOP", YouTubeSettingsStrings.fullscreenVideoAlignmentTop),
+                    Choice("CENTER", YouTubeSettingsStrings.fullscreenVideoAlignmentCenter),
+                    Choice("BOTTOM", YouTubeSettingsStrings.fullscreenVideoAlignmentBottom),
+                ),
+            key = "morphe_fullscreen_video_alignment",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
+    val fullscreenVideoAlignmentButton by
+        toggle(
+            default = false,
+            key = "morphe_fullscreen_video_alignment_button",
+            icon = PreferenceIcons.icon("revanced_preference_screen_fullscreen"),
+        )
     val overlayButtonSpeedDialog by
         toggle(
             default = false,

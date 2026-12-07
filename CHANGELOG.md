@@ -15,6 +15,8 @@
 * **YouTube – Channel search:** Search a channel's videos without leaving its page.
 * **YouTube – Fullscreen video scale:** **Custom** adjusts how much of the available width and height a video fills
   independently, without cropping it. Your adjustments are saved. **16:10** and **3:2** presets are also available.
+* **YouTube – Fullscreen video scale:** In **Fit** and **Custom**, align the picture to the top, center or
+  bottom. An optional player button cycles between them.
 
 * **YouTube – Comments and descriptions:** Hide GIFs, images, gift buttons and animations, and the Ask Gemini
   promotion independently.

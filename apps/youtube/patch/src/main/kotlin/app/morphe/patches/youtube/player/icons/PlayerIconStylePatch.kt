@@ -80,6 +80,9 @@ private val forkButtons = buildMap {
     for (name in listOf("fit", "stretch", "zoom")) {
         button("revanced_fullscreen_video_scale_$name", "youtube/overlaybuttons/shared")
     }
+    for (name in listOf("top", "center", "bottom")) {
+        button("revanced_fullscreen_video_alignment_$name", "youtube/overlaybuttons/shared")
+    }
     for (name in listOf(
         "brightness_auto", "brightness_full", "brightness_high", "brightness_low", "brightness_medium",
         "speed", "volume_high", "volume_low", "volume_mute", "volume_normal",

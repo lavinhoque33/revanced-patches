@@ -13,6 +13,7 @@ import static org.junit.Assert.assertTrue;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageInfo;
+import android.view.TextureView;
 import android.view.View;
 import android.widget.FrameLayout;
 
@@ -33,8 +34,10 @@ import org.robolectric.annotation.GraphicsMode;
 
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.CustomScaleTarget;
+import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoVerticalAlignment;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode;
 import app.morphe.extension.youtube.settings.FeedVideoActionsSettings;
+import app.morphe.extension.youtube.settings.RowAvailability;
 import app.morphe.extension.shared.settings.SettingValues;
 import app.morphe.extension.shared.settings.SettingsMigrationTest;
 import app.reseam.runtime.Reseam;
@@ -64,7 +67,10 @@ public class FullscreenVideoScaleTest {
         Reseam.init(app);
         Utils.setContext(app);
 
-        activity = Robolectric.buildActivity(Activity.class).setup().visible();
+        // The player fills the window in fullscreen, so the window has no action bar that pushes it down.
+        ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class);
+        controller.get().setTheme(android.R.style.Theme_Material_NoActionBar);
+        activity = controller.setup().visible();
         Utils.setActivity(activity.get());
         root = new FrameLayout(activity.get());
         player = new View(activity.get());
@@ -75,12 +81,14 @@ public class FullscreenVideoScaleTest {
         player.layout(0, 0, 320, 180);
         resetCustomScale();
         FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.DEFAULT.name());
+        FeedVideoActionsSettings.fullscreenVideoAlignment.setValue(VideoVerticalAlignment.CENTER.name());
         PlayerType.setFromString("WATCH_WHILE_FULLSCREEN");
     }
 
     @After
     public void tearDown() {
         resetCustomScale();
+        FeedVideoActionsSettings.fullscreenVideoAlignment.setValue(VideoVerticalAlignment.CENTER.name());
         FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.DEFAULT.name());
         PlayerType.setFromString("NONE");
         FullscreenVideoScalePatch.onPlayerViewLayout(player);
@@ -439,5 +447,277 @@ public class FullscreenVideoScaleTest {
 
         assertEquals(initial, FullscreenVideoScalePatch.customScaleKey());
         assertEquals(4, new HashSet<>(List.of(initial, width, height, target)).size());
+    }
+
+    private void resizeWindow(int height) {
+        activity.get().getWindow().getDecorView().layout(0, 0, 800, height);
+        // Measured, so that laying the root out again gives the player its size and not none.
+        root.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 800, height);
+    }
+
+    /**
+     * A player that fills the window, as it does in fullscreen, with the video surface where the app laid it
+     * out. The surface is the video content, so it is the rectangle that {@link #assertPicture} follows.
+     */
+    private float[] installWindowSizedPlayer(int surfaceLeft, int surfaceTop, int surfaceRight, int surfaceBottom) {
+        root.removeView(player);
+
+        FrameLayout window = new FrameLayout(activity.get());
+        TextureView surface = new TextureView(activity.get());
+        window.addView(surface, surfaceRight - surfaceLeft, surfaceBottom - surfaceTop);
+        root.addView(window, root.getWidth(), root.getHeight());
+        window.layout(0, 0, root.getWidth(), root.getHeight());
+        surface.layout(surfaceLeft, surfaceTop, surfaceRight, surfaceBottom);
+        player = window;
+
+        return new float[] {surfaceLeft, surfaceTop, surfaceRight, surfaceBottom};
+    }
+
+    private void alignFit(VideoVerticalAlignment alignment) {
+        FeedVideoActionsSettings.fullscreenVideoAlignment.setValue(alignment.name());
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+    }
+
+    @Test
+    public void fitIsLeftAloneWhileTheAlignmentIsCenter() {
+        installWindowSizedPlayer(0, 15, 800, 465);
+        root.setClipChildren(true);
+
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        player.getViewTreeObserver().dispatchOnPreDraw();
+
+        assertEquals(1f, player.getScaleX(), 0f);
+        assertEquals(1f, player.getScaleY(), 0f);
+        assertEquals(0f, player.getTranslationX(), 0f);
+        assertEquals(0f, player.getTranslationY(), 0f);
+        assertTrue(root.getClipChildren());
+    }
+
+    @Test
+    public void fitTopAndBottomMoveThePictureIntoTheBarsWithoutScalingIt() {
+        float[] picture = installWindowSizedPlayer(0, 15, 800, 465);
+        root.setClipChildren(true);
+
+        alignFit(VideoVerticalAlignment.TOP);
+        assertEquals(1f, player.getScaleX(), 0f);
+        assertEquals(1f, player.getScaleY(), 0f);
+        assertEquals(0f, player.getTranslationX(), 0f);
+        assertPicture(picture, 0f, 0f, 800f, 450f);
+        assertFalse(root.getClipChildren());
+
+        alignFit(VideoVerticalAlignment.BOTTOM);
+        assertEquals(1f, player.getScaleY(), 0f);
+        assertPicture(picture, 0f, 30f, 800f, 480f);
+
+        alignFit(VideoVerticalAlignment.CENTER);
+        assertEquals(0f, player.getTranslationY(), 0f);
+        assertPicture(picture, 0f, 15f, 800f, 465f);
+        assertTrue(root.getClipChildren());
+    }
+
+    @Test
+    public void fitAlignmentAddsToTheTransformOfTheAppAndGivesItBack() {
+        float[] picture = installWindowSizedPlayer(0, 15, 800, 465);
+        player.setTranslationX(19f);
+        player.setTranslationY(-6f);
+
+        // Only 9 pixels are left above the picture, so Top moves it by 9 to the top of the window.
+        alignFit(VideoVerticalAlignment.TOP);
+        assertEquals(19f, player.getTranslationX(), 0f);
+        assertEquals(-15f, player.getTranslationY(), 0.01f);
+        assertPicture(picture, 19f, 0f, 819f, 450f);
+
+        // Later draws start from the translation of the app, not from the one that was added.
+        player.getViewTreeObserver().dispatchOnPreDraw();
+        player.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(-15f, player.getTranslationY(), 0.01f);
+
+        alignFit(VideoVerticalAlignment.CENTER);
+        assertEquals(19f, player.getTranslationX(), 0f);
+        assertEquals(-6f, player.getTranslationY(), 0f);
+    }
+
+    @Test
+    public void fitAlignmentKeepsTheScaleOfTheApp() {
+        float[] picture = installWindowSizedPlayer(0, 15, 800, 465);
+        player.setPivotX(400f);
+        player.setPivotY(240f);
+        player.setScaleX(0.9f);
+        player.setScaleY(0.9f);
+        // The app has made the picture smaller around the center, which leaves 37.5 pixels above and below it.
+        alignFit(VideoVerticalAlignment.TOP);
+
+        assertEquals(0.9f, player.getScaleX(), 0f);
+        assertEquals(0.9f, player.getScaleY(), 0f);
+        assertEquals(0f, landedY(picture[1]), 0.05f);
+
+        alignFit(VideoVerticalAlignment.CENTER);
+        assertEquals(0.9f, player.getScaleY(), 0f);
+        assertEquals(0f, player.getTranslationY(), 0f);
+    }
+
+    @Test
+    public void leavingStretchForAnAlignedFitRestoresTheScale() {
+        float[] picture = installWindowSizedPlayer(0, 15, 800, 465);
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.STRETCH.name());
+        alignFit(VideoVerticalAlignment.TOP);
+        // Stretch fills the window, so the alignment has no effect on it.
+        assertPicture(picture, 0f, 0f, 800f, 480f);
+
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.DEFAULT.name());
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        assertEquals(1f, player.getScaleX(), 0f);
+        assertEquals(1f, player.getScaleY(), 0f);
+        assertPicture(picture, 0f, 0f, 800f, 450f);
+    }
+
+    @Test
+    public void fitAlignmentEndsWithFullscreen() {
+        installWindowSizedPlayer(0, 15, 800, 465);
+        alignFit(VideoVerticalAlignment.TOP);
+        assertEquals(-15f, player.getTranslationY(), 0.01f);
+
+        PlayerType.setFromString("WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN");
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        assertEquals(0f, player.getTranslationY(), 0f);
+    }
+
+    @Test
+    public void aPinchZoomedPictureOnlyMovesByTheSpaceThatIsLeft() {
+        // The zoom resizes the video surface, which is how the space above and below the picture fades out.
+        int[] spaces = {15, 6, -4};
+        float[] expectedTop = {-15f, -6f, 0f};
+
+        for (int i = 0; i < spaces.length; i++) {
+            float[] picture = installWindowSizedPlayer(0, spaces[i], 800, 480 - spaces[i]);
+
+            alignFit(VideoVerticalAlignment.TOP);
+
+            assertEquals("space " + spaces[i], expectedTop[i], player.getTranslationY(), 0.01f);
+            assertEquals(Math.min(0f, spaces[i]), landedY(picture[1]), 0.05f);
+        }
+    }
+
+    @Test
+    public void aVideoThatFillsTheWindowHasNothingToAlign() {
+        float[] picture = installWindowSizedPlayer(40, 0, 760, 480);
+
+        alignFit(VideoVerticalAlignment.BOTTOM);
+
+        assertEquals(0f, player.getTranslationY(), 0f);
+        assertPicture(picture, 40f, 0f, 760f, 480f);
+    }
+
+    @Test
+    public void customPresetsAlignToTheTopAndTheBottomOfTheWindow() {
+        // The window is 4:3, so the 16:10 area is 800 by 500 and the 3:2 area is 800 by 533.3.
+        resizeWindow(600);
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.CUSTOM.name());
+        FeedVideoActionsSettings.fullscreenVideoScaleCustomTarget.setValue(CustomScaleTarget.RATIO_16_10.name());
+
+        alignFit(VideoVerticalAlignment.TOP);
+        assertPicture(WIDESCREEN, 0f, 0f, 800f, 500f);
+        alignFit(VideoVerticalAlignment.CENTER);
+        assertPicture(WIDESCREEN, 0f, 50f, 800f, 550f);
+        alignFit(VideoVerticalAlignment.BOTTOM);
+        assertPicture(WIDESCREEN, 0f, 100f, 800f, 600f);
+
+        FeedVideoActionsSettings.fullscreenVideoScaleCustomTarget.setValue(CustomScaleTarget.RATIO_3_2.name());
+        alignFit(VideoVerticalAlignment.TOP);
+        assertPicture(WIDESCREEN, 0f, 0f, 800f, 533.33f);
+        alignFit(VideoVerticalAlignment.BOTTOM);
+        assertPicture(WIDESCREEN, 0f, 66.67f, 800f, 600f);
+    }
+
+    @Test
+    public void customPercentagesAlignToTheTopAndTheBottomOfTheWindow() {
+        resizeWindow(600);
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.CUSTOM.name());
+        SettingValues.save(FeedVideoActionsSettings.fullscreenVideoScaleHeight, 50);
+
+        // Half of the gap from the fitted 450 to the window's 600 is a picture 525 high.
+        alignFit(VideoVerticalAlignment.TOP);
+        assertPicture(WIDESCREEN, 0f, 0f, 800f, 525f);
+        alignFit(VideoVerticalAlignment.BOTTOM);
+        assertPicture(WIDESCREEN, 0f, 75f, 800f, 600f);
+
+        // A picture that fills the window has nowhere to go.
+        SettingValues.save(FeedVideoActionsSettings.fullscreenVideoScaleHeight, 100);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertPicture(WIDESCREEN, 0f, 0f, 800f, 600f);
+    }
+
+    @Test
+    public void customAlignmentIsOnlyAppliedInFullscreen() {
+        resizeWindow(600);
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.CUSTOM.name());
+        FeedVideoActionsSettings.fullscreenVideoScaleCustomTarget.setValue(CustomScaleTarget.RATIO_16_10.name());
+        alignFit(VideoVerticalAlignment.BOTTOM);
+        assertPicture(WIDESCREEN, 0f, 100f, 800f, 600f);
+
+        PlayerType.setFromString("WATCH_WHILE_MAXIMIZED");
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        assertEquals(1f, player.getScaleX(), 0f);
+        assertEquals(0f, player.getTranslationY(), 0f);
+    }
+
+    @Test
+    public void theAlignmentButtonNeedsFreeSpaceThatDoesNotDependOnTheAlignment() {
+        resizeWindow(600);
+        installWindowSizedPlayer(0, 75, 800, 525);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+        assertTrue(FullscreenVideoScalePatch.hasVerticalAlignmentSpace());
+
+        // Moving the picture does not take the space away, or the button would disappear once it is used.
+        alignFit(VideoVerticalAlignment.TOP);
+        assertEquals(-75f, player.getTranslationY(), 0.01f);
+        assertTrue(FullscreenVideoScalePatch.hasVerticalAlignmentSpace());
+
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.STRETCH.name());
+        assertFalse(FullscreenVideoScalePatch.hasVerticalAlignmentSpace());
+
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.CUSTOM.name());
+        FeedVideoActionsSettings.fullscreenVideoScaleCustomTarget.setValue(CustomScaleTarget.RATIO_16_10.name());
+        assertTrue(FullscreenVideoScalePatch.hasVerticalAlignmentSpace());
+        FeedVideoActionsSettings.fullscreenVideoScaleCustomTarget.setValue(CustomScaleTarget.PERCENT.name());
+        SettingValues.save(FeedVideoActionsSettings.fullscreenVideoScaleWidth, 100);
+        SettingValues.save(FeedVideoActionsSettings.fullscreenVideoScaleHeight, 100);
+        assertFalse(FullscreenVideoScalePatch.hasVerticalAlignmentSpace());
+    }
+
+    @Test
+    public void aVideoThatFillsTheWindowGivesTheButtonNothingToShow() {
+        installWindowSizedPlayer(40, 0, 760, 480);
+        FullscreenVideoScalePatch.onPlayerViewLayout(player);
+
+        assertFalse(FullscreenVideoScalePatch.hasVerticalAlignmentSpace());
+    }
+
+    @Test
+    public void alignmentDefaultsToCenterIsStoredByNameAndNeedsFitOrCustom() {
+        FeedVideoActionsSettings.fullscreenVideoAlignment.reset();
+        assertEquals(VideoVerticalAlignment.CENTER, FullscreenVideoScalePatch.verticalAlignment());
+
+        // The settings screen stores these names.
+        for (VideoVerticalAlignment alignment : VideoVerticalAlignment.values()) {
+            FeedVideoActionsSettings.fullscreenVideoAlignment.setValue(alignment.name());
+            assertEquals(alignment, FullscreenVideoScalePatch.verticalAlignment());
+        }
+        assertEquals(List.of("TOP", "CENTER", "BOTTOM"),
+                List.of(VideoVerticalAlignment.values()).stream().map(Enum::name).toList());
+
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.DEFAULT.name());
+        assertTrue(RowAvailability.isEnabled("morphe_fullscreen_video_alignment"));
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.CUSTOM.name());
+        assertTrue(RowAvailability.isEnabled("morphe_fullscreen_video_alignment"));
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.STRETCH.name());
+        assertFalse(RowAvailability.isEnabled("morphe_fullscreen_video_alignment"));
+        FeedVideoActionsSettings.fullscreenVideoScale.setValue(VideoScaleMode.ZOOM.name());
+        assertFalse(RowAvailability.isEnabled("morphe_fullscreen_video_alignment"));
     }
 }

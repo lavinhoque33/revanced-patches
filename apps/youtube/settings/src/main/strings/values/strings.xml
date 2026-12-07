@@ -585,6 +585,12 @@ Known issue: Sometimes the swipe overlay appears before switching to fullscreen 
     <string name="force_hdr_video">Force HDR video</string>
     <string name="force_hdr_video_summary">Forces app to recognize this device as HDR‑capable</string>
     <string name="fullscreen_large_seekbar">Enable fullscreen large seekbar</string>
+    <string name="fullscreen_video_alignment">Fullscreen video alignment</string>
+    <string name="fullscreen_video_alignment_bottom">Bottom</string>
+    <string name="fullscreen_video_alignment_button">Show video alignment button</string>
+    <string name="fullscreen_video_alignment_button_summary">Tap to cycle Top, Center, and Bottom in fullscreen</string>
+    <string name="fullscreen_video_alignment_center">Center</string>
+    <string name="fullscreen_video_alignment_top">Top</string>
     <string name="fullscreen_video_scale">Fullscreen video scale</string>
     <string name="fullscreen_video_scale_button">Show video scale button</string>
     <string name="fullscreen_video_scale_button_fullscreen_only">Show only in fullscreen</string>

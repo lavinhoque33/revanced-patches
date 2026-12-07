@@ -19,6 +19,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
+import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
@@ -42,33 +43,49 @@ import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.utils.ThemeUtils;
 
-/** Modal preview hosted by YouTube's existing internal URL activity in install and mount builds. */
-final class GhostLinkPrompt {
+/** Ghost preview activity instantiated for the existing private URL alias in install and mount builds. */
+final class GhostLinkActivity extends Activity {
     private static final int ANIMATION_DURATION_MILLISECONDS = 250;
-
-    final Activity host;
-    final String url;
     @Nullable
     private SheetBottomDialog.SlideDialog dialog;
     private boolean chosen;
 
-    GhostLinkPrompt(Activity host, String url) {
-        this.url = url;
-        this.host = host;
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        GhostExternalLinks.Link link = GhostExternalLinks.parseLink(getIntent().getDataString());
+        if (link == null || !GhostPlayPatch.isEnabled()) {
+            finish();
+            return;
+        }
+        GhostExternalLinks.onPromptCreated(this, link.url);
+        try {
+            showSheet(link);
+        } catch (RuntimeException ex) {
+            Logger.printException(() -> "Could not show Ghost link preview", ex);
+            finish();
+        }
     }
 
-    void close() {
-        GhostExternalLinks.onPromptDestroyed(host);
+    @Override
+    protected void onStop() {
+        super.onStop();
+        finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        GhostExternalLinks.onPromptDestroyed(this);
         if (dialog != null) {
             dialog.setOnDismissListener(null);
             dialog.dismissWithoutAnimation();
             dialog = null;
         }
-        if (!host.isFinishing()) host.finish();
+        super.onDestroy();
     }
 
-    void showSheet(GhostExternalLinks.Link link) {
-        Context context = new ContextThemeWrapper(host, BaseThemeUtils.isDarkModeEnabled()
+    private void showSheet(GhostExternalLinks.Link link) {
+        Context context = new ContextThemeWrapper(this, BaseThemeUtils.isDarkModeEnabled()
                 ? android.R.style.Theme_Material_NoActionBar
                 : android.R.style.Theme_Material_Light_NoActionBar);
         final int foreground = ThemeUtils.getAppForegroundColor();
@@ -148,7 +165,7 @@ final class GhostLinkPrompt {
 
         dialog = SheetBottomDialog.createSlideDialog(context, root, ANIMATION_DURATION_MILLISECONDS);
         // Closing the sheet without a choice opens nothing.
-        dialog.setOnDismissListener(d -> close());
+        dialog.setOnDismissListener(d -> finish());
         dialog.show();
 
         loadPreview(link, thumbnail, placeholder, texts, title, channel);
@@ -242,14 +259,14 @@ final class GhostLinkPrompt {
             Bitmap bitmap = GhostLinkPreview.loadThumbnail(link.videoId);
             if (bitmap != null) {
                 Utils.runOnMainThread(() -> {
-                    if (!host.isDestroyed() && dialog != null) thumbnail.setImageBitmap(bitmap);
+                    if (!isDestroyed() && dialog != null) thumbnail.setImageBitmap(bitmap);
                 });
             }
         });
         Utils.runOnBackgroundThread(() -> {
             GhostLinkPreview.Details details = GhostLinkPreview.loadDetails(link.videoId);
             Utils.runOnMainThread(() -> {
-                if (host.isDestroyed() || dialog == null) return;
+                if (isDestroyed() || dialog == null) return;
 
                 if (details == null || details.title.isEmpty()) {
                     title.setText(link.url);
@@ -278,12 +295,12 @@ final class GhostLinkPrompt {
                 GhostPlayPatch.prepareExternalGhostLaunch(link.videoId);
             }
             // The app opens the link as one of its own, so it does not ask again.
-            if (!GhostExternalLinks.openInApp(host, link.url) && ghost) {
+            if (!GhostExternalLinks.openInApp(this, link.url) && ghost) {
                 GhostPlayPatch.cancelGhostLaunch(link.videoId);
             }
         } catch (Exception ex) {
             Logger.printException(() -> "choose failure", ex);
         }
-        close();
+        finish();
     }
 }

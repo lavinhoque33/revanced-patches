@@ -96,6 +96,8 @@ public final class GhostExternalLinks {
     static final String URL_ACTIVITY = "com.google.android.youtube.UrlActivity";
 
     static final String SHOW_PROMPT = "app.morphe.extension.youtube.GHOST_LINK_PROMPT";
+    private static final String URL_ACTIVITY_CLASS =
+            "com.google.android.apps.youtube.app.application.Shell_UrlActivity";
 
     private static final int MAX_LINK_LENGTH = 2048;
     private static final int MAX_SHARED_TEXT_LENGTH = 4096;
@@ -134,7 +136,7 @@ public final class GhostExternalLinks {
     private static String promptLink;
     private static long promptStartTime;
     @Nullable
-    private static WeakReference<GhostLinkPrompt> promptSheet;
+    private static WeakReference<GhostLinkActivity> promptActivity;
 
     /**
      * URL activities that wait for the choice. They must not open the app.
@@ -299,65 +301,44 @@ public final class GhostExternalLinks {
     static boolean isPromptPending(String url, long now) {
         synchronized (PROMPT_LOCK) {
             if (!url.equals(promptLink)) return false;
-            GhostLinkPrompt prompt = promptSheet == null ? null : promptSheet.get();
-            if (prompt == null || !url.equals(prompt.url)) {
+            GhostLinkActivity prompt = promptActivity == null ? null : promptActivity.get();
+            if (prompt == null || !url.equals(prompt.getIntent().getDataString())) {
                 return now - promptStartTime < PROMPT_START_WINDOW_MILLISECONDS;
             }
-            return !prompt.host.isFinishing();
+            return !prompt.isFinishing();
         }
     }
 
-    /** The action is private: only YouTube can start its non-exported internal alias. */
+    /** The activity factory substitutes a plain chooser for a private-alias prompt, not for playback. */
+    @Nullable
     @app.reseam.runtime.Export
-    public static boolean isPromptLaunch(Activity activity) {
-        return isPromptIntent(activity.getIntent());
-    }
-
-    static boolean isPromptIntent(@Nullable Intent intent) {
-        if (intent == null || !SHOW_PROMPT.equals(intent.getAction())) return false;
+    public static Activity createPromptActivity(String className, @Nullable Intent intent) {
+        if (!URL_ACTIVITY_CLASS.equals(className) || intent == null || !SHOW_PROMPT.equals(intent.getAction())) {
+            return null;
+        }
         ComponentName component = intent.getComponent();
-        return component != null && INTERNAL_URL_ACTIVITY.equals(component.getClassName());
+        return component != null && INTERNAL_URL_ACTIVITY.equals(component.getClassName())
+                ? new GhostLinkActivity() : null;
     }
 
-    @app.reseam.runtime.Export
-    public static void showPrompt(Activity host) {
-        Link link = parseLink(host.getIntent().getDataString());
-        if (link == null || !GhostPlayPatch.isEnabled()) {
-            host.finish();
-            return;
-        }
-        GhostLinkPrompt next = new GhostLinkPrompt(host, link.url);
-        GhostLinkPrompt previous;
+    static void onPromptCreated(GhostLinkActivity activity, String url) {
+        GhostLinkActivity previous;
         synchronized (PROMPT_LOCK) {
-            previous = promptSheet == null ? null : promptSheet.get();
-            promptLink = link.url;
-            promptSheet = new WeakReference<>(next);
+            previous = promptActivity == null ? null : promptActivity.get();
+            promptLink = url;
+            promptActivity = new WeakReference<>(activity);
         }
-        if (previous != null) previous.close();
-        try {
-            next.showSheet(link);
-        } catch (RuntimeException ex) {
-            Logger.printException(() -> "Could not show Ghost link preview", ex);
-            next.close();
-        }
+        if (previous != null && previous != activity) previous.finish();
     }
 
-    /** Leaving the URL activity without a choice must open nothing, as with Back or tapping outside. */
-    @app.reseam.runtime.Export
-    public static void dismissPrompt(Activity host) {
-        GhostLinkPrompt prompt;
+    static void onPromptDestroyed(@Nullable GhostLinkActivity host) {
         synchronized (PROMPT_LOCK) {
-            prompt = promptSheet == null ? null : promptSheet.get();
-        }
-        if (prompt != null && prompt.host == host) prompt.close();
-    }
-
-    static void onPromptDestroyed(@Nullable Activity host) {
-        synchronized (PROMPT_LOCK) {
-            GhostLinkPrompt current = promptSheet == null ? null : promptSheet.get();
-            if (host != null && (current == null || current.host != host)) return;
-            promptLink = null;
-            promptSheet = null;
+            GhostLinkActivity current = promptActivity == null ? null : promptActivity.get();
+            if (host != null && current != host) return;
+            promptActivity = null;
+            if (host == null || host.getIntent().getDataString().equals(promptLink)) {
+                promptLink = null;
+            }
         }
     }
 
@@ -370,13 +351,7 @@ public final class GhostExternalLinks {
      */
     static boolean openInApp(Context context, String url) {
         try {
-            Intent replay = createReplayIntent(context, url);
-            if (context instanceof Activity host && isPromptLaunch(host)) {
-                // The stock URL activity's own startActivity override belongs to native dispatch.
-                host.startActivityForResult(replay, -1);
-            } else {
-                context.startActivity(replay);
-            }
+            context.startActivity(createReplayIntent(context, url));
             return true;
         } catch (Exception ex) {
             Logger.printException(() -> "Could not open the link", ex);

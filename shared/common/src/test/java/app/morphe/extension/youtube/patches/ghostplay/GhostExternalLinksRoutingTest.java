@@ -53,6 +53,8 @@ public class GhostExternalLinksRoutingTest {
     private static final String ID = "dQw4w9WgXcQ";
     private static final String OTHER_ID = "abcdefghijk";
     private static final String LINK = "https://youtu.be/" + ID + "?t=42";
+    private static final String URL_ACTIVITY_CLASS =
+            "com.google.android.apps.youtube.app.application.Shell_UrlActivity";
 
     private final Uri otherApp = Uri.parse("android-app://com.example.browser");
 
@@ -132,7 +134,7 @@ public class GhostExternalLinksRoutingTest {
 
         Intent prompt = startedPrompt(activity);
         assertNotNull(prompt);
-        assertTrue(GhostExternalLinks.isPromptIntent(prompt));
+        assertTrue(GhostExternalLinks.createPromptActivity(URL_ACTIVITY_CLASS, prompt) instanceof GhostLinkActivity);
         assertEquals(GhostExternalLinks.INTERNAL_URL_ACTIVITY, prompt.getComponent().getClassName());
         // Only the link goes to the prompt, with its time, and nothing of the intent of the other app.
         assertEquals(LINK, prompt.getDataString());
@@ -316,10 +318,14 @@ public class GhostExternalLinksRoutingTest {
     }
 
     @Test
-    public void promptActionIsIgnoredForTheExportedAlias() {
+    public void factoryLeavesNonPromptActivitiesAndPublicLinksToAndroid() {
         Intent forged = new Intent(GhostExternalLinks.SHOW_PROMPT, Uri.parse(LINK))
                 .setClassName(ownPackage, GhostExternalLinks.URL_ACTIVITY);
-        assertFalse(GhostExternalLinks.isPromptIntent(forged));
+        assertNull(GhostExternalLinks.createPromptActivity(URL_ACTIVITY_CLASS, forged));
+        forged.setClassName(ownPackage, GhostExternalLinks.INTERNAL_URL_ACTIVITY);
+        assertNull(GhostExternalLinks.createPromptActivity(Activity.class.getName(), forged));
+        forged.setAction(Intent.ACTION_VIEW);
+        assertNull(GhostExternalLinks.createPromptActivity(URL_ACTIVITY_CLASS, forged));
     }
 
     @Test

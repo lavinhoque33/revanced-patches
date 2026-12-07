@@ -55,18 +55,15 @@ import app.reseam.patch.reserveLocal
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.RunList
-import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
-import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.types.MethodRef
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.patch
 import app.reseam.patch.klass
-import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
 import app.reseam.patch.points
@@ -166,7 +163,7 @@ private val externalLinksIncluded = RunList<Boolean>()
 private val shareTargetIncluded = RunList<Boolean>()
 private const val URL_ACTIVITY = "Lcom/google/android/apps/youtube/app/application/Shell_UrlActivity;"
 private const val INTENT = "Landroid/content/Intent;"
-private const val BUNDLE = "Landroid/os/Bundle;"
+private const val ACTIVITY = "Landroid/app/Activity;"
 
 private val externalLinkResolver = methods("Ghost link resolver") {
     inClass(klass(URL_ACTIVITY))
@@ -182,50 +179,27 @@ private val externalLinkStart = methods("Ghost link dispatch") {
     returns("V")
 }
 
+private val activityFactory = methods("Ghost chooser activity factory") {
+    inClass(klass("Landroidx/core/app/CoreComponentFactory;"))
+    name("instantiateActivity")
+    params("Ljava/lang/ClassLoader;", "Ljava/lang/String;", INTENT)
+    returns(ACTIVITY)
+}
+
 private fun PatchRuntime.installExternalLinks(): Boolean {
     val resolve = externalLinkResolver.all.singleOrNull()
     val start = externalLinkStart.all.singleOrNull()
-    if (resolve == null || start == null) {
+    val factory = activityFactory.all.singleOrNull()
+    if (resolve == null || start == null || factory == null) {
         log.warn("Ghost external links not applied: could not resolve the URL activity hooks.")
         return false
     }
 
-    val host = klass(URL_ACTIVITY)
-    val parent = requireNotNull(host.classDef.superclass)
-    val create = "($BUNDLE)V"
-    val onCreate = host.classDef.methods.singleOrNull { it.name == "onCreate" && it.proto == create }
-    val onStop = host.classDef.methods.singleOrNull { it.name == "onStop" && it.proto == "()V" }
-
-    // Use the stock private alias as the chooser host: no additional activity is needed for mount builds.
-    if (onCreate == null) {
-        host.addMethod("onCreate", create, AccessFlags.PROTECTED) {
-            thisObject.callSuper(parent, "onCreate", create, param(0))
-            whenTrue(GhostExternalLinks.isPromptLaunch(thisObject)) { GhostExternalLinks.showPrompt(thisObject) }
-            returnVoid()
-        }
-    } else {
-        host.method("onCreate") { params(BUNDLE); returns("V") }.before {
-            whenTrue(GhostExternalLinks.isPromptLaunch(thisObject)) {
-                thisObject.callSuper(parent, "onCreate", create, param(0))
-                GhostExternalLinks.showPrompt(thisObject)
-                returnVoid()
-            }
-        }
-    }
-    if (onStop == null) {
-        host.addMethod("onStop", "()V", AccessFlags.PROTECTED) {
-            GhostExternalLinks.dismissPrompt(thisObject)
-            thisObject.callSuper(parent, "onStop", "()V")
-            returnVoid()
-        }
-    } else {
-        host.method("onStop") { params(); returns("V") }.before {
-            whenTrue(GhostExternalLinks.isPromptLaunch(thisObject)) {
-                GhostExternalLinks.dismissPrompt(thisObject)
-                thisObject.callSuper(parent, "onStop", "()V")
-                returnVoid()
-            }
-        }
+    // Only the private alias and prompt action get the chooser. The stock URL activity keeps its
+    // entire lifecycle, including the peer initialization before its parent handles the intent.
+    factory.before {
+        val chooser = GhostExternalLinks.createPromptActivity(param(1), param(2))
+        whenNotNull(chooser) { returnValue(chooser) }
     }
     resolve.before { whenFalse(GhostExternalLinks.onResolveLink(thisObject)) { returnFalse() } }
     start.before { whenTrue(GhostExternalLinks.shouldBlockStart(thisObject)) { returnVoid() } }

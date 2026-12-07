@@ -18,6 +18,7 @@ import static app.morphe.extension.youtube.swipecontrols.SwipeOverlayTestSupport
 import static app.morphe.extension.youtube.swipecontrols.SwipeOverlayTestSupport.assertOnSide;
 import static app.morphe.extension.youtube.swipecontrols.SwipeOverlayTestSupport.boundsOf;
 import static app.morphe.extension.youtube.swipecontrols.SwipeOverlayTestSupport.shownFeedback;
+import static app.morphe.extension.youtube.swipecontrols.SwipeOverlayTestSupport.useIconStyle;
 
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -136,6 +137,7 @@ public class SwipeControlsOverlayLayoutTest {
         };
         Utils.setContext(context);
         SettingValues.save(PlayerIconSettings.playerIconStyle, PlayerIcons.Style.PHOSPHOR_DUOTONE);
+        useIconStyle(PlayerIcons.Style.PHOSPHOR_DUOTONE);
         SettingValues.save(SwipeControlsSettings.swipeOverlayTextSize, 30);
         SwipeControlsSettings.swipeOverlayBackgroundColor.setValue(0xFFFFFFFF);
         SettingValues.save(SwipeControlsSettings.swipeOverlayOpacity, 100);
@@ -170,6 +172,7 @@ public class SwipeControlsOverlayLayoutTest {
     @After
     public void resetPreferences() {
         PlayerIconSettings.playerIconStyle.reset();
+        useIconStyle(PlayerIcons.Style.AUTO);
         SwipeControlsSettings.swipeOverlayStyle.reset();
         SwipeControlsSettings.swipeOverlayTextSize.reset();
         SwipeControlsSettings.swipeOverlayBackgroundColor.reset();

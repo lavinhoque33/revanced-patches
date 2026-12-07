@@ -14,8 +14,13 @@ import static org.junit.Assert.assertTrue;
 import android.graphics.Rect;
 import android.view.View;
 
+import org.robolectric.util.ReflectionHelpers;
+
+import java.util.Map;
+
 import app.morphe.extension.youtube.swipecontrols.misc.SwipeSide;
 import app.morphe.extension.youtube.swipecontrols.views.SwipeControlsOverlayLayout;
+import app.morphe.extension.youtube.videoplayer.PlayerIcons;
 
 /** Lays an overlay out and reads where its feedback really ended up, for the side placement tests. */
 public final class SwipeOverlayTestSupport {
@@ -24,6 +29,17 @@ public final class SwipeOverlayTestSupport {
     private static final float BAR_MARGIN_DP = 40f;
 
     private SwipeOverlayTestSupport() {
+    }
+
+    /**
+     * Makes the overlay icons follow {@code style} whichever test class loaded {@link PlayerIcons} first.
+     * The class reads the setting once and keeps the icon names it resolved, and Robolectric keeps the class
+     * between the test classes of one sandbox, so a class initialized by another test would keep its style.
+     */
+    public static void useIconStyle(PlayerIcons.Style style) {
+        ReflectionHelpers.setStaticField(PlayerIcons.class, "style", style);
+        Map<?, ?> resolvedNames = ReflectionHelpers.getStaticField(PlayerIcons.class, "names");
+        resolvedNames.clear();
     }
 
     /** Lays the overlay out like the player does and returns the one feedback view that is visible. */

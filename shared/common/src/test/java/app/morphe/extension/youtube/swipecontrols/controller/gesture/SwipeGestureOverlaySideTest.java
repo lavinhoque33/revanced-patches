@@ -11,6 +11,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import static app.morphe.extension.youtube.swipecontrols.SwipeOverlayTestSupport.assertOnSide;
 import static app.morphe.extension.youtube.swipecontrols.SwipeOverlayTestSupport.shownFeedback;
+import static app.morphe.extension.youtube.swipecontrols.SwipeOverlayTestSupport.useIconStyle;
 
 import android.app.Application;
 import android.content.Context;
@@ -55,6 +56,7 @@ import app.morphe.extension.youtube.swipecontrols.controller.gesture.core.Gestur
 import app.morphe.extension.youtube.swipecontrols.misc.Rectangle;
 import app.morphe.extension.youtube.swipecontrols.misc.SwipeSide;
 import app.morphe.extension.youtube.swipecontrols.views.SwipeControlsOverlayLayout;
+import app.morphe.extension.youtube.videoplayer.PlayerIcons;
 import app.reseam.runtime.Reseam;
 
 /**
@@ -106,6 +108,8 @@ public class SwipeGestureOverlaySideTest {
 
         Context iconContext = contextFindingIcons(host);
         Utils.setContext(iconContext);
+        // Icon names resolved with this fake resources object must not stay in the sandbox for later test classes.
+        useIconStyle(PlayerIcons.Style.AUTO);
         overlay = new SwipeControlsOverlayLayout(iconContext, host.getConfig());
         host.setOverlay(overlay);
 
@@ -122,6 +126,7 @@ public class SwipeGestureOverlaySideTest {
         // Destroy first: the host listens to the player type.
         activityController.close();
         PlayerType.setFromString("NONE");
+        useIconStyle(PlayerIcons.Style.AUTO);
 
         SwipeControlsSettings.swipeOverlayStyle.reset();
         SwipeControlsSettings.swipeDelay.reset();

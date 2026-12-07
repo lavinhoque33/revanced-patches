@@ -5,9 +5,12 @@ package app.morphe.extension.shared.settings;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
+import static org.robolectric.util.ReflectionHelpers.callConstructor;
 import static org.robolectric.util.ReflectionHelpers.callInstanceMethod;
 
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.res.AssetManager;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -44,26 +47,35 @@ public class SettingsPageSearchTest {
 
     @Before
     public void setUp() throws Exception {
-        Context context = RuntimeEnvironment.getApplication();
-        Path archive = Files.createTempFile(context.getCacheDir().toPath(), "page-search", ".zip");
+        Context app = RuntimeEnvironment.getApplication();
+        Path archive = Files.createTempFile(app.getCacheDir().toPath(), "page-search", ".zip");
         String schemaPath = "reseam/rvx-lavin/settings.json";
         var schema = new JSONObject(Files.readString(Path.of("build/reseam/test/settings", schemaPath)));
         schema.put("pages", new JSONArray("""
                 [{"id":"player","title":{"text":"Player"}},
                  {"id":"translations","title":{"text":"Live chat translation"},
                   "summary":{"text":"Translate messages while watching"}, "parent":"player"},
-                 {"id":"information","title":{"text":"Patch information"}}]
+                 {"id":"information","title":{"text":"Patch information"}},
+                 {"id":"advanced","title":{"text":"Advanced"}}]
                 """));
         schema.put("sections", new JSONArray("""
                 [{"page":"translations", "title":{"text":"Translation options"}, "settings":[]},
-                 {"page":"information", "title":{"text":"App info"}, "settings":[]}]
+                 {"page":"information", "title":{"text":"App info"}, "settings":[]},
+                 {"page":"advanced", "settings":[{
+                   "key":"auto_downloads","type":"toggle","default":true,"restart":false,"code":[],
+                   "title":{"text":"Android Auto downloaded playlists"},"summary":null,"icon":null,
+                   "enabledBy":null,"summaryOn":null,"summaryOff":null,"covers":[]}]}]
                 """));
         try (var zip = new ZipOutputStream(Files.newOutputStream(archive))) {
             zip.putNextEntry(new ZipEntry("assets/" + schemaPath));
             zip.write(schema.toString().getBytes(StandardCharsets.UTF_8));
         }
-        assertTrue((int) callInstanceMethod(context.getAssets(), "addAssetPath",
-                from(String.class, archive.toString())) > 0);
+        AssetManager assets = callConstructor(AssetManager.class);
+        assertTrue((int) callInstanceMethod(assets, "addAssetPath", from(String.class, archive.toString())) > 0);
+        Context context = new ContextWrapper(app) {
+            @Override public Context getApplicationContext() { return this; }
+            @Override public AssetManager getAssets() { return assets; }
+        };
         Reseam.init(context);
         bundle = Reseam.bundle("rvx-lavin");
         var parent = new LinearLayout(context);
@@ -112,6 +124,26 @@ public class SettingsPageSearchTest {
             assertTrue(rows.get(0).performClick());
             assertEquals("information", search.opened);
         }
+    }
+
+    @Test
+    public void settingTitleCanOpenItsFinalPageEvenWithoutANativeHit() {
+        show("auto");
+        var rows = rowsIn(results);
+        assertEquals(1, rows.size());
+        assertTrue(rows.get(0).performClick());
+        assertEquals("advanced", search.opened);
+    }
+
+    @Test
+    public void settingTitleDoesNotDuplicateANativeEditableResult() {
+        var direct = bundle.ui(search.getContext()).listItem("Android Auto downloaded playlists");
+        SettingsSearchUi.tagRow(direct, "auto_downloads");
+        results.addView(direct);
+        show("auto");
+        assertEquals(List.of(direct), rowsIn(results));
+        assertTrue(direct.performLongClick());
+        assertEquals("advanced", search.opened);
     }
 
     private void show(String query) {

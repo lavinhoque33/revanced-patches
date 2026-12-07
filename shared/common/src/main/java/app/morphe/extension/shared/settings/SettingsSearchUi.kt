@@ -222,41 +222,57 @@ object SettingsSearchUi {
         val search = parent.children().firstOrNull { it.tag is Search } ?: return
         val state = search.tag as Search
         val navigator = search as? Navigator ?: return
-        val words = state.field.text.toString().trim().lowercase(Locale.ROOT)
+        val query = state.field.text.toString().trim()
+        val words = query.lowercase(Locale.ROOT)
         if (words.isEmpty()) return
 
         val directRows = results.rows().toList()
         directRows.forEach { row ->
             val key = row.tag as? String ?: return@forEach
+            val page = state.index.pageByKey[key] ?: return@forEach
             row.setOnLongClickListener {
-                val page = state.index.pageByKey[key] ?: return@setOnLongClickListener false
-                state.field.dismiss()
-                // The native navigation callback constructs the destination synchronously.
-                destination = Destination(bundle.name, page, key, state.ui.colors.primary)
-                try {
-                    navigator.patch_openPage(page)
-                } finally {
-                    destination = null
-                }
+                openResult(state, navigator, bundle.name, page, key)
                 true
             }
         }
 
-        val pages = state.index.matchPages(words.split(queryWhitespace))
-        if (pages.isEmpty()) return
-        // Native rows rank first. Replace the native empty message only if there are no direct hits.
+        val terms = words.split(queryWhitespace)
+        val nativeKeys = directRows.mapNotNull { it.tag as? String }.toSet()
+        val settings = state.index.matchSettings(terms, nativeKeys)
+        val pages = state.index.matchPages(terms)
+        if (settings.isEmpty() && pages.isEmpty()) return
+        // Native rows stay first; additional hits come from the final settings layout.
         if (directRows.isEmpty()) results.removeAllViews()
         val group = state.ui.itemGroup()
+        for (setting in settings) {
+            val row = state.ui.listItem(setting.title)
+            row.supporting(setting.path)
+            group.add(row.onClick {
+                recordSearch(query)
+                openResult(state, navigator, bundle.name, setting.page, setting.key)
+            })
+        }
         for (page in pages) {
             val row = state.ui.listItem(page.title)
             page.path.takeIf(String::isNotEmpty)?.let { row.supporting(it) }
             group.add(row.onClick {
-                recordSearch(state.field.text.toString().trim())
+                recordSearch(query)
                 state.field.dismiss()
                 navigator.patch_openPage(page.id)
             })
         }
         results.addView(group)
+    }
+
+    private fun openResult(state: Search, navigator: Navigator, bundle: String, page: String, key: String) {
+        state.field.dismiss()
+        // The native navigation callback constructs the destination synchronously.
+        destination = Destination(bundle, page, key, state.ui.colors.primary)
+        try {
+            navigator.patch_openPage(page)
+        } finally {
+            destination = null
+        }
     }
 
     /** Scroll once the destination has been added and measured by the settings panel. */
@@ -302,6 +318,7 @@ object SettingsSearchUi {
     }
 
     private data class PageResult(val id: String, val title: String, val path: String)
+    private data class SettingResult(val key: String, val page: String, val title: String, val path: String)
 
     private class SettingsIndex(view: View, private val bundle: String) {
         private val schema = view.context.assets.open("reseam/$bundle/settings.json")
@@ -330,6 +347,23 @@ object SettingsSearchUi {
                         matches(words, resolve(it, "title"))
                     }) {
                     add(PageResult(id, title, parentPath(page)))
+                }
+            }
+        }
+
+        fun matchSettings(words: List<String>, nativeKeys: Set<String>): List<SettingResult> = buildList {
+            for ((id, page) in pages) {
+                for (section in sections[id].orEmpty()) {
+                    for (setting in section.getJSONArray("settings").objects()) {
+                        val key = setting.getString("key")
+                        if (key in nativeKeys || pageByKey[key] != id) continue
+                        val title = resolve(setting, "title")
+                        if (!matches(words, title)) continue
+                        val pageTitle = resolve(page, "title")
+                        val parent = parentPath(page)
+                        val path = if (parent.isEmpty()) pageTitle else "$parent › $pageTitle"
+                        add(SettingResult(key, id, title, path))
+                    }
                 }
             }
         }

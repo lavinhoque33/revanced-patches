@@ -113,6 +113,14 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
         } else {
             log.warn("Disable swipe-up precise seeking: native gesture or guide was not found.")
         }
+        if (installTimeBarEntryPointButtons()) {
+            settingArray += "SETTINGS: HIDE_TIME_BAR_ENTRY_POINT_BUTTONS"
+        } else {
+            log.warn(
+                "\"Hide Chapters button\" and \"Hide 'In this video' button\" are not supported: " +
+                    "the button visibility of the time bar was not found."
+            )
+        }
         onAction(PlayerSeekbarSettings.customSeekbarThumbFilePicker) { CustomSeekbarThumbPicker.pick(activity) }
         onAction(PlayerSeekbarSettings.customSeekbarThumbReset) { CustomSeekbarThumbPicker.reset(activity) }
         onSummary(PlayerSeekbarSettings.customSeekbarThumbFilePicker) { returnValue(CustomSeekbarThumbPicker.summary()) }

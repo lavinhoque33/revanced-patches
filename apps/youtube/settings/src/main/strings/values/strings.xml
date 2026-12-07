@@ -778,6 +778,10 @@ Tap here to open AiSlopList.com and see downloads for other platforms"</string>
     <string name="hide_channel_watermark_summary">Channel watermark is hidden</string>
     <string name="hide_channel_watermark_summary_off">"Channel watermark is shown"</string>
     <string name="hide_channel_watermark_summary_on">"Channel watermark is hidden"</string>
+    <string name="hide_chapters_button">Hide Chapters button</string>
+    <string name="hide_chapters_button_summary">Chapters button next to the timestamp is hidden</string>
+    <string name="hide_chapters_button_summary_off">"Chapters button next to the timestamp is shown"</string>
+    <string name="hide_chapters_button_summary_on">"Chapters button next to the timestamp is hidden"</string>
     <string name="hide_chapters_section">Hide Chapters section</string>
     <string name="hide_chapters_section_summary">Chapters section is hidden</string>
     <string name="hide_chapters_section_summary_off">"Chapters section is shown"</string>
@@ -1001,6 +1005,10 @@ Settings → Autoplay / Playback → Autoplay next video"</string>
     <string name="hide_image_shelf_summary">Image shelves are hidden</string>
     <string name="hide_image_shelf_summary_off">"Image shelves are shown"</string>
     <string name="hide_image_shelf_summary_on">"Image shelves are hidden"</string>
+    <string name="hide_in_this_video_button">Hide \'In this video\' button</string>
+    <string name="hide_in_this_video_button_summary">\'In this video\' button next to the timestamp is hidden</string>
+    <string name="hide_in_this_video_button_summary_off">"\'In this video\' button next to the timestamp is shown"</string>
+    <string name="hide_in_this_video_button_summary_on">"\'In this video\' button next to the timestamp is hidden"</string>
     <string name="hide_info_cards">Hide info cards</string>
     <string name="hide_info_cards_section">Hide Info cards section</string>
     <string name="hide_info_cards_section_summary">Info cards section is hidden</string>

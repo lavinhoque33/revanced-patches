@@ -76,6 +76,8 @@ object PlayerSeekbarSettings : SettingsGroup(YouTubeSettingsStrings) {
         )
     val hideSeekbarChapterLabel by
         toggle(default = false, key = "revanced_hide_seekbar_chapter_label")
+    val hideChaptersButton by toggle(default = false, key = "morphe_hide_chapters_button")
+    val hideInThisVideoButton by toggle(default = false, key = "morphe_hide_in_this_video_button")
     val hideSeekbar by toggle(default = false, key = "revanced_hide_seekbar")
     val customSeekbarThumb by
         toggle(

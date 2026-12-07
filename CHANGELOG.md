@@ -15,6 +15,9 @@
 * **YouTube – Playlist improvements:** **Restore old playlist button** brings back the bar with the next video that
   opens the playlist below the player, instead of the round button. It is available on the versions that have the
   round button and needs a restart.
+* **YouTube – Seekbar:** **Hide Chapters button** and **Hide 'In this video' button** hide each of the two buttons
+  next to the timestamp on its own, without touching the chapter labels, the markers or the description sections.
+  They are available on the versions that have that button (21.39 and newer) and need a restart.
 * **YouTube – Return YouTube Dislike:** Counts update without reopening the video. An optional pill puts the count
   beside the dislike icon.
 * **YouTube – Channel search:** Search a channel's videos without leaving its page.

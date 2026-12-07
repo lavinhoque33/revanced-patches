@@ -170,14 +170,10 @@ object GeneralOverrideButtonsSettings : SettingsGroup(YouTubeSettingsStrings) {
         key = "revanced_open_offline_library",
         icon = PreferenceIcons.icon("revanced_in_app_downloader"),
     )
-    val externalDownloaderPackageNamePlaylistDialog by action(
-        key = "revanced_external_downloader_package_name_playlist_dialog",
-        icon = PreferenceIcons.icon("revanced_overlay_button_play_all"),
-    )
-    val externalDownloaderPackageNameVideoDialog by action(
-        key = "revanced_external_downloader_package_name_video_dialog",
-        icon = PreferenceIcons.icon("revanced_in_app_downloader"),
-    )
+    val externalDownloaderPackageNamePlaylistDialog by
+        action(key = "revanced_external_downloader_package_name_playlist_dialog")
+    val externalDownloaderPackageNameVideoDialog by
+        action(key = "revanced_external_downloader_package_name_video_dialog")
     val externalDownloaderPackageNameVideoLongPressDialog by
         action(key = "revanced_external_downloader_package_name_video_long_press_dialog")
 }

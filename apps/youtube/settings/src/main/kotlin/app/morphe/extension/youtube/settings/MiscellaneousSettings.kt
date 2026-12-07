@@ -69,7 +69,10 @@ object MiscellaneousSettings : SettingsGroup(YouTubeSettingsStrings) {
     val debugLogsClearBuffer by action(key = "revanced_debug_logs_clear_buffer")
     val webview by action(key = "revanced_webview")
     val watchHistoryManagement by action(key = "revanced_watch_history_management")
-    val debugExportLogsToFile by action(key = "revanced_debug_export_logs_to_file")
+    val debugExportLogsToFile by action(
+        key = "revanced_debug_export_logs_to_file",
+        icon = PreferenceIcons.icon("revanced_debug_export_logs_to_file"),
+    )
     val debugSavedPushNotifications by action(key = "morphe_debug_saved_push_notifications")
     val debugFeatureFlagsManager by action(key = "morphe_debug_feature_flags_manager")
     val watchHistoryAbout by note(key = "revanced_watch_history_about")

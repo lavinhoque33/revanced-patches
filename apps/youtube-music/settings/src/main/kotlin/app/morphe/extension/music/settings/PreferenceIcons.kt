@@ -464,7 +464,7 @@ object PreferenceIcons {
     "revanced_disable_music_video_in_album_redirect_type" to "morphe_music_scrobbling_guess_album",
     "revanced_enable_zen_mode_podcast" to "revanced_hide_podcast_episode_download_button",
     "revanced_external_downloader_flyout_menu" to "morphe_music_jam_download",
-    "revanced_external_downloader_package_name" to "morphe_music_jam_companion_package",
+    "revanced_external_downloader_package_name_dialog" to "morphe_music_jam_companion_package",
     "revanced_remember_playback_speed_last_selected_toast" to "morphe_notification_dot_color",
     "revanced_remember_video_quality_last_selected_toast" to "morphe_notification_dot_color",
     "revanced_spoof_client_type" to "morphe_spoof_video_streams_client_type",

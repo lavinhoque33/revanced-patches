@@ -135,6 +135,13 @@ object YouTubeSettingsPages {
 }
 
 object YouTubeSettingsLayout {
+    /** The three downloader package names, kept wherever one of their pickers is shown. */
+    private val EXTERNAL_DOWNLOADER_PACKAGE_NAMES: SettingsContribution = stored(
+        GeneralOverrideButtonsSettings.externalDownloaderPackageNamePlaylist,
+        GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideo,
+        GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoLongPress,
+    )
+
     val CUSTOM_BRANDING: Array<SettingsSection> = arrayOf(
         section(
             YouTubeSettingsPages.themeSettings, SharedSettingsStrings.sectionAppThemeTitle,
@@ -183,7 +190,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.general, YouTubeSettingsStrings.sectionRevancedPreferenceScreenGeneralTitle, GeneralSettings.hideFloatingMicrophone, GeneralSettings.hideVisualSpacer, GeneralSettings.hideSyncButton),
         section(YouTubeSettingsPages.postButtonsScreen, YouTubeSettingsStrings.sectionMorphePostButtonsScreenTitle, FeedSettings.postButtonsLayout, FeedVideoActionsSettings.postImageDownload, FeedSettings.hidePostLikeDislikeButtons, FeedSettings.hidePostDislikeButton, FeedSettings.hidePostCommentButton, FeedSettings.hidePostCommentsPreview, FeedSettings.hidePostShareButton),
     )
-    val HOOK_DOWNLOAD_ACTIONS: Array<SettingsSection> = arrayOf(
+    val HOOK_DOWNLOAD_ACTIONS: Array<SettingsContribution> = arrayOf(
         section(
             YouTubeSettingsPages.hookButtons,
             YouTubeSettingsStrings.sectionRevancedPreferenceScreenHookButtonsTitle,
@@ -197,6 +204,7 @@ object YouTubeSettingsLayout {
             GeneralOverrideButtonsSettings.inAppDownloader,
             GeneralOverrideButtonsSettings.replaceDownloadsPage,
         ),
+        EXTERNAL_DOWNLOADER_PACKAGE_NAMES,
     )
     val OFFLINE_USE_YOUTUBE_PLAYER: Array<SettingsSection> = arrayOf(
         section(
@@ -520,8 +528,9 @@ object YouTubeSettingsLayout {
     val RESTORE_OLD_PLAYER_BUTTONS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, PlayerButtonsSettings.restoreOldPlayerButtons),
     )
-    val OVERLAY_BUTTONS: Array<SettingsSection> = arrayOf(
+    val OVERLAY_BUTTONS: Array<SettingsContribution> = arrayOf(
         section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.overlayButtonSpeedDialog, FeedVideoActionsSettings.overlayButtonSpeedDialogType, FeedVideoActionsSettings.overlayButtonCopyVideoUrl, FeedVideoActionsSettings.overlayButtonCopyVideoUrlTimestamp, FeedVideoActionsSettings.overlayButtonLoopSegment, FeedVideoActionsSettings.overlayButtonLoopSegmentSeekbar, FeedVideoActionsSettings.overlayButtonLoopSegmentMarkerSize, FeedVideoActionsSettings.overlayButtonMuteVolume, FeedVideoActionsSettings.overlayButtonWhitelist, FeedVideoActionsSettings.whitelistSettings, FeedVideoActionsSettings.overlayButtonPlayAll, FeedVideoActionsSettings.overlayButtonPlayAllType, FeedVideoActionsSettings.overlayButtonAlwaysRepeat, FeedVideoActionsSettings.overlayButtonExternalDownloader, GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoDialog, GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoLongPressDialog, FeedVideoActionsSettings.overlayButtonExternalDownloaderQueueManager, FeedVideoActionsSettings.overlayButtonsMaxPortrait, FeedVideoActionsSettings.overlayButtonsMaxLandscape, FeedVideoActionsSettings.overlayButtonsIconType, FeedVideoActionsSettings.overlayButtonsChangeTop, FeedVideoActionsSettings.overlayButtonsMargin, FeedVideoActionsSettings.overlayButtonsWiderSpace),
+        EXTERNAL_DOWNLOADER_PACKAGE_NAMES,
     )
     val OVERLAY_VIDEO_QUALITY_BUTTON: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.overlayButtonVideoQuality, FeedVideoActionsSettings.overlayButtonVideoQualityResolution),
@@ -730,8 +739,9 @@ object YouTubeSettingsLayout {
     val MINIPLAYER_WIDTH_DIP: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.miniplayerWidthDip),
     )
-    val SEEKBAR_COMPONENTS: Array<SettingsSection> = arrayOf(
+    val SEEKBAR_COMPONENTS: Array<SettingsContribution> = arrayOf(
         section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle, PlayerSeekbarSettings.appendTimeStampInformation, PlayerSeekbarSettings.appendTimeStampInformationType, PlayerSeekbarSettings.appendTimeStampInformationPlaybackSpeedMenuType, PlayerSeekbarSettings.appendTimeStampInformationVideoQualityMenuType, PlayerSeekbarSettings.replaceTimeStampAction, PlayerSeekbarSettings.disableSeekbarChapters, PlayerSeekbarSettings.enableCustomSeekbarColor, PlayerSeekbarSettings.customSeekbarColorPrimary, PlayerSeekbarSettings.fullscreenLargeSeekbar, PlayerSeekbarSettings.enableSeekbarTapping, PlayerSeekbarSettings.customSeekbarThumb, PlayerSeekbarSettings.customSeekbarThumbFilePicker, PlayerSeekbarSettings.customSeekbarThumbReset, PlayerSeekbarSettings.customSeekbarThumbScaleType, PlayerSeekbarSettings.thumbnailPreview, PlayerSeekbarSettings.hideThumbnailPreviewBorder, PlayerSeekbarSettings.hideSeekbarChapterLabel, PlayerSeekbarSettings.hideTimeStamp, PlayerSeekbarSettings.hideSeekbar, PlayerSeekbarSettings.hideSeekbarThumbnail),
+        stored(PlayerSeekbarSettings.customSeekbarThumbFile),
     )
     val DISABLE_PRECISE_SEEKING_GESTURE: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle,
@@ -831,8 +841,9 @@ object YouTubeSettingsLayout {
     val SHORTS_CUSTOM_ACTIONS_TOOLBAR: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle, PlaylistsSettings.enableShortsCustomActionsToolbar),
     )
-    val SHORTS_CUSTOM_ACTIONS_SHARED: Array<SettingsSection> = arrayOf(
+    val SHORTS_CUSTOM_ACTIONS_SHARED: Array<SettingsContribution> = arrayOf(
         section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle, ShortsPlayerComponentsCustomActionsSettings.shortsCustomActionsCopyVideoUrl, ShortsPlayerComponentsCustomActionsSettings.shortsCustomActionsCopyVideoUrlTimestamp, ShortsPlayerComponentsCustomActionsSettings.shortsCustomActionsExternalDownloader, GeneralOverrideButtonsSettings.externalDownloaderPackageNameVideoDialog, ShortsPlayerComponentsCustomActionsSettings.shortsCustomActionsOpenVideo, ShortsPlayerComponentsCustomActionsSettings.shortsCustomActionsSpeedDialog, PlaylistsSettings.shortsCustomActionsSpeedDialogType, ShortsPlayerComponentsCustomActionsSettings.shortsCustomActionsRepeatState, ShortsPlayerComponentsCustomActionsSettings.shortsCustomActionsAbout),
+        EXTERNAL_DOWNLOADER_PACKAGE_NAMES,
     )
     val SHORTS_TIME_STAMP: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle, ShortsExperimentalFlagsSettings.enableShortsTimeStamp, ShortsExperimentalFlagsSettings.enableShortsClearMode),

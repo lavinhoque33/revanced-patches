@@ -5,7 +5,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  * Written by lavinhoque33, 2026-12-05.
  */
 
@@ -34,20 +34,6 @@ import app.reseam.patch.settings.onAction
 import app.reseam.patch.settings.onChange
 import app.reseam.patch.settings.onEnabled
 import app.reseam.patch.settings.onSummary
-
-private const val EXTENSION_PACKAGE = "app.morphe.extension.music.patches.discordrpc"
-private const val LOGIN_ACTIVITY_CLASS_NAME = "$EXTENSION_PACKAGE.DiscordLoginActivity"
-private const val LOGIN_REDIRECT_ACTIVITY_CLASS_NAME = "$EXTENSION_PACKAGE.DiscordLoginRedirectActivity"
-
-/**
- * The redirect of the Discord login page. These must match the redirect URI that the Discord application
- * allows, which DiscordApplication.java in the extension holds as well.
- */
-private const val REDIRECT_SCHEME = "morphediscord"
-private const val REDIRECT_HOST = "oauth2"
-private const val REDIRECT_PATH = "/callback"
-
-private const val DISCORD_PACKAGE = "com.discord"
 
 private val rows = SettingsRows()
 
@@ -103,7 +89,6 @@ private fun PatchRuntime.reactToSettings() {
     onSummary(DiscordSettings.discordRpcAccount) { returnValue(DiscordAccount.summary()) }
 }
 
-/** Install-only: skip the observers and settings together when the mount engine rolls back the manifest edit. */
 @Suppress("unused")
 val discordRpcPatch = patch(MusicPatchStrings.discordRichPresence) {
     description(MusicPatchStrings.discordRichPresenceDescription)
@@ -113,56 +98,6 @@ val discordRpcPatch = patch(MusicPatchStrings.discordRichPresence) {
     settings(musicSettings) { rows.sections() }
 
     execute {
-        manifest.edit {
-            // Since Android 11, the Discord app and its RPC service are only visible if declared.
-            val queries = findByTag("queries")
-            val discordDeclared = queries.flatMap { it.children }
-                .any { it.tag == "package" && it["android:name"] == DISCORD_PACKAGE }
-            if (!discordDeclared) {
-                val discord = createElement("package").apply { this["android:name"] = DISCORD_PACKAGE }
-                queries.firstOrNull()?.appendChild(discord) ?: root.insertBefore(
-                    createElement("queries").apply { appendChild(discord) },
-                    findByTag("application").single(),
-                )
-            }
-
-            val application = findByTag("application").single()
-
-            // Opens the Discord login page in the browser, and stays below it.
-            application.appendChild(createElement("activity").apply {
-                this["android:name"] = LOGIN_ACTIVITY_CLASS_NAME
-                this["android:exported"] = "false"
-                this["android:excludeFromRecents"] = "true"
-                this["android:theme"] = "@android:style/Theme.Translucent.NoTitleBar"
-            })
-
-            // Receives the redirect of the Discord login page.
-            application.appendChild(createElement("activity").apply {
-                this["android:name"] = LOGIN_REDIRECT_ACTIVITY_CLASS_NAME
-                this["android:exported"] = "true"
-                this["android:excludeFromRecents"] = "true"
-                this["android:noHistory"] = "true"
-                // The activity finishes before it is shown.
-                this["android:theme"] = "@android:style/Theme.NoDisplay"
-                appendChild(createElement("intent-filter").apply {
-                    appendChild(createElement("action").apply {
-                        this["android:name"] = "android.intent.action.VIEW"
-                    })
-                    appendChild(createElement("category").apply {
-                        this["android:name"] = "android.intent.category.DEFAULT"
-                    })
-                    appendChild(createElement("category").apply {
-                        this["android:name"] = "android.intent.category.BROWSABLE"
-                    })
-                    appendChild(createElement("data").apply {
-                        this["android:scheme"] = REDIRECT_SCHEME
-                        this["android:host"] = REDIRECT_HOST
-                        this["android:path"] = REDIRECT_PATH
-                    })
-                })
-            })
-        }
-
         addDiscordRows()
         reactToSettings()
     }

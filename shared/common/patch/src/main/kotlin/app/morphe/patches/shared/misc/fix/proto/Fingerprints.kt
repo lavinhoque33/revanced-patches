@@ -1,6 +1,7 @@
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.fix.proto
@@ -13,6 +14,7 @@ import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.klass
 import app.reseam.patch.method
+import app.reseam.patch.methodTarget
 import app.reseam.patch.methods
 import app.reseam.patch.point
 
@@ -42,7 +44,7 @@ internal val MessageLiteWriteToFingerprint = method("MessageLiteWriteToFingerpri
     custom { parameterTypes.first() != "Ljava/io/OutputStream;" }
 }
 
-val ProtobufClassParseByteArrayFingerprint = method("ProtobufClassParseByteArrayFingerprint") {
+private val protobufByteArrayParsers = methods("ProtobufClassParseByteArrayFingerprint") {
     name("parseFrom")
     exactFlags(AccessFlags.PUBLIC or AccessFlags.STATIC)
     returnsLike("L")
@@ -53,6 +55,12 @@ val ProtobufClassParseByteArrayFingerprint = method("ProtobufClassParseByteArray
     }
     opcode(Opcode.SGET_OBJECT)
 }
+
+val ProtobufClassParseByteArrayFingerprint = methodTarget("Proto byte-array parser") {
+    protobufByteArrayParsers.all.single().method
+}
+
+fun findProtoByteArrayParser() = protobufByteArrayParsers.all.singleOrNull()
 
 val ProtobufClassParseByteArrayWithRegistryFingerprint =
     method("ProtobufClassParseByteArrayWithRegistryFingerprint") {

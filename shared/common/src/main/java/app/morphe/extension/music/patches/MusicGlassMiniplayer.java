@@ -69,6 +69,7 @@ public final class MusicGlassMiniplayer {
     private static final int MINI_PLAYER = getId("mini_player");
     private static final int PLAYER_PAGE = getId("player_page");
     private static final int MINIPLAYER_SCRIM = getId("mini_player_scrim");
+    private static final int SWIPE_PAGER = getId("mini_player_view_pager_container");
 
     /**
      * The artwork (the player) and the artwork of the songs that can be swiped to.
@@ -108,14 +109,14 @@ public final class MusicGlassMiniplayer {
     /**
      * The style of the glass, read again when the app comes back from the settings.
      */
-    private static float opacityScale;
-    private static float rimScale;
-    private static float blurRadius;
-    private static boolean lightTint;
-    private static boolean albumTint;
+    static float opacityScale;
+    static float rimScale;
+    static float blurRadius;
+    static boolean lightTint;
+    static boolean albumTint;
     private static boolean spinningArtwork;
     private static boolean progressBarShown;
-    private static int cornerRadius;
+    static int cornerRadius;
     private static int artworkPadding;
 
     static {
@@ -146,6 +147,17 @@ public final class MusicGlassMiniplayer {
     private static final Rect playerClip = new Rect();
     private static final int[] location = new int[2];
     private static final int[] miniplayerLocation = new int[2];
+
+    /**
+     * Parents of the merged miniplayer that clipped their children, which it overflows while it is moved down.
+     */
+    private static final Map<ViewGroup, Boolean> unclippedParents = new WeakHashMap<>();
+    private static final int MAX_UNCLIPPED_PARENTS = 4;
+
+    /**
+     * The views moved down onto the merged navigation bar.
+     */
+    private static final Map<View, MusicGlassTranslationShift> shifts = new WeakHashMap<>();
 
     private MusicGlassMiniplayer() {
     }
@@ -241,7 +253,6 @@ public final class MusicGlassMiniplayer {
         private static final int[] LEGACY_SKIP_BUTTONS = {getId("TOP_START"), getId("TOP_END")};
         private static final int TITLE = getId("mini_player_title");
         private static final int SUBTITLE = getId("mini_player_subtitle");
-        private static final int SWIPE_PAGER = getId("mini_player_view_pager_container");
         private static final int SWIPE_TITLE = getId("swipeable_mini_player_title");
         private static final int SWIPE_SUBTITLE = getId("swipeable_mini_player_subtitle");
         private static final int TITLE_WHITE = ResourceUtils.getIdentifier(ResourceType.COLOR, "ytm_color_white");
@@ -342,7 +353,9 @@ public final class MusicGlassMiniplayer {
 
         private int getSurface() {
             Drawable background = miniplayer.getBackground();
-            if (background instanceof GlassCapsuleDrawable) return lightGlassSurface;
+            if (background instanceof GlassCapsuleDrawable) {
+                return MusicGlassMergedDock.isMerged() ? MusicGlassMergedDock.getLightSurface() : lightGlassSurface;
+            }
 
             Integer album = PlayerSettings.changeMiniplayerColor.getValue() ? MusicChromeColors.getLastMiniplayerColor() : null;
             final int defaultSurface = album == null ? MusicLightTheme.SURFACE : album | 0xFF000000;
@@ -429,6 +442,28 @@ public final class MusicGlassMiniplayer {
     }
 
     /**
+     * @return The miniplayer the glass was last applied to, or null if none.
+     */
+    @Nullable
+    static View getMiniplayer() {
+        return currentMiniplayer.get();
+    }
+
+    /**
+     * @return The bottom of the miniplayer in the window where the app lays it out, without the move down
+     *         onto the merged navigation bar.
+     */
+    static float getStockBottom(View miniplayer) {
+        miniplayer.getLocationInWindow(miniplayerLocation);
+        return miniplayerLocation[1] - getAppliedShift(miniplayer) + miniplayer.getHeight();
+    }
+
+    private static float getAppliedShift(View miniplayer) {
+        MusicGlassTranslationShift shift = shifts.get(miniplayer);
+        return shift == null ? 0 : shift.getShift(miniplayer.getTranslationY());
+    }
+
+    /**
      * @return The bottom of the collapsed miniplayer in the coordinates of the player page,
      *         or {@link Integer#MAX_VALUE} if the player is not collapsed into a glass miniplayer
      *         at the bottom of the screen.
@@ -462,6 +497,7 @@ public final class MusicGlassMiniplayer {
         miniplayer.getViewTreeObserver().addOnScrollChangedListener(() -> {
             if (styled && currentMiniplayer.get() == miniplayer) {
                 miniplayer.invalidate();
+                MusicGlassMergedDock.invalidateDock();
             }
         });
 
@@ -475,6 +511,7 @@ public final class MusicGlassMiniplayer {
                 style(miniplayer, getPlayerPage(miniplayer));
             }
             miniplayer.invalidate();
+            MusicGlassMergedDock.invalidateDock();
         });
 
         miniplayer.getViewTreeObserver().addOnPreDrawListener(() -> {
@@ -483,6 +520,8 @@ public final class MusicGlassMiniplayer {
                 if (miniplayer.getBackground() != glass) {
                     miniplayer.setBackground(glass);
                 }
+
+                MusicGlassMergedDock.refresh();
 
                 View playerPage = getPlayerPage(miniplayer);
                 if (isCollapsed(miniplayer)) {
@@ -500,6 +539,7 @@ public final class MusicGlassMiniplayer {
                 if (playerPosition != lastPlayerPosition[0]) {
                     lastPlayerPosition[0] = playerPosition;
                     miniplayer.invalidate();
+                    MusicGlassMergedDock.invalidateDock();
                 }
             } catch (Exception ex) {
                 Logger.printException(() -> "Glass miniplayer pre draw failure", ex);
@@ -528,8 +568,9 @@ public final class MusicGlassMiniplayer {
      *         Keeping the miniplayer styled while pinned at the top prevents the artwork from
      *         reverting to its unscaled square layout and overflowing the top glass capsule.
      */
-    private static boolean isCollapsed(View miniplayer) {
-        return miniplayer.isShown() && miniplayer.getAlpha() >= 0.85f && miniplayer.getHeight() > 0;
+    static boolean isCollapsed(View miniplayer) {
+        return MusicGlassMergedDockGeometry.isCollapsedMiniplayer(
+                miniplayer.isShown(), miniplayer.getAlpha(), miniplayer.getHeight());
     }
 
     /**
@@ -577,9 +618,10 @@ public final class MusicGlassMiniplayer {
         }
     }
 
-    private static boolean isAtBottom(View miniplayer) {
+    static boolean isAtBottom(View miniplayer) {
         miniplayer.getLocationInWindow(miniplayerLocation);
-        return miniplayerLocation[1] > miniplayer.getRootView().getHeight() / 2;
+        // Without the move down onto the merged navigation bar.
+        return miniplayerLocation[1] - getAppliedShift(miniplayer) > miniplayer.getRootView().getHeight() / 2;
     }
 
     private static boolean isRtl(View view) {
@@ -593,10 +635,19 @@ public final class MusicGlassMiniplayer {
         styled = true;
         hideScrim(miniplayer);
 
+        final boolean merged = MusicGlassMergedDock.isMerged();
         final int height = miniplayer.getHeight();
-        final float cardRadius = getCornerRadius(cornerRadius, height);
+        final float cardRadius = merged
+                ? MusicGlassMergedDock.getCornerRadius() : getCornerRadius(cornerRadius, height);
         final int horizontalInset = getHorizontalInset(miniplayer);
         final boolean rtl = isRtl(miniplayer);
+
+        // The moved miniplayer overflows the views it is in, which then draw it outside their bounds.
+        if (merged) {
+            unclipParents(miniplayer, playerPage);
+        } else {
+            restoreParentClipping();
+        }
 
         View root = playerPage != null ? playerPage : miniplayer.getRootView();
         for (int id : ARTWORKS) {
@@ -619,9 +670,72 @@ public final class MusicGlassMiniplayer {
         }
 
         View timeBar = getTimeBar(miniplayer);
+        shiftViews(miniplayer, root, timeBar, MusicGlassMergedDock.getOffset());
         if (timeBar != null) {
-            clipTimeBar(miniplayer, timeBar, horizontalInset + cardRadius);
+            clipTimeBar(miniplayer, timeBar, MusicGlassMergedDockGeometry.getProgressInset(
+                    horizontalInset, cardRadius, merged, MusicGlassMergedDock.PROGRESS_BAR_INSET));
         }
+    }
+
+    /**
+     * Moves the miniplayer and what is drawn along with it down onto the merged navigation bar, on top of the
+     * translation the app gives them, or puts them back if the offset is 0. The title and the artwork of the
+     * songs that can be swiped to are in the pager, which is moved as a whole.
+     */
+    private static void shiftViews(View miniplayer, View root, @Nullable View timeBar, float offset) {
+        if (offset == 0) {
+            restoreShifts();
+            return;
+        }
+
+        shiftDown(miniplayer, offset);
+        shiftDown(timeBar, offset);
+        shiftDown(SWIPE_PAGER == 0 ? null : root.findViewById(SWIPE_PAGER), offset);
+        shiftDown(ARTWORKS[0] == 0 ? null : root.findViewById(ARTWORKS[0]), offset);
+    }
+
+    private static void shiftDown(@Nullable View view, float offset) {
+        if (view == null) return;
+
+        MusicGlassTranslationShift shift = shifts.get(view);
+        if (shift == null) {
+            shift = new MusicGlassTranslationShift();
+            shifts.put(view, shift);
+        }
+
+        final float current = view.getTranslationY();
+        final float target = shift.shift(current, offset);
+        if (target != current) view.setTranslationY(target);
+    }
+
+    private static void restoreShifts() {
+        for (Map.Entry<View, MusicGlassTranslationShift> entry : shifts.entrySet()) {
+            View view = entry.getKey();
+            final float current = view.getTranslationY();
+            final float target = entry.getValue().restore(current);
+            if (target != current) view.setTranslationY(target);
+        }
+        shifts.clear();
+    }
+
+    private static void unclipParents(View miniplayer, @Nullable View playerPage) {
+        int count = 0;
+        for (ViewParent parent = miniplayer.getParent();
+             parent instanceof ViewGroup group && count < MAX_UNCLIPPED_PARENTS; parent = group.getParent()) {
+            count++;
+            if (group.getClipChildren()) {
+                unclippedParents.put(group, true);
+                group.setClipChildren(false);
+            }
+            if (group == playerPage) break;
+        }
+    }
+
+    private static void restoreParentClipping() {
+        for (ViewGroup group : unclippedParents.keySet()) {
+            group.setClipChildren(true);
+        }
+        unclippedParents.clear();
     }
 
     /**
@@ -773,6 +887,9 @@ public final class MusicGlassMiniplayer {
 
         View timeBar = clippedTimeBar.get();
         if (timeBar != null) timeBar.setClipBounds(null);
+
+        restoreShifts();
+        restoreParentClipping();
     }
 
     private static void hideScrim(View miniplayer) {
@@ -818,6 +935,12 @@ public final class MusicGlassMiniplayer {
 
         @Override
         public void getCapsule(Rect bounds, RectF capsule) {
+            if (MusicGlassMergedDock.isMerged()) {
+                // The card is drawn by the dock the miniplayer and the navigation bar share.
+                capsule.setEmpty();
+                return;
+            }
+
             final int inset = getHorizontalInset(miniplayer);
             capsule.set(bounds.left + inset, bounds.top, bounds.right - inset, bounds.bottom);
         }

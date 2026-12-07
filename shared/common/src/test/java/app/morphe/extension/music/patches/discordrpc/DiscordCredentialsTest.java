@@ -2,12 +2,11 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.discordrpc;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -37,8 +36,6 @@ public class DiscordCredentialsTest {
                 .putString("morphe_music_discord_rpc_refresh_token", "old-refresh")
                 .putString("morphe_music_discord_rpc_token_expiry", "1234567890123")
                 .putString("morphe_music_discord_rpc_user_name", "someone")
-                .putString("morphe_music_discord_rpc_login_state", "stale-state")
-                .putString("morphe_music_discord_rpc_login_verifier", "stale-verifier")
                 .commit();
         return morphe;
     }
@@ -53,14 +50,6 @@ public class DiscordCredentialsTest {
         assertEquals("old-access", credentials.getAccessToken());
         assertEquals(1234567890123L, credentials.getTokenExpiry());
         assertEquals("someone", credentials.getUserName());
-    }
-
-    @Test
-    public void aLoginInProgressInTheMorpheBuildIsNotTakenOver() {
-        DiscordCredentials credentials = new DiscordCredentials(preferences("store"), morpheLogin());
-
-        assertEquals("", credentials.getLoginState());
-        assertEquals("", credentials.getLoginVerifier());
     }
 
     @Test
@@ -87,18 +76,4 @@ public class DiscordCredentialsTest {
         assertEquals("", credentials.getAccessToken());
     }
 
-    @Test
-    public void theLoginTransactionIsClearedWithoutTheAccount() {
-        DiscordCredentials credentials = new DiscordCredentials(preferences("store"), null);
-        credentials.saveTokens("access", "refresh", 99L);
-        credentials.saveLoginTransaction("state", "verifier");
-
-        credentials.clearLoginTransaction();
-
-        assertEquals("", credentials.getLoginState());
-        assertEquals("", credentials.getLoginVerifier());
-        assertEquals("refresh", credentials.getRefreshToken());
-        assertTrue(credentials.getTokenExpiry() == 99L);
-        assertFalse(credentials.getUserName().length() > 0);
-    }
 }

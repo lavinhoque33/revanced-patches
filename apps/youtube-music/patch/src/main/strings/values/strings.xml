@@ -188,6 +188,9 @@
     <string name="translations_for_youtube_music_description">Add translations or remove string resources</string>
     <string name="translations_selected_string_resources">String resources to keep</string>
     <string name="translations_selected_string_resources_description">A list of string resources to be kept, separated by commas.\nString resources not in the list will be removed from the app.\n\nDefault string resource, English, is not removed</string>
+    <string name="video_effects">Video effects</string>
+    <string name="video_effects_description">Adds an option to change the colors of videos or add visual effects,
+        such as black and white. This patch works with YouTube Music 9.15 and newer.</string>
     <string name="video_playback">Video playback</string>
     <string name="video_playback_description">Adds options to customize settings related to video playback, such as default video quality and playback speed</string>
     <string name="visual_preferences_icons_apply_to_all">Apply to all settings menu</string>

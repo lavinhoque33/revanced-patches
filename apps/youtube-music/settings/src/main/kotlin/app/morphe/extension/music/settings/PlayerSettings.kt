@@ -19,6 +19,12 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
     val addMiniplayerPreviousButton by
         toggle(default = true, key = "revanced_add_miniplayer_previous_button")
     val miniplayerGlass by toggle(default = false, key = "morphe_music_miniplayer_glass")
+    val miniplayerGlassMergeNavigationBar by toggle(
+        default = false,
+        key = "morphe_music_miniplayer_glass_merge_navigation_bar",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_miniplayer_glass_merge_navigation_bar"),
+    )
     val miniplayerGlassOpacity by
         number(
             default = 20.0,

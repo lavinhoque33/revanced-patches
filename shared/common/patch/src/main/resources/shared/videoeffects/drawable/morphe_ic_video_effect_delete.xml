@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavinhoque33, 2026-12-04. -->
 <!--
     https://github.com/google/material-design-icons/blob/9beae745bb758f3ad56654fb377ea5cf62be4915/android/action/delete/materialicons/black/res/drawable/baseline_delete_24.xml
     Changes made: Removed the theme tint and changed the fill color to the primary text color.

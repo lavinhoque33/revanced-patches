@@ -583,7 +583,8 @@ crossfade for the current session, press and hold Shuffle in the player or queue
     <string name="morphe_music_discord_rpc_account_log_out">Log out</string>
     <string name="morphe_music_discord_rpc_account_logged_out_toast">Logged out</string>
     <string name="morphe_music_discord_rpc_account_login_failed">"Could not log in to Discord: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="morphe_music_discord_rpc_account_no_browser">Could not log in to Discord, no web browser is installed</string>
+    <string name="morphe_music_discord_rpc_account_login_unavailable">Could not open the Discord login page.
+        Android System WebView may be missing or turned off</string>
     <string name="morphe_music_discord_rpc_account_revoke_failed">Logged out, but Discord could not be reached to remove the authorization. You can remove it in Discord under Authorized Apps</string>
     <string name="morphe_music_discord_rpc_account_summary_discord_app">The Discord app on this device shows the track. Tap to log in and use your own account instead</string>
     <string name="morphe_music_discord_rpc_account_summary_logged_in">"Logged in as <xliff:g id="arg1">%1$s</xliff:g>"</string>
@@ -1359,4 +1360,15 @@ To ensure scrobbling is synced during background playback, ensure that YouTube M
     <string name="morphe_music_jam_your_jam">"Your Jam"</string>
     <string name="page_morphe_music_jam_probe_summary">"Host or join a nearby Jam and edit its queue through Jam Layer"</string>
     <string name="page_morphe_music_jam_probe_title">"Jam queue sharing"</string>
+    <string name="video_effect_menu">Show Video effect menu</string>
+    <string name="video_effect_menu_summary">Adds Video effect to the player menu while a video plays</string>
+    <string name="morphe_music_video_effect_title">Video effect</string>
+    <string name="morphe_music_video_effect_next_video">The effect shows from the next video</string>
+    <string name="miniplayer_glass_merge_navigation_bar">
+        Merge glass miniplayer and navigation bar</string>
+    <string name="miniplayer_glass_merge_navigation_bar_summary">Draws the glass miniplayer and the glass
+        navigation bar as one card while the miniplayer rests on the bar. The card has the glass miniplayer style
+        (corner radius, opacity, rim and light glass), the larger blur of the two styles and the album art tint if
+        either has it, and the bar is as wide as the miniplayer. Needs the glass navigation bar. Everywhere else the
+        two stay separate</string>
 </resources>

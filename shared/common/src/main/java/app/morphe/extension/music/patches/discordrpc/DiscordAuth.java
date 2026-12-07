@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.discordrpc;
@@ -12,6 +12,7 @@ package app.morphe.extension.music.patches.discordrpc;
 import android.net.Uri;
 import android.util.Base64;
 
+import androidx.annotation.GuardedBy;
 import androidx.annotation.Nullable;
 
 import org.json.JSONException;
@@ -58,6 +59,14 @@ public final class DiscordAuth {
 
     private static final SecureRandom random = new SecureRandom();
 
+    // The settings WebView cannot outlive this process. Never persist pending OAuth data.
+    @Nullable
+    @GuardedBy("DiscordAuth.class")
+    private static String pendingState;
+    @Nullable
+    @GuardedBy("DiscordAuth.class")
+    private static String pendingVerifier;
+
     private DiscordAuth() {
     }
 
@@ -75,14 +84,16 @@ public final class DiscordAuth {
 
     /**
      * Starts an authorization, which the redirect of the login page completes.
-     * The state and verifier are saved, since this app may be stopped while the browser is open.
      *
      * @return The URL of the Discord login page.
      */
     static String startAuthorization() {
         String verifier = randomBase64(VERIFIER_BYTES);
         String state = randomBase64(STATE_BYTES);
-        DiscordCredentials.get().saveLoginTransaction(state, verifier);
+        synchronized (DiscordAuth.class) {
+            pendingState = state;
+            pendingVerifier = verifier;
+        }
         return authorizeUrl(state, codeChallenge(verifier));
     }
 
@@ -109,14 +120,14 @@ public final class DiscordAuth {
         Utils.verifyOffMainThread();
         final String verifier;
         synchronized (DiscordAuth.class) {
-            String state = DiscordCredentials.get().getLoginState();
             // Another login page, or a redirect that did not come from Discord.
-            if (state.isEmpty() || !state.equals(redirect.getQueryParameter("state"))) {
+            if (pendingState == null || !pendingState.equals(redirect.getQueryParameter("state"))) {
                 throw new IOException("State mismatch");
             }
-            verifier = DiscordCredentials.get().getLoginVerifier();
+            verifier = pendingVerifier;
             // The authorization can be completed only once.
-            DiscordCredentials.get().clearLoginTransaction();
+            pendingState = null;
+            pendingVerifier = null;
         }
         String error = redirect.getQueryParameter("error");
         if (error != null) {

@@ -71,8 +71,10 @@ import kotlin.Unit;
 public final class FeedVideoCards {
 
     // The Watch later button of Feed video actions is hidden on cards whose video plays in the feed.
+    // Mark as watched finds the video that the menu button of a card belongs to.
     private static final boolean ENABLED = FeedViewCountPatch.ENABLED || FeedEngagementCountsPatch.ENABLED
-            || FeedVideoActionsSettings.feedWatchLaterButton.getValue() || PostImageDownloadPatch.ENABLED;
+            || FeedVideoActionsSettings.feedWatchLaterButton.getValue() || PostImageDownloadPatch.ENABLED
+            || FeedVideoActionsSettings.markAsWatchedFlyoutButton.getValue();
 
     /**
      * A card must be as wide as a card of a grid of up to three columns, such as the feed in landscape.

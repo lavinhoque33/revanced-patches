@@ -365,4 +365,6 @@
     <string name="home_feed_channel_names_description">Adds an option to show channel display names instead of handles below video titles in the Home feed.</string>
     <string name="feed_view_count">Feed view count</string>
     <string name="feed_view_count_description">Adds options to hide view counts or upload dates below feed videos and show view counts on thumbnails.</string>
+    <string name="ghost_share_target">Ghost mode share target</string>
+    <string name="ghost_share_target_description">Adds an optional share target for YouTube video links.</string>
 </resources>

@@ -129,6 +129,7 @@ object GeneralOverrideButtonsSettings : SettingsGroup(YouTubeSettingsStrings) {
     val offlineThumbnailFolder by offlineFolder("revanced_offline_thumbnail_folder", "RVX/Thumbnails")
     val offlineSaveThumbnail by offlineToggle("revanced_offline_save_thumbnail", false)
     val offlineFileNameVideoId by offlineToggle("revanced_offline_file_name_video_id", true)
+    val markDownloadsAsWatched by offlineToggle("morphe_mark_downloads_as_watched", false)
 
     private fun offlineToggle(key: String, default: Boolean) =
         toggle(default = default, key = key, takesEffect = TakesEffect.IMMEDIATELY, icon = PreferenceIcons.icon(key))

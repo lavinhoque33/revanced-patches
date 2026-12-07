@@ -4,10 +4,12 @@
 
 package app.morphe.extension.youtube.settings
 
+import app.reseam.patch.settings.Choice
 import app.reseam.patch.settings.SettingsGroup
 import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.TakesEffect
 import app.reseam.patch.settings.action
+import app.reseam.patch.settings.choice
 import app.reseam.patch.settings.number
 import app.reseam.patch.settings.toggle
 
@@ -63,6 +65,22 @@ object GhostSettings : SettingsGroup(YouTubeSettingsStrings) {
         takesEffect = TakesEffect.IMMEDIATELY,
         icon = PreferenceIcons.icon("account_switcher_key"),
     )
+    val ghostPlayExternalLinks by choice(
+        default = "NORMAL", key = "morphe_ghost_play_external_links",
+        icon = PreferenceIcons.icon("morphe_ghost_play_external_links"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+        choices = listOf(
+            Choice("NORMAL", YouTubeSettingsStrings.morpheGhostPlayExternalLinksEntryNormal),
+            Choice("ASK", YouTubeSettingsStrings.morpheGhostPlayExternalLinksEntryAsk),
+            Choice("GHOST", YouTubeSettingsStrings.morpheGhostPlayExternalLinksEntryGhost),
+        ),
+    )
+    val ghostPlayExternalLinksShare by toggle(
+        default = false, key = "morphe_ghost_play_external_links_share",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_ghost_play_external_links_share"),
+    )
+
     val ghostPlayLocalHistory by toggle(
         default = false,
         key = "morphe_ghost_play_local_history",

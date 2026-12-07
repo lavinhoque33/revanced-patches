@@ -40,6 +40,10 @@ object FeedVideoActionsSettings : SettingsGroup(YouTubeSettingsStrings) {
     )
     val feedLongPressMenu by toggle(default = false, key = "morphe_feed_long_press_menu")
     val feedWatchLaterButton by toggle(default = false, key = "morphe_feed_watch_later_button")
+    val markAsWatchedFlyoutButton by toggle(
+        default = false, key = "morphe_mark_as_watched_flyout_button",
+        icon = PreferenceIcons.icon("morphe_mark_as_watched_flyout_button"),
+    )
     val feedMenuButtonDescription by
         text(
             default = "",

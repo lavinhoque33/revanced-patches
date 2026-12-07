@@ -21,6 +21,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4530
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.patches.components;
@@ -102,6 +103,14 @@ public abstract class BufferPhraseFilter extends LazyBufferFilter {
     );
 
     /**
+     * Root of the videos of the card layout. Only the filters that read the model of the cards watch it,
+     * since the phrase filters of the other layouts do not read the cards.
+     * Registered by the constructors with {@code includeCardLayout}.
+     */
+    @Nullable
+    protected final StringFilterGroup cardLayoutFilter;
+
+    /**
      * Path components to not filter. Cannot filter the buffer when these are present,
      * otherwise text in UI controls can be filtered as a keyword (such as using "Playlist" as a keyword).
      * <p>
@@ -132,10 +141,25 @@ public abstract class BufferPhraseFilter extends LazyBufferFilter {
     private volatile long timeToResumeFiltering;
 
     protected BufferPhraseFilter(StringFilterGroup... extraPathCallbacks) {
-        StringFilterGroup[] all = new StringFilterGroup[2 + extraPathCallbacks.length];
+        this(false, extraPathCallbacks);
+    }
+
+    /**
+     * @param includeCardLayout If the roots of the videos of the card layout ({@link #cardLayoutFilter})
+     *                          are also filtered, with the gate and the index check of {@link #startsWithFilter}.
+     */
+    protected BufferPhraseFilter(boolean includeCardLayout, StringFilterGroup... extraPathCallbacks) {
+        final int baseGroupCount = includeCardLayout ? 3 : 2;
+        StringFilterGroup[] all = new StringFilterGroup[baseGroupCount + extraPathCallbacks.length];
         all[0] = startsWithFilter;
         all[1] = containsFilter;
-        System.arraycopy(extraPathCallbacks, 0, all, 2, extraPathCallbacks.length);
+        if (includeCardLayout) {
+            cardLayoutFilter = new StringFilterGroup(null, "lockup.e");
+            all[2] = cardLayoutFilter;
+        } else {
+            cardLayoutFilter = null;
+        }
+        System.arraycopy(extraPathCallbacks, 0, all, baseGroupCount, extraPathCallbacks.length);
         addPathCallbacks(all);
     }
 
@@ -147,8 +171,8 @@ public abstract class BufferPhraseFilter extends LazyBufferFilter {
 
     /**
      * @return whether filtering is active for the current feed / search context.
-     * Only consulted when the matched group is {@link #startsWithFilter} or
-     * {@link #containsFilter}. Extra path callbacks are assumed to be self-gated
+     * Only consulted when the matched group is {@link #startsWithFilter}, {@link #containsFilter}
+     * or {@link #cardLayoutFilter}. Extra path callbacks are assumed to be self-gated
      * by their own {@link app.reseam.runtime.ToggleValue}.
      */
     protected abstract boolean isActiveForFeedContext();
@@ -167,6 +191,11 @@ public abstract class BufferPhraseFilter extends LazyBufferFilter {
         // Default no-op.
     }
 
+    /** Whether the filter can back off when a user-entered rule hides nearly every video. */
+    protected boolean tracksBroadMatches() {
+        return true;
+    }
+
     @Override
     public final boolean isFilteredLazy(String path,
                                     String identifier,
@@ -175,7 +204,7 @@ public abstract class BufferPhraseFilter extends LazyBufferFilter {
                                     StringFilterGroup matchedGroup,
                                     FilterContentType contentType,
                                     int contentIndex) {
-        if (contentIndex != 0 && matchedGroup == startsWithFilter) {
+        if (contentIndex != 0 && (matchedGroup == startsWithFilter || matchedGroup == cardLayoutFilter)) {
             return false;
         }
 
@@ -190,14 +219,14 @@ public abstract class BufferPhraseFilter extends LazyBufferFilter {
         }
 
         String matched = matchBuffer(buffer, matchedGroup);
-        if (matched != null) {
-            updateStats(true, matched);
-            onHideConfirmed(matched);
-            return true;
+        boolean hidden = matched != null;
+        if (tracksBroadMatches()) {
+            updateStats(hidden, matched);
         }
-
-        updateStats(false, null);
-        return false;
+        if (hidden) {
+            onHideConfirmed(matched);
+        }
+        return hidden;
     }
 
     /**
@@ -210,7 +239,7 @@ public abstract class BufferPhraseFilter extends LazyBufferFilter {
     }
 
     private boolean isBaseFeedGroup(StringFilterGroup group) {
-        return group == startsWithFilter || group == containsFilter;
+        return group == startsWithFilter || group == containsFilter || group == cardLayoutFilter;
     }
 
     /**

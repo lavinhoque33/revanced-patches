@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 // Modified by lavinhoque33, 2026-12-05.
 package app.morphe.extension.youtube.settings
 
@@ -4237,6 +4239,18 @@ object PreferenceIcons {
     "morphe_hide_comments_gifs_and_images" to "revanced_hide_image_shelf",
     "morphe_hide_live_chat_gift_animation_and_cards" to "morphe_hide_live_chat_gift_button",
     "morphe_hide_members_only_videos" to "revanced_hide_members_shelf",
+    "morphe_hide_comments_visit_the_community_section" to "revanced_hide_community_button",
+    "morphe_hide_premium_exclusive_videos" to "revanced_hide_youtube_premium_promotion",
+    "morphe_hide_videos_by_duration_home" to "revanced_hide_video_by_view_counts_home",
+    "morphe_hide_videos_by_duration_maximum" to "revanced_hide_video_view_counts_greater_than",
+    "morphe_hide_videos_by_duration_minimum" to "revanced_hide_video_view_counts_less_than",
+    "morphe_hide_videos_by_duration_search" to "revanced_hide_video_by_view_counts_search",
+    "morphe_hide_videos_by_duration_subscriptions" to "revanced_hide_video_by_view_counts_subscriptions",
+    "morphe_ryd_feed_counts_position" to "morphe_ryd_feed_like_count",
+    "morphe_ghost_play_external_links" to "revanced_open_links_externally",
+    "morphe_ghost_play_external_links_share" to "revanced_hide_shorts_share_button",
+    "morphe_mark_as_watched_flyout_button" to "history_key",
+    "morphe_mark_downloads_as_watched" to "history_key",
     "morphe_hide_seekbar_thumbnail_preview_border" to "morphe_seekbar_thumbnail_preview",
     "morphe_light_theme_custom_color" to "morphe_light_theme",
     "morphe_live_chat_translate" to "live_chat_key",

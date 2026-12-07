@@ -59,6 +59,9 @@ import app.morphe.patches.youtube.utils.patch.PatchList.RETURN_YOUTUBE_DISLIKE
 import app.morphe.patches.youtube.utils.playservice.is_18_49_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_07_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.morphe.patches.youtube.utils.proto.elementProtoParserHookPatch
+import app.morphe.patches.youtube.utils.proto.hookElement
+import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeDislikeVideoDetailsPatch
 import app.morphe.patches.youtube.utils.rollingNumberTextViewAnimationUpdateFingerprint
 import app.morphe.patches.youtube.utils.rollingNumberTextViewFingerprint
 import app.morphe.patches.youtube.utils.settings.SettingsRows
@@ -169,6 +172,7 @@ val returnYouTubeDislikePatch = patch(RETURN_YOUTUBE_DISLIKE.title) {
         videoActionBarLayoutPatch,
         videoInformationPatch,
         lazilyConvertedElementHookPatch,
+        elementProtoParserHookPatch,
     )
 
     settings(youtubeSettings) { rows.sections() }
@@ -197,6 +201,7 @@ val returnYouTubeDislikePatch = patch(RETURN_YOUTUBE_DISLIKE.title) {
         hookSegmentedCountResolution()
         hookTextComponent(ReturnYouTubeDislikePatch.onLithoTextLoaded)
         hookElementList(ReturnYouTubeDislikePatch.onLazilyConvertedElementLoaded)
+        hookElement(ReturnYouTubeDislikeVideoDetailsPatch.addDislikesRow)
 
         // region Inject newVideoLoaded event handler to update dislikes when a new video is loaded
         hookVideoId(ReturnYouTubeDislikePatch.newVideoLoaded)

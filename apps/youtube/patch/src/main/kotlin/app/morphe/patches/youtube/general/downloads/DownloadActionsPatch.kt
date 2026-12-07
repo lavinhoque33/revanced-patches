@@ -71,6 +71,7 @@ import app.morphe.patches.shared.misc.portableexport.portableExportResources
 import app.morphe.patches.shared.morpheOrderPatch
 import app.morphe.patches.shared.settings.addValues
 import app.morphe.patches.youtube.utils.bottomsheet.bottomSheetFlyoutMenuPatch
+import app.morphe.patches.youtube.utils.auth.authHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.litho.lithoFilterPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.HOOK_DOWNLOAD_ACTIONS
@@ -228,6 +229,7 @@ val downloadActionsPatch = patch(HOOK_DOWNLOAD_ACTIONS.title) {
     dependsOn(
         morpheOrderPatch,
         offlinePlayerHostPatch,
+        authHookPatch,
         portableExportResources,
         videoInformationPatch,
         videoFlyoutMenuHookPatch,

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright 2026 Morphe.
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
@@ -10,6 +12,7 @@ import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostChannelManag
 import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostHistoryDialog
 import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayPatch
 import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayToolbarButton
+import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostExternalLinks
 import app.morphe.extension.youtube.settings.GhostSettings
 import app.morphe.extension.youtube.settings.PreferenceIcons
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings
@@ -52,19 +55,26 @@ import app.reseam.patch.reserveLocal
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.RunList
+import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
+import app.reseam.patch.dex.AccessFlags
+import app.reseam.patch.types.MethodRef
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.patch
+import app.reseam.patch.klass
+import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.resourceRef
 import app.reseam.patch.settings.SettingsPage
 import app.reseam.patch.settings.enabledWhile
 import app.reseam.patch.settings.onAction
+import app.reseam.patch.settings.onChange
 import app.reseam.patch.settings.onEnabled
 import app.reseam.patch.settings.section
 import app.reseam.patch.settings.stored
@@ -96,6 +106,9 @@ val ghostPlayPatch = patch(YouTubePatchStrings.ghostPlay) {
                 GhostSettings.ghostPlayEnabled, *ghostOptions.toTypedArray(), GhostSettings.ghostPlayChannelsManager,
                 GhostSettings.ghostPlayHistoryLimit, GhostSettings.ghostPlayHistoryView),
             stored(GhostSettings.ghostPlayModeActive),
+        ) + if (externalLinksIncluded.values.isEmpty()) emptyList() else listOf(
+            section(ghostPage, YouTubeSettingsStrings.pageMorpheGhostPlayScreenTitle,
+                GhostSettings.ghostPlayExternalLinks),
         )
     }
 
@@ -125,6 +138,10 @@ val ghostPlayPatch = patch(YouTubePatchStrings.ghostPlay) {
         injectControl(GhostPlayButton.initializeButton, GhostPlayButton.setVisibility,
             GhostPlayButton.setVisibilityImmediate, GhostPlayButton.setVisibilityNegatedImmediate, topControl = false)
         addOverlayResources()
+        if (installExternalLinks()) {
+            enabledWhile(GhostSettings.ghostPlayExternalLinks, GhostSettings.ghostPlayEnabled)
+            externalLinksIncluded.add(true)
+        }
 
         ghostOptions.forEach { enabledWhile(it, GhostSettings.ghostPlayEnabled) }
         enabledWhile(GhostSettings.ghostPlayChannelsManager, GhostSettings.ghostPlayEnabled)
@@ -142,6 +159,118 @@ val ghostPlayPatch = patch(YouTubePatchStrings.ghostPlay) {
         onAction(GhostSettings.ghostPlayHistoryView) { GhostHistoryDialog.showHistoryDialog(activity, nullObject) }
         GhostPlayPatch.isPatchIncluded.target.alwaysReturn(true)
         included.add(true)
+    }
+}
+
+private val externalLinksIncluded = RunList<Boolean>()
+private val shareTargetIncluded = RunList<Boolean>()
+private const val URL_ACTIVITY = "Lcom/google/android/apps/youtube/app/application/Shell_UrlActivity;"
+private const val INTENT = "Landroid/content/Intent;"
+private const val BUNDLE = "Landroid/os/Bundle;"
+
+private val externalLinkResolver = methods("Ghost link resolver") {
+    inClass(klass(URL_ACTIVITY))
+    params("Z")
+    returns("Z")
+    calls(MethodRef(INTENT, "getData", "()Landroid/net/Uri;"))
+}
+
+private val externalLinkStart = methods("Ghost link dispatch") {
+    inClass(klass(URL_ACTIVITY))
+    name("startActivity")
+    params(INTENT)
+    returns("V")
+}
+
+private fun PatchRuntime.installExternalLinks(): Boolean {
+    val resolve = externalLinkResolver.all.singleOrNull()
+    val start = externalLinkStart.all.singleOrNull()
+    if (resolve == null || start == null) {
+        log.warn("Ghost external links not applied: could not resolve the URL activity hooks.")
+        return false
+    }
+
+    val host = klass(URL_ACTIVITY)
+    val parent = requireNotNull(host.classDef.superclass)
+    val create = "($BUNDLE)V"
+    val onCreate = host.classDef.methods.singleOrNull { it.name == "onCreate" && it.proto == create }
+    val onStop = host.classDef.methods.singleOrNull { it.name == "onStop" && it.proto == "()V" }
+
+    // Use the stock private alias as the chooser host: no additional activity is needed for mount builds.
+    if (onCreate == null) {
+        host.addMethod("onCreate", create, AccessFlags.PROTECTED) {
+            thisObject.callSuper(parent, "onCreate", create, param(0))
+            whenTrue(GhostExternalLinks.isPromptLaunch(thisObject)) { GhostExternalLinks.showPrompt(thisObject) }
+            returnVoid()
+        }
+    } else {
+        host.method("onCreate") { params(BUNDLE); returns("V") }.before {
+            whenTrue(GhostExternalLinks.isPromptLaunch(thisObject)) {
+                thisObject.callSuper(parent, "onCreate", create, param(0))
+                GhostExternalLinks.showPrompt(thisObject)
+                returnVoid()
+            }
+        }
+    }
+    if (onStop == null) {
+        host.addMethod("onStop", "()V", AccessFlags.PROTECTED) {
+            GhostExternalLinks.dismissPrompt(thisObject)
+            thisObject.callSuper(parent, "onStop", "()V")
+            returnVoid()
+        }
+    } else {
+        host.method("onStop") { params(); returns("V") }.before {
+            whenTrue(GhostExternalLinks.isPromptLaunch(thisObject)) {
+                GhostExternalLinks.dismissPrompt(thisObject)
+                thisObject.callSuper(parent, "onStop", "()V")
+                returnVoid()
+            }
+        }
+    }
+    resolve.before { whenFalse(GhostExternalLinks.onResolveLink(thisObject)) { returnFalse() } }
+    start.before { whenTrue(GhostExternalLinks.shouldBlockStart(thisObject)) { returnVoid() } }
+    return true
+}
+
+/** Install-only: only the share target needs a new Android manifest entry. */
+@Suppress("unused")
+val ghostShareTargetPatch = patch(YouTubePatchStrings.ghostShareTarget) {
+    description(YouTubePatchStrings.ghostShareTargetDescription)
+    compatibleWith(COMPATIBILITY_YOUTUBE)
+    dependsOn(ghostPlayPatch)
+
+    settings(youtubeSettings) {
+        if (shareTargetIncluded.values.isEmpty()) emptyList() else listOf(
+            section(ghostPage, YouTubeSettingsStrings.pageMorpheGhostPlayScreenTitle,
+                GhostSettings.ghostPlayExternalLinksShare),
+        )
+    }
+
+    execute {
+        if (externalLinksIncluded.values.isEmpty()) return@execute
+        manifest.edit {
+            findByTag("application").single().appendChild(createElement("activity").apply {
+                this["android:name"] = "app.morphe.extension.youtube.patches.ghostplay.GhostShareActivity"
+                this["android:excludeFromRecents"] = "true"
+                this["android:noHistory"] = "true"
+                this["android:theme"] = "@android:style/Theme.Translucent.NoTitleBar"
+                this["android:exported"] = "true"
+                this["android:enabled"] = "false"
+                this["android:label"] = "@string/morphe_ghost_play_share_label"
+                appendChild(createElement("intent-filter").apply {
+                    appendChild(createElement("action").apply { this["android:name"] = "android.intent.action.SEND" })
+                    appendChild(createElement("category").apply {
+                        this["android:name"] = "android.intent.category.DEFAULT"
+                    })
+                    appendChild(createElement("data").apply { this["android:mimeType"] = "text/plain" })
+                })
+            })
+        }
+        enabledWhile(GhostSettings.ghostPlayExternalLinksShare, GhostSettings.ghostPlayEnabled)
+        onChange(GhostSettings.ghostPlayExternalLinksShare) { GhostExternalLinks.syncShareTarget() }
+        onChange(GhostSettings.ghostPlayEnabled) { GhostExternalLinks.syncShareTarget() }
+        GhostExternalLinks.isShareTargetIncluded.target.alwaysReturn(true)
+        shareTargetIncluded.add(true)
     }
 }
 
@@ -213,8 +342,10 @@ private fun installTrackingGuards(): Boolean {
 private fun PatchRuntime.addOverlayResources() {
     resources.copyResources("ghostplay", "drawable", *listOf(
         "button_off", "button_off_bold", "button_on", "button_on_bold", "channels", "flyout", "power", "timer",
+        "open_normally",
     ).map { "morphe_ghost_play_$it.xml" }.toTypedArray())
-    bundledResource("ghostplay", "strings.tsv").decodeToString().lineSequence().filter(String::isNotEmpty)
+    bundledResource("ghostplay", "strings.tsv").decodeToString().lineSequence()
+        .filter { it.isNotEmpty() && !it.startsWith('#') }
         .forEach { row -> resources.addString(row.substringBefore('	'), row.substringAfter('	')) }
     // Languages with translated Ghost mode strings; they go in after the default strings they translate.
     addTranslations("ghostplay", setOf("ja-rJP"))

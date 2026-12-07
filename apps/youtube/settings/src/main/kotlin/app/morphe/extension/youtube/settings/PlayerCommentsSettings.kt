@@ -150,6 +150,12 @@ object PlayerCommentsSettings : SettingsGroup(YouTubeSettingsStrings) {
         default = false, key = "revanced_minimal_comments_button",
         icon = PreferenceIcons.icon("revanced_hide_quick_actions_comment_button"),
     )
+    val hideCommentsVisitTheCommunitySection by toggle(
+        default = false, key = "morphe_hide_comments_visit_the_community_section",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_hide_comments_visit_the_community_section"),
+    )
+
     val hideCommentsZeroState by toggle(
         default = false, key = "revanced_hide_comments_zero_state",
         icon = PreferenceIcons.icon("revanced_hide_quick_actions_comment_button"),

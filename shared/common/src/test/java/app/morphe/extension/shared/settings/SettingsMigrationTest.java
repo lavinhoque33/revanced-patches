@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 // Modified by lavinhoque33, 2026-12-05.
 // Modified by lavinhoque33, 2026-12-04.
 
@@ -71,6 +73,29 @@ public class SettingsMigrationTest {
         int cookie = callInstanceMethod(context.getAssets(), "addAssetPath",
                 from(String.class, assetArchive.toString()));
         assertTrue("Generated Reseam settings assets could not be loaded", cookie > 0);
+    }
+
+    @Test
+    public void visitTheCommunityMigratesBothFeedFiltersOnlyOnce() {
+        String key = "morphe_hide_comments_visit_the_community_section";
+        oldStore.edit().putBoolean("revanced_hide_community_posts_subscriptions", true).apply();
+
+        SettingsMigration.moveMorpheYouTubeSettings(context);
+
+        assertTrue(newStore.getBoolean(key, false));
+        newStore.edit().putBoolean(key, false).apply();
+        SettingsMigration.moveMorpheYouTubeSettings(context);
+        assertFalse(newStore.getBoolean(key, true));
+    }
+
+    @Test
+    public void visitTheCommunityStaysVisibleWhenOnlyHomeIsHidden() {
+        String key = "morphe_hide_comments_visit_the_community_section";
+        oldStore.edit().putBoolean("revanced_hide_community_posts_home_related_videos", true).apply();
+
+        SettingsMigration.moveMorpheYouTubeSettings(context);
+
+        assertFalse(newStore.getBoolean(key, false));
     }
 
     @Test

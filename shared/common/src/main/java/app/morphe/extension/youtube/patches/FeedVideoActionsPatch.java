@@ -420,6 +420,14 @@ public final class FeedVideoActionsPatch {
     }
 
     /**
+     * @return If the view is where the menu button of the video card is, see {@link #isMenuButtonShaped}.
+     *         The other buttons of a card, such as the comment button of a post with an image, are not.
+     */
+    public static boolean isMenuButton(ComponentHost root, View view) {
+        return isMenuButtonShaped(root, view, new Rect());
+    }
+
+    /**
      * Posts are shaped like videos when they have an image, and their buttons below the image
      * are not the menu. Only videos show a duration (or a live badge) on the thumbnail.
      */
@@ -1151,6 +1159,7 @@ public final class FeedVideoActionsPatch {
      */
     @Export
     public static void onFlyoutSender(@Nullable View sender) {
+        MarkAsWatchedFlyoutButton.onFeedClick(sender);
         if (FEED_ACTIONS_ENABLED && sender != null) {
             lastSenderRef = new WeakReference<>(sender);
         }

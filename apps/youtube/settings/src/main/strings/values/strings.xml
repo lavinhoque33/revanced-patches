@@ -3592,7 +3592,7 @@ Authorization is required to request translation with live voices for videos tha
     <string name="ghost_play_enabled">Enable Ghost mode</string>
     <string name="ghost_play_enabled_summary">Make Ghost mode available. You stay signed in for other actions</string>
     <string name="ghost_play_mode_active">Ghost mode active</string>
-    <string name="ghost_play_mode_active_summary">Use Ghost mode for videos you watch in this session</string>
+    <string name="ghost_play_mode_active_summary">Use Ghost mode for videos you watch in this session. Searches are not saved to your account\'s search history</string>
     <string name="ghost_play_persist_mode">Remember Ghost mode across restarts</string>
     <string name="ghost_play_persist_mode_summary">Keep the session switch on when you reopen YouTube</string>
     <string name="ghost_play_toolbar_button">Show Ghost mode in the toolbar</string>
@@ -3947,10 +3947,51 @@ Authorization is required to request translation with live voices for videos tha
     <string name="offline_file_name_video_id_summary_off"
         >"Files are named like Title. A number is added when that name is taken"</string>
     <string name="page_revanced_offline_download_options_title">Download options</string>
-    <string name="page_revanced_offline_download_options_summary">Choose formats, quality, and folders</string>
+    <string name="page_revanced_offline_download_options_summary">Codecs, quality range, folders, file names, thumbnails and watch history of the built-in downloader</string>
     <string name="section_revanced_offline_category_formats">Formats</string>
     <string name="section_revanced_offline_category_quality">Quality range</string>
     <string name="section_revanced_offline_category_folders">Folders</string>
     <string name="section_revanced_offline_category_file_names">File names</string>
     <string name="section_revanced_offline_category_thumbnails">Thumbnails</string>
+    <string name="hide_comments_visit_the_community_section_summary_off">\'Visit the Community\' section is shown in comments</string>
+    <string name="hide_comments_visit_the_community_section_summary_on">\'Visit the Community\' section is hidden in comments</string>
+    <string name="hide_comments_visit_the_community_section">Hide \'Visit the Community\' section</string>
+    <string name="hide_premium_exclusive_videos_summary">Hides videos with the \'Premium\' badge that only YouTube Premium members can play, in the feeds, search results and related videos</string>
+    <string name="hide_premium_exclusive_videos">Hide Premium-exclusive videos</string>
+    <string name="hide_videos_by_duration_about_summary">"Home / Subscriptions / Search results are filtered to hide videos by their duration
+
+Limitations:
+• Live streams, Shorts, playlists and mixes are not hidden
+• Videos with an unknown duration are not hidden"</string>
+    <string name="hide_videos_by_duration_about">About duration filtering</string>
+    <string name="section_morphe_hide_videos_by_duration_category_title">Duration filter</string>
+    <string name="hide_videos_by_duration_home">Hide Home videos by duration</string>
+    <string name="hide_videos_by_duration_maximum_summary">Videos longer than this are hidden. 0 = no maximum</string>
+    <string name="hide_videos_by_duration_maximum">Maximum duration (minutes)</string>
+    <string name="hide_videos_by_duration_minimum_summary">Videos shorter than this are hidden. 0 = no minimum</string>
+    <string name="hide_videos_by_duration_minimum">Minimum duration (minutes)</string>
+    <string name="hide_videos_by_duration_search">Hide search results by duration</string>
+    <string name="hide_videos_by_duration_subscriptions">Hide Subscriptions videos by duration</string>
+    <string name="morphe_hide_videos_by_duration_toast_broad">Duration filter will hide all videos</string>
+    <string name="morphe_ryd_feed_counts_position_entry_0">Above the duration</string>
+    <string name="morphe_ryd_feed_counts_position_entry_1">Next to the view count</string>
+    <string name="morphe_ryd_feed_counts_position_entry_2">Middle right</string>
+    <string name="morphe_ryd_feed_counts_position_entry_3">Top left</string>
+    <string name="ryd_feed_counts_position">Feed thumbnail like position</string>
+    <string name="morphe_ryd_video_details_dislikes">Dislikes</string>
+    <string name="ghost_play_external_links">Videos opened from other apps</string>
+    <string name="morphe_ghost_play_external_links_entry_normal">Open normally</string>
+    <string name="morphe_ghost_play_external_links_entry_ask">Ask every time</string>
+    <string name="morphe_ghost_play_external_links_entry_ghost">Always open in Ghost mode</string>
+    <string name="ghost_play_external_links_share">Add to the share menu</string>
+    <string name="ghost_play_external_links_share_summary">Open a YouTube link that you share from another app with the choice above</string>
+    <string name="morphe_mark_as_watched_done">Marked as watched</string>
+    <string name="morphe_mark_as_watched_failed">Could not mark as watched</string>
+    <string name="morphe_mark_as_watched_flyout_action">Mark as watched</string>
+    <string name="mark_as_watched_flyout_button_summary">Adds Mark as watched to the menu of feed videos. Tapping it adds the video to your watch history without playing it. Not available while signed out, in incognito or Ghost mode, or when watch history is blocked</string>
+    <string name="mark_as_watched_flyout_button">Show Mark as watched in video menus</string>
+    <string name="section_revanced_offline_category_watch_history">Watch history</string>
+    <string name="mark_downloads_as_watched">Mark downloads as watched</string>
+    <string name="mark_downloads_as_watched_summary_on">"A video is added to your YouTube watch history when its download is saved. Not done when signed out, in incognito mode, in Ghost mode or while watch history is blocked"</string>
+    <string name="mark_downloads_as_watched_summary_off">Downloaded videos are not added to your watch history</string>
 </resources>

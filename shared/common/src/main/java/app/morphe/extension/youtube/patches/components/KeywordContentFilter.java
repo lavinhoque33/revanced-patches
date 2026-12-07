@@ -21,6 +21,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4530
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.components;
@@ -45,6 +46,7 @@ import app.morphe.extension.shared.utils.StringTrieSearch;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.shared.patches.components.BufferPhraseFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
+import app.reseam.runtime.ToggleValue;
 import app.morphe.extension.youtube.innertube.ElementTexts.CommentData;
 import app.morphe.extension.youtube.innertube.ElementTexts.Element;
 import app.morphe.extension.youtube.innertube.ElementTexts.ElementModel;
@@ -287,20 +289,31 @@ public final class KeywordContentFilter extends BufferPhraseFilter {
 
     @Override
     protected boolean isActiveForFeedContext() {
+        return isActiveForFeedContext(FeedVideoFilterSettings.hideKeywordContentHome,
+                FeedVideoFilterSettings.hideKeywordContentSearch,
+                FeedVideoFilterSettings.hideKeywordContentSubscriptions);
+    }
+
+    /**
+     * @return If the setting of the screen that shows the videos is on: the Home setting for the home feed and
+     *         the videos under the playing video, the Search setting for the search results and the Subscriptions
+     *         setting for the Subscriptions feed. Other tabs, such as the Library, are never filtered.
+     */
+    static boolean isActiveForFeedContext(ToggleValue home, ToggleValue search, ToggleValue subscriptions) {
         // Must check player type first, as search bar can be active behind the player.
         if (PlayerType.getCurrent().isMaximizedOrFullscreen()) {
             // For now, consider the under video results the same as the home feed.
-            return FeedVideoFilterSettings.hideKeywordContentHome.getValue();
+            return home.getValue();
         }
 
         // Must check second, as search can be from any tab.
         if (RootView.isSearchBarActive()) {
-            return FeedVideoFilterSettings.hideKeywordContentSearch.getValue();
+            return search.getValue();
         }
 
         // Avoid checking navigation button status if all other settings are off.
-        final boolean hideHome = FeedVideoFilterSettings.hideKeywordContentHome.getValue();
-        final boolean hideSubscriptions = FeedVideoFilterSettings.hideKeywordContentSubscriptions.getValue();
+        final boolean hideHome = home.getValue();
+        final boolean hideSubscriptions = subscriptions.getValue();
         if (!hideHome && !hideSubscriptions) {
             return false;
         }

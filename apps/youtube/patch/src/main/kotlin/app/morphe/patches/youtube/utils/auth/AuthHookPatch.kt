@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
@@ -28,6 +30,10 @@ val authHookPatch = patch {
     execute {
         val pageIdField = AccountIdentityToStringFingerprint.fieldFromToString(GET_PAGE_ID_STRING).ref
         val incognitoField = AccountIdentityToStringFingerprint.fieldFromToString(IS_INCOGNITO_STRING).ref
+
+        if (!hookWatchedAccount(pageIdField, incognitoField)) {
+            log.warn("Mark as watched is unavailable: could not track the selected YouTube account.")
+        }
 
         val pageIdFingerprints = mutableListOf(getPageIdFingerprint(pageIdField))
 

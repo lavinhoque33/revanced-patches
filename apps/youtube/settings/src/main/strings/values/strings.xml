@@ -1878,6 +1878,12 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="miniplayer_rounded_corners_summary">Corners are rounded</string>
     <string name="miniplayer_rounded_corners_summary_off">"Corners are square"</string>
     <string name="miniplayer_rounded_corners_summary_on">"Corners are rounded"</string>
+    <string name="miniplayer_snap_to_sides">Snap to nearest side</string>
+    <string name="miniplayer_snap_to_sides_summary_off">Miniplayer snaps to the nearest corner</string>
+    <string name="miniplayer_snap_to_sides_summary_on">"Miniplayer snaps to the nearest side\n\nKeeps the height where it was dropped, and a fling carries it to the side it points at. Turn on \"Stop auto-move on scroll\" to keep that height while scrolling"</string>
+    <string name="miniplayer_stop_auto_move_on_scroll">Stop auto-move on scroll</string>
+    <string name="miniplayer_stop_auto_move_on_scroll_summary_off">Miniplayer moves when the navigation bar hides or shows while scrolling</string>
+    <string name="miniplayer_stop_auto_move_on_scroll_summary_on">Miniplayer stays in place when the navigation bar hides or shows while scrolling</string>
     <string name="miniplayer_type">Miniplayer type</string>
     <string name="miniplayer_type_default">Default</string>
     <string name="miniplayer_type_disabled">Disabled</string>

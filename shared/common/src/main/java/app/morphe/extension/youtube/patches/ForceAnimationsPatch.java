@@ -8,15 +8,30 @@
 
 package app.morphe.extension.youtube.patches;
 
+import android.animation.ValueAnimator;
+import android.widget.PopupWindow;
+
 import app.reseam.runtime.Export;
 
 import androidx.annotation.Nullable;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
+import app.morphe.extension.shared.patches.glassmenus.FloatingMenuEntrance;
 import app.morphe.extension.shared.utils.Logger;
+import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.settings.GeneralSettings;
 
 @SuppressWarnings("unused")
 public final class ForceAnimationsPatch {
+
+    /**
+     * The stock animation styles of reusable popups while this patch supplies their exit animation.
+     */
+    private static final Map<PopupWindow, Integer> originalPopupAnimationStyles = new WeakHashMap<>();
+
+    private static int floatingMenuAnimationStyle;
 
     public enum AnimationsMode {
         /**
@@ -109,6 +124,59 @@ public final class ForceAnimationsPatch {
     @Export
     public static int pageAnimationType(int original) {
         return mode() == AnimationsMode.ALWAYS_ON && original == 2 ? 1 : original;
+    }
+
+    /**
+     * Whether the floating menus fade and zoom. Only when the animations are always on, and not while the system
+     * has its animations turned off (the reduced motion setting), which the animators of the app follow as well.
+     */
+    static boolean animatesFloatingMenus(AnimationsMode mode, boolean animatorsEnabled) {
+        return mode == AnimationsMode.ALWAYS_ON && animatorsEnabled;
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * Called right before the popup window of a floating menu is shown, such as the menu of a feed video on a tablet.
+     * The menu has no animation of its own. When the animations are always on, the popup gets the exit animation of
+     * the system window animation, and a popup that the app keeps gets its stock animation back otherwise.
+     */
+    @Export
+    public static void setFloatingMenuAnimation(PopupWindow popup) {
+        try {
+            if (animatesFloatingMenus(mode(), ValueAnimator.areAnimatorsEnabled())) {
+                if (floatingMenuAnimationStyle == 0) {
+                    floatingMenuAnimationStyle = Utils.getResourceIdentifierOrThrow(
+                            "morphe_floating_menu_animation", "style");
+                }
+
+                final int currentStyle = popup.getAnimationStyle();
+                if (currentStyle != floatingMenuAnimationStyle) {
+                    originalPopupAnimationStyles.put(popup, currentStyle);
+                    popup.setAnimationStyle(floatingMenuAnimationStyle);
+                }
+            } else {
+                final Integer originalStyle = originalPopupAnimationStyles.remove(popup);
+                if (originalStyle != null && popup.getAnimationStyle() == floatingMenuAnimationStyle) {
+                    popup.setAnimationStyle(originalStyle);
+                }
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "setFloatingMenuAnimation failure", ex);
+        }
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * Called right after the popup window of a floating menu was shown. The menu fades and zooms in, in step with
+     * its glass blur when it has one.
+     */
+    @Export
+    public static void onFloatingMenuShown(PopupWindow popup) {
+        if (originalPopupAnimationStyles.containsKey(popup)) {
+            FloatingMenuEntrance.arm(popup);
+        }
     }
 
     @Export

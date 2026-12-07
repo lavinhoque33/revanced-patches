@@ -171,12 +171,22 @@ final class GlassMinimalMiniplayer implements GlassCapsuleDrawable.Host, View.On
     }
 
     void roundVideo(View player, @Nullable Rect clip, int barWidth, int barHeight, int padding) {
+        roundVideo(player, clip, barWidth, barHeight, padding, 1f);
+    }
+
+    /**
+     * @param radiusFraction How much of the corner radius of the glass the video is rounded with. The glass of
+     *                       type 2 grows its corners as it fades in on the sliding player.
+     */
+    void roundVideo(View player, @Nullable Rect clip, int barWidth, int barHeight, int padding,
+                    float radiusFraction) {
         if (clip == null || clip.isEmpty()) {
             restoreOutline();
             return;
         }
 
-        final float radius = GlassCapsuleGeometry.artworkRadius(cornerRadius(barWidth, barHeight), padding, 0);
+        final float radius = radiusFraction
+                * GlassCapsuleGeometry.artworkRadius(cornerRadius(barWidth, barHeight), padding, 0);
         if (radius <= 0) {
             restoreOutline();
             return;

@@ -338,7 +338,7 @@
     <string name="force_system_font">Force system font</string>
     <string name="force_system_font_description">Adds an option to show the app with the device system font instead of YouTube Sans.</string>
     <string name="force_animations">Force animations</string>
-    <string name="force_animations_description">Adds an option to always turn on or off the app animations that YouTube can turn off, such as the player transitions.</string>
+    <string name="force_animations_description">Adds an option to always turn on or off the app animations that YouTube can turn off, such as the player transitions, and to animate the floating menus.</string>
     <string name="media_notification_controls">Media notification controls</string>
     <string name="media_notification_controls_description">Adds options to disable the seekbar, hide the previous/next buttons, or make them seek in the media notification and headphone controls.</string>
     <string name="ghost_play">Ghost mode</string>

@@ -5,6 +5,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -239,6 +240,16 @@ public final class MiniplayerPatch {
             && (MINIMAL_BAR_SELECTED || PlayerMiniplayerSettings.miniplayerHorizontalDrag.getValue());
 
     /**
+     * Both only apply to the floating miniplayer, and are off for the docked minimal bar.
+     */
+    private static final boolean SNAP_TO_SIDES_ENABLED = isSnapToSidesActive(CURRENT_TYPE,
+            PlayerMiniplayerSettings.miniplayerDragAndDrop.getValue(),
+            PlayerMiniplayerSettings.miniplayerSnapToSides.getValue());
+
+    private static final boolean STOP_AUTO_MOVE_ON_SCROLL_ENABLED = isStopAutoMoveOnScrollActive(CURRENT_TYPE,
+            PlayerMiniplayerSettings.miniplayerStopAutoMoveOnScroll.getValue());
+
+    /**
      * Keyed by the content description string name, as resolving the ids here can give 0 for
      * all of them on some installs, and duplicate keys make the map crash the app at launch.
      */
@@ -258,12 +269,39 @@ public final class MiniplayerPatch {
     private static final int OPACITY_LEVEL = SeekBarRanges.clampToRange(PlayerMiniplayerSettings.miniplayerOpacity) * 255 / 100;
 
     /**
+     * The miniplayer is a floating one that is dragged around, which a docked bar is not.
+     */
+    private static boolean isFloatingType(MiniplayerType type) {
+        return type.isModern() && type != MINIMAL_BAR && type != MINIMAL_BAR_2;
+    }
+
+    /**
      * Everything about dragging the miniplayer around, which a docked bar does not do.
      */
     public static boolean isDraggableMiniplayer() {
-        MiniplayerType type = SettingValues.enumValue(PlayerMiniplayerSettings.miniplayerType, MiniplayerType.class);
+        return isFloatingType(SettingValues.enumValue(PlayerMiniplayerSettings.miniplayerType, MiniplayerType.class));
+    }
 
-        return type.isModern() && type != MINIMAL_BAR && type != MINIMAL_BAR_2;
+    /**
+     * Snapping to the sides replaces the drop of a dragged miniplayer, so it needs dragging.
+     */
+    static boolean isSnapToSidesActive(MiniplayerType currentType, boolean dragAndDrop, boolean snapToSides) {
+        return snapToSides && dragAndDrop && isFloatingType(currentType);
+    }
+
+    /**
+     * Keeping the position while scrolling does not depend on dragging or snapping.
+     */
+    static boolean isStopAutoMoveOnScrollActive(MiniplayerType currentType, boolean stopAutoMoveOnScroll) {
+        return stopAutoMoveOnScroll && isFloatingType(currentType);
+    }
+
+    static boolean isSnapToSidesEnabled() {
+        return SNAP_TO_SIDES_ENABLED;
+    }
+
+    static boolean isStopAutoMoveOnScrollEnabled() {
+        return STOP_AUTO_MOVE_ON_SCROLL_ENABLED;
     }
 
     @Export

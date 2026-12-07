@@ -48,7 +48,7 @@ public class MinimalMiniplayerMotionTest {
     public void slideStartsAtNativeBounds() {
         Rect frame = new Rect(0, 0, 576, 324);
 
-        MinimalMiniplayerPatch.interpolateCollapseBounds(frame, bar, result);
+        MinimalMiniplayerPatch.interpolateSlideBounds(frame, bar, result);
 
         assertEquals(frame, result);
     }
@@ -57,13 +57,13 @@ public class MinimalMiniplayerMotionTest {
     public void lateSlideClosesMostOfTheGapBeforeControlsFade() {
         Rect frame = new Rect(0, 1020, 576, 1178);
 
-        MinimalMiniplayerPatch.interpolateCollapseBounds(frame, bar, result);
+        MinimalMiniplayerPatch.interpolateSlideBounds(frame, bar, result);
 
         assertEquals(new Rect(11, 1092, 565, 1177), result);
         assertEquals(new Rect(0, 1020, 576, 1178), frame);
 
         frame.set(0, 1098, 576, 1255);
-        MinimalMiniplayerPatch.interpolateCollapseBounds(frame, bar, result);
+        MinimalMiniplayerPatch.interpolateSlideBounds(frame, bar, result);
 
         assertEquals(new Rect(11, 1098, 565, 1181), result);
         assertTrue(result.height() > bar.height());
@@ -72,14 +72,14 @@ public class MinimalMiniplayerMotionTest {
     @Test
     public void reversingASlideRetracesTheSameBounds() {
         Rect frame = new Rect(0, 710, 576, 960);
-        MinimalMiniplayerPatch.interpolateCollapseBounds(frame, bar, result);
+        MinimalMiniplayerPatch.interpolateSlideBounds(frame, bar, result);
         Rect before = new Rect(result);
 
-        MinimalMiniplayerPatch.interpolateCollapseBounds(new Rect(0, 1020, 576, 1178), bar, result);
+        MinimalMiniplayerPatch.interpolateSlideBounds(new Rect(0, 1020, 576, 1178), bar, result);
         assertTrue(result.top > before.top);
         assertTrue(result.height() < before.height());
 
-        MinimalMiniplayerPatch.interpolateCollapseBounds(frame, bar, result);
+        MinimalMiniplayerPatch.interpolateSlideBounds(frame, bar, result);
         assertEquals(before, result);
     }
 }

@@ -79,6 +79,15 @@
   ([#134](https://github.com/lavinhoque33/revanced-patches/issues/134))
 * **YouTube – Settings sections:** On YouTube 21.45, the RVX entry in the app settings is under a heading with the
   RVX name, as on older versions.
+* **YouTube and YouTube Music – Glass menus:** Menu content and highlights stay inside the rounded corners, for
+  example in the Sort comments popup. ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
+* **YouTube – Force animations:** Floating menus fade and zoom in and out with **Always on**, and respect the system
+  reduced motion setting.
+* **YouTube – Minimal miniplayer:** The title and controls fade with the drag in Type 1 and Type 2, including glass
+  styles, instead of waiting for the bar to settle. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Floating miniplayer:** **Snap to nearest side** keeps the dropped height instead of snapping to a
+  corner. **Stop auto-move on scroll** keeps the miniplayer in place when the navigation bar hides or reappears. The two
+  options are independent and off by default. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 

@@ -727,10 +727,10 @@ The device evidence is in `work/reseam/stage6/device-production-int26-moto/summa
 - In incognito, this build's Watch page for Sintel stops with "This action isn't allowed", for both the
   Stage 6 and `int27` APKs. The Moto A/B therefore opened Download from the search result's card menu.
   Incognito playback is unresolved.
-- `:shared:common:test` has one failure that predates this fix: `ThemeColorListPreferenceTest >
-  arbitraryColorsAreOfferedOnAndroid11` runs out of memory in Robolectric (`ShadowArscApkAssets9`) late
-  in the full 4,453-test run. It fails the same way on a clean `303b84cc3`, and passes when run alone.
-  The `int26` build used a cached result for this suite, which is why it showed no failure.
+- `:shared:common:test` used to fail on `ThemeColorListPreferenceTest > arbitraryColorsAreOfferedOnAndroid11`:
+  Robolectric (`ShadowArscApkAssets9`) ran out of memory late in the full run, under Gradle's 512 MB default
+  heap. It failed the same way on a clean `303b84cc3`; the `int26` build had only reused a cached result.
+  The test heap is now 2 GB. `int28` ran all 4,453 tests with no failures (1 skipped).
 - The SAF picker cancellation was verified on the Moto. Active-copy cancellation, revoked destination
   access and repeated Music queue positions passed focused tests but were not exercised on a device.
 - Music's video-backed playlist replay was exercised on x86_64, not ARM. No physical root mount,

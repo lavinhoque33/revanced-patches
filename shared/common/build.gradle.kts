@@ -41,6 +41,9 @@ dependencies {
 tasks.withType<Test>().configureEach {
     // Robolectric's ParcelFileDescriptor close path accesses the JDK's FileDescriptor.
     jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED")
+    // Robolectric keeps one sandbox per SDK level. With Gradle's 512 MB default the full suite runs out of
+    // memory late in the run, while mapping the Android 11 framework resources.
+    maxHeapSize = "2g"
 }
 
 protobuf {

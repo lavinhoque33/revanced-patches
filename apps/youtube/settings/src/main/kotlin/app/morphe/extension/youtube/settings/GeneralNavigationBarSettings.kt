@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -71,7 +73,7 @@ object GeneralNavigationBarSettings : SettingsGroup(YouTubeSettingsStrings) {
     val navigationBarGlass by toggle(default = false, key = "morphe_navigation_bar_glass")
     val navigationBarGlassOpacity by
         number(
-            default = 20.0,
+            default = 50.0,
             key = "morphe_navigation_bar_glass_opacity",
             slider = Slider(0.0, 100.0, 1.0, "%", dialog = true),
         )
@@ -95,7 +97,7 @@ object GeneralNavigationBarSettings : SettingsGroup(YouTubeSettingsStrings) {
         )
     val navigationBarGlassBottomSpacing by
         number(
-            default = 14.0,
+            default = 10.0,
             key = "morphe_navigation_bar_glass_bottom_spacing",
             slider = Slider(0.0, 96.0, 2.0, "dp"),
         )

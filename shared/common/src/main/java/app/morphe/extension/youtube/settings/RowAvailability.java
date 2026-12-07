@@ -187,7 +187,8 @@ public final class RowAvailability {
             case "revanced_playback_audio_time_stretching" -> VideoPlaybackSpeedSettings.enableCustomPlaybackSpeed.getValue() && VideoPlaybackSpeedSettings.enablePlaybackAudioPitch.getValue();
             case "revanced_shorts_custom_actions_speed_dialog" -> speedDialogAvailable();
             case "revanced_shorts_play_pause_button_background_opacity" -> !ShortsPlayerComponentsAnimationFeedbackSettings.hideShortsPlayPauseButtonBackground.getValue();
-            case "revanced_search_in_channel_use_webview" -> !GeneralToolbarSettings.hideToolbarSearchButton.getValue();
+            case "revanced_search_in_channel_dialog" -> !GeneralToolbarSettings.hideToolbarSearchButton.getValue();
+            case "revanced_search_in_channel_use_webview" -> !GeneralToolbarSettings.hideToolbarSearchButton.getValue() && GeneralToolbarSettings.searchInChannelDialog.getValue();
             case "revanced_show_search_button" -> !GeneralNavigationBarSettings.hideNavigationBar.getValue();
             case "revanced_show_settings_button" -> !GeneralNavigationBarSettings.hideNavigationBar.getValue();
             case "revanced_speed_overlay_value" -> !PlayerSettings.disableSpeedOverlay.getValue();

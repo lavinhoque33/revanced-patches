@@ -1185,7 +1185,8 @@ Keywords can be any text shown in video titles. @UserName keyword hides all cont
     <string name="hide_player_control_buttons_background_summary">Player control buttons background is hidden</string>
     <string name="hide_player_control_buttons_background_summary_off">"Player control buttons background is shown"</string>
     <string name="hide_player_control_buttons_background_summary_on">"Player control buttons background is hidden"</string>
-    <string name="hide_player_flyout_menu_additional_settings">Hide player flyout menu additional settings</string>
+    <string name="hide_player_flyout_menu_additional_settings">Hide \'Additional settings\' / More menu</string>
+    <string name="hide_player_flyout_menu_additional_settings_summary">Also hidden automatically when every option below is hidden</string>
     <string name="hide_player_flyout_menu_ambient">Hide Ambient mode menu</string>
     <string name="hide_player_flyout_menu_ambient_summary">Ambient mode menu is hidden</string>
     <string name="hide_player_flyout_menu_ambient_summary_off">"Ambient mode menu is shown"</string>
@@ -3054,6 +3055,9 @@ No margins on top and bottom of player"</string>
     <string name="sb_voting_button_summary_on">"Segment voting button is shown"</string>
     <string name="search_comments">Search comments</string>
     <string name="search_comments_summary">Tap the search button in the comments to show only the loaded comments that contain all of the searched words. Put words in quotes to search for a phrase</string>
+    <string name="search_in_channel_dialog">Show channel search dialog</string>
+    <string name="search_in_channel_dialog_summary_off">Tapping search on a channel page opens the normal YouTube search</string>
+    <string name="search_in_channel_dialog_summary_on">Tapping search on a channel page asks whether to search the channel or YouTube</string>
     <string name="search_in_channel_use_webview">Use WebView for channel search</string>
     <string name="search_in_channel_use_webview_summary">Channel search opens the mobile web channel search page</string>
     <string name="search_in_channel_use_webview_summary_off">"Channel search uses native YouTube search. This will show some irrelevant results"</string>

@@ -170,6 +170,22 @@ public class StagedSettingsMigrationTest {
     }
 
     @Test
+    public void previewKeyOfTheAdditionalSettingsRowMovesToMorpheKeyAndNeverOverridesANewValue() throws Exception {
+        String previewKey = "revanced_hide_player_flyout_menu_additional_settings";
+        String key = "morphe_hide_player_flyout_additional_settings";
+        newStore.edit().putBoolean(previewKey, true).apply();
+
+        SettingsMigration.moveMorpheYouTubeSettings(build(toggle(key)));
+        assertTrue(newStore.getBoolean(key, false));
+        assertFalse(newStore.contains(previewKey));
+
+        newStore.edit().putBoolean(key, false).putBoolean(previewKey, true).apply();
+        SettingsMigration.moveMorpheYouTubeSettings(build(toggle(key)));
+        assertFalse(newStore.getBoolean(key, true));
+        assertFalse(newStore.contains(previewKey));
+    }
+
+    @Test
     public void savedOpacityInTheOldYouTubeStoreSurvivesUntilBothSlidersExist() throws Exception {
         String transport = "morphe_player_transport_background_opacity";
         String overlay = "morphe_player_other_overlay_background_opacity";

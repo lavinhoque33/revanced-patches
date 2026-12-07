@@ -1143,7 +1143,9 @@ public class GeneralPatch {
     private static void openSearchInChannel(View view) {
         String channelId = RootView.getBrowseId();
         // The dedicated channel button presses the stock search button to open its search box.
-        if (!isChannelBrowseId(channelId) || ChannelSearchPatch.isChannelSearchPending()) {
+        if (!GeneralToolbarSettings.searchInChannelDialog.getValue()
+                || !isChannelBrowseId(channelId)
+                || ChannelSearchPatch.isChannelSearchPending()) {
             openSearchBar(view);
             return;
         }

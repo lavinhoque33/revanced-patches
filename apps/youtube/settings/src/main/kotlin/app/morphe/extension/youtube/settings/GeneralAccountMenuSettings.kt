@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -23,5 +25,5 @@ object GeneralAccountMenuSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "revanced_hide_account_menu_filter_strings",
             showValue = false,
         )
-    val hideHandle by toggle(default = true, key = "revanced_hide_handle")
+    val hideHandle by toggle(default = false, key = "revanced_hide_handle")
 }

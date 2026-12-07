@@ -74,7 +74,6 @@ import app.reseam.patch.settings.onAction
 import app.reseam.patch.settings.onChange
 import app.reseam.patch.settings.onEnabled
 import app.reseam.patch.settings.section
-import app.reseam.patch.settings.stored
 
 private val included = RunList<Boolean>()
 private val ghostPage = SettingsPage(
@@ -83,6 +82,7 @@ private val ghostPage = SettingsPage(
     icon = PreferenceIcons.icon("account_switcher_key"),
 )
 private val ghostOptions = listOf(
+    GhostSettings.ghostPlayModeActive,
     GhostSettings.ghostPlayToolbarButton, GhostSettings.ghostPlayFlyoutButton, GhostSettings.ghostPlayPlayerButton,
     GhostSettings.ghostPlayPersistMode, GhostSettings.ghostPlayAnonymizeRequests, GhostSettings.ghostPlayAutoShorts,
     GhostSettings.ghostPlayAutoSearch, GhostSettings.ghostPlayLocalHistory,
@@ -102,7 +102,6 @@ val ghostPlayPatch = patch(YouTubePatchStrings.ghostPlay) {
             section(ghostPage, YouTubeSettingsStrings.pageMorpheGhostPlayScreenTitle,
                 GhostSettings.ghostPlayEnabled, *ghostOptions.toTypedArray(), GhostSettings.ghostPlayChannelsManager,
                 GhostSettings.ghostPlayHistoryLimit, GhostSettings.ghostPlayHistoryView),
-            stored(GhostSettings.ghostPlayModeActive),
         ) + if (externalLinksIncluded.values.isEmpty()) emptyList() else listOf(
             section(ghostPage, YouTubeSettingsStrings.pageMorpheGhostPlayScreenTitle,
                 GhostSettings.ghostPlayExternalLinks),

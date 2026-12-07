@@ -122,6 +122,20 @@
 * **YouTube – Swipe controls:** The vertical volume and brightness overlays now appear on the opposite side from
   where you started swiping, so your finger does not cover the overlay.
   ([#82](https://github.com/lavinhoque33/revanced-patches/issues/82))
+* **YouTube – Channel search:** **Show channel search dialog** in **RVX → Toolbar** is back and on by default. Turn it
+  off to open the normal YouTube search from a channel page.
+* **YouTube – Player flyout menu:** **Hide 'Additional settings' / More menu** is back in **RVX → Player flyout menu
+  → Additional settings**. Your earlier choice carries over.
+* **YouTube – Seekbar:** **Hide old seekbar thumbnail border** is back in **RVX → Seekbar**.
+* **YouTube – Navigation bar:** **Account switcher shortcut** is a visible switch in **RVX → Navigation bar** on
+  YouTube 21.30 and newer.
+* **YouTube – Ghost mode:** **Ghost mode active** is back on the Ghost mode page.
+* **YouTube – Swipe controls:** **Disable swipe to enter fullscreen mode (in player)** and **Disable swipe to exit
+  fullscreen mode** are available on YouTube 20.05 again.
+* **YouTube – RVX settings:** The app language list offers Irish and Hebrew, and the default video quality lists no
+  longer offer 4320p. The start page list is in the same order as Morphe's.
+* **YouTube – Defaults:** **Hide handle** and **Search comments** are off by default. The glass navigation bar opacity
+  defaults to 50% and its bottom spacing to 10 dp, as in Morphe. Settings you changed keep their value.
 
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 

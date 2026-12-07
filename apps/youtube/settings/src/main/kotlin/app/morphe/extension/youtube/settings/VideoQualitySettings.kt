@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -20,7 +22,6 @@ object VideoQualitySettings : SettingsGroup(YouTubeSettingsStrings) {
             Choice("1080", Verbatim("1080p")),
             Choice("1440", Verbatim("1440p")),
             Choice("2160", Verbatim("2160p")),
-            Choice("4320", Verbatim("4320p")),
         )
 
     val defaultVideoQualityMobile by

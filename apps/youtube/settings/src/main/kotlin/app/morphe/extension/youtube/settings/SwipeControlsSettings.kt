@@ -309,9 +309,14 @@ object SwipeControlsSettings : SettingsGroup(YouTubeSettingsStrings) {
         toggle(
             default = false,
             key = "revanced_disable_swipe_to_enter_fullscreen_mode_in_the_player",
+            icon = PreferenceIcons.icon("revanced_disable_swipe_to_enter_fullscreen_mode_in_the_player"),
         )
     val disableSwipeToExitFullscreenMode by
-        toggle(default = false, key = "revanced_disable_swipe_to_exit_fullscreen_mode")
+        toggle(
+            default = false,
+            key = "revanced_disable_swipe_to_exit_fullscreen_mode",
+            icon = PreferenceIcons.icon("revanced_disable_swipe_to_exit_fullscreen_mode"),
+        )
     val disableFullscreenZoomGesture by
         toggle(default = false, key = "revanced_disable_fullscreen_zoom_gesture")
     val fixSwipeTapAndHoldSpeed by

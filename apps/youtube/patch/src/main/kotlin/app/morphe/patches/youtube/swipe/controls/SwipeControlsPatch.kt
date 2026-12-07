@@ -189,13 +189,15 @@ val swipeControlsPatch = patch(SWIPE_CONTROLS.title) {
                 candidate.points {
                     invokeVirtual { owner(PLAYER_CONFIG_MODEL); params(); returns("Z") }
                 }.all.map { it.callee() }
+                    // The dispatcher repeats the exit and enter getters in a second case (YouTube 20.05).
+                    .distinctBy { getter -> getter.method.descriptor }
             }.distinctBy { getters -> getters.map { it.method.descriptor } }
 
             playerConfigGetterPairs.singleOrNull()?.takeIf { it.size == 2 }?.let { (exit, enter) ->
                 exit.after { returnValue(SwipeControlsPatch.disableSwipeToExitFullscreenMode(result)) }
                 enter.after { returnValue(SwipeControlsPatch.disableSwipeToEnterFullscreenModeInThePlayer(result)) }
                 settingArray += "SETTINGS: PLAYER_FULLSCREEN_SWIPE_GESTURES"
-            }
+            } ?: log.warn("Fullscreen swipe gestures not applied: the player config getters were not found.")
         } else {
             settingArray += "SETTINGS: PLAYER_FULLSCREEN_SWIPE_GESTURES"
         }

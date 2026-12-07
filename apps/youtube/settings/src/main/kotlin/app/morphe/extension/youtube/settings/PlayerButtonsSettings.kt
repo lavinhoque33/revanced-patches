@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -112,7 +114,7 @@ object PlayerButtonsSettings : SettingsGroup(YouTubeSettingsStrings) {
         )
     val searchComments by
         toggle(
-            default = true,
+            default = false,
             key = "morphe_search_comments",
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("revanced_hide_shorts_shelf_search"),

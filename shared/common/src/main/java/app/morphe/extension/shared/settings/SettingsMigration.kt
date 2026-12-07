@@ -39,6 +39,11 @@ private const val PENDING_BACKUP = "__rvx_morphe_backup"
 
 private const val OPEN_SHORTS_IN_REGULAR_PLAYER = "revanced_open_shorts_in_regular_player"
 
+/** Keys the Reseam preview stored YouTube settings under, which now use Morphe's key: old key to new key. */
+private val PREVIEW_RENAMED_YOUTUBE_KEYS = mapOf(
+    "revanced_hide_player_flyout_menu_additional_settings" to "morphe_hide_player_flyout_additional_settings",
+)
+
 // A reset of a sample switch on a stage 0 install must not restore its old Morphe value.
 private val YOUTUBE_SAMPLE_TOGGLES = setOf(
     "revanced_disable_continue_watching_prompt",
@@ -84,6 +89,7 @@ private fun move(context: Context, music: Boolean, backup: JSONObject? = null): 
     val morphe = context.getSharedPreferences(MORPHE_SETTINGS, Context.MODE_PRIVATE)
     val bundle = YouTubeSharedSettings.spoofVideoStreams.bundle
     val reseam = context.getSharedPreferences("reseam.$bundle", Context.MODE_PRIVATE)
+    if (!music) reseam.renamePreviewKeys(PREVIEW_RENAMED_YOUTUBE_KEYS)
     val previousBackup = reseam.getString(PENDING_BACKUP, null)
     val source = morphe.all.toMutableMap()
     if (!music) readOldYouTubeStores(context, source)
@@ -182,6 +188,19 @@ private fun writeValue(editor: SharedPreferences.Editor, key: String, value: Any
         is String -> editor.putString(key, value)
         null -> editor.remove(key)
     }
+}
+
+/** Moves the value a preview build stored under an old key to the new key, unless the new key already has one. */
+private fun SharedPreferences.renamePreviewKeys(renamed: Map<String, String>) {
+    val current = all
+    var editor: SharedPreferences.Editor? = null
+    for ((oldKey, newKey) in renamed) {
+        val value = current[oldKey] ?: continue
+        val edit = editor ?: edit().also { editor = it }
+        if (newKey !in current) writeValue(edit, newKey, value)
+        edit.remove(oldKey)
+    }
+    editor?.apply()
 }
 
 private fun convert(context: Context, music: Boolean, stored: Stored, fromBackup: Boolean) {

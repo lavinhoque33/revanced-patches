@@ -23,6 +23,7 @@ object GhostSettings : SettingsGroup(YouTubeSettingsStrings) {
         default = false,
         key = "morphe_ghost_play_mode_active",
         takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_ghost_play_mode_active"),
     )
     val ghostPlayPersistMode by toggle(
         default = false,

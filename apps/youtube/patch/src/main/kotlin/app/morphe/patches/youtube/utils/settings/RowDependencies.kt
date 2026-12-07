@@ -719,6 +719,9 @@ internal fun enableRowsLikeRvx() {
     onEnabled(VideoPlaybackSpeedSettings.playbackAudioTimeStretching) {
         returnValue(RowAvailability.isEnabled(string("revanced_playback_audio_time_stretching")))
     }
+    onEnabled(GeneralToolbarSettings.searchInChannelDialog) {
+        returnValue(RowAvailability.isEnabled(string("revanced_search_in_channel_dialog")))
+    }
     onEnabled(GeneralToolbarSettings.searchInChannelUseWebview) {
         returnValue(RowAvailability.isEnabled(string("revanced_search_in_channel_use_webview")))
     }

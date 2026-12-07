@@ -126,7 +126,7 @@ object PlayerSeekbarSettings : SettingsGroup(YouTubeSettingsStrings) {
         default = false,
         key = "morphe_hide_seekbar_thumbnail_preview_border",
         takesEffect = TakesEffect.IMMEDIATELY,
-        icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"),
+        icon = PreferenceIcons.icon("morphe_hide_seekbar_thumbnail_preview_border"),
     )
     val customSeekbarThumbReset by action(
         key = "morphe_custom_seekbar_thumb_reset",

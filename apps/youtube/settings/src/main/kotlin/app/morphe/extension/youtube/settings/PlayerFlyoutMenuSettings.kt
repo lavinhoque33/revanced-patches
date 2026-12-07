@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -93,8 +95,9 @@ object PlayerFlyoutMenuSettings : SettingsGroup(YouTubeSettingsStrings) {
     val hidePlayerFlyoutMenuAdditionalSettings by
         toggle(
             default = false,
-            key = "revanced_hide_player_flyout_menu_additional_settings",
+            key = "morphe_hide_player_flyout_additional_settings",
             takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("morphe_hide_player_flyout_additional_settings"),
         )
     val hidePlayerFlyoutMenuAmbient by
         toggle(

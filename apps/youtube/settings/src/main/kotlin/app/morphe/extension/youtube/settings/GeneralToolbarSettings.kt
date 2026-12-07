@@ -67,6 +67,13 @@ object GeneralToolbarSettings : SettingsGroup(YouTubeSettingsStrings) {
         takesEffect = TakesEffect.IMMEDIATELY,
     )
 
+    val searchInChannelDialog by
+        toggle(
+            default = true,
+            key = "revanced_search_in_channel_dialog",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_search_in_channel_dialog"),
+        )
     val searchInChannelUseWebview by
         toggle(
             default = true,

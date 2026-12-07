@@ -48,6 +48,7 @@ import app.morphe.extension.music.patches.utils.bindings.ReturnYouTubeDislikePat
 import app.morphe.extension.music.shared.bindings.PlayerSeek
 import app.morphe.extension.music.shared.bindings.VideoInformation
 import app.morphe.extension.music.sponsorblock.bindings.SegmentPlaybackController
+import app.morphe.extension.youtube.patches.bindings.VideoEffectsPatch
 import app.morphe.patches.music.utils.playbackSpeedFingerprint
 import app.morphe.patches.music.utils.playbackSpeedFingerprintMatch2
 import app.morphe.patches.music.utils.playservice.is_8_51_or_greater
@@ -89,6 +90,7 @@ private val videoIdHookOrder = listOf(
     ReturnYouTubeDislikePatch.newVideoLoaded,
     SegmentPlaybackController.setVideoId,
     SmartShuffleManager.onPlaybackStarted,
+    VideoEffectsPatch.setVideoId,
 )
 
 val videoInformationPatch = patch {

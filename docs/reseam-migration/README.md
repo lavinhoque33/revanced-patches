@@ -793,10 +793,23 @@ test signer as the `pilot10` install.
   online request. Lyrics, an online-only mix track, switch refresh within one second, and cold offline
   **Play all** at about 1.2 s passed. A separate mix start crashed in the queue callback.
   Receipt: `work/reseam/stage7/device-int16-dhu/summary.md`.
+- `int18` (full defaults): Three handset mixes advanced to an uncached track without crashing. Connected car
+  **Play all** read the local file (`source=FILE`); cold offline **Play all** started in about one second and
+  **Next** worked. No class errors, crashes, `UNPLAYABLE_IN_BACKGROUND`, or `PlaybackServiceException`.
+  Receipt: `work/reseam/stage7/device-int18-dhu/summary.md`.
 
-On the handset, open **Profile → Settings → RVX** and tap the **RVX** pill with the magnifying glass to search
-settings (`device-int16-dhu/shots/034-rvx-settings.png`). The entry point is visible; a search for the switch
-was not tested. To open the switch directly with Settings sections enabled, use **Miscellaneous → Advanced**.
+On the handset, open **Profile → Settings → RVX** and tap the **RVX** pill with the magnifying glass. On `int18`,
+searching `auto` found **Advanced › Android Auto downloaded playlists**. Tapping the result toggled the switch;
+its original state was restored. To open the switch directly with Settings sections enabled, use
+**Miscellaneous → Advanced**.
+
+**Open observation:** Two of five handset **Start mix** presses (06:03:06 and 06:07:12) played only the saved
+seed, with **Next** disabled. In both cases the 900 ms unanswered-start watchdog redispatched the seed as
+`PPSVrvx:songs` even though the reachability probe had succeeded. The same fallback ran on two successful
+presses; those subsequently applied a 20-item mix. The watchdog and local response path are also in production
+`fork/rvx-latest`. The logs do not show why the original mix failed to apply on the two misses or establish a
+Reseam-specific cause (`device-int18-dhu/logs/round.log.gz`).
+
 A rooted ART scan and a physical mount were not performed.
 
 ## How to resume

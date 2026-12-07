@@ -606,22 +606,21 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
 
         // this method is used for old player background (deprecated since YT Music v6.34.51)
         // Its class is the miniplayer of the pre-8.51 player, which 8.51+ no longer has.
-        if (is_7_25_or_greater && !is_8_51_or_greater && zenModeFingerprint.all.isNotEmpty()) {
-            zenModeFingerprintMatch0.captureAs("color")
-                .next {
-                    opcode(Opcode.INVOKE_STATIC)
-                    then { opcode(Opcode.MOVE_RESULT) }
-                    then { opcode(Opcode.GOTO) }
-                    then { opcode(Opcode.NOP) }
-                    then { opcode(Opcode.SGET_OBJECT) }
-                }
-                .after { capture("color").assign(PlayerPatch.enableZenMode(capture("color"))) }
+        val hasOldPlayerBackground = !is_8_51_or_greater &&
+            runCatching { zenModeFingerprint.all.isNotEmpty() }.getOrDefault(false)
+        if (hasOldPlayerBackground) {
+            // The color register is set on one path and reaches this point unchanged on the other, so the hook
+            // reads it where the paths meet, which a captured value cannot express.
+            val color = checkNotNull(zenModeFingerprintMatch0.instruction.regA) { "Missing zen mode color register" }
+            val background = zenModeFingerprintMatch5
+            background.method.method.insertInstructions(background.index + 1, buildInstructions {
+                invoke(Opcode.INVOKE_STATIC, PlayerPatch.enableZenMode.ref, listOf(color))
+                moveResult(color, "I")
+            })
         }
 
-        if (is_7_25_or_greater) {
-            rows.addSwitchPreference(CategoryType.PLAYER, "revanced_enable_zen_mode")
-            rows.addSwitchPreference(CategoryType.PLAYER, "revanced_enable_zen_mode_podcast")
-        }
+        rows.addSwitchPreference(CategoryType.PLAYER, "revanced_enable_zen_mode")
+        rows.addSwitchPreference(CategoryType.PLAYER, "revanced_enable_zen_mode_podcast")
 
         // endregion
 
@@ -699,7 +698,7 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
 
         // The setting is not shown when it has no effect.
         if (!songVideoToggleVisibilityHooked && !songVideoToggleFlagHooked) {
-            log.warn("\"Hide Song / Video toggle\" is not supported in this version. Use YouTube Music versions up to 9.40.")
+            log.warn("\"Hide Song / Video toggle\" is not supported in this version: no visibility hook was found.")
         } else {
             rows.addSwitchPreference(CategoryType.PLAYER, "revanced_hide_song_video_toggle")
         }

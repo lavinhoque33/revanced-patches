@@ -19,6 +19,7 @@ import app.morphe.extension.music.patches.downloads.bindings.PlaybackSourceInspe
 import app.morphe.extension.music.patches.downloads.bindings.PlaylistSync
 import app.morphe.extension.music.patches.downloads.bindings.StreamSwap
 import app.morphe.extension.music.settings.MiscellaneousSettings
+import app.morphe.extension.music.settings.PlayerSettings
 import app.morphe.patches.music.actionbar.components.actionBarComponentsPatch
 import app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch
 import app.morphe.patches.music.utils.fix.streamingdata.spoofStreamingDataPatch
@@ -66,6 +67,7 @@ import app.reseam.patch.patch
 import app.reseam.patch.points
 import app.reseam.patch.settings.onAction
 import app.reseam.patch.settings.onEnabled
+import app.reseam.patch.settings.onSummary
 import app.reseam.patch.types.Instruction
 
 private const val NATIVE_COMMAND = $$"$${DOWNLOADS_PACKAGE}NativeDownloads$Command;"
@@ -262,6 +264,13 @@ val downloadsPatch = patch(DOWNLOADS.title) {
             savedMenus?.invoke()
             seek?.invoke()
             playback.install()
+            // The stream versions all install the downloaded-clip inspector hooks, so the row is always usable here.
+            rows.show(CategoryType.PLAYER, PlayerSettings.playbackSourceInspector)
+            onAction(PlayerSettings.playbackSourceInspector) { PlaybackSourceInspectorDialog.show(activity) }
+            onSummary(PlayerSettings.playbackSourceInspector) {
+                returnValue(PlaybackSourceInspectorDialog.settingsSummary())
+            }
+            installPlayerMenuShortcut()
             StreamSwap.supported.target.alwaysReturn(true)
             OfflineReplayHooks.localDetailSupported.target.alwaysReturn(true)
             OfflineReplayHooks.supported.target.alwaysReturn(true)

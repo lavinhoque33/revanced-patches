@@ -270,11 +270,15 @@ private fun PatchRuntime.installPlaybackIcon(icon: PlaybackIconAbi) {
     }
 }
 
-/** Only the count limit and the refresh are ported; forcing the header for participants is cosmetic. */
+/**
+ * Mirrors the host's suggestion count and, for a participant, keeps the native boundary header that the participant's
+ * own radio mode would hide.
+ */
 private fun PatchRuntime.installAutoplayUi(autoplay: AutoplayUiAbi) {
     val owner = klass(autoplay.ownerType)
     owner.classDef.addInterface(AUTOPLAY_UI)
 
+    forceParticipantHeader(autoplay)
     val refresh = autoplay.refresh.target()
     refresh.after { JamMirror.autoplayUi(thisObject.cast(AUTOPLAY_UI)) }
     owner.addMethod("patch_jamAutoplayLimit", "(I)V") {
@@ -286,4 +290,33 @@ private fun PatchRuntime.installAutoplayUi(autoplay: AutoplayUiAbi) {
         thisObject.call(refresh)
         returnVoid()
     }
+}
+
+/**
+ * Participants need the native boundary even when their local radio mode hides it. While a Jam is active the
+ * refresh skips its early exits and feature-flag branches and goes straight to creating the header, with the
+ * header added at the first position.
+ *
+ * The jump is spliced as plain instructions: the register that holds the position belongs to the stock method,
+ * and a jump by label would land before the hooks at its destination. The offsets are in code units from the
+ * jump itself, and the second jump is taken always, because it tests the register it has just zeroed.
+ */
+private fun forceParticipantHeader(autoplay: AutoplayUiAbi) {
+    val refresh = autoplay.refresh
+    val code = refresh.instructions
+    val position = autoplay.headerIndexRegister
+    val zeroUnits = buildInstructions { constInt(position, 0) }.single().musicCodeUnits()
+    val toHeader = (0 until autoplay.headerStart).sumOf { code[it].musicCodeUnits() }
+    val skipUnits = 4 + zeroUnits
+    // Both jumps are 16-bit, and the second one lands on the stock instruction after this block.
+    val jumpUnits = toHeader + 2
+    check(jumpUnits <= Short.MAX_VALUE) { "Jam autoplay header is too far from the start of the refresh" }
+
+    refresh.insertInstructions(0, buildInstructions {
+        invoke(Opcode.INVOKE_STATIC, JamMirror.active.ref, emptyList())
+        moveResult(0, "Z")
+        ifEqz(0, skipUnits)
+        constInt(position, 0)
+        ifEqz(position, jumpUnits)
+    })
 }

@@ -2354,6 +2354,8 @@ Only for the old player button style, the new player has no space to change"</st
     <string name="playlist_long_press_drag_summary">Touch and hold a video of your playlist to drag it to a new position</string>
     <string name="playlist_wide_drag_handles">Widen playlist drag handles</string>
     <string name="playlist_wide_drag_handles_summary">Playlist drag handles are easier to grab</string>
+    <string name="restore_old_playlist_button">Restore old playlist button</string>
+    <string name="restore_old_playlist_button_summary">The bar with the next video opens the playlist below the player, instead of the round button</string>
     <string name="post_buttons_layout">Post buttons layout</string>
     <string name="post_buttons_layout_enforced">Enforced</string>
     <string name="post_buttons_layout_server">Server</string>

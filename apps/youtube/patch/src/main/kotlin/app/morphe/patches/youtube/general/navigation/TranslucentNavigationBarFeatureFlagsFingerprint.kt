@@ -23,6 +23,7 @@ import app.reseam.patch.dex.writers
 import app.reseam.patch.methods
 import app.morphe.patches.shared.overrideResult
 import app.reseam.patch.points
+import app.reseam.patch.types.Instruction
 
 /**
  * Feature flags of the translucent navigation bar. 21.29 and older read each of them with a single
@@ -54,27 +55,51 @@ internal const val FEED_BEHIND_NAVIGATION_BAR_FLAG = 45631257L
  */
 internal const val TRANSLUCENT_NAVIGATION_BAR_STYLE_FLAG = 45633329L
 
-/** Use reaching definitions to track every read, even when a flag is shared across branches. */
-internal fun PatchRuntime.overrideNavigationFeatureFlag(flag: Long, override: ExtMethod) {
-    for (target in methods("Navigation feature flag $flag") { literals(flag) }.all) {
+/**
+ * Use reaching definitions to track every read, even when a flag is shared across branches.
+ *
+ * @return How many boolean reads of the flag were hooked. It is zero when the app never reads the flag.
+ */
+internal fun PatchRuntime.overrideNavigationFeatureFlag(flag: Long, override: ExtMethod): Int {
+    var hookedReads = 0
+    for (target in methods("Feature flag $flag") { literals(flag) }.all) {
         val code = target.method
-        val reads = target.points("Boolean reads of navigation flag $flag") {
+        val reads = target.points("Boolean reads of feature flag $flag") {
             invoke { hasParam("J"); returns("Z") }
             then { opcode(Opcode.MOVE_RESULT) }
         }.all.filter { result ->
-            val index = result.index - 1
-            val invoke = code.instructions[index]
-            val arguments = invoke.invokeRegisters ?: return@filter false
-            var slot = if (invoke.opcode == Opcode.INVOKE_STATIC || invoke.opcode == Opcode.INVOKE_STATIC_RANGE) 0 else 1
-            invoke.methodRef!!.parameterTypes.any { parameter ->
-                val register = arguments.getOrNull(slot)
-                slot += if (parameter == "J" || parameter == "D") 2 else 1
-                if (parameter != "J" || register == null) return@any false
-                val writers = code.writers(index, register)?.indices ?: return@any false
-                writers.isNotEmpty() && writers.all { code.instructions[it].literal == flag }
+            readsFlag(code.instructions, result.index - 1, flag) { index, register ->
+                code.writers(index, register)?.indices
             }
         }
-        if (reads.isEmpty()) log.warn("Navigation flag $flag: no boolean read matched in " + code.name)
+        if (reads.isEmpty()) log.warn("Feature flag $flag: no boolean read matched in " + code.name)
         reads.forEach { point -> point.overrideResult { call(override, it) } }
+        hookedReads += reads.size
+    }
+    return hookedReads
+}
+
+/**
+ * Whether the call at [callIndex] reads [flag]: every instruction that can write one of its 64-bit arguments
+ * sets the flag literal.
+ *
+ * @param writers The indices of the instructions that can write the register at the given index, or null when
+ * they are unknown.
+ */
+internal fun readsFlag(
+    code: List<Instruction>,
+    callIndex: Int,
+    flag: Long,
+    writers: (index: Int, register: Int) -> List<Int>?,
+): Boolean {
+    val invoke = code[callIndex]
+    val arguments = invoke.invokeRegisters ?: return false
+    var slot = if (invoke.opcode == Opcode.INVOKE_STATIC || invoke.opcode == Opcode.INVOKE_STATIC_RANGE) 0 else 1
+    return invoke.methodRef!!.parameterTypes.any { parameter ->
+        val register = arguments.getOrNull(slot)
+        slot += if (parameter == "J" || parameter == "D") 2 else 1
+        if (parameter != "J" || register == null) return@any false
+        val writing = writers(callIndex, register) ?: return@any false
+        writing.isNotEmpty() && writing.all { code[it].literal == flag }
     }
 }

@@ -485,6 +485,9 @@ object YouTubeSettingsLayout {
     val PLAYLIST_LONG_PRESS_DRAG: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, PlaylistsSettings.playlistLongPressDrag),
     )
+    val PLAYLIST_RESTORE_OLD_BUTTON: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, PlaylistsSettings.restoreOldPlaylistButton),
+    )
     val HIDE_PLAYER_BUTTONS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, PlayerButtonsSettings.hidePlayerAutoplayButton, PlayerButtonsSettings.hidePlayerCaptionsButton, PlayerButtonsSettings.hidePlayerCastButton, PlayerButtonsSettings.hidePlayerCollapseButton, PlayerButtonsSettings.hidePlayerFullscreenButton, PlayerButtonsSettings.hidePlayerControlButtonsBackground, PlayerButtonsSettings.playerTransportBackgroundOpacity, PlayerButtonsSettings.playerOtherOverlayBackgroundOpacity, PlayerButtonsSettings.hidePlayerPreviousNextButton, PlayerButtonsSettings.hidePlayerYoutubeMusicButton, PlayerButtonsSettings.centerPlaybackButtonSize),
     )
@@ -967,6 +970,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: FEED_VIDEO_ACTIONS" to FEED_VIDEO_ACTIONS,
         "SETTINGS: PLAYLIST_IMPROVEMENTS" to PLAYLIST_IMPROVEMENTS,
         "SETTINGS: PLAYLIST_LONG_PRESS_DRAG" to PLAYLIST_LONG_PRESS_DRAG,
+        "SETTINGS: PLAYLIST_RESTORE_OLD_BUTTON" to PLAYLIST_RESTORE_OLD_BUTTON,
         "SETTINGS: HIDE_PLAYER_BUTTONS" to HIDE_PLAYER_BUTTONS,
         "SETTINGS: PICTURE_IN_PICTURE_OVERLAY_BUTTON" to PICTURE_IN_PICTURE_OVERLAY_BUTTON,
         "SETTINGS: RELOAD_VIDEO" to RELOAD_VIDEO,

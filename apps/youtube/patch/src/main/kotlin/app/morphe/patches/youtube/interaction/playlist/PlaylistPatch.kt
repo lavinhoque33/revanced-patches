@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4324
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.interaction.playlist
@@ -12,6 +13,7 @@ import app.morphe.extension.youtube.patches.bindings.PlaylistPatch
 import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.morpheOrderPatch
+import app.morphe.patches.youtube.general.navigation.overrideNavigationFeatureFlag
 import app.morphe.patches.youtube.interaction.feedactions.FeedComponentHostLayoutFingerprint
 import app.morphe.patches.youtube.interaction.feedactions.FeedComponentHostTouchFingerprint
 import app.morphe.patches.youtube.utils.commandrouter.parseProto
@@ -33,6 +35,9 @@ import app.reseam.patch.field
 import app.reseam.patch.patch
 
 private val rows = SettingsRows()
+
+/** Server flag that turns the bar with the next video into the round button that opens the playlist. */
+private const val PLAYLIST_ROUND_BUTTON_FEATURE_FLAG = 45798642L
 
 @Suppress("unused")
 val playlistPatch = patch(PLAYLIST_IMPROVEMENTS.title) {
@@ -112,6 +117,24 @@ val playlistPatch = patch(PLAYLIST_IMPROVEMENTS.title) {
                     thisObject.field(actionsField),
                     param(0),
                 ).cast(responseType)
+            )
+        }
+
+        // endregion
+
+        // region Restore old playlist button.
+
+        // 21.39 and newer replace the bar with the next video by a round button, 21.13 and older never read the flag.
+        val hookedReads = overrideNavigationFeatureFlag(
+            PLAYLIST_ROUND_BUTTON_FEATURE_FLAG,
+            PlaylistPatch.usePlaylistRoundButton,
+        )
+        if (hookedReads > 0) {
+            rows.addPreference(arrayOf("PREFERENCE_SCREEN: FEED", "SETTINGS: PLAYLIST_RESTORE_OLD_BUTTON"))
+        } else {
+            log.warn(
+                "Playlist improvements: this version has no round playlist button, " +
+                    "\"Restore old playlist button\" is not available."
             )
         }
 

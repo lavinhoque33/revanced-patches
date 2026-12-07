@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -24,6 +26,11 @@ object PlaylistsSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = false,
             key = "morphe_playlist_long_press_drag",
             takesEffect = TakesEffect.IMMEDIATELY,
+        )
+    val restoreOldPlaylistButton by
+        toggle(
+            default = false,
+            key = "morphe_restore_old_playlist_button",
         )
     val deprecatedWatchLaterWideDragHandles by
         toggle(

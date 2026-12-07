@@ -11,7 +11,6 @@
 package app.morphe.extension.youtube.patches;
 
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -76,7 +75,7 @@ import app.morphe.extension.youtube.utils.VideoUtils;
 @SuppressWarnings("unused")
 public final class ChannelSearchPatch {
 
-    private enum SortOption {
+    enum SortOption {
         RELEVANCE(YouTubeSettingsStrings.INSTANCE::getMorpheChannelSearchSortRelevance),
         NEWEST(YouTubeSettingsStrings.INSTANCE::getMorpheChannelSearchSortNewest),
         OLDEST(YouTubeSettingsStrings.INSTANCE::getMorpheChannelSearchSortOldest),
@@ -85,10 +84,24 @@ public final class ChannelSearchPatch {
         SHORTEST(YouTubeSettingsStrings.INSTANCE::getMorpheChannelSearchSortShortest),
         LONGEST(YouTubeSettingsStrings.INSTANCE::getMorpheChannelSearchSortLongest);
 
-        final java.util.function.Supplier<String> sortName;
+        private final java.util.function.Supplier<String> sortName;
 
         SortOption(java.util.function.Supplier<String> sortName) {
             this.sortName = sortName;
+        }
+
+        /**
+         * @return The localized name of this sort, read when shown so a language change applies.
+         */
+        String label() {
+            return sortName.get();
+        }
+
+        /**
+         * @return The text of the sort button: the sort name and a drop-down arrow.
+         */
+        String buttonText() {
+            return label() + "  ▼";
         }
 
         /**
@@ -720,9 +733,8 @@ public final class ChannelSearchPatch {
                 updateButtonText();
             }
 
-            @SuppressLint("SetTextI18n")
             private void updateButtonText() {
-                sortButton.setText(controller.getActiveSort().sortName + "  ▼");
+                sortButton.setText(controller.getActiveSort().buttonText());
             }
 
             @Override
@@ -731,7 +743,7 @@ public final class ChannelSearchPatch {
                 SortOption[] options = SortOption.values();
                 Menu menu = popupMenu.getMenu();
                 for (int i = 0, length = options.length; i < length; i++) {
-                    menu.add(0, i, i, options[i].sortName.get());
+                    menu.add(0, i, i, options[i].label());
                 }
 
                 popupMenu.setOnMenuItemClickListener(item -> {

@@ -156,6 +156,8 @@
   ([#82](https://github.com/lavinhoque33/revanced-patches/issues/82))
 * **YouTube – Channel search:** **Show channel search dialog** in **RVX → Toolbar** is back and on by default. Turn it
   off to open the normal YouTube search from a channel page.
+* **YouTube – Channel search:** The sort button above the results shows the name of the sort, such as Relevance,
+  instead of an internal code.
 * **YouTube – Player flyout menu:** **Hide 'Additional settings' / More menu** is back in **RVX → Player flyout menu
   → Additional settings**. Your earlier choice carries over.
 * **YouTube – Seekbar:** **Hide old seekbar thumbnail border** is back in **RVX → Seekbar**.

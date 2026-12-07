@@ -1,3 +1,11 @@
+## Unreleased
+
+### Bug Fixes
+
+* **YouTube Music – Discord Rich Presence:** Fixed an Android error that prevented activity updates from being
+  created after a successful Discord login.
+  ([#144](https://github.com/lavinhoque33/revanced-patches/issues/144))
+
 ## [1.62.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
 
 ### Features

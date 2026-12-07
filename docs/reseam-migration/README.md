@@ -812,6 +812,74 @@ Reseam-specific cause (`device-int18-dhu/logs/round.log.gz`).
 
 A rooted ART scan and a physical mount were not performed.
 
+## Production v1.62.0 port
+
+Ported on 2026-12-07 on `reseam/p162` (from `82484f9865`), in six slices merged into one integration branch. All 38
+production commits from v1.60.0 to v1.62.0 are covered. Gap audit and per-slice receipts are in `work/reseam/p162/`
+(`parity-audit.md`, `{settings,music,player,shorts,overlay,feed}.md`).
+- **Settings:** title-only root rows, the RVX entry under its heading on 21.45, Experimental flags titles kept with
+  moved settings, Change share sheet back in Advanced, and a 56 dp search pill.
+- **Music:** Video effects (9.15+), the merged glass miniplayer and navigation dock (9.39+, opt-in), and Discord
+  login in a settings WebView. Discord is now mountable.
+- **Player:** custom fullscreen scale with 16:10 and 3:2, vertical video alignment, negative video delay, the
+  restored old playlist button, separate Chapters and In this video buttons (21.39/21.45), and smooth seekbar.
+- **Shorts:** Clear screen button (21.39+), horizontal Shorts swipe lanes, the vertical overlay opposite the swipe
+  start, and Shorts scrolling in incognito.
+- **Overlay:** glass popup clipping, floating menu animations, Minimal miniplayer fade with the drag, and floating
+  miniplayer snap to the nearest side and stop auto-move on scroll.
+- **Feed:** independent Visit the Community filter, Premium and per-feed duration filters, the description Dislikes
+  row and like-count badge positions, Ghost search privacy and external-link prompt, and Mark as watched.
+
+Deliberate differences:
+- `30589ff45` (search field size) only resizes the idle pill. The expanded field is the runtime's `SearchBar`,
+  which already has the native geometry.
+- `287ab84c5` keeps Reseam's inline glass Minimal miniplayer. `MinimalSlideContent` is ported, `GlassMinimalMiniplayer`
+  is not wired.
+- The Ghost link prompt opens a plain chooser through YouTube's private URL alias, so the mount manifest stays stock.
+  The opt-in Ghost share target is the new install-only leaf `ghostShareTargetPatch`.
+- Remaining inventory differences against Morphe v1.62.0: no Patches update notice; Disable continue watching prompt
+  and Hide Shorts dimming are hidden dependencies; Video delay automation and Apple Music animated artwork are
+  Reseam-only.
+
+### Host verification
+
+- Full suite at `c807bb3f2`: 5,125 tests, 0 failures, 1 skipped. Two integration fixes came from the merged run:
+  `c807bb3f2` gives `AsyncVoteCountsTest` its own Robolectric sandbox (restart-bound flags were frozen by an earlier
+  class), and `425651101` places Video effects in the Music video id hook order (the recommended preset failed
+  without it).
+- Full-default matrix on `int3`, 0 failed in all 13 cases, both mount manifests byte-identical to stock:
+
+| Case | Applied | Skipped | Unmountable |
+| --- | ---: | ---: | ---: |
+| YouTube 21.39.525 ARM64 install / mount | 110 / 104 | 0 | 0 / 6 |
+| YouTube 21.13.164, 20.05.46, 21.45.90 (forced) install | 110 | 0 | 0 |
+| Music 9.40.51 ARM64 install / mount | 66 / 62 | 0 | 0 / 4 |
+| Music 9.15.51, 9.45.51 (forced), 6.20.51 (forced) install | 66 | 0 | 0 |
+| Music 8.30.54, 8.28.54, 8.12.54 install | 65 | 1 | 0 |
+
+New warnings are only the intended version gates: Clear screen needs 21.39, the glass dock needs Music 9.39, and
+Video effects skips below Music 9.15. Receipts: `work/reseam/p162/int2/matrix.md`.
+
+### ARM64 Moto verification
+
+Full-default APKs over the test apps, signed in as the test account:
+- `moto-r1` (YouTube `int3`): settings sections, smooth seekbar, negative delay, Custom 16:10 scale with Top
+  alignment, the old playlist button, Shorts Clear screen, glass menus, the Visit the Community migration and the
+  like-count badges passed. No crash or `VerifyError`, including the Clear screen constructor hook.
+- `moto-r2-music` (Music `int3`): settings sections, Video effects (video mode only), the glass dock with its
+  translated controls, and playlist, Downloads chip and song/video switch smoke passed. The Discord login dialog
+  opens in settings, but Discord answers "unsupported browser" in the WebView. Production `bdbd72591` has the same
+  WebView setup, so this is not a Reseam regression.
+- `moto-r3-yt` (YouTube `int3`): Shorts horizontal Volume lane, the vertical overlay on the opposite side, Mark as
+  watched from a feed card, the Minimal miniplayer fade and the floating snap passed. The Ghost **Ask every time**
+  prompt crashed in `Shell_UrlActivity` (`createPeer() called outside of onCreate`); fixed in `73cb9c8b4`.
+- `moto-r4-ghost` (YouTube `int4`): the Ghost prompt opens cold and warm, each choice plays once, and an active Ghost
+  session skips it. No crash.
+
+Not proven on the device: the description Dislikes row, which 21.39.525 does not render in its horizontal
+Likes/Views/Date strip (production rewrites the same element); the Hide Chapters button (no chaptered fixture);
+Bottom alignment on a 16:9 video; and Discord presence.
+
 ## How to resume
 
 1. **Refresh the inputs.** Fetch anddea (`origin`), and look at what changed on `origin/dev` after `3c2620137` and in

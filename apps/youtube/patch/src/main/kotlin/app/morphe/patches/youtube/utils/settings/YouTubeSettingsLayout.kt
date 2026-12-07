@@ -507,7 +507,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.overlayButtonVideoQuality, FeedVideoActionsSettings.overlayButtonVideoQualityResolution),
     )
     val FULLSCREEN_VIDEO_SCALE: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.fullscreenVideoScaleButton, FeedVideoActionsSettings.fullscreenVideoScaleButtonFullscreenOnly, FeedVideoActionsSettings.fullscreenVideoScale),
+        section(YouTubeSettingsPages.playerButtons, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerButtonsTitle, FeedVideoActionsSettings.fullscreenVideoScaleButton, FeedVideoActionsSettings.fullscreenVideoScaleButtonFullscreenOnly, FeedVideoActionsSettings.fullscreenVideoScale, FeedVideoActionsSettings.fullscreenVideoScaleCustomTarget, FeedVideoActionsSettings.fullscreenVideoScaleWidth, FeedVideoActionsSettings.fullscreenVideoScaleHeight),
     )
     val VIDEO_ACTION_BAR_LAYOUT: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.actionButtons, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryActionButtons, PlayerActionButtonsSettings.videoActionBarLayout, PlayerActionButtonsSettings.showFullVideoTitle),

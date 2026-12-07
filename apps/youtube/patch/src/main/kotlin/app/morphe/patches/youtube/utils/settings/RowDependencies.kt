@@ -271,6 +271,15 @@ internal fun enableRowsLikeRvx() {
     onEnabled(PlayerAmbientModeSettings.enhancedAmbientModeDimDuration) {
         returnValue(RowAvailability.isEnabled(string("morphe_enhanced_ambient_mode_dim_duration")))
     }
+    onEnabled(FeedVideoActionsSettings.fullscreenVideoScaleCustomTarget) {
+        returnValue(RowAvailability.isEnabled(string("morphe_fullscreen_video_scale_custom_target")))
+    }
+    onEnabled(FeedVideoActionsSettings.fullscreenVideoScaleHeight) {
+        returnValue(RowAvailability.isEnabled(string("morphe_fullscreen_video_scale_height")))
+    }
+    onEnabled(FeedVideoActionsSettings.fullscreenVideoScaleWidth) {
+        returnValue(RowAvailability.isEnabled(string("morphe_fullscreen_video_scale_width")))
+    }
     onEnabled(ExploreMenuComponentsSettings.hideCoursesMenu) {
         returnValue(RowAvailability.isEnabled(string("morphe_hide_courses_menu")))
     }

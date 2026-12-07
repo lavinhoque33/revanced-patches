@@ -589,9 +589,18 @@ Known issue: Sometimes the swipe overlay appears before switching to fullscreen 
     <string name="fullscreen_video_scale_button">Show video scale button</string>
     <string name="fullscreen_video_scale_button_fullscreen_only">Show only in fullscreen</string>
     <string name="fullscreen_video_scale_button_fullscreen_only_summary">Hide the video scale button in the portrait player</string>
-    <string name="fullscreen_video_scale_button_summary">Tap to cycle Default, Stretch, and Zoom</string>
+    <string name="fullscreen_video_scale_button_summary">Tap to cycle Default, Stretch, Zoom, and Custom once it is set up</string>
+    <string name="fullscreen_video_scale_custom">Custom (between Default and Stretch)</string>
+    <string name="fullscreen_video_scale_custom_target">Custom video shape</string>
+    <string name="fullscreen_video_scale_custom_target_percent">Width and height</string>
+    <string name="fullscreen_video_scale_custom_target_ratio_16_10">16:10 area</string>
+    <string name="fullscreen_video_scale_custom_target_ratio_3_2">3:2 area</string>
     <string name="fullscreen_video_scale_default">Default</string>
+    <string name="fullscreen_video_scale_height">Custom video height</string>
+    <string name="fullscreen_video_scale_height_summary" formatted="false">How much of the gap between Default and Stretch the video grows in height. 0% keeps the Default height and 100% fills the screen height. Nothing is cropped or zoomed.</string>
     <string name="fullscreen_video_scale_stretch">Stretch (fill screen)</string>
+    <string name="fullscreen_video_scale_width">Custom video width</string>
+    <string name="fullscreen_video_scale_width_summary" formatted="false">How much of the gap between Default and Stretch the video grows in width. 0% keeps the Default width and 100% fills the screen width. Nothing is cropped or zoomed.</string>
     <string name="fullscreen_video_scale_zoom">Zoom (crop to fill)</string>
     <string name="gemini_api_key">Gemini API keys</string>
     <string name="gemini_api_key_summary">"Enter one Gemini API key per line. Get API keys at https://aistudio.google.com/apikey"</string>

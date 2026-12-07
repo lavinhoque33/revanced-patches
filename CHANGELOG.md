@@ -13,6 +13,8 @@
 * **YouTube – Return YouTube Dislike:** Counts update without reopening the video. An optional pill puts the count
   beside the dislike icon.
 * **YouTube – Channel search:** Search a channel's videos without leaving its page.
+* **YouTube – Fullscreen video scale:** **Custom** adjusts how much of the available width and height a video fills
+  independently, without cropping it. Your adjustments are saved. **16:10** and **3:2** presets are also available.
 
 * **YouTube – Comments and descriptions:** Hide GIFs, images, gift buttons and animations, and the Ask Gemini
   promotion independently.

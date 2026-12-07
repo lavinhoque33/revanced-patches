@@ -143,8 +143,35 @@ object FeedVideoActionsSettings : SettingsGroup(YouTubeSettingsStrings) {
                     Choice("DEFAULT", YouTubeSettingsStrings.fullscreenVideoScaleDefault),
                     Choice("STRETCH", YouTubeSettingsStrings.fullscreenVideoScaleStretch),
                     Choice("ZOOM", YouTubeSettingsStrings.fullscreenVideoScaleZoom),
+                    Choice("CUSTOM", YouTubeSettingsStrings.fullscreenVideoScaleCustom),
                 ),
             key = "morphe_fullscreen_video_scale",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
+    val fullscreenVideoScaleCustomTarget by
+        choice(
+            default = "PERCENT",
+            choices =
+                listOf(
+                    Choice("PERCENT", YouTubeSettingsStrings.fullscreenVideoScaleCustomTargetPercent),
+                    Choice("RATIO_16_10", YouTubeSettingsStrings.fullscreenVideoScaleCustomTargetRatio1610),
+                    Choice("RATIO_3_2", YouTubeSettingsStrings.fullscreenVideoScaleCustomTargetRatio32),
+                ),
+            key = "morphe_fullscreen_video_scale_custom_target",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
+    val fullscreenVideoScaleWidth by
+        number(
+            default = 0.0,
+            key = "morphe_fullscreen_video_scale_width",
+            slider = Slider(0.0, 100.0, 1.0, "%"),
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
+    val fullscreenVideoScaleHeight by
+        number(
+            default = 0.0,
+            key = "morphe_fullscreen_video_scale_height",
+            slider = Slider(0.0, 100.0, 1.0, "%"),
             takesEffect = TakesEffect.IMMEDIATELY,
         )
     val overlayButtonSpeedDialog by

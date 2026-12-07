@@ -212,6 +212,7 @@ private val buttonIcons = listOf(
     "revanced_copy_button",
     "revanced_copy_timestamp_button",
     "revanced_external_download_button",
+    "revanced_fullscreen_video_scale_custom",
     "revanced_fullscreen_video_scale_fit",
     "revanced_fullscreen_video_scale_stretch",
     "revanced_fullscreen_video_scale_zoom",

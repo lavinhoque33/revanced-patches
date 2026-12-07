@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.CaptionViewportPatch;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode;
 import app.morphe.extension.youtube.shared.PlayerControlButton;
@@ -29,6 +30,10 @@ public class FullscreenVideoScaleButton {
 
     @Nullable
     private static PlayerControlButton instance;
+
+    // The mode of the icon on the button, which can differ from the setting until the button is shown again.
+    @Nullable
+    private static VideoScaleMode shownMode;
 
     private static boolean isOverlayButtonEnabled() {
         if (!FeedVideoActionsSettings.fullscreenVideoScaleButton.getValue()) {
@@ -56,7 +61,7 @@ public class FullscreenVideoScaleButton {
                     view -> cycleScaleMode(),
                     null
             );
-            updateButtonIcon(SettingValues.enumValue(FeedVideoActionsSettings.fullscreenVideoScale, VideoScaleMode.class));
+            updateButtonIcon(FullscreenVideoScalePatch.scaleMode());
         } catch (Exception ex) {
             Logger.printException(() -> "initializeButton failure", ex);
         }
@@ -67,7 +72,10 @@ public class FullscreenVideoScaleButton {
      */
     @Export
     public static void setVisibilityNegatedImmediate() {
-        if (instance != null) instance.setVisibilityNegatedImmediate();
+        if (instance == null) return;
+
+        syncButtonIcon();
+        instance.setVisibilityNegatedImmediate();
     }
 
     /**
@@ -75,7 +83,10 @@ public class FullscreenVideoScaleButton {
      */
     @Export
     public static void setVisibilityImmediate(boolean visible) {
-        if (instance != null) instance.setVisibilityImmediate(visible);
+        if (instance == null) return;
+
+        syncButtonIcon();
+        instance.setVisibilityImmediate(visible);
     }
 
     /**
@@ -83,22 +94,48 @@ public class FullscreenVideoScaleButton {
      */
     @Export
     public static void setVisibility(boolean visible, boolean animated) {
-        if (instance != null) instance.setVisibility(visible, animated);
+        if (instance == null) return;
+
+        syncButtonIcon();
+        instance.setVisibility(visible, animated);
     }
 
     private static void cycleScaleMode() {
         try {
-            VideoScaleMode current = SettingValues.enumValue(FeedVideoActionsSettings.fullscreenVideoScale, VideoScaleMode.class);
-            VideoScaleMode next = switch (current) {
-                case DEFAULT -> VideoScaleMode.STRETCH;
-                case STRETCH -> VideoScaleMode.ZOOM;
-                case ZOOM -> VideoScaleMode.DEFAULT;
-            };
+            VideoScaleMode next = nextMode(
+                    FullscreenVideoScalePatch.scaleMode(),
+                    FullscreenVideoScalePatch.isCustomScaleConfigured()
+            );
+            // Only the mode is saved. The custom target and percentages stay for the next time Custom is reached.
             SettingValues.save(FeedVideoActionsSettings.fullscreenVideoScale, next);
             updateButtonIcon(next);
             FullscreenVideoScalePatch.applyScale();
+            CaptionViewportPatch.onPresentationChanged();
         } catch (Exception ex) {
             Logger.printException(() -> "cycleScaleMode failure", ex);
+        }
+    }
+
+    /**
+     * Default, Stretch and Zoom keep their order. Custom follows Zoom only once its shape or one of its percentages
+     * is set, so a button that was never set up for Custom cycles as before.
+     */
+    static VideoScaleMode nextMode(VideoScaleMode current, boolean customConfigured) {
+        return switch (current) {
+            case DEFAULT -> VideoScaleMode.STRETCH;
+            case STRETCH -> VideoScaleMode.ZOOM;
+            case ZOOM -> customConfigured ? VideoScaleMode.CUSTOM : VideoScaleMode.DEFAULT;
+            case CUSTOM -> VideoScaleMode.DEFAULT;
+        };
+    }
+
+    /**
+     * The mode can also be changed in the settings, so the icon follows it whenever the button is used.
+     */
+    private static void syncButtonIcon() {
+        final VideoScaleMode mode = FullscreenVideoScalePatch.scaleMode();
+        if (mode != shownMode) {
+            updateButtonIcon(mode);
         }
     }
 
@@ -112,6 +149,7 @@ public class FullscreenVideoScaleButton {
         ImageView imageView = button.imageView();
         if (imageView != null) {
             imageView.setImageResource(PlayerIcons.id(mode.iconBaseName));
+            shownMode = mode;
         }
     }
 }

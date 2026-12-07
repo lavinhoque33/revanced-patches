@@ -45,6 +45,9 @@ public final class RowAvailability {
             case "morphe_disable_icon_only_navigation_buttons" -> !GeneralNavigationBarSettings.hideNavigationBar.getValue();
             case "morphe_enhanced_ambient_mode" -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
             case "morphe_enhanced_ambient_mode_dim_duration" -> PlayerAmbientModeSettings.enhancedAmbientMode.getValue() && PlayerAmbientModeSettings.enhancedAmbientModeDimWhileScrolling.getValue();
+            case "morphe_fullscreen_video_scale_custom_target" -> customVideoScaleSelected();
+            case "morphe_fullscreen_video_scale_height", "morphe_fullscreen_video_scale_width" -> customVideoScaleSelected()
+                    && "PERCENT".equals(FeedVideoActionsSettings.fullscreenVideoScaleCustomTarget.getValue());
             case "morphe_hide_courses_menu" -> !ExploreMenuComponentsSettings.hideExploreButton.getValue();
             case "morphe_hide_fashion_menu" -> !ExploreMenuComponentsSettings.hideExploreButton.getValue();
             case "morphe_hide_gaming_menu" -> !ExploreMenuComponentsSettings.hideExploreButton.getValue();
@@ -264,5 +267,12 @@ public final class RowAvailability {
 
     private static MiniplayerType miniplayer() {
         return SettingValues.enumValue(PlayerMiniplayerSettings.miniplayerType, MiniplayerType.class);
+    }
+
+    /**
+     * The shape and size of the Custom fullscreen video scale only matter while that mode is selected.
+     */
+    private static boolean customVideoScaleSelected() {
+        return "CUSTOM".equals(FeedVideoActionsSettings.fullscreenVideoScale.getValue());
     }
 }

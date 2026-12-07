@@ -22,6 +22,7 @@ import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOrigi
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
 import app.morphe.extension.youtube.patches.queue.bindings.ThumbnailQueuePatch
 import app.morphe.extension.youtube.patches.utils.bindings.FeedVideoCards
+import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeDislikeVideoDetailsPatch
 import app.morphe.extension.youtube.patches.video.bindings.AdvancedVideoQualityMenuPatch
 import app.morphe.patches.shared.inMorpheOrder
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
@@ -50,6 +51,7 @@ private val morpheOrder = listOf(
     PlayerPatch.hideNativeBottomSheetHeader,
     AdvancedVideoQualityMenuPatch.openQualityMenuOfPlayer,
     ThumbnailQueuePatch.markCard,
+    ReturnYouTubeDislikeVideoDetailsPatch.addDislikesRow,
 )
 
 val elementProtoParserHookPatch = patch {

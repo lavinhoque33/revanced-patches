@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 // Modified by lavinhoque33, 2026-12-05.
 
 package app.morphe.extension.youtube.settings
@@ -109,6 +111,12 @@ object FeedSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "morphe_hide_live_streams",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+    val hidePremiumExclusiveVideos by toggle(
+        default = false, key = "morphe_hide_premium_exclusive_videos",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_hide_premium_exclusive_videos"),
+    )
+
     val hideMembersOnlyVideos by
         toggle(
             default = false,
@@ -300,6 +308,17 @@ object FeedSettings : SettingsGroup(YouTubeSettingsStrings) {
     val rydFeedLikeCount by toggle(default = false, key = "morphe_ryd_feed_like_count",
         icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
     )
+    val rydFeedCountsPosition by choice(
+        default = "ABOVE_DURATION", key = "morphe_ryd_feed_counts_position",
+        icon = PreferenceIcons.icon("morphe_ryd_feed_counts_position"),
+        choices = listOf(
+            Choice("ABOVE_DURATION", YouTubeSettingsStrings.morpheRydFeedCountsPositionEntry0),
+            Choice("NEXT_TO_VIEW_COUNT", YouTubeSettingsStrings.morpheRydFeedCountsPositionEntry1),
+            Choice("MIDDLE_RIGHT", YouTubeSettingsStrings.morpheRydFeedCountsPositionEntry2),
+            Choice("TOP_LEFT", YouTubeSettingsStrings.morpheRydFeedCountsPositionEntry3),
+        ),
+    )
+
     val rydFeedLikeRatio by toggle(default = false, key = "morphe_ryd_feed_like_ratio",
         icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
     )

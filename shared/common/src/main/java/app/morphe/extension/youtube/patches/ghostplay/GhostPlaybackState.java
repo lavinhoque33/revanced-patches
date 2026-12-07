@@ -28,8 +28,18 @@ final class GhostPlaybackState {
     private boolean optedOut;
 
     synchronized void request(String id, long now) {
+        request(id, now, LAUNCH_WINDOW_MS);
+    }
+
+    /** A link of another app can start the app first, so it may need a longer window than a launch from the app. */
+    synchronized void request(String id, long now, long windowMs) {
         pendingId = id;
-        pendingUntil = now + LAUNCH_WINDOW_MS;
+        pendingUntil = now + windowMs;
+    }
+
+    /** Forgets the pending launch of this video only, not the launch of another one. */
+    synchronized void cancel(String id) {
+        if (id.equals(pendingId)) pendingId = null;
     }
 
     synchronized boolean pendingMatches(String id, long now) {

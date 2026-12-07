@@ -16,6 +16,8 @@
 
 package app.morphe.extension.youtube.patches.general.offline;
 
+import app.morphe.extension.youtube.settings.GeneralOverrideButtonsSettings;
+
 import static app.morphe.extension.shared.utils.ResourceUtils.getString;
 import static app.morphe.extension.youtube.patches.general.offline.OfflineUi.getStringFormat;
 
@@ -75,6 +77,7 @@ import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.general.offline.OfflineDownloadTransfer.Endpoint;
 import app.morphe.extension.youtube.patches.general.offline.OfflineDownloadTransfer.ExpiredUrl;
 import app.morphe.extension.youtube.patches.general.offline.OfflineTransferControl.PermanentFailure;
+import app.morphe.extension.youtube.patches.utils.requests.MarkWatchedRequest;
 
 /**
  * Built-in downloader: format picker, chunked parallel download of the DASH (and for the 1080p
@@ -149,9 +152,16 @@ public final class OfflineDownloader {
         final boolean voiceOver;
         @Nullable
         final OfflinePlaylistSelection.Item item;
+        /**
+         * Adds the video to the watch history once its download is saved: {@link MarkWatchedRequest#prepareDownload}
+         * as it was when the download was queued, or null when "Mark downloads as watched" was off then. Turning
+         * the setting on later therefore never marks a download that was queued before.
+         */
+        @Nullable
+        final Runnable markWatched;
 
         Task(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream, OfflineSponsorBlock.Selection sponsor,
-             @Nullable String audioTrackId, boolean voiceOver) {
+             @Nullable String audioTrackId, boolean voiceOver, @Nullable Runnable markWatched) {
             this.key = OfflineVideo.keyOf(resolved.videoId(), stream.isAudioOnly());
             this.videoId = resolved.videoId();
             this.title = resolved.title();
@@ -165,10 +175,11 @@ public final class OfflineDownloader {
             this.audioTrackId = audioTrackId;
             this.voiceOver = voiceOver;
             this.item = null;
+            this.markWatched = markWatched;
         }
 
         /** A playlist entry. Stream urls expire, so the stream is chosen when the task starts. */
-        Task(OfflinePlaylistSelection.Item item, int index, Batch batch) {
+        Task(OfflinePlaylistSelection.Item item, int index, Batch batch, @Nullable Runnable markWatched) {
             this.item = item;
             this.key = item.key();
             this.videoId = item.videoId();
@@ -180,6 +191,7 @@ public final class OfflineDownloader {
             this.sponsor = batch.sponsor;
             this.audioTrackId = null;
             this.voiceOver = false;
+            this.markWatched = markWatched;
         }
 
         State getState() {
@@ -553,7 +565,7 @@ public final class OfflineDownloader {
                 if (!pending.isEmpty()) {
                     Batch batch = new Batch(playlistTitle, pending.size(), alreadyDownloaded, subtitles, sponsor);
                     for (OfflinePlaylistSelection.Item item : pending) {
-                        Task task = new Task(item, ++queued, batch);
+                        Task task = new Task(item, ++queued, batch, prepareWatchedMark(item.videoId()));
                         tasks.put(task.id, task);
                         task.future = queue.submit(() -> run(task));
                     }
@@ -624,7 +636,8 @@ public final class OfflineDownloader {
     private static void enqueue(OfflineFormats.Resolved resolved, OfflineFormats.Stream stream,
                                 OfflineSponsorBlock.Selection sponsor, @Nullable String audioTrackId,
                                 boolean voiceOver) {
-        Task task = new Task(resolved, stream, sponsor, audioTrackId, voiceOver);
+        Task task = new Task(resolved, stream, sponsor, audioTrackId, voiceOver,
+                prepareWatchedMark(resolved.videoId()));
         synchronized (tasks) {
             tasks.put(task.id, task);
             task.future = queue.submit(() -> run(task));
@@ -641,6 +654,27 @@ public final class OfflineDownloader {
         String track = ", audio track " + (task.audioTrackId == null ? "default" : task.audioTrackId);
         if (task.stream.isAudioOnly()) return track;
         return ", audio itag " + task.resolved.audioFor(task.stream, task.audioTrackId).itag() + track;
+    }
+
+    /**
+     * The request that adds a video to the watch history once its download is saved, for a download queued
+     * now. Null when "Mark downloads as watched" is off, which the task keeps for its whole life.
+     */
+    @Nullable
+    static Runnable prepareWatchedMark(String videoId) {
+        if (!markDownloadsAsWatched()) return null;
+
+        try {
+            return MarkWatchedRequest.prepareDownload(videoId);
+        } catch (Exception ex) {
+            Logger.printInfo(() -> "Could not prepare marking " + videoId + " as watched", ex);
+            return null;
+        }
+    }
+
+    private static boolean markDownloadsAsWatched() {
+        return GeneralOverrideButtonsSettings.inAppDownloader.getValue()
+                && GeneralOverrideButtonsSettings.markDownloadsAsWatched.getValue();
     }
 
     // endregion
@@ -820,9 +854,7 @@ public final class OfflineDownloader {
             task.transfer.seal(() -> task.state = task.stream.isAudioOnly() ? State.SAVING : State.MERGING);
             notifyChanged(true);
             for (HlsParts part : hls) joinFiles(task, part.pieces(), part.file());
-            saveDownload(context, task, files, sponsorResult, OfflineThumbnails::fetchOriginal);
-
-            task.succeeded = true;
+            saveCompletedDownload(context, task, files, sponsorResult, OfflineThumbnails::fetchOriginal);
             // A playlist reports once at its end instead of once per video.
             if (task.batch == null) {
                 OfflineNotifications.showDownloadFinished(context, task.key, task.title);
@@ -1418,6 +1450,36 @@ public final class OfflineDownloader {
         } catch (Throwable ex) {
             pending.abort();
             throw ex;
+        }
+    }
+
+    /**
+     * Saves a download, counts it as succeeded and then reports it to the watch history. A save that failed or
+     * was cancelled throws before the report. A copy that already existed never gets here, {@link #run}
+     * returns before the save.
+     */
+    static void saveCompletedDownload(Context context, Task task, File[] files,
+                                      @Nullable OfflineSponsorBlock.Result sponsorResult,
+                                      Function<String, OfflineThumbnails.Image> fetchOriginal) throws IOException {
+        saveDownload(context, task, files, sponsorResult, fetchOriginal);
+
+        task.succeeded = true;
+        markWatchedAfterSave(task);
+    }
+
+    /**
+     * Starts the request prepared at enqueue, if "Mark downloads as watched" is still on. The request runs
+     * in the background and decides for itself whether the watch history may be changed. Its failure is only
+     * logged, the download is already saved and stays a success.
+     */
+    private static void markWatchedAfterSave(Task task) {
+        final Runnable markWatched = task.markWatched;
+        if (markWatched == null || !markDownloadsAsWatched()) return;
+
+        try {
+            markWatched.run();
+        } catch (Exception ex) {
+            Logger.printInfo(() -> "Could not mark " + task.key + " as watched", ex);
         }
     }
 

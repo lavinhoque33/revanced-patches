@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
@@ -235,7 +237,6 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
 
         communityPosts = new StringFilterGroup(
                 null,
-                "communities_entrypoint.e",
                 "images_post_responsive",
                 "images_post_root",
                 "images_post_slim",

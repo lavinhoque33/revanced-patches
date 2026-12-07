@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Portions of this file are ported from Morphe:
  * Copyright 2026 Morphe.
@@ -311,6 +313,8 @@ val feedComponentsPatch = patch(HIDE_FEED_COMPONENTS.title) {
         addLithoFilter(FEED_VIDEO_VIEWS_FILTER_CLASS_DESCRIPTOR)
         addLithoFilter(KEYWORD_FILTER_CLASS_DESCRIPTOR)
         addLithoFilter(AISLIST_FILTER_CLASS_DESCRIPTOR)
+        addLithoFilter("$COMPONENTS_PATH/VideoDurationFilter;")
+        addLithoFilter("$COMPONENTS_PATH/PremiumExclusiveVideoFilter;")
 
         // region add settings
 

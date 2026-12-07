@@ -201,7 +201,7 @@ public class OfflineDownloadArtworkTest {
         var resolved = new OfflineFormats.Resolved(VIDEO_ID, 0, null, null, TITLE, "Fixture channel", "", 0,
                 host + LIBRARY, List.of(), audio, null, new OfflineCaptions.Catalog(List.of()), List.of());
         var sponsor = new OfflineSponsorBlock.Selection(false, List.of(), null);
-        var task = new OfflineDownloader.Task(resolved, audio, sponsor, null, false);
+        var task = new OfflineDownloader.Task(resolved, audio, sponsor, null, false, null);
         File source = temporary.newFile();
         Files.write(source.toPath(), MP4);
         OfflineDownloader.saveDownload(context, task, new File[]{source}, null,

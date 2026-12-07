@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 /*
  * Modified by lavinhoque33, 2026-12-05.
  * Copyright 2026 Morphe.
@@ -165,6 +167,13 @@ public final class CommentsFilter extends LazyBufferFilter {
                 "composer_timestamp_button"
         );
 
+        // The entry of the comments to the community page of the channel.
+        // It is not a community post, so the settings of the posts do not apply to it.
+        final StringFilterGroup visitTheCommunity = new StringFilterGroup(
+                PlayerCommentsSettings.hideCommentsVisitTheCommunitySection,
+                "communities_entrypoint.e"
+        );
+
         final StringFilterGroup liveChatMessages = new StringFilterGroup(
                 PlayerCommentsSettings.hideLiveChatMessages,
                 "live_chat_text_message",
@@ -218,7 +227,8 @@ public final class CommentsFilter extends LazyBufferFilter {
                 previewComment,
                 previewCommentText,
                 thanksButton,
-                timestampButton
+                timestampButton,
+                visitTheCommunity
         );
     }
 

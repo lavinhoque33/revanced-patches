@@ -1,3 +1,4 @@
+# Modified by lavinhoque33, 2026-12-04.
 morphe_ghost_play_screen_title	Ghost mode
 morphe_ghost_play_screen_summary	Block playback history updates while staying signed in
 morphe_ghost_play_cat_buttons_title	Buttons
@@ -7,7 +8,7 @@ morphe_ghost_play_cat_advanced_title	Advanced privacy
 morphe_ghost_play_enabled_title	Enable Ghost mode
 morphe_ghost_play_enabled_summary	Make Ghost mode available. You stay signed in for other actions
 morphe_ghost_play_mode_active_title	Ghost mode active
-morphe_ghost_play_mode_active_summary	Use Ghost mode for videos you watch in this session
+morphe_ghost_play_mode_active_summary	Use Ghost mode for videos you watch in this session. Searches are not saved to your account's search history
 morphe_ghost_play_persist_mode_title	Remember Ghost mode across restarts
 morphe_ghost_play_persist_mode_summary	Keep the session switch on when you reopen YouTube
 morphe_ghost_play_toolbar_button_title	Show Ghost mode in the toolbar
@@ -102,3 +103,12 @@ morphe_ghost_play_channels_recent_videos	Recent videos
 morphe_ghost_play_channels_recent_video_item	• %s
 morphe_ghost_play_channels_loading_details	Loading recent videos…
 morphe_ghost_play_channels_no_recent_videos	No recent videos found. Tap to retry
+morphe_ghost_play_external_links_entry_normal	Open normally
+morphe_ghost_play_external_links_open_ghost	Open in Ghost mode
+morphe_ghost_play_external_links_open_ghost_hint	Does not affect watch history or recommendations
+morphe_ghost_play_external_links_open_normally_hint	Saved to your watch history as usual
+morphe_ghost_play_external_links_remember	Remember my choice
+morphe_ghost_play_external_links_remembered_toast	Saved. You can change this in the Ghost mode settings
+morphe_ghost_play_external_links_no_details	Could not load the video details
+morphe_ghost_play_share_label	Open YouTube link
+morphe_ghost_play_share_no_link_toast	No YouTube link found in the shared text

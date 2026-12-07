@@ -166,7 +166,22 @@ internal fun enableRowsLikeRvx() {
         GeneralOverrideButtonsSettings.offlineThumbnailFolder,
         GeneralOverrideButtonsSettings.offlineFileNameVideoId,
         GeneralOverrideButtonsSettings.offlineSaveThumbnail,
+        GeneralOverrideButtonsSettings.markDownloadsAsWatched,
     ).forEach { enabledWhile(it, GeneralOverrideButtonsSettings.inAppDownloader) }
+    listOf(FeedVideoFilterSettings.hideVideosByDurationMinimum, FeedVideoFilterSettings.hideVideosByDurationMaximum)
+        .forEach { limit ->
+            onEnabled(limit) {
+                whenTrue(valueOf(FeedVideoFilterSettings.hideVideosByDurationHome)) { returnTrue() }
+                whenTrue(valueOf(FeedVideoFilterSettings.hideVideosByDurationSearch)) { returnTrue() }
+                whenTrue(valueOf(FeedVideoFilterSettings.hideVideosByDurationSubscriptions)) { returnTrue() }
+                returnFalse()
+            }
+        }
+    enabledWhile(FeedSettings.rydFeedCountsPosition, ReturnYouTubeDislikeSettings.rydEnabled)
+    onEnabled(FeedVideoActionsSettings.markAsWatchedFlyoutButton) {
+        whenEqual(valueOf(BaseAppSettings.watchHistoryType), string("BLOCK")) { returnFalse() }
+        returnTrue()
+    }
     enabledWhile(PlayerSeekbarSettings.replaceTimeStampAction, PlayerSeekbarSettings.appendTimeStampInformation)
     enabledWhile(BaseAppSettings.returnYoutubeUsernameDisplayFormat, BaseAppSettings.returnYoutubeUsernameEnabled)
     enabledWhile(BaseAppSettings.returnYoutubeUsernameYoutubeDataApiV3DeveloperKey, BaseAppSettings.returnYoutubeUsernameEnabled)

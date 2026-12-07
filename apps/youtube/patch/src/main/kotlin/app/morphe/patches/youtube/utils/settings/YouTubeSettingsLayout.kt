@@ -240,6 +240,11 @@ object YouTubeSettingsLayout {
             YouTubeSettingsStrings.sectionRevancedOfflineCategoryThumbnails,
             GeneralOverrideButtonsSettings.offlineSaveThumbnail,
         ),
+        section(
+            YouTubeSettingsPages.offlineDownloadOptions,
+            YouTubeSettingsStrings.sectionRevancedOfflineCategoryWatchHistory,
+            GeneralOverrideButtonsSettings.markDownloadsAsWatched,
+        ),
         stored(
             GeneralOverrideButtonsSettings.offlineLibrarySort,
             GeneralOverrideButtonsSettings.offlineAspectMode,
@@ -432,6 +437,15 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.communityPosts, YouTubeSettingsStrings.sectionRevancedPreferenceScreenCommunityPostsTitle, FeedCommunityPostsSettings.hideCommunityPostsChannel, FeedCommunityPostsSettings.hideCommunityPostsHomeRelatedVideos, FeedCommunityPostsSettings.hideCommunityPostsSubscriptions),
         section(YouTubeSettingsPages.videoFilter, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryKeywordFilter, FeedVideoFilterSettings.hideKeywordContentHome, FeedVideoFilterSettings.hideKeywordContentSearch, FeedVideoFilterSettings.hideKeywordContentSubscriptions, FeedVideoFilterSettings.hideKeywordContentComments, FeedVideoFilterSettings.hideKeywordContentPhrases, FeedVideoFilterSettings.hideKeywordContentUseAndOperator, FeedVideoFilterSettings.hideKeywordContentAbout, FeedVideoFilterSettings.hideKeywordContentAboutWholeWords),
         section(YouTubeSettingsPages.videoFilter, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryViewCountsFilter, AisListSettings.hideVideoByViewCountsHome, AisListSettings.hideVideoByViewCountsSearch, AisListSettings.hideVideoByViewCountsSubscriptions, AisListSettings.hideVideoViewCountsLessThan, AisListSettings.hideVideoViewCountsGreaterThan, AisListSettings.hideVideoViewCountsMultiplier, FeedVideoFilterSettings.hideVideoByViewCountsAbout),
+        section(
+            YouTubeSettingsPages.videoFilter, YouTubeSettingsStrings.sectionMorpheHideVideosByDurationCategoryTitle,
+            FeedVideoFilterSettings.hideVideosByDurationHome, FeedVideoFilterSettings.hideVideosByDurationSearch,
+            FeedVideoFilterSettings.hideVideosByDurationSubscriptions,
+            FeedVideoFilterSettings.hideVideosByDurationMinimum,
+            FeedVideoFilterSettings.hideVideosByDurationMaximum, FeedVideoFilterSettings.hideVideosByDurationAbout,
+        ),
+        section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+            FeedSettings.hidePremiumExclusiveVideos),
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, FeedSettings.hideAlbumCards, FeedSettings.hideFeedCaptionsButton, FeedSettings.hideFloatingButton, FeedSettings.hideImageShelf, FeedSettings.hideAutoDubbedLabel, FeedSettings.hideChannelButtons, FeedSettings.hideHypedLabel, FeedSettings.hideInviteToMessageCard, FeedSettings.hideChipsShelf, FeedSettings.hideExpandableShelf, FeedSettings.hideLatestPosts, FeedSettings.hideLatestVideosButton, FeedSettings.hideLiveStreams, FeedSettings.hideMembersOnlyVideos, FeedSettings.hideMixPlaylists, FeedSettings.hideMovieShelf, FeedSettings.hideNotifyMeButton, FeedSettings.hidePlayables, FeedSettings.hideFeedSearchBar, FeedSettings.hideShowMoreButton, FeedSettings.hideSubscribedChannelsBar, FeedSettings.hideSectionHeaderInFeed, FeedSettings.hideSurveys, FeedSettings.hideTicketShelf, FeedSettings.hideVideoRecommendationLabels),
     )
     val HIDE_FEED_FLYOUT_MENU: Array<SettingsSection> = arrayOf(
@@ -475,9 +489,12 @@ object YouTubeSettingsLayout {
     )
     val FEED_ENGAGEMENT = arrayOf(section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
         FeedSettings.rydFeedLikeCount, FeedSettings.rydFeedLikeRatio,
+        FeedSettings.rydFeedCountsPosition,
     ))
     val FEED_VIDEO_ACTIONS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, FeedVideoActionsSettings.feedLongPressMenu, FeedVideoActionsSettings.feedWatchLaterButton),
+        section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+            FeedVideoActionsSettings.markAsWatchedFlyoutButton),
     )
     val PLAYLIST_IMPROVEMENTS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, PlaylistsSettings.playlistWideDragHandles, PlaylistsSettings.playlistHideRemovalSnackbar),
@@ -599,6 +616,7 @@ object YouTubeSettingsLayout {
             PlayerCommentsSettings.hideCommentsTranslateButton,
             PlayerCommentsSettings.minimalCommentsButton,
             PlayerCommentsSettings.hideCommentsZeroState,
+            PlayerCommentsSettings.hideCommentsVisitTheCommunitySection,
             PlayerCommentsSettings.hideCommentsLiveChatScrollToBottomButton,
         ),
     )

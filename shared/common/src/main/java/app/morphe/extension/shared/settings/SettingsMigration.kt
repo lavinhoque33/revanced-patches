@@ -33,6 +33,8 @@ private const val MORPHE_SETTINGS = "revanced"
 /** The stage 0 build copied all raw values and only knew how to type its four sample switches. */
 private const val STAGE_ZERO_MOVED = "reseam_settings_moved"
 private const val MIGRATED_KEYS = "__rvx_morphe_migrated_keys"
+private const val VISIT_COMMUNITY = "morphe_hide_comments_visit_the_community_section"
+private const val VISIT_COMMUNITY_MIGRATED = "morphe_comments_visit_the_community_migrated"
 private const val PENDING_BACKUP = "__rvx_morphe_backup"
 
 private const val OPEN_SHORTS_IN_REGULAR_PLAYER = "revanced_open_shorts_in_regular_player"
@@ -85,7 +87,9 @@ private fun move(context: Context, music: Boolean, backup: JSONObject? = null): 
     val previousBackup = reseam.getString(PENDING_BACKUP, null)
     val source = morphe.all.toMutableMap()
     if (!music) readOldYouTubeStores(context, source)
-    if (source.isEmpty() && previousBackup == null && backup == null) return 0
+    if (source.isEmpty() && previousBackup == null && backup == null
+        && (music || reseam.getBoolean(VISIT_COMMUNITY_MIGRATED, false))
+    ) return 0
 
     val schema = readLegacyDestinationSchema(context, bundle, music)
     val pending = previousBackup?.let(::JSONObject) ?: JSONObject()
@@ -148,7 +152,28 @@ private fun move(context: Context, music: Boolean, backup: JSONObject? = null): 
         edit().putBoolean("morphe_playback_in_feeds_imported", true)
     }
     editor?.apply()
+    if (!music && VISIT_COMMUNITY in schema && !reseam.getBoolean(VISIT_COMMUNITY_MIGRATED, false)) {
+        migrateVisitTheCommunity(reseam, source, fromBackup)
+    }
     return restored
+}
+
+/** Previously this comments entry followed the community-post filter on the selected feed. */
+private fun migrateVisitTheCommunity(reseam: SharedPreferences, source: Stored, backup: Stored) {
+    val migrated = (backup[VISIT_COMMUNITY_MIGRATED] ?: source[VISIT_COMMUNITY_MIGRATED])
+        ?.toString()?.toBoolean() == true
+    val posts = app.morphe.extension.youtube.settings.FeedCommunityPostsSettings
+    val current = reseam.all
+    val home = (current[posts.hideCommunityPostsHomeRelatedVideos.key] as? Boolean)
+        ?: posts.hideCommunityPostsHomeRelatedVideos.default
+    val subscriptions = (current[posts.hideCommunityPostsSubscriptions.key] as? Boolean)
+        ?: posts.hideCommunityPostsSubscriptions.default
+    reseam.edit().apply {
+        if (!migrated && !current.containsKey(VISIT_COMMUNITY) && home && subscriptions) {
+            putBoolean(VISIT_COMMUNITY, true)
+        }
+        putBoolean(VISIT_COMMUNITY_MIGRATED, true)
+    }.apply()
 }
 
 private fun writeValue(editor: SharedPreferences.Editor, key: String, value: Any?) {

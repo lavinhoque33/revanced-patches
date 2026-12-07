@@ -13,6 +13,7 @@ import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.morpheOrderPatch
 import app.morphe.patches.youtube.general.downloads.videoFlyoutMenuHookPatch
 import app.morphe.patches.youtube.utils.commandrouter.commandRouterHookPatch
+import app.morphe.patches.youtube.utils.auth.authHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.feedcards.feedVideoCardsHookPatch
@@ -54,6 +55,7 @@ val feedVideoActionsPatch = patch(FEED_VIDEO_ACTIONS.title) {
     description(FEED_VIDEO_ACTIONS.summary)
     dependsOn(
         feedVideoActionsHookPatch,
+        authHookPatch,
         settingsPatch,
         // Finds the video id of the menu, to learn the description of the menu button.
         videoFlyoutMenuHookPatch,

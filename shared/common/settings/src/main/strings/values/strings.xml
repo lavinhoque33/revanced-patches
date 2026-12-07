@@ -114,6 +114,7 @@
     <string name="disable_drc_audio_summary_on">"DRC (Dynamic Range Compression) audio is disabled"</string>
     <string name="disable_quic_protocol">Disable QUIC protocol</string>
     <string name="disable_quic_protocol_summary">"Disables CronetEngine's QUIC protocol"</string>
+    <string name="disabled_feature_flags">Blocked feature flags</string>
     <string name="enable_comments_scroll_top">Enable scroll to top in comments</string>
     <string name="enable_comments_scroll_top_summary">"Clicking on the comment panel title ('Comments') scrolls to the top
 
@@ -124,10 +125,12 @@ Limitations: Does not apply to comment replies"</string>
     <string name="enable_opus_codec_summary">Enables the OPUS codec if the player response includes it</string>
     <string name="expand_livestream_dvr_duration">Expand livestream DVR duration</string>
     <string name="expand_livestream_dvr_duration_summary">Allows you to rewind live broadcasts up to 7 days into the past</string>
+    <string name="feature_flags_bisect">Feature flags binary search</string>
     <string name="force_original_audio">Force original audio language</string>
     <string name="force_original_audio_summary">Always plays the video\'s original audio track instead of a dubbed version</string>
     <string name="force_original_audio_summary_off">"Using default audio"</string>
     <string name="force_original_audio_summary_on">"Using original audio language"</string>
+    <string name="forced_feature_flags">Forced feature flags</string>
     <string name="glass_menus">Enable glass menus</string>
     <string name="glass_menus_blur">Blur</string>
     <string name="glass_menus_blur_summary">How much the content behind the menu is blurred</string>

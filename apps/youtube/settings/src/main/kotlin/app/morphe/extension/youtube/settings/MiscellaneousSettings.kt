@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -69,6 +71,7 @@ object MiscellaneousSettings : SettingsGroup(YouTubeSettingsStrings) {
     val watchHistoryManagement by action(key = "revanced_watch_history_management")
     val debugExportLogsToFile by action(key = "revanced_debug_export_logs_to_file")
     val debugSavedPushNotifications by action(key = "morphe_debug_saved_push_notifications")
+    val debugFeatureFlagsManager by action(key = "morphe_debug_feature_flags_manager")
     val watchHistoryAbout by note(key = "revanced_watch_history_about")
     val appName by note(key = "revanced_app_name")
     val appVersion by note(key = "revanced_app_version")

@@ -333,7 +333,7 @@
     <string name="player_icon_style_title">Player icon style</string>
     <string name="player_icon_style_description">Adds an option to change the style of the player button icons.</string>
     <string name="player_icon_style_custom_icons">Custom icons</string>
-    <string name="player_icon_style_custom_icons_description">Select a folder containing vector XML files, white square PNG files, or a ZIP of either. Name files after the player icons they replace. Missing variants keep their automatic style.</string>
+    <string name="player_icon_style_custom_icons_description">Select a ZIP file, or a folder containing vector XML files, white square PNG files, or ZIPs of either. Name files after the player icons they replace. Missing variants keep their automatic style.</string>
     <string name="visual_preferences_icons_stock_glyphs">Use matching YouTube icons</string>
     <string name="hide_status_bar">Hide status bar</string>
     <string name="hide_status_bar_description">Adds an option to hide the system status bar. Swipe down from the top edge to show it for a moment.</string>

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.shared.settings
 
 import app.reseam.patch.settings.Choice
@@ -163,6 +165,10 @@ object YouTubeSharedSettings : SettingsGroup(SharedSettingsStrings) {
             key = "morphe_spoof_video_streams_clent_id",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+    val disabledFeatureFlags by text(default = "", key = "morphe_disabled_feature_flags")
+    val forcedFeatureFlags by text(default = "", key = "morphe_forced_feature_flags")
+    val featureFlagsBisect by
+        text(default = "", key = "morphe_feature_flags_bisect", takesEffect = TakesEffect.IMMEDIATELY)
     val potokenProvider by
         toggle(
             default = false,

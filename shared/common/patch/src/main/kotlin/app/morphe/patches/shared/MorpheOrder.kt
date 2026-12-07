@@ -25,6 +25,7 @@ import app.morphe.extension.music.patches.utils.bindings.DrawableColorPatch as M
 import app.morphe.extension.music.patches.utils.bindings.InitializationPatch
 import app.morphe.extension.shared.patches.bindings.AutoCaptionsPatch
 import app.morphe.extension.shared.patches.bindings.CustomBrandingPatch
+import app.morphe.extension.shared.patches.bindings.EnableDebuggingPatch
 import app.morphe.extension.shared.patches.bindings.GmsCoreSupport
 import app.morphe.extension.shared.patches.bindings.PatchesUpdateNoticePatch
 import app.morphe.extension.youtube.ambientlight.bindings.AmbientLightController
@@ -81,6 +82,7 @@ private class PlacedHook(val method: String, val hook: ExtMethod, val prepends: 
 private val placedHooks = RunList<PlacedHook>()
 
 private val placedOrder = listOf(
+    EnableDebuggingPatch.onMainActivityCreated,
     ThemePatch.setActivityTheme,
     ReloadVideoPatch.setMainActivity,
     OpenChannelOfLiveAvatarPatch.setMainActivity,

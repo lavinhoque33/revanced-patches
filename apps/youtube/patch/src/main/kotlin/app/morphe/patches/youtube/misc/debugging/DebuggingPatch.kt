@@ -1,5 +1,9 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.patches.youtube.misc.debugging
 
+import app.morphe.extension.shared.patches.bindings.EnableDebuggingPatch
+import app.morphe.extension.shared.settings.preference.bindings.FeatureFlagsManagerDialog
 import app.morphe.extension.shared.settings.preference.bindings.LogBufferManager
 import app.morphe.extension.youtube.patches.bindings.SavePushNotificationsPatch
 import app.morphe.extension.youtube.patches.misc.bindings.DebuggingPatch
@@ -10,6 +14,9 @@ import app.morphe.patches.shared.WATCH_NEXT_RESPONSE_PROCESSING_DELAY_STRING
 import app.morphe.patches.shared.fieldFromToString
 import app.morphe.patches.shared.playbackStartParametersConstructorFingerprint
 import app.morphe.patches.shared.playbackStartParametersToStringFingerprint
+import app.morphe.patches.shared.copyResources
+import app.morphe.patches.shared.mainactivity.injectOnCreateMethodCall
+import app.morphe.patches.shared.morpheOrderPatch
 import app.morphe.patches.youtube.shared.PushNotificationReceivedFingerprint
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.patch.PatchList.ENABLE_DEBUG_LOGGING
@@ -28,6 +35,14 @@ import app.reseam.patch.settings.onAction
 
 private val rows = SettingsRows()
 
+private val FEATURE_FLAGS_MANAGER_DRAWABLES = arrayOf(
+    "morphe_settings_select_all.xml",
+    "morphe_settings_deselect_all.xml",
+    "morphe_settings_copy_all.xml",
+    "morphe_settings_import_export.xml",
+    "morphe_settings_bisect.xml",
+)
+
 @Suppress("unused")
 val debuggingPatch = patch(ENABLE_DEBUG_LOGGING.title) {
     description(ENABLE_DEBUG_LOGGING.summary)
@@ -37,6 +52,7 @@ val debuggingPatch = patch(ENABLE_DEBUG_LOGGING.title) {
         settingsPatch,
         webViewPatch,
         versionCheckPatch,
+        morpheOrderPatch,
     )
 
     settings(youtubeSettings) { rows.sections() }
@@ -75,6 +91,19 @@ val debuggingPatch = patch(ENABLE_DEBUG_LOGGING.title) {
             }
 
             settingArray += "SETTINGS: WATCH_NEXT_PROCESSING_DELAY"
+        }
+
+        // The manager needs the startup hook, and flags it can read.
+        val startupHookInstalled = runCatching { injectOnCreateMethodCall(EnableDebuggingPatch.onMainActivityCreated) }
+            .onFailure {
+                log.warn("Feature flags: skipping manager without a startup confirmation hook: ${it.message}")
+            }
+            .isSuccess
+
+        if (startupHookInstalled && hookFeatureFlags()) {
+            resources.copyResources("youtube/settings", "drawable", *FEATURE_FLAGS_MANAGER_DRAWABLES)
+            onAction(MiscellaneousSettings.debugFeatureFlagsManager) { FeatureFlagsManagerDialog.show(activity) }
+            settingArray += "SETTINGS: FEATURE_FLAGS_MANAGER"
         }
 
         // region add settings

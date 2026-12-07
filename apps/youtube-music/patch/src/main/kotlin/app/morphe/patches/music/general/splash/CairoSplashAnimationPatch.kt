@@ -18,6 +18,9 @@ import app.reseam.patch.dex.Opcode
 import app.reseam.patch.patch
 import app.reseam.patch.point
 
+// The patch's name as users read it; a StringRef prints its key when interpolated into a log line.
+private const val PATCH_NAME = "Disable Cairo splash animation"
+
 private val rows = SettingsRows()
 
 private val SKIPPED_PATH_MOVES = arrayOf(
@@ -41,7 +44,7 @@ val cairoSplashAnimationPatch = patch(DISABLE_CAIRO_SPLASH_ANIMATION.title) {
 
     execute {
         if (!is_7_16_or_greater) {
-            log.warn("\"${DISABLE_CAIRO_SPLASH_ANIMATION.title}\" is not supported in this version. Use YouTube Music 7.16.53 or later.")
+            log.warn("\"$PATCH_NAME\" is not supported in this version. Use YouTube Music 7.16.53 or later.")
             return@execute
         }
 

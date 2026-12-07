@@ -168,6 +168,20 @@
   longer offer 4320p. The start page list is in the same order as Morphe's.
 * **YouTube – Defaults:** **Hide handle** and **Search comments** are off by default. The glass navigation bar opacity
   defaults to 50% and its bottom spacing to 10 dp, as in Morphe. Settings you changed keep their value.
+* **YouTube and YouTube Music – External downloader:** The downloader you picked carries over when you import
+  settings or update from the preview, and the pickers show the same icons as in Morphe.
+* **YouTube – Seekbar:** The file name of your custom seekbar thumb carries over, and **Choose seekbar thumb** has its
+  icon back.
+* **YouTube – Ghost mode:** **Local Ghost history limit** offers 100, 500, 2,000 or Unlimited again, as in Morphe.
+  An Unlimited history carries over and is never trimmed.
+* **YouTube – Debugging:** **Export logs to file** has its icon back.
+* **YouTube and YouTube Music – Patches update notice:** **Check now** says so when it cannot check for updates.
+  The automatic check stays silent.
+* **YouTube Music – Start page:** The start page list is in the same order as Morphe's on every version.
+* **YouTube Music – Android Auto:** Before YouTube Music 9.15, **Android Auto** no longer bypasses the certificate
+  check by itself. **Certificate spoof** does, as in Morphe, and is selected by default.
+* **YouTube and YouTube Music – Patch options:** **Use stock downloaded-playlist command builder**, **Apply to all**
+  and **Icon style** are required options, and the Material You theme colors are named as in Morphe.
 
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 

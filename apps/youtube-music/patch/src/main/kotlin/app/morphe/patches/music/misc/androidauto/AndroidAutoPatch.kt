@@ -13,7 +13,7 @@ import app.morphe.extension.music.settings.MiscellaneousSettings
 import app.morphe.patches.music.MusicPatchStrings
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
-import app.morphe.patches.music.utils.fix.androidauto.androidAutoCertificatePredicatePatch
+import app.morphe.patches.music.utils.fix.androidauto.bypassCertificateCheck
 import app.morphe.patches.music.utils.patch.PatchList.DOWNLOADS
 import app.morphe.patches.music.utils.playservice.is_9_15_or_greater
 import app.morphe.patches.music.utils.playservice.is_9_20_or_greater
@@ -76,17 +76,19 @@ private const val MAP = "Ljava/util/Map;"
 val androidAutoPatch = patch(MusicPatchStrings.androidAuto) {
     description(MusicPatchStrings.androidAutoDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
-    dependsOn(androidAutoCertificatePredicatePatch, sharedExtensionPatch, versionCheckPatch, musicSettings)
+    dependsOn(sharedExtensionPatch, versionCheckPatch, musicSettings)
     val stockBuilder = boolOption("useStockDownloadedPlaylistBuilder",
         title = MusicPatchStrings.androidAutoUseStockDownloadedPlaylistBuilder,
         description = MusicPatchStrings.androidAutoUseStockDownloadedPlaylistBuilderDescription,
-        default = false)
+        default = false,
+        required = true)
 
     execute {
         if (!is_9_15_or_greater) {
             log.warn("Android Auto requires YouTube Music 9.15 or newer. Skipping full Android Auto.")
             return@execute
         }
+        bypassCertificateCheck()
         val installBrowser = prepareBrowser()
         val phone = preparePhoneBrowse()
         val installSearch = prepareSearch()

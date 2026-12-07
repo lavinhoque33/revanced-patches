@@ -92,6 +92,7 @@ val visualPreferencesIconsPatch = patch(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUS
         default = true,
         title = MusicPatchStrings.visualPreferencesIconsApplyToAll,
         description = MusicPatchStrings.visualPreferencesIconsApplyToAllDescription,
+        required = true,
     )
     val iconStyle = stringOption(
         key = "iconStyle",
@@ -104,6 +105,7 @@ val visualPreferencesIconsPatch = patch(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUS
         title = MusicPatchStrings.visualPreferencesIconsStyle,
         description = MusicPatchStrings.visualPreferencesIconsStyleDescription,
         allowCustom = false,
+        required = true,
     )
 
     execute {

@@ -60,10 +60,10 @@
     <string name="dark_theme_dark_theme_color_dark_red">Dark Red</string>
     <string name="dark_theme_dark_theme_color_dark_yellow">Dark Yellow</string>
     <string name="dark_theme_dark_theme_color_description">Static system splash color for the in-app Custom dark theme. Can be a hex color (#AARRGGBB) or a color resource reference</string>
-    <string name="dark_theme_dark_theme_color_material_you_neutral">Material You (Neutral)</string>
-    <string name="dark_theme_dark_theme_color_material_you_primary">Material You - Primary</string>
-    <string name="dark_theme_dark_theme_color_material_you_secondary">Material You - Secondary</string>
-    <string name="dark_theme_dark_theme_color_material_you_tertiary">Material You - Tertiary</string>
+    <string name="dark_theme_dark_theme_color_material_you_neutral">Material You Neutral</string>
+    <string name="dark_theme_dark_theme_color_material_you_primary">Material You Primary</string>
+    <string name="dark_theme_dark_theme_color_material_you_secondary">Material You Secondary</string>
+    <string name="dark_theme_dark_theme_color_material_you_tertiary">Material You Tertiary</string>
     <string name="dark_theme_dark_theme_color_modern_youtube">Modern Youtube</string>
     <string name="dark_theme_dark_theme_color_stock">Stock</string>
     <string name="dark_theme_description">Changes the app\'s dark theme to the values specified in patch options</string>

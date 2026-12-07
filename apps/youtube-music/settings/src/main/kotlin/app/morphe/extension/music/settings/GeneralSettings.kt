@@ -56,18 +56,18 @@ object GeneralSettings : SettingsGroup(MusicSettingsStrings) {
                 listOf(
                     Choice("DEFAULT", MusicSettingsStrings.changeStartPageDefault),
                     Choice("CHARTS", MusicSettingsStrings.changeStartPageCharts),
-                    Choice("EXPLORE", MusicSettingsStrings.changeStartPageExplore),
-                    Choice("HISTORY", MusicSettingsStrings.changeStartPageHistory),
-                    Choice("LIBRARY", MusicSettingsStrings.changeStartPageLibrary),
-                    Choice("PODCASTS", MusicSettingsStrings.changeStartPagePodcasts),
-                    Choice("SAMPLES", MusicSettingsStrings.changeStartPageSamples),
-                    Choice("SUBSCRIPTIONS", MusicSettingsStrings.changeStartPageSubscriptions),
                     Choice(
                         "EPISODES_FOR_LATER",
                         MusicSettingsStrings.changeStartPageEpisodesForLater,
                     ),
+                    Choice("EXPLORE", MusicSettingsStrings.changeStartPageExplore),
+                    Choice("HISTORY", MusicSettingsStrings.changeStartPageHistory),
+                    Choice("LIBRARY", MusicSettingsStrings.changeStartPageLibrary),
                     Choice("LIKED_MUSIC", MusicSettingsStrings.changeStartPageLikedMusic),
+                    Choice("PODCASTS", MusicSettingsStrings.changeStartPagePodcasts),
+                    Choice("SAMPLES", MusicSettingsStrings.changeStartPageSamples),
                     Choice("SEARCH", MusicSettingsStrings.changeStartPageSearch),
+                    Choice("SUBSCRIPTIONS", MusicSettingsStrings.changeStartPageSubscriptions),
                 ),
         )
     val disableCairoSplashAnimation by

@@ -137,23 +137,68 @@ public class StagedSettingsMigrationTest {
         String active = "morphe_ghost_play_mode_active";
         String persist = "morphe_ghost_play_persist_mode";
         String limit = "morphe_ghost_play_history_limit";
-        var history = new org.json.JSONObject(number(limit));
-        history.getJSONObject("slider").put("min", 50).put("max", 5000);
         var build = build(new org.json.JSONArray().put(new org.json.JSONObject(toggle(active))),
-                toggle(enabled), toggle(persist), history.toString());
+                toggle(enabled), toggle(persist), choice(limit, "100", "500", "2000", "0"));
         oldStore.edit().putBoolean(enabled, true).putBoolean(active, true).putBoolean(persist, true)
-                .putInt(limit, 725).apply();
+                .putInt(limit, 0).apply();
 
         SettingsMigration.moveMorpheYouTubeSettings(build);
 
         assertTrue(newStore.getBoolean(enabled, false));
         assertTrue(newStore.getBoolean(active, false));
         assertTrue(newStore.getBoolean(persist, false));
-        assertEquals("725", newStore.getString(limit, null));
-        newStore.edit().putBoolean(active, false).putString(limit, "900").apply();
+        assertEquals("0", newStore.getString(limit, null));
+        newStore.edit().putBoolean(active, false).putString(limit, "2000").apply();
         SettingsMigration.moveMorpheYouTubeSettings(build);
         assertFalse(newStore.getBoolean(active, true));
-        assertEquals("900", newStore.getString(limit, null));
+        assertEquals("2000", newStore.getString(limit, null));
+    }
+
+    @Test
+    public void backupKeepsMorpheHistoryLimitsAndDropsOnesTheListNoLongerOffers() throws Exception {
+        String limit = "morphe_ghost_play_history_limit";
+        var build = build(choice(limit, "100", "500", "2000", "0"));
+
+        assertEquals(1, SettingsMigration.importMorpheBackup(
+                build, false, new org.json.JSONObject().put("ghost_play_history_limit", 0)));
+        assertEquals("0", newStore.getString(limit, null));
+
+        newStore.edit().remove(limit).apply();
+        assertEquals(0, SettingsMigration.importMorpheBackup(
+                build, false, new org.json.JSONObject().put("ghost_play_history_limit", 725)));
+        assertFalse(newStore.contains(limit));
+    }
+
+    @Test
+    public void firstLaunchKeepsTheDownloaderPackageNamesAndSeekbarThumbFileFromMorphe() throws Exception {
+        String playlist = "revanced_external_downloader_package_name_playlist";
+        String video = "revanced_external_downloader_package_name_video";
+        String longPress = "revanced_external_downloader_package_name_video_long_press";
+        String thumb = "morphe_custom_seekbar_thumb_file";
+        var stored = new org.json.JSONArray();
+        for (String key : new String[] {playlist, video, longPress, thumb}) {
+            stored.put(new org.json.JSONObject(setting("text", key)));
+        }
+        oldStore.edit().putString(playlist, "org.schabi.newpipe").putString(video, "com.example.video")
+                .putString(longPress, "com.example.longpress").putString(thumb, "thumb.png").apply();
+
+        SettingsMigration.moveMorpheYouTubeSettings(build(stored));
+
+        assertEquals("org.schabi.newpipe", newStore.getString(playlist, null));
+        assertEquals("com.example.video", newStore.getString(video, null));
+        assertEquals("com.example.longpress", newStore.getString(longPress, null));
+        assertEquals("thumb.png", newStore.getString(thumb, null));
+    }
+
+    @Test
+    public void firstLaunchKeepsTheMusicDownloaderPackageNameFromMorphe() throws Exception {
+        String key = "revanced_external_downloader_package_name";
+        oldStore.edit().putString(key, "org.schabi.newpipe").apply();
+
+        SettingsMigration.moveMorpheMusicSettings(
+                build(new org.json.JSONArray().put(new org.json.JSONObject(setting("text", key)))));
+
+        assertEquals("org.schabi.newpipe", newStore.getString(key, null));
     }
 
     @Test

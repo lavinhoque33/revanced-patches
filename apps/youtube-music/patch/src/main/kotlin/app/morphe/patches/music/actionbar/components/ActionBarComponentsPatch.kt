@@ -45,6 +45,7 @@ package app.morphe.patches.music.actionbar.components
 
 import app.morphe.extension.music.patches.actionbar.bindings.ActionBarPatch
 import app.morphe.extension.music.patches.components.bindings.ActionButtonsFilter
+import app.morphe.extension.music.settings.MiscellaneousSettings
 import app.morphe.patches.music.utils.ACTION_BAR_POSITION_FEATURE_FLAG
 import app.morphe.patches.music.utils.actionBarPositionFeatureFlagFingerprint
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
@@ -213,6 +214,7 @@ val actionBarComponentsPatch = patch(HIDE_ACTION_BAR_COMPONENTS.title) {
         }
         rows.addSwitchPreference(CategoryType.MISC, "revanced_external_downloader_action")
         rows.add(CategoryType.MISC, "revanced_external_downloader_package_name_dialog")
+        rows.store(MiscellaneousSettings.externalDownloaderPackageName)
         rows.addSwitchPreference(CategoryType.ACTION_BAR, "revanced_replace_action_button_like")
         rows.addSwitchPreference(CategoryType.ACTION_BAR, "revanced_replace_action_button_like_type")
 

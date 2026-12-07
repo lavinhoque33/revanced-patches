@@ -6,11 +6,9 @@ package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
 import app.reseam.patch.settings.SettingsGroup
-import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.TakesEffect
 import app.reseam.patch.settings.action
 import app.reseam.patch.settings.choice
-import app.reseam.patch.settings.number
 import app.reseam.patch.settings.toggle
 
 object GhostSettings : SettingsGroup(YouTubeSettingsStrings) {
@@ -88,10 +86,16 @@ object GhostSettings : SettingsGroup(YouTubeSettingsStrings) {
         takesEffect = TakesEffect.IMMEDIATELY,
         icon = PreferenceIcons.icon("history_key"),
     )
-    val ghostPlayHistoryLimit by number(
-        default = 500.0, key = "morphe_ghost_play_history_limit",
-        slider = Slider(50.0, 5000.0, 1.0), takesEffect = TakesEffect.IMMEDIATELY,
+    val ghostPlayHistoryLimit by choice(
+        default = "500", key = "morphe_ghost_play_history_limit",
+        takesEffect = TakesEffect.IMMEDIATELY,
         icon = PreferenceIcons.icon("history_key"),
+        choices = listOf(
+            Choice("100", YouTubeSettingsStrings.ghostPlayHistoryLimit100),
+            Choice("500", YouTubeSettingsStrings.ghostPlayHistoryLimit500),
+            Choice("2000", YouTubeSettingsStrings.ghostPlayHistoryLimit2000),
+            Choice("0", YouTubeSettingsStrings.ghostPlayHistoryLimitUnlimited),
+        ),
     )
     val ghostPlayChannelsManager by action(
         key = "morphe_ghost_play_channels_manager", icon = PreferenceIcons.icon("account_switcher_key"),

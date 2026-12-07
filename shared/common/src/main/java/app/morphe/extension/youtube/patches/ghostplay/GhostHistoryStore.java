@@ -125,7 +125,7 @@ public final class GhostHistoryStore {
                 System.currentTimeMillis()
         ));
 
-        trimToLimit(entries, GhostSettings.ghostPlayHistoryLimit.getValue().intValue());
+        trimToLimit(entries, Integer.parseInt(GhostSettings.ghostPlayHistoryLimit.getValue()));
         save(entries);
     }
 

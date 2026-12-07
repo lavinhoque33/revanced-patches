@@ -82,15 +82,26 @@ public final class PatchesUpdateNoticePatch {
                     if (active == null || active.isFinishing() || active.isDestroyed()) return;
                     if (!manual && (!channel.equals(PatchesUpdateSettings.patchesUpdateNotice.getValue())
                             || skippedVersions().contains("\n" + release.version + "\n"))) return;
-                    showDialog(active, installed, release.version, notes);
+
+                    try {
+                        showDialog(active, installed, release.version, notes);
+                    } catch (Exception exception) {
+                        reportFailure(manual, exception);
+                    }
                 });
-            } catch (IOException | IllegalStateException exception) {
+            } catch (Exception exception) {
                 // Missing connectivity, an unpublished index or invalid JSON must not interrupt startup.
-                Logger.printDebug(() -> "Patches update check failed: " + exception);
+                reportFailure(manual, exception);
             } finally {
                 CHECKING.set(false);
             }
         });
+    }
+
+    /** Only a manual Check now tells the user that it failed; the automatic check stays silent. */
+    private static void reportFailure(boolean manual, Exception exception) {
+        Logger.printDebug(() -> "Patches update check failed: " + exception);
+        if (manual) Utils.showToastShort(text("error"));
     }
 
     private static long lastCheck() {

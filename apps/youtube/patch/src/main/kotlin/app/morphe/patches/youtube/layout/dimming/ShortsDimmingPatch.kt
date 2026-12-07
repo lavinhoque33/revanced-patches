@@ -34,6 +34,8 @@ import app.reseam.patch.points
 import app.reseam.patch.resourceRef
 import app.reseam.patch.types.MethodRef
 
+// The patch's name as users read it; a StringRef prints its key when interpolated into a log line.
+private const val PATCH_NAME = "Hide Shorts dimming"
 private const val SCRIM_VIEW = "app.morphe.extension.youtube.patches.shorts.ShortsScrimView"
 private const val SCRIM_DESCRIPTOR = "Lapp/morphe/extension/youtube/patches/shorts/ShortsScrimView;"
 private const val VIEW = "Landroid/view/View;"
@@ -174,12 +176,12 @@ internal val shortsDimmingPatch = patch {
             findProgrammaticScrim(getResourceId(ResourceType.ID, BOTTOM_SCRIM))
         } else null
         if (is_21_39_or_greater && programmaticScrim == null) {
-            log.warn("\"${HIDE_SHORTS_DIMMING.title}\" cannot find the Shorts bottom scrim constructor.")
+            log.warn("\"$PATCH_NAME\" cannot find the Shorts bottom scrim constructor.")
             return@execute
         }
 
         if (!hasScrimLayouts()) {
-            log.warn("\"${HIDE_SHORTS_DIMMING.title}\" cannot find all of the Shorts scrim layouts.")
+            log.warn("\"$PATCH_NAME\" cannot find all of the Shorts scrim layouts.")
             return@execute
         }
 

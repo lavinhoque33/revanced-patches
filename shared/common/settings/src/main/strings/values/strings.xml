@@ -20,6 +20,7 @@
     <string name="revanced_patches_update_skip">Skip this version</string>
     <string name="revanced_patches_update_checking">Checking for patches updates…</string>
     <string name="revanced_patches_update_current">Your patches are up to date for this channel.</string>
+    <string name="revanced_patches_update_error">Could not check for patches updates. Try again later.</string>
     <string name="revanced_patches_update_no_manager">Open your Reseam-compatible manager to update the patches.</string>
     <string name="rvx_settings_section_content">Content</string>
     <string name="rvx_settings_section_playback">Playback</string>

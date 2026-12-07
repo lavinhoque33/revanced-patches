@@ -730,6 +730,8 @@ The device evidence is in `work/reseam/stage6/device-production-int26-moto/summa
   TV SABR, TV Simply and visionOS 1.02 all fail. The app's own Onesie request breaks with `ERR_QUIC_PROTOCOL_ERROR`,
   or `ERR_INCOMPLETE_CHUNKED_ENCODING` with QUIC disabled, and signed-in playback works.
   Receipts: `work/reseam/stage6/device-int27-incognito-watch/` and `work/reseam/stage6/device-incognito-quic/`.
+  A production-fork control (`fork/rvx-latest` `49d03a6d2`, `7627c7e1…`) fails the same way, so this is a
+  GmsCore incognito defect, not a Reseam regression (`work/reseam/stage6/device-prod-incognito/`).
 - `:shared:common:test` used to fail on `ThemeColorListPreferenceTest > arbitraryColorsAreOfferedOnAndroid11`:
   Robolectric (`ShadowArscApkAssets9`) ran out of memory late in the full run, under Gradle's 512 MB default
   heap. It failed the same way on a clean `303b84cc3`; the `int26` build had only reused a cached result.
@@ -752,20 +754,36 @@ its existing key and default.
 
 ### Host verification
 
-The focused run passed 276 tests, including 108 Android Auto tests. On Music 9.40.51 ARM64 the
-Auto-only mount and the combined Auto + Downloads mount both applied without failures. The combined
-mount retained the stock manifest byte for byte. It added no stock media or car classes and no
-duplicate RVX runtime classes. The Moto install also applied GmsCore support, under the dedicated
-test package `com.lavinhoque33.rvx.resume`; `apksigner` verified both artifacts.
+The focused run passed 276 tests, including 108 Android Auto tests. The signed `int12` bundle passed
+all 48 Music cases: install and mount for each target, with Android Auto plus Downloads, Android Auto
+alone, and Downloads alone. No patch failed and all 24 mount manifests matched stock byte for byte.
 
-| 9.40.51 ARM64 pilot | SHA-256 |
+| Music version | ABI | Android Auto result when selected |
+| --- | --- | --- |
+| 9.15.51 | x86_64 | Full Android Auto |
+| 9.40.51 | x86_64, ARM64 | Full Android Auto |
+| 9.45.51 (forced, experimental) | ARM64 | Full Android Auto |
+| 8.12.54, 8.28.54, 8.30.54 | x86_64 | Certificate predicate only; full Android Auto skipped |
+| 6.20.51 (forced) | ARM64 | Certificate predicate only; full Android Auto skipped |
+
+The APK checks found the handset switch only when both patches were selected on a full Android Auto
+target. It is on by default and changes take effect without restarting. The full Android Auto mounts
+with Downloads added no stock media or car classes and no duplicate RVX runtime classes. See
+`work/reseam/stage7/int12/anchors.md` and the per-case `matrix.md` and `summary.json` receipts.
+
+| Signed artifact | SHA-256 |
 | --- | --- |
-| Auto + Downloads mount | `ace675c38899d57170ce20573f9de7db7083016177aa41002a06aecd6bc8f9a0` |
-| Auto + Downloads + GmsCore install | `6b28be5a5f56b7277e9055a6cac3af8ec838ae82993e45e460769d98ef1cccf6` |
+| `rvx-lavin-v0.0.0-s7-int12.reseam` | `6e2b5cda4179594b03064d901d2f1b90025d7c04d52d1998ec4218af5974938a` |
+| Music 9.40.51 ARM64 Moto install | `65229e32f611472ef7b60d5c7a720659bfcafe54eacc0cc8f045b54afcb2916c` |
+| Music 9.40.51 ARM64 mount companion | `023d2fa7ce03b728bd3bc5c9e8f66ed049dd45f0436fab32519e569bebe4228a` |
 
-Receipts are under `work/reseam/stage7/pilot10/`; the Auto-only receipt is in `pilot06/auto-only/`.
-The final 9.15/forced 9.45, older-version skip, and Downloads-only matrix is still pending. ART and
-DHU checks are separate: no Moto run has been performed for this candidate.
+The Moto install uses `com.lavinhoque33.rvx.resume`. It and the stock-manifest companion are under
+`int12/moto/` and `int12/arm64-mount/`. Both retain `lib/arm64-v8a/libelements.so` and use the same
+test signer as the `pilot10` install.
+
+### ARM64 Moto verification
+
+_Moto ART and DHU results: pending._
 
 ## How to resume
 

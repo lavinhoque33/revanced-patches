@@ -57,7 +57,8 @@ public final class PlayerIcons {
     private static final String AUTO_SUFFIX = !PlayerControlsPatch.usePlayerBottomControlsExploderLayout(true) ? "" : "_bold";
 
     // Buttons keep the drawable they were created with, so a style change only applies after a restart.
-    private static final Style STYLE = SettingValues.enumValue(PlayerIconSettings.playerIconStyle, Style.class);
+    // Not final only so that tests of a shared sandbox can put back the style that a test class changed.
+    private static Style style = SettingValues.enumValue(PlayerIconSettings.playerIconStyle, Style.class);
 
     // Some buttons resolve their icon on every tap.
     private static final Map<String, String> names = new ConcurrentHashMap<>();
@@ -69,7 +70,7 @@ public final class PlayerIcons {
      * @return Drawable name of a player button icon.
      */
     public static String name(String baseName) {
-        return names.computeIfAbsent(baseName, base -> resolve(STYLE, base));
+        return names.computeIfAbsent(baseName, base -> resolve(style, base));
     }
 
     public static int id(String baseName) {
@@ -83,7 +84,7 @@ public final class PlayerIcons {
      */
     @Nullable
     public static Drawable styledDrawable(String baseName) {
-        String styled = styledVariant(STYLE, baseName);
+        String styled = styledVariant(style, baseName);
         if (styled == null) return null;
 
         try {
@@ -102,11 +103,11 @@ public final class PlayerIcons {
      *         or the app icon that matches the thin or bold style.
      */
     public static String name(String baseName, String appRegularName, String appBoldName) {
-        String styled = styledVariant(STYLE, baseName);
+        String styled = styledVariant(style, baseName);
         if (styled != null) return styled;
 
-        final boolean useRegular = STYLE == Style.REGULAR
-                || (STYLE != Style.BOLD && AUTO_SUFFIX.isEmpty());
+        final boolean useRegular = style == Style.REGULAR
+                || (style != Style.BOLD && AUTO_SUFFIX.isEmpty());
         return useRegular ? appRegularName : appBoldName;
     }
 

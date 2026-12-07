@@ -492,6 +492,8 @@ Limitations:
 Press and hold the More button to show the Custom actions dialog"</string>
     <string name="enable_shorts_custom_actions_toolbar_summary_off">"Custom actions are disabled in toolbar"</string>
     <string name="enable_shorts_custom_actions_toolbar_summary_on">"Custom actions are enabled in toolbar\n\nPress and hold the More button to show the Custom actions dialog"</string>
+    <string name="enable_shorts_incognito_scrolling">Enable scrolling in incognito</string>
+    <string name="enable_shorts_incognito_scrolling_summary">Shows more Shorts while incognito without using your watch history. Shorts ads may still appear even with Hide video ads on</string>
     <string name="enable_shorts_time_stamp">Enable timestamps</string>
     <string name="enable_shorts_time_stamp_summary">"Timestamp is enabled
 
@@ -2759,6 +2761,7 @@ No margins on top and bottom of player"</string>
     <string name="revanced_share_copy_video_information_success">"Video information copied to clipboard"</string>
     <string name="revanced_shorts_autoplay_disabled_toast">"Shorts autoplay disabled"</string>
     <string name="revanced_shorts_autoplay_enabled_toast">"Shorts autoplay enabled"</string>
+    <string name="revanced_shorts_clear_screen_button_label">"Clear"</string>
     <string name="revanced_shorts_custom_actions_copy_video_url_label">"Copy video URL"</string>
     <string name="revanced_shorts_custom_actions_copy_video_url_timestamp_label">"Copy timestamp URL"</string>
     <string name="revanced_shorts_custom_actions_external_downloader_label">"External downloader"</string>
@@ -3065,6 +3068,7 @@ No margins on top and bottom of player"</string>
     <string name="section_revanced_preference_category_quick_actions">Quick actions</string>
     <string name="section_revanced_preference_category_shorts_menu_items">Menu items</string>
     <string name="section_revanced_preference_category_shorts_shelf">Shorts shelves</string>
+    <string name="section_revanced_preference_category_shorts_swipe_gestures">Shorts swipe gestures</string>
     <string name="section_revanced_preference_category_suggested_actions">Suggested actions</string>
     <string name="section_revanced_preference_category_video_quality">Video quality</string>
     <string name="section_revanced_preference_category_view_counts_filter">View count filter</string>
@@ -3130,6 +3134,11 @@ No margins on top and bottom of player"</string>
     <string name="shorts_autoplay_background">Autoplay in background</string>
     <string name="shorts_autoplay_background_summary">Automatically advance to the next Short during background playback</string>
     <string name="shorts_autoplay_summary">Automatically advance to the next Short instead of repeating the current Short</string>
+    <string name="shorts_clear_screen_button">Clear screen button</string>
+    <string name="shorts_clear_screen_button_summary_off">Clear screen button is not added to the Shorts buttons</string>
+    <string name="shorts_clear_screen_button_summary_on">"Clear screen button is added above the Like button of Shorts
+
+Tap it to hide the Shorts controls, the same as Clear screen in the Shorts menu. Use the Restore screen button to show them again"</string>
     <string name="shorts_custom_actions_about">About Custom actions</string>
     <string name="shorts_custom_actions_about_summary">"This feature is still experimental, so there is no guarantee that it will work perfectly
 
@@ -3375,6 +3384,10 @@ Adjust brightness by swiping vertically on the left side of the screen"</string>
     <string name="swipe_seek_summary">"Fullscreen seek swipe is enabled
 
 Seek the video by swiping horizontally on the top half of the screen"</string>
+    <string name="swipe_shorts_bottom_zone">Shorts bottom swipe gesture</string>
+    <string name="swipe_shorts_horizontal_zone">Shorts horizontal swipe area</string>
+    <string name="swipe_shorts_horizontal_zone_summary">Percentage of the Short height reserved at the top and bottom edges for configured swipe actions. Swipes that start elsewhere, and vertical swipes, keep paging through Shorts</string>
+    <string name="swipe_shorts_top_zone">Shorts top swipe gesture</string>
     <string name="swipe_side_overlay_style">Left and right edge overlay style</string>
     <string name="swipe_speed">Enable speed gesture</string>
     <string name="swipe_speed_distance">Speed distance</string>

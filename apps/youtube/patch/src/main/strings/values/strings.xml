@@ -92,6 +92,8 @@
     <string name="enable_debug_logging_description">Adds an option for debugging and exporting RVX logs to the clipboard</string>
     <string name="enable_gradient_loading_screen">Enable gradient loading screen</string>
     <string name="enable_gradient_loading_screen_description">Adds an option to enable the gradient loading screen</string>
+    <string name="enable_shorts_incognito_scrolling">Enable Shorts scrolling in incognito</string>
+    <string name="enable_shorts_incognito_scrolling_description">Adds an option to scroll through Shorts while in incognito mode</string>
     <string name="feed_video_actions">Feed video actions</string>
     <string name="feed_video_actions_description">Adds a Watch later button to video thumbnails in feeds, and opens the video menu by tapping and holding anywhere on a video</string>
     <string name="force_original_audio">Force original audio</string>

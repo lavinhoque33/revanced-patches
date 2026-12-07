@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.swipecontrols.controller
 
 import android.app.Activity
@@ -12,6 +14,7 @@ import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProv
 import app.morphe.extension.youtube.swipecontrols.controller.gesture.core.SwipeDetector.SwipeDirection
 import app.morphe.extension.youtube.swipecontrols.misc.Point
 import app.morphe.extension.youtube.swipecontrols.misc.Rectangle
+import app.morphe.extension.youtube.swipecontrols.misc.SwipeSide
 import app.morphe.extension.youtube.swipecontrols.misc.contains
 import kotlin.math.max
 import kotlin.math.min
@@ -72,35 +75,45 @@ class SwipeZonesController(
      */
     private val sizeAdjustableOverlayId = getIdentifier("inset_controls_overlay_wrapper", ResourceType.ID, host)
 
-    private val portraitBounds = Rect()
+    private val inlineBounds = Rect()
     private val locationInWindow = IntArray(2)
-    private var portraitSwipeRect: Rectangle? = null
+    private var inlineSwipeRect: Rectangle? = null
 
     /**
      * Snapshot the visible watch player's bounds at DOWN. In portrait a missing or clipped player
      * must never fall back to the activity bounds, which include the watch feed.
      */
-    internal fun preparePortraitTouch(watchControls: View, event: MotionEvent): Rectangle? {
-        portraitSwipeRect = null
-        val player = watchControls.findViewById<View>(sizeAdjustableOverlayId) ?: return null
-        if (!player.isShown || !player.getLocalVisibleRect(portraitBounds)) return null
+    internal fun preparePortraitTouch(watchControls: View, event: MotionEvent): Rectangle? =
+        prepareInlineTouch(watchControls.findViewById(sizeAdjustableOverlayId), event)
+
+    /**
+     * Snapshot the visible Shorts player's bounds at DOWN, for the same reason as in portrait.
+     *
+     * @return whether the touch started in an active Shorts zone.
+     */
+    internal fun prepareShortsTouch(shortsPlayer: View, event: MotionEvent): Boolean =
+        prepareInlineTouch(shortsPlayer, event) != null
+
+    private fun prepareInlineTouch(player: View?, event: MotionEvent): Rectangle? {
+        inlineSwipeRect = null
+        if (player == null || !player.isShown || !player.getLocalVisibleRect(inlineBounds)) return null
 
         player.getLocationInWindow(locationInWindow)
-        portraitBounds.offset(locationInWindow[0], locationInWindow[1])
+        inlineBounds.offset(locationInWindow[0], locationInWindow[1])
         val safeBounds = Rectangle(
-            portraitBounds.left + _20dp,
-            portraitBounds.top + portraitTopInset,
-            portraitBounds.width() - _20dp * 2,
-            portraitBounds.height() - portraitTopInset - portraitBottomInset,
+            inlineBounds.left + _20dp,
+            inlineBounds.top + portraitTopInset,
+            inlineBounds.width() - _20dp * 2,
+            inlineBounds.height() - portraitTopInset - portraitBottomInset,
         )
         val origin = Point(event.x.toInt(), event.y.toInt())
         if (safeBounds.width <= 0 || safeBounds.height <= 0 || origin !in safeBounds) return null
 
-        portraitSwipeRect = safeBounds
+        inlineSwipeRect = safeBounds
         if (!containsActiveZone(origin)) return null
 
         return Rectangle(
-            portraitBounds.left, portraitBounds.top, portraitBounds.width(), portraitBounds.height()
+            inlineBounds.left, inlineBounds.top, inlineBounds.width(), inlineBounds.height()
         )
     }
 
@@ -122,8 +135,8 @@ class SwipeZonesController(
         get() {
             offlineSwipeRect?.let { return it }
 
-            if (config.enablePortraitSwipeControls) {
-                return portraitSwipeRect ?: EMPTY_RECT
+            if (config.usesInlineGestures) {
+                return inlineSwipeRect ?: EMPTY_RECT
             }
 
             maybeAttachPlayerBoundsListener()
@@ -208,6 +221,18 @@ class SwipeZonesController(
 
             SwipeDirection.NONE -> SwipeZoneAction.OFF
         }
+
+    /**
+     * The side of the gesture bounds where a touch started. Vertical swipe feedback sits opposite to it.
+     * The bounds are the ones the zones are cut from, so the side follows the visible player in portrait,
+     * fullscreen and Shorts alike. The middle belongs to the left side, as it does for the left zone.
+     *
+     * @param origin where the touch started, never where it is now, so crossing the middle changes nothing.
+     */
+    fun startSideAt(origin: Point): SwipeSide {
+        val bounds = effectiveSwipeRect
+        return if ((origin.x - bounds.left) * 2 <= bounds.width) SwipeSide.LEFT else SwipeSide.RIGHT
+    }
 
     /**
      * try to attach a listener to the size adjustable player overlay and update the player rectangle.

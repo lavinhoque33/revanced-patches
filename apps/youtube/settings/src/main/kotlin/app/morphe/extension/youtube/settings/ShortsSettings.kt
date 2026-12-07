@@ -52,6 +52,12 @@ object ShortsSettings : SettingsGroup(YouTubeSettingsStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("offline_key"),
         )
+    val enableShortsIncognitoScrolling by
+        toggle(
+            default = false,
+            key = "morphe_enable_shorts_incognito_scrolling",
+            icon = PreferenceIcons.icon("morphe_enable_shorts_incognito_scrolling"),
+        )
     val skipLiveShorts by
         toggle(
             default = false,

@@ -71,6 +71,7 @@ private val patchInformation: List<Pair<StringRef, List<PatchList>>> = listOf(
     ),
     YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts to listOf(
         PatchList.DISABLE_RESUMING_SHORTS_ON_STARTUP,
+        PatchList.ENABLE_SHORTS_INCOGNITO_SCROLLING,
         PatchList.SHORTS_COMPONENTS,
         PatchList.SHORTS_ICON_STYLE,
         PatchList.SKIP_LIVE_SHORTS,

@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04.
+
 package app.morphe.extension.youtube.swipecontrols.controller.gesture
 
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
@@ -61,8 +63,8 @@ class ClassicSwipeController(
             return true
         }
 
-        // The host already excluded visible controls at the start of a portrait gesture.
-        return !config.enablePortraitSwipeControls && arePlayerControlsVisible
+        // The host already excluded visible controls at the start of a portrait or Shorts gesture.
+        return !config.usesInlineGestures && arePlayerControlsVisible
     }
 
     override fun onDown(motionEvent: MotionEvent): Boolean {
@@ -74,7 +76,7 @@ class ClassicSwipeController(
         lastOnDownEvent = MotionEvent.obtain(motionEvent)
 
         // must be inside an active swipe zone
-        lastOnDownWasConsumed = !config.enablePortraitSwipeControls && isInSwipeZone(motionEvent)
+        lastOnDownWasConsumed = !config.usesInlineGestures && isInSwipeZone(motionEvent)
         return lastOnDownWasConsumed
     }
 
@@ -87,7 +89,7 @@ class ClassicSwipeController(
     }
 
     override fun onSingleTapUp(motionEvent: MotionEvent): Boolean {
-        if (config.enablePortraitSwipeControls) return false
+        if (config.usesInlineGestures) return false
 
         MotionEvent.obtain(motionEvent).let {
             it.action = MotionEvent.ACTION_DOWN
@@ -99,7 +101,7 @@ class ClassicSwipeController(
     }
 
     override fun onDoubleTapEvent(motionEvent: MotionEvent): Boolean {
-        if (config.enablePortraitSwipeControls) return super.onDoubleTapEvent(motionEvent)
+        if (config.usesInlineGestures) return super.onDoubleTapEvent(motionEvent)
 
         MotionEvent.obtain(motionEvent).let {
             controller.dispatchDownstreamTouchEvent(it)
@@ -110,7 +112,7 @@ class ClassicSwipeController(
     }
 
     override fun onLongPress(motionEvent: MotionEvent) {
-        if (config.enablePortraitSwipeControls) return
+        if (config.usesInlineGestures) return
 
         MotionEvent.obtain(motionEvent).let {
             controller.dispatchDownstreamTouchEvent(it)

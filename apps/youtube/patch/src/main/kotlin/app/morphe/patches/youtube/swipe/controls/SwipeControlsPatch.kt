@@ -6,6 +6,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.swipe.controls
@@ -18,6 +19,7 @@ import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.mainactivity.mainActivityClass
 import app.morphe.patches.shared.overrideFeatureFlag
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
+import app.morphe.patches.youtube.utils.engagement.engagementPanelHookPatch
 import app.morphe.patches.youtube.utils.lockmodestate.lockModeStateHookPatch
 import app.morphe.patches.youtube.utils.mainactivity.mainActivityResolvePatch
 import app.morphe.patches.youtube.utils.patch.PatchList.SWIPE_CONTROLS
@@ -32,6 +34,7 @@ import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.autoNavScrollCancelPadding
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
+import app.morphe.patches.youtube.utils.seekbar.shortsSeekbarPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
@@ -61,10 +64,12 @@ val swipeControlsPatch = patch(SWIPE_CONTROLS.title) {
     compatibleWith(COMPATIBILITY_YOUTUBE)
 
     dependsOn(
+        engagementPanelHookPatch,
         lockModeStateHookPatch,
         mainActivityResolvePatch,
         playerTypeHookPatch,
         sharedResourceIdPatch,
+        shortsSeekbarPatch,
         settingsPatch,
         versionCheckPatch,
         soundBoostPatch,

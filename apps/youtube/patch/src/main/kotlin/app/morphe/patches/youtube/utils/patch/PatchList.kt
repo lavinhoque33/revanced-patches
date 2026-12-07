@@ -38,6 +38,7 @@ internal enum class PatchList(
     DOWNLOAD_POST_IMAGES(YouTubePatchStrings.downloadPostImages, YouTubePatchStrings.downloadPostImagesDescription),
     ENABLE_DEBUG_LOGGING(YouTubePatchStrings.enableDebugLogging, YouTubePatchStrings.enableDebugLoggingDescription),
     ENABLE_GRADIENT_LOADING_SCREEN(YouTubePatchStrings.enableGradientLoadingScreen, YouTubePatchStrings.enableGradientLoadingScreenDescription),
+    ENABLE_SHORTS_INCOGNITO_SCROLLING(YouTubePatchStrings.enableShortsIncognitoScrolling, YouTubePatchStrings.enableShortsIncognitoScrollingDescription),
     FEED_VIDEO_ACTIONS(YouTubePatchStrings.feedVideoActions, YouTubePatchStrings.feedVideoActionsDescription),
     FORCE_ORIGINAL_AUDIO(YouTubePatchStrings.forceOriginalAudio, YouTubePatchStrings.forceOriginalAudioDescription),
     FULLSCREEN_COMPONENTS(YouTubePatchStrings.fullscreenComponents, YouTubePatchStrings.fullscreenComponentsDescription),

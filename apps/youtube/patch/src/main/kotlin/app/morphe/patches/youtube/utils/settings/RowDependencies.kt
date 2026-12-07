@@ -785,6 +785,9 @@ internal fun enableRowsLikeRvx() {
     onEnabled(SwipeControlsSettings.swipeSeekDistance) {
         returnValue(RowAvailability.isEnabled(string("revanced_swipe_seek_distance")))
     }
+    onEnabled(SwipeControlsSettings.swipeShortsHorizontalZone) {
+        returnValue(RowAvailability.isEnabled(string("revanced_swipe_shorts_horizontal_zone")))
+    }
     onEnabled(SwipeControlsSettings.swipeSpeedDistance) {
         returnValue(RowAvailability.isEnabled(string("revanced_swipe_speed_distance")))
     }

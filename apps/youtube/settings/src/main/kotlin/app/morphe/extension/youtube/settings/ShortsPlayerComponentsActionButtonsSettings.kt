@@ -1,3 +1,5 @@
+// Modified by lavinhoque33, 2026-12-04
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -46,5 +48,11 @@ object ShortsPlayerComponentsActionButtonsSettings : SettingsGroup(YouTubeSettin
             key = "revanced_hide_shorts_sound_button",
             takesEffect = TakesEffect.IMMEDIATELY,
             icon = PreferenceIcons.icon("revanced_hide_shorts_sound_button"),
+        )
+    val shortsClearScreenButton by
+        toggle(
+            default = false,
+            key = "revanced_shorts_clear_screen_button",
+            icon = PreferenceIcons.icon("revanced_preference_screen_fullscreen"),
         )
 }

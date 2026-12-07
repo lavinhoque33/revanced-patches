@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
@@ -265,7 +266,7 @@ public abstract class BaseSettingsMenuFilter {
         if (reservedNeedles().contains(cleanTitle.toLowerCase())) return;
 
         String cleanParent = clean(parent);
-        DiscoveredNode node = new DiscoveredNode(cleanParent, cleanTitle);
+        DiscoveredNode node = new DiscoveredNode(cleanParent, cleanTitle, null, null);
 
         if (insideWalk) {
             synchronized (currentWalk) {
@@ -294,6 +295,14 @@ public abstract class BaseSettingsMenuFilter {
     }
 
     /**
+     * Persists a discovered tree that an app-specific filter built itself, skipping an identical write.
+     */
+    protected final void saveDiscoveredTree(List<DiscoveredNode> nodes) {
+        String json = serialize(nodes);
+        if (!json.equals(discoveredSetting.getValue())) discoveredSetting.setValue(json);
+    }
+
+    /**
      * Flushes the walk buffer to the persisted setting as JSON so the picker survives process death.
      */
     @Export
@@ -315,6 +324,8 @@ public abstract class BaseSettingsMenuFilter {
             try {
                 JSONObject entry = new JSONObject();
                 if (node.parent() != null) entry.put("parent", node.parent());
+                if (node.parentKey() != null) entry.put("parentKey", node.parentKey());
+                if (node.key() != null) entry.put("key", node.key());
                 entry.put("title", node.title());
                 array.put(entry);
             } catch (JSONException ignored) {
@@ -347,7 +358,9 @@ public abstract class BaseSettingsMenuFilter {
                 JSONObject entry = array.getJSONObject(i);
                 String parent = entry.has("parent") ? entry.getString("parent") : null;
                 String title = entry.getString("title");
-                result.add(new DiscoveredNode(parent, title));
+                String parentKey = entry.has("parentKey") ? entry.getString("parentKey") : null;
+                String key = entry.has("key") ? entry.getString("key") : null;
+                result.add(new DiscoveredNode(parent, title, parentKey, key));
             }
             return result;
         } catch (Exception ex) {
@@ -371,14 +384,52 @@ public abstract class BaseSettingsMenuFilter {
     }
 
     /**
+     * Snapshot of which rows the filter hides, for checkmark rendering in the picker.
+     */
+    public static Predicate<DiscoveredNode> selectionSnapshot() {
+        BaseSettingsMenuFilter self = instance();
+        return self == null ? node -> false : self.selectedRows();
+    }
+
+    protected Predicate<DiscoveredNode> selectedRows() {
+        Set<String> selected = activeFilterEntries();
+        return node -> selected.contains(node.title().toLowerCase());
+    }
+
+    public static boolean hasSelections() {
+        BaseSettingsMenuFilter self = instance();
+        return self != null && self.hasFilterEntries();
+    }
+
+    protected boolean hasFilterEntries() {
+        return !activeFilterEntries().isEmpty();
+    }
+
+    /**
+     * Picker tap on a discovered row. Filters that identify rows by more than their title override [toggleRow].
+     */
+    public static void toggleDiscoveredRow(DiscoveredNode node) {
+        BaseSettingsMenuFilter self = instance();
+        if (self != null) self.toggleRow(node);
+    }
+
+    protected void toggleRow(DiscoveredNode node) {
+        toggleInFilter(node.title());
+    }
+
+    /**
      * Picker reset entry point: wipes the filter list in one shot so the user does not have
      * to untap every row individually after selecting too much.
      */
     public static void clearFilter() {
         BaseSettingsMenuFilter self = instance();
         if (self == null) return;
-        self.entriesSetting.setValue("");
+        self.clearFilterEntries();
         Logger.printDebug(() -> "SettingsMenuFilter cleared");
+    }
+
+    protected void clearFilterEntries() {
+        entriesSetting.setValue("");
     }
 
     /**
@@ -416,8 +467,18 @@ public abstract class BaseSettingsMenuFilter {
     }
 
     /**
-     * One Preference in the settings tree: null parent = top-level, matching another
-     * node's title = nested child.
+     * One Preference in the settings tree: null parent = top-level, a parent matching another
+     * node = nested child. A stock row also carries its native key, which stays the same in every language.
      */
-    public record DiscoveredNode(@Nullable String parent, String title) {}
+    public record DiscoveredNode(@Nullable String parent, String title,
+                                 @Nullable String parentKey, @Nullable String key) {
+        String identity() {
+            return key == null ? "title:" + title : "key:" + key;
+        }
+
+        @Nullable
+        String parentIdentity() {
+            return parentKey != null ? "key:" + parentKey : parent == null ? null : "title:" + parent;
+        }
+    }
 }

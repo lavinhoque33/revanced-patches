@@ -221,6 +221,10 @@ object MiscellaneousSettings : SettingsGroup(MusicSettingsStrings) {
             key = "morphe_music_downloads_sort",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+    val debugExportLogsToFile by action(
+        key = "revanced_debug_export_logs_to_file",
+        icon = PreferenceIcons.icon("revanced_debug_export_logs_to_file"),
+    )
     val appInfo by action(key = "revanced_app_info")
     val externalDownloaderPackageNameDialog by action(key = "revanced_external_downloader_package_name_dialog")
 }

@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2029
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.settingsmenu
@@ -31,7 +32,7 @@ val PreferenceSetTitleFingerprint = method("PreferenceSetTitleFingerprint") {
 /**
  * Preference.setVisible(boolean). Only (Z)V setter that stores + notifies via a listener field.
  */
-internal val PreferenceSetVisibleFingerprint = method("PreferenceSetVisibleFingerprint") {
+val PreferenceSetVisibleFingerprint = method("PreferenceSetVisibleFingerprint") {
     inClass(klass(PREFERENCE))
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     params("Z")

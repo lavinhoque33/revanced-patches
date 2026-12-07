@@ -116,6 +116,7 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(MiscellaneousSettings.spoofVideoStreamsClientType, YouTubeSharedSettings.spoofVideoStreams)
     enabledWhile(BaseAppSettings.debugProtobuffer, BaseAppSettings.debug)
     enabledWhile(BaseAppSettings.debugSpannable, BaseAppSettings.debug)
+    enabledWhile(MiscellaneousSettings.debugExportLogsToFile, BaseAppSettings.debug)
     enabledWhile(BaseAppSettings.returnYoutubeUsernameDisplayFormat, BaseAppSettings.returnYoutubeUsernameEnabled)
     enabledWhile(BaseAppSettings.returnYoutubeUsernameYoutubeDataApiV3DeveloperKey, BaseAppSettings.returnYoutubeUsernameEnabled)
     enabledWhile(YouTubeSharedSettings.skipSilenceMinimumPause, YouTubeSharedSettings.skipSilence)

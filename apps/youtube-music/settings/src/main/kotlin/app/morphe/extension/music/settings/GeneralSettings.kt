@@ -106,6 +106,8 @@ object GeneralSettings : SettingsGroup(MusicSettingsStrings) {
         text(default = "", multiline = true, key = "revanced_custom_filter_strings")
     val settingsMenuFilterStrings by
         text(default = "", multiline = true, key = "morphe_settings_menu_filter_strings")
+    val settingsMenuFilterKeys by
+        text(default = "", multiline = true, key = "morphe_settings_menu_filter_keys")
     val settingsMenuFilterDiscovered by
         text(default = "", key = "morphe_settings_menu_filter_discovered")
     val hideYouMayAlsoLikeSection by

@@ -128,6 +128,43 @@ public class SettingsMigrationTest {
     }
 
     @Test
+    public void musicImportsLyricsProvidersLanguagesAndSwitches() {
+        oldStore.edit()
+                .putString("morphe_music_lyrics_source", "LRCLIB,-Apple")
+                .putString("morphe_music_lyrics_translation_provider", "google,-embedded")
+                .putString("morphe_music_lyrics_romanization_provider", "icu,-google")
+                .putString("morphe_music_lyrics_translation_language", "fr")
+                .putString("morphe_music_lyrics_romanize_language", "ja")
+                .putBoolean("morphe_music_lyrics_translate", true)
+                .putBoolean("morphe_music_lyrics_romanize_only", true)
+                .putBoolean("morphe_music_lyrics_use_embedded", false)
+                .apply();
+
+        SettingsMigration.moveMorpheMusicSettings(context);
+
+        assertEquals("LRCLIB,-Apple", newStore.getString("morphe_music_lyrics_source", null));
+        assertEquals("google,-embedded", newStore.getString("morphe_music_lyrics_translation_provider", null));
+        assertEquals("icu,-google", newStore.getString("morphe_music_lyrics_romanization_provider", null));
+        assertEquals("fr", newStore.getString("morphe_music_lyrics_translation_language", null));
+        assertEquals("ja", newStore.getString("morphe_music_lyrics_romanize_language", null));
+        assertTrue(newStore.getBoolean("morphe_music_lyrics_translate", false));
+        assertTrue(newStore.getBoolean("morphe_music_lyrics_romanize_only", false));
+        assertFalse(newStore.getBoolean("morphe_music_lyrics_use_embedded", true));
+    }
+
+    @Test
+    public void musicImportsHiddenSettingsMenuKeys() {
+        oldStore.edit()
+                .putString("morphe_settings_menu_filter_keys", "settings_header_playback\n!pref_key_parent_tools")
+                .apply();
+
+        SettingsMigration.moveMorpheMusicSettings(context);
+
+        assertEquals("settings_header_playback\n!pref_key_parent_tools",
+                newStore.getString("morphe_settings_menu_filter_keys", null));
+    }
+
+    @Test
     public void musicLightBackupSurvivesWhileUnavailableAndReadsAsDefault() throws Exception {
         var theme = app.morphe.extension.music.settings.GeneralSettings.darkTheme;
         assertEquals(1, SettingsMigration.importMorpheBackup(context, true,

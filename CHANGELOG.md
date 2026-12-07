@@ -116,9 +116,26 @@
   signing in or changing other Incognito requests. The option is off by default. Shorts ads may still
   appear in that Incognito feed even if **Hide video ads** is on.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube Music – Playback source inspector:** A Player settings row opens the inspector, and touching and
+  holding the Now Playing menu button opens it as a shortcut. Needs Downloads and Music 8.12 or later.
+* **YouTube Music – Debugging:** Adds an Export logs to file row, shown while Debug logging is enabled.
+* **YouTube Music – Settings menu filter:** The hidden items are saved by their stock IDs as well as their
+  titles, so they stay hidden after a language change. The old titles still work.
+* **YouTube Music – Discord Rich Presence:** The new install-only Discord app visibility patch lets Music see the
+  Discord app on Android 11 and later. Mounted builds keep the stock manifest.
+* **YouTube Music – Jam:** A Jam participant now keeps the autoplay header between the queue and the suggestions.
+* **YouTube Music – Zen mode:** Zen mode and its podcast switch are now offered on Music 6.20 as well.
+* **YouTube Music – Hide Song / Video toggle:** The switch is now offered on Music 6.20 as well.
 
 ### Bug Fixes
 
+* **YouTube Music – Lyrics:** Lyrics providers, translation and romanization languages, local dictionaries and
+  the translate, romanize and embedded lyrics switches now carry over when you import settings or update from the
+  preview.
+* **YouTube Music – Start page:** Music 6.20 no longer offers the Search start page, which that version cannot
+  open.
+* **YouTube Music – Glass miniplayer:** The defaults are now 25% opacity and the album tint on, like the stable
+  release.
 * **YouTube – Swipe controls:** The vertical volume and brightness overlays now appear on the opposite side from
   where you started swiping, so your finger does not cover the overlay.
   ([#82](https://github.com/lavinhoque33/revanced-patches/issues/82))

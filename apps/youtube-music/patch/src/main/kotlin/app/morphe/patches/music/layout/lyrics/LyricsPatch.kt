@@ -360,8 +360,21 @@ private fun addLyricsPreferences() {
         "source_dialog", "source_advice", "translation_provider_dialog", "translation_language_dialog",
         "romanization_provider_dialog", "romanize_language_dialog", "allow_transliteration", "clear_cache",
     )
-    // RVX edits these from the provider lists and the AI section switch, not from rows of their own.
+    // RVX edits these from the provider lists, the language and dictionary dialogs and the AI section switch,
+    // not from rows of their own. Stored, they stay in the schema that migration and import read.
     rows.store(
+        LyricsSettings.lyricsSource,
+        LyricsSettings.lyricsTranslationProviders,
+        LyricsSettings.lyricsRomanizationProviders,
+        LyricsSettings.lyricsTranslationLanguage,
+        LyricsSettings.lyricsRomanizeLanguage,
+        LyricsSettings.lyricsLocalDictionaries,
+        LyricsSettings.lyricsRimeBuiltinSelected,
+        LyricsSettings.lyricsTranslate,
+        LyricsSettings.lyricsTranslateOnly,
+        LyricsSettings.lyricsRomanize,
+        LyricsSettings.lyricsRomanizeOnly,
+        LyricsSettings.lyricsUseEmbedded,
         LyricsSettings.lyricsQuicklrcEnabled,
         LyricsSettings.lyricsTranscribeKey,
         LyricsSettings.lyricsCaptionCookies,

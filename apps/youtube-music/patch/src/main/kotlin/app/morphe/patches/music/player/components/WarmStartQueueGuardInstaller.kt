@@ -95,14 +95,15 @@ internal fun PatchRuntime.installWarmStartQueueGuard() {
         }
     }
     val receiver = success.reserveLocal("warmStartCallback", callback.descriptor)
-    val response = success.reserveLocal("warmStartResponse", responseType)
+    val response = success.reserveLocal("warmStartResponse", "Ljava/lang/Object;")
     success.before {
         local(receiver).assign(thisObject)
-        local(response).assign(param(0).cast(responseType))
+        local(response).assign(param(0))
     }
     gate.before {
         whenTrue(capture("restore")) {
-            whenTrue(WarmStartQueueGuard.shouldSkipRestore(checkEmpty(local(response)))) {
+            // R8 can share this callback with other response types. Only the stock restore arm owns this cast.
+            whenTrue(WarmStartQueueGuard.shouldSkipRestore(checkEmpty(local(response).cast(responseType)))) {
                 local(receiver).call(finish, nullObject, bool(false))
                 returnVoid()
             }

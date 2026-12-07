@@ -19,6 +19,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import app.morphe.extension.shared.patches.BaseSettingsMenuFilter.DiscoveredNode;
 import app.morphe.extension.shared.ui.BrandUi;
 import app.reseam.runtime.Export;
 import app.reseam.runtime.ui.ListItem;
@@ -35,7 +36,7 @@ public final class SettingsMenuFilterPicker {
     public static void show(Context context) {
         Ui ui = BrandUi.of(context);
         ListScreen screen = ui.listScreen(SharedSettingsStrings.INSTANCE.getMorpheSettingsMenuFilterScreenTitle(), null);
-        List<BaseSettingsMenuFilter.DiscoveredNode> tree = BaseSettingsMenuFilter.discoveredTree();
+        List<DiscoveredNode> tree = BaseSettingsMenuFilter.discoveredTree();
         if (tree.isEmpty()) {
             screen.group(null, List.of(ui.listItem(SharedSettingsStrings.INSTANCE.getMorpheSettingsMenuFilterPickerEmpty()))).show();
             return;

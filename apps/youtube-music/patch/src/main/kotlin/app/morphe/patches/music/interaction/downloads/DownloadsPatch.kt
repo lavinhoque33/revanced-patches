@@ -15,6 +15,7 @@ import app.morphe.extension.music.patches.downloads.bindings.LocalDownloadManage
 import app.morphe.extension.music.patches.downloads.bindings.NativeDownloads
 import app.morphe.extension.music.patches.downloads.bindings.NativePlaylistStore
 import app.morphe.extension.music.patches.downloads.bindings.OfflineReplayHooks
+import app.morphe.extension.music.patches.downloads.bindings.PlaybackSourceInspectorDialog
 import app.morphe.extension.music.patches.downloads.bindings.PlaylistSync
 import app.morphe.extension.music.patches.downloads.bindings.StreamSwap
 import app.morphe.extension.music.settings.MiscellaneousSettings

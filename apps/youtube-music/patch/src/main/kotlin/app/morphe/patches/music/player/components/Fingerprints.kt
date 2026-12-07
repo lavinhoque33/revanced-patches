@@ -74,7 +74,6 @@ import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
-import app.reseam.patch.types.MethodRef
 
 const val AUDIO_VIDEO_SWITCHER_TOGGLE_VIEW =
     "Lcom/google/android/apps/youtube/music/player/audiovideoswitcher/ui/AudioVideoSwitcherToggleView;"

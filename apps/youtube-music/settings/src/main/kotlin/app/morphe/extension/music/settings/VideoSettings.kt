@@ -1,3 +1,4 @@
+// Modified by lavinhoque33, 2026-12-04.
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -59,6 +60,13 @@ object VideoSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_default_video_quality_wifi",
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+
+    val videoEffectMenu by toggle(
+        default = true,
+        key = "morphe_music_video_effect_menu",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_music_video_effect_menu"),
+    )
 
     // Playback rate and track dynamics.
     val playbackSpeedChangePitch by toggle(

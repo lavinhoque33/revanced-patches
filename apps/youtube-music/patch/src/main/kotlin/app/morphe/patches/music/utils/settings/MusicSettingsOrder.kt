@@ -18,6 +18,7 @@ import app.morphe.extension.music.settings.ReturnYouTubeDislikeSettings
 import app.morphe.extension.music.settings.ScrobblingSettings
 import app.morphe.extension.music.settings.SbSettings
 import app.morphe.extension.music.settings.VideoSettings
+import app.morphe.extension.youtube.settings.VideoEffectsSettings
 import app.morphe.extension.shared.settings.BaseAppSettings
 import app.morphe.extension.shared.settings.SharedSettingsStrings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
@@ -81,7 +82,23 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
             PlayerSettings.crossfadeOnSeekDuration,
             PlayerSettings.crossfadeAbout,
         ),
-        section(MusicSettingsPages.miniplayer, PlayerSettings.addMiniplayerNextButton, PlayerSettings.addMiniplayerPreviousButton, PlayerSettings.changeMiniplayerColor, PlayerSettings.changeNavigationBarColor, PlayerSettings.enableForcedMiniplayer, PlayerSettings.enableSwipeToDismissMiniplayer, PlayerSettings.miniplayerGlass, PlayerSettings.miniplayerGlassStyle, PlayerSettings.miniplayerGlassBlur, PlayerSettings.miniplayerGlassLight, PlayerSettings.miniplayerGlassAlbumTint, PlayerSettings.miniplayerGlassSpinningArtwork, PlayerSettings.miniplayerGlassHideProgressBar),
+        section(
+            MusicSettingsPages.miniplayer,
+            PlayerSettings.addMiniplayerNextButton,
+            PlayerSettings.addMiniplayerPreviousButton,
+            PlayerSettings.changeMiniplayerColor,
+            PlayerSettings.changeNavigationBarColor,
+            PlayerSettings.enableForcedMiniplayer,
+            PlayerSettings.enableSwipeToDismissMiniplayer,
+            PlayerSettings.miniplayerGlass,
+            PlayerSettings.miniplayerGlassMergeNavigationBar,
+            PlayerSettings.miniplayerGlassStyle,
+            PlayerSettings.miniplayerGlassBlur,
+            PlayerSettings.miniplayerGlassLight,
+            PlayerSettings.miniplayerGlassAlbumTint,
+            PlayerSettings.miniplayerGlassSpinningArtwork,
+            PlayerSettings.miniplayerGlassHideProgressBar,
+        ),
         section(MusicSettingsPages.jam, JamSettings.jamEnabled, JamSettings.jamDownload, JamSettings.jamControls, JamSettings.jamCompanionPackage),
         section(
             MusicSettingsPages.fade,
@@ -90,7 +107,19 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
             PlayerSettings.fadeOutEnabled,
             PlayerSettings.fadeOutDuration,
         ),
-        section(MusicSettingsPages.video, BaseAppSettings.disableDrcAudio, BaseAppSettings.enableOpusCodec, VideoSettings.rememberPlaybackSpeedLastSelected, VideoSettings.customPlaybackSpeeds, VideoSettings.rememberPlaybackSpeedLastSelectedToast, VideoSettings.rememberVideoQualityLastSelected, VideoSettings.rememberVideoQualityLastSelectedToast),
+        section(
+            MusicSettingsPages.video,
+            BaseAppSettings.disableDrcAudio,
+            BaseAppSettings.enableOpusCodec,
+            VideoSettings.rememberPlaybackSpeedLastSelected,
+            VideoSettings.customPlaybackSpeeds,
+            VideoSettings.rememberPlaybackSpeedLastSelectedToast,
+            VideoSettings.rememberVideoQualityLastSelected,
+            VideoSettings.rememberVideoQualityLastSelectedToast,
+            VideoEffectsSettings.videoEffectDialog,
+            VideoEffectsSettings.videoEffectsCustomEditor,
+            VideoSettings.videoEffectMenu,
+        ),
         section(MusicSettingsPages.returnYoutubeDislike, ReturnYouTubeDislikeSettings.rydEnabled, ReturnYouTubeDislikeSettings.rydDislikePercentage, ReturnYouTubeDislikeSettings.rydCompactLayout, ReturnYouTubeDislikeSettings.rydEstimatedLike, ReturnYouTubeDislikeSettings.rydToastOnConnectionError),
         section(MusicSettingsPages.returnYoutubeDislike, MusicSettingsStrings.sectionMorpheMusicCrossfadeAboutTitle, ReturnYouTubeDislikeSettings.rydAttribution),
         section(MusicSettingsPages.returnYoutubeUsername, BaseAppSettings.returnYoutubeUsernameEnabled, BaseAppSettings.returnYoutubeUsernameDisplayFormat, BaseAppSettings.returnYoutubeUsernameYoutubeDataApiV3DeveloperKey, BaseAppSettings.returnYoutubeUsernameYoutubeDataApiV3About),

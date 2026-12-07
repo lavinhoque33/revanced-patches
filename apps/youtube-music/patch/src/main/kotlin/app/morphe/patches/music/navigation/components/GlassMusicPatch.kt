@@ -26,6 +26,8 @@ import app.reseam.patch.before
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.settings.onAction
+import app.reseam.patch.settings.onEnabled
+import app.reseam.patch.settings.valueOf
 
 private val rows = SettingsRows()
 
@@ -79,6 +81,17 @@ val glassMusicPatch = patch(MusicPatchStrings.glassMusic) {
         onAction(PlayerSettings.miniplayerGlassStyle) { MusicGlassMiniplayerDialog.show(activity) }
         onAction(NavigationBarSettings.navigationBarGlassSize) { MusicGlassNavigationBarDialog.show(activity) }
         rows.addSwitchPreference(CategoryType.PLAYER, "morphe_music_miniplayer_glass")
+        if (is_9_39_or_greater) {
+            val merge = PlayerSettings.miniplayerGlassMergeNavigationBar
+            rows.show(CategoryType.PLAYER, merge)
+            onEnabled(merge) {
+                whenFalse(valueOf(PlayerSettings.miniplayerGlass)) { returnFalse() }
+                whenTrue(valueOf(NavigationBarSettings.hideNavigationBar)) { returnFalse() }
+                returnValue(valueOf(NavigationBarSettings.navigationBarGlass))
+            }
+        } else {
+            log.warn("Music glass UI: merging the miniplayer and navigation bar requires Music 9.39 or newer.")
+        }
         rows.show(CategoryType.PLAYER, PlayerSettings.miniplayerGlassStyle)
         rows.store(
             PlayerSettings.miniplayerGlassCornerRadius,

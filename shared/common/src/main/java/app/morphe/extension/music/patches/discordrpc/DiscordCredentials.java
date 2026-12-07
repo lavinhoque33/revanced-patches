@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.discordrpc;
 
@@ -13,7 +14,7 @@ import androidx.annotation.Nullable;
 import app.morphe.extension.shared.utils.Utils;
 
 /**
- * The Discord login of the user, and the login that is still in progress.
+ * The Discord account credentials.
  * <p>
  * These are kept in a store of their own and not in the settings. Every setting is part of the settings
  * export, and a login must never leave this device that way. The values are never logged.
@@ -25,8 +26,6 @@ final class DiscordCredentials {
     private static final String KEY_REFRESH_TOKEN = "refresh_token";
     private static final String KEY_TOKEN_EXPIRY = "token_expiry";
     private static final String KEY_USER_NAME = "user_name";
-    private static final String KEY_LOGIN_STATE = "login_state";
-    private static final String KEY_LOGIN_VERIFIER = "login_verifier";
     private static final String KEY_MORPHE_CHECKED = "morphe_login_checked";
 
     /**
@@ -117,14 +116,6 @@ final class DiscordCredentials {
         return store.getString(KEY_USER_NAME, "");
     }
 
-    String getLoginState() {
-        return store.getString(KEY_LOGIN_STATE, "");
-    }
-
-    String getLoginVerifier() {
-        return store.getString(KEY_LOGIN_VERIFIER, "");
-    }
-
     void saveTokens(String accessToken, String refreshToken, long expiresAtMs) {
         store.edit()
                 .putString(KEY_ACCESS_TOKEN, accessToken)
@@ -135,17 +126,6 @@ final class DiscordCredentials {
 
     void saveUserName(String userName) {
         store.edit().putString(KEY_USER_NAME, userName).apply();
-    }
-
-    void saveLoginTransaction(String state, String verifier) {
-        store.edit()
-                .putString(KEY_LOGIN_STATE, state)
-                .putString(KEY_LOGIN_VERIFIER, verifier)
-                .apply();
-    }
-
-    void clearLoginTransaction() {
-        store.edit().remove(KEY_LOGIN_STATE).remove(KEY_LOGIN_VERIFIER).apply();
     }
 
     /**

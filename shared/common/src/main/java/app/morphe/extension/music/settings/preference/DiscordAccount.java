@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.music.settings.preference;
@@ -16,7 +16,7 @@ import android.view.WindowManager;
 import android.widget.LinearLayout;
 
 import app.morphe.extension.music.patches.discordrpc.DiscordAuth;
-import app.morphe.extension.music.patches.discordrpc.DiscordLoginActivity;
+import app.morphe.extension.music.patches.discordrpc.DiscordLoginDialog;
 import app.morphe.extension.music.patches.discordrpc.DiscordRpcPatch;
 import app.morphe.extension.music.settings.MusicSettingsStrings;
 import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch;
@@ -28,7 +28,7 @@ import app.reseam.runtime.Export;
 import app.reseam.runtime.Reseam;
 
 /**
- * The Discord account row: logs in to Discord with OAuth2 in the browser, and logs out.
+ * The Discord account row: logs in to Discord with OAuth2 in a WebView dialog, and logs out.
  */
 public final class DiscordAccount {
 
@@ -53,7 +53,7 @@ public final class DiscordAccount {
     @Export
     public static void show(Context context) {
         if (!DiscordAuth.isLoggedIn()) {
-            DiscordLoginActivity.start(context);
+            DiscordLoginDialog.show(context);
             return;
         }
 

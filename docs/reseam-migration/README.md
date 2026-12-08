@@ -885,10 +885,15 @@ comes from the engine, the root packaging, or a deliberate choice.
 - The rest of each app mounts: manual video delay, Ghost's external-link chooser, and Music's Discord dialog and media
   hooks stay. Only the `com.discord` visibility query goes.
 - Morphe's root build packages the PoToken provider, Override YouTube Music buttons, Ghost share target, Video delay
-  automation and Jam queue sharing. The Override and Jam settings and hooks are missing on Reseam mount. Morphe's root
-  selections leave out GmsCore support and Custom branding too.
-- Mount manifests were compared byte for byte with stock on the host. The fixes after `int4` have not been mounted
-  on a device; rounds r5 and r6 used normal installs.
+  automation and Jam queue sharing, but they don't work there either. Moto round r7 (`work/reseam/p162/moto-r7/`)
+  checked the installed Morphe root modules (patches 1.39.0; the mechanism doesn't depend on the version): their APKs
+  declare the PoToken service and provider, the delay receiver, the Jam bridge service and extra `<queries>`, but
+  Android registered only the stock manifest, because the module binds the APK after the boot-time package scan.
+  Every explicit call failed ("does not exist", "Could not find provider", no receiver). So these leave-outs lose
+  nothing that works on Morphe root. Morphe's root selections leave out GmsCore support and Custom branding too.
+- The Reseam mount build ran on the rooted Moto in r7 (YouTube 21.39.525, Music 9.40.51): both apps cold-launch,
+  RVX settings open and show `1.62.0-reseam-preview.1`, the mounted manifest is identical to stock, and no crash.
+  Playback in the mounted apps was not run (they use the owner's personal account).
 
 **Patch selection:**
 - Disable continue watching prompt and Hide Shorts dimming are part of their parent patches, not separate entries in

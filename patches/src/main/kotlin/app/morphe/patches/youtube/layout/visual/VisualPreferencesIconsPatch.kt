@@ -1265,6 +1265,7 @@ private val rvxPreferenceKey = mapOf(
     "revanced_hide_shorts_preview_comment" to "revanced_hide_preview_comment",
     "revanced_hide_subscribed_channels_bar_names" to "revanced_hide_subscribed_channels_bar",
     "revanced_keep_landscape_mode_timeout" to "revanced_keep_landscape_mode",
+    "revanced_keep_playback_speed_on_live_streams" to "revanced_overlay_button_speed_dialog",
     "revanced_miniplayer_disable_horizontal_drag_playback" to "revanced_swipe_horizontal_zone",
     "revanced_miniplayer_disable_horizontal_reposition" to "revanced_swipe_horizontal_zone",
     "revanced_miniplayer_double_tap_action" to "revanced_enable_seekbar_tapping",

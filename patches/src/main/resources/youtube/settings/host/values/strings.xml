@@ -2476,6 +2476,9 @@ Known issue: When this setting is enabled, YouTube Doodles are not clickable"</s
     <string name="revanced_keep_landscape_mode_timeout_summary">The amount of milliseconds the landscape mode is forced after the screen in turned on</string>
     <string name="revanced_keep_landscape_mode_timeout_title">Keep landscape mode timeout</string>
     <string name="revanced_keep_landscape_mode_title">Keep landscape mode</string>
+    <string name="revanced_keep_playback_speed_on_live_streams_summary_off">Live streams are reset to 1x</string>
+    <string name="revanced_keep_playback_speed_on_live_streams_summary_on">Live streams use the default speed and keep speed changes, if the player and stream support it. Applies to live streams opened after the change</string>
+    <string name="revanced_keep_playback_speed_on_live_streams_title">Keep playback speed on live streams</string>
     <string name="revanced_language_AM">Amharic\n<small>አማርኛ</small></string>
     <string name="revanced_language_AR">Arabic\n<small>العربية</small></string>
     <string name="revanced_language_AZ">Azerbaijani\n<small>Azərbaycan</small></string>

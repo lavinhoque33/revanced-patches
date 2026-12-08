@@ -8,6 +8,9 @@
   ([#142](https://github.com/lavinhoque33/revanced-patches/issues/142))
 * **YouTube – Shorts swipe gestures:** Preview the top and bottom swipe areas and their assigned actions in
   settings. ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube – Video playback:** Turn on **Keep playback speed on live streams** to use the default speed
+  and keep manual speed changes when the same stream reloads, where playback speed is supported.
+  ([#149](https://github.com/lavinhoque33/revanced-patches/issues/149))
 
 ### Bug Fixes
 

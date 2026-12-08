@@ -31,6 +31,8 @@
   where available. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 * **YouTube Music – Settings:** Reduce the gap between icons and labels in YouTube Music and RVX settings.
   ([#145](https://github.com/lavinhoque33/revanced-patches/issues/145))
+* **YouTube – Miniplayer:** The **Miniplayer type** setting explains why Automotive is not offered on
+  YouTube 21.29 and newer. ([#153](https://github.com/lavinhoque33/revanced-patches/issues/153))
 
 ## [1.62.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
 

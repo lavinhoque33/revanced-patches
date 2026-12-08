@@ -2600,6 +2600,7 @@ Keeps the height where it was dropped, and a fling carries it to the side it poi
     <string name="revanced_miniplayer_type_entry_5">Modern 2</string>
     <string name="revanced_miniplayer_type_entry_6">Modern 3</string>
     <string name="revanced_miniplayer_type_entry_7">Modern 4</string>
+    <string name="revanced_miniplayer_type_summary">Automotive miniplayer is not available on YouTube 21.29 or newer.</string>
     <string name="revanced_miniplayer_type_title">Miniplayer type</string>
     <string name="revanced_miniplayer_width_dip_invalid_toast">Pixel size must be between %1$s and %2$s</string>
     <string name="revanced_miniplayer_width_dip_summary">Initial on screen size, in pixels</string>

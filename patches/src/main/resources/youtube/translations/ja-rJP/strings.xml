@@ -3177,7 +3177,7 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_hide_live_chat_gift_button_summary_on">ライブチャットのメッセージ入力欄の横にある [ギフト] ボタンと [Super Chat] ボタン ($) を非表示にします。</string>
     <string name="morphe_hide_live_chat_gift_button_title">[ギフト] ボタンを非表示</string>
     <string name="revanced_shorts_ambient_mode_title">ショート動画でのアンビエント モード</string>
-    <string name="revanced_shorts_ambient_mode_summary">横長の動画など、画面全体に収まらないショート動画の周囲の余白を、動画の色に合わせた柔らかな光のエフェクトで埋めます。ショート動画の再生中はバッテリーの消費量が増加します。設定変更後に開いたショート動画から適用されます。</string>
+    <string name="revanced_shorts_ambient_mode_summary">横長の動画など、画面全体を埋めないショート動画の周囲の余白や、ステータスバーとナビゲーションバーに、動画の色に合わせた淡い光のエフェクトを表示します。\n\nショート動画の再生中はバッテリーの消費量が増加します。この設定を変更した後に開いたショート動画に適用されます。</string>
     <string name="revanced_hide_shorts_lens_button_summary_off">ショート動画を一時停止したときに表示される [レンズ] ボタンを非表示にします。</string>
     <string name="revanced_hide_shorts_lens_button_summary_on">ショート動画を一時停止したときに表示される [レンズ] ボタンを非表示にします。</string>
     <string name="revanced_hide_shorts_lens_button_title">[レンズ] ボタンを非表示</string>
@@ -3435,6 +3435,11 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_hide_feed_subtitle_age_summary">動画のタイトルの下にある公開日や「2 日前」などの相対的な日時として認識された情報を非表示にします。</string>
     <string name="morphe_home_feed_channel_names_title">[ホーム] タブにチャンネル名を表示</string>
     <string name="morphe_home_feed_channel_names_summary">YouTube からチャンネル名を取得できる場合、[ホーム] タブの動画のタイトルの下に、ハンドル (@) の代わりにチャンネル名を表示します。</string>
+    <string name="morphe_mark_as_watched_done">視聴済みにしました。</string>
+    <string name="morphe_mark_as_watched_failed">視聴済みにできませんでした。</string>
+    <string name="morphe_mark_as_watched_flyout_action">視聴済みにする</string>
+    <string name="morphe_mark_as_watched_flyout_button_summary">フィードの動画メニューに [視聴済みにする] を追加します。タップすると、動画を再生せずに再生履歴に追加できます。\n\nログアウト中、シークレット モードやゴーストモードの使用中、または再生履歴をブロックしている場合は使用できません。</string>
+    <string name="morphe_mark_as_watched_flyout_button_title">動画メニューに [視聴済みにする] を表示</string>
     <string name="morphe_force_animations_entry_always_off">常にオフ</string>
     <string name="morphe_force_animations_entry_always_on">常にオン</string>
     <string name="morphe_force_animations_entry_default">デフォルト</string>
@@ -3490,8 +3495,24 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_video_effects_custom_delete_message">「%s」が削除されます。</string>
     <string name="morphe_name">名前</string>
     <string name="morphe_copy_code">コードをコピー</string>
+    <string name="morphe_smooth_seekbar_title">シークバーの動きを滑らかにする</string>
+    <string name="morphe_smooth_seekbar_summary_on">動画の再生中にシークバーの再生位置が滑らかに移動するようにします。</string>
+    <string name="morphe_smooth_seekbar_summary_off">動画の再生中にシークバーの再生位置が滑らかに移動するようにします。</string>
+    <string name="revanced_miniplayer_snap_to_sides_summary_off">ミニプレーヤーを画面の左右のうち近い方の端に寄せます。\n\nドラッグして指を離した位置の高さを維持します。勢いよくスワイプすると、その方向の画面端に移動します。スクロール中もその高さを維持するには、[スクロール中の自動移動を停止] をオンにしてください。</string>
+    <string name="revanced_miniplayer_snap_to_sides_summary_on">"ミニプレーヤーを画面の左右のうち近い方の端に寄せます。
+
+ドラッグして指を離した位置の高さを維持します。勢いよくスワイプすると、その方向の画面端に移動します。スクロール中もその高さを維持するには、[スクロール中の自動移動を停止] をオンにしてください。"</string>
+    <string name="revanced_miniplayer_snap_to_sides_title">近い方の画面端に寄せる</string>
+    <string name="revanced_miniplayer_stop_auto_move_on_scroll_summary_off">スクロール中にナビゲーションバーの表示と非表示が切り替わっても、ミニプレーヤーの位置を維持します。</string>
+    <string name="revanced_miniplayer_stop_auto_move_on_scroll_summary_on">スクロール中にナビゲーションバーの表示と非表示が切り替わっても、ミニプレーヤーの位置を維持します。</string>
+    <string name="revanced_miniplayer_stop_auto_move_on_scroll_title">スクロール中の自動移動を停止</string>
     <string name="revanced_override_video_download_button_queue_manager_title">キューマネージャー (ダウンロード操作)</string>
     <string name="revanced_overlay_button_external_downloader_title">ダウンロードボタンを表示</string>
+    <string name="revanced_offline_download_options_summary">内蔵ダウンローダーのコーデック、画質の範囲、フォルダ、ファイル名、サムネイル、再生履歴を設定します。</string>
+    <string name="revanced_offline_category_watch_history">再生履歴</string>
+    <string name="morphe_mark_downloads_as_watched_title">ダウンロードした動画を視聴済みにする</string>
+    <string name="morphe_mark_downloads_as_watched_summary_on">"ダウンロードした動画の保存が完了すると、YouTube の再生履歴に追加します。\n\nログアウト中、シークレット モードやゴーストモードの使用中、または再生履歴をブロックしている場合は追加されません。"</string>
+    <string name="morphe_mark_downloads_as_watched_summary_off">ダウンロードした動画の保存が完了すると、YouTube の再生履歴に追加します。\n\nログアウト中、シークレット モードやゴーストモードの使用中、または再生履歴をブロックしている場合は追加されません。</string>
     <string name="revanced_offline_audio_track_hint">音声トラックを 1 つ選択してください。</string>
     <string name="revanced_preference_category_shorts_swipe_gestures">ショート動画のスワイプ ジェスチャー</string>
     <string name="revanced_shorts_clear_screen_button_label">クリア</string>
@@ -3505,4 +3526,19 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="revanced_swipe_shorts_horizontal_zone_summary">設定した水平スワイプ操作を使用できる上下端の領域を、ショート動画の高さに対する割合で設定します。この領域外から始めたスワイプや上下方向のスワイプでは、通常どおりショート動画を切り替えることができます。</string>
     <string name="revanced_swipe_shorts_horizontal_zone_title">ショート動画の水平スワイプ領域</string>
     <string name="revanced_swipe_shorts_top_zone_title">ショート動画の上端での水平スワイプ</string>
+    <string name="morphe_ghost_play_mode_active_summary">現在のセッションで視聴する動画にゴーストモードを適用します。検索内容はアカウントの検索履歴に保存されません。</string>
+    <string name="morphe_ghost_play_external_links_title">他のアプリから開く動画</string>
+    <string name="morphe_ghost_play_external_links_entry_normal">通常どおり開く</string>
+    <string name="morphe_ghost_play_external_links_entry_ask">毎回確認</string>
+    <string name="morphe_ghost_play_external_links_entry_ghost">常にゴーストモードで開く</string>
+    <string name="morphe_ghost_play_external_links_open_ghost">ゴーストモードで開く</string>
+    <string name="morphe_ghost_play_external_links_open_ghost_hint">再生履歴やおすすめ動画に影響しません。</string>
+    <string name="morphe_ghost_play_external_links_open_normally_hint">通常どおり再生履歴に保存されます。</string>
+    <string name="morphe_ghost_play_external_links_remember">選択内容を記憶</string>
+    <string name="morphe_ghost_play_external_links_remembered_toast">保存しました。ゴーストモードの設定で変更できます。</string>
+    <string name="morphe_ghost_play_external_links_no_details">動画の詳細を読み込めませんでした。</string>
+    <string name="morphe_ghost_play_external_links_share_title">共有メニューに追加</string>
+    <string name="morphe_ghost_play_external_links_share_summary">他のアプリから共有された YouTube のリンクを、上記で選択した方法で開きます。</string>
+    <string name="morphe_ghost_play_share_label">YouTube のリンクを開く</string>
+    <string name="morphe_ghost_play_share_no_link_toast">共有されたテキストに YouTube のリンクが見つかりませんでした。</string>
 </resources>

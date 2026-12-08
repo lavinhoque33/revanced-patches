@@ -12,6 +12,11 @@
 * **YouTube Music – Discord Rich Presence:** Fixed an Android error that prevented activity updates from being
   created after a successful Discord login.
   ([#144](https://github.com/lavinhoque33/revanced-patches/issues/144))
+* **YouTube Music – Glass miniplayer:** Keep the cover above the progress bar when collapsing the player
+  back into the merged Glass dock. ([#133](https://github.com/lavinhoque33/revanced-patches/issues/133))
+* **YouTube – Built-in downloader:** Use a text-style **OK** button in **Audio language**, matching
+  **Subtitle languages**. The button stays visible while the list scrolls.
+  ([#135](https://github.com/lavinhoque33/revanced-patches/issues/135))
 
 ## [1.62.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
 

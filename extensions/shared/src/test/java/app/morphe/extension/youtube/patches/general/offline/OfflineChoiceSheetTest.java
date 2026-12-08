@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-08.
  * Written by lavinhoque33, 2026-12-05.
  */
 package app.morphe.extension.youtube.patches.general.offline;
@@ -29,6 +30,7 @@ import org.robolectric.annotation.Config;
 import java.util.ArrayList;
 import java.util.List;
 
+import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.utils.Utils;
 
 @RunWith(RobolectricTestRunner.class)
@@ -61,6 +63,22 @@ public class OfflineChoiceSheetTest {
         activity = Robolectric.buildActivity(Activity.class).create().get();
 
         assertLastRowReachable(languages(24), 600);
+    }
+
+    @Test
+    public void confirmIsATextActionAtTheEndInTheSheetForeground() {
+        for (int foreground : new int[]{0xFFFFFFFF, 0xFF1B1B1B}) { // AMOLED and stock light.
+            OfflineChoiceSheet sheet = open(languages(24), 3, true, foreground);
+            View decor = layout(sheet, 520);
+
+            Button button = confirmButton(decor);
+            Rect confirm = rectIn(decor, button);
+            assertEquals(foreground, button.getCurrentTextColor());
+            assertTrue("The OK spans the sheet like a pill", confirm.width() < WIDTH / 2);
+            assertTrue("The OK is not at the end of the footer", confirm.left > WIDTH / 2);
+            assertTrue("The OK is smaller than the touch target",
+                    confirm.height() >= Dim.dp48 && confirm.width() >= Dim.dp48);
+        }
     }
 
     @Test
@@ -148,8 +166,12 @@ public class OfflineChoiceSheetTest {
     }
 
     private OfflineChoiceSheet open(String[] labels, int selected, boolean confirm) {
+        return open(labels, selected, confirm, 0xFFFFFFFF);
+    }
+
+    private OfflineChoiceSheet open(String[] labels, int selected, boolean confirm, int foreground) {
         return OfflineChoiceSheet.show(activity, "Audio language", "Choose one audio track", labels, selected,
-                0xFFFFFFFF, confirm, chosen::add);
+                foreground, confirm, chosen::add);
     }
 
     private static String[] languages(int count) {

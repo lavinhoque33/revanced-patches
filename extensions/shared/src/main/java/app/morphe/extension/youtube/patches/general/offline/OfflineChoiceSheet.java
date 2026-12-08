@@ -5,6 +5,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavinhoque33, 2026-12-08.
  * Written by lavinhoque33, 2026-12-05.
  */
 
@@ -17,6 +18,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
+import android.view.Gravity;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
@@ -32,15 +34,18 @@ import java.util.function.IntConsumer;
 
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.SheetBottomDialog;
+import app.morphe.extension.shared.ui.ViewAnimations;
+import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.shared.PipDismissHelper;
 import app.morphe.extension.youtube.utils.ThemeUtils;
 
 /**
  * Compact single-choice bottom sheet of the built-in downloader: the downloader's themed surface with a handle, a
- * fixed title, rows that scroll and, when the choice has to be confirmed, a fixed OK button.
+ * fixed title, rows that scroll and, when the choice has to be confirmed, a fixed text OK action at the end of the
+ * footer.
  * <p>
  * The sheet is a {@link SheetBottomDialog} dialog, so the Glass menus setting decides if it is glass. The rows are
- * the only part that scrolls: they take the height left by the title and the OK button inside the bounds of the
+ * the only part that scrolls: they take the height left by the title and the OK action inside the bounds of the
  * dialog window, so the last row can always be scrolled into view, in landscape and with large fonts too.
  */
 final class OfflineChoiceSheet {
@@ -57,7 +62,7 @@ final class OfflineChoiceSheet {
      * @param labels   One row for each, and the index of a row is what {@code onChosen} gets, so labels that are
      *                 the same text stay different choices.
      * @param selected Index of the row that starts checked.
-     * @param confirm  True to apply the checked row with the OK button, false to apply the row as soon as it is
+     * @param confirm  True to apply the checked row with the OK action, false to apply the row as soon as it is
      *                 tapped. Back and a drag down close the sheet without a choice in both cases.
      * @param onChosen Gets the index of the chosen row once, after the sheet started to close.
      */
@@ -79,10 +84,10 @@ final class OfflineChoiceSheet {
         root.setPadding(0, 0, 0, Dim.dp8);
         root.addView(createHeader(title, hint, foreground));
 
-        // Takes the height that is left after the title and the OK button, and no more than the rows need.
+        // Takes the height that is left after the title and the OK action, and no more than the rows need.
         root.addView(createRows(labels, selected, foreground, confirm),
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        if (confirm) root.addView(createConfirmButton(), confirmButtonParams());
+        if (confirm) root.addView(createConfirmButton(foreground), confirmButtonParams());
 
         dialog = SheetBottomDialog.createSlideDialog(activity, root, ANIMATION_DURATION_MS);
         Window window = dialog.getWindow();
@@ -148,16 +153,36 @@ final class OfflineChoiceSheet {
         return row;
     }
 
-    private Button createConfirmButton() {
-        Button ok = OfflinePlaylistPicker.actionButton(activity, activity.getString(android.R.string.ok), true);
+    /**
+     * The OK of the Subtitle languages dialog: borderless text in the dialog button typography and the sheet
+     * foreground, so it reads on light, dark and Glass surfaces. It keeps a 48 dp touch target.
+     */
+    private Button createConfirmButton(int foreground) {
+        Button ok = new Button(Utils.getDialogBuilder(activity).getContext(), null,
+                android.R.attr.buttonBarButtonStyle);
+        ok.setText(activity.getString(android.R.string.ok));
+        ok.setTextColor(foreground);
+        ok.setMinHeight(Dim.dp48);
+        ok.setMinimumHeight(Dim.dp48);
+        ok.setMinWidth(Dim.dp(64));
+        ok.setMinimumWidth(Dim.dp(64));
+        ok.setPadding(Dim.dp12, 0, Dim.dp12, 0);
+
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(Color.WHITE);
+        mask.setCornerRadius(Dim.dp20);
+        ok.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(foreground, 0x33)), null, mask));
+        ViewAnimations.applyPressEffect(ok);
+
         ok.setOnClickListener(view -> finish(checkedIndex()));
         return ok;
     }
 
     private static LinearLayout.LayoutParams confirmButtonParams() {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMargins(Dim.dp16, Dim.dp8, Dim.dp16, 0);
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.gravity = Gravity.END;
+        params.setMarginEnd(Dim.dp4);
         return params;
     }
 

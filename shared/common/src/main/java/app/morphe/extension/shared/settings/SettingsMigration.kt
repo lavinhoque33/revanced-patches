@@ -44,6 +44,9 @@ private val PREVIEW_RENAMED_YOUTUBE_KEYS = mapOf(
     "revanced_hide_player_flyout_menu_additional_settings" to "morphe_hide_player_flyout_additional_settings",
 )
 
+/** Morphe's default YouTube Music package. Reseam's default names a different app. */
+private const val MORPHE_DEFAULT_MUSIC_PACKAGE = "anddea.youtube.music"
+
 // A reset of a sample switch on a stage 0 install must not restore its old Morphe value.
 private val YOUTUBE_SAMPLE_TOGGLES = setOf(
     "revanced_disable_continue_watching_prompt",
@@ -260,6 +263,9 @@ private fun convertYouTube(context: Context, stored: Stored, fromBackup: Boolean
         PatchStatus.PackageNameYouTubeMusic(),
         GeneralOverrideButtonsSettings.morpheMusicPackageName,
     )
+    // An in-place update from Morphe keeps the Music app it opened, which Reseam's new default would not.
+    if (!fromBackup) stored.putIfAbsent(GeneralOverrideButtonsSettings.morpheMusicPackageName.key,
+        MORPHE_DEFAULT_MUSIC_PACKAGE)
 
     // The old size applied to vertical zones only, so it carries over to both directions.
     val rectSize = stored.remove(DeprecatedSettings.deprecatedSwipeOverlayRectSize.key).legacyText()?.toIntOrNull()

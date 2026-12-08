@@ -202,6 +202,25 @@ public class StagedSettingsMigrationTest {
     }
 
     @Test
+    public void morpheUpdateKeepsItsMusicTargetButBackupsAndExplicitValuesDoNot() throws Exception {
+        String target = "morphe_music_package_name";
+        oldStore.edit().putString(CONTINUE, "TRUE").apply();
+        SettingsMigration.moveMorpheYouTubeSettings(build(toggle(CONTINUE), setting("text", target)));
+        assertEquals("anddea.youtube.music", newStore.getString(target, null));
+
+        newStore.edit().clear().apply();
+        oldStore.edit().clear().putString(target, "com.example.music").apply();
+        SettingsMigration.moveMorpheYouTubeSettings(build(setting("text", target)));
+        assertEquals("com.example.music", newStore.getString(target, null));
+
+        newStore.edit().clear().apply();
+        oldStore.edit().clear().apply();
+        SettingsMigration.importMorpheBackup(build(toggle(CONTINUE), setting("text", target)), false,
+                new org.json.JSONObject().put(CONTINUE, true));
+        assertFalse(newStore.contains(target));
+    }
+
+    @Test
     public void stageZeroUsersKeepResetsAndWrongPrimitiveTypesBecomeReadable() throws Exception {
         oldStore.edit().putBoolean("reseam_settings_moved", true).putBoolean(CONTINUE, true)
                 .putString(DOWNLOADED_PLAYLISTS, "False").apply();

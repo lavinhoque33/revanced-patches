@@ -6,7 +6,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.gms
@@ -47,11 +47,13 @@ private const val GMS_CORE_REVANCED_VENDOR_GROUP_ID = "app.revanced"
 private const val GMS_CORE_VANCED_VENDOR_GROUP_ID = "com.mgoogle"
 private const val GMS_CORE_RESEAM_VENDOR_GROUP_ID = "app.reseam"
 private const val CLONE_PACKAGE_NAME_YOUTUBE = "bill.youtube"
-private const val DEFAULT_PACKAGE_NAME_YOUTUBE = "anddea.youtube"
+private const val DEFAULT_PACKAGE_NAME_YOUTUBE = "com.lavin33.rvx.youtube"
+private const val LEGACY_PACKAGE_NAME_YOUTUBE = "anddea.youtube"
 internal const val ORIGINAL_PACKAGE_NAME_YOUTUBE = "com.google.android.youtube"
 
 private const val CLONE_PACKAGE_NAME_YOUTUBE_MUSIC = "bill.youtube.music"
-private const val DEFAULT_PACKAGE_NAME_YOUTUBE_MUSIC = "anddea.youtube.music"
+private const val DEFAULT_PACKAGE_NAME_YOUTUBE_MUSIC = "com.lavin33.rvx.youtube.music"
+private const val LEGACY_PACKAGE_NAME_YOUTUBE_MUSIC = "anddea.youtube.music"
 internal const val ORIGINAL_PACKAGE_NAME_YOUTUBE_MUSIC =
     "com.google.android.apps.youtube.music"
 
@@ -115,6 +117,7 @@ fun gmsCoreSupportPatch(
         presets = listOf(
             OptionPreset(SharedPatchStrings.packageNameYoutubeClone, CLONE_PACKAGE_NAME_YOUTUBE),
             OptionPreset(SharedPatchStrings.packageNameYoutubeDefault, DEFAULT_PACKAGE_NAME_YOUTUBE),
+            OptionPreset(SharedPatchStrings.packageNameYoutubeLegacy, LEGACY_PACKAGE_NAME_YOUTUBE),
         ),
         required = true,
     )
@@ -127,6 +130,7 @@ fun gmsCoreSupportPatch(
         presets = listOf(
             OptionPreset(SharedPatchStrings.packageNameYoutubeMusicClone, CLONE_PACKAGE_NAME_YOUTUBE_MUSIC),
             OptionPreset(SharedPatchStrings.packageNameYoutubeMusicDefault, DEFAULT_PACKAGE_NAME_YOUTUBE_MUSIC),
+            OptionPreset(SharedPatchStrings.packageNameYoutubeMusicLegacy, LEGACY_PACKAGE_NAME_YOUTUBE_MUSIC),
         ),
         required = true,
     )

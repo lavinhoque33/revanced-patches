@@ -32,9 +32,11 @@
     <string name="package_name_youtube">Package name of YouTube</string>
     <string name="package_name_youtube_clone">Clone</string>
     <string name="package_name_youtube_default">Default</string>
+    <string name="package_name_youtube_legacy">Legacy (anddea.youtube, keeps an existing app)</string>
     <string name="package_name_youtube_music">Package name of YouTube Music</string>
     <string name="package_name_youtube_music_clone">Clone</string>
     <string name="package_name_youtube_music_default">Default</string>
+    <string name="package_name_youtube_music_legacy">Legacy (anddea.youtube.music, keeps an existing app)</string>
     <string name="patch_all_manifest">Patch all manifest components</string>
     <string name="patch_all_manifest_description">Patch all permissions, intents and content provider authorities supported by GmsCore</string>
     <string name="custom_branding_include_original">Include icon: Stock</string>

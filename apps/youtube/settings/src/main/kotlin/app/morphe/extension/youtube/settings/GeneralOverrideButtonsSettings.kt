@@ -162,7 +162,7 @@ object GeneralOverrideButtonsSettings : SettingsGroup(YouTubeSettingsStrings) {
         )
     val morpheMusicPackageName by
         text(
-            default = "anddea.youtube.music",
+            default = "com.lavin33.rvx.youtube.music",
             key = "morphe_music_package_name",
             showValue = false,
         )

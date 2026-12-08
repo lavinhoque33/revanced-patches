@@ -112,6 +112,8 @@ Lost or harder:
 Owner decisions: bundle `rvx-lavin`, engine, CLI and Gradle plugin 1.4.0, crash collection kept for the pilot (to be
 decided before any public release), test keys now and the production key at cutover, package names `anddea.youtube`
 and `anddea.youtube.music` kept for in-place updates. Root is proven on a Magisk emulator first, the Moto later.
+Superseded on 2026-12-07: the Reseam branch defaults to `com.lavin33.rvx.youtube(.music)`, and a Legacy preset keeps
+the `anddea` names. Morphe keeps `anddea`.
 
 Ported: a mount-safe YouTube settings host (stock settings row opens the Reseam panel, no manifest edits), the
 offline player host moved out of the settings dependency, YouTube Disable "Continue watching?" prompt and Hide Shorts
@@ -920,6 +922,12 @@ options `rvxSettingsLabel` and `useStockIcons`. Music adds glass spacing and opt
 **Distribution and platform:** one signed `.reseam` bundle and index, for a Reseam-compatible manager. Morphe Manager
 can't load it. There are no prebuilt APKs or root modules for the preview: you patch your own APK, and root users
 mount locally. Patched apps need Android 7 (API 24) or newer; Android 5–6 are not supported.
+
+**Package names (Reseam only):** the GmsCore support defaults are `com.lavin33.rvx.youtube` and
+`com.lavin33.rvx.youtube.music`; Morphe keeps `anddea.youtube` and `anddea.youtube.music`. A **Legacy** preset
+selects the old names for an in-place update. The Override YouTube Music buttons target defaults to the new Music
+name; an in-place update from Morphe stores Morphe's default (`anddea.youtube.music`) so its buttons keep opening the
+same app. Mount builds keep Google's package names.
 
 ### Host verification
 

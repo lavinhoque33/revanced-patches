@@ -4,6 +4,9 @@
 
 ### Features
 
+* **YouTube and YouTube Music – Package names (Reseam only):** New installs default to `com.lavin33.rvx.youtube` and
+  `com.lavin33.rvx.youtube.music`. To keep updating an existing `anddea.youtube` / `anddea.youtube.music` app, pick
+  the **Legacy** preset. An update from Morphe keeps opening the Music app it used before.
 * **YouTube and YouTube Music – Translations:** Import a custom strings file, choose which RVX translations to bundle,
   or keep only the app languages you use. The **Translations** settings row opens the translation site.
 * **YouTube and YouTube Music – Patches update notice:** Check for patches updates from RVX settings. Update in your

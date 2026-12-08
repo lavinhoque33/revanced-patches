@@ -3427,7 +3427,6 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_feed_card_layout_entry_2">カード</string>
     <string name="morphe_feed_card_layout_entry_3">[高評価]、[コメント]、[保存] ボタン付きのカード</string>
     <string name="morphe_feed_card_layout_title">フィードのカードレイアウト</string>
-    <string name="morphe_feed_view_count_summary">フィード内の動画の視聴回数を、タイトルの下ではなくサムネイルの左下に表示します。シェルフ内の動画など、一部の動画では視聴回数が表示されない場合があります。</string>
     <string name="morphe_feed_view_count_title">サムネイルに視聴回数を表示</string>
     <string name="morphe_hide_feed_subtitle_views_title">フィード内の動画の下にある視聴回数を非表示</string>
     <string name="morphe_hide_feed_subtitle_views_summary">動画の除外やサムネイル上のバッジの非表示は行わず、動画のタイトルの下にある視聴回数として認識された情報を非表示にします。</string>

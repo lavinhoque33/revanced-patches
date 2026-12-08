@@ -886,7 +886,7 @@ comes from the engine, the root packaging, or a deliberate choice.
   automation and Jam queue sharing. The Override and Jam settings and hooks are missing on Reseam mount. Morphe's root
   selections leave out GmsCore support and Custom branding too.
 - Mount manifests were compared byte for byte with stock on the host. The fixes after `int4` have not been mounted
-  on a device.
+  on a device; rounds r5 and r6 used normal installs.
 
 **Patch selection:**
 - Disable continue watching prompt and Hide Shorts dimming are part of their parent patches, not separate entries in
@@ -923,12 +923,12 @@ mount locally. Patched apps need Android 7 (API 24) or newer; Android 5–6 are 
 
 ### Host verification
 
-- Full suite at `int6` (`reseam/p162` at `15c592eae3`): 5,174 tests, 0 failures, 0 errors, 1 skipped
+- Full suite at `int7` (`reseam/p162` at `cd3917edc`): 5,176 tests, 0 failures, 0 errors, 1 skipped
   (`WordAnimationUtilsTest`, not touched). The first merged run at `c807bb3f2` had 5,125 tests. Two integration
   fixes came from it: `c807bb3f2` gives `AsyncVoteCountsTest` its own Robolectric sandbox (restart-bound flags were
   frozen by an earlier class), and `425651101` places Video effects in the Music video id hook order (the
   recommended preset failed without it).
-- Full-default matrix on `int6`, 0 failed in all 13 cases, every APK passes `apksigner verify`, both mount manifests
+- Full-default matrix on `int7`, 0 failed in all 13 cases, every APK passes `apksigner verify`, both mount manifests
   byte-identical to stock:
 
 | Case | Applied | Skipped | Unmountable |
@@ -944,7 +944,7 @@ has two more (the update notice and Discord app visibility). Discord app visibil
 applies one more patch and leaves out one more. YouTube 21.45.90 and Music 9.45.51 now run without
 `--ignore-versions`. New warnings are only the intended version gates: Clear screen needs 21.39, the glass dock needs
 Music 9.39, Video effects skips below Music 9.15, and the Feature flags double and long hooks need YouTube 21.35.
-Receipts: `work/reseam/p162/int2/matrix.md`, `int5/matrix.md` and `int6/summary.md`.
+Receipts: `work/reseam/p162/int2/matrix.md`, `int5/matrix.md`, `int6/summary.md` and `int7/summary.md`.
 
 ### ARM64 Moto verification
 
@@ -961,13 +961,23 @@ Full-default APKs over the test apps, signed in as the test account:
   prompt crashed in `Shell_UrlActivity` (`createPeer() called outside of onCreate`); fixed in `73cb9c8b4`.
 - `moto-r4-ghost` (YouTube `int4`): the Ghost prompt opens cold and warm, each choice plays once, and an active Ghost
   session skips it. No crash.
+- `moto-r5` (both apps, `int6`): the visionOS default and client order, the channel search dialog toggle, hiding
+  More, the thumbnail-border row, the You-tab account switcher, the Ghost active switch and history list, the
+  fresh-install defaults, Irish and Hebrew, quality lists up to 2160p, the Feature flags manager, the update
+  notice's offline Check now toast, the Translations link and the icons passed in YouTube. Music passed the
+  playback source inspector (row and menu long-press), Export logs, the settings menu filter, the Start page order
+  and the offline update toast. It found the channel search sort chip showing a raw object name, fixed in
+  `102c86378`. Its online update check returns 404 until the `reseam-preview-feed` index is published.
+- `moto-r6` (both apps, `int7`): the sort chip reads `Relevance ▼` and follows each sort. The Music Miniplayer page
+  opens from Player with blur 20, album tint on and opacity 25. Android Auto on the DHU connects, shows the browse
+  root, opens a playlist's song list without starting it, and Play all plays.
 
 Not proven on the device: the description Dislikes row, which 21.39.525 does not render in its horizontal
 Likes/Views/Date strip (production rewrites the same element); the Hide Chapters button (no chaptered fixture);
 Bottom alignment on a 16:9 video; and Discord presence.
 
-The fixes after `int4` (the re-audit fixes above) are host-verified only. Their ARM64 APKs for YouTube 21.39.525 and
-Music 9.40.51 are built (`work/reseam/p162/int6/run/moto/`) and have not been run on a device.
+Not proven on the device: Android Auto cached-file playback and the **Downloaded playlists** folder, which lists
+device-file downloads only (the test app uses Stream mode, as in production).
 
 ## How to resume
 

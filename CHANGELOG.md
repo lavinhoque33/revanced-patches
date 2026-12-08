@@ -26,6 +26,8 @@
 * **YouTube – Feed thumbnails:** Show view counts on newer Home cards that render counts separately below
   the title. Those cards keep their existing metadata. The thumbnail like count uses the newer thumbs-up icon
   where available. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube Music – Settings:** Reduce the gap between icons and labels in YouTube Music and RVX settings.
+  ([#145](https://github.com/lavinhoque33/revanced-patches/issues/145))
 
 ## [1.62.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
 

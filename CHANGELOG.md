@@ -6,6 +6,8 @@
   including behind the system gesture handle and around the **Glass** navigation capsule. The video and bar icons
   stay unobscured.
   ([#142](https://github.com/lavinhoque33/revanced-patches/issues/142))
+* **YouTube – Shorts swipe gestures:** Preview the top and bottom swipe areas and their assigned actions in
+  settings. ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
 
 ### Bug Fixes
 
@@ -17,6 +19,13 @@
 * **YouTube – Built-in downloader:** Use a text-style **OK** button in **Audio language**, matching
   **Subtitle languages**. The button stays visible while the list scrolls.
   ([#135](https://github.com/lavinhoque33/revanced-patches/issues/135))
+* **YouTube – Shorts swipe gestures:** A longer speed swipe can change playback speed by more than one step.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube – Built-in downloader:** **Subtitle languages** and **Auto-translated** now follow the downloader's
+  theme, including Glass menus when enabled. ([#135](https://github.com/lavinhoque33/revanced-patches/issues/135))
+* **YouTube – Feed thumbnails:** Show view counts on newer Home cards that render counts separately below
+  the title. Those cards keep their existing metadata. The thumbnail like count uses the newer thumbs-up icon
+  where available. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ## [1.62.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
 

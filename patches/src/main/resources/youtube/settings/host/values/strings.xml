@@ -381,7 +381,10 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_feed_card_layout_entry_2">Cards</string>
     <string name="morphe_feed_card_layout_entry_3">Cards with like, comment and save buttons</string>
     <string name="morphe_feed_card_layout_title">Feed card layout</string>
-    <string name="morphe_feed_view_count_summary">The view count of feed videos is shown at the bottom left of their thumbnails instead of below the title. Some videos, such as in shelves, may not show a view count</string>
+    <string name="morphe_feed_view_count_summary">
+        Show view counts at the bottom left of feed thumbnails. Some cards also keep the count below the title.
+        Thumbnails in shelves may not show a count.
+    </string>
     <string name="morphe_feed_view_count_title">Show view count on thumbnails</string>
     <string name="morphe_hide_feed_subtitle_views_title">Hide view counts below feed videos</string>
     <string name="morphe_hide_feed_subtitle_views_summary">Hides recognized view counts below video titles without filtering out videos or hiding the thumbnail badge.</string>

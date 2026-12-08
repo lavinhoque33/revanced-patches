@@ -10,6 +10,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-08.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -1335,6 +1336,7 @@ private val rvxPreferenceKey = mapOf(
     "revanced_swipe_shorts_bottom_zone" to "revanced_swipe_bottom_zone",
     "revanced_swipe_shorts_horizontal_zone" to "revanced_swipe_horizontal_zone",
     "revanced_swipe_shorts_top_zone" to "revanced_swipe_top_zone",
+    "revanced_swipe_shorts_zone_preview" to "revanced_swipe_horizontal_zone",
     "revanced_swipe_speed_distance" to "revanced_swipe_threshold",
     "revanced_swipe_vertical_zone_preview" to "revanced_swipe_horizontal_zone",
     "revanced_swipe_volume_distance" to "revanced_swipe_threshold",

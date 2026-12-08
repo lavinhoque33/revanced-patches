@@ -684,6 +684,8 @@ public class Settings extends SharedYouTubeSettings {
             "revanced_offline_save_thumbnail", FALSE, parent(IN_APP_DOWNLOADER));
     public static final BooleanSetting OFFLINE_FILE_NAME_VIDEO_ID = new BooleanSetting(
             "revanced_offline_file_name_video_id", TRUE, parent(IN_APP_DOWNLOADER));
+    public static final BooleanSetting MARK_DOWNLOADS_AS_WATCHED = new BooleanSetting(
+            "morphe_mark_downloads_as_watched", FALSE, parent(IN_APP_DOWNLOADER));
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_PLAYLIST = new StringSetting("revanced_external_downloader_package_name_playlist", "com.deniscerri.ytdl");
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_VIDEO = new StringSetting("revanced_external_downloader_package_name_video", "com.deniscerri.ytdl", false, parentInverted(IN_APP_DOWNLOADER));
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_VIDEO_LONG_PRESS = new StringSetting("revanced_external_downloader_package_name_video_long_press", "com.maheshtechnicals.sealplus");
@@ -986,6 +988,11 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting MINIPLAYER_HORIZONTAL_DRAG = new BooleanSetting("revanced_miniplayer_horizontal_drag", IS_21_39_OR_GREATER ? TRUE : FALSE, true, new MiniplayerPatch.MiniplayerHorizontalDragAvailability());
     public static final BooleanSetting MINIPLAYER_DISABLE_HORIZONTAL_DRAG_PLAYBACK = new BooleanSetting("revanced_miniplayer_disable_horizontal_drag_playback", IS_21_39_OR_GREATER ? TRUE : FALSE, true, new MiniplayerPatch.MiniplayerHorizontalDragPlaybackAvailability());
     public static final BooleanSetting MINIPLAYER_DISABLE_HORIZONTAL_REPOSITION = new BooleanSetting("revanced_miniplayer_disable_horizontal_reposition", FALSE, true, new MiniplayerPatch.MiniplayerHorizontalRepositioningAvailability());
+    public static final BooleanSetting MINIPLAYER_SNAP_TO_SIDES = new BooleanSetting(
+            "revanced_miniplayer_snap_to_sides", FALSE, true, new MiniplayerPatch.MiniplayerSnapToSidesAvailability());
+    public static final BooleanSetting MINIPLAYER_STOP_AUTO_MOVE_ON_SCROLL = new BooleanSetting(
+            "revanced_miniplayer_stop_auto_move_on_scroll", FALSE, true,
+            new MiniplayerPatch.MiniplayerFloatingAvailability());
     public static final BooleanSetting MINIPLAYER_HIDE_OVERLAY_BUTTONS = new BooleanSetting("revanced_miniplayer_hide_overlay_buttons", FALSE, true, new MiniplayerPatch.MiniplayerHideOverlayButtonsAvailability());
     public static final BooleanSetting MINIPLAYER_HIDE_SUBTEXT = new BooleanSetting("revanced_miniplayer_hide_subtext", FALSE, true, new MiniplayerPatch.MiniplayerHideSubtextsAvailability());
     public static final BooleanSetting MINIPLAYER_HIDE_TITLE = new BooleanSetting("revanced_miniplayer_hide_title", FALSE, true, new MiniplayerPatch.MiniplayerMinimalBar2Availability());
@@ -1038,6 +1045,9 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting FEED_LONG_PRESS_MENU = new BooleanSetting("morphe_feed_long_press_menu", FALSE, true);
     public static final BooleanSetting FEED_WATCH_LATER_BUTTON = new BooleanSetting("morphe_feed_watch_later_button", FALSE, true);
     public static final StringSetting FEED_MENU_BUTTON_DESCRIPTION = new StringSetting("morphe_feed_menu_button_description", "", false, false);
+    public static final BooleanSetting MARK_AS_WATCHED_FLYOUT_BUTTON = new BooleanSetting(
+            "morphe_mark_as_watched_flyout_button", FALSE, true,
+            new app.morphe.extension.youtube.patches.MarkAsWatchedFlyoutButton.SwitchAvailability());
 
     // Post image download
     public static final BooleanSetting POST_IMAGE_DOWNLOAD = new BooleanSetting("morphe_post_image_download", TRUE);

@@ -82,6 +82,18 @@ public class GlassCapsuleDrawable extends Drawable {
         }
 
         /**
+         * Paints the bar around the capsule over a player that is always dark, see {@link #isOverDarkPlayer()}.
+         * By default the bar is black. A host that shows something behind the bar, such as the glow of the
+         * Shorts ambient mode, draws it here after the black, and the capsule is drawn over it.
+         *
+         * @param canvas The canvas of the bar, clipped to its bounds.
+         * @param bounds The bounds of the drawable, the size of the navigation bar.
+         */
+        default void drawDarkPlayerBar(Canvas canvas, Rect bounds) {
+            canvas.drawColor(Color.BLACK);
+        }
+
+        /**
          * Draws what is behind the bar, such as blurred, if the app does not give the bar a blurred
          * background. The canvas is clipped to the capsule, and the fill of the glass is drawn over it.
          */
@@ -523,7 +535,7 @@ public class GlassCapsuleDrawable extends Drawable {
             // would show around the capsule, which is white with the light theme.
             // The player is always dark, so the bar is kept black around the capsule.
             if (style == STYLE_DARK_PLAYER && !host.isOverVideo()) {
-                canvas.drawColor(Color.BLACK);
+                host.drawDarkPlayerBar(canvas, getBounds());
             }
 
             // Soft shadow below the capsule.

@@ -2,6 +2,21 @@
 
 ### Features
 
+* **YouTube – Shorts ambient mode:** When enabled, the glow now reaches the visible status and navigation bars,
+  including behind the system gesture handle and around the **Glass** navigation capsule. The video and bar icons
+  stay unobscured.
+  ([#142](https://github.com/lavinhoque33/revanced-patches/issues/142))
+
+### Bug Fixes
+
+* **YouTube Music – Discord Rich Presence:** Fixed an Android error that prevented activity updates from being
+  created after a successful Discord login.
+  ([#144](https://github.com/lavinhoque33/revanced-patches/issues/144))
+
+## [1.62.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
+
+### Features
+
 * **YouTube Music – Glass miniplayer:** Turn on **Merge glass miniplayer and navigation bar** to join the collapsed
   miniplayer and navigation bar in one glass dock. On Music 9.39 and newer, the option is off by default and
   requires both surfaces to use glass and the navigation bar to be visible.
@@ -45,6 +60,18 @@
   is enabled. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 * **YouTube – Fullscreen video scale:** In **Fit** and **Custom**, align the picture to the top, center or
   bottom. An optional player button cycles between them.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Floating miniplayer:** **Snap to nearest side** keeps the dropped height instead of snapping to a
+  corner. **Stop auto-move on scroll** keeps the miniplayer in place when the navigation bar hides or reappears.
+  The two options are independent and off by default. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Minimal miniplayer:** The title and controls fade with the drag in Type 1 and Type 2, including
+  glass styles, instead of waiting for the bar to settle.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Feed:** Enable **Mark as watched** to add a video to your signed-in watch history from its feed menu
+  without playing it. The action respects Ghost mode and **Block watch history**.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Downloads:** **Mark downloads as watched** adds successfully saved in-app downloads to your
+  signed-in watch history. It is off by default and respects the same privacy settings.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ### Bug Fixes

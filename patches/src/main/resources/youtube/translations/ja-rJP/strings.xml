@@ -147,7 +147,7 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="morphe_fullscreen_large_seekbar_title">全画面表示でのシークバーを拡大</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_summary">縦画面表示のプレーヤーの [画面の埋め方] ボタンを非表示にします。</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_title">全画面表示でのみ表示</string>
-    <string name="morphe_fullscreen_video_scale_button_summary">タップすると、デフォルト → 引き伸ばす → ズーム → デフォルトの順に切り替わります。</string>
+    <string name="morphe_fullscreen_video_scale_button_summary">タップすると、デフォルト → 引き伸ばす → ズーム → カスタム (設定済みの場合) → デフォルトの順に切り替わります。</string>
     <string name="morphe_fullscreen_video_scale_button_title">[画面の埋め方] ボタンを表示</string>
     <string name="morphe_fullscreen_video_scale_entry_stretch">引き伸ばす (縦横比を変更)</string>
     <string name="morphe_fullscreen_video_scale_entry_zoom">ズーム (映像端を切り落とす)</string>
@@ -3439,15 +3439,70 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_force_animations_entry_always_on">常にオン</string>
     <string name="morphe_force_animations_entry_default">デフォルト</string>
     <string name="morphe_force_animations_title">アニメーションの強制設定</string>
+    <string name="morphe_fullscreen_video_alignment_button_summary">全画面表示でタップすると、上寄せ → 中央 → 下寄せ → 上寄せの順に切り替わります。</string>
+    <string name="morphe_fullscreen_video_alignment_button_title">動画の上下位置を切り替えるボタンを表示</string>
+    <string name="morphe_fullscreen_video_alignment_entry_bottom">下寄せ</string>
+    <string name="morphe_fullscreen_video_alignment_entry_center">中央</string>
+    <string name="morphe_fullscreen_video_alignment_entry_top">上寄せ</string>
+    <string name="morphe_fullscreen_video_alignment_title">全画面表示での動画の上下位置</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_entry_percent">幅と高さ</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_entry_ratio_16_10">16:10 の表示領域</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_entry_ratio_3_2">3:2 の表示領域</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_title">動画の形状をカスタマイズ</string>
+    <string name="morphe_fullscreen_video_scale_entry_custom">カスタム (「デフォルト」と「引き伸ばす」の中間)</string>
+    <string name="morphe_fullscreen_video_scale_height_summary" formatted="false">デフォルトの高さと画面いっぱいに引き伸ばしたときの高さの差を基準に、動画を縦方向に引き伸ばす割合を設定します。0% ではデフォルトの高さを維持し、100% では画面の高さいっぱいに表示します。映像の切り抜きやズームは行われません。</string>
+    <string name="morphe_fullscreen_video_scale_height_title">動画の高さをカスタマイズ</string>
+    <string name="morphe_fullscreen_video_scale_width_summary" formatted="false">デフォルトの幅と画面いっぱいに引き伸ばしたときの幅の差を基準に、動画を横方向に引き伸ばす割合を設定します。0% ではデフォルトの幅を維持し、100% では画面の幅いっぱいに表示します。映像の切り抜きやズームは行われません。</string>
+    <string name="morphe_fullscreen_video_scale_width_title">動画の幅をカスタマイズ</string>
+    <string name="morphe_hide_chapters_button_summary_off">再生位置の時間表示の横にあるチャプター ボタンを非表示にします。</string>
+    <string name="morphe_hide_chapters_button_summary_on">再生位置の時間表示の横にあるチャプター ボタンを非表示にします。</string>
+    <string name="morphe_hide_chapters_button_title">チャプター ボタンを非表示</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_off">ライブチャットの最下部に移動するボタンを非表示にします。</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_on">ライブチャットの最下部に移動するボタンを非表示にします。</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_title">ライブチャットの最下部に移動するボタンを非表示</string>
+    <string name="morphe_hide_comments_visit_the_community_section_summary_off">コメント欄にある「コミュニティにアクセス」セクションを非表示にします。</string>
+    <string name="morphe_hide_comments_visit_the_community_section_summary_on">コメント欄にある「コミュニティにアクセス」セクションを非表示にします。</string>
+    <string name="morphe_hide_comments_visit_the_community_section_title">「コミュニティにアクセス」セクションを非表示</string>
     <string name="morphe_hide_get_premium_button_summary_off">[マイページ] タブの上部にある [Premium を購入] ボタンを非表示にし、[チャンネルを表示] ボタンを横幅いっぱいに表示します。</string>
     <string name="morphe_hide_get_premium_button_summary_on">[マイページ] タブの上部にある [Premium を購入] ボタンを非表示にし、[チャンネルを表示] ボタンを横幅いっぱいに表示します。</string>
+    <string name="morphe_hide_in_this_video_button_summary_off">再生位置の時間表示の横にある [この動画内] ボタンを非表示にします。</string>
+    <string name="morphe_hide_in_this_video_button_summary_on">再生位置の時間表示の横にある [この動画内] ボタンを非表示にします。</string>
+    <string name="morphe_hide_in_this_video_button_title">[この動画内] ボタンを非表示</string>
     <string name="morphe_hide_members_only_videos_summary">フィード、チャンネル ページ、関連動画に表示される「メンバー限定」バッジが付いた動画と、チャンネル ページのフィルタバーにある「メンバー限定」チップを非表示にします。</string>
     <string name="morphe_hide_members_only_videos_title">「メンバー限定」動画を非表示</string>
+    <string name="morphe_hide_premium_exclusive_videos_summary">フィード、検索結果、関連動画に表示される「Premium」バッジが付いた、YouTube Premium メンバーのみが再生できる動画を非表示にします。</string>
+    <string name="morphe_hide_premium_exclusive_videos_title">Premium 限定動画を非表示</string>
+    <string name="morphe_hide_videos_by_duration_about_summary">"[ホーム] タブ、[登録チャンネル] タブ、検索結果の動画を再生時間に基づいて非表示にします。
+
+制限事項:
+・ライブ配信、ショート動画、再生リスト、ミックスリストは非表示になりません。
+・再生時間が不明な動画は非表示になりません。"</string>
+    <string name="morphe_hide_videos_by_duration_about_title">再生時間フィルタについて</string>
+    <string name="morphe_hide_videos_by_duration_category_title">再生時間フィルタ</string>
+    <string name="morphe_hide_videos_by_duration_home_title">[ホーム] タブの動画を再生時間で非表示</string>
+    <string name="morphe_hide_videos_by_duration_maximum_summary">指定した再生時間より長い動画を非表示にします。0 の場合は上限を設定しません。</string>
+    <string name="morphe_hide_videos_by_duration_maximum_title">最大再生時間 (分)</string>
+    <string name="morphe_hide_videos_by_duration_minimum_summary">指定した再生時間より短い動画を非表示にします。0 の場合は下限を設定しません。</string>
     <string name="morphe_navigation_bar_glass_size_bottom_spacing">下部の余白</string>
+    <string name="morphe_video_effects_custom_copy_error">エラー内容をコピー</string>
+    <string name="morphe_video_effects_custom_save_anyway">そのまま保存</string>
+    <string name="morphe_video_effects_custom_delete_title">エフェクトを削除しますか？</string>
+    <string name="morphe_video_effects_custom_delete_message">「%s」が削除されます。</string>
+    <string name="morphe_name">名前</string>
+    <string name="morphe_copy_code">コードをコピー</string>
     <string name="revanced_override_video_download_button_queue_manager_title">キューマネージャー (ダウンロード操作)</string>
     <string name="revanced_overlay_button_external_downloader_title">ダウンロードボタンを表示</string>
+    <string name="revanced_offline_audio_track_hint">音声トラックを 1 つ選択してください。</string>
+    <string name="revanced_preference_category_shorts_swipe_gestures">ショート動画のスワイプ ジェスチャー</string>
+    <string name="revanced_shorts_clear_screen_button_label">クリア</string>
+    <string name="revanced_shorts_clear_screen_button_summary_off">ショート動画の高評価ボタンの上にクリアスクリーン ボタンを追加します。\n\nタップすると、ショート動画のメニューからクリアスクリーン モードを有効にした場合と同様に、操作ボタンなどを非表示にできます。再表示するには、画面を元に戻すボタンをタップしてください。</string>
+    <string name="revanced_shorts_clear_screen_button_summary_on">"ショート動画の高評価ボタンの上にクリアスクリーン ボタンを追加します。
+
+タップすると、ショート動画のメニューからクリアスクリーン モードを有効にした場合と同様に、操作ボタンなどを非表示にできます。再表示するには、画面を元に戻すボタンをタップしてください。"</string>
+    <string name="revanced_shorts_clear_screen_button_title">クリアスクリーン ボタン</string>
     <string name="revanced_show_toolbar_settings_button_type_title">ツールバーの [設定] ボタンの動作</string>
+    <string name="revanced_swipe_shorts_bottom_zone_title">ショート動画の下端での水平スワイプ</string>
+    <string name="revanced_swipe_shorts_horizontal_zone_summary">設定した水平スワイプ操作を使用できる上下端の領域を、ショート動画の高さに対する割合で設定します。この領域外から始めたスワイプや上下方向のスワイプでは、通常どおりショート動画を切り替えることができます。</string>
+    <string name="revanced_swipe_shorts_horizontal_zone_title">ショート動画の水平スワイプ領域</string>
+    <string name="revanced_swipe_shorts_top_zone_title">ショート動画の上端での水平スワイプ</string>
 </resources>

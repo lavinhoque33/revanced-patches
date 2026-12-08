@@ -221,6 +221,15 @@ public class StagedSettingsMigrationTest {
     }
 
     @Test
+    public void freshInstallWithOnlyStockYouTubeSettingsKeepsTheNewMusicTarget() throws Exception {
+        String target = "morphe_music_package_name";
+        app.getSharedPreferences("youtube", Context.MODE_PRIVATE).edit()
+                .putString("user_account", "x").putBoolean("show_onboarding", false).apply();
+        SettingsMigration.moveMorpheYouTubeSettings(build(toggle(CONTINUE), setting("text", target)));
+        assertFalse(newStore.contains(target));
+    }
+
+    @Test
     public void stageZeroUsersKeepResetsAndWrongPrimitiveTypesBecomeReadable() throws Exception {
         oldStore.edit().putBoolean("reseam_settings_moved", true).putBoolean(CONTINUE, true)
                 .putString(DOWNLOADED_PLAYLISTS, "False").apply();

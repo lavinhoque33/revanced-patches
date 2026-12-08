@@ -46,6 +46,7 @@ private val PREVIEW_RENAMED_YOUTUBE_KEYS = mapOf(
 
 /** Morphe's default YouTube Music package. Reseam's default names a different app. */
 private const val MORPHE_DEFAULT_MUSIC_PACKAGE = "anddea.youtube.music"
+private val RVX_KEY_PREFIXES = listOf("revanced_", "morphe_", "sb_", "ryd_")
 
 // A reset of a sample switch on a stage 0 install must not restore its old Morphe value.
 private val YOUTUBE_SAMPLE_TOGGLES = setOf(
@@ -264,8 +265,11 @@ private fun convertYouTube(context: Context, stored: Stored, fromBackup: Boolean
         GeneralOverrideButtonsSettings.morpheMusicPackageName,
     )
     // An in-place update from Morphe keeps the Music app it opened, which Reseam's new default would not.
-    if (!fromBackup) stored.putIfAbsent(GeneralOverrideButtonsSettings.morpheMusicPackageName.key,
-        MORPHE_DEFAULT_MUSIC_PACKAGE)
+    // Stock YouTube writes its own "youtube" store too, so only RVX keys prove an update.
+    val rvxUpdate = stored.keys.any { key -> RVX_KEY_PREFIXES.any { key.startsWith(it) } }
+    if (!fromBackup && rvxUpdate) {
+        stored.putIfAbsent(GeneralOverrideButtonsSettings.morpheMusicPackageName.key, MORPHE_DEFAULT_MUSIC_PACKAGE)
+    }
 
     // The old size applied to vertical zones only, so it carries over to both directions.
     val rectSize = stored.remove(DeprecatedSettings.deprecatedSwipeOverlayRectSize.key).legacyText()?.toIntOrNull()

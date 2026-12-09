@@ -138,18 +138,38 @@ Bunu düzeltmek için 'Video akışlarını taklit et' seçeneğini aç ve 'Vars
     <string name="morphe_feed_long_press_menu_title">Video menüsünü açmak için dokunun ve basılı tutun</string>
     <string name="morphe_feed_watch_later_button_summary">Akış videolarının küçük resimlerinde, video kaydedilmişse bir onay işaretiyle birlikte bir \'Daha sonra izle\' düğmesi gösterilir. Buna dokunmak videoyu kaydeder veya kaldırır, basılı tutmak ise \'Oynatma listesine kaydet\' seçeneğini açar</string>
     <string name="morphe_feed_watch_later_button_title">Küçük resimlerde Daha Sonra İzle düğmesini göster</string>
+    <string name="morphe_mark_as_watched_done">İzlendi olarak işaretlendi</string>
+    <string name="morphe_mark_as_watched_failed">İzlendi olarak işaretlenemedi</string>
+    <string name="morphe_mark_as_watched_flyout_action">İzlendi olarak işaretle</string>
+    <string name="morphe_mark_as_watched_flyout_button_summary">Akış videolarının menüsüne İzlendi olarak işaretle seçeneğini ekler. Bu seçeneğe dokunmak videoyu oynatmadan izleme geçmişinize ekler. Oturum kapalıyken, gizli modda, Hayalet modunda veya izleme geçmişi engelliyken kullanılamaz</string>
+    <string name="morphe_mark_as_watched_flyout_button_title">Video menülerinde İzlendi olarak işaretle seçeneğini göster</string>
     <string name="morphe_force_original_audio_not_available">Bu özelliği kullanmak için, \'Video akışlarını taklit et\' ayarını \'Android Studio\' ve \'Android VR Downgraded\' dışındaki herhangi bir istemciye değiştirin</string>
     <string name="morphe_force_original_audio_summary_off">Varsayılan ses kullanılıyor</string>
     <string name="morphe_force_original_audio_summary_on">Orijinal ses dili kullanılıyor</string>
     <string name="morphe_force_original_audio_title">Orijinal ses dilini zorla</string>
     <string name="morphe_fullscreen_large_seekbar_title">Tam ekranda büyük ilerleme çubuğunu etkinleştir</string>
+    <string name="morphe_fullscreen_video_alignment_button_summary">Tam ekranda Üst, Orta ve Alt arasında geçiş yapmak için dokunun</string>
+    <string name="morphe_fullscreen_video_alignment_button_title">Video hizalama butonunu göster</string>
+    <string name="morphe_fullscreen_video_alignment_entry_bottom">Alt</string>
+    <string name="morphe_fullscreen_video_alignment_entry_center">Orta</string>
+    <string name="morphe_fullscreen_video_alignment_entry_top">Üst</string>
+    <string name="morphe_fullscreen_video_alignment_title">Tam ekran video hizalaması</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_summary">Dikey oynatıcıda video ölçekleme düğmesini gizle</string>
     <string name="morphe_fullscreen_video_scale_button_fullscreen_only_title">Sadece tam ekranda göster</string>
     <string name="morphe_fullscreen_video_scale_button_summary">Varsayılan, Esnet ve Yakınlaştır arasında geçiş yapmak için dokunun</string>
     <string name="morphe_fullscreen_video_scale_button_title">Video ölçeği düğmesini göster</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_entry_percent">Genişlik ve yükseklik</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_entry_ratio_16_10">16:10 alanı</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_entry_ratio_3_2">3:2 alanı</string>
+    <string name="morphe_fullscreen_video_scale_custom_target_title">Özel video şekli</string>
+    <string name="morphe_fullscreen_video_scale_entry_custom">Özel (Varsayılan ile Geril arasında)</string>
     <string name="morphe_fullscreen_video_scale_entry_stretch">Esnet (ekranı doldur)</string>
     <string name="morphe_fullscreen_video_scale_entry_zoom">Yakınlaştır (kırparak doldur)</string>
+    <string name="morphe_fullscreen_video_scale_height_summary">Video, Varsayılan ile Geril arasındaki farktan yükseklik olarak ne kadar büyür. Yüzde 0 varsayılan yüksekliği korur ve yüzde 100 ekran yüksekliğini doldurur. Kırpma veya yakınlaştırma olmaz.</string>
+    <string name="morphe_fullscreen_video_scale_height_title">Özel video yüksekliği</string>
     <string name="morphe_fullscreen_video_scale_title">Tam ekran video ölçeği</string>
+    <string name="morphe_fullscreen_video_scale_width_summary">Video, Varsayılan ile Geril arasındaki farktan genişlik olarak ne kadar büyür. Yüzde 0 varsayılan genişliği korur ve yüzde 100 ekran genişliğini doldurur. Kırpma veya yakınlaştırma olmaz.</string>
+    <string name="morphe_fullscreen_video_scale_width_title">Özel video genişliği</string>
     <string name="morphe_hide_aislist_about_summary">"Ana sayfa ve arama sonuçları, AiSList tarafından işaretlenen kanallardan gelen videoları gizlemek için filtrelenir
 
 Sınırlamalar:
@@ -174,6 +194,9 @@ Liste GitHub'dan indirilir ve videolar cihazınızda filtrelenir"</string>
     <string name="morphe_hide_auto_dubbed_label_title">\'Dublajlı\' etiketini gizle</string>
     <string name="morphe_hide_channel_buttons_summary">Arama sonuçlarında kanal profillerindeki Abone Ol, Kanalı Görüntüle, Topluluk ve YouTube Music gibi düğmeleri gizler</string>
     <string name="morphe_hide_channel_buttons_title">Kanal düğmelerini gizle</string>
+    <string name="morphe_hide_chapters_button_summary_off">Zaman damgasının yanındaki Bölümler butonu gösterilir</string>
+    <string name="morphe_hide_chapters_button_summary_on">Zaman damgasının yanındaki Bölümler butonu gizlenir</string>
+    <string name="morphe_hide_chapters_button_title">Bölümler butonunu gizle</string>
     <string name="morphe_hide_courses_menu_title">Dersler menüsünü gizle</string>
     <string name="morphe_hide_explore_button_title">Keşfet düğmesini gizle</string>
     <string name="morphe_hide_fashion_menu_title">\'Moda &amp; Güzellik\' menüsünü gizle</string>
@@ -181,6 +204,9 @@ Liste GitHub'dan indirilir ve videolar cihazınızda filtrelenir"</string>
     <string name="morphe_hide_get_premium_button_title">\'Get Premium\' düğmesini gizle</string>
     <string name="morphe_hide_hype_menu_title">Hype menüsünü gizle</string>
     <string name="morphe_hide_hyped_label_title">Hyped etiketini gizle</string>
+    <string name="morphe_hide_in_this_video_button_summary_off">Zaman damgasının yanındaki “Bu videoda” butonu gösterilir</string>
+    <string name="morphe_hide_in_this_video_button_summary_on">Zaman damgasının yanındaki “Bu videoda” butonu gizlenir</string>
+    <string name="morphe_hide_in_this_video_button_title">“Bu videoda” butonunu gizle</string>
     <string name="morphe_hide_invite_to_message_card_summary">Bildirimler sekmesindeki Mesajlar bölümünde görüntülenen davet kartını gizler</string>
     <string name="morphe_hide_invite_to_message_card_title">\'Mesaja başkalarını davet et\' kartını gizle</string>
     <string name="morphe_hide_learning_menu_title">Öğrenme menüsünü gizle</string>
@@ -205,6 +231,8 @@ Liste GitHub'dan indirilir ve videolar cihazınızda filtrelenir"</string>
     <string name="morphe_hide_post_like_dislike_buttons_title">Beğenme ve Beğenmeme düğmelerini gizle</string>
     <string name="morphe_hide_post_share_button_summary">Gönderi resimlerinin indirme düğmesi Paylaş düğmesinin yanına çizilir, bu nedenle o da gizlenir</string>
     <string name="morphe_hide_post_share_button_title">Paylaş düğmesini gizle</string>
+    <string name="morphe_hide_premium_exclusive_videos_summary">Yalnızca YouTube Premium üyelerinin oynatabildiği “Premium” rozetli videoları akışlarda, arama sonuçlarında ve ilgili videolarda gizler</string>
+    <string name="morphe_hide_premium_exclusive_videos_title">Premium’a özel videoları gizle</string>
     <string name="morphe_hide_privacy_tos_footer_title">Yasal ve gizlilik altbilgilerini gizle</string>
     <string name="morphe_hide_shopping_menu_title">Alışveriş menüsünü gizle</string>
     <string name="morphe_hide_sports_menu_title">Sporlar menüsünü gizle</string>
@@ -213,6 +241,21 @@ Liste GitHub'dan indirilir ve videolar cihazınızda filtrelenir"</string>
     <string name="morphe_hide_stats_hidden_all_reset_title">Tüm zamanlar sayacını sıfırla?</string>
     <string name="morphe_hide_stats_hidden_all_title">Tüm zamanlarda gizlenen videolar</string>
     <string name="morphe_hide_sync_button_title">\'Videoyla senkronize et\' düğmesini gizle</string>
+    <string name="morphe_hide_videos_by_duration_about_summary">"Ana sayfa / Abonelikler / Arama sonuçları, videoları süresine göre gizlemek için filtrelenir
+
+Sınırlamalar:
+• Canlı yayınlar, Shorts, çalma listeleri ve karışımlar gizlenmez
+• Süresi bilinmeyen videolar gizlenmez"</string>
+    <string name="morphe_hide_videos_by_duration_about_title">Süre filtresi hakkında</string>
+    <string name="morphe_hide_videos_by_duration_category_title">Süre filtresi</string>
+    <string name="morphe_hide_videos_by_duration_home_title">Ana sayfa videolarını süreye göre gizle</string>
+    <string name="morphe_hide_videos_by_duration_maximum_summary">Bu süreden uzun videolar gizlenir. 0 = üst sınır yok</string>
+    <string name="morphe_hide_videos_by_duration_maximum_title">En yüksek süre (dakika)</string>
+    <string name="morphe_hide_videos_by_duration_minimum_summary">Bu süreden kısa videolar gizlenir. 0 = alt sınır yok</string>
+    <string name="morphe_hide_videos_by_duration_minimum_title">En düşük süre (dakika)</string>
+    <string name="morphe_hide_videos_by_duration_search_title">Arama sonuçlarını süreye göre gizle</string>
+    <string name="morphe_hide_videos_by_duration_subscriptions_title">Abonelikler videolarını süreye göre gizle</string>
+    <string name="morphe_hide_videos_by_duration_toast_broad">Süre filtresi tüm videoları gizleyecek</string>
     <string name="morphe_hide_youtube_create_menu_title">YouTube Oluştur menüsünü gizle</string>
     <string name="morphe_hide_youtube_kids_menu_title">YouTube Kids menüsünü gizle</string>
     <string name="morphe_hide_youtube_music_menu_title">YouTube Music menüsünü gizle</string>
@@ -300,6 +343,8 @@ Bunu düzeltmek için 'Video akışlarını taklit et' seçeneğini aç ve 'Vars
     <string name="morphe_playlist_hide_removal_snackbar_summary">Oynatma listesinden bir video kaldırıldığında onay gösterilmez</string>
     <string name="morphe_playlist_hide_removal_snackbar_title">Oynatma listesi kaldırma bildirimini gizle</string>
     <string name="morphe_playlist_long_press_drag_summary">Oynatma listenizin bir videosunu yeni bir yere sürüklemek için dokunun ve basılı tutun</string>
+    <string name="morphe_restore_old_playlist_button_title">Eski çalma listesi butonunu geri getir</string>
+    <string name="morphe_restore_old_playlist_button_summary">Sonraki videosu olan çubuk, yuvarlak buton yerine oynatıcının altındaki çalma listesini açar</string>
     <string name="morphe_playlist_long_press_drag_title">Oynatma listesi videolarını sıralamak için basılı tut</string>
     <string name="morphe_playlist_wide_drag_handles_summary">Oynatma listesi sürükleme tutamaçları daha kolay tutulabilir</string>
     <string name="morphe_playlist_wide_drag_handles_title">Oynatma listesi sürükleme tutamaçlarını genişlet</string>
@@ -1744,6 +1789,9 @@ Bilinen sorun: Bu ayar etkinleştirildiğinde YouTube Doodle'larına tıklanamaz
     <string name="revanced_keep_landscape_mode_timeout_summary">Ekran açıldıktan sonra manzara moduna geçmeye zorlanan milisaniye miktarı</string>
     <string name="revanced_keep_landscape_mode_timeout_title">Manzara modunu tutma zaman aşımı</string>
     <string name="revanced_keep_landscape_mode_title">Manzara modunu tut</string>
+    <string name="revanced_keep_playback_speed_on_live_streams_summary_off">Canlı yayınlar 1x’e sıfırlanır</string>
+    <string name="revanced_keep_playback_speed_on_live_streams_summary_on">Canlı yayınlar varsayılan hızı kullanır ve hız değişikliklerini korur; oynatıcı ve yayın destekliyorsa. Değişiklikten sonra açılan canlı yayınlara uygulanır</string>
+    <string name="revanced_keep_playback_speed_on_live_streams_title">Canlı yayınlarda oynatma hızını koru</string>
     <string name="revanced_language_AM">Amharca\n<small>አማርኛ</small></string>
     <string name="revanced_language_AR">Arapça\n<small>العربية</small></string>
     <string name="revanced_language_AZ">Azerice\n<small>Azərbaycan</small></string>
@@ -1845,12 +1893,21 @@ Mini oynatıcı, ekranın dışına sağa veya sola sürüklenebilir"</string>
     <string name="revanced_miniplayer_rounded_corners_summary_off">Köşeler kare şeklinde</string>
     <string name="revanced_miniplayer_rounded_corners_summary_on">Köşeler yuvarlatılmış</string>
     <string name="revanced_miniplayer_rounded_corners_title">Yuvarlatılmış köşeleri etkinleştir</string>
+    <string name="revanced_miniplayer_snap_to_sides_summary_off">Miniplayer en yakın köşeye yapışır</string>
+    <string name="revanced_miniplayer_snap_to_sides_summary_on">"Miniplayer en kenara yapışır
+
+Bırakıldığı yüksekliği korur ve savrulma, işaret ettiği kenara taşır. Kaydırırken o yüksekliği korumak için \"Kaydırırken otomatik hareketi durdur\" seçeneğini açın"</string>
+    <string name="revanced_miniplayer_snap_to_sides_title">En yakın kenara yapış</string>
+    <string name="revanced_miniplayer_stop_auto_move_on_scroll_summary_off">Miniplayer, kaydırırken gezinme çubuğu gizlenip görünürken hareket eder</string>
+    <string name="revanced_miniplayer_stop_auto_move_on_scroll_summary_on">Miniplayer, kaydırırken gezinme çubuğu gizlenip görünürken olduğu yerde kalır</string>
+    <string name="revanced_miniplayer_stop_auto_move_on_scroll_title">Kaydırırken otomatik hareketi durdur</string>
     <string name="revanced_miniplayer_type_entry_2">Minimal</string>
     <string name="revanced_miniplayer_type_entry_3">Minimal 2</string>
     <string name="revanced_miniplayer_type_entry_4">Tablet</string>
     <string name="revanced_miniplayer_type_entry_5">Modern 1</string>
     <string name="revanced_miniplayer_type_entry_6">Modern 2</string>
     <string name="revanced_miniplayer_type_entry_7">Modern 3</string>
+    <string name="revanced_miniplayer_type_summary">Automotive miniplayer, YouTube 21.29 ve üzerinde kullanılamaz.</string>
     <string name="revanced_miniplayer_type_title">Mini oynatıcı tipi</string>
     <string name="revanced_miniplayer_width_dip_invalid_toast">Piksel boyutu %1$s ve %2$s arasında olmalıdır</string>
     <string name="revanced_miniplayer_width_dip_summary">Başlangıç ekran boyutunu piksel cinsinden ayarlayın</string>
@@ -2486,6 +2543,12 @@ Aynısı mevcut"</string>
     <string name="revanced_shorts_autoplay_disabled_toast">Kısa videoların otomatik oynatımı devre dışı bırakıldı</string>
     <string name="revanced_shorts_autoplay_enabled_toast">Kısa videoların otomatik oynatılması etkinleştirildi</string>
     <string name="revanced_shorts_autoplay_summary">Mevcut olanı tekrarlamak yerine otomatik olarak bir sonraki Short\'a geçer</string>
+    <string name="revanced_shorts_clear_screen_button_label">Temizle</string>
+    <string name="revanced_shorts_clear_screen_button_summary_off">Temizleme butonu Shorts butonlarına eklenmez</string>
+    <string name="revanced_shorts_clear_screen_button_summary_on">"Temizleme butonu Shorts’un Beğen butonunun üstüne eklenir
+
+Shorts kontrollerini gizlemek için buna dokunun; Shorts menüsündeki Ekranı temizle ile aynıdır. Tekrar göstermek için Ekranı geri yükle butonunu kullanın"</string>
+    <string name="revanced_shorts_clear_screen_button_title">Temizleme butonu</string>
     <string name="revanced_shorts_custom_actions_about_about_summary">"Bu özellik hala deneyseldir, bu nedenle mükemmel çalışacağının garantisi yoktur
 
 ​Çoğu hata, istemci tarafı sınırlamaları nedeniyle düzeltilemez, bu nedenle yalnızca test amaçlı kullanın"</string>
@@ -2698,6 +2761,10 @@ Ekranın sol tarafında dikey olarak kaydırarak parlaklığı ayarlayın"</stri
 
 ​Ekranın üst yarısında yatay olarak kaydırarak videoyu sardırın"</string>
     <string name="revanced_swipe_seek_title">Sardırmak için kaydırma</string>
+    <string name="revanced_swipe_shorts_bottom_zone_title">Shorts alt kaydırma hareketi</string>
+    <string name="revanced_swipe_shorts_horizontal_zone_summary">Ayarlı kaydırma eylemleri için üst ve alt kenarlarda ayrılan Short yüksekliğinin yüzdesi. Başka yerlerden başlayan kaydırmalar ve dikey kaydırmalar Shorts arasında gezinmeye devam eder</string>
+    <string name="revanced_swipe_shorts_horizontal_zone_title">Shorts yatay kaydırma alanı</string>
+    <string name="revanced_swipe_shorts_top_zone_title">Shorts üst kaydırma hareketi</string>
     <string name="revanced_swipe_speed_distance_summary">Video hızını değiştirmek için kaydırılacak piksel miktarı. Düşük değerler hız değişimini hızlandırır, yüksek değerler yavaşlatır (1-1000)</string>
     <string name="revanced_swipe_speed_distance_title">Hız mesafesi</string>
     <string name="revanced_swipe_speed_summary_off">Tam ekran hız kaydırması devre dışı</string>
@@ -3063,7 +3130,10 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_feed_card_layout_entry_2">Kartlar</string>
     <string name="morphe_feed_card_layout_entry_3">Beğeni, yorum ve kaydet düğmeli kartlar</string>
     <string name="morphe_feed_card_layout_title">Akış kartı düzeni</string>
-    <string name="morphe_feed_view_count_summary">Akış videolarının izlenme sayısı başlığın altında değil küçük resimlerinin sol altında gösterilir. Raf gibi yerlerdeki bazı videolarda izlenme sayısı görünmeyebilir</string>
+    <string name="morphe_feed_view_count_summary">
+        Akış küçük resimlerinin sol altında izlenme sayılarını gösterir. Bazı kartlar sayıyı başlığın altında da tutar.
+        Raf küçük resimlerinde sayı görünmeyebilir.
+    </string>
     <string name="morphe_feed_view_count_title">İzlenme sayılarını küçük resimlerde göster</string>
     <string name="morphe_hide_feed_subtitle_views_title">Akış videolarının altındaki izlenme sayılarını gizle</string>
     <string name="morphe_hide_feed_subtitle_views_summary">Videoları süzmeden veya küçük resim rozetini gizlemeden video başlıklarının altındaki tanınan izlenme sayılarını gizler.</string>
@@ -3084,6 +3154,9 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_off">Canlı sohbette alta kaydır düğmesi gösteriliyor</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_summary_on">Canlı sohbette alta kaydır düğmesi gizli</string>
     <string name="morphe_hide_comments_live_chat_scroll_to_bottom_button_title">Canlı sohbet alta kaydır düğmesini gizle</string>
+    <string name="morphe_hide_comments_visit_the_community_section_summary_off">Yorumlarda “Topluluğu Ziyaret Et” bölümü gösterilir</string>
+    <string name="morphe_hide_comments_visit_the_community_section_summary_on">Yorumlarda “Topluluğu Ziyaret Et” bölümü gizlenir</string>
+    <string name="morphe_hide_comments_visit_the_community_section_title">“Topluluğu Ziyaret Et” bölümünü gizle</string>
     <string name="morphe_hide_get_premium_button_summary_off">Sen sekmesi başlığındaki Premium Al düğmesi gösteriliyor</string>
     <string name="morphe_hide_get_premium_button_summary_on">Sen sekmesi başlığındaki Premium Al düğmesi gizli ve Kanalı görüntüle tüm genişliği kaplıyor</string>
     <string name="morphe_hide_live_chat_gift_animation_and_cards_summary_off">Canlı sohbette hediye animasyonları ve kartları gösteriliyor</string>
@@ -3164,7 +3237,13 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_restore_cast_play_queue_summary">Yayın sırasında başka bir video seçtiğinizde alıcı oturumundan çıkmadan Oynat veya Kuyruk gösterir</string>
     <string name="morphe_restore_cast_play_queue_title">Yayında Oynat/Kuyruk\'u geri getir</string>
     <string name="morphe_ryd_feed_like_count_title">Akış küçük resimlerinde beğeni sayısını göster</string>
+    <string name="morphe_ryd_feed_counts_position_entry_0">Sürenin üstünde</string>
+    <string name="morphe_ryd_feed_counts_position_entry_1">İzlenme sayısının yanında</string>
+    <string name="morphe_ryd_feed_counts_position_entry_2">Sağ ortada</string>
+    <string name="morphe_ryd_feed_counts_position_entry_3">Sol üstte</string>
+    <string name="morphe_ryd_feed_counts_position_title">Akış küçük resmi beğeni konumu</string>
     <string name="morphe_ryd_feed_like_ratio_title">Akış küçük resimlerinde beğeni yüzdesini göster</string>
+    <string name="morphe_ryd_video_details_dislikes">Beğenmeme sayısı</string>
     <string name="morphe_search_comments_dialog_title">Yorumlarda ara</string>
     <string name="morphe_search_comments_search">Ara</string>
     <string name="morphe_seek_notification_media_fast_forward_length_summary">Sonraki düğmesiyle ileri sarma süresi, saniye cinsinden</string>
@@ -3183,6 +3262,9 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_shorts_icon_style_title">Shorts simgesi stili</string>
     <string name="morphe_skip_live_shorts_summary">Shorts akışında görünen canlı yayınları atlar</string>
     <string name="morphe_skip_live_shorts_title">Canlı Shorts\'ları atla</string>
+    <string name="morphe_enable_shorts_incognito_scrolling_summary">Gizli modda izleme geçmişinizi kullanmadan daha fazla Shorts gösterir
+        Shorts reklamları Video reklamları gizle açık olsa bile görünmeye devam edebilir</string>
+    <string name="morphe_enable_shorts_incognito_scrolling_title">Gizli modda kaydırmayı etkinleştir</string>
     <string name="morphe_show_full_video_title_summary">Uzun video başlıklarını oynatıcının altında tek satır yerine iki satırda gösterir</string>
     <string name="morphe_show_full_video_title_title">Tam video başlığını göster</string>
     <string name="morphe_spoof_video_streams_about_mobile_web">• Deneysel oturum açmamış oynatma. Başlangıç daha uzun sürebilir.</string>
@@ -3209,6 +3291,34 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_video_delay_dialog_input_hint">Milisaniye cinsinden gecikme</string>
     <string name="morphe_video_delay_summary">Videoyu, Bluetooth kulaklıklar gibi gecikmeli sesle senkron tutmak için geciktirir (0-5000 ms)</string>
     <string name="morphe_video_delay_title">Video gecikmesi</string>
+    <string name="morphe_video_effect_title">Video efekti</string>
+    <string name="morphe_video_effect_entry_none">Kapalı</string>
+    <string name="morphe_video_effect_button_flyout_title">Video efekti menüsünü göster</string>
+    <string name="morphe_video_effects_category_title">Video efektleri</string>
+    <string name="morphe_video_effects_custom_title">Video efektlerini düzenle</string>
+    <string name="morphe_video_effects_custom_summary">Video efektlerini değiştirin, yeniden adlandırın, silin veya ekleyin. Efektler shader kodudur; yeni efektleri bir yapay zeka sohbet botu yazabilir</string>
+    <string name="morphe_video_effects_custom_empty">Video efekti yok. Yeni bir tane oluşturmak için Efekt ekle’ye dokunun</string>
+    <string name="morphe_video_effects_custom_add">Efekt ekle</string>
+    <string name="morphe_video_effects_custom_close">Kapat</string>
+    <string name="morphe_video_effects_custom_delete">Sil</string>
+    <string name="morphe_video_effects_custom_restore">Varsayılanları geri yükle</string>
+    <string name="morphe_video_effects_custom_add_title">Yeni efekt</string>
+    <string name="morphe_video_effects_custom_edit_title">Efekti düzenle</string>
+    <string name="morphe_video_effects_custom_name_empty">Efekt için bir ad girin</string>
+    <string name="morphe_video_effects_custom_name_exists">Bu ada sahip bir efekt zaten var</string>
+    <string name="morphe_video_effects_custom_error_title">Efektte hata var</string>
+    <string name="morphe_video_effects_custom_error_message">"Kod düzeltilene kadar videolar efektsiz gösterilir. Bu hatayı kodu yazan yapay zeka aracına verin:
+
+%s"</string>
+    <string name="morphe_video_effects_custom_cut_off_message">"Kod bir işlevin veya yorumun içinde bittiği için kopyalanırken veya yapıştırılırken kesilmiş olabilir. Yapıştırılan metin %d karakterden kesilebilir.
+
+Yapay zekadan daha kısa kod isteyin veya kodu parçalar halinde yapıştırın."</string>
+    <string name="morphe_video_effects_custom_copy_error">Hatayı kopyala</string>
+    <string name="morphe_video_effects_custom_save_anyway">Yine de kaydet</string>
+    <string name="morphe_video_effects_custom_delete_title">Efekt silinsin mi?</string>
+    <string name="morphe_video_effects_custom_delete_message">%s silinecek.</string>
+    <string name="morphe_name">Ad</string>
+    <string name="morphe_copy_code">Kodu kopyala</string>
     <string name="morphe_ungroup_notifications_summary">Gruplanmış yüklemelerdeki her videoyu Bildirimler sekmesinde ayrı bir kayıt olarak gösterir</string>
     <string name="morphe_unlock_queue_summary">\"YouTube\'un video kuyruğunun kilidini açar\n\nKuyruğun kilidini aç\'ı kullanmak için Premium tarzı kuyruğu kapatın\"</string>
     <string name="morphe_unlock_queue_title">Kuyruğun kilidini aç</string>
@@ -3252,6 +3362,9 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="revanced_disable_precise_seeking_gesture_summary_off">Kesin sarmayı açmak için oynatma çubuğunda yukarı kaydırın</string>
     <string name="revanced_disable_precise_seeking_gesture_summary_on">Oynatma çubuğunda yukarı kaydırmak artık kesin sarmayı açmıyor</string>
     <string name="revanced_disable_precise_seeking_gesture_title">Yukarı kaydırarak kesin sarmayı devre dışı bırak</string>
+    <string name="morphe_smooth_seekbar_title">Akıcı zaman çubuğu</string>
+    <string name="morphe_smooth_seekbar_summary_on">Zaman çubuğu ilerlemesi video oynarken kesintisiz hareket eder</string>
+    <string name="morphe_smooth_seekbar_summary_off">Zaman çubuğu ilerlemesi video oynarken saniyede bir zıplar</string>
     <string name="revanced_disable_translucent_navigation_bar_summary_off">Gezinme çubuğu yarı saydam</string>
     <string name="revanced_disable_translucent_navigation_bar_summary_on">Gezinme çubuğu opak</string>
     <string name="revanced_disable_translucent_navigation_bar_title">Yarı saydam gezinme çubuğunu devre dışı bırak</string>
@@ -3330,7 +3443,7 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="revanced_shorts_immersive_status_bar_title">Daldırma durum çubuğu</string>
     <string name="revanced_shorts_immersive_status_bar_summary">Sistem durum çubuğunu yalnızca Shorts oynatıcı açıkken gizler. Geçici olarak göstermek için üstten aşağı kaydırın.</string>
     <string name="revanced_shorts_ambient_mode_title">Shorts ortam modu</string>
-    <string name="revanced_shorts_ambient_mode_summary">Geniş video gibi ekranı doldurmayan bir Short\'un etrafındaki boş alanları videonun renklerinde yumuşak bir parıltıyla doldurur. Short oynarken daha fazla pil tüketir. Değişiklikten sonra açılan Shorts\'lara uygulanır.</string>
+    <string name="revanced_shorts_ambient_mode_summary">Geniş video gibi ekranı doldurmayan bir Short\'un etrafındaki boş alanları ve etrafındaki durum çubuğu ile gezinme çubuklarını videonun renklerinde yumuşak bir parıltıyla doldurur. Short oynarken daha fazla pil tüketir. Değişiklikten sonra açılan Shorts\'lara uygulanır.</string>
     <string name="revanced_hide_shorts_lens_button_summary_off">Bir Short duraklatıldığında Lens düğmesi gösteriliyor</string>
     <string name="revanced_hide_shorts_lens_button_summary_on">Bir Short duraklatıldığında Lens düğmesi gizli</string>
     <string name="revanced_hide_shorts_lens_button_title">Lens düğmesini gizle</string>
@@ -3418,7 +3531,7 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="revanced_offline_use_youtube_player_summary_on">\"İndirilenler, yorumlar, SponsorBlock ve oynatıcı düğmeleriyle YouTube\'un video sayfasında açılır. İnternet bağlantısı gerekir; yoksa yerleşik oynatıcı açılır\"</string>
     <string name="revanced_offline_use_youtube_player_summary_off">İndirilenler yerleşik oynatıcıda açılır</string>
     <string name="revanced_offline_download_options_title">İndirme seçenekleri</string>
-    <string name="revanced_offline_download_options_summary">Yerleşik indiricinin kodekleri, kalite aralığı, klasörleri, dosya adları ve küçük resimleri</string>
+    <string name="revanced_offline_download_options_summary">Yerleşik indiricinin kodekleri, kalite aralığı, klasörleri, dosya adları, küçük resimleri ve izleme geçmişi</string>
     <string name="revanced_offline_category_formats">Biçimler</string>
     <string name="revanced_offline_category_quality">Kalite aralığı</string>
     <string name="revanced_offline_category_folders">Klasörler</string>
@@ -3458,6 +3571,10 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="revanced_offline_save_thumbnail_title">Küçük resmi indirmelerle birlikte kaydet</string>
     <string name="revanced_offline_save_thumbnail_summary_on">Her indirme, videonun küçük resmini de küçük resim klasörüne kaydeder</string>
     <string name="revanced_offline_save_thumbnail_summary_off">Yalnızca indirilen video veya ses kaydedilir</string>
+    <string name="revanced_offline_category_watch_history">İzleme geçmişi</string>
+    <string name="morphe_mark_downloads_as_watched_title">İndirilenleri izlendi olarak işaretle</string>
+    <string name="morphe_mark_downloads_as_watched_summary_on">"İndirme kaydedildiğinde video YouTube izleme geçmişinize eklenir. Oturum kapalıyken, gizli modda, Hayalet modunda veya izleme geçmişi engelliyken yapılmaz"</string>
+    <string name="morphe_mark_downloads_as_watched_summary_off">İndirilen videolar izleme geçmişinize eklenmez</string>
     <string name="revanced_open_offline_library_title">Çevrimdışı kitaplığı aç</string>
     <string name="revanced_open_offline_library_summary">Yerleşik indiriciyle indirilen videolar</string>
     <string name="revanced_offline_notification_channel_downloads">Video indirmeleri</string>
@@ -3534,6 +3651,7 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="revanced_offline_picker_mp4_hint">AAC sesli MP4</string>
     <string name="revanced_offline_picker_vp9_hint">Opus sesli WebM</string>
     <string name="revanced_offline_audio_track">Ses dili</string>
+    <string name="revanced_offline_audio_track_hint">Bir ses parçası seçin</string>
     <string name="revanced_offline_voice_over_include">Sesli çeviriyi dâhil et</string>
     <string name="revanced_offline_voice_over_summary">Yandex çevirisini ses klasörüne MP3 olarak da kaydeder</string>
     <string name="revanced_offline_voice_over_preparing">Sesli çeviri hazırlanıyor…</string>
@@ -3647,6 +3765,7 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="revanced_preference_category_playback">Oynatma</string>
     <string name="revanced_preference_category_shorts_menu_items">Menü öğeleri</string>
     <string name="revanced_preference_category_shorts_video_quality">Shorts video kalitesi</string>
+    <string name="revanced_preference_category_shorts_swipe_gestures">Shorts kaydırma hareketleri</string>
     <string name="revanced_preference_category_shorts_playback_speed">Shorts oynatma hızı</string>
     <string name="revanced_preference_screen_player_flyout_menu_title">Oynatıcı açılır menüsü</string>
     <string name="revanced_preference_screen_patch_information_summary">Uygulama ayrıntıları ve kaydedilen yama dâhil edilmesi</string>
@@ -3811,6 +3930,20 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_ghost_play_auto_shorts_summary">Shorts izlerken Hayalet modunu otomatik kullan</string>
     <string name="morphe_ghost_play_auto_search_title">Arama sonuçları için Hayalet modunu kullan</string>
     <string name="morphe_ghost_play_auto_search_summary">Aramadan açılan videolar için Hayalet modunu otomatik kullan</string>
+    <string name="morphe_ghost_play_external_links_title">Diğer uygulamalardan açılan videolar</string>
+    <string name="morphe_ghost_play_external_links_entry_normal">Normal aç</string>
+    <string name="morphe_ghost_play_external_links_entry_ask">Her zaman sor</string>
+    <string name="morphe_ghost_play_external_links_entry_ghost">Her zaman Hayalet modunda aç</string>
+    <string name="morphe_ghost_play_external_links_open_ghost">Hayalet modunda aç</string>
+    <string name="morphe_ghost_play_external_links_open_ghost_hint">İzleme geçmişinizi veya önerilerinizi etkilemez</string>
+    <string name="morphe_ghost_play_external_links_open_normally_hint">Her zamanki gibi izleme geçmişinize kaydedilir</string>
+    <string name="morphe_ghost_play_external_links_remember">Seçimimi hatırla</string>
+    <string name="morphe_ghost_play_external_links_remembered_toast">Kaydedildi. Bunu Hayalet modu ayarlarından değiştirebilirsiniz</string>
+    <string name="morphe_ghost_play_external_links_no_details">Video ayrıntıları yüklenemedi</string>
+    <string name="morphe_ghost_play_external_links_share_title">Paylaş menüsüne ekle</string>
+    <string name="morphe_ghost_play_external_links_share_summary">Başka bir uygulamadan paylaştığınız bir YouTube bağlantısını yukarıdaki seçimle açar</string>
+    <string name="morphe_ghost_play_share_label">YouTube bağlantısını aç</string>
+    <string name="morphe_ghost_play_share_no_link_toast">Paylaşılan metinde YouTube bağlantısı bulunamadı</string>
     <string name="morphe_ghost_play_manage_channels_title">Otomatik hayalet kanallar</string>
     <string name="morphe_ghost_play_manage_channels_summary">Videoları her zaman Hayalet modunda oynatılacak kanalları seçin</string>
     <string name="morphe_ghost_play_manage_channels_summary_count">%d kanal yapılandırıldı — aramak, incelemek veya kaldırmak için dokunun</string>

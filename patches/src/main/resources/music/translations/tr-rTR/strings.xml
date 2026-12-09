@@ -1123,6 +1123,8 @@ APl anahtarının nasıl verileceğini görmek için tıklayın"</string>
     <string name="morphe_music_miniplayer_glass_spinning_artwork_title">Dönen kapak resmi</string>
     <string name="morphe_music_miniplayer_glass_style_title">Cam mini oynatıcı stili</string>
     <string name="morphe_music_miniplayer_glass_summary">Yüzer mini oynatıcıyı yuvarlak, yarı saydam bir cam kart olarak gösterir</string>
+    <string name="morphe_music_miniplayer_glass_merge_navigation_bar_title">Cam miniplayer ile gezinme çubuğunu birleştir</string>
+    <string name="morphe_music_miniplayer_glass_merge_navigation_bar_summary">Miniplayer çubuğun üzerindeyken cam miniplayer ile cam gezinme çubuğunu tek bir kart olarak çizer. Kart, cam miniplayer stilini (köşe yarıçapı, opaklık, kenar ve açık cam), iki stilin daha büyük bulanıklığını ve varsa albüm sanatı tonunu alır; çubuk miniplayer kadar geniş olur. Cam gezinme çubuğu gerektirir. Diğer her yerde ikisi ayrı kalır</string>
     <string name="morphe_music_miniplayer_glass_title">Cam efektini etkinleştir</string>
     <string name="morphe_music_miniplayer_screen_summary">Mini oynatıcının stilini, düğmelerini ve hareketlerini değiştirin</string>
     <string name="morphe_music_miniplayer_screen_title">Mini oynatıcı</string>
@@ -1217,7 +1219,7 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_music_crossfade_on_seek_title">Sararken çapraz geçiş</string>
     <string name="morphe_music_discord_rpc_about_summary">\"Discord Rich Presence, oynatılan parçayı Discord profilinizde gösterir\n\nKullanmak için Discord hesabınızla oturum açın. Oturum açmadan, bu cihazdaki Discord uygulaması parçayı oturum açtığı hesapta gösterir. Oturum açarsanız Discord uygulaması yerine sizin oturumunuz kullanılır\n\nParça görünmüyorsa Discord\'un Etkinlik Gizliliği ayarlarında \"Tespit edilen etkinliklerinizi başkalarıyla paylaşın\" seçeneğini açın\n\nBu özellik bir internet bağlantısı gerektirir. Çevrimdışıyken kaldırılır ve tekrar çevrimiçi olduğunuzda geri gelir\n\nArka plan oynatma sırasında çalışmasını sürdürmek için YouTube Music\'in pil kullanımını \"Kısıtlı değil\" olarak ayarlayın\n\nOturumu kapatmak, yetkilendirmeyi Discord hesabınızın yetkili uygulamalarından da kaldırır\"</string>
     <string name="morphe_music_discord_rpc_account_login_failed">Discord\'a oturum açılamadı: %s</string>
-    <string name="morphe_music_discord_rpc_account_no_browser">Discord\'a oturum açılamadı, web tarayıcısı kurulu değil</string>
+    <string name="morphe_music_discord_rpc_account_login_unavailable">Discord oturum açma sayfası açılamadı. Android System WebView eksik veya devre dışı olabilir</string>
     <string name="morphe_music_discord_rpc_account_revoke_failed">Oturum kapatıldı ancak yetkilendirmeyi kaldırmak için Discord\'a ulaşılamadı. Yetkili Uygulamalar altında siz kaldırabilirsiniz</string>
     <string name="morphe_music_discord_rpc_account_summary_discord_app">Bu cihazdaki Discord uygulaması parçayı gösterir. Kendi hesabınızı kullanmak için oturum açmak üzere dokunun</string>
     <string name="morphe_music_discord_rpc_account_summary_logged_in">%s olarak oturum açıldı</string>
@@ -1652,6 +1654,35 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_smart_shuffle_dismiss">Yoksay</string>
     <string name="morphe_smart_shuffle_on">Akıllı Karıştırma açık. Kapatmak için uzun dokunun</string>
     <string name="morphe_smart_shuffle_off">Akıllı Karıştırma kapalı. Açmak için uzun dokunun</string>
+    <string name="morphe_video_effect_title">Video efekti</string>
+    <string name="morphe_video_effect_entry_none">Kapalı</string>
+    <string name="morphe_video_effects_custom_empty">Video efekti yok. Yeni bir tane oluşturmak için Efekt ekle’ye dokunun</string>
+    <string name="morphe_video_effects_custom_add">Efekt ekle</string>
+    <string name="morphe_video_effects_custom_close">Kapat</string>
+    <string name="morphe_video_effects_custom_delete">Sil</string>
+    <string name="morphe_video_effects_custom_restore">Varsayılanları geri yükle</string>
+    <string name="morphe_video_effects_custom_add_title">Yeni efekt</string>
+    <string name="morphe_video_effects_custom_edit_title">Efekti düzenle</string>
+    <string name="morphe_video_effects_custom_name_empty">Efekt için bir ad girin</string>
+    <string name="morphe_video_effects_custom_name_exists">Bu ada sahip bir efekt zaten var</string>
+    <string name="morphe_video_effects_custom_error_title">Efektte hata var</string>
+    <string name="morphe_video_effects_custom_error_message">"Kod düzeltilene kadar videolar efektsiz gösterilir. Bu hatayı kodu yazan yapay zeka aracına verin:
+
+%s"</string>
+    <string name="morphe_video_effects_custom_cut_off_message">"Kod bir işlevin veya yorumun içinde bittiği için kopyalanırken veya yapıştırılırken kesilmiş olabilir. Yapıştırılan metin %d karakterden kesilebilir.
+
+Yapay zekadan daha kısa kod isteyin veya kodu parçalar halinde yapıştırın."</string>
+    <string name="morphe_video_effects_custom_copy_error">Hatayı kopyala</string>
+    <string name="morphe_video_effects_custom_save_anyway">Yine de kaydet</string>
+    <string name="morphe_video_effects_custom_delete_title">Efekt silinsin mi?</string>
+    <string name="morphe_video_effects_custom_delete_message">%s silinecek.</string>
+    <string name="morphe_name">Ad</string>
+    <string name="morphe_copy_code">Kodu kopyala</string>
+    <string name="morphe_video_effects_custom_editor_title">Video efektlerini düzenle</string>
+    <string name="morphe_video_effects_custom_editor_summary">Video efektlerini değiştirin, yeniden adlandırın, silin veya ekleyin. Efektler shader kodudur; yeni efektleri bir yapay zeka sohbet botu yazabilir</string>
+    <string name="morphe_music_video_effect_menu_title">Video efekti menüsünü göster</string>
+    <string name="morphe_music_video_effect_menu_summary">Video oynarken oynatıcı menüsüne Video efekti seçeneğini ekler</string>
+    <string name="morphe_music_video_effect_next_video">Efekt sonraki videodan itibaren görünür</string>
     <string name="rvx_export_bytes">%1$s / %2$s</string>
     <string name="rvx_export_cancelled">Dışa aktarma iptal edildi. Hedef konumda %2$d kayıttan %1$d tanesi korundu.</string>
     <string name="rvx_export_cancelling">İptal ediliyor… %2$d kayıttan %1$d işlendi · %3$d dışa aktarıldı</string>

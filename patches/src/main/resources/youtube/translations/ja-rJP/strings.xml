@@ -3500,7 +3500,31 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_ryd_video_details_dislikes">低評価数</string>
     <string name="morphe_enable_shorts_incognito_scrolling_summary">シークレット モードで再生履歴を使用せずに、さらにショート動画を表示できるようにします。\n\n[動画広告を非表示] をオンにしていても、ショート動画の広告が表示される場合があります。</string>
     <string name="morphe_enable_shorts_incognito_scrolling_title">シークレット モードでのスクロールを有効化</string>
+    <string name="morphe_show_full_video_title_summary">プレーヤーの下に表示される動画のタイトルが長い場合、1 行ではなく 2 行で表示します。</string>
+    <string name="morphe_show_full_video_title_title">動画のタイトルを 2 行で表示</string>
     <string name="morphe_video_delay_summary">Bluetooth ヘッドホンなどで音声が遅延する場合に、映像を遅らせて音声と同期させます。負の値を設定すると、映像が早く再生されます (-5000 ~ 5000 ミリ秒)。</string>
+    <string name="morphe_video_effect_title">動画エフェクト</string>
+    <string name="morphe_video_effect_entry_none">オフ</string>
+    <string name="morphe_video_effect_button_flyout_title">[動画エフェクト] メニューを表示</string>
+    <string name="morphe_video_effects_category_title">動画エフェクト</string>
+    <string name="morphe_video_effects_custom_title">動画エフェクトを編集</string>
+    <string name="morphe_video_effects_custom_summary">動画エフェクトの編集、名前の変更、削除、追加ができます。エフェクトはシェーダー コードで記述されているため、AI チャットボットで新しいエフェクトを作成できます。</string>
+    <string name="morphe_video_effects_custom_empty">動画エフェクトがありません。[エフェクトを追加] をタップして作成してください。</string>
+    <string name="morphe_video_effects_custom_add">エフェクトを追加</string>
+    <string name="morphe_video_effects_custom_close">閉じる</string>
+    <string name="morphe_video_effects_custom_delete">削除</string>
+    <string name="morphe_video_effects_custom_restore">デフォルトのエフェクトを復元</string>
+    <string name="morphe_video_effects_custom_add_title">新しいエフェクト</string>
+    <string name="morphe_video_effects_custom_edit_title">エフェクトを編集</string>
+    <string name="morphe_video_effects_custom_name_empty">エフェクトの名前を入力してください。</string>
+    <string name="morphe_video_effects_custom_name_exists">同じ名前のエフェクトがすでにあります。</string>
+    <string name="morphe_video_effects_custom_error_title">エフェクトにエラーがあります</string>
+    <string name="morphe_video_effects_custom_error_message">"コードを修正するまで、動画はエフェクトなしで表示されます。コードを作成した AI に以下のエラー内容を伝えてください:
+
+%s"</string>
+    <string name="morphe_video_effects_custom_cut_off_message">"コードが関数やコメントの途中で終わっているため、コピーや貼り付けの際にコードが途切れた可能性があります。貼り付けるテキストは %d 文字で途切れることがあります。
+
+AI により短いコードを作成するよう依頼するか、コードを分割して貼り付けてください。"</string>
     <string name="morphe_video_effects_custom_copy_error">エラー内容をコピー</string>
     <string name="morphe_video_effects_custom_save_anyway">そのまま保存</string>
     <string name="morphe_video_effects_custom_delete_title">エフェクトを削除しますか？</string>
@@ -3529,6 +3553,24 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="morphe_mark_downloads_as_watched_summary_off">ダウンロードした動画の保存が完了すると、YouTube の再生履歴に追加します。\n\nログアウト中、シークレット モードやゴーストモードの使用中、または再生履歴をブロックしている場合は追加されません。</string>
     <string name="revanced_offline_audio_track_hint">音声トラックを 1 つ選択してください。</string>
     <string name="revanced_preference_category_shorts_swipe_gestures">ショート動画のスワイプ ジェスチャー</string>
+    <string name="revanced_search_in_channel_dialog_summary_on">チャンネル ページで検索アイコンをタップすると、チャンネル内を検索するか、YouTube 全体を検索するかを選択できます。</string>
+    <string name="revanced_search_in_channel_dialog_summary_off">チャンネル ページで検索アイコンをタップすると、チャンネル内を検索するか、YouTube 全体を検索するかを選択できます。</string>
+    <string name="revanced_settings_icon_apply_to_all_summary">すべての設定項目にアイコンを表示します。オフの場合は、別の設定画面を開く項目にのみアイコンを表示します。</string>
+    <string name="revanced_settings_icon_apply_to_all_title">すべての設定項目に適用</string>
+    <string name="revanced_settings_icon_style_entry_bold">太線</string>
+    <string name="revanced_settings_icon_style_entry_bold_stock">太線 (純正サイズ)</string>
+    <string name="revanced_settings_icon_style_entry_regular">標準</string>
+    <string name="revanced_settings_icon_style_summary">設定画面のアイコンの線の太さとサイズを設定します。[YouTube] を選択すると、YouTube 純正のアイコンが存在する項目では、そのアイコンを使用します。</string>
+    <string name="revanced_settings_icon_style_title">設定アイコンのスタイル</string>
+    <string name="revanced_settings_menu_icon_entry_extension">拡張機能</string>
+    <string name="revanced_settings_menu_icon_entry_gear">歯車</string>
+    <string name="revanced_settings_menu_icon_entry_revanced_colored">ReVanced (カラー)</string>
+    <string name="revanced_settings_menu_icon_entry_rvx_letters">RVX の文字</string>
+    <string name="revanced_settings_menu_icon_entry_rvx_letters_bold">RVX の文字 (太字)</string>
+    <string name="revanced_settings_menu_icon_entry_yt_alt">YouTube (別デザイン)</string>
+    <string name="revanced_settings_menu_icon_summary">アプリの設定画面にある RVX 設定の項目のアイコンを設定します。</string>
+    <string name="revanced_settings_menu_icon_title">RVX 設定メニューのアイコン</string>
+    <string name="revanced_settings_color_history">最近使用した色</string>
     <string name="revanced_settings_color_history_clear">色の履歴を消去</string>
     <string name="revanced_settings_color_history_select">最近使用した色 %s を選択</string>
     <string name="revanced_shorts_clear_screen_button_label">クリア</string>
@@ -3585,7 +3627,22 @@ RVX の [一般] → [ボタンを置換] → [内蔵ダウンローダー] で�
     <string name="morphe_ghost_play_cat_advanced_title">詳細なプライバシー設定</string>
     <string name="morphe_ghost_play_enabled_title">ゴースト モードを有効化</string>
     <string name="morphe_ghost_play_enabled_summary">ゴースト モードを使用できるようにします。その他の操作ではログイン状態が維持されます。</string>
+    <string name="morphe_ghost_play_mode_active_title">ゴースト モードをオン</string>
     <string name="morphe_ghost_play_mode_active_summary">現在のセッションで視聴する動画にゴーストモードを適用します。検索内容はアカウントの検索履歴に保存されません。</string>
+    <string name="morphe_ghost_play_persist_mode_title">再起動後もゴースト モードを維持</string>
+    <string name="morphe_ghost_play_persist_mode_summary">ゴースト モードがオンの場合、YouTube を開き直してもオンの状態を維持します。</string>
+    <string name="morphe_ghost_play_toolbar_button_title">ツールバーにゴースト モードを表示</string>
+    <string name="morphe_ghost_play_toolbar_button_summary">タップするとオンとオフを切り替え、長押しするとタイマーを設定できます。チャンネル ページでは、チャンネル用のボタンをタップしてゴースト モードの自動適用を切り替えられます。</string>
+    <string name="morphe_ghost_play_flyout_button_title">動画メニューに表示</string>
+    <string name="morphe_ghost_play_flyout_button_summary">動画メニューとプレーヤーの設定メニューに [ゴースト モードで再生] を追加します。</string>
+    <string name="morphe_ghost_play_player_button_title">ゴースト モード ボタンを表示</string>
+    <string name="morphe_ghost_play_player_button_summary">プレーヤーのコントロールからゴースト モードのオンとオフを切り替えます。長押しするとタイマーを設定できます。</string>
+    <string name="morphe_ghost_play_anonymize_requests_title">再生リクエストからアカウント ヘッダーを削除</string>
+    <string name="morphe_ghost_play_anonymize_requests_summary">ゴースト モードでの再生中は、再生リクエストからアカウント情報を含むヘッダーを削除します。ログインが必要なコンテンツや機能を利用できなくなる場合があります。</string>
+    <string name="morphe_ghost_play_auto_shorts_title">ショート動画にゴースト モードを適用</string>
+    <string name="morphe_ghost_play_auto_shorts_summary">ショート動画の視聴時にゴースト モードを自動適用します。</string>
+    <string name="morphe_ghost_play_auto_search_title">検索結果にゴースト モードを適用</string>
+    <string name="morphe_ghost_play_auto_search_summary">検索結果から開いた動画にゴースト モードを自動適用します。</string>
     <string name="morphe_ghost_play_external_links_title">他のアプリから開く動画</string>
     <string name="morphe_ghost_play_external_links_entry_normal">通常どおり開く</string>
     <string name="morphe_ghost_play_external_links_entry_ask">毎回確認</string>
@@ -3600,4 +3657,17 @@ RVX の [一般] → [ボタンを置換] → [内蔵ダウンローダー] で�
     <string name="morphe_ghost_play_external_links_share_summary">他のアプリから共有された YouTube のリンクを、上記で選択した方法で開きます。</string>
     <string name="morphe_ghost_play_share_label">YouTube のリンクを開く</string>
     <string name="morphe_ghost_play_share_no_link_toast">共有されたテキストに YouTube のリンクが見つかりませんでした。</string>
+    <string name="morphe_ghost_play_manage_channels_title">ゴースト モードを自動適用するチャンネル</string>
+    <string name="morphe_ghost_play_manage_channels_summary">動画を常にゴースト モードで再生するチャンネルを選択します。</string>
+    <string name="morphe_ghost_play_manage_channels_summary_count">設定済みのチャンネル: %d 件 — タップして検索、詳細の確認、削除</string>
+    <string name="morphe_ghost_play_local_history_title">ゴースト モードのローカル視聴履歴を保存</string>
+    <string name="morphe_ghost_play_local_history_summary">ゴースト モードで視聴した動画の履歴と再生位置を、このデバイスにのみ保存します。</string>
+    <string name="morphe_ghost_play_history_limit_title">ゴースト モードのローカル視聴履歴の上限</string>
+    <string name="morphe_ghost_play_history_limit_summary">保存する動画の最大件数を設定します。古い履歴から順に削除されます。</string>
+    <string name="morphe_ghost_play_history_limit_summary_active">%1$s・保存済みの動画: %2$d 件 (%3$s)</string>
+    <string name="morphe_ghost_play_history_limit_summary_empty">%1$s・保存済みの動画なし</string>
+    <string name="morphe_ghost_play_history_limit_100">100 件</string>
+    <string name="morphe_ghost_play_history_limit_500">500 件</string>
+    <string name="morphe_ghost_play_history_limit_2000">2,000 件</string>
+    <string name="morphe_ghost_play_history_limit_unlimited">無制限</string>
 </resources>

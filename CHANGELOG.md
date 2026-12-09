@@ -1,4 +1,4 @@
-## Unreleased
+## [1.63.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.62.0...v1.63.0) (2026-12-08)
 
 ### Features
 
@@ -33,6 +33,9 @@
   ([#145](https://github.com/lavinhoque33/revanced-patches/issues/145))
 * **YouTube – Miniplayer:** The **Miniplayer type** setting explains why Automotive is not offered on
   YouTube 21.29 and newer. ([#153](https://github.com/lavinhoque33/revanced-patches/issues/153))
+* **YouTube – Subscriptions:** On large screens in YouTube 21.39.525 and 21.45.90, hiding channel names
+  in the subscribed channels bar also narrows the vertical rail, leaving more room for the feed.
+  ([#151](https://github.com/lavinhoque33/revanced-patches/issues/151))
 
 ## [1.62.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
 

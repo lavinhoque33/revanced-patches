@@ -7,7 +7,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
- * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavinhoque33, 2026-12-10
  */
 
 package app.morphe.extension.youtube.patches.components;
@@ -64,6 +64,18 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
      * only the localized text.
      */
     private static final String MEMBERS_ONLY_BADGE_LEGACY_ICON = "yt_fill_memberships_black";
+
+    /**
+     * Template of the cards of the grid of the channel Videos tab: the cards are the children of a
+     * {@code rich_grid_row} element, which reports its own identifier while they are converted.
+     */
+    private static final String MEMBERS_ONLY_GRID_ROW = "rich_grid_row.e";
+
+    /**
+     * Template of a video card, such as {@code video_lockup.eml-js-fe} or {@code lockup.eml-fe}.
+     * The buffer of a grid row holds one of them for each card of the row.
+     */
+    private static final String VIDEO_CARD_TEMPLATE = "lockup.e";
 
     /**
      * ID of the 'Members only' chip of the channel filter bar.
@@ -171,6 +183,8 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     private final ByteArrayFilterGroup membersOnlyShelfHeaderBuffer;
     private final StringFilterGroup membersOnlyVideo;
     private final ByteArrayFilterGroup membersOnlyVideoBuffer;
+    private final StringFilterGroup membersOnlyGridCard;
+    private final ByteArrayFilterGroup videoCardBuffer;
     private final StringFilterGroup videoLabels;
     private final StringFilterGroup videoMetadataLabels;
     private final ByteArrayFilterGroupList videoLabelsGroupList = new ByteArrayFilterGroupList();
@@ -320,6 +334,18 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 MEMBERS_ONLY_BADGE_LEGACY_ICON
         );
 
+        // The cards of a row of the grid layout of the channel Videos tab, which is shown on wide windows.
+        // The row is one component that holds two or more cards, so only the card is hidden, never the row.
+        membersOnlyGridCard = new StringFilterGroup(
+                Settings.HIDE_MEMBERS_ONLY_VIDEOS,
+                MEMBERS_ONLY_GRID_ROW
+        );
+
+        videoCardBuffer = new ByteArrayFilterGroup(
+                null,
+                VIDEO_CARD_TEMPLATE
+        );
+
         // Header of the 'Members-only videos' shelf of the channel home tab.
         membersOnlyShelfHeader = new StringFilterGroup(
                 Settings.HIDE_MEMBERS_ONLY_VIDEOS,
@@ -341,6 +367,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 inviteToMessageCard,
                 liveStream,
                 membersOnlyShelfHeader,
+                membersOnlyGridCard,
                 membersOnlyVideo
         );
 
@@ -755,6 +782,24 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
         return index >= 0 && index + FIRST_CONTAINER_PATH.length() == path.length();
     }
 
+    /**
+     * The grid row of the channel Videos tab is converted once for each of its cards, with the buffer of the card,
+     * and once for its container, with the buffers of all the cards. Hiding the container would also hide the
+     * public cards next to the members only one, so only the buffer of a single card is checked.
+     *
+     * @return If the buffer is the one of a single video card that has the 'Members only' badge.
+     */
+    private boolean isMembersOnlyGridCard(byte[] buffer) {
+        FilterGroupResult card = videoCardBuffer.check(buffer);
+        if (!card.isFiltered()) {
+            return false;
+        }
+
+        final boolean isSingleCard = !videoCardBuffer.check(buffer,
+                card.getMatchedIndex() + card.getMatchedLength()).isFiltered();
+        return isSingleCard && membersOnlyVideoBuffer.check(buffer).isFiltered();
+    }
+
     private static boolean isPostLockupRoot(String path, int contentIndex) {
         if (contentIndex != 0 || !isLockupRoot(path)) {
             return false;
@@ -897,6 +942,10 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
             // in the first container below the root, which holds the whole video.
             return (isElementRoot(path) || isFirstContainer(path))
                     && membersOnlyVideoBuffer.check(buffer.get()).isFiltered();
+        }
+
+        if (matchedGroup == membersOnlyGridCard) {
+            return isFirstContainer(path) && isMembersOnlyGridCard(buffer.get());
         }
 
         // modified by lavinhoque33, 2026-10-16: Hide channel names in subscribed channels bar (ported from Morphe).

@@ -643,6 +643,10 @@ Info: The next queued video only starts while YouTube is on screen"</string>
     <string name="morphe_offline_video_quality_2160p">4K (2160p)</string>
     <string name="morphe_open_channel_of_live_avatar_summary">Prevents the live stream from opening when tapping the channel\'s avatar</string>
     <string name="morphe_open_channel_of_live_avatar_title">Open channel from live avatar</string>
+    <string name="morphe_open_videos_fullscreen_entry_1">Off</string>
+    <string name="morphe_open_videos_fullscreen_entry_2">Fullscreen in portrait</string>
+    <string name="morphe_open_videos_fullscreen_entry_3">Fullscreen in landscape</string>
+    <string name="morphe_open_videos_fullscreen_summary">Opens every video in fullscreen right away, in the chosen orientation. This does not depend on how the device is held</string>
     <string name="morphe_open_videos_fullscreen_title">Open videos in fullscreen mode</string>
     <string name="morphe_override_youtube_music_buttons_summary">Opens your preferred music app instead of the stock YouTube Music app</string>
     <string name="morphe_override_youtube_music_buttons_title">Override YouTube Music buttons</string>

@@ -12,6 +12,7 @@
  * Original author(s):
  * - anddea (https://github.com/anddea)
  * - COOLak (https://github.com/COOLak)
+ * Modified by lavinhoque33, 2026-12-10.
  * Modified by lavinhoque33, 2026-11-30.
  */
 
@@ -120,6 +121,7 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
             setPreferenceScreenToolbar(preferenceScreen);
             bindSeekbarThumbPreferences();
             setMiniplayerTypeSummary();
+            setOpenVideosFullscreenSummary();
 
             // Import / Export
             setBackupRestorePreference();
@@ -160,6 +162,16 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
 
         if (findPreference(Settings.MINIPLAYER_TYPE.key) instanceof CustomDialogListPreference typePreference) {
             typePreference.setStaticSummary(str("revanced_miniplayer_type_summary"));
+        }
+    }
+
+    /**
+     * The summary explains that the chosen orientation applies regardless of how the device is held.
+     * It must be static, otherwise the selected entry replaces it.
+     */
+    private void setOpenVideosFullscreenSummary() {
+        if (findPreference(Settings.OPEN_VIDEOS_FULLSCREEN.key) instanceof CustomDialogListPreference preference) {
+            preference.setStaticSummary(str("morphe_open_videos_fullscreen_summary"));
         }
     }
 

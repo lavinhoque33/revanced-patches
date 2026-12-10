@@ -11,6 +11,7 @@
  * Modified by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-05.
  * Modified by lavinhoque33, 2026-12-08.
+ * Modified by lavinhoque33, 2026-12-10.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -1208,6 +1209,9 @@ private val rvxPreferenceKey = mapOf(
     "morphe_unlock_queue" to "morphe_local_queue",
     "morphe_video_quality_prioritize" to "video_quality_settings_key",
     "morphe_volume_boost" to "vot_translation_volume",
+    "morphe_vot_custom_api_key" to "morphe_proxy_auth_password",
+    "morphe_vot_custom_base_url" to "sb_api_url",
+    "morphe_vot_custom_model" to "revanced_preference_screen_vot_google",
     "morphe_vot_mymemory_info" to "about_key",
     "morphe_vot_openrouter_api_key" to "morphe_proxy_auth_password",
     "morphe_vot_openrouter_info" to "about_key",

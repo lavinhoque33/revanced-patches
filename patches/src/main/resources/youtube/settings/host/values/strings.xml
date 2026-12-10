@@ -1031,10 +1031,19 @@ Turn off Premium-style queue to use Unlock queue"</string>
     <string name="morphe_vot_caption_language_title">Language</string>
     <string name="morphe_vot_cost_free">Free</string>
     <string name="morphe_vot_cost_per_hour">%s per 100 video hours</string>
+    <string name="morphe_vot_custom_api_key_summary">API key sent as a Bearer token. Leave empty for servers that need no key, such as a local server</string>
+    <string name="morphe_vot_custom_api_key_title">Custom API key</string>
+    <string name="morphe_vot_custom_base_url_summary">Base URL of an OpenAI-compatible server, for example https://api.openai.com/v1 or http://192.168.1.10:11434/v1. Requests go to the chat/completions path below it</string>
+    <string name="morphe_vot_custom_base_url_title">Custom base URL</string>
+    <string name="morphe_vot_custom_error">Custom provider translation failed (HTTP %s)</string>
+    <string name="morphe_vot_custom_model_summary">Model name the server expects, for example gpt-4o-mini</string>
+    <string name="morphe_vot_custom_model_title">Custom model name</string>
+    <string name="morphe_vot_custom_not_configured_message">Select Custom as the translation provider in the voice over translation settings, then enter a valid base URL and a model name there</string>
+    <string name="morphe_vot_custom_not_configured_title">Custom provider not configured</string>
     <string name="morphe_vot_enabled_title">Voice over translation</string>
-    <string name="morphe_vot_export_api_key_warning">"Your settings contain an OpenRouter API key
+    <string name="morphe_vot_export_api_key_warning">"Your settings contain a translation provider API key
 
-Your API key should never be shared. Anyone with access to it can use your OpenRouter credits"</string>
+Your API key should never be shared. Anyone with access to it can use your OpenRouter or custom provider credits"</string>
     <string name="morphe_vot_http_error_message">"The translation service returned HTTP error %s. Your IP address has likely been rate-limited for up to 24 hours
 
 To continue using translations, switch to a different translation provider in settings or use a VPN"</string>
@@ -1068,6 +1077,7 @@ Tap here to open OpenRouter.ai"</string>
     <string name="morphe_vot_openrouter_not_configured_title">OpenRouter not configured</string>
     <string name="morphe_vot_openrouter_open_website">Open OpenRouter.ai</string>
     <string name="morphe_vot_original_audio_volume_summary">Volume of the original YouTube audio while the translation is speaking</string>
+    <string name="morphe_vot_service_custom" translatable="false">Custom (OpenAI-compatible)</string>
     <string name="morphe_vot_service_google" translatable="false">Google Translate</string>
     <string name="morphe_vot_service_mymemory" translatable="false">MyMemory</string>
     <string name="morphe_vot_service_openrouter" translatable="false">OpenRouter</string>

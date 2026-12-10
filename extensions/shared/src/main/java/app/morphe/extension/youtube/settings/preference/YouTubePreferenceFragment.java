@@ -220,6 +220,14 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
             return;
         }
 
+        if (pref instanceof OverlayButtonOrderPreference overlayButtonOrderPreference
+                && setting == Settings.OVERLAY_BUTTONS_ORDER) {
+            if (applySettingToPreference) {
+                overlayButtonOrderPreference.updateSummary();
+            }
+            return;
+        }
+
         if (pref instanceof ToolbarButtonOrderPreference toolbarButtonOrderPreference
                 && setting == Settings.TOOLBAR_BUTTON_ORDER) {
             if (applySettingToPreference) {

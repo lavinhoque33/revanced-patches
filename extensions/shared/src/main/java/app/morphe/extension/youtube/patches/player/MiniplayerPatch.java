@@ -5,7 +5,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavinhoque33, 2026-12-10
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -807,9 +807,12 @@ public final class MiniplayerPatch {
 
     /**
      * Observes the native watch layout's touch dispatch without intercepting it.
+     * <p>
+     * Only a docked miniplayer needs the swipe that stands in for the hidden Close button. One that is dragged
+     * around is closed by YouTube once it is dragged down off the screen, and a short drag down only moves it.
      */
     public static void onDefaultMiniplayerTouch(View watchLayout, MotionEvent event) {
-        if (HIDE_OVERLAY_BUTTONS_ENABLED && isDefaultMiniplayerType(CURRENT_TYPE)) {
+        if (HIDE_OVERLAY_BUTTONS_ENABLED && !DRAG_AND_DROP_ENABLED && isDefaultMiniplayerType(CURRENT_TYPE)) {
             DefaultMiniplayerDismissGesture.observe(watchLayout, event);
         }
     }

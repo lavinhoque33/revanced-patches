@@ -1,3 +1,22 @@
+## Unreleased
+
+### Bug Fixes
+
+* **YouTube Music – Player:** **Disable player gesture** now blocks swiping between tracks in the full
+  player on newer YouTube Music versions, including 9.40.
+  ([#154](https://github.com/lavinhoque33/revanced-patches/issues/154))
+* **YouTube – Miniplayer:** With **Hide overlay buttons** on, a short downward drag no longer closes a
+  miniplayer that can be dragged around. Drag it down off the screen to close it.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Minimal miniplayer:** Keep the title, **Play/Pause** and **Close** shown after switching
+  videos. ([#158](https://github.com/lavinhoque33/revanced-patches/issues/158))
+* **YouTube – Fullscreen:** **Open videos in fullscreen mode** now has its own option names and a
+  description. It opens every video in the chosen fullscreen orientation, however the device is held.
+  ([#155](https://github.com/lavinhoque33/revanced-patches/issues/155))
+* **YouTube – Shorts swipe gestures:** **Horizontal overlay (minimal - top)** now appears below the status
+  bar and camera cutout in Shorts.
+  ([#156](https://github.com/lavinhoque33/revanced-patches/issues/156))
+
 ## [1.63.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.62.0...v1.63.0) (2026-12-08)
 
 ### Features

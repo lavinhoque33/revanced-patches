@@ -8,7 +8,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavinhoque33, 2026-12-10
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -329,6 +329,8 @@ public final class MinimalMiniplayerPatch {
             barDrawsOverPlayer = false;
             originalBarBackground = null;
             slideContent.forget();
+            contentAlpha = 1f;
+            morphFadeFrom = 0f;
             slideClipped = false;
             slideOriginalBackground = null;
             expandedPlayerHeight = 0;
@@ -419,11 +421,13 @@ public final class MinimalMiniplayerPatch {
     /**
      * Injection point.
      * <p>
-     * YouTube hides the bar container once it has faded it out, while the player slides with the contents of the
-     * bar and with the glass or the fill of the bar drawn as its background.
+     * YouTube hides the bar container whenever the state it follows has faded it out, which it checks on every
+     * measure. The player slides with the contents of the bar and with the glass or the fill of the bar drawn as its
+     * background, and rests as the bar with them, whatever that state is.
      */
     public static boolean showBarContainer(View view, boolean show) {
-        return show || (SLIDE_CONTENT && (slideClipped || slideContent.isShown()) && view == barContainerRef.get());
+        return show || (SLIDE_CONTENT && view == barContainerRef.get()
+                && (inBarMode() || slideClipped || slideContent.isShown()));
     }
 
     /**
@@ -1424,6 +1428,8 @@ public final class MinimalMiniplayerPatch {
      * The box is taken from the shape the player currently has.
      */
     private static void updateVideoClip() {
+        settleBar();
+
         View watchPlayer = watchPlayer();
         if (watchPlayer == null) return;
 
@@ -1495,6 +1501,31 @@ public final class MinimalMiniplayerPatch {
     }
 
     /**
+     * YouTube puts the player back in the layout of the watch page, such as when another video starts, which
+     * leaves it after the bar. The player then covers the bar, and the video alone fills the bar bounds without
+     * its glass, controls or title. The order that was set is only as good as the last time it was checked.
+     */
+    private static void keepBarOverPlayer() {
+        View barContainer = barContainerRef.get();
+        View player = watchPlayer();
+        if (barContainer == null || player == null || !(barContainer.getParent() instanceof ViewGroup parent)) return;
+
+        View playerChild = player;
+        while (playerChild != null && playerChild.getParent() != parent) {
+            playerChild = playerChild.getParent() instanceof View next ? next : null;
+        }
+        if (playerChild == null) return;
+
+        if (isBarBehindPlayer(parent.indexOfChild(barContainer), parent.indexOfChild(playerChild))) {
+            parent.bringChildToFront(barContainer);
+        }
+    }
+
+    static boolean isBarBehindPlayer(int barIndex, int playerIndex) {
+        return barIndex >= 0 && playerIndex >= 0 && barIndex < playerIndex;
+    }
+
+    /**
      * Type 2 draws the bar on the video, and the player holds a {@code SurfaceView} that punches
      * a hole through whatever was drawn before it, so the bar has to come after the player in the
      * watch layout. Elevation is no use, this layout draws its children through its own
@@ -1504,7 +1535,10 @@ public final class MinimalMiniplayerPatch {
      * a bar left in front swallows the taps that should reach the expanded player.
      */
     private static void setBarDrawsOverPlayer(boolean over) {
-        if (barDrawsOverPlayer == over) return;
+        if (barDrawsOverPlayer == over) {
+            if (over) keepBarOverPlayer();
+            return;
+        }
 
         View barContainer = barContainerRef.get();
         if (barContainer != null && barContainer.getParent() instanceof ViewGroup parent) {
@@ -1744,6 +1778,19 @@ public final class MinimalMiniplayerPatch {
         }
 
         return watchPlayer;
+    }
+
+    /**
+     * Once the player rests as the bar, its contents are shown. Every tick and bounds change checks this, as what
+     * hides them is written by YouTube and by the end of a drag, neither of which reports back.
+     */
+    private static void settleBar() {
+        if (!SLIDE_CONTENT || morphing || !barShapeApplied || slideContent.isShown()
+                || PlayerType.getCurrent() != PlayerType.WATCH_WHILE_MINIMIZED) return;
+
+        if (slideContent.settleAsBar(controlsRef.get(), barContainerRef.get())) {
+            contentAlpha = 1f;
+        }
     }
 
     private static void showControls(boolean show) {

@@ -864,6 +864,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final IntegerSetting ENHANCED_AMBIENT_MODE_DIM_DURATION = new IntegerSetting(
             "morphe_enhanced_ambient_mode_dim_duration", 3, new SliderConfig(0, 10, 1, "s"),
             parentsAll(ENHANCED_AMBIENT_MODE, ENHANCED_AMBIENT_MODE_DIM_WHILE_SCROLLING));
+    public static final BooleanSetting INTERFACE_AMBIENT_COLORS =
+            new BooleanSetting("morphe_interface_ambient_colors", FALSE, true);
     public static final BooleanSetting DISABLE_AMBIENT_MODE = new BooleanSetting(
             "revanced_disable_ambient_mode", FALSE, true, parentInverted(ENHANCED_AMBIENT_MODE));
     public static final BooleanSetting BYPASS_AMBIENT_MODE_RESTRICTIONS = new BooleanSetting(

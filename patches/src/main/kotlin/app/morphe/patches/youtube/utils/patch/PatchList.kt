@@ -19,7 +19,8 @@ internal enum class PatchList(
     ),
     AMBIENT_MODE_CONTROL(
         "Ambient mode control",
-        "Adds Enhanced Ambient mode and controls for stock Ambient mode, including power saving and fullscreen."
+        "Adds Enhanced Ambient mode, ambient colors for Home, Subscriptions and channel pages, and controls for " +
+                "stock Ambient mode, including power saving and fullscreen."
     ),
     BYPASS_IMAGE_REGION_RESTRICTIONS(
         "Bypass image region restrictions",

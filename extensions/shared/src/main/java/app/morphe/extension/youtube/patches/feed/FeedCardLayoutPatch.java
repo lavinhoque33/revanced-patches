@@ -8,6 +8,7 @@
  * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-10.
  */
 
 package app.morphe.extension.youtube.patches.feed;
@@ -547,6 +548,11 @@ public class FeedCardLayoutPatch {
      * Backgrounds of the items of the feed that were not mounted yet when their color was looked up.
      */
     private static final Map<Drawable, Boolean> unmountedItemBackgrounds = new WeakHashMap<>();
+    /**
+     * Litho backgrounds of the cards. They keep their color on a page that glows with the Interface ambient
+     * colors, or that is see-through with the Enhanced Ambient mode, which otherwise make them transparent.
+     */
+    public static final Map<Drawable, Boolean> cardBackgrounds = new WeakHashMap<>();
     /**
      * Edges of the last Shorts shelf card, for the header of a shelf whose Shorts are not in the list yet.
      */
@@ -1611,11 +1617,14 @@ public class FeedCardLayoutPatch {
                 }
 
                 if (inCard) {
+                    cardBackgrounds.put(drawable, Boolean.TRUE);
                     // The theme patch changes only some exact colors, such as the background of the cards.
                     // The lowest bit of blue is not visible.
                     return color ^ 1;
                 }
             }
+            // The drawables are recycled for other elements.
+            cardBackgrounds.remove(drawable);
         } catch (Exception ex) {
             Logger.printException(() -> "getCardColor failure", ex);
         }
@@ -2003,7 +2012,7 @@ public class FeedCardLayoutPatch {
      * The accessibility label of the converted videos ends with an invisible character,
      * to find the cards in lists that have other items.
      */
-    static boolean isCardLabel(@Nullable CharSequence label) {
+    public static boolean isCardLabel(@Nullable CharSequence label) {
         return endsWith(label, CARD_LABEL_MARKER);
     }
 

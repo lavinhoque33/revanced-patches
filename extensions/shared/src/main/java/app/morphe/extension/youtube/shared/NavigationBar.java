@@ -11,7 +11,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
- * Modified by lavinhoque33, 2026-11-25.
+ * Modified by lavinhoque33, 2026-11-25, 2026-12-10.
  */
 
 package app.morphe.extension.youtube.shared;
@@ -97,6 +97,16 @@ public final class NavigationBar {
         searchBarResultsRef = new WeakReference<>(searchbarResults);
     }
 
+    private static volatile WeakReference<FrameLayout> toolbarLayoutRef = new WeakReference<>(null);
+
+    /**
+     * @return The layout of the toolbar at the top of the browse pages, or null if not yet created.
+     */
+    @Nullable
+    public static FrameLayout getToolbarLayout() {
+        return toolbarLayoutRef.get();
+    }
+
     /**
      * Injection point.
      */
@@ -111,6 +121,7 @@ public final class NavigationBar {
         }
 
         toolbarResultsRef = new WeakReference<>(toolbar);
+        toolbarLayoutRef = new WeakReference<>(layout);
     }
 
     /**

@@ -20,7 +20,8 @@
   miniplayer that can be dragged around. Drag it down off the screen to close it.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 * **YouTube – Minimal miniplayer:** Keep the title, **Play/Pause** and **Close** shown after switching
-  videos. ([#158](https://github.com/lavinhoque33/revanced-patches/issues/158))
+  videos, including when the next video starts on its own while the bar is minimized and its title stayed
+  empty. ([#158](https://github.com/lavinhoque33/revanced-patches/issues/158))
 * **YouTube – Fullscreen:** **Open videos in fullscreen mode** now has its own option names and a
   description. It opens every video in the chosen fullscreen orientation, however the device is held.
   ([#155](https://github.com/lavinhoque33/revanced-patches/issues/155))

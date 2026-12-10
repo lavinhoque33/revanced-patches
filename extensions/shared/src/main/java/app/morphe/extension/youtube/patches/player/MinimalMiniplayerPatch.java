@@ -287,9 +287,10 @@ public final class MinimalMiniplayerPatch {
     private static final float MAX_SLIDE_PROGRESS = 0.95f;
 
     /**
-     * The title last set to the title view. The view can show another text, as its title is
-     * replaced by {@link RestoreOriginalTitlesPatch} if enabled (original or DeArrow title),
-     * so it is set only when it changes.
+     * The title last written to the title view. The view can show another text, as its title is
+     * replaced by {@link RestoreOriginalTitlesPatch} if enabled (original or DeArrow title), and
+     * writing the title again would be replaced again, so it is written when it changes, and again
+     * only if the view was emptied since.
      */
     @Nullable
     private static String shownTitle;
@@ -335,12 +336,8 @@ public final class MinimalMiniplayerPatch {
             slideOriginalBackground = null;
             expandedPlayerHeight = 0;
 
-            TextView title = Utils.getChildViewByResourceName(controlsLayout, "floaty_title");
-            titleRef = new WeakReference<>(title);
-            shownTitle = null;
-            if (title != null && HIDE_TITLE) {
-                title.setVisibility(View.GONE);
-            }
+            bindTitleView(Utils.getChildViewByResourceName(controlsLayout, "floaty_title"));
+            TextView title = titleRef.get();
 
             TextView subtitle = Utils.getChildViewByResourceName(controlsLayout, "floaty_subtitle_text");
             subtitleRef = new WeakReference<>(subtitle);
@@ -1429,6 +1426,7 @@ public final class MinimalMiniplayerPatch {
      */
     private static void updateVideoClip() {
         settleBar();
+        keepTitleShown();
 
         View watchPlayer = watchPlayer();
         if (watchPlayer == null) return;
@@ -1811,16 +1809,72 @@ public final class MinimalMiniplayerPatch {
             previousChannelTitle = VideoInformation.getChannelName();
         }
 
-        TextView titleView = titleRef.get();
-        if (titleView != null && !previousVideoTitle.equals(shownTitle)) {
-            shownTitle = previousVideoTitle;
-            setText(titleView, previousVideoTitle);
+        TextView titleView = titleView();
+        if (titleView != null) {
+            showTitle(titleView);
         }
 
         TextView subtitle = subtitleRef.get();
         if (setText(subtitle, previousChannelTitle)) {
             subtitle.setVisibility(View.VISIBLE);
         }
+    }
+
+    /**
+     * YouTube empties the title view while it switches to the next video, and a video that ends while the bar
+     * rests is followed by the next one without the bar being opened, so nothing else writes the title again.
+     * Checked with every refresh of the bar, it takes no allocation unless the title has to be written.
+     */
+    private static void keepTitleShown() {
+        if (PlayerType.getCurrent() != PlayerType.WATCH_WHILE_MINIMIZED || !ShortsPlayerState.getCurrent().isClosed()) {
+            return;
+        }
+
+        TextView titleView = titleView();
+        if (titleView != null) {
+            showTitle(titleView);
+        }
+    }
+
+    private static void showTitle(TextView titleView) {
+        if (MinimalTitleText.needsWrite(previousVideoTitle, shownTitle, titleView.getText())) {
+            shownTitle = previousVideoTitle;
+            setText(titleView, previousVideoTitle);
+        }
+
+        final int visibility = titleView.getVisibility();
+        final int wantedVisibility = MinimalTitleText.visibilityFor(HIDE_TITLE, previousVideoTitle, visibility);
+        if (wantedVisibility != visibility) {
+            titleView.setVisibility(wantedVisibility);
+        }
+    }
+
+    private static void bindTitleView(@Nullable TextView titleView) {
+        titleRef = new WeakReference<>(titleView);
+        shownTitle = null;
+        if (titleView != null && HIDE_TITLE) {
+            titleView.setVisibility(View.GONE);
+        }
+    }
+
+    /**
+     * The title view of the bar. If YouTube inflated the controls again without telling, the view that was
+     * bound is not on screen any more, and the one that is takes its place.
+     */
+    @Nullable
+    private static TextView titleView() {
+        TextView titleView = titleRef.get();
+        if (titleView == null || titleView.isAttachedToWindow()) return titleView;
+
+        ViewGroup controls = controlsRef.get();
+        if (controls == null || !controls.isAttachedToWindow()) return titleView;
+
+        TextView current = Utils.getChildViewByResourceName(controls, "floaty_title");
+        if (current == null || current == titleView) return titleView;
+
+        bindTitleView(current);
+
+        return current;
     }
 
     private static boolean setText(TextView view, String text) {

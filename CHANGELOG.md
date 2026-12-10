@@ -1,5 +1,16 @@
 ## Unreleased
 
+### Features
+
+* **YouTube – Ambient mode:** Turn on **Interface ambient colors** to add a soft glow from the content
+  to the top of Home, Subscriptions and channel pages. Requires YouTube 21.30 or newer.
+  ([#147](https://github.com/lavinhoque33/revanced-patches/issues/147))
+* **YouTube – Voice over translation:** Added a **Custom (OpenAI-compatible)** translation provider with
+  its own base URL, API key and model name.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Overlay buttons:** Use **Button order** to rearrange the overlay buttons at the bottom of
+  the player. ([#146](https://github.com/lavinhoque33/revanced-patches/issues/146))
+
 ### Bug Fixes
 
 * **YouTube Music – Player:** **Disable player gesture** now blocks swiping between tracks in the full
@@ -16,6 +27,9 @@
 * **YouTube – Shorts swipe gestures:** **Horizontal overlay (minimal - top)** now appears below the status
   bar and camera cutout in Shorts.
   ([#156](https://github.com/lavinhoque33/revanced-patches/issues/156))
+* **YouTube – Feed:** **Hide 'Members only' videos** now also hides them where a channel's videos show
+  as a grid, such as on foldables and tablets. The videos beside them stay.
+  ([#150](https://github.com/lavinhoque33/revanced-patches/issues/150))
 
 ## [1.63.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.62.0...v1.63.0) (2026-12-08)
 

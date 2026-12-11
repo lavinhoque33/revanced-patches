@@ -29,6 +29,14 @@
   changes are adjustable. It works only on the regular player, not on Shorts, the miniplayer, ads, or while a menu
   or panel is open, and it is not available while **Disable speed overlay** or **Press to swipe** is on.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Gestures:** **Hold gesture** now also opens a launcher when you drag up while holding. Actions
+  fan out around your finger. Lift the finger on one to run it, or lift it anywhere else to cancel; dragging
+  sideways or down still changes or locks the speed. Choose 3 to 5 actions in **RVX → Gestures → Hold gesture**:
+  **Lock screen** (all touches are blocked until you tap the unlock button), **Always repeat** (the same state
+  as the always repeat button of the player controls), **Save frame** (saves the picture of the video without
+  the controls to Pictures/YouTube, or to the app's Pictures folder before Android 10), **Save to Watch later**
+  and **Copy link at current time**. **Always repeat** is offered only when the Overlay buttons patch is used.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
 

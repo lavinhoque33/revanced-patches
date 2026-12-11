@@ -4272,7 +4272,7 @@ Authorization is required to request translation with live voices for videos tha
     <string name="morphe_ghost_play_channels_loading_details">Loading recent videos…</string>
     <string name="morphe_ghost_play_channels_no_recent_videos">No recent videos found. Tap to retry</string>
     <string name="morphe_hold_gesture_screen_title">Hold gesture</string>
-    <string name="morphe_hold_gesture_screen_summary">Change and lock the playback speed by dragging after tapping and holding</string>
+    <string name="morphe_hold_gesture_screen_summary">Change and lock the playback speed, and run actions, by dragging after tapping and holding</string>
     <string name="morphe_hold_gesture_title">Enable hold gesture</string>
     <string name="morphe_hold_gesture_summary">Tapping and holding the video can be followed by a drag. The speed while holding is the tap and hold playback speed. Not available while Disable speed overlay is on</string>
     <string name="morphe_hold_gesture_press_to_swipe_summary">Not used while press to swipe is on. Tap to change</string>
@@ -4303,4 +4303,22 @@ Authorization is required to request translation with live voices for videos tha
     <string name="morphe_hold_gesture_unlock_on_video_change_summary">A locked speed ends when another video starts</string>
     <string name="morphe_hold_gesture_lock_hint">Pull down to lock</string>
     <string name="morphe_hold_gesture_lock_release">Release to lock %s</string>
+    <string name="morphe_hold_gesture_launcher_title">Drag up to open the launcher</string>
+    <string name="morphe_hold_gesture_launcher_summary">After tapping and holding, drag up to show actions around the finger. Lift the finger on an action to run it, or anywhere else to cancel</string>
+    <string name="morphe_hold_gesture_launcher_slot_count_title">Number of actions</string>
+    <string name="morphe_hold_gesture_launcher_slot_1_title">Action 1</string>
+    <string name="morphe_hold_gesture_launcher_slot_2_title">Action 2</string>
+    <string name="morphe_hold_gesture_launcher_slot_3_title">Action 3</string>
+    <string name="morphe_hold_gesture_launcher_slot_4_title">Action 4</string>
+    <string name="morphe_hold_gesture_launcher_slot_5_title">Action 5</string>
+    <string name="morphe_hold_gesture_launcher_action_screen_lock">Lock screen</string>
+    <string name="morphe_hold_gesture_launcher_action_loop">Always repeat</string>
+    <string name="morphe_hold_gesture_launcher_action_loop_off">Stop repeating</string>
+    <string name="morphe_hold_gesture_launcher_action_screenshot">Save frame</string>
+    <string name="morphe_hold_gesture_launcher_action_timestamp_url">Copy link at current time</string>
+    <string name="morphe_hold_gesture_launcher_loop_toast_on">Always repeat is on</string>
+    <string name="morphe_hold_gesture_launcher_loop_toast_off">Always repeat is off</string>
+    <string name="morphe_hold_gesture_screen_unlock">Tap to unlock</string>
+    <string name="morphe_hold_gesture_frame_saved">Frame saved to %s</string>
+    <string name="morphe_hold_gesture_frame_failed">Could not save the frame</string>
 </resources>

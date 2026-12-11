@@ -241,7 +241,7 @@ internal enum class PatchList(
     ),
     HOLD_GESTURE(
         "Hold gesture",
-        "Adds options to change the playback speed and to keep it by dragging after tapping and holding the video player."
+        "Adds options to change the playback speed, to keep it and to run actions by dragging after tapping and holding the video player."
     ),
     HOOK_DOWNLOAD_ACTIONS(
         "Hook download actions",

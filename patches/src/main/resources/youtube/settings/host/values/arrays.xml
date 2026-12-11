@@ -1744,4 +1744,28 @@
         <item>NORMAL</item>
         <item>HIGH</item>
     </string-array>
+    <string-array name="morphe_hold_gesture_launcher_slot_count_entries" translatable="false">
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_launcher_slot_count_entry_values" translatable="false">
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_launcher_action_entries">
+        <item>@string/morphe_hold_gesture_launcher_action_screen_lock</item>
+        <item>@string/morphe_hold_gesture_launcher_action_loop</item>
+        <item>@string/morphe_hold_gesture_launcher_action_screenshot</item>
+        <item>@string/morphe_save_to_watch_later_flyout_title</item>
+        <item>@string/morphe_hold_gesture_launcher_action_timestamp_url</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_launcher_action_entry_values" translatable="false">
+        <item>SCREEN_LOCK</item>
+        <item>LOOP</item>
+        <item>SCREENSHOT</item>
+        <item>WATCH_LATER</item>
+        <item>TIMESTAMP_URL</item>
+    </string-array>
 </resources>

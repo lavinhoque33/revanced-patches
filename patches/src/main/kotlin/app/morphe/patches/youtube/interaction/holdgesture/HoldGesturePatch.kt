@@ -3,6 +3,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-11.
+ * Modified by lavinhoque33, 2026-12-11 (drag-up launcher, Morphe PR #5134).
  *
  * Ported from Morphe's "Hold gesture":
  * Copyright 2026 Morphe. https://github.com/MorpheApp/morphe-patches/pull/5099

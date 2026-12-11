@@ -34,6 +34,8 @@ import app.morphe.extension.youtube.utils.ThemeUtils;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.youtube.patches.components.WatchedVideoFilter;
 import app.morphe.extension.youtube.patches.components.WatchedVideoFilter.Screen;
+import app.morphe.extension.youtube.patches.utils.CastButtonPatch;
+import app.morphe.extension.youtube.patches.utils.PatchStatus;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.NavigationBar;
 import app.morphe.extension.youtube.shared.PlayerType;
@@ -55,6 +57,11 @@ public final class UnwatchedVideosButton {
     private static int voiceSearchId;
 
     private static int mediaRouteButtonId;
+
+    /**
+     * Search toolbars of which the menu is waited for. Only used on the main thread.
+     */
+    private static final Set<View> waitingToolbars = Collections.newSetFromMap(new WeakHashMap<>());
 
     /**
      * Buttons that were added. Only used on the main thread.
@@ -118,6 +125,7 @@ public final class UnwatchedVideosButton {
      * The toolbar of the search results has no menu item icons that call {@link #onToolbarIcon},
      * so the button is added after its Cast button,
      * or at the start of the menu next to the search box if the Cast button is hidden.
+     * The menu is filled after the toolbar is shown, so it is waited for if it is not there yet.
      */
     private static void addToSearchToolbar() {
         Activity activity = Utils.getActivity();
@@ -136,19 +144,50 @@ public final class UnwatchedVideosButton {
             return;
         }
 
+        if (!addToSearchToolbarMenu(toolbar) && waitingToolbars.add(toolbar)) {
+            Logger.printDebug(() -> "Search toolbar menu is not shown yet");
+            toolbar.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(View view, int left, int top, int right, int bottom,
+                                           int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                    try {
+                        if (addToSearchToolbarMenu(toolbar)) {
+                            waitingToolbars.remove(toolbar);
+                            toolbar.removeOnLayoutChangeListener(this);
+                        }
+                    } catch (Exception ex) {
+                        Logger.printException(() -> "Search toolbar layout failure", ex);
+                    }
+                }
+            });
+        }
+    }
+
+    /**
+     * @return If the button is in the menu of the search toolbar.
+     */
+    private static boolean addToSearchToolbarMenu(ViewGroup toolbar) {
+        View voiceSearch = toolbar.findViewById(voiceSearchId);
+        if (voiceSearch == null || voiceSearch.getParent() == null) {
+            return false;
+        }
+
         View castButton = toolbar.findViewById(mediaRouteButtonId);
         if (castButton != null && castButton.getParent() instanceof ViewGroup menu) {
             addButton(menu, menu.indexOfChild(castButton) + 1, voiceSearch);
-            return;
+            return true;
         }
 
         // The Cast button is not in the toolbar when it is hidden, so the button is the first of the menu.
-        if (toolbar.getChildAt(toolbar.indexOfChild(searchBox) + 1) instanceof ViewGroup menu) {
+        // When it is shown, the menu is not complete until the Cast button is added.
+        if (!CastButtonPatch.showToolbarCastButton() && PatchStatus.ToolBarComponents()
+                && toolbar.getChildAt(toolbar.indexOfChild((View) voiceSearch.getParent()) + 1)
+                instanceof ViewGroup menu && menu.getChildCount() > 0) {
             addButton(menu, 0, voiceSearch);
-            return;
+            return true;
         }
 
-        Logger.printDebug(() -> "Search toolbar has no menu");
+        return false;
     }
 
     /**

@@ -9,7 +9,7 @@
   Videos without a progress bar, Shorts, playlists, mixes and live streams are never hidden.
   **Show toolbar toggle** adds a toggle to the toolbar of these screens that switches between all and
   unwatched videos and reloads the page, and an **Unwatched** chip next to the sort chips of the Videos tab
-  of a channel. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+  of a channel. Requires YouTube 20.22 or newer. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
 

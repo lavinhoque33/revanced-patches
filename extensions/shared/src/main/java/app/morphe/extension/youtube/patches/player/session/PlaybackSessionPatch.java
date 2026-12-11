@@ -368,6 +368,7 @@ public final class PlaybackSessionPatch {
         try {
             RestoredMiniplayerControls.refresh();
             RestoredMiniplayerLabel.refresh();
+            if (restoredWatch != null) Utils.runOnMainThreadNowOrLater(MinimalMiniplayerPatch::refreshRestoredState);
 
             final Activity activity = owner.get();
             if (PlaybackSessionPolicy.isMiniplayerDismissal(from, type,
@@ -525,6 +526,7 @@ public final class PlaybackSessionPatch {
             OpenVideosFullscreenHookPatch.keepVideoMinimized(snapshot.videoId());
             RestoredMiniplayerControls.refresh();
             RestoredMiniplayerLabel.refresh();
+            Utils.runOnMainThreadNowOrLater(MinimalMiniplayerPatch::refreshRestoredState);
             Logger.printDebug(() -> "Prepared paused playback session in the miniplayer");
 
             return original;
@@ -551,8 +553,15 @@ public final class PlaybackSessionPatch {
     }
 
     private static void clearRestoredWatchOnOtherVideo(RestoredWatch watch) {
+        final String playing = VideoInformation.getVideoId();
+        if (watch.videoId.equals(playing)) {
+            watch.seen = true;
+            return;
+        }
+
+        // The player has the video of an earlier player, or none, until the restored video is loaded.
         final PlayerType type = PlayerType.getCurrent();
-        if (!watch.videoId.equals(VideoInformation.getVideoId()) && !type.isNoneOrHidden()
+        if (watch.seen && !playing.isEmpty() && !type.isNoneOrHidden()
                 && type != PlayerType.INLINE_MINIMAL && !ShortsPlayerState.getCurrent().isOpen()) {
             clearRestoredWatch();
         }

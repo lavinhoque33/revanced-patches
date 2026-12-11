@@ -1,3 +1,75 @@
+## [1.65.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.64.0...v1.65.0) (2026-12-11)
+
+### Features
+
+* **YouTube – Seekbar:** **Hide Chapters button** and **Hide 'In this video' button** now also work on
+  YouTube 20.05.46 and 21.13.164, where the chapter title and "In this video" next to the timestamp are two
+  separate texts. Each switch hides only its own text, and the other one stays.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Hide feed components:** Turn on **Hide watched videos** in **RVX → Feed → Hide feed
+  components → Video filter → Watched videos filter** to hide the videos whose watch progress bar
+  reaches the **Watched percentage** you choose (90% by default). It works on Home, Subscriptions, search
+  results and channel pages, in every feed card layout, and you can turn off any of these screens.
+  Videos without a progress bar, Shorts, playlists, mixes and live streams are never hidden.
+  **Show toolbar toggle** adds a toggle to the toolbar of these screens that switches between all and
+  unwatched videos and reloads the page, and an **Unwatched** chip next to the sort chips of the Videos tab
+  of a channel. Requires YouTube 20.22 or newer. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Miniplayer:** Turn on **Continue watching on startup** in **RVX → Player → Miniplayer** to reopen
+  the last regular video you watched, paused at the position you left it, in the miniplayer when YouTube starts.
+  It shows a play button and YouTube's "Continue watching" label until you play it; nothing starts playing by
+  itself.
+  The video, position and playlist are kept only on your device, for the account that watched them. Shorts, live
+  streams, downloaded files, Ghost Play and Incognito are never saved, opening a link or a notification takes
+  priority, and closing the miniplayer forgets the session. Requires YouTube 21.39 or newer.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Gestures:** Turn on **Hold gesture** in **RVX → Gestures → Hold gesture** to take over YouTube's
+  tap and hold (2x). While you keep holding, drag left or right to change the playback speed, and drag down to
+  lock it, with a lock badge you tap to unlock. Letting go without locking brings back the speed you had before.
+  The speed steps, drag sensitivity, slowest and fastest speed, haptic feedback, and unlocking when the video
+  changes are adjustable. It works only on the regular player, not on Shorts, the miniplayer, ads, or while a menu
+  or panel is open, and it is not available while **Disable speed overlay** or **Press to swipe** is on.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Gestures:** **Hold gesture** now also opens a launcher when you drag up while holding. Actions
+  fan out around your finger. Lift the finger on one to run it, or lift it anywhere else to cancel; dragging
+  sideways or down still changes or locks the speed. Choose 3 to 5 actions in **RVX → Gestures → Hold gesture**:
+  **Lock screen** (all touches are blocked until you tap the unlock button), **Always repeat** (the same state
+  as the always repeat button of the player controls), **Save frame** (saves the picture of the video without
+  the controls to Pictures/YouTube, or to the app's Pictures folder before Android 10), **Save to Watch later**
+  and **Copy link at current time**. **Always repeat** is offered only when the Overlay buttons patch is used.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Captions:** Turn on **Translate captions with the custom provider** in **RVX → Voice Over
+  Translation → Google**, below the custom provider fields, to translate stable and bilingual captions with the
+  **Custom (OpenAI-compatible)** base URL, API key and model entered there, instead of Google Translate. The
+  captions are translated in small batches and cached. If the custom provider is not set up, you get a message
+  and Google Translate is used. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Captions:** **Caption timing offset** in **RVX → Player → Captions** shows all captions earlier or
+  later, from −2000 to +2000 ms in steps of 100 ms (0 by default). A negative value shows captions earlier, a
+  positive value later. It moves every caption cue, including **Stable caption blocks** and bilingual captions,
+  and keeps working when you seek, pause or change the playback speed. Restart the app after changing it.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+
+### Bug Fixes
+
+* **YouTube – Voice over translation:** The **Custom (OpenAI-compatible)** and **OpenRouter** providers now tell
+  you why nothing was translated. Before, only an HTTP error showed a message, so a base URL typed without
+  `https://`, a missing model name, a wrong host, a TLS problem, a timeout, a redirect or an answer without a
+  translation looked as if the provider was never called. The message names the HTTP status and the error text
+  of the server (including the `detail` errors of API gateways such as BAZE), and never your API key. The
+  request also sends `Accept` and `User-Agent` headers, which gateways behind a firewall require, and no longer
+  follows a redirect to another address. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Voice over translation:** After you tap the translate button on a video, you now get a message when
+  the video has no captions to translate or when its captions already are in your language, instead of nothing.
+  Changing an API key now reloads the translation of the current video, so a corrected key works without
+  opening the video again. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+
+### Bug Fixes
+
+* **YouTube – Hide feed components:** **Hide Members only videos** no longer leaves blank places in the
+  grid of a channel's Videos tab on wide windows (tablets, unfolded foldables, landscape). The videos that stay
+  move up and fill the grid row by row, and a row that would be empty disappears. Each loaded page is regrouped
+  on its own, so the last row of a page can have a single video. Needs YouTube 20.22 or newer.
+  ([#159](https://github.com/lavinhoque33/revanced-patches/issues/159))
+
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
 
 ### Features

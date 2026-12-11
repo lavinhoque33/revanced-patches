@@ -1007,6 +1007,20 @@
             <SwitchPreference android:key="morphe_stable_caption_blocks" android:title="@string/morphe_stable_caption_blocks_title" android:summary="@string/morphe_stable_caption_blocks_summary" />
         </PreferenceScreen>SETTINGS: BILINGUAL_CAPTIONS -->
 
+        <!-- SETTINGS: HOLD_GESTURE
+        <PreferenceScreen android:key="morphe_hold_gesture_screen" android:title="@string/morphe_hold_gesture_screen_title" android:summary="@string/morphe_hold_gesture_screen_summary">
+            <app.morphe.extension.youtube.settings.preference.HoldGestureSwitchPreference android:key="morphe_hold_gesture" android:title="@string/morphe_hold_gesture_title" android:summary="@string/morphe_hold_gesture_summary" />
+            <SwitchPreference android:key="morphe_hold_gesture_haptic_feedback" android:title="@string/morphe_hold_gesture_haptic_feedback_title" android:summary="@string/morphe_hold_gesture_haptic_feedback_summary" />
+            <SwitchPreference android:key="morphe_hold_gesture_speed_swipe" android:title="@string/morphe_hold_gesture_speed_swipe_title" android:summary="@string/morphe_hold_gesture_speed_swipe_summary" />
+            <ListPreference android:key="morphe_hold_gesture_speed_step" android:title="@string/morphe_hold_gesture_speed_step_title" android:entries="@array/morphe_hold_gesture_speed_step_entries" android:entryValues="@array/morphe_hold_gesture_speed_step_entry_values" />
+            <ListPreference android:key="morphe_hold_gesture_speed_sensitivity" android:title="@string/morphe_hold_gesture_speed_sensitivity_title" android:entries="@array/morphe_hold_gesture_speed_sensitivity_entries" android:entryValues="@array/morphe_hold_gesture_speed_sensitivity_entry_values" />
+            <app.morphe.extension.shared.settings.preference.SliderPreference android:key="morphe_hold_gesture_speed_min" android:title="@string/morphe_hold_gesture_speed_min_title" android:summary="@string/morphe_hold_gesture_speed_min_summary" android:inputType="numberDecimal" />
+            <app.morphe.extension.shared.settings.preference.SliderPreference android:key="morphe_hold_gesture_speed_max" android:title="@string/morphe_hold_gesture_speed_max_title" android:summary="@string/morphe_hold_gesture_speed_max_summary" android:inputType="numberDecimal" />
+            <SwitchPreference android:key="morphe_hold_gesture_lock" android:title="@string/morphe_hold_gesture_lock_title" android:summary="@string/morphe_hold_gesture_lock_summary" />
+            <SwitchPreference android:key="morphe_hold_gesture_lock_badge_always" android:title="@string/morphe_hold_gesture_lock_badge_always_title" android:summary="@string/morphe_hold_gesture_lock_badge_always_summary" />
+            <SwitchPreference android:key="morphe_hold_gesture_unlock_on_video_change" android:title="@string/morphe_hold_gesture_unlock_on_video_change_title" android:summary="@string/morphe_hold_gesture_unlock_on_video_change_summary" />
+        </PreferenceScreen>SETTINGS: HOLD_GESTURE -->
+
         <!-- SETTINGS: PLAYER_COMPONENTS
         <PreferenceScreen android:title="@string/revanced_preference_screen_channel_bar_title" android:key="revanced_preference_screen_channel_bar" android:summary="@string/revanced_preference_screen_channel_bar_summary">
             <SwitchPreference android:title="@string/revanced_hide_join_button_in_channel_page_title" android:key="revanced_hide_join_button" android:summaryOn="@string/revanced_hide_join_button_in_channel_page_summary_on" android:summaryOff="@string/revanced_hide_join_button_in_channel_page_summary_off" />
@@ -1620,7 +1634,7 @@
         <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/revanced_swipe_delay_title" android:key="revanced_swipe_delay" android:summary="@string/revanced_swipe_delay_summary" android:inputType="number" />
         <SwitchPreference android:title="@string/revanced_swipe_portrait_title" android:key="revanced_swipe_portrait" android:summaryOn="@string/revanced_swipe_portrait_summary_on" android:summaryOff="@string/revanced_swipe_portrait_summary_off" />
 
-        <SwitchPreference android:title="@string/revanced_swipe_press_to_engage_title" android:key="revanced_swipe_press_to_engage" android:summaryOn="@string/revanced_swipe_press_to_engage_summary_on" android:summaryOff="@string/revanced_swipe_press_to_engage_summary_off" />
+        <app.morphe.extension.youtube.settings.preference.PressToSwipeSwitchPreference android:title="@string/revanced_swipe_press_to_engage_title" android:key="revanced_swipe_press_to_engage" android:summaryOn="@string/revanced_swipe_press_to_engage_summary_on" android:summaryOff="@string/revanced_swipe_press_to_engage_summary_off" />
         <SwitchPreference android:title="@string/revanced_swipe_haptic_feedback_title" android:key="revanced_swipe_haptic_feedback" android:summaryOn="@string/revanced_disable_haptic_feedback_chapters_summary_off" android:summaryOff="@string/revanced_disable_haptic_feedback_chapters_summary_on" />
         <SwitchPreference android:title="@string/revanced_swipe_gestures_lock_mode_title" android:key="revanced_swipe_gestures_lock_mode" android:summaryOn="@string/revanced_swipe_gestures_lock_mode_summary_on" android:summaryOff="@string/revanced_swipe_gestures_lock_mode_summary_off" />
         <app.morphe.extension.shared.settings.preference.ColorPickerPreference android:title="@string/revanced_swipe_overlay_background_color_title" android:key="revanced_swipe_overlay_background_color" android:summary="@string/revanced_swipe_overlay_background_color_summary" android:inputType="textCapCharacters" />

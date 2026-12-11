@@ -22,6 +22,13 @@
   streams, downloaded files, Ghost Play and Incognito are never saved, opening a link or a notification takes
   priority, and closing the miniplayer forgets the session. Requires YouTube 21.39 or newer.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Gestures:** Turn on **Hold gesture** in **RVX → Gestures → Hold gesture** to take over YouTube's
+  tap and hold (2x). While you keep holding, drag left or right to change the playback speed, and drag down to
+  lock it, with a lock badge you tap to unlock. Letting go without locking brings back the speed you had before.
+  The speed steps, drag sensitivity, slowest and fastest speed, haptic feedback, and unlocking when the video
+  changes are adjustable. It works only on the regular player, not on Shorts, the miniplayer, ads, or while a menu
+  or panel is open, and it is not available while **Disable speed overlay** or **Press to swipe** is on.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
 

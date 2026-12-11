@@ -1722,4 +1722,26 @@
         <item>BOLD_STOCK</item>
         <item>YOUTUBE</item>
     </string-array>
+    <string-array name="morphe_hold_gesture_speed_step_entries" translatable="false">
+        <item>0.05x</item>
+        <item>0.10x</item>
+        <item>0.25x</item>
+        <item>0.50x</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_speed_step_entry_values" translatable="false">
+        <item>STEP_005</item>
+        <item>STEP_010</item>
+        <item>STEP_025</item>
+        <item>STEP_050</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_speed_sensitivity_entries">
+        <item>@string/morphe_hold_gesture_speed_sensitivity_entry_1</item>
+        <item>@string/morphe_hold_gesture_speed_sensitivity_entry_2</item>
+        <item>@string/morphe_hold_gesture_speed_sensitivity_entry_3</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_speed_sensitivity_entry_values" translatable="false">
+        <item>LOW</item>
+        <item>NORMAL</item>
+        <item>HIGH</item>
+    </string-array>
 </resources>

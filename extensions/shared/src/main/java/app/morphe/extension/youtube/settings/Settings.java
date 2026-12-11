@@ -1,5 +1,7 @@
 package app.morphe.extension.youtube.settings;
 
+import app.morphe.extension.youtube.holdgesture.HoldGestureController.Sensitivity;
+import app.morphe.extension.youtube.holdgesture.HoldGestureController.SpeedStep;
 import app.morphe.extension.youtube.patches.components.LayoutComponentsFilter.PostButtonsLayout;
 import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
 import app.morphe.extension.youtube.patches.ghostplay.GhostExternalLinks;
@@ -65,6 +67,7 @@ import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.youtube.patches.PictureinPictureButtonPatch.PipButtonPatchAvailability;
 import app.morphe.extension.youtube.patches.LocalQueuePatch;
 import app.morphe.extension.youtube.patches.queue.QueuePatch;
+import app.morphe.extension.shared.settings.Setting.Availability;
 import app.morphe.extension.shared.settings.Setting.SliderConfig;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.settings.StringSetting;
@@ -991,6 +994,31 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting DISABLE_HAPTIC_FEEDBACK_TAP_AND_HOLD = new BooleanSetting("revanced_disable_haptic_feedback_tap_and_hold", FALSE);
     public static final BooleanSetting DISABLE_HAPTIC_FEEDBACK_SEEK_UNDO = new BooleanSetting("revanced_disable_haptic_feedback_seek_undo", FALSE);
     public static final BooleanSetting DISABLE_HAPTIC_FEEDBACK_ZOOM = new BooleanSetting("revanced_disable_haptic_feedback_zoom", FALSE);
+
+    // PreferenceScreen: Player - Hold gesture
+    // The gesture takes over the long press that plays faster, which "Disable speed overlay" hands to slide to seek.
+    public static final BooleanSetting HOLD_GESTURE = new BooleanSetting("morphe_hold_gesture", FALSE, true,
+            parentInverted(DISABLE_SPEED_OVERLAY));
+    private static final Availability HOLD_GESTURE_ON = parentsAll(
+            parent(HOLD_GESTURE), parentInverted(DISABLE_SPEED_OVERLAY));
+    public static final BooleanSetting HOLD_GESTURE_HAPTIC_FEEDBACK = new BooleanSetting(
+            "morphe_hold_gesture_haptic_feedback", TRUE, HOLD_GESTURE_ON);
+    public static final BooleanSetting HOLD_GESTURE_SPEED_SWIPE = new BooleanSetting(
+            "morphe_hold_gesture_speed_swipe", TRUE, HOLD_GESTURE_ON);
+    public static final EnumSetting<SpeedStep> HOLD_GESTURE_SPEED_STEP = new EnumSetting<>(
+            "morphe_hold_gesture_speed_step", SpeedStep.STEP_025, HOLD_GESTURE_ON);
+    public static final EnumSetting<Sensitivity> HOLD_GESTURE_SPEED_SENSITIVITY = new EnumSetting<>(
+            "morphe_hold_gesture_speed_sensitivity", Sensitivity.NORMAL, HOLD_GESTURE_ON);
+    public static final FloatSetting HOLD_GESTURE_SPEED_MIN = new FloatSetting(
+            "morphe_hold_gesture_speed_min", 0.25f, new SliderConfig(0.1, 8, 0.05, "x"), HOLD_GESTURE_ON);
+    public static final FloatSetting HOLD_GESTURE_SPEED_MAX = new FloatSetting(
+            "morphe_hold_gesture_speed_max", 4.0f, new SliderConfig(0.1, 8, 0.05, "x"), HOLD_GESTURE_ON);
+    public static final BooleanSetting HOLD_GESTURE_LOCK = new BooleanSetting(
+            "morphe_hold_gesture_lock", TRUE, HOLD_GESTURE_ON);
+    public static final BooleanSetting HOLD_GESTURE_LOCK_BADGE_ALWAYS = new BooleanSetting(
+            "morphe_hold_gesture_lock_badge_always", FALSE, HOLD_GESTURE_ON);
+    public static final BooleanSetting HOLD_GESTURE_UNLOCK_ON_VIDEO_CHANGE = new BooleanSetting(
+            "morphe_hold_gesture_unlock_on_video_change", TRUE, HOLD_GESTURE_ON);
 
     // PreferenceScreen: Player - Miniplayer
     public static final BooleanSetting DISABLE_RESUMING_MINIPLAYER = new BooleanSetting("revanced_disable_resuming_miniplayer", FALSE, true);

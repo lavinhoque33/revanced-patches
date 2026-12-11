@@ -550,6 +550,8 @@ Limitations:
     <string name="morphe_hide_videos_by_duration_subscriptions_title">Hide Subscriptions videos by duration</string>
     <!-- Translations of this should not be longer than the original English text, otherwise the text can be clipped and not entirely shown. -->
     <string name="morphe_hide_videos_by_duration_toast_broad">Duration filter will hide all videos</string>
+    <string name="morphe_hide_watched_videos_summary">Hide videos whose watch progress reaches the selected percentage</string>
+    <string name="morphe_hide_watched_videos_title">Hide watched videos</string>
     <string name="morphe_hide_youtube_create_menu_title">Hide YouTube Create menu</string>
     <string name="morphe_hide_youtube_kids_menu_title">Hide YouTube Kids menu</string>
     <string name="morphe_hide_youtube_music_menu_title">Hide YouTube Music menu</string>
@@ -979,6 +981,23 @@ If you are a YouTube Premium user, this setting may not be required"</string>
     <string name="morphe_theme_entry_white">White</string>
     <string name="morphe_theme_settings_summary">Customize the app theme, appearance, and branding</string>
     <string name="morphe_theme_settings_title">Theme settings</string>
+    <string name="morphe_unwatched_videos_about_summary">"Videos are hidden by the watch progress bar of their thumbnail
+Videos without a progress bar are always shown. Shorts, playlists, mixes and live streams are never hidden
+The selected screens are filtered and show the toolbar toggle
+The toolbar toggle reloads the page. After changing the filter here, refresh or reopen a page to filter it again"</string>
+    <string name="morphe_unwatched_videos_about_title">About watched videos filtering</string>
+    <string name="morphe_unwatched_videos_button_summary">Switch between all videos and unwatched videos from the toolbar</string>
+    <string name="morphe_unwatched_videos_button_title">Show toolbar toggle</string>
+    <string name="morphe_unwatched_videos_category_title">Watched videos filter</string>
+    <string name="morphe_unwatched_videos_channels_title">Channel pages</string>
+    <string name="morphe_unwatched_videos_chip">Unwatched</string>
+    <string name="morphe_unwatched_videos_home_title">Home</string>
+    <string name="morphe_unwatched_videos_refresh">Refresh or reopen this page to apply the video filter</string>
+    <string name="morphe_unwatched_videos_screens_title">Show the toggle and filter on</string>
+    <string name="morphe_unwatched_videos_search_title">Search results</string>
+    <string name="morphe_unwatched_videos_show_all">Show all videos</string>
+    <string name="morphe_unwatched_videos_show_unwatched">Show unwatched videos</string>
+    <string name="morphe_unwatched_videos_subscriptions_title">Subscriptions</string>
     <string name="morphe_video_delay_bluetooth_only_summary">Only delays the video while Bluetooth audio is connected, so the phone speaker stays in sync</string>
     <string name="morphe_video_delay_bluetooth_only_title">Only delay with Bluetooth audio</string>
     <string name="morphe_video_delay_button_flyout_title">Show Video delay menu</string>
@@ -3251,6 +3270,8 @@ Tap and hold to open YouTube settings"</string>
     <string name="morphe_video_action_bar_layout_entry_3">Classic Two-Rows</string>
     <string name="morphe_video_action_bar_layout_entry_4">Minimal</string>
     <string name="morphe_video_action_bar_layout_user_dialog_message">Limitation: Classic layouts revert to the old style \'More videos\' overlay.</string>
+    <string name="morphe_watched_video_percentage_summary">Minimum watch progress for a video to count as watched</string>
+    <string name="morphe_watched_video_percentage_title">Watched percentage</string>
     <string name="revanced_restore_shorts_old_player_layout_summary_off">Old player layout is not used</string>
     <string name="revanced_restore_shorts_old_player_layout_summary_on">"Old player layout is used
 No margins on top and bottom of player"</string>

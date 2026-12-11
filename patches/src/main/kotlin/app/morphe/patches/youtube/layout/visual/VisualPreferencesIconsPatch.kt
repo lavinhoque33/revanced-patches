@@ -12,6 +12,7 @@
  * Modified by lavinhoque33, 2026-12-05.
  * Modified by lavinhoque33, 2026-12-08.
  * Modified by lavinhoque33, 2026-12-10.
+ * Modified by lavinhoque33, 2026-12-11.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -1131,6 +1132,13 @@ private val rvxPreferenceKey = mapOf(
     "morphe_hide_videos_by_duration_minimum" to "revanced_hide_video_view_counts_less_than",
     "morphe_hide_videos_by_duration_search" to "revanced_hide_video_by_view_counts_search",
     "morphe_hide_videos_by_duration_subscriptions" to "revanced_hide_video_by_view_counts_subscriptions",
+    "morphe_hide_watched_videos" to "history_key",
+    "morphe_unwatched_videos_button" to "revanced_hide_latest_videos_button",
+    "morphe_unwatched_videos_channels" to "account_switcher_key",
+    "morphe_unwatched_videos_home" to "revanced_hide_video_by_view_counts_home",
+    "morphe_unwatched_videos_search" to "revanced_hide_video_by_view_counts_search",
+    "morphe_unwatched_videos_subscriptions" to "revanced_hide_video_by_view_counts_subscriptions",
+    "morphe_watched_video_percentage" to "revanced_hide_video_view_counts_less_than",
     "morphe_smooth_seekbar" to "revanced_preference_screen_seekbar",
     "morphe_light_theme_custom_color" to "morphe_light_theme",
     "morphe_live_chat_translate" to "live_chat_key",

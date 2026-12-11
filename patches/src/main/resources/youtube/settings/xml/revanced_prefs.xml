@@ -704,6 +704,18 @@
                 <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/morphe_hide_videos_by_duration_maximum_title" android:key="morphe_hide_videos_by_duration_maximum" android:summary="@string/morphe_hide_videos_by_duration_maximum_summary" android:inputType="number" />
                 <Preference android:title="@string/morphe_hide_videos_by_duration_about_title" android:selectable="false" android:summary="@string/morphe_hide_videos_by_duration_about_summary" />
             </PreferenceCategory>
+            <PreferenceCategory android:title="@string/morphe_unwatched_videos_category_title" android:layout="@layout/revanced_settings_preferences_category">
+                <SwitchPreference android:title="@string/morphe_hide_watched_videos_title" android:key="morphe_hide_watched_videos" android:summary="@string/morphe_hide_watched_videos_summary" />
+                <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/morphe_watched_video_percentage_title" android:key="morphe_watched_video_percentage" android:summary="@string/morphe_watched_video_percentage_summary" android:inputType="number" />SETTINGS: HIDE_FEED_COMPONENTS -->
+                <!-- SETTINGS: UNWATCHED_VIDEOS_TOGGLE
+                <SwitchPreference android:title="@string/morphe_unwatched_videos_button_title" android:key="morphe_unwatched_videos_button" android:summary="@string/morphe_unwatched_videos_button_summary" />SETTINGS: UNWATCHED_VIDEOS_TOGGLE -->
+                <!-- SETTINGS: HIDE_FEED_COMPONENTS
+                <SwitchPreference android:title="@string/morphe_unwatched_videos_home_title" android:key="morphe_unwatched_videos_home" />
+                <SwitchPreference android:title="@string/morphe_unwatched_videos_subscriptions_title" android:key="morphe_unwatched_videos_subscriptions" />
+                <SwitchPreference android:title="@string/morphe_unwatched_videos_search_title" android:key="morphe_unwatched_videos_search" />
+                <SwitchPreference android:title="@string/morphe_unwatched_videos_channels_title" android:key="morphe_unwatched_videos_channels" />
+                <Preference android:title="@string/morphe_unwatched_videos_about_title" android:selectable="false" android:summary="@string/morphe_unwatched_videos_about_summary" />
+            </PreferenceCategory>
         </PreferenceScreen>SETTINGS: HIDE_FEED_COMPONENTS -->
 
         <!-- SETTINGS: PLAYBACK_IN_FEEDS

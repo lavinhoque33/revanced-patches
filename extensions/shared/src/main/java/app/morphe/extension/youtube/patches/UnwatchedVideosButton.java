@@ -116,7 +116,8 @@ public final class UnwatchedVideosButton {
 
     /**
      * The toolbar of the search results has no menu item icons that call {@link #onToolbarIcon},
-     * so the button is added after its Cast button.
+     * so the button is added after its Cast button,
+     * or at the start of the menu next to the search box if the Cast button is hidden.
      */
     private static void addToSearchToolbar() {
         Activity activity = Utils.getActivity();
@@ -136,12 +137,18 @@ public final class UnwatchedVideosButton {
         }
 
         View castButton = toolbar.findViewById(mediaRouteButtonId);
-        if (castButton == null || !(castButton.getParent() instanceof ViewGroup menu)) {
-            Logger.printDebug(() -> "Search toolbar has no Cast button");
+        if (castButton != null && castButton.getParent() instanceof ViewGroup menu) {
+            addButton(menu, menu.indexOfChild(castButton) + 1, voiceSearch);
             return;
         }
 
-        addButton(menu, menu.indexOfChild(castButton) + 1, voiceSearch);
+        // The Cast button is not in the toolbar when it is hidden, so the button is the first of the menu.
+        if (toolbar.getChildAt(toolbar.indexOfChild(searchBox) + 1) instanceof ViewGroup menu) {
+            addButton(menu, 0, voiceSearch);
+            return;
+        }
+
+        Logger.printDebug(() -> "Search toolbar has no menu");
     }
 
     /**

@@ -1452,6 +1452,12 @@
 
             <!-- SETTINGS: SHORTS_CLEAR_SCREEN_BUTTON
             <SwitchPreference android:title="@string/revanced_shorts_clear_screen_button_title" android:key="revanced_shorts_clear_screen_button" android:summaryOn="@string/revanced_shorts_clear_screen_button_summary_on" android:summaryOff="@string/revanced_shorts_clear_screen_button_summary_off" />SETTINGS: SHORTS_CLEAR_SCREEN_BUTTON -->
+            <!-- SETTINGS: SHORTS_DOWNLOAD_BUTTON
+            <SwitchPreference android:title="@string/revanced_shorts_download_button_title" android:key="revanced_shorts_download_button" android:summaryOn="@string/revanced_shorts_download_button_summary_on" android:summaryOff="@string/revanced_shorts_download_button_summary_off" />SETTINGS: SHORTS_DOWNLOAD_BUTTON -->
+            <!-- SETTINGS: SHORTS_DESCRIPTION_BUTTON
+            <SwitchPreference android:title="@string/revanced_shorts_description_button_title" android:key="revanced_shorts_description_button" android:summaryOn="@string/revanced_shorts_description_button_summary_on" android:summaryOff="@string/revanced_shorts_description_button_summary_off" />SETTINGS: SHORTS_DESCRIPTION_BUTTON -->
+            <!-- SETTINGS: SHORTS_QUALITY_BUTTON
+            <SwitchPreference android:title="@string/revanced_shorts_quality_button_title" android:key="revanced_shorts_quality_button" android:summaryOn="@string/revanced_shorts_quality_button_summary_on" android:summaryOff="@string/revanced_shorts_quality_button_summary_off" />SETTINGS: SHORTS_QUALITY_BUTTON -->
 
             <!-- SETTINGS: SHORTS_MENU_ITEMS
             <PreferenceCategory android:title="@string/revanced_preference_category_shorts_menu_items" android:layout="@layout/revanced_settings_preferences_category"/>

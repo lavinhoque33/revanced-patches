@@ -3672,18 +3672,36 @@ RVX > General > Hook buttons > Built-in downloader selects the built-in or exter
     <string name="revanced_shorts_custom_actions_voice_over_translation_summary_off">Voice-over translation menu is hidden. Custom actions in Shorts settings should be enabled</string>
     <string name="revanced_shorts_custom_actions_voice_over_translation_summary_on">Voice-over translation menu is shown. Custom actions in Shorts settings should be enabled</string>
     <string name="revanced_shorts_custom_actions_voice_over_translation_title">Voice-over translation in Shorts</string>
+    <string name="revanced_shorts_description_button_label">Description</string>
+    <string name="revanced_shorts_description_button_summary_off">Description button is not added to the Shorts buttons</string>
+    <string name="revanced_shorts_description_button_summary_on">"Description button is added above the Like button of Shorts
+
+Tap it to open the description of the Short, the same as Description in the Shorts menu"</string>
+    <string name="revanced_shorts_description_button_title">Description button</string>
     <string name="revanced_shorts_double_tap_to_like_animation_entry_1">Original</string>
     <string name="revanced_shorts_double_tap_to_like_animation_entry_2">Thumbs up</string>
     <string name="revanced_shorts_double_tap_to_like_animation_entry_3">Thumbs up (Cairo)</string>
     <string name="revanced_shorts_double_tap_to_like_animation_entry_4">Heart</string>
     <string name="revanced_shorts_double_tap_to_like_animation_entry_5">Heart (Tint)</string>
     <string name="revanced_shorts_double_tap_to_like_animation_title">Double-tap animation</string>
+    <string name="revanced_shorts_download_button_label">Download</string>
+    <string name="revanced_shorts_download_button_summary_off">Download button is not added to the Shorts buttons</string>
+    <string name="revanced_shorts_download_button_summary_on">"Download button is added above the Like button of Shorts
+
+Tap it to download the Short with the downloader chosen in the download settings"</string>
+    <string name="revanced_shorts_download_button_title">Download button</string>
     <string name="revanced_shorts_navigation_bar_height_percentage_invalid_toast">Height percentage must be between 0-100 (%)</string>
     <string name="revanced_shorts_navigation_bar_height_percentage_summary">Configure the height percentage of the empty space left when the navigation bar is hidden, between 0 and 100 (%)</string>
     <string name="revanced_shorts_navigation_bar_height_percentage_title">Height percentage of empty space</string>
     <string name="revanced_shorts_player_type_regular_player">Regular player</string>
     <string name="revanced_shorts_player_type_regular_player_fullscreen">Regular player fullscreen</string>
     <string name="revanced_shorts_player_type_title">Open Shorts with</string>
+    <string name="revanced_shorts_quality_button_label">Quality</string>
+    <string name="revanced_shorts_quality_button_summary_off">Quality button is not added to the Shorts buttons</string>
+    <string name="revanced_shorts_quality_button_summary_on">"Quality button is added above the Like button of Shorts
+
+Tap it to change the video quality of the Short, the same as Quality in the Shorts menu"</string>
+    <string name="revanced_shorts_quality_button_title">Quality button</string>
     <string name="revanced_show_search_button_summary_off">Search button is not shown</string>
     <string name="revanced_show_search_button_title">Show Search</string>
     <string name="revanced_show_settings_button_summary_off">Settings button is not shown</string>

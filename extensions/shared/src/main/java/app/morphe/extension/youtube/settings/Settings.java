@@ -1270,6 +1270,9 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_SHORTS_SHARE_BUTTON = new BooleanSetting("revanced_hide_shorts_share_button", FALSE);
     public static final BooleanSetting HIDE_SHORTS_SOUND_BUTTON = new BooleanSetting("revanced_hide_shorts_sound_button", FALSE);
     public static final BooleanSetting SHORTS_CLEAR_SCREEN_BUTTON = new BooleanSetting("revanced_shorts_clear_screen_button", FALSE, true);
+    public static final BooleanSetting SHORTS_DOWNLOAD_BUTTON = new BooleanSetting("revanced_shorts_download_button", FALSE, true);
+    public static final BooleanSetting SHORTS_DESCRIPTION_BUTTON = new BooleanSetting("revanced_shorts_description_button", FALSE, true);
+    public static final BooleanSetting SHORTS_QUALITY_BUTTON = new BooleanSetting("revanced_shorts_quality_button", FALSE, true);
 
     // PreferenceScreen: Shorts - Shorts player components - Menu items
     public static final BooleanSetting HIDE_SHORTS_MENU_REPORT = new BooleanSetting("revanced_hide_shorts_menu_report", FALSE);

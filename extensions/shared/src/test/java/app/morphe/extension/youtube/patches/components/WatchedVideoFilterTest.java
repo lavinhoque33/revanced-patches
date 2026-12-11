@@ -15,6 +15,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.After;
@@ -278,6 +279,23 @@ public class WatchedVideoFilterTest {
 
         Settings.UNWATCHED_VIDEOS_CHANNELS.save(false);
         assertArrayEquals(watched, WatchedVideoFilter.filterElement(watched));
+    }
+
+    @Test
+    public void skipsMessagesThatAreNotElementsOnChannelPages() {
+        FeedComponentsFilter.setBrowseId(CHANNEL_ID);
+
+        byte[][] others = {
+                new byte[0],
+                new byte[]{0},
+                new byte[]{0, 1, 2, 3},
+                new byte[]{0x12, 0x03, 1, 2, 3},
+                // Starts like an element, but is cut.
+                new byte[]{0x0A, 0x7F, 1},
+        };
+        for (byte[] other : others) {
+            assertSame(other, WatchedVideoFilter.filterElement(other));
+        }
     }
 
     @Test

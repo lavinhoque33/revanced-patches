@@ -62,6 +62,11 @@ public final class WatchedVideoFilter extends BufferPhraseFilter {
 
     private static final byte[] EMPTY_ELEMENT = new byte[0];
 
+    /**
+     * Tag of the field 1 of an element, which is a message.
+     */
+    private static final byte ELEMENT_TYPE_TAG = 0x0A;
+
     public WatchedVideoFilter() {
         super(true); // Also the videos of the card layout.
     }
@@ -114,14 +119,26 @@ public final class WatchedVideoFilter extends BufferPhraseFilter {
             return bytes;
         }
 
+        if (!mayBeElement(bytes)) {
+            return bytes;
+        }
+
         try {
             return isWatched(getProgress(Element.parseFrom(bytes)), Settings.WATCHED_VIDEO_PERCENTAGE.get())
                     ? EMPTY_ELEMENT
                     : bytes;
-        } catch (Exception ex) {
-            Logger.printException(() -> "filterElement failure", ex);
+        } catch (InvalidProtocolBufferException ex) {
+            // The hook is also called with messages that are not elements, and they are not an error.
             return bytes;
         }
+    }
+
+    /**
+     * An element starts with its type, the first field of the message, so other messages are skipped
+     * without throwing an exception.
+     */
+    private static boolean mayBeElement(byte[] bytes) {
+        return bytes.length > 2 && bytes[0] == ELEMENT_TYPE_TAG;
     }
 
     /**

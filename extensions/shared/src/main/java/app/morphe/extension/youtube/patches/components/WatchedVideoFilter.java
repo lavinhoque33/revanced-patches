@@ -93,8 +93,13 @@ public final class WatchedVideoFilter extends BufferPhraseFilter {
             return null; // Only the roots of the videos have the progress.
         }
 
+        final byte[] bytes = buffer.get();
+        if (!mayBeElement(bytes)) {
+            return null;
+        }
+
         try {
-            final float progress = getProgress(Element.parseFrom(buffer.get()));
+            final float progress = getProgress(Element.parseFrom(bytes));
             if (!isWatched(progress, Settings.WATCHED_VIDEO_PERCENTAGE.get())) {
                 return null;
             }
@@ -102,7 +107,7 @@ public final class WatchedVideoFilter extends BufferPhraseFilter {
             Logger.printDebug(() -> "Hiding watched video with progress: " + progress);
             return "watched";
         } catch (InvalidProtocolBufferException ex) {
-            Logger.printException(() -> "matchBuffer failure", ex);
+            // The buffer is not an element, which is not an error: such a video is shown.
             return null;
         }
     }
@@ -152,10 +157,13 @@ public final class WatchedVideoFilter extends BufferPhraseFilter {
             return false;
         }
 
+        if (!mayBeElement(elementBytes)) {
+            return false;
+        }
+
         try {
             return isWatched(getProgress(Element.parseFrom(elementBytes)), Settings.WATCHED_VIDEO_PERCENTAGE.get());
         } catch (InvalidProtocolBufferException ex) {
-            Logger.printException(() -> "isHiddenWatchedVideo failure", ex);
             return false;
         }
     }

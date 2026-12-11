@@ -49,6 +49,7 @@ import app.morphe.patches.youtube.utils.patch.PatchList.HIDE_FEED_COMPONENTS
 import app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.utils.playservice.is_20_02_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_10_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_20_22_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_26_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_28_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_13_or_greater
@@ -374,6 +375,28 @@ private fun installSubscriptionsListCap(plan: ListCapPlan) {
 }
 
 /**
+ * Hides the watched videos of the feeds and of the channel pages, which needs the videos as protocol buffers.
+ * Before YouTube 20.22 the buffer of a Litho component is the backing array of a ByteBuffer, which is
+ * not a video that can be read, so the filter is not added there.
+ */
+private fun addWatchedVideosFilter() {
+    if (!is_20_22_or_greater) {
+        printWarn(
+            "Hide watched videos is not supported before YouTube 20.22: " +
+                    "the progress of the videos cannot be read from the buffers of that version."
+        )
+        return
+    }
+
+    hookElement("$WATCHED_VIDEO_FILTER_CLASS_DESCRIPTOR->filterElement([B)[B")
+    addLithoFilter(WATCHED_VIDEO_FILTER_CLASS_DESCRIPTOR)
+
+    addPreference(arrayOf("PREFERENCE_SCREEN: FEED", "SETTINGS: UNWATCHED_VIDEOS_FILTER"))
+
+    addUnwatchedVideosToggle()
+}
+
+/**
  * The toolbar toggle and the channel chip of the watched videos filter reload the section list of the page,
  * so they are added only if the section list hook is available. The filter does not depend on them.
  */
@@ -427,8 +450,6 @@ val feedComponentsPatch = bytecodePatch(
     execute {
         hookElement("$FEED_COMPONENTS_FILTER_CLASS_DESCRIPTOR->hidePageHeaderButtons([B)[B")
         hookElement("$FEED_COMPONENTS_FILTER_CLASS_DESCRIPTOR->hideMembersOnlyChip([B)[B")
-        hookElement("$WATCHED_VIDEO_FILTER_CLASS_DESCRIPTOR->filterElement([B)[B")
-
 
         // region patch for hide carousel shelf, subscriptions channel section, latest videos button
 
@@ -901,9 +922,7 @@ val feedComponentsPatch = bytecodePatch(
         addLithoFilter(AISLIST_FILTER_CLASS_DESCRIPTOR)
         addLithoFilter(VIDEO_DURATION_FILTER_CLASS_DESCRIPTOR)
         addLithoFilter(PREMIUM_EXCLUSIVE_VIDEO_FILTER_CLASS_DESCRIPTOR)
-        addLithoFilter(WATCHED_VIDEO_FILTER_CLASS_DESCRIPTOR)
-
-        addUnwatchedVideosToggle()
+        addWatchedVideosFilter()
 
         // region add settings
 

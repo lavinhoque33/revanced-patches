@@ -18,6 +18,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -295,6 +296,15 @@ public class WatchedVideoFilterTest {
         };
         for (byte[] other : others) {
             assertSame(other, WatchedVideoFilter.filterElement(other));
+        }
+    }
+
+    @Test
+    public void showsBuffersThatAreNotElements() throws ReflectiveOperationException {
+        byte[][] others = {new byte[0], new byte[]{0, 0, 0, 0}, new byte[]{0x12, 0x03, 1, 2, 3}};
+        for (byte[] other : others) {
+            assertFalse(FeedFilterHarness.isFiltered(new WatchedVideoFilter(), CLASSIC_ROOT, other));
+            assertFalse(FeedFilterHarness.isFiltered(new WatchedVideoFilter(), CARD_ROOT, other));
         }
     }
 

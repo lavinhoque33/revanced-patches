@@ -37,6 +37,11 @@
   the controls to Pictures/YouTube, or to the app's Pictures folder before Android 10), **Save to Watch later**
   and **Copy link at current time**. **Always repeat** is offered only when the Overlay buttons patch is used.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Captions:** **Caption timing offset** in **RVX → Captions** shows all captions earlier or later, from
+  −2000 to +2000 ms in steps of 100 ms (0 by default). A negative value shows captions earlier, a positive
+  value later. It moves every caption cue, including **Stable caption blocks** and bilingual captions, and
+  keeps working when you seek, pause or change the playback speed. Restart the app after changing it.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
 
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
 

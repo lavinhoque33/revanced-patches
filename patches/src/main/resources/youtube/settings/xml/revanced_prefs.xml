@@ -1005,6 +1005,7 @@
             <app.morphe.extension.youtube.settings.preference.CaptionLanguagePreference android:key="morphe_secondary_caption_language" android:title="@string/morphe_secondary_caption_language_title" />
             <app.morphe.extension.shared.settings.preference.SeekBarPreference android:key="morphe_caption_scale" android:title="@string/morphe_caption_scale_title" android:summary="@string/morphe_caption_scale_summary" />
             <SwitchPreference android:key="morphe_stable_caption_blocks" android:title="@string/morphe_stable_caption_blocks_title" android:summary="@string/morphe_stable_caption_blocks_summary" />
+            <app.morphe.extension.shared.settings.preference.SeekBarPreference android:key="morphe_caption_timing_offset" android:title="@string/morphe_caption_timing_offset_title" android:summary="@string/morphe_caption_timing_offset_summary" />
         </PreferenceScreen>SETTINGS: BILINGUAL_CAPTIONS -->
 
         <!-- SETTINGS: HOLD_GESTURE

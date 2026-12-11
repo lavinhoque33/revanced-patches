@@ -1,0 +1,61 @@
+/*
+ * Copyright 2026 lavinhoque33.
+ *
+ * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ *
+ * Written by lavinhoque33, 2026-12-11
+ */
+
+package app.morphe.extension.youtube.patches;
+
+/**
+ * Pure timing rules of the caption timing offset.
+ * <p>
+ * A positive offset shows every caption cue later, a negative offset earlier. The offset moves the
+ * start and the end of the cue by the same amount, so the cues stay back to back and keep their length.
+ */
+public final class CaptionTimingPolicy {
+    public static final int MIN_OFFSET_MS = -2000;
+    public static final int MAX_OFFSET_MS = 2000;
+    public static final int OFFSET_STEP_MS = 100;
+
+    /** End of the last cue of a track, which has no following cue. */
+    static final long OPEN_END_MS = Long.MAX_VALUE;
+
+    private CaptionTimingPolicy() {}
+
+    static int clampOffset(int offsetMs) {
+        return Math.max(MIN_OFFSET_MS, Math.min(MAX_OFFSET_MS, offsetMs));
+    }
+
+    /**
+     * @return The playback time a cue that starts at the source time is shown from. Never before the video start.
+     */
+    static long shiftStart(long sourceStartMs, int offsetMs) {
+        return Math.max(0, sourceStartMs + clampOffset(offsetMs));
+    }
+
+    /**
+     * @return The playback time a cue that ends at the source time is hidden at.
+     * The open end of the last cue stays open.
+     */
+    static long shiftEnd(long sourceEndMs, int offsetMs) {
+        if (sourceEndMs == OPEN_END_MS) return OPEN_END_MS;
+
+        return Math.max(0, sourceEndMs + clampOffset(offsetMs));
+    }
+
+    /**
+     * Maps the playback time to the time of the caption source, for text that is picked from the source
+     * by the clock instead of by the native cue schedule. Seeking needs no extra handling,
+     * since only the current clock is mapped.
+     *
+     * @param playbackMs The playback time, or a negative value if the clock is unknown.
+     * @return The source time shown at the playback time. An unknown clock stays unknown.
+     */
+    static long toSourceTime(long playbackMs, int offsetMs) {
+        if (playbackMs < 0) return playbackMs;
+
+        return Math.max(0, playbackMs - clampOffset(offsetMs));
+    }
+}

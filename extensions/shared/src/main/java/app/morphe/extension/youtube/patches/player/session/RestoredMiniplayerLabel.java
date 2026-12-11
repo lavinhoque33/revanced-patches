@@ -31,9 +31,9 @@ import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.player.MiniplayerPatch;
 
 /**
- * The "Ready to resume" label of the restored session. It is a view of the window of the app, placed over the
- * bottom of the floating miniplayer and moved with it, and the Minimal bars say it in front of the channel name
- * instead, as they have no room above the video.
+ * The "Continue watching" label of the restored session (YouTube's own translated string). It is a view of the
+ * window of the app, placed over the bottom of the floating miniplayer and moved with it, and the Minimal bars say
+ * it in front of the channel name instead, as they have no room above the video.
  */
 public final class RestoredMiniplayerLabel implements ViewTreeObserver.OnPreDrawListener,
         View.OnAttachStateChangeListener {

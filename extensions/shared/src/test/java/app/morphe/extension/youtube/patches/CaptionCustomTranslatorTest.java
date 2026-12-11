@@ -175,6 +175,28 @@ public class CaptionCustomTranslatorTest {
     }
 
     @Test
+    public void failureWithAToastIsAnnouncedSoTheGenericMessageCanBeSkipped() {
+        assertFalse(translator.announcedFailure());
+
+        status = 401;
+        errorBody = "{\"detail\":\"Invalid API key\"}";
+        assertThrows(CaptionBlockTranslator.Failure.class,
+                () -> translator.translate("en", "de", List.of("Hello")));
+
+        assertTrue(translator.announcedFailure());
+    }
+
+    @Test
+    public void failureWithoutAToastIsNotAnnounced() {
+        answerOverride = "I cannot help with that";
+
+        assertThrows(CaptionBlockTranslator.Failure.class,
+                () -> translator.translate("en", "de", List.of("Hello", "World", "Again")));
+
+        assertFalse(translator.announcedFailure());
+    }
+
+    @Test
     public void answerWithoutUsableLinesIsARetryableFailureAndCachesNothing() {
         answerOverride = "I cannot help with that";
 

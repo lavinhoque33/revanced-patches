@@ -173,6 +173,11 @@ final class CaptionCustomTranslator implements CaptionSession.Translator {
         return detail.isEmpty() ? message : message + ": " + detail;
     }
 
+    /** @return true when a failure was shown as a toast with its reason during the last report interval. */
+    synchronized boolean announcedFailure() {
+        return !lastReport.isEmpty() && System.nanoTime() / 1_000_000L - lastReportMs < REPORT_INTERVAL_MS;
+    }
+
     /** Shows why captions are not translated, once for the same reason within {@link #REPORT_INTERVAL_MS}. */
     private void report(String message) {
         final long now = System.nanoTime() / 1_000_000L;

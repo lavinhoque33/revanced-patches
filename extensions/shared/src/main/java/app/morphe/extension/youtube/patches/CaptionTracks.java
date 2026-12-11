@@ -61,6 +61,7 @@ public final class CaptionTracks {
     private static StableCaptionBlockPolicy translatedPolicy;
     @Nullable
     private static String translatedKey;
+    private static boolean translatedWithCustomProvider;
     @Nullable
     private static volatile Object translatedToken;
 
@@ -561,6 +562,7 @@ public final class CaptionTracks {
         translatedSession = null;
         translatedPolicy = null;
         translatedKey = null;
+        translatedWithCustomProvider = false;
         translatedToken = null;
         translatedStates.clear();
 
@@ -601,6 +603,7 @@ public final class CaptionTracks {
             translatedToken = token;
             translatedKey = key;
             translatedPolicy = policy;
+            translatedWithCustomProvider = custom;
             translatedSession = new CaptionSession(
                     policy.sourceBlocks(track.language),
                     track.language,
@@ -636,7 +639,9 @@ public final class CaptionTracks {
     private static void translationFailed(Object token) {
         Utils.runOnMainThread(() -> {
             synchronized (CaptionTracks.class) {
-                if (token == translatedToken) {
+                // The custom provider has told the reason already. One message for one failure.
+                if (token == translatedToken
+                        && !(translatedWithCustomProvider && CaptionCustomTranslator.INSTANCE.announcedFailure())) {
                     Utils.showToastShort(StringRef.str("morphe_caption_block_translation_failed"));
                 }
             }

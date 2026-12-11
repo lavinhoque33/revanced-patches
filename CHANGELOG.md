@@ -5,7 +5,8 @@
 * **YouTube – Shorts:** On YouTube 21.39 and newer, turn on **Download button**, **Description button**
   or **Quality button** in **RVX → Shorts → Shorts player → Action buttons** to add them above the Like
   button of Shorts, each with its own switch. Download uses the downloader you chose, Description opens the
-  description of the Short, and Quality opens the quality menu. The buttons follow the Shorts icon style.
+  description of the Short, and Quality opens the quality menu. The buttons follow the Shorts icon style,
+  and a long label is made smaller so it keeps clear of the edge of the screen.
   ([#141](https://github.com/lavinhoque33/revanced-patches/issues/141))
 * **YouTube – Ambient mode:** Turn on **Interface ambient colors** to add a soft glow from the content
   to the top of Home, Subscriptions and channel pages. Requires YouTube 21.30 or newer.
@@ -26,8 +27,9 @@
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 * **YouTube – Minimal miniplayer:** Keep the title, **Play/Pause** and **Close** shown after switching
   videos, including when the next video starts on its own while the bar is minimized and its title stayed
-  empty. The title and channel stay those of the video that plays after a Short is closed, and the title
-  of the next video is shown with **Restore original titles** on.
+  empty. The title and channel stay those of the video that plays after a Short is closed, also when
+  YouTube loads another video in advance, and the title of the next video is shown with **Restore original
+  titles** on.
   ([#158](https://github.com/lavinhoque33/revanced-patches/issues/158))
 * **YouTube – Fullscreen:** **Open videos in fullscreen mode** now has its own option names and a
   description. It opens every video in the chosen fullscreen orientation, however the device is held.

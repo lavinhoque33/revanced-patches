@@ -66,6 +66,7 @@ import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
 import app.morphe.extension.youtube.patches.general.NavigationButtonsPatch;
 import app.morphe.extension.youtube.patches.originaltitles.RestoreOriginalTitlesPatch;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.shared.LoadedVideoMetadata;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.ShortsPlayerState;
 import app.morphe.extension.youtube.shared.VideoInformation;
@@ -1811,12 +1812,14 @@ public final class MinimalMiniplayerPatch {
     }
 
     private static void updateText() {
-        if (MinimalTitleText.isVideoInformationOfBarVideo(
-                ShortsPlayerState.getCurrent().isOpen(), VideoInformation.lastVideoIdIsShort())) {
-            previousVideoTitle = VideoInformation.getVideoTitle();
-            previousChannelTitle = VideoInformation.getChannelName();
-            // The id of the video that is loaded is known before the title, unlike the id of the opened video.
-            previousVideoId = VideoInformation.getStartingOrPlayingVideoId();
+        // The id of the video that is loaded is known before the title, unlike the id of the opened video.
+        final String playingVideoId = VideoInformation.getStartingOrPlayingVideoId();
+        LoadedVideoMetadata.Entry playing = MinimalTitleText.metadataOfBarVideo(
+                ShortsPlayerState.getCurrent().isOpen(), playingVideoId, VideoInformation.getLoadedMetadata());
+        if (playing != null) {
+            previousVideoTitle = RestoreOriginalTitlesPatch.getTitle(playingVideoId, playing.title);
+            previousChannelTitle = playing.channelName;
+            previousVideoId = playingVideoId;
         }
 
         TextView titleView = titleView();

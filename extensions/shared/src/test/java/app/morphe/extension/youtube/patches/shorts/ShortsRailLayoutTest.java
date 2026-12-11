@@ -93,4 +93,61 @@ public class ShortsRailLayoutTest {
         assertEquals(360, ShortsRailLayout.stackTop(600, 240));
         assertEquals(0, ShortsRailLayout.stackTop(100, 240));
     }
+
+    /** A label whose width is the given number of times its size, as the glyph advances are close to linear. */
+    private static ShortsRailLayout.TextWidth linearWidth(float widthPerSize) {
+        return size -> size * widthPerSize;
+    }
+
+    @Test
+    public void aLabelThatFitsKeepsTheSizeOfTheAppLabels() {
+        // 12 sp at 2.625 px per dp is 31.5 px, a label of 4 glyph widths is 126 px in a 168 px button.
+        assertEquals(31.5f, ShortsRailLayout.fitTextSize(31.5f, 26.25f, 147, linearWidth(4f)), 0f);
+        // Exactly as wide as the space between the insets.
+        assertEquals(31.5f, ShortsRailLayout.fitTextSize(31.5f, 26.25f, 126, linearWidth(4f)), 0f);
+    }
+
+    @Test
+    public void aLabelThatTouchesTheButtonEdgesIsShrunkToTheInsets() {
+        // The measured case: "Description" is 158 px wide at 12 sp (31.5 px) in a 168 px button with 4 dp insets.
+        float availableWidth = 168 - 2 * 10.5f;
+        float size = ShortsRailLayout.fitTextSize(31.5f, 26.25f, availableWidth, linearWidth(158f / 31.5f));
+
+        assertTrue(size < 31.5f);
+        assertTrue(size >= 26.25f);
+        assertTrue(size * 158f / 31.5f <= availableWidth);
+        // Not shrunk more than needed.
+        assertEquals(availableWidth, size * 158f / 31.5f, 2f);
+    }
+
+    @Test
+    public void aLongLabelStopsAtTheSmallestSize() {
+        // A translation twice as long as the space can not fit in 10 sp either, and is truncated by the caller.
+        assertEquals(26.25f, ShortsRailLayout.fitTextSize(31.5f, 26.25f, 100, linearWidth(8f)), 0f);
+    }
+
+    @Test
+    public void withALargeFontTheSmallestSizeMovesWithItAndTheLabelIsTruncated() {
+        // Font scale 1.3: 12 sp is 40.95 px and 10 sp is 34.125 px, the button stays 168 px wide.
+        float size = ShortsRailLayout.fitTextSize(40.95f, 34.125f, 147, linearWidth(158f / 31.5f));
+
+        assertEquals(34.125f, size, 0f);
+    }
+
+    @Test
+    public void aSizeThatMeasuresWiderThanTheLinearGuessIsShrunkAgain() {
+        // Widths that grow faster than the size, as when the glyph advances are rounded up.
+        ShortsRailLayout.TextWidth rounded = size -> (float) Math.ceil(size * 5f) + size * size / 40f;
+
+        float availableWidth = 147;
+        float size = ShortsRailLayout.fitTextSize(31.5f, 20f, availableWidth, rounded);
+
+        assertTrue(rounded.at(size) <= availableWidth);
+        assertTrue(size < 31.5f);
+    }
+
+    @Test
+    public void anUnknownSpaceDoesNotChangeTheSize() {
+        assertEquals(31.5f, ShortsRailLayout.fitTextSize(31.5f, 26.25f, 0, linearWidth(9f)), 0f);
+    }
 }

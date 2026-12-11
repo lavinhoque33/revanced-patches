@@ -10,6 +10,8 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
+import app.morphe.extension.youtube.shared.LoadedVideoMetadata;
+
 /**
  * Decides what the title view of the Minimal bar has to be given, so the bar keeps showing the title of the
  * current video while YouTube writes to the same view.
@@ -44,15 +46,22 @@ final class MinimalTitleText {
     }
 
     /**
-     * Shorts overwrite the video information of the video that keeps playing in the bar, and it stays
-     * overwritten when the Short is closed, until a regular video is loaded again.
+     * The player loads the response of videos that do not play yet, such as the video that follows by itself, and
+     * Shorts overwrite the title of the video that keeps playing in the bar, so the title and the channel that
+     * were loaded last can be of any video. The bar takes the ones of the video that plays, and nothing while
+     * a Short is open or while the video that plays is a Short, whose title is not the one of the bar.
      *
-     * @param shortsOpen        If the Shorts player is open.
-     * @param lastLoadedIsShort If the last video that was opened is a Short.
-     * @return If the video information is of the video that plays in the bar, so the bar can take it.
+     * @param shortsOpen     If the Shorts player is open.
+     * @param playingVideoId The id of the video that plays, or empty if not known.
+     * @param loaded         The title and the channel of the videos that were loaded.
+     * @return What the response of the video that plays says about it, or null if the bar keeps what it shows.
      */
-    static boolean isVideoInformationOfBarVideo(boolean shortsOpen, boolean lastLoadedIsShort) {
-        return !shortsOpen && !lastLoadedIsShort;
+    @Nullable
+    static LoadedVideoMetadata.Entry metadataOfBarVideo(boolean shortsOpen, String playingVideoId,
+                                                        LoadedVideoMetadata loaded) {
+        if (shortsOpen || playingVideoId.isEmpty() || loaded.isShort(playingVideoId)) return null;
+
+        return loaded.get(playingVideoId);
     }
 
     /**

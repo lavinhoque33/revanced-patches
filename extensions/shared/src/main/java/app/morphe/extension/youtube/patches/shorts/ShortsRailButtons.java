@@ -14,7 +14,9 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.text.TextPaint;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -73,6 +75,9 @@ public final class ShortsRailButtons {
     private static final int BUTTON_WIDTH_DIP = 64;
     private static final int BUTTON_HEIGHT_DIP = 60;
     private static final int ICON_SIZE_DIP = 24;
+    /** Free space the label keeps on each side inside the button, and the smallest size it is shrunk to. */
+    private static final int LABEL_INSET_DIP = 4;
+    private static final int LABEL_MIN_SIZE_SP = 10;
     private static final int ICON_TOP_MARGIN_DIP = 8;
     private static final int LABEL_TOP_MARGIN_DIP = 4;
     private static final int LABEL_SIZE_SP = 12;
@@ -281,15 +286,20 @@ public final class ShortsRailButtons {
      */
     @SuppressLint("ViewConstructor")
     private static final class ButtonView extends LinearLayout {
+        private final TextView label;
+        /** The width and the base size the label was fitted for, to fit it again only when one of them changes. */
+        private int fittedWidth = -1;
+        private float fittedBaseSize = -1;
+
         ButtonView(Context context, Action action) {
             super(context);
 
-            String label = str(action.labelKey);
+            String labelText = str(action.labelKey);
             setOrientation(VERTICAL);
             setGravity(Gravity.CENTER_HORIZONTAL);
             setClickable(true);
             setFocusable(true);
-            setContentDescription(label);
+            setContentDescription(labelText);
             setOnClickListener(action.onClick::accept);
 
             var icon = new ImageView(context);
@@ -299,19 +309,56 @@ public final class ShortsRailButtons {
             iconLayout.topMargin = Utils.dipToPixels(ICON_TOP_MARGIN_DIP);
             addView(icon, iconLayout);
 
-            var text = new TextView(context);
-            text.setText(label);
-            text.setTextColor(Color.WHITE);
-            text.setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SIZE_SP);
-            text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            text.setShadowLayer(Utils.dipToPixels(2), 0, Utils.dipToPixels(1), LABEL_SHADOW_COLOR);
-            text.setSingleLine(true);
-            text.setEllipsize(TextUtils.TruncateAt.END);
-            text.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            label = new TextView(context);
+            label.setText(labelText);
+            label.setTextColor(Color.WHITE);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SIZE_SP);
+            label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            label.setShadowLayer(Utils.dipToPixels(2), 0, Utils.dipToPixels(1), LABEL_SHADOW_COLOR);
+            label.setSingleLine(true);
+            label.setEllipsize(TextUtils.TruncateAt.END);
+            label.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             var textLayout = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             textLayout.topMargin = Utils.dipToPixels(LABEL_TOP_MARGIN_DIP);
-            addView(text, textLayout);
+            addView(label, textLayout);
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+                fitLabel(MeasureSpec.getSize(widthMeasureSpec));
+            }
+
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        }
+
+        /**
+         * The label keeps the size of the labels of the app and is shrunk only if it does not fit between the
+         * insets, and it is never wider than the space between them, so it never touches the edge of the button.
+         * It is not fitted again for the same width and font size, as the measure of the button is run often.
+         */
+        private void fitLabel(int buttonWidth) {
+            DisplayMetrics metrics = getResources().getDisplayMetrics();
+            float baseSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SIZE_SP, metrics);
+            if (buttonWidth == fittedWidth && baseSize == fittedBaseSize) return;
+
+            fittedWidth = buttonWidth;
+            fittedBaseSize = baseSize;
+
+            int availableWidth = buttonWidth - 2 * Utils.dipToPixels(LABEL_INSET_DIP);
+            if (availableWidth <= 0) return;
+
+            float minSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_MIN_SIZE_SP, metrics);
+            TextPaint paint = new TextPaint(label.getPaint());
+            CharSequence text = label.getText();
+            float size = ShortsRailLayout.fitTextSize(baseSize, minSize, availableWidth, textSize -> {
+                paint.setTextSize(textSize);
+                return paint.measureText(text, 0, text.length());
+            });
+
+            label.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+            label.setMaxWidth(availableWidth);
         }
     }
 }

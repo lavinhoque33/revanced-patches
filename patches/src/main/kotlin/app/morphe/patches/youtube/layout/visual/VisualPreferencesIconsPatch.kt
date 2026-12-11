@@ -1239,6 +1239,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_unlock_queue" to "morphe_local_queue",
     "morphe_video_quality_prioritize" to "video_quality_settings_key",
     "morphe_volume_boost" to "vot_translation_volume",
+    "morphe_caption_custom_provider" to "captions_key",
     "morphe_vot_custom_api_key" to "morphe_proxy_auth_password",
     "morphe_vot_custom_base_url" to "sb_api_url",
     "morphe_vot_custom_model" to "revanced_preference_screen_vot_google",

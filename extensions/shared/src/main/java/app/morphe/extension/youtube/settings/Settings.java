@@ -1642,6 +1642,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final StringSetting GOOGLE_VOT_CUSTOM_BASE_URL = new StringSetting("morphe_vot_custom_base_url", "", new GoogleVoiceOverTranslationPatch.CustomServiceAvailability());
     public static final StringSetting GOOGLE_VOT_CUSTOM_API_KEY = new StringSetting("morphe_vot_custom_api_key", "", new GoogleVoiceOverTranslationPatch.CustomServiceAvailability());
     public static final StringSetting GOOGLE_VOT_CUSTOM_MODEL = new StringSetting("morphe_vot_custom_model", "", new GoogleVoiceOverTranslationPatch.CustomServiceAvailability());
+    public static final BooleanSetting CAPTION_CUSTOM_PROVIDER = new BooleanSetting("morphe_caption_custom_provider", FALSE);
     public static final StringSetting GOOGLE_VOT_MYMEMORY_EMAIL = new StringSetting("morphe_vot_mymemory_email", "", new GoogleVoiceOverTranslationPatch.MyMemoryServiceAvailability());
     public static final BooleanSetting GOOGLE_VOT_USE_NATIVE_TTS = new BooleanSetting("morphe_vot_use_native_tts", FALSE, parent(GOOGLE_VOT_ENABLED));
     public static final BooleanSetting GOOGLE_VOT_SHOW_HTTP_ERROR_DIALOG = new BooleanSetting("morphe_vot_show_http_error_dialog", TRUE);

@@ -37,6 +37,25 @@
   the controls to Pictures/YouTube, or to the app's Pictures folder before Android 10), **Save to Watch later**
   and **Copy link at current time**. **Always repeat** is offered only when the Overlay buttons patch is used.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Captions:** Turn on **Translate captions with the custom provider** in **RVX → Player →
+  Captions** to translate stable and bilingual captions with the **Custom (OpenAI-compatible)** base URL, API key
+  and model you entered in the Voice over translation settings, instead of Google Translate. The captions are
+  translated in small batches and cached. If the custom provider is not set up, you get a message and Google
+  Translate is used. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+
+### Bug Fixes
+
+* **YouTube – Voice over translation:** The **Custom (OpenAI-compatible)** and **OpenRouter** providers now tell
+  you why nothing was translated. Before, only an HTTP error showed a message, so a base URL typed without
+  `https://`, a missing model name, a wrong host, a TLS problem, a timeout, a redirect or an answer without a
+  translation looked as if the provider was never called. The message names the HTTP status and the error text
+  of the server (including the `detail` errors of API gateways such as BAZE), and never your API key. The
+  request also sends `Accept` and `User-Agent` headers, which gateways behind a firewall require, and no longer
+  follows a redirect to another address. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Voice over translation:** After you tap the translate button on a video, you now get a message when
+  the video has no captions to translate or when its captions already are in your language, instead of nothing.
+  Changing an API key now reloads the translation of the current video, so a corrected key works without
+  opening the video again. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
 
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
 

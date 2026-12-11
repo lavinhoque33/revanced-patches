@@ -235,6 +235,9 @@ Reports are public and are reviewed before a channel is added to a list. Removal
     <string name="revanced_copy_video_title_title">Copy video title</string>
     <string name="morphe_caption_block_translation_failed">Some caption translations are unavailable. Showing available captions</string>
     <string name="morphe_caption_blocks_too_large">Both caption languages do not fit in this player. Showing the primary language</string>
+    <string name="morphe_caption_custom_provider_not_configured">Custom caption translation is on, but the custom provider needs a valid base URL and a model name. Using Google Translate</string>
+    <string name="morphe_caption_custom_provider_summary">Translate stable and bilingual captions with the custom provider above, instead of Google Translate. Takes effect for the next video. Needs a base URL and a model name</string>
+    <string name="morphe_caption_custom_provider_title">Translate captions with the custom provider</string>
     <string name="morphe_caption_scale_summary">Applies to single-language and bilingual captions</string>
     <string name="morphe_caption_scale_title">Caption size</string>
     <string name="morphe_captions_screen_summary">Manage automatic captions and caption cookies</string>
@@ -1056,7 +1059,9 @@ Turn off Premium-style queue to use Unlock queue"</string>
     <string name="morphe_vot_custom_api_key_title">Custom API key</string>
     <string name="morphe_vot_custom_base_url_summary">Base URL of an OpenAI-compatible server, for example https://api.openai.com/v1 or http://192.168.1.10:11434/v1. Requests go to the chat/completions path below it</string>
     <string name="morphe_vot_custom_base_url_title">Custom base URL</string>
+    <string name="morphe_vot_custom_base_url_invalid">The custom base URL is not valid. It must start with https:// or http://</string>
     <string name="morphe_vot_custom_error">Custom provider translation failed (HTTP %s)</string>
+    <string name="morphe_vot_custom_model_missing">The custom model name is not set</string>
     <string name="morphe_vot_custom_model_summary">Model name the server expects, for example gpt-4o-mini</string>
     <string name="morphe_vot_custom_model_title">Custom model name</string>
     <string name="morphe_vot_custom_not_configured_message">Select Custom as the translation provider in the voice over translation settings, then enter a valid base URL and a model name there</string>
@@ -1081,6 +1086,7 @@ Tap here to open MyMemory.translated.net"</string>
     <string name="morphe_vot_mymemory_quota_message_with_email">You\'ve used today\'s MyMemory translation quota (50,000 characters). Switch to a different translation service or try again tomorrow</string>
     <string name="morphe_vot_mymemory_quota_next_available">Next available at %s</string>
     <string name="morphe_vot_mymemory_quota_title">MyMemory daily limit reached</string>
+    <string name="morphe_vot_no_captions">This video has no captions to translate</string>
     <string name="morphe_vot_openrouter_api_key_summary">Your OpenRouter API key. Create a key at OpenRouter.ai &gt; Workspace &gt; API Keys</string>
     <string name="morphe_vot_openrouter_api_key_title">OpenRouter API key</string>
     <string name="morphe_vot_openrouter_credits_message">Your OpenRouter credit limit has been reached. Top up your balance or increase your key spending limit at OpenRouter.ai</string>
@@ -1098,6 +1104,8 @@ Tap here to open OpenRouter.ai"</string>
     <string name="morphe_vot_openrouter_not_configured_title">OpenRouter not configured</string>
     <string name="morphe_vot_openrouter_open_website">Open OpenRouter.ai</string>
     <string name="morphe_vot_original_audio_volume_summary">Volume of the original YouTube audio while the translation is speaking</string>
+    <string name="morphe_vot_provider_failure">%1$s translation failed: %2$s</string>
+    <string name="morphe_vot_same_language">The captions are already in the translation language, so nothing is sent to the translation provider</string>
     <string name="morphe_vot_service_custom" translatable="false">Custom (OpenAI-compatible)</string>
     <string name="morphe_vot_service_google" translatable="false">Google Translate</string>
     <string name="morphe_vot_service_mymemory" translatable="false">MyMemory</string>

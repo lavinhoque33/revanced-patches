@@ -1,6 +1,7 @@
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/4213
+ * Modified by lavinhoque33, 2026-12-11
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  */
@@ -563,6 +564,7 @@ public final class CaptionTracks {
         if (session != null) {
             session.invalidate();
             Utils.runOnBackgroundThread(CaptionBlockTranslator.DEFAULT::cancelInactive);
+            Utils.runOnBackgroundThread(CaptionCustomTranslator.INSTANCE::cancelInactive);
         }
     }
 
@@ -581,11 +583,16 @@ public final class CaptionTracks {
 
         boolean firstUploaded = primaryUploadPlanned && uploadedEnabled();
         boolean secondUploaded = secondaryUploadPlanned && uploadedEnabled();
+        final boolean customRequested = Settings.CAPTION_CUSTOM_PROVIDER.get();
+        final boolean custom = customRequested && CaptionCustomTranslator.isConfigured();
         String key = track.source + "|" + track.language + "|" + primary + "|" + track.secondary
-                + "|" + firstUploaded + "|" + secondUploaded;
+                + "|" + firstUploaded + "|" + secondUploaded + "|" + custom;
         if (translatedSession == null || !translatedSession.isActive()
                 || translatedPolicy != policy || !key.equals(translatedKey)) {
             invalidateTranslation();
+            if (customRequested && !custom) {
+                Utils.showToastLong(StringRef.str("morphe_caption_custom_provider_not_configured"));
+            }
 
             Object token = new Object();
             translatedToken = token;
@@ -596,7 +603,7 @@ public final class CaptionTracks {
                     track.language,
                     primary,
                     track.secondary,
-                    CaptionBlockTranslator.DEFAULT,
+                    custom ? CaptionCustomTranslator.INSTANCE : CaptionBlockTranslator.DEFAULT,
                     Utils::runOnBackgroundThread,
                     () -> translationChanged(token),
                     () -> translationFailed(token), !firstUploaded, !secondUploaded);

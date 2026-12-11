@@ -1,6 +1,7 @@
 package app.morphe.extension.youtube.patches;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -34,9 +35,48 @@ public class CaptionTimingPolicyTest {
 
     @Test
     public void cueNeverStartsBeforeTheVideoStart() {
-        assertEquals(0, CaptionTimingPolicy.shiftStart(300, -1000));
-        assertEquals(0, CaptionTimingPolicy.shiftEnd(300, -1000));
+        for (int offset = CaptionTimingPolicy.MIN_OFFSET_MS; offset <= CaptionTimingPolicy.MAX_OFFSET_MS;
+             offset += CaptionTimingPolicy.OFFSET_STEP_MS) {
+            for (long source : new long[]{0, 1, 300, 800, 2_000, 5_000}) {
+                assertTrue(CaptionTimingPolicy.shiftStart(source, offset) >= 0);
+                assertTrue(CaptionTimingPolicy.shiftEnd(source, offset) >= 0);
+            }
+        }
+        assertEquals(0, CaptionTimingPolicy.shiftStart(0, -2000));
         assertEquals(0, CaptionTimingPolicy.toSourceTime(300, 1000));
+    }
+
+    @Test
+    public void negativeOffsetNeverDropsTheFirstCues() {
+        // Cue of 0.8 s to 2.15 s with the largest negative offset: only 0.15 s would be left after cutting at 0.
+        assertEquals(533, CaptionTimingPolicy.shiftStart(800, -2000));
+        assertEquals(1433, CaptionTimingPolicy.shiftEnd(2_150, -2000));
+
+        long[] boundaries = {0, 800, 2_150, 3_000, 4_400, 6_000, 8_300, 9_000, 12_000, 20_000};
+        for (int offset = CaptionTimingPolicy.MIN_OFFSET_MS; offset < 0;
+             offset += CaptionTimingPolicy.OFFSET_STEP_MS) {
+            long previousEnd = 0;
+            for (int i = 1; i < boundaries.length; i++) {
+                long start = CaptionTimingPolicy.shiftStart(boundaries[i - 1], offset);
+                long end = CaptionTimingPolicy.shiftEnd(boundaries[i], offset);
+
+                // Cues stay in order without overlap, and keep at least two thirds of their length.
+                assertEquals(previousEnd, start);
+                assertTrue("cue " + i + " offset " + offset, end > start);
+                long length = boundaries[i] - boundaries[i - 1];
+                assertTrue("cue " + i + " offset " + offset, end - start >= length * 2 / 3 - 1);
+                previousEnd = end;
+            }
+        }
+    }
+
+    @Test
+    public void fullOffsetAppliesAfterTheEasedStart() {
+        // 3 * |offset| after the video start the plain shift is reached, so later cues are exact.
+        assertEquals(6_000 - 2_000, CaptionTimingPolicy.shiftStart(6_000, -2_000));
+        assertEquals(20_000 - 2_000, CaptionTimingPolicy.shiftStart(20_000, -2_000));
+        assertEquals(1_500 - 500, CaptionTimingPolicy.shiftStart(1_500, -500));
+        assertEquals(1_500 + 500, CaptionTimingPolicy.shiftStart(1_500, 500));
     }
 
     @Test
@@ -62,8 +102,8 @@ public class CaptionTimingPolicyTest {
                 assertEquals(CaptionTimingPolicy.shiftStart(boundaries[i], offset),
                         CaptionTimingPolicy.shiftEnd(boundaries[i], offset));
 
-                // Cues that are not cut by the video start keep their length.
-                if (boundaries[i - 1] + offset >= 0) {
+                // With a positive offset the cues keep their length.
+                if (offset >= 0) {
                     assertEquals(boundaries[i] - boundaries[i - 1],
                             CaptionTimingPolicy.shiftEnd(boundaries[i], offset)
                                     - CaptionTimingPolicy.shiftStart(boundaries[i - 1], offset));
@@ -78,19 +118,27 @@ public class CaptionTimingPolicyTest {
      */
     @Test
     public void scheduleAndSourceClockAgreeAtEveryPositionAfterSeeking() {
-        long sourceStart = 20_000, sourceEnd = 23_000;
-        for (int offset : new int[]{-2000, -500, 0, 500, 2000}) {
-            long shownFrom = CaptionTimingPolicy.shiftStart(sourceStart, offset);
-            long shownUntil = CaptionTimingPolicy.shiftEnd(sourceEnd, offset);
+        // A late cue, and a cue of the eased start of a negative offset.
+        long[][] cues = {{20_000, 23_000}, {800, 2_150}};
+        for (long[] cue : cues) {
+            long sourceStart = cue[0], sourceEnd = cue[1];
+            for (int offset : new int[]{-2000, -500, 0, 500, 2000}) {
+                long shownFrom = CaptionTimingPolicy.shiftStart(sourceStart, offset);
+                long shownUntil = CaptionTimingPolicy.shiftEnd(sourceEnd, offset);
 
-            // Seek back and forth over the cue and its edges.
-            long[] seekPositions = {0, 19_000, shownFrom - 1, shownFrom, shownFrom + 1, 21_500,
-                    shownUntil - 1, shownUntil, shownUntil + 1, 40_000, 5_000, shownFrom};
-            for (long position : seekPositions) {
-                boolean scheduled = position >= shownFrom && position < shownUntil;
-                long source = CaptionTimingPolicy.toSourceTime(position, offset);
-                boolean fromSource = source >= sourceStart && source < sourceEnd;
-                assertEquals("offset " + offset + " position " + position, scheduled, fromSource);
+                // Seek back and forth over the cue and its edges. The two clocks agree within a millisecond
+                // of the edges, since the eased start of a negative offset rounds to whole milliseconds.
+                long[] seekPositions = {0, 400, 19_000, shownFrom - 2, shownFrom + 2, (shownFrom + shownUntil) / 2,
+                        shownUntil - 2, shownUntil + 2, 40_000, 5_000, shownFrom + 2};
+                for (long position : seekPositions) {
+                    if (position < 0) continue;
+
+                    boolean scheduled = position >= shownFrom && position < shownUntil;
+                    long source = CaptionTimingPolicy.toSourceTime(position, offset);
+                    boolean fromSource = source >= sourceStart && source < sourceEnd;
+                    assertEquals("cue " + sourceStart + " offset " + offset + " position " + position,
+                            scheduled, fromSource);
+                }
             }
         }
     }

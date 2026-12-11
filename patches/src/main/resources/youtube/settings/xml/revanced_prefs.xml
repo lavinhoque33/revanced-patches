@@ -1166,6 +1166,9 @@
             <!-- SETTINGS: DISABLE_RESUMING_MINIPLAYER
             <app.morphe.extension.shared.settings.preference.HtmlSwitchPreference android:title="@string/revanced_disable_resuming_miniplayer_title" android:key="revanced_disable_resuming_miniplayer" android:summaryOn="@string/revanced_disable_resuming_miniplayer_summary_on" android:summaryOff="@string/revanced_disable_resuming_miniplayer_summary_off" />DISABLE_RESUMING_MINIPLAYER -->
 
+            <!-- SETTINGS: MINIPLAYER_RESTORE_SESSION
+            <app.morphe.extension.shared.settings.preference.HtmlSwitchPreference android:title="@string/revanced_miniplayer_restore_session_title" android:key="revanced_miniplayer_restore_session" android:summaryOn="@string/revanced_miniplayer_restore_session_summary_on" android:summaryOff="@string/revanced_miniplayer_restore_session_summary_off" />MINIPLAYER_RESTORE_SESSION -->
+
             <!-- SETTINGS: MINIPLAYER_TYPE_19_14
             <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/revanced_miniplayer_type_19_14_entries" android:title="@string/revanced_miniplayer_type_title" android:key="revanced_miniplayer_type" android:entryValues="@array/revanced_miniplayer_type_19_14_entry_values" />SETTINGS: MINIPLAYER_TYPE_19_14 -->
 

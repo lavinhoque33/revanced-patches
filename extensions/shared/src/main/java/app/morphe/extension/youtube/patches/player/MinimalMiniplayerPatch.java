@@ -8,7 +8,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-10
+ * Modified by lavinhoque33, 2026-12-10, 2026-12-11
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -65,6 +65,8 @@ import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
 import app.morphe.extension.youtube.patches.general.NavigationButtonsPatch;
 import app.morphe.extension.youtube.patches.originaltitles.RestoreOriginalTitlesPatch;
+import app.morphe.extension.youtube.patches.player.session.PlaybackSessionPatch;
+import app.morphe.extension.youtube.patches.player.session.RestoredMiniplayerLabel;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.LoadedVideoMetadata;
 import app.morphe.extension.youtube.shared.PlayerType;
@@ -1811,6 +1813,13 @@ public final class MinimalMiniplayerPatch {
         updatePlayPauseIcon(false);
     }
 
+    /**
+     * Injection point of the restored session, when it starts or stops waiting to be played.
+     */
+    public static void refreshRestoredState() {
+        if (ENABLED) refreshContents();
+    }
+
     private static void updateText() {
         // The id of the video that is loaded is known before the title, unlike the id of the opened video.
         final String playingVideoId = VideoInformation.getStartingOrPlayingVideoId();
@@ -1828,7 +1837,11 @@ public final class MinimalMiniplayerPatch {
         }
 
         TextView subtitle = subtitleRef.get();
-        if (setText(subtitle, previousChannelTitle)) {
+        // A restored session that was not played says so in front of its channel.
+        final String subtitleText = PlaybackSessionPatch.isRestoredAwaitingPlayback()
+                ? RestoredMiniplayerLabel.subtitle(RestoredMiniplayerLabel.resumeLabel(), previousChannelTitle)
+                : previousChannelTitle;
+        if (setText(subtitle, subtitleText)) {
             subtitle.setVisibility(View.VISIBLE);
         }
     }
@@ -1911,8 +1924,11 @@ public final class MinimalMiniplayerPatch {
         ImageView playPause = playPauseRef.get();
         if (playPause == null) return;
 
+        // A restored session that was not played waits for play, whatever the app reports for its player.
+        final boolean showPause = playing && !PlaybackSessionPatch.isRestoredAwaitingPlayback();
+
         // A style icon has no morph animation, and the app one would draw its own icons instead.
-        Drawable styled = PlayerIcons.styledDrawable(playing ? PlayPauseIcons.PAUSE : PlayPauseIcons.PLAY);
+        Drawable styled = PlayerIcons.styledDrawable(showPause ? PlayPauseIcons.PAUSE : PlayPauseIcons.PLAY);
         if (styled != null) {
             playPause.setImageDrawable(styled);
             return;
@@ -1920,7 +1936,7 @@ public final class MinimalMiniplayerPatch {
 
         if (morph && startIconMorph(playPause)) return;
 
-        if (playing) {
+        if (showPause) {
             setIcon(playPause, "yt_fill_experimental_pause_vd_theme_24",
                     "yt_fill_pause_vd_theme_24");
         } else {

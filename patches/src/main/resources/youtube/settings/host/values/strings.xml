@@ -1401,6 +1401,9 @@ Possible effects include:
     <string name="revanced_disable_resuming_miniplayer_summary_off">&lt;b&gt;Continue watching&lt;/b&gt; will resume on app startup.&lt;br&gt;&lt;br&gt;Info:&lt;br&gt;• &lt;b&gt;Continue watching&lt;/b&gt; is the YouTube Premium feature&lt;br&gt;• This setting does not force &lt;b&gt;Continue watching&lt;/b&gt; to be enabled</string>
     <string name="revanced_disable_resuming_miniplayer_summary_on">&lt;b&gt;Continue watching&lt;/b&gt; will not resume on app startup</string>
     <string name="revanced_disable_resuming_miniplayer_title">Disable resuming Miniplayer</string>
+    <string name="revanced_miniplayer_restore_session_summary_off">The last watched video is not reopened on app startup.</string>
+    <string name="revanced_miniplayer_restore_session_summary_on">The last watched video opens &lt;b&gt;paused&lt;/b&gt; in the miniplayer when the app starts.&lt;br&gt;&lt;br&gt;Info:&lt;br&gt;• The video, position and playlist are saved only on this device&lt;br&gt;• Nothing plays until you press play or expand the miniplayer&lt;br&gt;• Shorts, live streams, downloaded files, Ghost Play and Incognito are not saved&lt;br&gt;• Opening a link or a notification, or closing the miniplayer, discards it&lt;br&gt;• Not available on YouTube 21.13 and older</string>
+    <string name="revanced_miniplayer_restore_session_title">Continue watching on startup</string>
     <string name="revanced_disable_resuming_shorts_player_summary_off">Shorts player will resume on app startup</string>
     <string name="revanced_disable_resuming_shorts_player_summary_on">Shorts player will not resume on app startup</string>
     <string name="revanced_disable_resuming_shorts_player_title">Disable resuming Shorts player</string>

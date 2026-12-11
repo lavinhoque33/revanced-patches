@@ -1,3 +1,15 @@
+## Unreleased
+
+### Features
+
+* **YouTube – Miniplayer:** Turn on **Continue watching on startup** in **RVX → Player → Miniplayer** to reopen
+  the last regular video you watched, paused at the position you left it, in the miniplayer when YouTube starts.
+  It shows a play button and a "Ready to resume" label until you play it; nothing starts playing by itself.
+  The video, position and playlist are kept only on your device, for the account that watched them. Shorts, live
+  streams, downloaded files, Ghost Play and Incognito are never saved, opening a link or a notification takes
+  priority, and closing the miniplayer forgets the session. Requires YouTube 21.39 or newer.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
 
 ### Features

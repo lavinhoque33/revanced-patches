@@ -330,6 +330,10 @@ internal enum class PatchList(
         "Restore Cast Play/Queue",
         "Adds an option to restore the Play/Queue prompt when selecting another video during an active Cast session."
     ),
+    RESTORE_PLAYBACK_SESSION(
+        "Continue watching on startup",
+        "Adds an option to reopen the last watched video, paused, in the miniplayer when the app starts."
+    ),
     RESTORE_ORIGINAL_TITLES(
         "Restore original titles",
         "Adds an option to show the original video titles, video descriptions and channel descriptions instead of the auto-translated ones."

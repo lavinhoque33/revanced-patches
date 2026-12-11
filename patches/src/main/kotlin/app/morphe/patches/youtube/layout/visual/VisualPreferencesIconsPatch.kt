@@ -1110,6 +1110,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_app_refresh_rate_type" to "morphe_app_refresh_rate",
     "morphe_auto_translate_additional_languages" to "vot_source_language",
     "morphe_caption_scale" to "captions_key",
+    "morphe_caption_timing_offset" to "captions_key",
     "morphe_custom_branding_apply_to_rvx_settings" to "morphe_custom_branding_icon",
     "morphe_custom_branding_splash_animation_size" to "morphe_custom_dpi",
     "morphe_custom_branding_splash_icon" to "morphe_custom_branding_icon",

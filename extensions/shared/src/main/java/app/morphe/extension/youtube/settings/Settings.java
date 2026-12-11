@@ -54,6 +54,7 @@ import app.morphe.extension.shared.patches.spoof.SpoofStreamingDataPatch.HideAud
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.utils.StringRef;
+import app.morphe.extension.youtube.patches.CaptionTimingPolicy;
 import app.morphe.extension.youtube.patches.LiveChatTranslatePatch.DeepLAvailability;
 import app.morphe.extension.youtube.patches.LiveChatTranslatePatch.TranslationProvider;
 import app.morphe.extension.youtube.patches.LiveChatTranslatePatch.TranslationStyle;
@@ -135,6 +136,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final StringSetting SECONDARY_CAPTION_LANGUAGE = new StringSetting("morphe_secondary_caption_language", "off", true,
             () -> android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q);
     public static final IntegerSetting CAPTION_SCALE = new IntegerSetting("morphe_caption_scale", 100, true);
+    public static final IntegerSetting CAPTION_TIMING_OFFSET =
+            new IntegerSetting("morphe_caption_timing_offset", 0, true);
 
     // Live chat translation
     public static final int LIVE_CHAT_TRANSLATE_MAX_LENGTH_NO_LIMIT = 500;
@@ -1883,6 +1886,9 @@ public class Settings extends SharedYouTubeSettings {
         SeekBarPreference.register(new SeekBarPreference.SeekBarConfig(ENHANCED_AMBIENT_MODE_SMOOTHING,
                 0, 30, 1, "s", 10));
         SeekBarPreference.register(new SeekBarPreference.SeekBarConfig(CAPTION_SCALE, 30, 150, 5, "%"));
+        SeekBarPreference.register(new SeekBarPreference.SeekBarConfig(CAPTION_TIMING_OFFSET,
+                CaptionTimingPolicy.MIN_OFFSET_MS, CaptionTimingPolicy.MAX_OFFSET_MS,
+                CaptionTimingPolicy.OFFSET_STEP_MS, "ms"));
         SeekBarPreference.register(new SeekBarPreference.SeekBarConfig(LIVE_CHAT_TRANSLATE_MAX_LENGTH,
                 20, LIVE_CHAT_TRANSLATE_MAX_LENGTH_NO_LIMIT, 20, "", 1,
                 StringRef.sfc("morphe_live_chat_translate_max_length_no_limit")));

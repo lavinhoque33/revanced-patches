@@ -240,6 +240,8 @@ Reports are public and are reviewed before a channel is added to a list. Removal
     <string name="morphe_caption_custom_provider_title">Translate captions with the custom provider</string>
     <string name="morphe_caption_scale_summary">Applies to single-language and bilingual captions</string>
     <string name="morphe_caption_scale_title">Caption size</string>
+    <string name="morphe_caption_timing_offset_summary">Shows all captions earlier or later, in milliseconds. A negative value shows captions earlier, a positive value later. Applies to stable caption blocks too. 0 keeps the original timing</string>
+    <string name="morphe_caption_timing_offset_title">Caption timing offset</string>
     <string name="morphe_captions_screen_summary">Manage automatic captions and caption cookies</string>
     <string name="morphe_captions_screen_title">Captions</string>
     <string name="revanced_copy_select_text_copy_all">Copy all</string>

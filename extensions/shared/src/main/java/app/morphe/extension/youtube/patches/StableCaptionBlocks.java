@@ -3,6 +3,8 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4149
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ *
+ * Modified by lavinhoque33, 2026-12-11
  */
 package app.morphe.extension.youtube.patches;
 
@@ -312,7 +314,7 @@ public final class StableCaptionBlocks {
             boolean blocks = frame.usesBlockLayout();
             // Native sampling can run ahead on a worker; the player clock is main-thread only.
             if (blocks && state.translation != null && Utils.isCurrentlyOnMainThread()) {
-                long playbackTime = VideoInformation.getVideoTime();
+                long playbackTime = CaptionTimingPatch.sourceTime(VideoInformation.getVideoTime());
                 state.translation.demand(playbackTime >= 0 ? playbackTime : time,
                         VideoInformation.getPlaybackSpeed());
             }
@@ -493,7 +495,7 @@ public final class StableCaptionBlocks {
     private static void renderTranslation(View view, Frame frame, Cache cache,
                                           List<CharSequence> full, List<CharSequence> visible) {
         CaptionSession session = frame.state.translation;
-        long time = VideoInformation.getVideoTime();
+        long time = CaptionTimingPatch.sourceTime(VideoInformation.getVideoTime());
         if (time < 0) time = session.playbackTime();
         else session.demand(time, VideoInformation.getPlaybackSpeed());
         if (frame.state.nativePair != null) {

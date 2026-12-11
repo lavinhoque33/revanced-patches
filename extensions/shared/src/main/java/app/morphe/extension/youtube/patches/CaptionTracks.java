@@ -4,6 +4,8 @@
  * Modified by lavinhoque33, 2026-12-11
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ *
+ * Modified by lavinhoque33, 2026-12-11
  */
 
 package app.morphe.extension.youtube.patches;
@@ -158,7 +160,8 @@ public final class CaptionTracks {
      * The native selection is applied again, but a cached original track may not load again.
      */
     static void setDualCaptionsEnabled(boolean enabled) {
-        long playbackTime = Utils.isCurrentlyOnMainThread() ? VideoInformation.getVideoTime() : -1;
+        long playbackTime = Utils.isCurrentlyOnMainThread()
+                ? CaptionTimingPatch.sourceTime(VideoInformation.getVideoTime()) : -1;
         Map<StableCaptionBlocks.State, Long> cached = new LinkedHashMap<>();
         synchronized (CaptionTracks.class) {
             if (!enabled && translatedSession != null && source != null

@@ -42,6 +42,11 @@
   and model you entered in the Voice over translation settings, instead of Google Translate. The captions are
   translated in small batches and cached. If the custom provider is not set up, you get a message and Google
   Translate is used. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Captions:** **Caption timing offset** in **RVX → Captions** shows all captions earlier or later, from
+  −2000 to +2000 ms in steps of 100 ms (0 by default). A negative value shows captions earlier, a positive
+  value later. It moves every caption cue, including **Stable caption blocks** and bilingual captions, and
+  keeps working when you seek, pause or change the playback speed. Restart the app after changing it.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
 
 ### Bug Fixes
 

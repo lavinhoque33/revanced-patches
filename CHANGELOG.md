@@ -38,6 +38,10 @@
 * **YouTube – Feed:** **Hide 'Members only' videos** now also hides them where a channel's videos show
   as a grid, such as on foldables and tablets. The videos beside them stay.
   ([#150](https://github.com/lavinhoque33/revanced-patches/issues/150))
+* **YouTube – Feed card layout:** On music videos and Mix cards with a two-line title, the darker band
+  behind the channel row no longer overlaps the last line of the title. The band now takes the color of
+  the card with a dark theme such as **Amoled Black**, a custom theme color, or **Dynamic card colors**.
+  ([#157](https://github.com/lavinhoque33/revanced-patches/issues/157))
 
 ## [1.63.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.62.0...v1.63.0) (2026-12-08)
 

@@ -1,3 +1,16 @@
+## Unreleased
+
+### Features
+
+* **YouTube – Hide feed components:** Turn on **Hide watched videos** in **RVX → Feed → Hide feed
+  components → Video filter → Watched videos filter** to hide the videos whose watch progress bar
+  reaches the **Watched percentage** you choose (90% by default). It works on Home, Subscriptions, search
+  results and channel pages, in every feed card layout, and you can turn off any of these screens.
+  Videos without a progress bar, Shorts, playlists, mixes and live streams are never hidden.
+  **Show toolbar toggle** adds a toggle to the toolbar of these screens that switches between all and
+  unwatched videos and reloads the page, and an **Unwatched** chip next to the sort chips of the Videos tab
+  of a channel. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
 
 ### Features

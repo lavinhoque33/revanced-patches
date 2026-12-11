@@ -446,6 +446,21 @@ public class Settings extends SharedYouTubeSettings {
             new SliderConfig(0, 1_440, 1, " min", true),
             parentsAny(HIDE_VIDEOS_BY_DURATION_HOME, HIDE_VIDEOS_BY_DURATION_SEARCH, HIDE_VIDEOS_BY_DURATION_SUBSCRIPTIONS));
 
+    public static final BooleanSetting HIDE_WATCHED_VIDEOS = new BooleanSetting("morphe_hide_watched_videos", FALSE);
+    public static final BooleanSetting UNWATCHED_VIDEOS_BUTTON = new BooleanSetting("morphe_unwatched_videos_button", FALSE, true);
+    public static final BooleanSetting UNWATCHED_VIDEOS_HOME = new BooleanSetting("morphe_unwatched_videos_home", TRUE,
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
+    public static final BooleanSetting UNWATCHED_VIDEOS_SUBSCRIPTIONS = new BooleanSetting("morphe_unwatched_videos_subscriptions", TRUE,
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
+    public static final BooleanSetting UNWATCHED_VIDEOS_SEARCH = new BooleanSetting("morphe_unwatched_videos_search", TRUE,
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
+    public static final BooleanSetting UNWATCHED_VIDEOS_CHANNELS = new BooleanSetting("morphe_unwatched_videos_channels", TRUE,
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
+    /** Videos watched to this percentage or more are hidden. */
+    public static final IntegerSetting WATCHED_VIDEO_PERCENTAGE = new IntegerSetting("morphe_watched_video_percentage", 90,
+            new SliderConfig(1, 100, 1, "%"),
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
+
 
     // PreferenceScreen: General
     /** Precompiled presets work on Android 8+, while arbitrary colors require Android 11+. */

@@ -7,7 +7,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
- * Modified by lavinhoque33, 2026-12-10
+ * Modified by lavinhoque33, 2026-12-10, 2026-12-11.
  */
 
 package app.morphe.extension.youtube.patches.components;
@@ -28,6 +28,7 @@ import app.morphe.extension.shared.patches.components.ByteArrayFilterGroupList;
 import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.BufferAsciiStrings;
 import app.morphe.extension.shared.patches.components.FilterGroup.FilterGroupResult;
+import app.morphe.extension.youtube.patches.UnwatchedVideosButton;
 import app.morphe.extension.youtube.patches.utils.ProtoNode;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.utils.Logger;
@@ -98,6 +99,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
      */
     public static void setBrowseId(@Nullable String id) {
         browseId = id == null ? "" : id;
+        UnwatchedVideosButton.refresh();
     }
 
     /**
@@ -107,6 +109,14 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
      */
     public static void clearBrowseId() {
         browseId = "";
+        UnwatchedVideosButton.refresh();
+    }
+
+    /**
+     * @return The browse id of the page that was opened last, or empty for the search feed.
+     */
+    public static String getBrowseId() {
+        return browseId;
     }
 
     /**
@@ -1143,10 +1153,14 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     }
 
     /**
-     * Field numbers of the chips in the channel filter bar element, and of the id of a chip.
+     * Field numbers of the chips in the channel filter bar element,
+     * and of the fields of a chip: its id and its text.
      */
     private static final int[] CHANNEL_CHIP_PATH = {37117, 1, 2222};
     private static final int CHANNEL_CHIP_ID_FIELD = 1;
+    private static final int CHANNEL_CHIP_TEXT_FIELD = 7;
+    private static final int CHANNEL_CHIP_TEXT_MODEL_FIELD = 515398970;
+    private static final int CHANNEL_CHIP_TEXT_LABEL_FIELD = 1;
 
     private static final ByteArrayFilterGroup channelChipBarBuffer = new ByteArrayFilterGroup(
             null,
@@ -1191,6 +1205,28 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
         }
 
         return bytes;
+    }
+
+    /**
+     * @return The labels of the chips of a channel filter bar element, such as "Latest" and "Popular".
+     *         The chip views have their label as the content description.
+     */
+    public static List<String> getChannelChipLabels(byte[] bytes) {
+        List<String> labels = new ArrayList<>();
+        List<ProtoNode> element = ProtoNode.parse(bytes);
+        if (element == null) {
+            return labels;
+        }
+
+        for (ProtoNode chip : ProtoNode.findMessages(element, CHANNEL_CHIP_PATH)) {
+            ProtoNode labelField = ProtoNode.field(ProtoNode.message(chip.children,
+                    CHANNEL_CHIP_TEXT_FIELD, CHANNEL_CHIP_TEXT_MODEL_FIELD), CHANNEL_CHIP_TEXT_LABEL_FIELD);
+            String label = labelField == null ? null : labelField.decodeText();
+            if (label != null && !label.isEmpty()) {
+                labels.add(label);
+            }
+        }
+        return labels;
     }
 
     /**

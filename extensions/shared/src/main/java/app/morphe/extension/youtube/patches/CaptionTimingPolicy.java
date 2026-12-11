@@ -12,7 +12,14 @@ package app.morphe.extension.youtube.patches;
  * Pure timing rules of the caption timing offset.
  * <p>
  * A positive offset shows every caption cue later, a negative offset earlier. The offset moves the
- * start and the end of the cue by the same amount, so the cues stay back to back and keep their length.
+ * start and the end of every cue through the same function, so the cues stay back to back, in order, and never
+ * overlap.
+ * <p>
+ * A cue cannot be shown before the video start. With a negative offset the cues of the first seconds would all
+ * end at or before 0 if they were only moved by the offset and cut at 0, and the player would flash or skip them.
+ * Instead the start of the video is eased in: until {@code 3 * |offset|} the source time is mapped to two thirds
+ * of it, which is later than the plain shift. The cues of the first seconds are shown a little earlier and a
+ * little shorter, none is lost, and from {@code 3 * |offset|} on the full offset applies.
  */
 public final class CaptionTimingPolicy {
     public static final int MIN_OFFSET_MS = -2000;
@@ -21,6 +28,10 @@ public final class CaptionTimingPolicy {
 
     /** End of the last cue of a track, which has no following cue. */
     static final long OPEN_END_MS = Long.MAX_VALUE;
+
+    /** Eased start of a negative offset: a source time is shown at this fraction of it. */
+    private static final long RAMP_NUMERATOR = 2;
+    private static final long RAMP_DENOMINATOR = 3;
 
     private CaptionTimingPolicy() {}
 
@@ -32,7 +43,7 @@ public final class CaptionTimingPolicy {
      * @return The playback time a cue that starts at the source time is shown from. Never before the video start.
      */
     static long shiftStart(long sourceStartMs, int offsetMs) {
-        return Math.max(0, sourceStartMs + clampOffset(offsetMs));
+        return shift(sourceStartMs, clampOffset(offsetMs));
     }
 
     /**
@@ -42,7 +53,7 @@ public final class CaptionTimingPolicy {
     static long shiftEnd(long sourceEndMs, int offsetMs) {
         if (sourceEndMs == OPEN_END_MS) return OPEN_END_MS;
 
-        return Math.max(0, sourceEndMs + clampOffset(offsetMs));
+        return shift(sourceEndMs, clampOffset(offsetMs));
     }
 
     /**
@@ -56,6 +67,20 @@ public final class CaptionTimingPolicy {
     static long toSourceTime(long playbackMs, int offsetMs) {
         if (playbackMs < 0) return playbackMs;
 
-        return Math.max(0, playbackMs - clampOffset(offsetMs));
+        int offset = clampOffset(offsetMs);
+        long plain = playbackMs - offset;
+        if (offset >= 0) return Math.max(0, plain);
+
+        // Inverse of the eased start of a negative offset.
+        long eased = (playbackMs * RAMP_DENOMINATOR + RAMP_NUMERATOR - 1) / RAMP_NUMERATOR;
+        return Math.min(plain, eased);
+    }
+
+    private static long shift(long sourceMs, int offset) {
+        long plain = sourceMs + offset;
+        if (offset >= 0) return Math.max(0, plain);
+
+        long eased = Math.max(0, sourceMs) * RAMP_NUMERATOR / RAMP_DENOMINATOR;
+        return Math.max(plain, eased);
     }
 }

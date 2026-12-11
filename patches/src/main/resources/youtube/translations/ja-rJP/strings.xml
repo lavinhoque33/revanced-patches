@@ -168,9 +168,9 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="morphe_hide_aislist_stats_blocklist_channels_title">「ブロックリスト」に登録中のチャンネル</string>
     <string name="morphe_hide_aislist_stats_channels_disabled_summary">リストに登録されているチャンネルを読み込むには、いずれかのフィルタ機能を有効にしてください。</string>
     <string name="morphe_hide_aislist_stats_channels_loading_summary">チャンネルを読み込み中…</string>
-    <string name="morphe_hide_aislist_stats_hidden_breakdown">"・ホーム: %s
-・検索結果: %s
-・合計: %s"</string>
+    <string name="morphe_hide_aislist_stats_hidden_breakdown">"・ホーム: %1$s
+・検索結果: %2$s
+・合計: %3$s"</string>
     <string name="morphe_hide_aislist_stats_warnlist_channels_title">「要注意リスト」に登録中のチャンネル</string>
     <string name="morphe_hide_aislist_warnlist_category_title">要注意リスト (信頼度: 中)</string>
     <string name="morphe_hide_auto_dubbed_label_title">「オートダビング版」ラベルを非表示</string>

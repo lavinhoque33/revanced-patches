@@ -16,6 +16,13 @@
   ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
 * **YouTube – Overlay buttons:** Use **Button order** to rearrange the overlay buttons at the bottom of
   the player. ([#146](https://github.com/lavinhoque33/revanced-patches/issues/146))
+* **YouTube and YouTube Music – Translations:** Added about 1,100 Turkish strings for the RVX settings in YouTube
+  and about 560 in YouTube Music, and corrected a few mistranslated messages, including the SponsorBlock
+  segment confirmation. Translation by BlackDamage-Plugin.
+  ([#136](https://github.com/lavinhoque33/revanced-patches/pull/136))
+* **YouTube – Translations:** Updated the Japanese translation of the RVX settings with about 530 new
+  strings and about 340 reworded ones. Translation by riolove1.
+  ([#138](https://github.com/lavinhoque33/revanced-patches/pull/138))
 
 ### Bug Fixes
 

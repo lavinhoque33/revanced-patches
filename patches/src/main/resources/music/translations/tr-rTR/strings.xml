@@ -46,7 +46,7 @@ Devam düğmesine dokunun ve optimizasyon değişikliklerine izin verin"</string
     <string name="morphe_custom_branding_name_title">Uygulama adı</string>
     <string name="morphe_custom_branding_splash_animation_size_summary">Özel açılış animasyonunun boyutunu ayarlar</string>
     <string name="morphe_custom_branding_splash_animation_size_title">Splash animasyonunun boyutu</string>
-    <string name="morphe_dark_theme_custom_color_summary">"Özel" seçeneği seçildiğinde kullanılır</string>
+    <string name="morphe_dark_theme_custom_color_summary">\"Özel\" seçeneği seçildiğinde kullanılır</string>
     <string name="morphe_dark_theme_custom_color_title">Özel tema rengi</string>
     <string name="morphe_dark_theme_title">Uygulama teması</string>
     <string name="morphe_disable_drc_audio_summary_off">DRC ( Dinamik Aralık Sıkıştırma ) ses kontrolü etkinleştirildi</string>
@@ -54,7 +54,7 @@ Devam düğmesine dokunun ve optimizasyon değişikliklerine izin verin"</string
     <string name="morphe_disable_quic_protocol_summary_off">QUIC ( Hızlı Bağlantı ) protokolü etkinleştirildi</string>
     <string name="morphe_disable_quic_protocol_summary_on">QUIC  ( Hızlı Bağlantı ) protokolü devre dışı</string>
     <string name="morphe_external_potoken_provider_user_dialog_message">Çalışmazsa, MicroG\'u zorla kapatmayı deneyin</string>
-    <string name="morphe_force_original_audio_not_available">Bu özelliği kullanmak için 'Video akışlarını taklit et' seçeneğini Android Makarası veya TV olarak değiştirin</string>
+    <string name="morphe_force_original_audio_not_available">Bu özelliği kullanmak için \'Video akışlarını taklit et\' seçeneğini Android Makarası veya TV olarak değiştirin</string>
     <string name="morphe_force_original_audio_summary">Videoda dublajlı versiyon yerine her zaman orijinal ses parçasını oynatır</string>
     <string name="morphe_force_original_audio_summary_off">Varsayılan ses kullanılıyor</string>
     <string name="morphe_force_original_audio_summary_on">Orijinal ses dili kullanılıyor</string>
@@ -641,7 +641,7 @@ Lütfen web sitesinden %2$s dosyasını indirin"</string>
     <string name="revanced_hide_action_button_add_to_playlist_title">Kaydet butonunu gizle</string>
     <string name="revanced_hide_action_button_comment_summary">\"Yorumlar\" butonunu gizler</string>
     <string name="revanced_hide_action_button_comment_title">\"Yorumlar\" butonunu gizle</string>
-    <string name="revanced_hide_action_button_details_summary">Podcasts'te Ayrıntılar düğmesini gizle</string>
+    <string name="revanced_hide_action_button_details_summary">Podcasts\'te Ayrıntılar düğmesini gizle</string>
     <string name="revanced_hide_action_button_details_title">Ayrıntılar düğmesini gizle</string>
     <string name="revanced_hide_action_button_disabled_summary">Devre dışı olan butonları, örneğin devre dışı olan Yorumlar butonunu gizler</string>
     <string name="revanced_hide_action_button_disabled_title">Devre dışı butonu gizle</string>
@@ -1179,7 +1179,7 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="revanced_patches_update_stable">Kararlı</string>
     <string name="revanced_patches_update_development">Geliştirme</string>
     <string name="revanced_patches_update_title">Yamalar güncellemesi mevcut</string>
-    <string name="revanced_patches_update_message">\"Yüklü yamalar: %1$s\nYeni yamalar: %2$s\n\nGüncellemek için Manager ile yeniden yamalayın. Bu bildirim APK indirmez veya kurmaz.\"</string>
+    <string name="revanced_patches_update_message">"Yüklü yamalar: %1$s\nYeni yamalar: %2$s\n\nGüncellemek için Manager ile yeniden yamalayın. Bu bildirim APK indirmez veya kurmaz."</string>
     <string name="revanced_patches_update_manager">Manager\'ı aç</string>
     <string name="revanced_patches_update_later">Daha sonra</string>
     <string name="revanced_patches_update_skip">Bu sürümü atla</string>
@@ -1539,9 +1539,9 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_music_scrobbling_summary_logged_out">Oturum açılmadı. Yapılandırmak için dokunun</string>
     <string name="morphe_notification_dot_color_summary">Bildirim noktalarının rengini değiştirir</string>
     <string name="morphe_notification_dot_color_title">Bildirim noktası rengi</string>
-    <string name="morphe_potoken_provider_summary">\"Yerleşik PoToken sağlayıcısını kullanarak oynatma sorunlarını düzeltir (Deneysel)\n\nYouTube Premium kullanıcısıysanız bu ayar gerekli olmayabilir\"</string>
+    <string name="morphe_potoken_provider_summary">"Yerleşik PoToken sağlayıcısını kullanarak oynatma sorunlarını düzeltir (Deneysel)\n\nYouTube Premium kullanıcısıysanız bu ayar gerekli olmayabilir"</string>
     <string name="morphe_potoken_provider_title">PoToken sağlayıcısı</string>
-    <string name="morphe_potoken_provider_unavailable_summary">\"Yerleşik PoToken sağlayıcısını kullanarak oynatma sorunlarını düzeltir (Deneysel)\n\nBu özelliği kullanmak için \'Video akışlarını taklit et\' seçeneğini kapatın\"</string>
+    <string name="morphe_potoken_provider_unavailable_summary">"Yerleşik PoToken sağlayıcısını kullanarak oynatma sorunlarını düzeltir (Deneysel)\n\nBu özelliği kullanmak için \'Video akışlarını taklit et\' seçeneğini kapatın"</string>
     <string name="morphe_proxy_allow_direct_fallback_summary">Vekil sunucu başarısız olursa doğrudan bağlanır</string>
     <string name="morphe_proxy_allow_direct_fallback_title">Doğrudan bağlantı yedeğine izin ver</string>
     <string name="morphe_proxy_auth_enabled_summary">Vekil sunucu istekleriyle Basic kimlik doğrulaması gönderir</string>
@@ -1562,8 +1562,8 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_proxy_screen_title">Ağ vekil sunucusu</string>
     <string name="morphe_settings_music_scrobbling_metadata_title">Meta verileri temizleme</string>
     <string name="morphe_spoof_video_streams_webview_dialog_title">Android System WebView</string>
-    <string name="morphe_spoof_video_streams_webview_dialog_message_missing">\"Android System WebView kullanılamıyor.\n\nVideo oynatma için Android System WebView gerekir. Etkinleştirin ve son sürüme güncelleyin.\n\nAndroid System WebView\'i açmak için Tamam\'a dokunun.\"</string>
-    <string name="morphe_spoof_video_streams_webview_dialog_message_outdated">\"WebView güncel değil (sürüm %s).\n\nAndroid System WebView son sürüme güncellenene kadar video oynatma başarısız olabilir.\n\nAndroid System WebView\'i açmak için Tamam\'a dokunun.\"</string>
+    <string name="morphe_spoof_video_streams_webview_dialog_message_missing">"Android System WebView kullanılamıyor.\n\nVideo oynatma için Android System WebView gerekir. Etkinleştirin ve son sürüme güncelleyin.\n\nAndroid System WebView\'i açmak için Tamam\'a dokunun."</string>
+    <string name="morphe_spoof_video_streams_webview_dialog_message_outdated">"WebView güncel değil (sürüm %s).\n\nAndroid System WebView son sürüme güncellenene kadar video oynatma başarısız olabilir.\n\nAndroid System WebView\'i açmak için Tamam\'a dokunun."</string>
     <string name="morphe_spoof_video_streams_webview_dialog_ignore">Bir daha gösterme</string>
     <string name="morphe_spoof_video_streams_webview_toast_not_installed">Android System WebView kurulu değil.\nVideo oynatmayı düzeltmek için kurun</string>
     <string name="morphe_theme_entry_light">Açık</string>
@@ -1628,12 +1628,12 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="revanced_hide_toolbar_samples_button_title">Araç çubuğu Örnekler düğmesini gizle</string>
     <string name="revanced_preference_screen_feed_title">Akış</string>
     <string name="revanced_restart">Yeniden başlat</string>
-    <string name="revanced_restore_navigation_samples_tab_summary">\"Uygulama artık göstermediğinde Örnekler düğmesini gezinme çubuğuna geri ekler\nGenel Örnekler akışını açar. Örnekler düğmesini gizle açıkken veya çevrimdışıyken etkisi yoktur\"</string>
+    <string name="revanced_restore_navigation_samples_tab_summary">"Uygulama artık göstermediğinde Örnekler düğmesini gezinme çubuğuna geri ekler\nGenel Örnekler akışını açar. Örnekler düğmesini gizle açıkken veya çevrimdışıyken etkisi yoktur"</string>
     <string name="revanced_restore_navigation_samples_tab_title">Örnekler düğmesini geri getir</string>
     <string name="revanced_settings_color_history">Son kullanılan renkler</string>
     <string name="revanced_settings_color_history_clear">Geçmişi temizle</string>
     <string name="revanced_settings_color_history_select">Son kullanılan %s rengini seç</string>
-    <string name="revanced_show_navigation_settings_button_summary">\"Gezinme çubuğunun sonuna bir Ayarlar düğmesi ekler\nYouTube Music ayarlarını açmak için dokunun, RVX ayarlarını açmak için uzun dokunun\"</string>
+    <string name="revanced_show_navigation_settings_button_summary">"Gezinme çubuğunun sonuna bir Ayarlar düğmesi ekler\nYouTube Music ayarlarını açmak için dokunun, RVX ayarlarını açmak için uzun dokunun"</string>
     <string name="revanced_show_navigation_settings_button_title">Ayarlar düğmesini göster</string>
     <string name="revanced_spoof_app_version_target_entry_8_05_50">8.05.50 - Uygulama güncelleme ekranını düzelt</string>
     <string name="revanced_swipe_navigation_summary">Özel sekmeler dâhil görünür gezinme öğeleri arasında geçiş yapmak için ekranın herhangi bir yerinde sola veya sağa kaydırın</string>

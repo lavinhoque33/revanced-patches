@@ -34,6 +34,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMuta
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.litho.ComponentCreateFingerprint
 import app.morphe.patches.shared.litho.addLithoFilter
+import app.morphe.patches.shared.litho.hookElementDecode
 import app.morphe.patches.shared.mainactivity.onCreateMethod
 import app.morphe.patches.shared.mapping.ResourceType
 import app.morphe.patches.shared.mapping.hasResourceId
@@ -122,8 +123,6 @@ private const val PREMIUM_EXCLUSIVE_VIDEO_FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/PremiumExclusiveVideoFilter;"
 private const val CHANNEL_GRID_REFLOW_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/ChannelGridReflow;"
-private const val CHANNEL_GRID_REFLOW_HOOK =
-    "$CHANNEL_GRID_REFLOW_CLASS_DESCRIPTOR->onElementBytes([BLjava/lang/Object;Ljava/lang/String;)[B"
 private const val WATCHED_VIDEO_FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/WatchedVideoFilter;"
 private const val UNWATCHED_VIDEOS_BUTTON_CLASS_DESCRIPTOR =
@@ -380,37 +379,24 @@ private fun installSubscriptionsListCap(plan: ListCapPlan) {
 }
 
 /**
- * Regroups the cards of the 2-column grid of the channel Videos tab when 'Hide Members only videos' hides some,
- * so the public cards fill the freed places. The rows of the grid are elements of a collection data source, and
- * Litho takes the bytes of each row from it by key. The method that does that gets a hook that passes the bytes,
- * the data source and the key to the extension, which reads the other rows of the data source to regroup the
- * cards of the whole page.
+ * Regroups the cards of the grid of the channel Videos tab when 'Hide Members only videos' hides some, so the
+ * public cards fill the freed places. The rows are rewritten in the response, which needs the bytes of the
+ * elements before they are decoded, a hook that only YouTube 20.22+ has. Before that the hidden cards leave
+ * empty places in the grid.
  */
-context(context: BytecodePatchContext)
 private fun addChannelGridReflow() {
-    val match = CollectionElementBytesFingerprint.matchOrNull()
-    if (match == null) {
+    val hooked = is_20_22_or_greater &&
+            hookElementDecode("$CHANNEL_GRID_REFLOW_CLASS_DESCRIPTOR->rewrite([B)[B")
+
+    if (!hooked) {
         printWarn(
             "Hidden Members only videos leave empty places in the grid of the channel Videos tab: " +
-                    "the method that reads the rows of a collection was not found."
+                    "filling them needs YouTube 20.22 or newer."
         )
         return
     }
 
-    // The original body is kept in a helper, so the hook runs on its result at every return.
-    val helper = match.method.cloneMutable(name = "patch_getCollectionElementBytes")
-    match.classDef.methods.add(helper)
-
-    match.method.addInstructions(
-        0,
-        """
-            invoke-static { p0, p1, p2, p3 }, $helper
-            move-result-object v0
-            invoke-static { v0, p0, p1 }, $CHANNEL_GRID_REFLOW_HOOK
-            move-result-object v0
-            return-object v0
-        """
-    )
+    hookElement("$CHANNEL_GRID_REFLOW_CLASS_DESCRIPTOR->recordElement([B)[B")
 }
 
 /**

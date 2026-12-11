@@ -6,7 +6,7 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
- * Modified by lavinhoque33, 2026-11-14, 2026-12-08, 2026-12-11.
+ * Modified by lavinhoque33, 2026-11-14, 2026-12-08.
  */
 
 package app.morphe.patches.youtube.feed.components
@@ -265,17 +265,4 @@ internal object SubscriptionsRailWidthFingerprint : Fingerprint(
         ),
         opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
     )
-)
-
-/**
- * Reads the bytes of an element from a collection data source by its key, which is how Litho gets the rows of the
- * grid of the channel Videos tab. The same shape and string are in all supported versions.
- */
-internal object CollectionElementBytesFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
-    returnType = "[B",
-    parameters = listOf("L", "Ljava/lang/String;", "L", "L"),
-    filters = listOf(
-        string("Error getting Element bytes from CollectionDataSource."),
-    ),
 )

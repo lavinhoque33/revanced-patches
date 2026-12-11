@@ -41,9 +41,9 @@
 ### Bug Fixes
 
 * **YouTube – Hide feed components:** **Hide Members only videos** no longer leaves blank places in the
-  2-column grid of a channel's Videos tab on wide windows (tablets, unfolded foldables, landscape). The videos
-  that stay move up and fill the grid row by row, and a row that would be empty disappears. Each loaded page is
-  regrouped on its own, so the last row of a page can have a single video.
+  grid of a channel's Videos tab on wide windows (tablets, unfolded foldables, landscape). The videos that stay
+  move up and fill the grid row by row, and a row that would be empty disappears. Each loaded page is regrouped
+  on its own, so the last row of a page can have a single video. Needs YouTube 20.22 or newer.
   ([#159](https://github.com/lavinhoque33/revanced-patches/issues/159))
 
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)

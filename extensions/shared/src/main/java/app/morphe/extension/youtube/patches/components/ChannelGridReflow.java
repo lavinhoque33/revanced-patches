@@ -9,48 +9,55 @@ package app.morphe.extension.youtube.patches.components;
 import androidx.annotation.Nullable;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.youtube.patches.utils.ProtoNode;
 import app.morphe.extension.youtube.settings.Settings;
 
 /**
- * Closes the gaps that 'Hide Members only videos' leaves in the 2-column grid of the channel Videos tab (issue 159).
+ * Closes the gaps that 'Hide Members only videos' leaves in the grid of the channel Videos tab (issue 159).
  * <p>
- * Every row of the grid is one element ({@code rich_grid_row}) that holds two cards, and the cards are laid out
- * at half the width of the row. Hiding a card hides its Litho component, but the row cannot reflow, so the public
- * card keeps its half of the row and the other half stays blank. The rows are made by the elements runtime and
- * kept in a collection data source, and Litho asks the data source for the bytes of one row at a time. Those
- * bytes are the place to regroup the cards: {@link #onElementBytes(byte[], Object, String)} is called with the
- * bytes of every element that Litho takes from a data source, and with the data source itself, so it can read
- * the other rows too.
+ * Every row of the grid is one element of the server response ({@code rich_grid_row}) with a list of cards, and
+ * the app lays out the same rows with 2 columns on windows up to 840 dp and with 3 columns on wider windows, so
+ * the server sends the cards of both layouts in each row. The rows come in groups of 3 that hold 6 cards
+ * {@code V0..V5}, and the row {@code k} of a group (0, 1 or 2, a number that is in the row) holds the cards
+ * <pre>
+ *   k = 0: V0 V1 V2        k = 1: V2 V3 V4 V5        k = 2: V4 V5
+ * </pre>
+ * The 2 column layout shows the first 2 cards of each row, the 3 column layout skips {@code k} cards and shows
+ * the next 3 (the row {@code k = 2} is empty there). Hiding a card hides its component only, so the public card
+ * keeps its place in the row and the other place stays blank. The rows cannot be changed once they are
+ * components, so the cards are regrouped in the response, in two steps:
+ * <ol>
+ * <li>{@link #recordElement(byte[])} sees the bytes of each row when the response is parsed. The rows of a page
+ * are recorded one after the other, and are not decoded yet.</li>
+ * <li>{@link #rewrite(byte[])} runs when the first of the recorded rows is decoded into a message. It plans the
+ * whole page at once: the cards that stay are dealt out again to groups of 6, in order, and each row of a new
+ * group gets the cards that it holds in the layout above and its number. The rows that are left over get no
+ * cards.</li>
+ * </ol>
+ * The rows that lose all their cards stay in the list as rows without cards, and {@link #isEmptiedRow(byte[])}
+ * lets the component filter hide them.
  * <p>
- * When Litho asks for the first row of a page that is not planned yet, the rows of the data source that are not
- * planned are read, and the cards that stay are dealt out again, in order, a full row at a time. The rows that
- * are left over get no cards. Each row is then rewritten with the cards that the plan gives it. The rows that
- * lose all their cards stay in the list as rows without cards, and {@link #isEmptiedRow(byte[])} lets the
- * component filter hide them.
- * <p>
- * Rows and cards are found by the strings in their bytes, the field numbers of the row are not known: the cards
- * are the children of the message that holds at least two children with a {@code video_lockup} template.
- * A page that is added to the data source later is regrouped on its own, so the last row of a page can have a
- * single card.
+ * The cards are found by the thumbnail that every card holds, the field numbers of the row are not assumed: the
+ * cards are the children of the message that holds at least two children with a thumbnail, and the number of the
+ * row is the only number next to that message. Rows that are not built like that are never changed.
  */
 public final class ChannelGridReflow {
 
-    /** Template of the cards of the grid, which the bytes of every card hold once. */
-    private static final String CARD_TEMPLATE = "video_lockup.eml";
+    /** The thumbnails of the cards of the grid, which the bytes of every card hold. */
+    private static final String CARD_THUMBNAIL = "ytimg.com/vi";
 
     private static final byte[] ROW_MARKER = "rich_grid_row".getBytes(StandardCharsets.US_ASCII);
+
+    /** The identifier of the row, such as {@code rich_grid_row.eml-js-fe|b38f9ab5cd4c19b7}. */
+    private static final byte[] ROW_IDENTIFIER = "rich_grid_row.e".getBytes(StandardCharsets.US_ASCII);
 
     /** Icons of the 'Members only' badge. The text of the badge is localized, so the icon identifies it. */
     private static final byte[][] MEMBERS_ONLY_BADGE_ICONS = {
@@ -58,27 +65,45 @@ public final class ChannelGridReflow {
             "yt_fill_memberships_black".getBytes(StandardCharsets.US_ASCII),
     };
 
-    /** The rows have an id of 19 digits after their identifier. */
-    private static final int ROW_ID_MIN_DIGITS = 15;
-    private static final int ROW_ID_MAX_DIGITS = 19;
+    /** The identifier of the row is at the start of its bytes, other elements only mention it much later. */
+    private static final int MAX_IDENTIFIER_OFFSET = 128;
+
+    /** The id of the row is a number of 19 digits after its identifier. */
+    private static final int ROW_KEY_MIN_DIGITS = 15;
+    private static final int ROW_KEY_MAX_DIGITS = 19;
+    private static final int ROW_KEY_MAX_DISTANCE = 120;
+
+    private static final int SMALL_COLUMNS = 2;
+    private static final int LARGE_COLUMNS = 3;
+    private static final int ROWS_PER_GROUP = 3;
+    private static final int CARDS_PER_GROUP = SMALL_COLUMNS * ROWS_PER_GROUP;
 
     /** Rows that were planned, which the plans of the app session keep until the oldest are replaced. */
-    private static final int MAX_PLANNED_ROWS = 2048;
+    private static final int MAX_PLANNED_ROWS = 1024;
+
+    /**
+     * The rows of a response are recorded one after the other. Rows that were recorded earlier than this and are
+     * not decoded yet are of a response that was never shown, and are never planned together with the next one.
+     */
+    private static final long MAX_RECORD_GAP_NANOS = 3_000_000_000L;
+
+    private static final int MAX_PENDING_ROWS = 128;
 
     private static final Object LOCK = new Object();
 
-    /** Plans by the key of the row in its data source. */
-    private static final Map<String, Plan> plannedRows = new LinkedHashMap<>() {
+    /** Rows recorded since the last plan, in the order of the response. */
+    private static final Map<String, byte[]> pendingRows = new LinkedHashMap<>() {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Plan> eldest) {
-            return size() > MAX_PLANNED_ROWS;
+        protected boolean removeEldestEntry(Map.Entry<String, byte[]> eldest) {
+            return size() > MAX_PENDING_ROWS;
         }
     };
 
-    /** Ids of the rows without cards, which are found in the bytes of the row. */
-    private static final Map<String, Boolean> emptiedRowIds = new LinkedHashMap<>() {
+    private static long lastRecordNanos;
+
+    private static final Map<String, Plan> plannedRows = new LinkedHashMap<>() {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<String, Plan> eldest) {
             return size() > MAX_PLANNED_ROWS;
         }
     };
@@ -87,92 +112,105 @@ public final class ChannelGridReflow {
     }
 
     /**
-     * Injection point. Called with the bytes of an element that Litho took from a collection data source.
+     * Injection point. Called with the bytes of every element when the response is parsed.
      *
-     * @param element    The bytes of the element.
-     * @param dataSource The collection data source that holds the element.
-     * @param key        The key of the element in the data source.
-     * @return The bytes of the element with the cards that the plan of its page gives to it,
-     *         or the same bytes if the element is not a row of the grid or keeps its cards.
+     * @return The same bytes.
      */
-    public static byte[] onElementBytes(byte[] element, Object dataSource, String key) {
+    public static byte[] recordElement(byte[] element) {
         try {
-            if (element == null || key == null || !Settings.HIDE_MEMBERS_ONLY_VIDEOS.get()) {
+            if (!Settings.HIDE_MEMBERS_ONLY_VIDEOS.get() || !isRow(element)) {
+                return element;
+            }
+
+            String key = rowKey(element);
+            if (key == null) {
                 return element;
             }
 
             synchronized (LOCK) {
-                Plan plan = plannedRows.get(key);
-                if (plan == null) {
-                    if (indexOf(element, ROW_MARKER) < 0) {
-                        return element;
+                if (!plannedRows.containsKey(key)) {
+                    final long now = System.nanoTime();
+                    if (now - lastRecordNanos > MAX_RECORD_GAP_NANOS) {
+                        pendingRows.clear();
                     }
+                    lastRecordNanos = now;
 
-                    planRowsOf(dataSource, key, element);
-                    plan = plannedRows.get(key);
+                    pendingRows.put(key, element);
+                }
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "recordElement failure", ex);
+        }
+        return element;
+    }
+
+    /**
+     * Injection point. Called with the bytes of every element that is decoded into a message.
+     *
+     * @return The bytes of the element with the cards that the plan of its page gives to it,
+     *         or the same bytes if the element is not a recorded row or keeps its cards.
+     */
+    public static byte[] rewrite(byte[] element) {
+        try {
+            if (!isRow(element) || !Settings.HIDE_MEMBERS_ONLY_VIDEOS.get()) {
+                return element;
+            }
+
+            String key = rowKey(element);
+            if (key == null) {
+                return element;
+            }
+
+            synchronized (LOCK) {
+                if (pendingRows.containsKey(key)) {
+                    planPendingRows();
                 }
 
+                Plan plan = plannedRows.get(key);
                 if (plan == null || plan.output == null) {
                     return element;
                 }
 
                 if (plan.originalLength != element.length || plan.originalHash != Arrays.hashCode(element)) {
-                    Logger.printDebug(() -> "Grid row " + key + " differs from the planned row, not rewritten");
+                    Logger.printDebug(() -> "Grid row " + key + " differs from the recorded row, not rewritten");
                     return element;
                 }
                 return plan.output;
             }
         } catch (Exception ex) {
-            Logger.printException(() -> "onElementBytes failure", ex);
+            Logger.printException(() -> "rewrite failure", ex);
             return element;
         }
     }
 
     /**
-     * @return If the bytes are the row of the grid that lost all its cards in the plan.
+     * @return If the bytes are the row of the grid that lost all its cards in {@link #rewrite(byte[])}.
      */
     public static boolean isEmptiedRow(byte[] row) {
         if (!Settings.HIDE_MEMBERS_ONLY_VIDEOS.get()) {
             return false;
         }
 
-        String id = rowId(row);
-        if (id == null) {
+        String key = rowKey(row);
+        if (key == null) {
             return false;
         }
 
         synchronized (LOCK) {
-            return emptiedRowIds.containsKey(id);
+            Plan plan = plannedRows.get(key);
+            return plan != null && plan.emptied;
         }
     }
 
     // region Planning
 
     /**
-     * Plans the rows of the data source that are not planned yet. Litho asks for the rows of a page one at a time,
-     * so the rows after the asked row are read from the data source to deal out the cards of the whole page.
+     * Deals out the cards that stay to the pending rows. The pending rows are always all rows of a page: they are
+     * planned when the first of them is decoded, and rows that are recorded later are another page.
      */
-    private static void planRowsOf(Object dataSource, String key, byte[] element) {
-        List<Row> rows = new ArrayList<>();
-
-        try {
-            List<String> keys = DataSourceReader.keysOf(dataSource);
-            if (keys != null && keys.contains(key)) {
-                rows = readUnplannedRows(dataSource, keys, key, element);
-            }
-
-            final int rowCount = rows.size();
-            final int keyCount = keys == null ? -1 : keys.size();
-            Logger.printDebug(() -> "Grid row " + key + " asked: " + rowCount + " rows to plan, "
-                    + keyCount + " keys in the data source");
-        } catch (Exception ex) {
-            Logger.printException(() -> "planRowsOf failure", ex);
-        }
-
-        if (rows.isEmpty()) {
-            plannedRows.put(key, Plan.unchanged());
-            return;
-        }
+    private static void planPendingRows() {
+        Map<String, byte[]> rows = new LinkedHashMap<>(pendingRows);
+        pendingRows.clear();
 
         try {
             planRows(rows);
@@ -181,168 +219,190 @@ public final class ChannelGridReflow {
         }
 
         // Rows that were not planned keep their bytes.
-        for (Row row : rows) {
-            plannedRows.putIfAbsent(row.key, Plan.unchanged());
+        for (String key : rows.keySet()) {
+            plannedRows.putIfAbsent(key, Plan.unchanged());
         }
+    }
+
+    private static void planRows(Map<String, byte[]> rows) throws IOException {
+        List<Row> page = readPage(rows);
+        if (page == null) {
+            return;
+        }
+
+        List<List<ProtoNode>> groups = groupCards(page);
+        if (groups == null) {
+            return;
+        }
+
+        List<ProtoNode> visibleCards = new ArrayList<>();
+        int hiddenCards = 0;
+        for (List<ProtoNode> group : groups) {
+            for (ProtoNode card : group) {
+                if (isHiddenCard(card)) {
+                    hiddenCards++;
+                } else {
+                    visibleCards.add(card);
+                }
+            }
+        }
+        if (hiddenCards == 0) {
+            return;
+        }
+
+        List<NewRow> newRows = dealOut(visibleCards);
+        if (newRows.size() > page.size()) {
+            Logger.printDebug(() -> "The cards need more rows than the page has, not rewritten");
+            return;
+        }
+
+        int changedRows = 0;
+        int emptiedRows = 0;
+        for (int index = 0; index < page.size(); index++) {
+            Row row = page.get(index);
+            NewRow newRow = index < newRows.size() ? newRows.get(index) : NewRow.EMPTY;
+
+            if (newRow.number == row.number && newRow.cards.equals(row.cells())) {
+                continue;
+            }
+
+            plannedRows.put(row.key, new Plan(row.original, buildRow(row, newRow), newRow.cards.isEmpty()));
+            changedRows++;
+            if (newRow.cards.isEmpty()) {
+                emptiedRows++;
+            }
+        }
+
+        final int rowCount = page.size();
+        final int hidden = hiddenCards;
+        final int changed = changedRows;
+        final int emptied = emptiedRows;
+        Logger.printDebug(() -> "Planned " + rowCount + " grid rows: " + hidden + " hidden cards, "
+                + changed + " changed rows, " + emptied + " emptied rows");
     }
 
     /**
-     * @return The rows of the first run of unplanned keys that holds the asked key, in the order of the data
-     *         source. The run ends at a key whose element is not available yet.
+     * @return The rows of the page with their cards and numbers, or null if one of them is not built like the first
+     *         row that holds cards.
      */
-    private static List<Row> readUnplannedRows(Object dataSource, List<String> keys, String askedKey,
-                                               byte[] askedElement) {
-        List<Row> rows = new ArrayList<>();
-        boolean hasAskedKey = false;
-
-        for (String key : keys) {
-            if (plannedRows.containsKey(key)) {
-                continue;
+    @Nullable
+    private static List<Row> readPage(Map<String, byte[]> rows) {
+        List<Row> page = new ArrayList<>();
+        for (Map.Entry<String, byte[]> entry : rows.entrySet()) {
+            List<ProtoNode> root = ProtoNode.parse(entry.getValue());
+            if (root == null) {
+                return null;
             }
-
-            final boolean isAskedKey = key.equals(askedKey);
-            byte[] element = isAskedKey ? askedElement : DataSourceReader.elementOf(dataSource, key);
-            if (element == null) {
-                if (hasAskedKey) {
-                    break;
-                }
-                rows.clear();
-                continue;
-            }
-
-            hasAskedKey |= isAskedKey;
-            if (indexOf(element, ROW_MARKER) < 0) {
-                plannedRows.put(key, Plan.unchanged());
-                continue;
-            }
-
-            List<ProtoNode> root = ProtoNode.parse(element);
-            if (root == null || !containsCardTemplate(root)) {
-                plannedRows.put(key, Plan.unchanged());
-                continue;
-            }
-            rows.add(new Row(key, element, root));
+            page.add(new Row(entry.getKey(), entry.getValue(), root));
         }
 
-        return hasAskedKey ? rows : new ArrayList<>();
-    }
-
-    private static void planRows(List<Row> rows) throws IOException {
         Layout reference = null;
-        for (Row row : rows) {
-            Layout layout = findLayout(row.root);
-            if (layout != null && layout.cells.size() >= 2) {
-                reference = layout;
+        for (Row row : page) {
+            reference = findLayout(row.root);
+            if (reference != null) {
                 break;
             }
         }
         if (reference == null) {
-            return;
+            return null;
         }
 
-        final int width = reference.cells.size();
-        List<Row> planned = new ArrayList<>();
-        List<Layout> layouts = new ArrayList<>();
-        List<ProtoNode> visibleCells = new ArrayList<>();
-        int hiddenCells = 0;
-
-        for (Row row : rows) {
-            Layout layout = layoutOf(row, reference);
-            if (layout == null) {
-                continue;
+        for (Row row : page) {
+            Layout layout = findLayoutAtPath(row.root, reference);
+            if (layout == null || layout.number == null) {
+                Logger.printDebug(() -> "Grid row " + row.key + " is not built like the others, not rewritten");
+                return null;
             }
 
-            planned.add(row);
-            layouts.add(layout);
-            for (ProtoNode cell : layout.cells) {
-                if (isHiddenCell(cell)) {
-                    hiddenCells++;
-                } else {
-                    visibleCells.add(cell);
+            row.layout = layout;
+            row.number = layout.number.getVarint().intValue();
+        }
+        return page;
+    }
+
+    /**
+     * @return The cards of each group of the rows: the row {@code k} holds the cards from {@code 2 * k} of its
+     *         group, so the cards of the groups are in order and complete. Null if the rows are not in that order.
+     */
+    @Nullable
+    private static List<List<ProtoNode>> groupCards(List<Row> page) {
+        List<List<ProtoNode>> groups = new ArrayList<>();
+        List<ProtoNode> group = null;
+        int previousNumber = -1;
+
+        for (Row row : page) {
+            final int number = row.number;
+            if (number == 0) {
+                group = new ArrayList<>();
+                groups.add(group);
+            } else if (group == null || number != previousNumber + 1 || number >= ROWS_PER_GROUP) {
+                Logger.printDebug(() -> "Grid row " + row.key + " has the number " + number
+                        + " out of order, not rewritten");
+                return null;
+            }
+            previousNumber = number;
+
+            List<ProtoNode> cells = row.cells();
+            for (int index = 0; index < cells.size(); index++) {
+                final int position = SMALL_COLUMNS * number + index;
+                if (position > group.size()) {
+                    Logger.printDebug(() -> "Grid row " + row.key + " does not follow the cards of the group,"
+                            + " not rewritten");
+                    return null;
+                }
+                if (position == group.size()) {
+                    group.add(cells.get(index));
                 }
             }
         }
-
-        final int rowCount = planned.size();
-        if (hiddenCells == 0) {
-            return;
-        }
-
-        int emptiedRows = 0;
-        for (int index = 0; index < rowCount; index++) {
-            Row row = planned.get(index);
-            Layout layout = layouts.get(index);
-            int from = Math.min(index * width, visibleCells.size());
-            int to = Math.min(from + width, visibleCells.size());
-            List<ProtoNode> cells = new ArrayList<>(visibleCells.subList(from, to));
-
-            if (cells.equals(layout.cells)) {
-                continue;
-            }
-
-            byte[] output = buildRow(row, layout, cells);
-            plannedRows.put(row.key, new Plan(row.original, output));
-            if (cells.isEmpty()) {
-                emptiedRows++;
-                markEmptied(row);
-            }
-        }
-
-        final int hidden = hiddenCells;
-        final int emptied = emptiedRows;
-        Logger.printDebug(() -> "Planned " + rowCount + " grid rows of " + width + " cards: " + hidden
-                + " hidden cards, " + emptied + " emptied rows");
-    }
-
-    private static void markEmptied(Row row) {
-        String id = rowId(row.original);
-        if (id == null) {
-            Logger.printDebug(() -> "Grid row " + row.key + " has no id, its empty row stays");
-            return;
-        }
-        emptiedRowIds.put(id, Boolean.TRUE);
+        return groups;
     }
 
     /**
-     * @return The cells of the row, or null if the row is not built like the reference row.
+     * Deals out the cards to groups of 6 and gives each row of a group the cards that it holds.
      */
-    @Nullable
-    private static Layout layoutOf(Row row, Layout reference) {
-        Layout layout = findLayout(row.root);
-        if (layout == null) {
-            // A row with a single card has no list of cards, find it with the path of the other rows.
-            layout = findLayoutAtPath(row.root, reference);
+    private static List<NewRow> dealOut(List<ProtoNode> cards) {
+        List<NewRow> newRows = new ArrayList<>();
+
+        for (int start = 0; start < cards.size(); start += CARDS_PER_GROUP) {
+            final int end = Math.min(start + CARDS_PER_GROUP, cards.size());
+            for (int number = 0; number < ROWS_PER_GROUP; number++) {
+                final int first = start + SMALL_COLUMNS * number;
+                if (first >= end) {
+                    break;
+                }
+
+                // The last card of the row is the last card that either layout shows in it.
+                final int last = Math.min(CARDS_PER_GROUP - 1, Math.max(
+                        SMALL_COLUMNS * (number + 1) - 1, LARGE_COLUMNS * (number + 1) - 1));
+                newRows.add(new NewRow(number, new ArrayList<>(cards.subList(first, Math.min(end, start + last + 1)))));
+            }
         }
-        return layout != null && Arrays.equals(layout.path, reference.path) ? layout : null;
+        return newRows;
     }
 
     /**
-     * @return The bytes of the row with the cells in the place of its own cells. The cells that the row has more
-     *         than the plan gives it are dropped, the cells that it gets more are added after its last cell.
+     * @return The bytes of the row with the cards and the number of the new row. The place of the cards in the
+     *         row stays the place of its first card.
      */
-    private static byte[] buildRow(Row row, Layout layout, List<ProtoNode> cells) throws IOException {
-        final int slots = layout.cells.size();
+    private static byte[] buildRow(Row row, NewRow newRow) throws IOException {
+        Layout layout = row.layout;
         byte[] payload = ProtoNode.encode(output -> {
-            int slot = 0;
+            boolean written = false;
             for (ProtoNode child : layout.message) {
                 if (!layout.cells.contains(child)) {
                     child.writeTo(output);
-                    continue;
+                } else if (!written) {
+                    written = true;
+                    for (ProtoNode card : newRow.cards) {
+                        card.writeTo(output);
+                    }
                 }
-
-                // The last cell of the row also takes the cells that its row has no place for.
-                final int end = slot == slots - 1 ? cells.size() : Math.min(slot + 1, cells.size());
-                for (int index = slot; index < end; index++) {
-                    cells.get(index).writeTo(output);
-                }
-                slot++;
             }
         });
 
-        if (layout.owner == null) {
-            return payload;
-        }
         layout.owner.setPayload(payload);
+        layout.number.setVarint(newRow.number);
         return ProtoNode.write(row.root);
     }
 
@@ -354,25 +414,47 @@ public final class ChannelGridReflow {
      * The message that holds the cards of a row: the cells are its children with the field number.
      */
     private static final class Layout {
-        /** The field that holds the message, or null for the message of the element. */
-        @Nullable
+        /** The field that holds the message. */
         final ProtoNode owner;
         final List<ProtoNode> message;
         final int cellField;
         /** The cells, in the order of the message. */
         final List<ProtoNode> cells;
+        /** The number of the row in its group, which is the only number next to the message. Null if none. */
+        @Nullable
+        final ProtoNode number;
         /** Field numbers from the element to the cells, which tell if two rows are built the same way. */
         final int[] path;
 
-        Layout(@Nullable ProtoNode owner, List<ProtoNode> message, int cellField, List<ProtoNode> cells) {
+        Layout(ProtoNode owner, List<ProtoNode> message, int cellField, List<ProtoNode> cells) {
             this.owner = owner;
             this.message = message;
             this.cellField = cellField;
             this.cells = cells;
+            this.number = numberNextTo(owner);
             this.path = pathOf(owner, cellField);
         }
 
-        private static int[] pathOf(@Nullable ProtoNode owner, int cellField) {
+        @Nullable
+        private static ProtoNode numberNextTo(ProtoNode owner) {
+            ProtoNode parent = owner.getParent();
+            if (parent == null || parent.children == null) {
+                return null;
+            }
+
+            ProtoNode number = null;
+            for (ProtoNode sibling : parent.children) {
+                if (sibling.getVarint() != null) {
+                    if (number != null) {
+                        return null;
+                    }
+                    number = sibling;
+                }
+            }
+            return number;
+        }
+
+        private static int[] pathOf(ProtoNode owner, int cellField) {
             List<Integer> fields = new ArrayList<>();
             fields.add(cellField);
             for (ProtoNode node = owner; node != null; node = node.getParent()) {
@@ -383,20 +465,11 @@ public final class ChannelGridReflow {
     }
 
     /**
-     * @return The deepest message that has at least two children with the same field number that are cards,
-     *         or null if the element has no such message, such as a row with a single card.
+     * @return The first message, from the element down, that has at least two children with the same field number
+     *         that are cards, or null if the element has no such message, such as a row with a single card.
      */
     @Nullable
     private static Layout findLayout(List<ProtoNode> message) {
-        for (ProtoNode child : message) {
-            if (child.children != null && containsCardTemplate(child.children)) {
-                Layout layout = findLayout(child.children);
-                if (layout != null) {
-                    return layout;
-                }
-            }
-        }
-
         Map<Integer, Integer> cardsByField = new LinkedHashMap<>();
         for (ProtoNode child : message) {
             if (isCard(child)) {
@@ -409,6 +482,15 @@ public final class ChannelGridReflow {
                 return layoutOf(message, entry.getKey());
             }
         }
+
+        for (ProtoNode child : message) {
+            if (child.children != null && containsCardThumbnail(child.children)) {
+                Layout layout = findLayout(child.children);
+                if (layout != null) {
+                    return layout;
+                }
+            }
+        }
         return null;
     }
 
@@ -418,13 +500,12 @@ public final class ChannelGridReflow {
     @Nullable
     private static Layout findLayoutAtPath(List<ProtoNode> root, Layout reference) {
         List<ProtoNode> message = root;
-        ProtoNode owner = null;
 
         for (int index = 0; index < reference.path.length - 1; index++) {
             ProtoNode next = null;
             for (ProtoNode child : message) {
                 if (child.getFieldNumber() == reference.path[index]
-                        && child.children != null && containsCardTemplate(child.children)) {
+                        && child.children != null && containsCardThumbnail(child.children)) {
                     next = child;
                     break;
                 }
@@ -432,14 +513,14 @@ public final class ChannelGridReflow {
             if (next == null) {
                 return null;
             }
-            owner = next;
             message = next.children;
         }
 
         Layout layout = layoutOf(message, reference.cellField);
-        return layout.cells.isEmpty() ? null : layout;
+        return layout != null && !layout.cells.isEmpty() ? layout : null;
     }
 
+    @Nullable
     private static Layout layoutOf(List<ProtoNode> message, int cellField) {
         List<ProtoNode> cells = new ArrayList<>();
         for (ProtoNode child : message) {
@@ -449,29 +530,29 @@ public final class ChannelGridReflow {
         }
 
         ProtoNode owner = message.isEmpty() ? null : message.get(0).getParent();
-        return new Layout(owner, message, cellField, cells);
+        return owner == null ? null : new Layout(owner, message, cellField, cells);
     }
 
     /** @return If the field is a message that holds a video card. */
     private static boolean isCard(ProtoNode node) {
-        return node.children != null && containsCardTemplate(node.children);
+        return node.children != null && containsCardThumbnail(node.children);
     }
 
-    private static boolean containsCardTemplate(List<ProtoNode> message) {
+    private static boolean containsCardThumbnail(List<ProtoNode> message) {
         for (ProtoNode node : message) {
             if (node.isText()) {
-                if (node.getText().contains(CARD_TEMPLATE)) {
+                if (node.getText().contains(CARD_THUMBNAIL)) {
                     return true;
                 }
-            } else if (node.children != null && containsCardTemplate(node.children)) {
+            } else if (node.children != null && containsCardThumbnail(node.children)) {
                 return true;
             }
         }
         return false;
     }
 
-    private static boolean isHiddenCell(ProtoNode cell) {
-        byte[] bytes = cell.getPayload();
+    private static boolean isHiddenCard(ProtoNode card) {
+        byte[] bytes = card.getPayload();
         for (byte[] icon : MEMBERS_ONLY_BADGE_ICONS) {
             if (indexOf(bytes, icon) >= 0) {
                 return true;
@@ -481,21 +562,49 @@ public final class ChannelGridReflow {
     }
 
     /**
-     * @return The id of the row, the first number of at least 15 digits in its bytes, or null if it has none.
+     * @return If the bytes start with the identifier of a row of the grid.
+     */
+    private static boolean isRow(byte[] bytes) {
+        final int last = Math.min(bytes.length - ROW_MARKER.length, MAX_IDENTIFIER_OFFSET);
+        for (int index = 0; index <= last; index++) {
+            if (matches(bytes, index, ROW_MARKER)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return The id of the row, the number of at least 15 digits that follows the identifier of the row, or null
+     *         if there is none. The identifier is also mentioned at the start of the element, far from the id, so
+     *         the first mention that is followed by the id counts.
      */
     @Nullable
-    private static String rowId(byte[] bytes) {
+    static String rowKey(byte[] bytes) {
+        for (int index = indexOf(bytes, ROW_IDENTIFIER); index >= 0;
+             index = indexOf(bytes, ROW_IDENTIFIER, index + 1)) {
+            String key = idAfter(bytes, index + ROW_IDENTIFIER.length);
+            if (key != null) {
+                return key;
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static String idAfter(byte[] bytes, int from) {
+        final int end = Math.min(bytes.length, from + ROW_KEY_MAX_DISTANCE);
         int digits = 0;
-        for (int index = 0; index <= bytes.length; index++) {
-            if (index < bytes.length && bytes[index] >= '0' && bytes[index] <= '9') {
+        for (int index = from; index <= end; index++) {
+            if (index < end && bytes[index] >= '0' && bytes[index] <= '9') {
                 digits++;
                 continue;
             }
 
-            if (digits >= ROW_ID_MIN_DIGITS) {
+            if (digits >= ROW_KEY_MIN_DIGITS) {
                 // The tag of the next field can be a digit, so only the first digits are the id.
                 final int start = index - digits;
-                return new String(bytes, start, Math.min(digits, ROW_ID_MAX_DIGITS), StandardCharsets.US_ASCII);
+                return new String(bytes, start, Math.min(digits, ROW_KEY_MAX_DIGITS), StandardCharsets.US_ASCII);
             }
             digits = 0;
         }
@@ -503,17 +612,26 @@ public final class ChannelGridReflow {
     }
 
     static int indexOf(byte[] bytes, byte[] pattern) {
+        return indexOf(bytes, pattern, 0);
+    }
+
+    private static int indexOf(byte[] bytes, byte[] pattern, int from) {
         final int last = bytes.length - pattern.length;
-        for (int index = 0; index <= last; index++) {
-            int offset = 0;
-            while (offset < pattern.length && bytes[index + offset] == pattern[offset]) {
-                offset++;
-            }
-            if (offset == pattern.length) {
+        for (int index = from; index <= last; index++) {
+            if (matches(bytes, index, pattern)) {
                 return index;
             }
         }
         return -1;
+    }
+
+    private static boolean matches(byte[] bytes, int index, byte[] pattern) {
+        for (int offset = 0; offset < pattern.length; offset++) {
+            if (bytes[index + offset] != pattern[offset]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // endregion
@@ -523,11 +641,31 @@ public final class ChannelGridReflow {
         final String key;
         final byte[] original;
         final List<ProtoNode> root;
+        Layout layout;
+        /** The number of the row in its group. */
+        int number;
 
         Row(String key, byte[] original, List<ProtoNode> root) {
             this.key = key;
             this.original = original;
             this.root = root;
+        }
+
+        List<ProtoNode> cells() {
+            return layout.cells;
+        }
+    }
+
+    /** The cards and the number that a row of the page gets. */
+    private static final class NewRow {
+        static final NewRow EMPTY = new NewRow(0, List.of());
+
+        final int number;
+        final List<ProtoNode> cards;
+
+        NewRow(int number, List<ProtoNode> cards) {
+            this.number = number;
+            this.cards = cards;
         }
     }
 
@@ -538,105 +676,17 @@ public final class ChannelGridReflow {
         /** The row with its planned cards, or null if the row keeps its bytes. */
         @Nullable
         final byte[] output;
+        final boolean emptied;
 
-        Plan(byte[] original, @Nullable byte[] output) {
+        Plan(byte[] original, @Nullable byte[] output, boolean emptied) {
             this.originalLength = original.length;
             this.originalHash = Arrays.hashCode(original);
             this.output = output;
+            this.emptied = emptied;
         }
 
         static Plan unchanged() {
-            return new Plan(new byte[0], null);
-        }
-    }
-
-    /**
-     * Reads a collection data source of the app. Its classes are obfuscated, so its methods are found by their
-     * signatures: {@code ArrayList keys()} and {@code StatusOr elementBytes(String key)}, where the result has
-     * the fields {@code hasValue} and {@code value}.
-     */
-    static final class DataSourceReader {
-        private static final Map<Class<?>, DataSourceReader> READERS = new ConcurrentHashMap<>();
-        private static final DataSourceReader NONE = new DataSourceReader(null, null);
-
-        @Nullable
-        private final Method keysMethod;
-        @Nullable
-        private final Method elementMethod;
-
-        private DataSourceReader(@Nullable Method keysMethod, @Nullable Method elementMethod) {
-            this.keysMethod = keysMethod;
-            this.elementMethod = elementMethod;
-        }
-
-        @Nullable
-        @SuppressWarnings("unchecked")
-        static List<String> keysOf(Object dataSource) throws ReflectiveOperationException {
-            DataSourceReader reader = readerOf(dataSource);
-            if (reader.keysMethod == null) {
-                return null;
-            }
-            return (List<String>) reader.keysMethod.invoke(dataSource);
-        }
-
-        @Nullable
-        static byte[] elementOf(Object dataSource, String key) {
-            try {
-                DataSourceReader reader = readerOf(dataSource);
-                if (reader.elementMethod == null) {
-                    return null;
-                }
-
-                Object statusOr = reader.elementMethod.invoke(dataSource, key);
-                if (statusOr == null) {
-                    return null;
-                }
-
-                Class<?> type = statusOr.getClass();
-                Field hasValue = type.getDeclaredField("hasValue");
-                hasValue.setAccessible(true);
-                if (!hasValue.getBoolean(statusOr)) {
-                    return null;
-                }
-
-                Field value = type.getDeclaredField("value");
-                value.setAccessible(true);
-                return value.get(statusOr) instanceof byte[] bytes ? bytes : null;
-            } catch (ReflectiveOperationException | RuntimeException ex) {
-                Logger.printDebug(() -> "Cannot read element " + key + " of the data source", ex);
-                return null;
-            }
-        }
-
-        private static DataSourceReader readerOf(Object dataSource) {
-            return READERS.computeIfAbsent(dataSource.getClass(), DataSourceReader::create);
-        }
-
-        private static DataSourceReader create(Class<?> type) {
-            Method keys = null;
-            Method element = null;
-
-            for (Class<?> current = type; current != null && current != Object.class;
-                 current = current.getSuperclass()) {
-                for (Method method : current.getDeclaredMethods()) {
-                    final Class<?>[] parameters = method.getParameterTypes();
-                    if (keys == null && parameters.length == 0 && method.getReturnType() == ArrayList.class) {
-                        keys = method;
-                    } else if (element == null && parameters.length == 1 && parameters[0] == String.class
-                            && method.getReturnType().getSimpleName().equals("StatusOr")) {
-                        element = method;
-                    }
-                }
-            }
-
-            if (keys == null || element == null) {
-                Logger.printDebug(() -> "Data source " + type.getName() + " has no keys or elements method");
-                return NONE;
-            }
-
-            keys.setAccessible(true);
-            element.setAccessible(true);
-            return new DataSourceReader(keys, element);
+            return new Plan(new byte[0], null, false);
         }
     }
 }

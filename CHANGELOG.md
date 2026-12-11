@@ -1,3 +1,12 @@
+## Unreleased
+
+### Features
+
+* **YouTube – Seekbar:** **Hide Chapters button** and **Hide 'In this video' button** now also work on
+  YouTube 20.05.46 and 21.13.164, where the chapter title and "In this video" next to the timestamp are two
+  separate texts. Each switch hides only its own text, and the other one stays.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+
 ## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
 
 ### Features

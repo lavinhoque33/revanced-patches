@@ -11,19 +11,15 @@
 
 package app.morphe.extension.youtube.patches.player.session;
 
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.ColorFilter;
-import android.graphics.PixelFormat;
-import android.graphics.Rect;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.LocaleList;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -35,8 +31,9 @@ import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.player.MiniplayerPatch;
 
 /**
- * The "Ready to resume" label of the restored session. It is drawn above the floating miniplayer, and the Minimal bars
- * take it in front of the channel name instead, as they have no room above the video.
+ * The "Ready to resume" label of the restored session. It is a view of the window of the app, placed over the
+ * bottom of the floating miniplayer and moved with it, and the Minimal bars say it in front of the channel name
+ * instead, as they have no room above the video.
  */
 public final class RestoredMiniplayerLabel implements ViewTreeObserver.OnPreDrawListener,
         View.OnAttachStateChangeListener {
@@ -47,22 +44,21 @@ public final class RestoredMiniplayerLabel implements ViewTreeObserver.OnPreDraw
     @Nullable
     private static volatile RestoredMiniplayerLabel current;
 
-    private final ViewGroup decor;
+    private final FrameLayout decor;
     private final ViewTreeObserver observer;
     private final int watchPlayerId;
-    private final Rect playerBounds = new Rect();
-    private final LabelDrawable badgeLabel;
+    private final android.graphics.Rect playerBounds = new android.graphics.Rect();
+    private final TextView label;
     @Nullable
     private LocaleList displayLocales;
     private int availableWidth;
-    private int layoutDirection = -1;
     private boolean added;
 
-    private RestoredMiniplayerLabel(ViewGroup decor) {
+    private RestoredMiniplayerLabel(FrameLayout decor) {
         this.decor = decor;
         observer = decor.getViewTreeObserver();
         watchPlayerId = ResourceUtils.getIdIdentifier("watch_player");
-        badgeLabel = new LabelDrawable(createLabel());
+        label = createLabel();
     }
 
     /**
@@ -87,7 +83,7 @@ public final class RestoredMiniplayerLabel implements ViewTreeObserver.OnPreDraw
             View decor = PlaybackSessionPatch.restoredMiniplayerDecor();
             RestoredMiniplayerLabel label = current;
             if (label != null && label.decor != decor) label.stop();
-            if (current != null || !(decor instanceof ViewGroup root) || !root.isAttachedToWindow()) return;
+            if (current != null || !(decor instanceof FrameLayout root) || !root.isAttachedToWindow()) return;
 
             // The bars say it in their subtitle.
             MiniplayerPatch.MiniplayerType type = MiniplayerPatch.getCurrentMiniplayerType();
@@ -117,6 +113,13 @@ public final class RestoredMiniplayerLabel implements ViewTreeObserver.OnPreDraw
         background.setColor(LABEL_BACKGROUND_COLOR);
         background.setCornerRadius(Dim.dp4);
         view.setBackground(background);
+        // Touches go to the miniplayer below.
+        view.setClickable(false);
+        view.setFocusable(false);
+        view.setLayoutParams(new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.LEFT));
+        view.setVisibility(View.INVISIBLE);
 
         return view;
     }
@@ -137,53 +140,39 @@ public final class RestoredMiniplayerLabel implements ViewTreeObserver.OnPreDraw
             }
         }
 
-        int margin = Dim.dp6;
-        int width = playerBounds.width() - 2 * margin;
+        final int margin = Dim.dp6;
+        final int width = playerBounds.width() - 2 * margin;
         if (width <= 0 || playerBounds.height() <= 2 * margin) {
             removeLabel();
             return true;
         }
 
-        TextView label = badgeLabel.label;
         LocaleList locales = player.getResources().getConfiguration().getLocales();
-        int direction = player.getLayoutDirection();
-        if (width != availableWidth || direction != layoutDirection || !locales.equals(displayLocales)) {
-            measureLabel(label, resumeLabel(), direction, width);
-            availableWidth = width;
-            layoutDirection = direction;
+        if (!locales.equals(displayLocales)) {
+            label.setText(resumeLabel());
             displayLocales = locales;
-            badgeLabel.invalidateSelf();
         }
-        placeLabel(badgeLabel, playerBounds, label.getWidth(), label.getHeight(), margin,
-                direction == View.LAYOUT_DIRECTION_RTL);
+        if (width != availableWidth) {
+            label.setMaxWidth(width);
+            availableWidth = width;
+        }
         if (!added) {
-            // The decor overlay stays above video surfaces and has no touch targets.
-            decor.getOverlay().add(badgeLabel);
+            decor.addView(label);
             added = true;
-            Logger.printDebug(() -> "Showing restored miniplayer label at " + badgeLabel.getBounds());
+            Logger.printDebug(() -> "Showing restored miniplayer label over " + playerBounds);
+        }
+
+        // The size is known once the label was laid out, which the next pass does.
+        final int labelWidth = label.getWidth();
+        final int labelHeight = label.getHeight();
+        if (labelWidth > 0) {
+            final boolean rtl = player.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            label.setTranslationX(rtl ? playerBounds.right - margin - labelWidth : playerBounds.left + margin);
+            label.setTranslationY(playerBounds.bottom - margin - labelHeight);
+            label.setVisibility(View.VISIBLE);
         }
 
         return true;
-    }
-
-    private static void measureLabel(TextView label, CharSequence text, int direction, int width) {
-        // The drawable draws this unattached TextView. Android needs layout parameters
-        // when text changes after the first layout, even without a parent.
-        if (label.getLayoutParams() == null) {
-            label.setLayoutParams(new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-        label.setLayoutDirection(direction);
-        label.setText(text, TextView.BufferType.NORMAL);
-        label.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.AT_MOST),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        label.layout(0, 0, label.getMeasuredWidth(), label.getMeasuredHeight());
-    }
-
-    private static void placeLabel(Drawable badge, Rect player, int width, int height, int margin, boolean rtl) {
-        int left = rtl ? player.right - margin - width : player.left + margin;
-        int bottom = player.bottom - margin;
-        badge.setBounds(left, bottom - height, left + width, bottom);
     }
 
     private boolean getPlayerBounds(@Nullable View player) {
@@ -192,9 +181,10 @@ public final class RestoredMiniplayerLabel implements ViewTreeObserver.OnPreDraw
     }
 
     private void removeLabel() {
+        label.setVisibility(View.INVISIBLE);
         if (!added) return;
 
-        decor.getOverlay().remove(badgeLabel);
+        decor.removeView(label);
         added = false;
     }
 
@@ -212,36 +202,5 @@ public final class RestoredMiniplayerLabel implements ViewTreeObserver.OnPreDraw
     @Override
     public void onViewDetachedFromWindow(View view) {
         stop();
-    }
-
-    private static final class LabelDrawable extends Drawable {
-        private final TextView label;
-
-        private LabelDrawable(TextView label) {
-            this.label = label;
-        }
-
-        @Override
-        public void draw(Canvas canvas) {
-            int save = canvas.save();
-            canvas.translate(getBounds().left, getBounds().top);
-            label.draw(canvas);
-            canvas.restoreToCount(save);
-        }
-
-        @Override
-        public void setAlpha(int alpha) {
-            label.setAlpha(alpha / 255f);
-        }
-
-        @Override
-        public void setColorFilter(@Nullable ColorFilter colorFilter) {
-        }
-
-        @SuppressWarnings("deprecation")
-        @Override
-        public int getOpacity() {
-            return PixelFormat.TRANSLUCENT;
-        }
     }
 }

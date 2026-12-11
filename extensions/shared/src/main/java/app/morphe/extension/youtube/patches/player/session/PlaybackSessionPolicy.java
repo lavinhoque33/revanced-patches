@@ -198,8 +198,8 @@ final class PlaybackSessionPolicy {
      * restores nothing leaves the app's own behavior as it is.
      */
     static boolean suppressNativeResume(boolean enabled, boolean startupPending,
-                                        @Nullable PlaybackSessionSnapshot snapshot, @Nullable String account, boolean miniplayerEnabled, boolean ghostActive,
-                                        long now) {
+                                        @Nullable PlaybackSessionSnapshot snapshot, @Nullable String account,
+                                        boolean miniplayerEnabled, boolean ghostActive, long now) {
         return enabled && startupPending && snapshot != null && account != null && account.equals(snapshot.account())
                 && miniplayerEnabled && !ghostActive && !isExpired(snapshot.savedAtMs(), now);
     }
@@ -249,6 +249,8 @@ final class PlaybackSessionPolicy {
 
         final String videoId;
         boolean startedPlaying;
+        /** Whether the video was the one of the player, which it is not until its player response is loaded. */
+        boolean seen;
         private boolean wasMinimized;
         private boolean playRequested;
         private long playDeadline;

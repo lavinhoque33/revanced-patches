@@ -17,30 +17,58 @@ import org.junit.Test;
 public class MinimalTitleTextTest {
     @Test
     public void newTitleIsWritten() {
-        assertTrue(MinimalTitleText.needsWrite("Next video", null, ""));
-        assertTrue(MinimalTitleText.needsWrite("Next video", "Previous video", "Previous video"));
+        assertTrue(MinimalTitleText.needsWrite("Next video", "next", null, null, ""));
+        assertTrue(MinimalTitleText.needsWrite("Next video", "next", "Previous video", "previous", "Previous video"));
     }
 
     @Test
     public void titleThatYouTubeEmptiedAfterItWasWrittenIsWrittenAgain() {
-        assertTrue(MinimalTitleText.needsWrite("Next video", "Next video", ""));
-        assertTrue(MinimalTitleText.needsWrite("Next video", "Next video", null));
+        assertTrue(MinimalTitleText.needsWrite("Next video", "next", "Next video", "next", ""));
+        assertTrue(MinimalTitleText.needsWrite("Next video", "next", "Next video", "next", null));
     }
 
     @Test
     public void titleThatIsShownIsNotWrittenAgain() {
-        assertFalse(MinimalTitleText.needsWrite("Next video", "Next video", "Next video"));
+        assertFalse(MinimalTitleText.needsWrite("Next video", "next", "Next video", "next", "Next video"));
     }
 
     @Test
     public void replacedTitleIsNotFoughtOver() {
         // RestoreOriginalTitlesPatch and DeArrow change what the view shows after it was written.
-        assertFalse(MinimalTitleText.needsWrite("Translated title", "Translated title", "Original title"));
+        assertFalse(MinimalTitleText.needsWrite(
+                "Translated title", "next", "Translated title", "next", "Original title"));
     }
 
     @Test
     public void unknownTitleDoesNotRewriteAnEmptyView() {
-        assertFalse(MinimalTitleText.needsWrite("", "", ""));
+        assertFalse(MinimalTitleText.needsWrite("", "", "", "", ""));
+    }
+
+    @Test
+    public void titleWrittenForTheWrongVideoIsWrittenAgainForTheRightOne() {
+        // The title replacing it is the one of the video it was written for: the video that ended while the
+        // next one started, if it was not known yet.
+        assertTrue(MinimalTitleText.needsWrite("Next video", "next", "Next video", "previous", "Previous video"));
+        assertTrue(MinimalTitleText.needsWrite("Next video", "next", "Next video", null, "Next video"));
+    }
+
+    @Test
+    public void titleStaysWhenOnlyTheVideoBecameUnknown() {
+        assertFalse(MinimalTitleText.needsWrite("Next video", "", "Next video", "next", "Original title"));
+    }
+
+    @Test
+    public void shortOverwritesVideoInformationOfBarVideo() {
+        assertFalse(MinimalTitleText.isVideoInformationOfBarVideo(true, true));
+        // The Short that was closed leaves its information behind, as the video keeps playing in the bar.
+        assertFalse(MinimalTitleText.isVideoInformationOfBarVideo(false, true));
+        // The Shorts player opens before the information of the Short arrives.
+        assertFalse(MinimalTitleText.isVideoInformationOfBarVideo(true, false));
+    }
+
+    @Test
+    public void videoInformationOfRegularVideoIsTaken() {
+        assertTrue(MinimalTitleText.isVideoInformationOfBarVideo(false, false));
     }
 
     @Test

@@ -215,10 +215,11 @@ public final class MinimalMiniplayerPatch {
 
     /**
      * In the event that a short would be opened and overwrites the video and channel
-     * names, these fields will save the name of the currently open video.
+     * names, these fields will save the name and id of the video that plays in the bar.
      */
     private static String previousVideoTitle = "";
     private static String previousChannelTitle = "";
+    private static String previousVideoId = "";
 
     private static boolean listenersInstalled;
     private static boolean playing;
@@ -294,6 +295,12 @@ public final class MinimalMiniplayerPatch {
      */
     @Nullable
     private static String shownTitle;
+
+    /**
+     * The video {@link #shownTitle} was written for.
+     */
+    @Nullable
+    private static String shownVideoId;
 
     /**
      * Injection point.
@@ -1804,9 +1811,12 @@ public final class MinimalMiniplayerPatch {
     }
 
     private static void updateText() {
-        if (!ShortsPlayerState.getCurrent().isOpen()) {
+        if (MinimalTitleText.isVideoInformationOfBarVideo(
+                ShortsPlayerState.getCurrent().isOpen(), VideoInformation.lastVideoIdIsShort())) {
             previousVideoTitle = VideoInformation.getVideoTitle();
             previousChannelTitle = VideoInformation.getChannelName();
+            // The id of the video that is loaded is known before the title, unlike the id of the opened video.
+            previousVideoId = VideoInformation.getStartingOrPlayingVideoId();
         }
 
         TextView titleView = titleView();
@@ -1837,9 +1847,11 @@ public final class MinimalMiniplayerPatch {
     }
 
     private static void showTitle(TextView titleView) {
-        if (MinimalTitleText.needsWrite(previousVideoTitle, shownTitle, titleView.getText())) {
+        if (MinimalTitleText.needsWrite(
+                previousVideoTitle, previousVideoId, shownTitle, shownVideoId, titleView.getText())) {
             shownTitle = previousVideoTitle;
-            setText(titleView, previousVideoTitle);
+            shownVideoId = previousVideoId;
+            RestoreOriginalTitlesPatch.setTitleOfVideo(titleView, previousVideoId, previousVideoTitle);
         }
 
         final int visibility = titleView.getVisibility();
@@ -1852,6 +1864,7 @@ public final class MinimalMiniplayerPatch {
     private static void bindTitleView(@Nullable TextView titleView) {
         titleRef = new WeakReference<>(titleView);
         shownTitle = null;
+        shownVideoId = null;
         if (titleView != null && HIDE_TITLE) {
             titleView.setVisibility(View.GONE);
         }

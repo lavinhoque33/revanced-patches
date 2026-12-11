@@ -21,7 +21,9 @@
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 * **YouTube – Minimal miniplayer:** Keep the title, **Play/Pause** and **Close** shown after switching
   videos, including when the next video starts on its own while the bar is minimized and its title stayed
-  empty. ([#158](https://github.com/lavinhoque33/revanced-patches/issues/158))
+  empty. The title and channel stay those of the video that plays after a Short is closed, and the title
+  of the next video is shown with **Restore original titles** on.
+  ([#158](https://github.com/lavinhoque33/revanced-patches/issues/158))
 * **YouTube – Fullscreen:** **Open videos in fullscreen mode** now has its own option names and a
   description. It opens every video in the chosen fullscreen orientation, however the device is held.
   ([#155](https://github.com/lavinhoque33/revanced-patches/issues/155))

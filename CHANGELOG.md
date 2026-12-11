@@ -37,15 +37,15 @@
   the controls to Pictures/YouTube, or to the app's Pictures folder before Android 10), **Save to Watch later**
   and **Copy link at current time**. **Always repeat** is offered only when the Overlay buttons patch is used.
   ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
-* **YouTube – Captions:** Turn on **Translate captions with the custom provider** in **RVX → Player →
-  Captions** to translate stable and bilingual captions with the **Custom (OpenAI-compatible)** base URL, API key
-  and model you entered in the Voice over translation settings, instead of Google Translate. The captions are
-  translated in small batches and cached. If the custom provider is not set up, you get a message and Google
-  Translate is used. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
-* **YouTube – Captions:** **Caption timing offset** in **RVX → Captions** shows all captions earlier or later, from
-  −2000 to +2000 ms in steps of 100 ms (0 by default). A negative value shows captions earlier, a positive
-  value later. It moves every caption cue, including **Stable caption blocks** and bilingual captions, and
-  keeps working when you seek, pause or change the playback speed. Restart the app after changing it.
+* **YouTube – Captions:** Turn on **Translate captions with the custom provider** in **RVX → Voice Over
+  Translation → Google**, below the custom provider fields, to translate stable and bilingual captions with the
+  **Custom (OpenAI-compatible)** base URL, API key and model entered there, instead of Google Translate. The
+  captions are translated in small batches and cached. If the custom provider is not set up, you get a message
+  and Google Translate is used. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Captions:** **Caption timing offset** in **RVX → Player → Captions** shows all captions earlier or
+  later, from −2000 to +2000 ms in steps of 100 ms (0 by default). A negative value shows captions earlier, a
+  positive value later. It moves every caption cue, including **Stable caption blocks** and bilingual captions,
+  and keeps working when you seek, pause or change the playback speed. Restart the app after changing it.
   ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
 
 ### Bug Fixes

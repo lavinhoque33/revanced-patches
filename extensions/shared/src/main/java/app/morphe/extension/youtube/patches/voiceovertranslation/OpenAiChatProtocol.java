@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-10
  * Modified by lavinhoque33, 2026-12-11
+ * Modified by lavin33, 2026-12-04
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  */
@@ -145,6 +146,20 @@ final class OpenAiChatProtocol {
     }
 
     /**
+     * The connection test request: the same fields as {@link #buildCustomBody}, with one short prompt so that
+     * the answer is a single word and the test costs as few tokens as possible.
+     */
+    static JSONObject buildConnectionTestBody(String model) throws JSONException {
+        JSONObject userMessage = new JSONObject()
+                .put("role", "user")
+                .put("content", "Reply with the single word OK.");
+
+        return new JSONObject()
+                .put("model", model)
+                .put("messages", new JSONArray().put(userMessage));
+    }
+
+    /**
      * Reads {@code choices[0].message.content} from a non-streamed chat completions response.
      *
      * @throws JSONException if the body is not JSON or has no message content, which includes
@@ -212,10 +227,17 @@ final class OpenAiChatProtocol {
         return message.isEmpty() ? "" : ": " + message;
     }
 
-    /** Removes the API key from text that is about to be logged, in case a server echoes it back. */
+    /**
+     * Removes the API key from text that is about to be shown or logged, in case a server echoes it back.
+     * Also removes the key as it is written inside a JSON string, where a server escapes some characters.
+     */
     static String redactKey(String text, String apiKey) {
         if (apiKey.isEmpty()) return text;
-        return text.replace(apiKey, "***");
+
+        String redacted = text.replace(apiKey, "***");
+        String quoted = JSONObject.quote(apiKey);
+        String escaped = quoted.substring(1, quoted.length() - 1);
+        return escaped.equals(apiKey) ? redacted : redacted.replace(escaped, "***");
     }
 
     /**

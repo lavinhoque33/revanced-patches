@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-11
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches.voiceovertranslation;
@@ -145,6 +146,26 @@ public class OpenAiChatProtocolTest {
         assertEquals("Invalid key *** supplied", OpenAiChatProtocol.redactKey("Invalid key sk-123 supplied", "sk-123"));
         assertEquals("unchanged", OpenAiChatProtocol.redactKey("unchanged", ""));
         assertFalse(OpenAiChatProtocol.redactKey("sk-1 sk-1", "sk-1").contains("sk-1"));
+    }
+
+    @Test
+    public void apiKeyIsRemovedFromTextThatEscapesIt() {
+        String key = "ab\"cd\\ef";
+
+        String echoed = "{\"detail\":\"bad key ab\\\"cd\\\\ef\"} and raw " + key;
+
+        assertEquals("{\"detail\":\"bad key ***\"} and raw ***", OpenAiChatProtocol.redactKey(echoed, key));
+    }
+
+    @Test
+    public void connectionTestBodyIsOneShortMessageWithOnlyModelAndMessages() throws Exception {
+        JSONObject body = OpenAiChatProtocol.buildConnectionTestBody("claude-haiku-5-5");
+
+        assertEquals(2, body.length());
+        assertEquals("claude-haiku-5-5", body.getString("model"));
+        assertEquals(1, body.getJSONArray("messages").length());
+        assertEquals("user", body.getJSONArray("messages").getJSONObject(0).getString("role"));
+        assertTrue(body.getJSONArray("messages").getJSONObject(0).getString("content").length() < 50);
     }
 
     @Test

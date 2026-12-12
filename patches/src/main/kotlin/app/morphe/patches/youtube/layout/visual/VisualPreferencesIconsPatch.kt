@@ -13,6 +13,7 @@
  * Modified by lavinhoque33, 2026-12-08.
  * Modified by lavinhoque33, 2026-12-10.
  * Modified by lavinhoque33, 2026-12-11.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -84,6 +85,34 @@ private val SETTINGS_TOOLBAR_ICONS = listOf("revanced_settings_toolbar_arrow_lef
 private const val RVX_SETTINGS_ICON = "revanced_settings_key_icon"
 private const val RVX_SETTINGS_CAIRO_ICON = "revanced_settings_cairo_key_icon"
 
+/** Row of the 48 dp regular and bold icons. The row of the stock-size icons is installed by the shared helper. */
+private const val REGULAR_ICON_LAYOUT = "revanced_preference_regular_icon"
+
+/** Where the app's own settings put the icon and the label: the 24 dp icon starts 18 dp from the row start. */
+private const val ROW_TITLE_INSET_DP = 60
+private const val STOCK_ROW_PADDING_START_DP = 18
+
+internal data class IconRowGeometry(val paddingStartDp: Int, val titleInsetDp: Int, val iconSizeDp: Int)
+
+/** The row of the stock-size icons, which is the reference for the margins of the settings. */
+internal fun stockIconRowGeometry() =
+    IconRowGeometry(STOCK_ROW_PADDING_START_DP, ROW_TITLE_INSET_DP, STOCK_PREFERENCE_ICON_SIZE_DP)
+
+/**
+ * The regular and bold icons come in a 48 dp box with air around the glyph. The box is centered on the stock icon and
+ * the label starts where the stock label does, so the glyph and the label line up with the app's own settings.
+ */
+internal fun regularIconRowGeometry(): IconRowGeometry {
+    val stock = stockIconRowGeometry()
+    val stockIconCenterDp = stock.paddingStartDp + stock.iconSizeDp / 2
+
+    return IconRowGeometry(
+        paddingStartDp = stockIconCenterDp - DEFAULT_PREFERENCE_ICON_SIZE_DP / 2,
+        titleInsetDp = stock.titleInsetDp,
+        iconSizeDp = DEFAULT_PREFERENCE_ICON_SIZE_DP,
+    )
+}
+
 private const val PARENT_KEYS_ARRAY = "revanced_settings_icon_parent_keys"
 private const val ALIASES_ARRAY = "revanced_settings_icon_aliases"
 
@@ -107,7 +136,11 @@ val visualPreferencesIconsPatch = resourcePatch(
         installRvxSettingsIconLayout()
 
         // The row with the size of the icons the app has in its own settings, for the styles that have them.
-        installStockPreferenceIconLayout(paddingStartDp = 18, titleInsetDp = 60)
+        val stock = stockIconRowGeometry()
+        installStockPreferenceIconLayout(paddingStartDp = stock.paddingStartDp, titleInsetDp = stock.titleInsetDp)
+
+        // The row of the regular and bold icons, which has the margins of the app's own settings too.
+        installRegularIconLayout()
 
         addPreference(
             arrayOf(
@@ -118,6 +151,19 @@ val visualPreferencesIconsPatch = resourcePatch(
         )
     }
 
+}
+
+/** The app's own icon view stays, so the icons are drawn at their own 48 dp size. */
+private fun ResourcePatchContext.installRegularIconLayout() {
+    val regular = regularIconRowGeometry()
+
+    installPreferenceIconLayout(
+        layoutName = REGULAR_ICON_LAYOUT,
+        paddingStartDp = regular.paddingStartDp,
+        titleInsetDp = regular.titleInsetDp,
+        iconSizeDp = regular.iconSizeDp,
+        keepAppIconView = true,
+    )
 }
 
 /** Apply after all feature patches and the optional section layout have assembled the final preferences. */
@@ -1244,6 +1290,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_vot_custom_api_key" to "morphe_proxy_auth_password",
     "morphe_vot_custom_base_url" to "sb_api_url",
     "morphe_vot_custom_model" to "revanced_preference_screen_vot_google",
+    "morphe_vot_custom_test" to "sb_toast_on_connection_error",
     "morphe_vot_mymemory_info" to "about_key",
     "morphe_vot_openrouter_api_key" to "morphe_proxy_auth_password",
     "morphe_vot_openrouter_info" to "about_key",

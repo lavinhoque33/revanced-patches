@@ -4,6 +4,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
  * Written by lavinhoque33, 2026-12-11
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches;
@@ -22,7 +23,7 @@ package app.morphe.extension.youtube.patches;
  * little shorter, none is lost, and from {@code 3 * |offset|} on the full offset applies.
  */
 public final class CaptionTimingPolicy {
-    public static final int MIN_OFFSET_MS = -2000;
+    public static final int MIN_OFFSET_MS = -5000;
     public static final int MAX_OFFSET_MS = 2000;
     public static final int OFFSET_STEP_MS = 100;
 

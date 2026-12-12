@@ -1,3 +1,24 @@
+## Unreleased
+
+### Features
+
+* **YouTube – Voice Over Translation:** **Test connection** under **RVX → Voice Over Translation → Google**
+  sends one short request to your custom provider. It shows the model, host, HTTP status, time taken and reply
+  or error. If voice-over uses a different provider, the result tells you which one. The test may use API credits.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Captions:** **Caption timing offset** now lets you show captions up to 5 seconds earlier instead
+  of 2. The full range is −5000 to +2000 ms in steps of 100 ms. Your saved offset stays the same.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+
+### Bug Fixes
+
+* **YouTube – Return YouTube Dislike:** Like and dislike counts no longer appear a second time below the
+  buttons when the counts are already shown together inside the button.
+  ([#164](https://github.com/lavinhoque33/revanced-patches/issues/164))
+* **YouTube – Settings:** Switching between **Regular**, **Bold**, **Bold (stock size)** and **YouTube**
+  no longer shifts the icons and labels sideways in RVX settings.
+  ([#165](https://github.com/lavinhoque33/revanced-patches/issues/165))
+
 ## [1.65.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.64.0...v1.65.0) (2026-12-11)
 
 ### Features

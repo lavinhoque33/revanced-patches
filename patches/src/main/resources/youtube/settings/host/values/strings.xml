@@ -1068,6 +1068,21 @@ Turn off Premium-style queue to use Unlock queue"</string>
     <string name="morphe_vot_custom_model_title">Custom model name</string>
     <string name="morphe_vot_custom_not_configured_message">Select Custom as the translation provider in the voice over translation settings, then enter a valid base URL and a model name there</string>
     <string name="morphe_vot_custom_not_configured_title">Custom provider not configured</string>
+    <string name="morphe_vot_custom_test_dialog_title">Connection test</string>
+    <string name="morphe_vot_custom_test_empty">(empty)</string>
+    <string name="morphe_vot_custom_test_error">Error:</string>
+    <string name="morphe_vot_custom_test_host">Host: %s</string>
+    <string name="morphe_vot_custom_test_model">Model: %s</string>
+    <string name="morphe_vot_custom_test_not_chat_completion">The server answered, but not with a chat completion</string>
+    <string name="morphe_vot_custom_test_provider_note">Voice over translation uses %s, not the custom provider. Select Custom (OpenAI-compatible) as the translation provider to use these settings for it</string>
+    <string name="morphe_vot_custom_test_response">Response:</string>
+    <string name="morphe_vot_custom_test_running">Testing…</string>
+    <string name="morphe_vot_custom_test_status">HTTP status: %s</string>
+    <string name="morphe_vot_custom_test_status_none">HTTP status: none</string>
+    <string name="morphe_vot_custom_test_summary">Sends one small request with the base URL, API key and model above, and shows the model, HTTP status, time and the answer</string>
+    <string name="morphe_vot_custom_test_time">Time: %s ms</string>
+    <string name="morphe_vot_custom_test_title">Test connection</string>
+    <string name="morphe_vot_custom_test_unexpected">The test failed unexpectedly. See the debug log</string>
     <string name="morphe_vot_enabled_title">Voice over translation</string>
     <string name="morphe_vot_export_api_key_warning">"Your settings contain a translation provider API key
 

@@ -29,7 +29,8 @@ public class CaptionTimingPolicyTest {
 
         // A corrupt stored value never moves cues more than the slider allows.
         assertEquals(12_000, CaptionTimingPolicy.shiftStart(10_000, 90_000));
-        assertEquals(8_000, CaptionTimingPolicy.shiftStart(10_000, -90_000));
+        assertEquals(15_000, CaptionTimingPolicy.shiftStart(20_000, -90_000));
+        assertEquals(20_000, CaptionTimingPolicy.toSourceTime(15_000, -90_000));
         assertEquals(8_000, CaptionTimingPolicy.toSourceTime(10_000, 90_000));
     }
 
@@ -48,9 +49,9 @@ public class CaptionTimingPolicyTest {
 
     @Test
     public void negativeOffsetNeverDropsTheFirstCues() {
-        // Cue of 0.8 s to 2.15 s with the largest negative offset: only 0.15 s would be left after cutting at 0.
-        assertEquals(533, CaptionTimingPolicy.shiftStart(800, -2000));
-        assertEquals(1433, CaptionTimingPolicy.shiftEnd(2_150, -2000));
+        // A plain five-second advance would discard this entire cue.
+        assertEquals(533, CaptionTimingPolicy.shiftStart(800, -5_000));
+        assertEquals(1433, CaptionTimingPolicy.shiftEnd(2_150, -5_000));
 
         long[] boundaries = {0, 800, 2_150, 3_000, 4_400, 6_000, 8_300, 9_000, 12_000, 20_000};
         for (int offset = CaptionTimingPolicy.MIN_OFFSET_MS; offset < 0;
@@ -73,6 +74,9 @@ public class CaptionTimingPolicyTest {
     @Test
     public void fullOffsetAppliesAfterTheEasedStart() {
         // 3 * |offset| after the video start the plain shift is reached, so later cues are exact.
+        assertEquals(10_000, CaptionTimingPolicy.shiftStart(15_000, -5_000));
+        assertEquals(15_000, CaptionTimingPolicy.toSourceTime(10_000, -5_000));
+        assertEquals(15_000, CaptionTimingPolicy.shiftEnd(20_000, -5_000));
         assertEquals(6_000 - 2_000, CaptionTimingPolicy.shiftStart(6_000, -2_000));
         assertEquals(20_000 - 2_000, CaptionTimingPolicy.shiftStart(20_000, -2_000));
         assertEquals(1_500 - 500, CaptionTimingPolicy.shiftStart(1_500, -500));
@@ -118,11 +122,11 @@ public class CaptionTimingPolicyTest {
      */
     @Test
     public void scheduleAndSourceClockAgreeAtEveryPositionAfterSeeking() {
-        // A late cue, and a cue of the eased start of a negative offset.
-        long[][] cues = {{20_000, 23_000}, {800, 2_150}};
+        // A late cue, a cue crossing the five-second advance's ramp boundary, and an early cue.
+        long[][] cues = {{20_000, 23_000}, {14_400, 15_600}, {800, 2_150}};
         for (long[] cue : cues) {
             long sourceStart = cue[0], sourceEnd = cue[1];
-            for (int offset : new int[]{-2000, -500, 0, 500, 2000}) {
+            for (int offset : new int[]{-5000, -4100, -2000, -500, 0, 500, 2000}) {
                 long shownFrom = CaptionTimingPolicy.shiftStart(sourceStart, offset);
                 long shownUntil = CaptionTimingPolicy.shiftEnd(sourceEnd, offset);
 

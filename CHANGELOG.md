@@ -1,3 +1,40 @@
+## [1.66.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.65.0...v1.66.0) (2026-12-12)
+
+### Features
+
+* **YouTube – Captions:** When a stable or bilingual caption needs two lines, it now prefers to start the
+  second line at a new sentence. If the sentences do not fit, it looks for a natural pause instead.
+  ([#163](https://github.com/lavinhoque33/revanced-patches/issues/163))
+* **YouTube Music – Navigation bar:** **Full width glass navigation bar** keeps the bar at your chosen width
+  even with three or fewer buttons. Turn it off for a compact bar. The corners now match the glass miniplayer
+  by default. Turn on **Round glass navigation bar** for fully rounded ends. Both glass rims now default to
+  30% brightness. Your saved brightness settings stay the same.
+  ([#160](https://github.com/lavinhoque33/revanced-patches/issues/160))
+* **YouTube – Voice Over Translation:** **Test connection** under **RVX → Voice Over Translation → Google**
+  sends one short request to your custom provider. It shows the model, host, HTTP status, time taken and reply
+  or error. If voice-over uses a different provider, the result tells you which one. The test may use API credits.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Captions:** **Caption timing offset** now lets you show captions up to 5 seconds earlier instead
+  of 2. The full range is −5000 to +2000 ms in steps of 100 ms. Your saved offset stays the same.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Translations:** Added six Japanese strings for notification controls, search and the local
+  queue. Translation by riolove1. ([#161](https://github.com/lavinhoque33/revanced-patches/pull/161))
+* **YouTube – Translations:** Added 93 Turkish strings for Shorts buttons, the hold gesture, watched video
+  filtering, captions, voice-over translation and resuming playback. Translation by BlackDamage-Plugin.
+  ([#166](https://github.com/lavinhoque33/revanced-patches/pull/166))
+
+### Bug Fixes
+
+* **YouTube Music – Navigation bar:** The glass bar highlights the selected tab on startup and when you go
+  back. Touch ripples stay inside the button highlight. In landscape, the bar no longer stretches beyond
+  the floating miniplayer. ([#160](https://github.com/lavinhoque33/revanced-patches/issues/160))
+* **YouTube – Return YouTube Dislike:** Like and dislike counts no longer appear a second time below the
+  buttons when the counts are already shown together inside the button.
+  ([#164](https://github.com/lavinhoque33/revanced-patches/issues/164))
+* **YouTube – Settings:** Switching between **Regular**, **Bold**, **Bold (stock size)** and **YouTube**
+  no longer shifts the icons and labels sideways in RVX settings.
+  ([#165](https://github.com/lavinhoque33/revanced-patches/issues/165))
+
 ## [1.65.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.64.0...v1.65.0) (2026-12-11)
 
 ### Features

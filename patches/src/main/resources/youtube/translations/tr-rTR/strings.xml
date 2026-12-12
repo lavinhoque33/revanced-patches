@@ -69,7 +69,7 @@ Raporlar herkese açıktır ve bir kanal listeye eklenmeden önce incelenir. Kal
     <string name="morphe_caption_block_translation_failed">Bazı altyazı çevirileri kullanılamıyor. Kullanılabilir altyazılar gösteriliyor</string>
     <string name="morphe_caption_blocks_too_large">Her iki altyazı dili bu oynatıcıya sığmıyor. Birincil dil gösteriliyor</string>
     <string name="morphe_caption_custom_provider_not_configured">Özel altyazı çevirisi açık, ancak özel sağlayıcı için geçerli bir taban URL ve model adı gerekiyor. Google Çeviri kullanılıyor</string>
-    <string name="morphe_caption_custom_provider_summary">Altyazıları yukarıdaki özel sağlayıcıyla, Google Çeviri yerine çevir. Bir sonraki videoda geçerli olur. Taban URL ve model adı gerektirir</string>
+    <string name="morphe_caption_custom_provider_summary">Sabit altyazı bloklarını ve iki dilli altyazıları Google Çeviri yerine yukarıdaki özel sağlayıcıyla çevirir. Bir sonraki videoda geçerli olur. Taban URL ve model adı gerektirir</string>
     <string name="morphe_caption_custom_provider_title">Altyazıları özel sağlayıcıyla çevir</string>
     <string name="morphe_caption_scale_summary">Tek ve iki dilli altyazılara uygulanır</string>
     <string name="morphe_caption_scale_title">Altyazı boyutu</string>
@@ -4098,7 +4098,7 @@ Short’un açıklamasını açmak için buna dokunun; Shorts menüsündeki Aç�
     <string name="morphe_hold_gesture_speed_max_title">En yüksek hız</string>
     <string name="morphe_hold_gesture_speed_max_summary">Bir sürüklemenin ulaşabileceği en yüksek hız (en fazla 8)</string>
     <string name="morphe_hold_gesture_lock_title">Hızı kilitlemek için aşağı sürükleyin</string>
-    <string name="morphe_hold_gesture_lock_summary">Dokunup basılı tuttuktan sonra parmağı kaldırdığında hızı korumak için aşağı sürükleyin. Kilidi açmak için rozete dokunun veya yeniden dokunup basılı tutun</string>
+    <string name="morphe_hold_gesture_lock_summary">Parmağınızı kaldırdığınızda hızı korumak için videoya basılı tutup aşağı sürükleyin. Kilidi açmak için rozete dokunun veya tekrar basılı tutun</string>
     <string name="morphe_hold_gesture_lock_badge_always_title">Kilit rozetini her zaman göster</string>
     <string name="morphe_hold_gesture_lock_badge_always_summary">Kilitli hızın rozeti, oynatıcı kontrolleri gizliyken görünür kalır</string>
     <string name="morphe_hold_gesture_unlock_on_video_change_title">Video değiştiğinde kilidi aç</string>

@@ -1,4 +1,4 @@
-## Unreleased
+## [1.66.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.65.0...v1.66.0) (2026-12-12)
 
 ### Features
 
@@ -17,6 +17,11 @@
 * **YouTube – Captions:** **Caption timing offset** now lets you show captions up to 5 seconds earlier instead
   of 2. The full range is −5000 to +2000 ms in steps of 100 ms. Your saved offset stays the same.
   ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Translations:** Added six Japanese strings for notification controls, search and the local
+  queue. Translation by riolove1. ([#161](https://github.com/lavinhoque33/revanced-patches/pull/161))
+* **YouTube – Translations:** Added 93 Turkish strings for Shorts buttons, the hold gesture, watched video
+  filtering, captions, voice-over translation and resuming playback. Translation by BlackDamage-Plugin.
+  ([#166](https://github.com/lavinhoque33/revanced-patches/pull/166))
 
 ### Bug Fixes
 

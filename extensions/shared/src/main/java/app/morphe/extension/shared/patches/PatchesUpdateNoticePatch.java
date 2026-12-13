@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4178
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-12
  */
@@ -29,6 +30,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.utils.Logger;
@@ -123,8 +125,8 @@ public final class PatchesUpdateNoticePatch {
     }
 
     private static JSONObject fetchFeed(String branch) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(FEED_ROOT + branch + "/patches-bundle.json")
-                .openConnection();
+        URL url = new URL(FEED_ROOT + branch + "/patches-bundle.json");
+        HttpURLConnection connection = Requester.openDirectConnection(url);
         try {
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(10000);

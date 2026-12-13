@@ -10,6 +10,17 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Android Auto:** Give the first online request more time when Music is still signing in.
+  Downloaded playlists remain available without waiting for a server response.
+* **YouTube Music – Lyrics:** Fix lookups on devices that use non-Latin digits. Pause lyrics updates while
+  the app is in the background. Tapping the lyrics strip now opens lyrics even when the Lyrics button
+  has scrolled out of view. Keep **Translate only** and **Romanize only** selected across songs with
+  nothing to translate or romanize.
+* **YouTube – Voice-over translation:** Recover after a failed audio request and ignore outdated seek
+  callbacks so they cannot move the translation back to an earlier position.
+* **YouTube and YouTube Music – Network:** Fall back to IPv4 when a network advertises IPv6 but drops
+  connections.
+* **YouTube – Background playback:** Prevent Android 17 from muting playback when leaving the app.
 * **YouTube Music – Up next:** After reconnecting, tapping a downloaded track in the queue plays it
   instead of asking you to download it again.
 * **YouTube Music – Component filters:** Fix a possible crash when filtering items on 9.40 and 9.45.

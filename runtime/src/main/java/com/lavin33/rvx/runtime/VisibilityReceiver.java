@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.util.Log;
 
+import app.morphe.extension.shared.runtime.JamProtocol;
 import app.morphe.extension.shared.runtime.RuntimeProtocol;
 
 /** The stock manifests cannot declare queries for us. Grant access only to protocol metadata. */
@@ -22,6 +23,8 @@ public final class VisibilityReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT < 30) return;
         grant(context, RuntimeProtocol.YOUTUBE);
         grant(context, RuntimeProtocol.MUSIC);
+        // Jam Layer binds back to its paired client, including after a reboot.
+        grant(context, JamProtocol.LAYER);
     }
 
     private static void grant(Context context, String pkg) {

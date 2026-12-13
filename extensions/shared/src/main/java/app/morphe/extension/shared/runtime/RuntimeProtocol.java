@@ -38,7 +38,8 @@ public final class RuntimeProtocol {
     // Pin the current signer, including Google's distinct APK v3.1 signers on Android 13+.
     @SuppressWarnings("deprecation")
     public static boolean trusted(Context context, String packageName) {
-        if (!PACKAGE.equals(packageName) && !YOUTUBE.equals(packageName) && !MUSIC.equals(packageName)) return false;
+        if (!PACKAGE.equals(packageName) && !YOUTUBE.equals(packageName) && !MUSIC.equals(packageName)
+                && !JamProtocol.LAYER.equals(packageName)) return false;
         try {
             PackageManager pm = context.getPackageManager();
             PackageInfo info = pm.getPackageInfo(packageName, Build.VERSION.SDK_INT >= 28
@@ -55,6 +56,8 @@ public final class RuntimeProtocol {
             }
             String signer = hex.toString();
             switch (packageName) {
+                case JamProtocol.LAYER:
+                    return signer.equals("46f5e42763b17777fb527b1477ae88b3649ec6c14674d232477e70d6e7e91940");
                 case PACKAGE:
                     return signer.equals("815ca9f9f250b9356a38c4e161643b9d1731a0970aadc1ea6577796c5a887147");
                 case YOUTUBE:

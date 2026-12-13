@@ -105,7 +105,7 @@ private val jamResources = resourcePatch {
 val jamQueueSharingPatch = bytecodePatch(
     name = "Jam queue sharing",
     description = "Shares the host queue and playback controls through an authenticated Jam bridge. "
-            + "Root installation is not supported."
+            + "Mounted Music requires the experimental RVX Runtime and official Jam Layer."
 ) {
     dependsOn(
         sharedExtensionPatch,

@@ -13,13 +13,16 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 tools="$ANDROID_HOME/build-tools/36.0.0"
 android="$ANDROID_HOME/platforms/android-35/android.jar"
 source_root="$root/runtime/src/main"
-protocol="$root/extensions/shared/src/main/java/app/morphe/extension/shared/runtime/RuntimeProtocol.java"
+extension="$root/extensions/shared/src/main/java/app/morphe/extension"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/classes"
 
-javac --release 8 -encoding UTF-8 -classpath "$android" -d "$work/classes" \
-    "$protocol" "$source_root"/java/com/lavin33/rvx/runtime/*.java
+javac --release 17 -encoding UTF-8 -classpath "$android" -d "$work/classes" \
+    "$extension"/shared/runtime/{RuntimeProtocol,JamProtocol}.java \
+    "$extension"/music/patches/jam/ipc/{IJamBridge,IJamCompanion,Trust,BridgeProtocol}.java \
+    "$source_root"/java/com/lavin33/rvx/runtime/*.java \
+    "$source_root"/java/app/morphe/extension/music/patches/jam/JamBridgeService.java
 jar cf "$work/runtime.jar" -C "$work/classes" .
 "$tools/d8" --release --min-api 26 --lib "$android" --output "$work" "$work/runtime.jar"
 "$tools/aapt2" link -I "$android" --manifest "$source_root/AndroidManifest.xml" \

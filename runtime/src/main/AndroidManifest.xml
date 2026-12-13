@@ -7,14 +7,24 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.lavin33.rvx.runtime"
-    android:versionCode="1"
-    android:versionName="0.1.0-prototype">
+    android:versionCode="2"
+    android:versionName="0.2.0-prototype">
     <queries>
         <package android:name="com.google.android.youtube" />
         <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="app.morphe.jam.companion" />
     </queries>
 
     <application android:allowBackup="false">
+        <activity
+            android:name=".JamActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <service android:name=".JamRelayService" android:exported="true" />
+        <service
+            android:name="app.morphe.extension.music.patches.jam.JamBridgeService"
+            android:exported="true" />
         <service
             android:name="com.lavin33.rvx.runtime.RuntimeService"
             android:exported="true" />

@@ -56,7 +56,7 @@ private const val ENUM = "Ljava/lang/Enum;"
  * The seekbar and the player controller are obfuscated differently in every app version. Each one of these was
  * traced to the shapes the fingerprints below look for, so the setting is offered on these versions only.
  */
-private val SMOOTH_SEEKBAR_VERSIONS = setOf("20.05.46", "21.13.164", "21.39.525", "21.45.90")
+private val SMOOTH_SEEKBAR_VERSIONS = setOf("20.05.46", "21.13.164", "21.39.525", "21.45.90", "21.49.128")
 
 /**
  * The seek sources the extension starts a transition for. Their constant names are kept in the seek source enum.

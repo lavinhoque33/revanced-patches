@@ -1,5 +1,13 @@
 ## Unreleased
 
+### Features
+
+* **Experimental app versions:** Add YouTube 21.49.128 and YouTube Music 9.50.51. The recommended
+  versions remain YouTube 21.39.525 and YouTube Music 9.40.51.
+  On Music 9.50.51, the thick seekbar and seekbar position options are unavailable.
+* **YouTube – Custom branding:** On 21.49.128, choose Fur, Watercolor, Classic or Retro TV under
+  **App icon** when patching. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+
 ### Bug Fixes
 
 * **YouTube – Seekbar:** **Smooth seekbar** now also moves the Shorts progress bar between its once-a-second

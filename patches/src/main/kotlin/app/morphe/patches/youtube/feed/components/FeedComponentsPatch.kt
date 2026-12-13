@@ -158,6 +158,7 @@ private class StyleFields(val props: String, val propsType: String, val style: S
 private val SUBSCRIPTIONS_RAIL_STYLE_FIELDS = mapOf(
     "21.39.525" to StyleFields("n", "Lhco;", "d", "Lhcm;"),
     "21.45.90" to StyleFields("m", "Lhgm;", "d", "Lhgk;"),
+    "21.49.128" to StyleFields("n", "Lhdx;", "d", "Lhdv;"),
 )
 
 /**
@@ -193,7 +194,9 @@ private class ListCapPlan(
 context(context: BytecodePatchContext)
 private fun narrowSubscriptionsRail() {
     val styleFields = SUBSCRIPTIONS_RAIL_STYLE_FIELDS[context.packageMetadata.versionName]
-        ?: return skipSubscriptionsRail("Only YouTube 21.39.525 and 21.45.90 can limit the list of channels.")
+        ?: return skipSubscriptionsRail(
+            "Only YouTube 21.39.525, 21.45.90 and 21.49.128 can limit the list of channels."
+        )
 
     if (!hasResourceId(ResourceType.DIMEN, "parent_view_width_in_wide_mode")) {
         return skipSubscriptionsRail("The app has no rail width for the wide layout.")

@@ -1,13 +1,14 @@
 ## Unreleased
 
-### Experimental
+### Features
 
-* **Music – Jam:** On mounted Music, pair the official Jam Layer app through RVX Runtime 0.2 or newer.
-  The approval dialog names the runtime. Non-root installations still pair directly with Jam Layer.
-
-* **Root modules:** YouTube and Music can connect to a shared RVX Runtime. The prototype lets an authorized
-  shell set YouTube's video delay during playback or queue a change for its next launch. It does not require
-  MicroG or change the installed apps' Google accounts.
+* **Root:** YouTube and Music can share [RVX Runtime](https://github.com/lavinhoque33/revanced-patches/tree/runtime).
+  If you mount apps with a Manager, flash the optional runtime module once and reboot. Check its status
+  in RVX settings. Both apps still work without it.
+* **Music – Jam:** Pair the official Jam Layer app through RVX Runtime on root. The approval dialog names
+  the runtime. Non-root installations still pair directly with Jam Layer.
+* **YouTube – Video delay:** Allow a trusted automation app to adjust video delay on root, even when YouTube
+  is closed. Access is off by default and can be revoked in RVX Runtime settings.
 
 ## [1.68.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.67.0...v1.68.0) (2026-12-13)
 

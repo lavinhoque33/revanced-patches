@@ -39,6 +39,7 @@ import android.widget.TextView;
 import app.morphe.extension.music.settings.Settings;
 import app.morphe.extension.shared.patches.PatchStatus;
 import app.morphe.extension.shared.runtime.JamProtocol;
+import app.morphe.extension.shared.runtime.RuntimeClient;
 import app.morphe.extension.shared.runtime.RuntimeProtocol;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
@@ -136,7 +137,15 @@ public final class JamUI {
     }
 
     private static boolean trustedRuntime(Context c) {
-        return RuntimeProtocol.trusted(c, RuntimeProtocol.PACKAGE);
+        return RuntimeClient.supportsJam() && RuntimeProtocol.trusted(c, RuntimeProtocol.PACKAGE);
+    }
+
+    /** Negotiation can finish after the player starts, or after a runtime upgrade. */
+    public static void runtimeReady(Context context) {
+        if (!ENABLED || !usesRuntime(context)) return;
+        Utils.runOnMainThread(() -> {
+            if (application != null && !capability(application).isEmpty()) bind(application);
+        });
     }
 
     static String companionPackage(Context c) {
@@ -214,6 +223,10 @@ public final class JamUI {
             c = ((ContextWrapper) c).getBaseContext();
         }
         return Utils.getActivity();
+    }
+
+    public static boolean isPatchIncluded() {
+        return false; // Modified during patching.
     }
 
     public static boolean enabled() {
@@ -337,6 +350,7 @@ public final class JamUI {
         Context app = c.getApplicationContext();
         boolean root = usesRuntime(app);
         if (root && !trustedRuntime(app)) {
+            RuntimeClient.refresh(app);
             publish(JamBridgeService.error(str(RUNTIME_UNAVAILABLE)));
             return;
         }
@@ -388,7 +402,8 @@ public final class JamUI {
             Utils.runOnBackgroundThread(() -> {
                 boolean registered;
                 try {
-                    if (!trustedRuntime(app)) throw new SecurityException();
+                    // Android may reconnect this binding before the general capability handshake completes.
+                    if (!RuntimeProtocol.trusted(app, RuntimeProtocol.PACKAGE)) throw new SecurityException();
                     registered = JamProtocol.register(binder, runtimeCap, JamBridgeService.runtimeBridge(app));
                 } catch (Exception e) {
                     main.post(() -> {

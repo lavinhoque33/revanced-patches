@@ -6,7 +6,7 @@
 set -euo pipefail
 
 : "${ANDROID_HOME:?Set ANDROID_HOME}"
-: "${RVX_RUNTIME_KEYSTORE:?Set the prototype keystore path}"
+: "${RVX_RUNTIME_KEYSTORE:?Set the offline RVX Runtime keystore path}"
 : "${RVX_RUNTIME_PASS_FILE:?Set the keystore password file path}"
 out=$(realpath -m "${1:?Supply an output APK path}")
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -27,11 +27,13 @@ jar cf "$work/runtime.jar" -C "$work/classes" .
 "$tools/d8" --release --min-api 26 --lib "$android" --output "$work" "$work/runtime.jar"
 "$tools/aapt2" link -I "$android" --manifest "$source_root/AndroidManifest.xml" \
     --min-sdk-version 26 --target-sdk-version 35 -o "$work/raw.apk"
-zip -qj "$work/raw.apk" "$work/classes.dex"
+zip -qj "$work/raw.apk" "$work/classes.dex" "$root/NOTICE" "$root/LICENSE" "$root/LICENSE-Reseam"
 "$tools/zipalign" -f 4 "$work/raw.apk" "$work/aligned.apk"
 "$tools/apksigner" sign --ks "$RVX_RUNTIME_KEYSTORE" --ks-pass "file:$RVX_RUNTIME_PASS_FILE" \
     --out "$work/signed.apk" "$work/aligned.apk"
-"$tools/apksigner" verify --print-certs "$work/signed.apk" |
-    grep -Fx 'Signer #1 certificate SHA-256 digest: 815ca9f9f250b9356a38c4e161643b9d1731a0970aadc1ea6577796c5a887147'
+certificate=e3f986bce143df860c272abf137a0dbcf70e11064efbb8189f35537d8543eb68
+signers=$("$tools/apksigner" verify --print-certs "$work/signed.apk" |
+    sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: //p')
+[[ $signers == "$certificate" ]] || { echo "Wrong RVX Runtime signing certificate" >&2; exit 1; }
 mv "$work/signed.apk" "$out"
 sha256sum "$out"

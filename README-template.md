@@ -48,6 +48,14 @@ source, then repatch and reinstall your app. Refreshing a source alone does not 
 For a local import in Morphe Manager, open **Sources → + → Select patch source files** and choose the `.mpp`.
 Local sources must be updated manually.
 
+### Optional runtime for root installations
+
+If your Manager mounts YouTube or Music, you can keep your patch selection and flash the
+[RVX Runtime module](https://github.com/lavinhoque33/revanced-patches/tree/runtime) once in Magisk or KernelSU.
+Reboot and check **RVX Runtime** in RVX settings. One installation covers both apps. Skip this if your root
+module already includes the runtime. It enables Jam with the official Jam Layer app in Music and optional
+video delay automation in YouTube. Non-root installations do not need it.
+
 <!--
 Fork release maintenance: attach patches-<version>.mpp before publishing vX.Y.Z (stable) or vX.Y.Z-dev.N (prerelease).
 Sync Manager feeds runs on publication and checks again every 30 minutes. It mirrors GitHub Latest to main/rvx-latest

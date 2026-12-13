@@ -7,15 +7,21 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.lavin33.rvx.runtime"
-    android:versionCode="2"
-    android:versionName="0.2.0-prototype">
+    android:versionCode="10000"
+    android:versionName="1.0.0">
     <queries>
         <package android:name="com.google.android.youtube" />
         <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="app.morphe.jam.companion" />
     </queries>
 
-    <application android:allowBackup="false">
+    <application android:allowBackup="false" android:label="RVX Runtime">
+        <activity
+            android:name=".AutomationActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.Dialog.NoActionBar" />
+        <receiver android:name=".AutomationReceiver" android:exported="true" />
         <activity
             android:name=".JamActivity"
             android:exported="true"

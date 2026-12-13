@@ -10,6 +10,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.os.Binder;
 import android.os.IBinder;
 import android.os.Parcel;
 import android.os.RemoteException;
@@ -23,8 +24,14 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 28)
 public class RuntimeProtocolTest {
+    private static final int REGISTER = IBinder.FIRST_CALL_TRANSACTION;
+    private static final int REGISTER_CAPABILITIES = REGISTER + 3;
+    private static final int ALL_CAPABILITIES = RuntimeProtocol.JAM | RuntimeProtocol.VIDEO_DELAY;
+
     private int applied;
     private IBinder connected;
+    private int registeredCapabilities;
+    private int availableCapabilities = ALL_CAPABILITIES;
     private final RuntimeProtocol.Callback callback = new RuntimeProtocol.Callback() {
         @Override protected boolean ping() { return true; }
 
@@ -34,8 +41,11 @@ public class RuntimeProtocolTest {
         }
     };
     private final RuntimeProtocol.Endpoint endpoint = new RuntimeProtocol.Endpoint() {
-        @Override protected boolean register(String pkg, IBinder peer) {
+        @Override protected int capabilities() { return availableCapabilities; }
+
+        @Override protected boolean register(String pkg, IBinder peer, int capabilities) {
             connected = peer;
+            registeredCapabilities = capabilities;
             return true;
         }
     };
@@ -48,6 +58,85 @@ public class RuntimeProtocolTest {
         assertTrue(RuntimeProtocol.ping(connected));
         assertFalse(RuntimeProtocol.delay(connected, -125));
         assertEquals(-125, applied);
+    }
+
+    @Test
+    public void registrationGrantsOnlyFeaturesForTheCallingApp() throws RemoteException {
+        assertEquals(RuntimeProtocol.JAM, rawRegistration(RuntimeProtocol.MUSIC, ALL_CAPABILITIES));
+        assertEquals(RuntimeProtocol.JAM, registeredCapabilities);
+        assertEquals(RuntimeProtocol.VIDEO_DELAY, rawRegistration(RuntimeProtocol.YOUTUBE, ALL_CAPABILITIES));
+        assertEquals(RuntimeProtocol.VIDEO_DELAY, registeredCapabilities);
+    }
+
+    @Test
+    public void connectionWithoutCommonFeaturesDoesNotClaimAvailability() throws RemoteException {
+        assertEquals(0, RuntimeProtocol.negotiate(endpoint, RuntimeProtocol.MUSIC, callback, 0));
+        assertEquals(0, registeredCapabilities);
+
+        availableCapabilities = RuntimeProtocol.JAM;
+        assertEquals(0, RuntimeProtocol.negotiate(endpoint, RuntimeProtocol.YOUTUBE, callback, ALL_CAPABILITIES));
+        assertEquals(0, registeredCapabilities);
+    }
+
+    @Test
+    public void explicitlyRejectedOrMalformedNegotiationNeverFallsBack() throws RemoteException {
+        for (int invalidReply : new int[]{
+                RuntimeProtocol.REGISTRATION_REJECTED, RuntimeProtocol.VIDEO_DELAY, -2
+        }) {
+            Binder endpointWithInvalidMask = new Binder() {
+                @Override
+                protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+                    if (code == REGISTER) throw new AssertionError("Invalid negotiation must not use v1 fallback");
+
+                    reply.writeNoException();
+                    reply.writeInt(invalidReply);
+                    return true;
+                }
+            };
+            int accepted = RuntimeProtocol.negotiate(
+                    endpointWithInvalidMask, RuntimeProtocol.MUSIC, callback, ALL_CAPABILITIES);
+            assertEquals(RuntimeProtocol.REGISTRATION_REJECTED, accepted);
+        }
+    }
+
+    @Test
+    public void negotiationCanRegisterWithLegacyEndpointWithoutExpandingLocalCapabilities() throws RemoteException {
+        Binder legacy = new Binder() {
+            @Override
+            protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
+                if (code != REGISTER) return false;
+
+                data.enforceInterface(RuntimeProtocol.PACKAGE + ".IEndpoint");
+                assertEquals(1, data.readInt());
+                assertEquals(RuntimeProtocol.YOUTUBE, data.readString());
+                assertEquals(callback, data.readStrongBinder());
+                assertEquals(0, data.dataAvail());
+                reply.writeNoException();
+                reply.writeInt(1);
+                return true;
+            }
+        };
+        assertEquals(RuntimeProtocol.VIDEO_DELAY,
+                RuntimeProtocol.negotiate(legacy, RuntimeProtocol.YOUTUBE, callback, ALL_CAPABILITIES));
+        assertEquals(0, RuntimeProtocol.negotiate(legacy, RuntimeProtocol.YOUTUBE, callback, 0));
+    }
+
+    private int rawRegistration(String pkg, int offered) throws RemoteException {
+        Parcel request = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            request.writeInterfaceToken(RuntimeProtocol.PACKAGE + ".IEndpoint");
+            request.writeInt(RuntimeProtocol.VERSION);
+            request.writeString(pkg);
+            request.writeStrongBinder(callback);
+            request.writeInt(offered);
+            assertTrue(endpoint.transact(REGISTER_CAPABILITIES, request, reply, 0));
+            reply.readException();
+            return reply.readInt();
+        } finally {
+            reply.recycle();
+            request.recycle();
+        }
     }
 
     @Test

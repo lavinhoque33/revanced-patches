@@ -26,24 +26,39 @@ public final class RuntimeProtocol {
     public static final String YOUTUBE = "com.google.android.youtube";
     public static final String MUSIC = "com.google.android.apps.youtube.music";
     public static final int VERSION = 1;
+    public static final int JAM = 1;
+    public static final int VIDEO_DELAY = 1 << 1;
+    public static final int REGISTRATION_REJECTED = -1;
 
     private static final String ENDPOINT = PACKAGE + ".IEndpoint";
     private static final String CALLBACK = PACKAGE + ".ICallback";
     private static final int REGISTER = IBinder.FIRST_CALL_TRANSACTION;
     private static final int PING = REGISTER + 1;
     private static final int DELAY = REGISTER + 2;
+    private static final int REGISTER_CAPABILITIES = REGISTER + 3;
+    private static final int NOT_IMPLEMENTED = -2;
 
     private RuntimeProtocol() {}
 
+    @SuppressWarnings("deprecation")
+    static PackageInfo signedPackageInfo(Context context, String packageName)
+            throws PackageManager.NameNotFoundException {
+        return context.getPackageManager().getPackageInfo(packageName, Build.VERSION.SDK_INT >= 28
+                ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES);
+    }
+
+    public static boolean trusted(Context context, String packageName) {
+        try {
+            return trusted(signedPackageInfo(context, packageName), packageName);
+        } catch (PackageManager.NameNotFoundException | SecurityException e) {
+            return false;
+        }
+    }
+
     // Pin the current signer, including Google's distinct APK v3.1 signers on Android 13+.
     @SuppressWarnings("deprecation")
-    public static boolean trusted(Context context, String packageName) {
-        if (!PACKAGE.equals(packageName) && !YOUTUBE.equals(packageName) && !MUSIC.equals(packageName)
-                && !JamProtocol.LAYER.equals(packageName)) return false;
+    static boolean trusted(PackageInfo info, String packageName) {
         try {
-            PackageManager pm = context.getPackageManager();
-            PackageInfo info = pm.getPackageInfo(packageName, Build.VERSION.SDK_INT >= 28
-                    ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES);
             if (info.sharedUserId != null || !packageName.equals(info.packageName)) return false;
             Signature[] signatures = Build.VERSION.SDK_INT >= 28
                     ? (info.signingInfo == null ? null : info.signingInfo.getApkContentsSigners()) : info.signatures;
@@ -59,7 +74,7 @@ public final class RuntimeProtocol {
                 case JamProtocol.LAYER:
                     return signer.equals("46f5e42763b17777fb527b1477ae88b3649ec6c14674d232477e70d6e7e91940");
                 case PACKAGE:
-                    return signer.equals("815ca9f9f250b9356a38c4e161643b9d1731a0970aadc1ea6577796c5a887147");
+                    return signer.equals("e3f986bce143df860c272abf137a0dbcf70e11064efbb8189f35537d8543eb68");
                 case YOUTUBE:
                     return signer.equals("5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6")
                             || signer.equals("3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a");
@@ -69,8 +84,6 @@ public final class RuntimeProtocol {
                 default:
                     return false;
             }
-        } catch (PackageManager.NameNotFoundException | SecurityException e) {
-            return false;
         } catch (NoSuchAlgorithmException e) {
             throw new AssertionError(e);
         }
@@ -89,21 +102,39 @@ public final class RuntimeProtocol {
         }
     }
 
+    public static int appCapabilities(String pkg) {
+        if (MUSIC.equals(pkg)) return JAM;
+        if (YOUTUBE.equals(pkg)) return VIDEO_DELAY;
+        return 0;
+    }
+
     public abstract static class Endpoint extends Binder {
-        protected abstract boolean register(String pkg, IBinder callback);
+        /** Reports the capabilities this endpoint actually implements. */
+        protected abstract int capabilities();
+
+        protected abstract boolean register(String pkg, IBinder callback, int capabilities);
 
         @Override
         protected final boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
-            if (code != REGISTER) return super.onTransact(code, data, reply, flags);
+            if (code != REGISTER && code != REGISTER_CAPABILITIES) return super.onTransact(code, data, reply, flags);
             if (reply == null || (flags & FLAG_ONEWAY) != 0 || data.dataSize() > 1024) return false;
+
             data.enforceInterface(ENDPOINT);
             if (data.readInt() != VERSION) return false;
+
             String pkg = data.readString();
             IBinder callback = data.readStrongBinder();
-            boolean ok = data.dataAvail() == 0 && callback != null && (YOUTUBE.equals(pkg) || MUSIC.equals(pkg))
-                    && register(pkg, callback);
+            int expectedBytes = code == REGISTER_CAPABILITIES ? Integer.BYTES : 0;
+            int accepted = REGISTRATION_REJECTED;
+            int validForApp = appCapabilities(pkg);
+            if (data.dataAvail() == expectedBytes && callback != null && validForApp != 0) {
+                int offered = code == REGISTER_CAPABILITIES ? data.readInt() : validForApp;
+                int agreed = offered & validForApp & capabilities();
+                if (register(pkg, callback, agreed)) accepted = agreed;
+            }
+
             reply.writeNoException();
-            reply.writeInt(ok ? 1 : 0);
+            reply.writeInt(code == REGISTER ? (accepted == REGISTRATION_REJECTED ? 0 : 1) : accepted);
             return true;
         }
     }
@@ -127,32 +158,64 @@ public final class RuntimeProtocol {
     }
 
     public static boolean register(IBinder endpoint, String pkg, IBinder callback) throws RemoteException {
-        return send(endpoint, REGISTER, pkg, callback, 0);
+        return sendRegistration(endpoint, REGISTER, pkg, callback, 0) == 1;
     }
 
-    public static boolean ping(IBinder callback) throws RemoteException {
-        return send(callback, PING, null, null, 0);
+    /** Returns the agreed mask, or {@link #REGISTRATION_REJECTED}. A zero mask is a valid connection. */
+    public static int negotiate(IBinder endpoint, String pkg, IBinder callback, int offered) throws RemoteException {
+        int allowed = offered & appCapabilities(pkg);
+        int accepted = sendRegistration(endpoint, REGISTER_CAPABILITIES, pkg, callback, allowed);
+        if (accepted != NOT_IMPLEMENTED) {
+            // Never silently downgrade when a peer explicitly refuses or sends a malformed mask.
+            return (accepted & ~allowed) == 0 ? accepted : REGISTRATION_REJECTED;
+        }
+
+        // A v1 endpoint predating this transaction implements its app's original capability.
+        return register(endpoint, pkg, callback) ? allowed : REGISTRATION_REJECTED;
     }
 
-    public static boolean delay(IBinder callback, int millis) throws RemoteException {
-        return send(callback, DELAY, null, null, millis);
-    }
-
-    private static boolean send(IBinder peer, int code, String pkg, IBinder callback, int millis) throws RemoteException {
+    private static int sendRegistration(IBinder endpoint, int code, String pkg, IBinder callback, int offered)
+            throws RemoteException {
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
         try {
-            data.writeInterfaceToken(code == REGISTER ? ENDPOINT : CALLBACK);
+            data.writeInterfaceToken(ENDPOINT);
             data.writeInt(VERSION);
-            if (code == REGISTER) {
-                data.writeString(pkg);
-                data.writeStrongBinder(callback);
-            } else if (code == DELAY) {
-                data.writeInt(millis);
-            }
-            if (!peer.transact(code, data, reply, 0)) return false;
+            data.writeString(pkg);
+            data.writeStrongBinder(callback);
+            if (code == REGISTER_CAPABILITIES) data.writeInt(offered);
+
+            if (!endpoint.transact(code, data, reply, 0)) return NOT_IMPLEMENTED;
+
             reply.readException();
-            return reply.readInt() == 1;
+            if (reply.dataAvail() != Integer.BYTES) return REGISTRATION_REJECTED;
+            return Math.max(REGISTRATION_REJECTED, reply.readInt());
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+
+    public static boolean ping(IBinder callback) throws RemoteException {
+        return sendCallback(callback, PING, 0);
+    }
+
+    public static boolean delay(IBinder callback, int millis) throws RemoteException {
+        return sendCallback(callback, DELAY, millis);
+    }
+
+    private static boolean sendCallback(IBinder peer, int code, int millis) throws RemoteException {
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken(CALLBACK);
+            data.writeInt(VERSION);
+            if (code == DELAY) data.writeInt(millis);
+
+            if (!peer.transact(code, data, reply, 0)) return false;
+
+            reply.readException();
+            return reply.dataAvail() == Integer.BYTES && reply.readInt() == 1;
         } finally {
             reply.recycle();
             data.recycle();

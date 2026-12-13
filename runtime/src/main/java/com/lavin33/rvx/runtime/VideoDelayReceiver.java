@@ -16,16 +16,19 @@ import android.util.Log;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.function.Predicate;
 
 /** Explicit, DUMP-protected shell automation entry point. */
 public final class VideoDelayReceiver extends BroadcastReceiver {
-    private static final String ACTION_SET_VIDEO_DELAY = "app.morphe.extension.youtube.SET_VIDEO_DELAY";
-    private static final String EXTRA_DELAY_MS = "delay_ms";
-    private static final Executor STORAGE = Executors.newSingleThreadExecutor();
+    static final String ACTION_SET_VIDEO_DELAY = "app.morphe.extension.youtube.SET_VIDEO_DELAY";
+    static final String EXTRA_DELAY_MS = "delay_ms";
+
+    // Serialize authorization and pending writes with token rotation and revocation.
+    static final Executor STORAGE = Executors.newSingleThreadExecutor();
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (intent.getComponent() == null || !ACTION_SET_VIDEO_DELAY.equals(intent.getAction())) return;
+        if (!isDelayBroadcast(intent)) return;
 
         final int millis;
         try {
@@ -35,11 +38,18 @@ public final class VideoDelayReceiver extends BroadcastReceiver {
             return;
         }
 
+        enqueueDelay(context, goAsync(), millis, application -> true);
+    }
+
+    static boolean isDelayBroadcast(Intent intent) {
+        return intent.getComponent() != null && ACTION_SET_VIDEO_DELAY.equals(intent.getAction());
+    }
+
+    static void enqueueDelay(Context context, PendingResult result, int millis, Predicate<Context> authorized) {
         Context application = context.getApplicationContext();
-        PendingResult result = goAsync();
         STORAGE.execute(() -> {
             try {
-                if (PendingVideoDelay.get(application).replace(millis)) {
+                if (authorized.test(application) && PendingVideoDelay.get(application).replace(millis)) {
                     RuntimeService.deliverPendingVideoDelay();
                 }
             } finally {
@@ -49,7 +59,7 @@ public final class VideoDelayReceiver extends BroadcastReceiver {
     }
 
     @SuppressWarnings("deprecation") // Bundle.get distinguishes the supported extra types with one lookup.
-    private static int parseDelay(Bundle extras) {
+    static int parseDelay(Bundle extras) {
         Object value = extras == null ? null : extras.get(EXTRA_DELAY_MS);
         if (value instanceof Integer) return (Integer) value;
         if (value instanceof String) return Integer.parseInt(((String) value).trim());

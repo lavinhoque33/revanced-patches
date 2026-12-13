@@ -31,8 +31,9 @@ public final class ProtocolProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
         if (!VERSION_URI.equals(uri)) throw new IllegalArgumentException("Unknown protocol URI");
-        MatrixCursor result = new MatrixCursor(new String[]{"version"}, 1);
-        result.addRow(new Object[]{RuntimeProtocol.VERSION});
+        // Keep the v1 version column first for existing consumers of the visibility grant.
+        MatrixCursor result = new MatrixCursor(new String[]{"version", "capabilities"}, 1);
+        result.addRow(new Object[]{RuntimeProtocol.VERSION, RuntimeService.CAPABILITIES});
         return result;
     }
 

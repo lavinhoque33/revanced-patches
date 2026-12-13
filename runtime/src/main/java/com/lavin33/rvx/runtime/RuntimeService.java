@@ -9,6 +9,7 @@ package com.lavin33.rvx.runtime;
 
 import android.app.Service;
 import android.content.Intent;
+import android.os.Binder;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
@@ -19,6 +20,7 @@ import app.morphe.extension.shared.runtime.RuntimeProtocol;
 
 public final class RuntimeService extends Service {
     static final String TAG = "RVXRuntime";
+    static final int CAPABILITIES = RuntimeProtocol.JAM | RuntimeProtocol.VIDEO_DELAY;
 
     private static volatile RuntimeService activeService;
 
@@ -27,24 +29,24 @@ public final class RuntimeService extends Service {
 
     private final RuntimeProtocol.Endpoint endpoint = new RuntimeProtocol.Endpoint() {
         @Override
-        protected boolean register(String pkg, IBinder callback) {
-            ClientChannel channel;
-            if (RuntimeProtocol.YOUTUBE.equals(pkg)) {
-                channel = youtube;
-            } else if (RuntimeProtocol.MUSIC.equals(pkg)) {
-                channel = music;
-            } else {
-                Log.w(TAG, "Registration rejected: unknown client");
+        protected int capabilities() {
+            return CAPABILITIES;
+        }
+
+        @Override
+        protected boolean register(String pkg, IBinder callback, int capabilities) {
+            if (!RuntimeProtocol.caller(RuntimeService.this, pkg)) {
+                Log.w(TAG, "Registration rejected: unauthorized caller");
                 return false;
             }
 
-            if (!RuntimeProtocol.caller(RuntimeService.this, pkg) || callback == null) {
-                Log.w(TAG, "Registration rejected: unauthorized caller or missing callback");
-                return false;
+            ClientChannel channel = RuntimeProtocol.YOUTUBE.equals(pkg) ? youtube : music;
+            long identity = Binder.clearCallingIdentity();
+            try {
+                return channel.register(callback, capabilities);
+            } finally {
+                Binder.restoreCallingIdentity(identity);
             }
-
-            // Never call back on the incoming Binder thread, which still has the client's identity.
-            return channel.post(() -> channel.register(callback));
         }
     };
 
@@ -96,38 +98,39 @@ public final class RuntimeService extends Service {
             return !closed && worker.post(task);
         }
 
-        private void register(IBinder callback) {
-            Client client = new Client(callback);
+        private boolean register(IBinder callback, int capabilities) {
+            Client client = new Client(callback, capabilities);
             try {
+                // Verify the callback before acknowledging registration or displacing an existing client.
+                if (!RuntimeProtocol.ping(callback)) {
+                    Log.w(TAG, "Ping rejected: " + pkg);
+                    return false;
+                }
+
                 callback.linkToDeath(client, 0);
-            } catch (RemoteException e) {
-                Log.i(TAG, "Callback already dead: " + pkg);
-                return;
+            } catch (RemoteException | RuntimeException e) {
+                Log.i(TAG, "Callback unavailable during registration: " + pkg);
+                return false;
             }
+
+            if (post(() -> activate(client))) return true;
+
+            callback.unlinkToDeath(client, 0);
+            return false;
+        }
+
+        private void activate(Client client) {
+            if (!client.callback.isBinderAlive()) return;
 
             disconnect();
             current = client;
             Log.i(TAG, "Registered callback: " + pkg);
-
-            try {
-                if (!RuntimeProtocol.ping(callback)) {
-                    Log.w(TAG, "Ping rejected: " + pkg);
-                    disconnect();
-                    return;
-                }
-            } catch (RemoteException e) {
-                onCallbackGone();
-                return;
-            }
-
             Log.i(TAG, "Ping acknowledged: " + pkg);
-            if (RuntimeProtocol.YOUTUBE.equals(pkg)) {
-                deliverDelay();
-            }
+            if ((client.capabilities & RuntimeProtocol.VIDEO_DELAY) != 0) deliverDelay();
         }
 
         private void deliverDelay() {
-            if (current == null) return;
+            if (current == null || (current.capabilities & RuntimeProtocol.VIDEO_DELAY) == 0) return;
 
             PendingVideoDelay store = PendingVideoDelay.get(RuntimeService.this);
             PendingVideoDelay.Request request = store.latest();
@@ -167,9 +170,11 @@ public final class RuntimeService extends Service {
 
         private final class Client implements IBinder.DeathRecipient {
             private final IBinder callback;
+            private final int capabilities;
 
-            private Client(IBinder callback) {
+            private Client(IBinder callback, int capabilities) {
                 this.callback = callback;
+                this.capabilities = capabilities;
             }
 
             @Override

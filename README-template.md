@@ -29,8 +29,9 @@ and [dev](https://raw.githubusercontent.com/lavinhoque33/revanced-patches/rvx-de
 JSON links still work as separate, fixed-channel sources in Morphe Manager. To use the
 channel switch, add the repository URL above and select that source instead.
 
-The recommended versions are **YouTube 21.39.525** and **YouTube Music 9.40.51**.
-To try **YouTube 21.49.128 or 21.45.90** or **YouTube Music 9.50.51 or 9.45.51**, enable
+The recommended versions are **YouTube 21.49.128** (Android 10+) and **YouTube Music 9.50.51**
+(ARM64, Android 9+). For 32-bit ARM devices, use **YouTube Music 9.40.51**.
+To try **YouTube 21.45.90** or **YouTube Music 9.45.51**, enable
 **Pre-release patches** and then **Experimental app versions** on the repository source in Morphe.
 Choose the exact version shown. YouTube variants with `-SECONDARY`, `-EXTENDED` or `-BETA`
 in the version name are different targets.

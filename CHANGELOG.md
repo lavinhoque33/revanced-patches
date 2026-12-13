@@ -1,9 +1,9 @@
-## Unreleased
+## [1.68.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.67.0...v1.68.0) (2026-12-13)
 
 ### Features
 
-* **Experimental app versions:** Add YouTube 21.49.128 and YouTube Music 9.50.51. The recommended
-  versions remain YouTube 21.39.525 and YouTube Music 9.40.51.
+* **Recommended app versions:** YouTube 21.49.128 (Android 10+) and YouTube Music 9.50.51
+  (ARM64, Android 9+). Previous targets remain supported. Use Music 9.40.51 on 32-bit ARM devices.
   On Music 9.50.51, you can still change the seekbar position, but the thick seekbar is unavailable.
 * **YouTube – Custom branding:** On 21.49.128, choose Fur, Watercolor, Classic or Retro TV under
   **App icon** when patching. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))

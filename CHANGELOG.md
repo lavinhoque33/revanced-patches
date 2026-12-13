@@ -1,3 +1,11 @@
+## Unreleased
+
+### Experimental
+
+* **Root modules:** YouTube and Music can connect to a shared RVX Runtime. The prototype lets an authorized
+  shell set YouTube's video delay during playback or queue a change for its next launch. It does not require
+  MicroG or change the installed apps' Google accounts.
+
 ## [1.68.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.67.0...v1.68.0) (2026-12-13)
 
 ### Features

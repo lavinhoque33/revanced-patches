@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 lavin33
+    Licensed under the GNU General Public License v3.0.
+    Written by lavin33, 2026-12-13
+    Modified by lavin33, 2026-12-04
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lavin33.rvx.runtime"
+    android:versionCode="1"
+    android:versionName="0.1.0-prototype">
+    <queries>
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.google.android.apps.youtube.music" />
+    </queries>
+
+    <application android:allowBackup="false">
+        <service
+            android:name="com.lavin33.rvx.runtime.RuntimeService"
+            android:exported="true" />
+        <receiver
+            android:name="com.lavin33.rvx.runtime.VideoDelayReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <receiver
+            android:name="com.lavin33.rvx.runtime.VisibilityReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <provider
+            android:name="com.lavin33.rvx.runtime.ProtocolProvider"
+            android:authorities="com.lavin33.rvx.runtime.protocol"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

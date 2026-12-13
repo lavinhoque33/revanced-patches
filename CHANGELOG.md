@@ -1,3 +1,13 @@
+## Unreleased
+
+### Bug Fixes
+
+* **YouTube – Seekbar:** **Smooth seekbar** now also moves the Shorts progress bar between its once-a-second
+  updates. It stops with the Short when you pause, follows a drag, a seek and the loop. On YouTube 20.05 the
+  pause of the player cannot be found, so the Shorts progress bar stays as the app draws it (stepping once a
+  second) and a warning is printed while patching. Regular videos are smoothed on every supported version.
+  ([#172](https://github.com/lavinhoque33/revanced-patches/issues/172))
+
 ## [1.67.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.66.0...v1.67.0) (2026-12-12)
 
 ### Features

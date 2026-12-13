@@ -3873,4 +3873,50 @@ RVX の [一般] → [ボタンを置換] → [内蔵ダウンローダー] で�
     <string name="morphe_hide_search_ask_title">検索欄の [質問する] ボタンを非表示</string>
     <string name="morphe_local_queue_added">キューに追加しました。</string>
     <string name="morphe_local_queue_clear">すべて削除</string>
+    <string name="morphe_local_queue_empty">キューは空です。</string>
+    <string name="morphe_local_queue_empty_hint">任意の動画で [キューの最初に追加] を選択してください。</string>
+    <string name="morphe_local_queue_full">キューがいっぱいです。</string>
+    <string name="morphe_local_queue_now_playing">再生中</string>
+    <string name="morphe_local_queue_open">キュー (%s)</string>
+    <string name="morphe_local_queue_play_failed">動画を再生できませんでした。</string>
+    <string name="morphe_local_queue_play_last">キューの最後に追加</string>
+    <string name="morphe_local_queue_play_next">キューの最初に追加</string>
+    <string name="morphe_local_queue_playlist_unsupported">再生リストはキューに追加できません。</string>
+    <string name="morphe_local_queue_remove">削除</string>
+    <string name="morphe_local_queue_reorder">並べ替え</string>
+    <string name="morphe_local_queue_sheet_title">キュー</string>
+    <string name="morphe_local_queue_summary">"RVX のキューを、デバイスに保存され、動画が順番に自動再生され、ドラッグで並べ替えられるキューに置き換えます。
+
+キューのロック解除よりも優先されます。
+
+情報: キュー内の次の動画は、YouTube が画面に表示されているときにのみ再生を開始します。"</string>
+    <string name="morphe_local_queue_title">Premium 形式のキュー</string>
+    <string name="morphe_local_queue_unavailable">この動画をキューに追加できませんでした。</string>
+    <string name="morphe_opaque_system_navigation_bar_light_title">ライトテーマでシステム ナビゲーション バーを不透明にする</string>
+    <string name="morphe_opaque_system_navigation_bar_dark_title">ダークテーマでシステム ナビゲーション バーを不透明にする</string>
+    <string name="morphe_opaque_system_navigation_bar_summary">Android 13 以降で、Android のナビゲーション コントロールの背景を不透明にします。ガラス風のカプセルには影響しません。不透明なナビゲーション バーのスタイルは両方のテーマに適用されます。</string>
+    <string name="morphe_notification_media_screen_summary">ロック画面と通知パネルに表示される再生コントロールをカスタマイズします。</string>
+    <string name="morphe_notification_media_screen_title">通知のメディア コントロール</string>
+    <string name="morphe_pause_on_audio_interrupt_summary">他のアプリが一時的に音声フォーカスを取得したときに、音量を下げる代わりに再生を一時停止します。</string>
+    <string name="morphe_pause_on_audio_interrupt_title">音声の割り込み時に一時停止</string>
+    <string name="morphe_center_playback_button_size_summary" formatted="false">再生 / 一時停止 / リプレイ ボタンとそのタッチ領域のサイズを変更します。100% に設定すると元のサイズになります。</string>
+    <string name="morphe_center_playback_button_size_title">再生 / 一時停止 / リプレイ ボタンのサイズ</string>
+    <string name="morphe_player_icon_style_entry_auto">自動</string>
+    <string name="morphe_player_icon_style_entry_bold">太線</string>
+    <string name="morphe_player_icon_style_entry_custom">カスタム</string>
+    <string name="morphe_player_icon_style_entry_regular">細線</string>
+    <string name="morphe_player_icon_style_summary">プレーヤーのボタン アイコンのスタイルを変更します。新しいスタイルを適用するには、アプリを再起動してください。</string>
+    <string name="morphe_player_icon_style_title">プレーヤーのアイコン スタイル</string>
+    <string name="morphe_preferred_caption_language_entry_off">オフ</string>
+    <string name="morphe_proxy_allow_direct_fallback_summary">プロキシ接続に失敗した場合は、直接接続します。</string>
+    <string name="morphe_proxy_allow_direct_fallback_title">直接接続への切り替えを許可</string>
+    <string name="morphe_proxy_auth_enabled_summary">プロキシへのリクエストに Basic 認証情報を付加して送信します。</string>
+    <string name="morphe_proxy_auth_enabled_title">プロキシ認証</string>
+    <string name="morphe_proxy_auth_password_summary">プロキシの Basic 認証に使用するパスワードを指定します。</string>
+    <string name="morphe_proxy_auth_password_title">プロキシのパスワード</string>
+    <string name="morphe_proxy_auth_username_summary">プロキシの Basic 認証に使用するユーザー名を指定します。</string>
+    <string name="morphe_proxy_auth_username_title">プロキシのユーザー名</string>
+    <string name="morphe_proxy_enabled_summary">対応するネットワーク リクエストを、設定した HTTP または HTTPS プロキシ経由で送信します。</string>
+    <string name="morphe_proxy_enabled_title">プロキシを有効化</string>
+    <string name="morphe_proxy_host_summary">プロキシ サーバーのホスト名または IP アドレスを指定します。</string>
 </resources>

@@ -180,4 +180,74 @@ public class CaptionTimingPolicyTest {
             }
         }
     }
+
+    @Test
+    public void pausedSeekSamplesTheCueOfTheShiftedClock() {
+        // A creator track with offset -5000 applied to every caption, paused at 1:49: the player samples the
+        // cues on screen at once, and the cue of the clock is the one that the schedule shows at 1:49.
+        assertEquals(114_000, CaptionTimingPolicy.toSampleSourceTime(109_000, -5_000));
+        assertEquals(109_000 - 700, CaptionTimingPolicy.toSampleSourceTime(109_000, 700));
+        assertEquals(CaptionTimingPolicy.toSourceTime(109_000, -5_000),
+                CaptionTimingPolicy.toSampleSourceTime(109_000, -5_000));
+
+        // The exempt creator track keeps the clock, and so does a zero offset.
+        int uploaded = CaptionTimingPolicy.effectiveOffset(-5_000, false, false);
+        assertEquals(109_000, CaptionTimingPolicy.toSampleSourceTime(109_000, uploaded));
+        assertEquals(109_000, CaptionTimingPolicy.toSampleSourceTime(109_000, 0));
+    }
+
+    @Test
+    public void sampleBeforeThePositiveOffsetStartHasNoCueYet() {
+        assertEquals(CaptionTimingPolicy.BEFORE_SOURCE_START_MS, CaptionTimingPolicy.toSampleSourceTime(0, 2_000));
+        assertEquals(CaptionTimingPolicy.BEFORE_SOURCE_START_MS, CaptionTimingPolicy.toSampleSourceTime(1_999, 2_000));
+        assertEquals(0, CaptionTimingPolicy.toSampleSourceTime(2_000, 2_000));
+        assertEquals(500, CaptionTimingPolicy.toSampleSourceTime(2_500, 2_000));
+
+        // The cue cache is indexed from the video start, so its clock never leaves the source.
+        assertEquals(0, CaptionTimingPolicy.toSourceTime(1_000, 2_000));
+    }
+
+    @Test
+    public void sampleClockOfAnUnknownClockStaysUnknown() {
+        assertEquals(-1, CaptionTimingPolicy.toSampleSourceTime(-1, 500));
+        assertEquals(-1, CaptionTimingPolicy.toSampleSourceTime(-1, -500));
+    }
+
+    @Test
+    public void sampleClockNeverReachesBelowTheVideoStartWithANegativeOffset() {
+        for (int offset = CaptionTimingPolicy.MIN_OFFSET_MS; offset <= 0;
+             offset += CaptionTimingPolicy.OFFSET_STEP_MS) {
+            for (long position : new long[]{0, 1, 300, 4_999, 15_000, 109_000}) {
+                assertTrue(CaptionTimingPolicy.toSampleSourceTime(position, offset) >= 0);
+            }
+        }
+    }
+
+    /**
+     * Taking the cues on screen at a clock, after a seek while paused, gives the cue that the shifted schedule
+     * shows at the clock, including a cue that starts with the video and the clock before a positive offset.
+     */
+    @Test
+    public void sampledCueAndScheduleAgreeAtEverySeekPosition() {
+        long[][] cues = {{0, 1_280}, {800, 2_150}, {14_400, 15_600}, {114_000, 117_500}};
+        for (long[] cue : cues) {
+            long sourceStart = cue[0], sourceEnd = cue[1];
+            for (int offset : new int[]{-5000, -4100, -2000, -500, 0, 500, 2000}) {
+                long shownFrom = CaptionTimingPolicy.shiftStart(sourceStart, offset);
+                long shownUntil = CaptionTimingPolicy.shiftEnd(sourceEnd, offset);
+
+                long[] seekPositions = {0, 500, 1_999, 2_000, shownFrom - 2, shownFrom + 2,
+                        (shownFrom + shownUntil) / 2, shownUntil - 2, shownUntil + 2, 109_000};
+                for (long position : seekPositions) {
+                    if (position < 0) continue;
+
+                    boolean scheduled = position >= shownFrom && position < shownUntil;
+                    long source = CaptionTimingPolicy.toSampleSourceTime(position, offset);
+                    boolean sampled = source >= sourceStart && source < sourceEnd;
+                    assertEquals("cue " + sourceStart + " offset " + offset + " position " + position,
+                            scheduled, sampled);
+                }
+            }
+        }
+    }
 }

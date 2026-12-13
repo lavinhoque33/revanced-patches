@@ -35,6 +35,9 @@ public final class CaptionTimingPolicy {
     /** End of the last cue of a track, which has no following cue. */
     static final long OPEN_END_MS = Long.MAX_VALUE;
 
+    /** Source time at which no cue of the caption source is active yet, for a clock before the shifted start. */
+    static final long BEFORE_SOURCE_START_MS = -1;
+
     /** Eased start of a negative offset: a source time is shown at this fraction of it. */
     private static final long RAMP_NUMERATOR = 2;
     private static final long RAMP_DENOMINATOR = 3;
@@ -101,6 +104,26 @@ public final class CaptionTimingPolicy {
         // Inverse of the eased start of a negative offset.
         long eased = (playbackMs * RAMP_DENOMINATOR + RAMP_NUMERATOR - 1) / RAMP_NUMERATOR;
         return Math.min(plain, eased);
+    }
+
+    /**
+     * Maps the playback time to the source time at which the cues on screen are sampled, when the player
+     * shows the cues of a clock instead of waiting for its schedule, like after a seek while paused. A clock
+     * before the shifted start of a positive offset has no cue on screen yet, so it is not clamped to the
+     * start of the source, which would show the first cue early.
+     *
+     * @param playbackMs The playback time, or a negative value if the clock is unknown.
+     * @return The source time to sample at, {@link #BEFORE_SOURCE_START_MS} if no cue is on screen yet.
+     * An unknown clock stays unknown.
+     */
+    static long toSampleSourceTime(long playbackMs, int offsetMs) {
+        if (playbackMs < 0) return playbackMs;
+
+        int offset = clampOffset(offsetMs);
+        if (offset <= 0) return toSourceTime(playbackMs, offset);
+
+        long source = playbackMs - offset;
+        return source < 0 ? BEFORE_SOURCE_START_MS : source;
     }
 
     private static long shift(long sourceMs, int offset) {

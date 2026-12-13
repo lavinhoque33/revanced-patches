@@ -82,6 +82,29 @@ public final class CaptionTimingPatch {
     }
 
     /**
+     * Injection point.
+     * Called with the playback clock when the native cue cache loads the cues around the clock, which
+     * includes a seek. The cache is indexed by the time of the caption source, while the schedule of its
+     * cues is shifted.
+     *
+     * @return The time of the caption source that is on screen at the clock.
+     */
+    public static long sourceClock(long playbackMs) {
+        return CaptionTimingPolicy.toSourceTime(playbackMs, trackOffset(selectedAutomatic));
+    }
+
+    /**
+     * Injection point.
+     * Called with the playback clock when the native player takes the cues on screen at once, instead of
+     * waiting for its schedule: after a seek, also while the video is paused, and after a speed change.
+     *
+     * @return The time of the caption source to take the cues from.
+     */
+    public static long sourceSampleClock(long playbackMs) {
+        return CaptionTimingPolicy.toSampleSourceTime(playbackMs, trackOffset(selectedAutomatic));
+    }
+
+    /**
      * @param playbackMs     The video time, or a negative value if unknown.
      * @param automaticTrack If the caption source is an automatic track, otherwise its cues are uploaded.
      * @return The time of the caption source that is on screen at the video time.

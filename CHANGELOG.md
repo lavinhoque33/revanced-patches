@@ -17,6 +17,7 @@
 * **YouTube – Captions:** Stable blocks keep the line breaks in uploaded captions. On YouTube 20.21 and newer,
   **Caption timing offset** leaves uploaded captions at their original times by default. Turn on **Apply timing
   offset to all captions** to shift them too. Earlier versions still shift all captions.
+  Seeking while paused now shows the same caption as playback at that position.
   ([#170](https://github.com/lavinhoque33/revanced-patches/issues/170))
 * **YouTube – Captions:** Stable caption blocks prefer to end at a sentence boundary when there is time to read
   both sentences. Line wrapping also recognizes common Korean sentence endings without punctuation.

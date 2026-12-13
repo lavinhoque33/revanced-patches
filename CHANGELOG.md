@@ -1,3 +1,34 @@
+## [1.67.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.66.0...v1.67.0) (2026-12-12)
+
+### Features
+
+* **YouTube – Glass navigation bar:** Raise the bar by up to 48 dp with **Glass navigation bar bottom
+  margin**. Turn off **Glass navigation bar edge** to hide the rim and inner line without losing the shadow.
+  Turn off **Round glass navigation bar** for squarer corners. The size preview reflects your choices.
+  The defaults keep the original appearance.
+  ([#167](https://github.com/lavinhoque33/revanced-patches/issues/167),
+  [#168](https://github.com/lavinhoque33/revanced-patches/issues/168))
+
+### Bug Fixes
+
+* **YouTube – Voice Over Translation:** When a video has automatically dubbed audio, the translator no
+  longer mistakes captions generated for the dub for the original language and skips translation.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Captions:** Stable blocks keep the line breaks in uploaded captions. On YouTube 20.21 and newer,
+  **Caption timing offset** leaves uploaded captions at their original times by default. Turn on **Apply timing
+  offset to all captions** to shift them too. Earlier versions still shift all captions.
+  Seeking while paused now shows the same caption as playback at that position.
+  ([#170](https://github.com/lavinhoque33/revanced-patches/issues/170))
+* **YouTube – Captions:** Stable caption blocks prefer to end at a sentence boundary when there is time to read
+  both sentences. Line wrapping also recognizes common Korean sentence endings without punctuation.
+  ([#163](https://github.com/lavinhoque33/revanced-patches/issues/163))
+* **YouTube – Hide watched videos:** On a channel's Videos tab, **Unwatched** now filters multi-column grids as
+  well as lists. Videos below your chosen watched percentage stay visible. The remaining cards fill the gaps.
+  ([#171](https://github.com/lavinhoque33/revanced-patches/issues/171))
+* **YouTube 20.05 – Feed filters:** Fixed filtering by duration, keywords and Premium badges on older video
+  cards. **Hide Members only videos** now closes gaps in the channel grid. Keywords also filter comment text.
+  Shorts inside shelves, Premium badges in search results and comment author names are not covered on this version.
+
 ## [1.66.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.65.0...v1.66.0) (2026-12-12)
 
 ### Features

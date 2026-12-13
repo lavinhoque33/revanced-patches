@@ -20,7 +20,8 @@ import app.morphe.extension.shared.runtime.RuntimeProtocol;
 
 public final class RuntimeService extends Service {
     static final String TAG = "RVXRuntime";
-    static final int CAPABILITIES = RuntimeProtocol.JAM | RuntimeProtocol.VIDEO_DELAY;
+    static final int CAPABILITIES = RuntimeProtocol.appCapabilities(RuntimeProtocol.YOUTUBE)
+            | RuntimeProtocol.appCapabilities(RuntimeProtocol.MUSIC);
 
     private static volatile RuntimeService activeService;
 
@@ -71,6 +72,18 @@ public final class RuntimeService extends Service {
         super.onDestroy();
     }
 
+    static IBinder localBroker(String pkg) throws RemoteException {
+        RuntimeService service = activeService;
+        if (service == null) return null;
+        ClientChannel channel;
+        if (RuntimeProtocol.YOUTUBE.equals(pkg)) channel = service.youtube;
+        else if (RuntimeProtocol.MUSIC.equals(pkg)) channel = service.music;
+        else return null;
+        ClientChannel.Client client = channel.current;
+        if (client == null || (client.capabilities & RuntimeProtocol.LOCAL_PROVIDER) == 0) return null;
+        return RuntimeProtocol.localBroker(client.callback);
+    }
+
     static void deliverPendingVideoDelay() {
         RuntimeService service = activeService;
         if (service != null) {
@@ -85,7 +98,7 @@ public final class RuntimeService extends Service {
         private final HandlerThread thread;
         private final Handler worker;
         private boolean closed;
-        private Client current;
+        private volatile Client current;
 
         private ClientChannel(String pkg) {
             this.pkg = pkg;
@@ -126,6 +139,9 @@ public final class RuntimeService extends Service {
             current = client;
             Log.i(TAG, "Registered callback: " + pkg);
             Log.i(TAG, "Ping acknowledged: " + pkg);
+            if (RuntimeProtocol.YOUTUBE.equals(pkg) && (client.capabilities & RuntimeProtocol.GHOST) == 0) {
+                GhostService.disable(RuntimeService.this);
+            }
             if ((client.capabilities & RuntimeProtocol.VIDEO_DELAY) != 0) deliverDelay();
         }
 

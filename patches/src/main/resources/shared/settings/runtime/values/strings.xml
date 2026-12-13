@@ -21,6 +21,10 @@
     <string name="rvx_runtime_capability_unavailable">Unavailable</string>
     <string name="rvx_runtime_video_delay">Video delay</string>
     <string name="rvx_runtime_jam" translatable="false">Jam</string>
+    <string name="rvx_runtime_ghost">Ghost link sharing</string>
+    <string name="rvx_runtime_music_target">Music button routing</string>
+    <string name="rvx_runtime_discord">Discord app integration</string>
+    <string name="rvx_runtime_local_provider">Local PoToken provider</string>
     <string name="rvx_runtime_automation">Configure automation</string>
     <string name="rvx_runtime_automation_unavailable">
         Could not open automation. Check the connection and module version.
@@ -41,7 +45,6 @@
         Reboot if you changed modules.
     </string>
     <string name="rvx_runtime_capability_guidance">
-        This feature is not available with the connected module.
-        See the module information for requirements and updates.
+        Some features need RVX Runtime 1.1 or newer and the corresponding patches in this app.
     </string>
 </resources>

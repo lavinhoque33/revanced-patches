@@ -19,7 +19,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir "$work/classes"
 
 javac --release 17 -encoding UTF-8 -classpath "$android" -d "$work/classes" \
-    "$extension"/shared/runtime/{RuntimeProtocol,JamProtocol}.java \
+    "$extension"/shared/runtime/*Protocol.java \
     "$extension"/music/patches/jam/ipc/{IJamBridge,IJamCompanion,Trust,BridgeProtocol}.java \
     "$source_root"/java/com/lavin33/rvx/runtime/*.java \
     "$source_root"/java/app/morphe/extension/music/patches/jam/JamBridgeService.java

@@ -19,6 +19,10 @@
     <string name="rvx_runtime_capability_available">Disponible</string>
     <string name="rvx_runtime_capability_unavailable">No disponible</string>
     <string name="rvx_runtime_video_delay">Retardo del vídeo</string>
+    <string name="rvx_runtime_ghost">Compartir enlaces en modo fantasma</string>
+    <string name="rvx_runtime_music_target">Botones de Music</string>
+    <string name="rvx_runtime_discord">Integración con la aplicación Discord</string>
+    <string name="rvx_runtime_local_provider">Proveedor local de PoToken</string>
     <string name="rvx_runtime_automation">Configurar automatización</string>
     <string name="rvx_runtime_automation_unavailable">
         No se pudo abrir la automatización. Comprueba la conexión y la versión del módulo.
@@ -42,7 +46,6 @@
         Si cambiaste algún módulo, reinicia el dispositivo.
     </string>
     <string name="rvx_runtime_capability_guidance">
-        Esta función no está disponible con el módulo conectado.
-        Consulta la información del módulo para conocer los requisitos y las actualizaciones.
+        Algunas funciones requieren RVX Runtime 1.1 o posterior y los parches correspondientes en esta aplicación.
     </string>
 </resources>

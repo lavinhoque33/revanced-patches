@@ -112,21 +112,33 @@ final class RuntimeStatusDialog {
     }
 
     private void renderStatus(RuntimeClient.Status status) {
-        boolean available = "connected".equals(status.state) && (youtube ? status.videoDelay : status.jam);
         String version = status.version.isEmpty() ? str("rvx_runtime_version_unknown") : status.version;
-        String feature = str(youtube ? "rvx_runtime_video_delay" : "rvx_runtime_jam");
-        String capability = str(available ? "rvx_runtime_capability_available" : "rvx_runtime_capability_unavailable");
-        String guidance = guidanceKey(status.state, available);
-
-        String text = str("rvx_runtime_version", version) + '\n'
-                + str("rvx_runtime_connection", str("rvx_runtime_state_" + status.state)) + '\n'
-                + str("rvx_runtime_capability", feature, capability);
-        if (guidance != null) text += "\n\n" + str(guidance);
+        StringBuilder text = new StringBuilder(str("rvx_runtime_version", version)).append('\n')
+                .append(str("rvx_runtime_connection", str("rvx_runtime_state_" + status.state)));
+        if (youtube) {
+            addCapability(text, "rvx_runtime_video_delay", status.videoDelay);
+            addCapability(text, "rvx_runtime_ghost", status.ghost);
+            addCapability(text, "rvx_runtime_music_target", status.discovery);
+        } else {
+            addCapability(text, "rvx_runtime_jam", status.jam);
+            addCapability(text, "rvx_runtime_discord", status.discord);
+        }
+        addCapability(text, "rvx_runtime_local_provider", status.localProvider);
+        boolean complete = status.localProvider && (youtube
+                ? status.videoDelay && status.ghost && status.discovery : status.jam && status.discord);
+        String guidance = guidanceKey(status.state, complete);
+        if (guidance != null) text.append("\n\n").append(str(guidance));
         message.setText(text);
 
         if (automation != null) {
-            automation.setVisibility(isAutomationAllowed(activity, status.state) ? View.VISIBLE : View.GONE);
+            automation.setVisibility(status.videoDelay && isAutomationAllowed(activity, status.state)
+                    ? View.VISIBLE : View.GONE);
         }
+    }
+
+    private static void addCapability(StringBuilder text, String key, boolean available) {
+        String state = str(available ? "rvx_runtime_capability_available" : "rvx_runtime_capability_unavailable");
+        text.append('\n').append(str("rvx_runtime_capability", str(key), state));
     }
 
     static String guidanceKey(String state, boolean available) {
@@ -148,7 +160,8 @@ final class RuntimeStatusDialog {
 
     private void openAutomation() {
         // Recheck the current session and signer; the displayed snapshot may already be stale.
-        if (isAutomationAllowed(activity, RuntimeClient.status().state)) {
+        RuntimeClient.Status status = RuntimeClient.status();
+        if (status.videoDelay && isAutomationAllowed(activity, status.state)) {
             try {
                 Intent intent = new Intent().setClassName(RuntimeProtocol.PACKAGE, AUTOMATION_ACTIVITY);
                 activity.startActivityForResult(intent, AUTOMATION_REQUEST_CODE);

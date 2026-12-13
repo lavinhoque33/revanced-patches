@@ -28,6 +28,13 @@ public final class RuntimeProtocol {
     public static final int VERSION = 1;
     public static final int JAM = 1;
     public static final int VIDEO_DELAY = 1 << 1;
+    public static final int GHOST = 1 << 2;
+    public static final int DISCORD = 1 << 3;
+    public static final int DISCOVERY = 1 << 4;
+    public static final int LOCAL_PROVIDER = 1 << 5;
+    public static final int LEGACY = JAM | VIDEO_DELAY;
+    public static final String PROVIDER_AUTHORITY = PACKAGE + ".localprovider";
+    public static final String PROVIDER_ACTION = "app.morphe.extension.potokens.service.START";
     public static final int REGISTRATION_REJECTED = -1;
 
     private static final String ENDPOINT = PACKAGE + ".IEndpoint";
@@ -36,6 +43,7 @@ public final class RuntimeProtocol {
     private static final int PING = REGISTER + 1;
     private static final int DELAY = REGISTER + 2;
     private static final int REGISTER_CAPABILITIES = REGISTER + 3;
+    private static final int LOCAL_BROKER = REGISTER + 4;
     private static final int NOT_IMPLEMENTED = -2;
 
     private RuntimeProtocol() {}
@@ -103,8 +111,8 @@ public final class RuntimeProtocol {
     }
 
     public static int appCapabilities(String pkg) {
-        if (MUSIC.equals(pkg)) return JAM;
-        if (YOUTUBE.equals(pkg)) return VIDEO_DELAY;
+        if (MUSIC.equals(pkg)) return JAM | DISCORD | LOCAL_PROVIDER;
+        if (YOUTUBE.equals(pkg)) return VIDEO_DELAY | GHOST | DISCOVERY | LOCAL_PROVIDER;
         return 0;
     }
 
@@ -128,7 +136,7 @@ public final class RuntimeProtocol {
             int accepted = REGISTRATION_REJECTED;
             int validForApp = appCapabilities(pkg);
             if (data.dataAvail() == expectedBytes && callback != null && validForApp != 0) {
-                int offered = code == REGISTER_CAPABILITIES ? data.readInt() : validForApp;
+                int offered = code == REGISTER_CAPABILITIES ? data.readInt() : LEGACY;
                 int agreed = offered & validForApp & capabilities();
                 if (register(pkg, callback, agreed)) accepted = agreed;
             }
@@ -143,13 +151,25 @@ public final class RuntimeProtocol {
         protected abstract boolean ping();
         protected abstract boolean delay(int millis);
 
+        protected IBinder localBroker() {
+            return null;
+        }
+
         @Override
         protected final boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws RemoteException {
-            if (code != PING && code != DELAY) return super.onTransact(code, data, reply, flags);
+            if (code != PING && code != DELAY && code != LOCAL_BROKER) {
+                return super.onTransact(code, data, reply, flags);
+            }
             if (reply == null || (flags & FLAG_ONEWAY) != 0 || data.dataSize() > 1024) return false;
             data.enforceInterface(CALLBACK);
             if (data.readInt() != VERSION) return false;
             if (data.dataAvail() != (code == DELAY ? Integer.BYTES : 0)) return false;
+            if (code == LOCAL_BROKER) {
+                IBinder broker = localBroker();
+                reply.writeNoException();
+                reply.writeStrongBinder(broker);
+                return true;
+            }
             boolean ok = code == PING ? ping() : delay(data.readInt());
             reply.writeNoException();
             reply.writeInt(ok ? 1 : 0);
@@ -171,7 +191,7 @@ public final class RuntimeProtocol {
         }
 
         // A v1 endpoint predating this transaction implements its app's original capability.
-        return register(endpoint, pkg, callback) ? allowed : REGISTRATION_REJECTED;
+        return register(endpoint, pkg, callback) ? allowed & LEGACY : REGISTRATION_REJECTED;
     }
 
     private static int sendRegistration(IBinder endpoint, int code, String pkg, IBinder callback, int offered)
@@ -190,6 +210,21 @@ public final class RuntimeProtocol {
             reply.readException();
             if (reply.dataAvail() != Integer.BYTES) return REGISTRATION_REJECTED;
             return Math.max(REGISTRATION_REJECTED, reply.readInt());
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+
+    public static IBinder localBroker(IBinder callback) throws RemoteException {
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken(CALLBACK);
+            data.writeInt(VERSION);
+            if (!callback.transact(LOCAL_BROKER, data, reply, 0)) return null;
+            reply.readException();
+            return reply.readStrongBinder();
         } finally {
             reply.recycle();
             data.recycle();

@@ -31,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import app.morphe.extension.shared.requests.Requester;
+import app.morphe.extension.shared.runtime.RuntimeClient;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.utils.Logger;
@@ -200,10 +201,15 @@ public final class PatchesUpdateNoticePatch {
         buttons.addView(button, parameters);
     }
 
-    private static void openManager(Activity activity, String version) {
+    static void openManager(Activity activity, String version) {
         for (String managerPackage : MANAGER_PACKAGES) {
             try {
                 Intent intent = activity.getPackageManager().getLaunchIntentForPackage(managerPackage);
+                if (intent == null && RuntimeClient.isMounted(activity)) {
+                    // Android can launch a package-scoped activity even when the stock manifest cannot query it.
+                    intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                            .setPackage(managerPackage).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                }
                 if (intent != null) {
                     activity.startActivity(intent);
                     return;

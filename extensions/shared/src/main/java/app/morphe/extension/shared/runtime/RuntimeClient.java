@@ -35,8 +35,12 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import app.morphe.extension.music.patches.discordrpc.DiscordRpcPatch;
 import app.morphe.extension.music.patches.jam.JamUI;
 import app.morphe.extension.shared.patches.PatchStatus;
+import app.morphe.extension.shared.patches.PoTokenProviderPatch;
+import app.morphe.extension.youtube.patches.OverrideYouTubeMusicButtonsPatch;
+import app.morphe.extension.youtube.patches.ghostplay.GhostExternalLinks;
 import app.morphe.extension.youtube.patches.VideoDelayPatch;
 import app.morphe.extension.youtube.patches.VideoDelayReceiver;
 
@@ -54,12 +58,22 @@ public final class RuntimeClient implements Application.ActivityLifecycleCallbac
         public final String state;
         public final boolean jam;
         public final boolean videoDelay;
+        public final boolean ghost;
+        public final boolean discord;
+        public final boolean discovery;
+        public final boolean localProvider;
+        private final int mask;
 
         private Status(String version, String state, int capabilities) {
             this.version = version;
             this.state = state;
             jam = (capabilities & RuntimeProtocol.JAM) != 0;
             videoDelay = (capabilities & RuntimeProtocol.VIDEO_DELAY) != 0;
+            ghost = (capabilities & RuntimeProtocol.GHOST) != 0;
+            discord = (capabilities & RuntimeProtocol.DISCORD) != 0;
+            discovery = (capabilities & RuntimeProtocol.DISCOVERY) != 0;
+            localProvider = (capabilities & RuntimeProtocol.LOCAL_PROVIDER) != 0;
+            mask = capabilities;
         }
     }
 
@@ -120,10 +134,14 @@ public final class RuntimeClient implements Application.ActivityLifecycleCallbac
                 return;
             }
 
+            if (PatchStatus.PoTokenProvider()) offered |= RuntimeProtocol.LOCAL_PROVIDER;
             if (RuntimeProtocol.MUSIC.equals(packageName)) {
-                if (JamUI.isPatchIncluded()) offered = RuntimeProtocol.JAM;
-            } else if (VideoDelayPatch.isPatchIncluded()) {
-                offered = RuntimeProtocol.VIDEO_DELAY;
+                if (JamUI.isPatchIncluded()) offered |= RuntimeProtocol.JAM;
+                if (DiscordRpcPatch.isPatchIncluded()) offered |= RuntimeProtocol.DISCORD;
+            } else {
+                if (VideoDelayPatch.isPatchIncluded()) offered |= RuntimeProtocol.VIDEO_DELAY;
+                if (GhostExternalLinks.isPatchIncluded()) offered |= RuntimeProtocol.GHOST;
+                if (OverrideYouTubeMusicButtonsPatch.isPatchIncluded()) offered |= RuntimeProtocol.DISCOVERY;
             }
 
             watchPackage();
@@ -256,9 +274,7 @@ public final class RuntimeClient implements Application.ActivityLifecycleCallbac
 
     private static void publish(String version, String state, int capabilities) {
         Status latest = snapshot;
-        if (latest.version.equals(version) && latest.state.equals(state)
-                && latest.jam == ((capabilities & RuntimeProtocol.JAM) != 0)
-                && latest.videoDelay == ((capabilities & RuntimeProtocol.VIDEO_DELAY) != 0)) return;
+        if (latest.mask == capabilities && latest.version.equals(version) && latest.state.equals(state)) return;
 
         snapshot = new Status(version, state, capabilities);
     }
@@ -294,11 +310,14 @@ public final class RuntimeClient implements Application.ActivityLifecycleCallbac
 
             publish(source.version, "connected", accepted);
             Log.i(TAG, "Runtime registered: " + packageName);
-            if ((accepted & RuntimeProtocol.JAM) != 0) {
-                main.post(() -> {
-                    if (source.callback == callback && supportsJam()) JamUI.runtimeReady(application);
-                });
-            }
+            main.post(() -> {
+                if (source.callback != callback) return;
+                Status ready = snapshot;
+                if (ready.jam) JamUI.runtimeReady(application);
+                if (ready.discord) DiscordRpcPatch.runtimeReady(application);
+                if (ready.ghost) GhostExternalLinks.runtimeReady(application);
+                if (ready.discovery) OverrideYouTubeMusicButtonsPatch.runtimeReady(application);
+            });
         } catch (DeadObjectException exception) {
             // Android will reconnect this binding if the service restarts.
             source.callback = null;
@@ -419,6 +438,11 @@ public final class RuntimeClient implements Application.ActivityLifecycleCallbac
                 Log.w(TAG, "Runtime delay failed: " + packageName, exception);
                 return false;
             }
+        }
+
+        @Override
+        protected IBinder localBroker() {
+            return snapshot.localProvider && isAuthorized() ? PoTokenProviderPatch.runtimeBroker() : null;
         }
 
         private boolean isAuthorized() {

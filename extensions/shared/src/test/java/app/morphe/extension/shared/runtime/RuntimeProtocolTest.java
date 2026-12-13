@@ -8,6 +8,8 @@ package app.morphe.extension.shared.runtime;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.os.Binder;
@@ -26,7 +28,11 @@ import org.robolectric.annotation.Config;
 public class RuntimeProtocolTest {
     private static final int REGISTER = IBinder.FIRST_CALL_TRANSACTION;
     private static final int REGISTER_CAPABILITIES = REGISTER + 3;
-    private static final int ALL_CAPABILITIES = RuntimeProtocol.JAM | RuntimeProtocol.VIDEO_DELAY;
+    private static final int YOUTUBE_FEATURES = RuntimeProtocol.VIDEO_DELAY | RuntimeProtocol.GHOST
+            | RuntimeProtocol.DISCOVERY | RuntimeProtocol.LOCAL_PROVIDER;
+    private static final int MUSIC_FEATURES = RuntimeProtocol.JAM | RuntimeProtocol.DISCORD
+            | RuntimeProtocol.LOCAL_PROVIDER;
+    private static final int ALL_CAPABILITIES = YOUTUBE_FEATURES | MUSIC_FEATURES;
 
     private int applied;
     private IBinder connected;
@@ -62,10 +68,37 @@ public class RuntimeProtocolTest {
 
     @Test
     public void registrationGrantsOnlyFeaturesForTheCallingApp() throws RemoteException {
-        assertEquals(RuntimeProtocol.JAM, rawRegistration(RuntimeProtocol.MUSIC, ALL_CAPABILITIES));
-        assertEquals(RuntimeProtocol.JAM, registeredCapabilities);
-        assertEquals(RuntimeProtocol.VIDEO_DELAY, rawRegistration(RuntimeProtocol.YOUTUBE, ALL_CAPABILITIES));
+        assertEquals(MUSIC_FEATURES, rawRegistration(RuntimeProtocol.MUSIC, ALL_CAPABILITIES));
+        assertEquals(MUSIC_FEATURES, registeredCapabilities);
+        assertEquals(YOUTUBE_FEATURES, rawRegistration(RuntimeProtocol.YOUTUBE, ALL_CAPABILITIES));
+        assertEquals(YOUTUBE_FEATURES, registeredCapabilities);
+    }
+
+    @Test
+    public void installedRuntimeOneDoesNotAdvertiseNewComponents() throws RemoteException {
+        availableCapabilities = RuntimeProtocol.LEGACY;
+        assertEquals(RuntimeProtocol.JAM, RuntimeProtocol.negotiate(
+                endpoint, RuntimeProtocol.MUSIC, callback, MUSIC_FEATURES));
+        assertEquals(RuntimeProtocol.VIDEO_DELAY, RuntimeProtocol.negotiate(
+                endpoint, RuntimeProtocol.YOUTUBE, callback, YOUTUBE_FEATURES));
+        assertTrue(RuntimeProtocol.register(endpoint, RuntimeProtocol.YOUTUBE, callback));
         assertEquals(RuntimeProtocol.VIDEO_DELAY, registeredCapabilities);
+        assertNull(RuntimeProtocol.localBroker(callback));
+    }
+
+    @Test
+    public void localProviderUsesOnlyTheRegisteredAppsBroker() throws RemoteException {
+        Binder local = new Binder();
+        RuntimeProtocol.Callback app = new RuntimeProtocol.Callback() {
+            @Override protected boolean ping() { return true; }
+            @Override protected boolean delay(int millis) { return false; }
+            @Override protected IBinder localBroker() { return local; }
+        };
+        assertEquals(RuntimeProtocol.LOCAL_PROVIDER, RuntimeProtocol.negotiate(
+                endpoint, RuntimeProtocol.MUSIC, app, RuntimeProtocol.LOCAL_PROVIDER));
+        assertSame(local, RuntimeProtocol.localBroker(connected));
+        assertTrue(RuntimeProtocol.register(endpoint, RuntimeProtocol.MUSIC, callback));
+        assertNull(RuntimeProtocol.localBroker(connected));
     }
 
     @Test

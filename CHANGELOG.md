@@ -5,6 +5,12 @@
 * **Root:** YouTube and Music can share [RVX Runtime](https://github.com/lavinhoque33/revanced-patches/tree/runtime).
   If you mount apps with a Manager, flash the optional runtime module once and reboot. Check its status
   in RVX settings. Both apps still work without it.
+* **YouTube – Ghost mode:** Share a link to Ghost mode from other apps on root with RVX Runtime 1.1.
+  You can also ask how to open external video links before playback.
+* **Music – Discord Rich Presence:** RVX Runtime 1.1 can connect to the installed Discord app when
+  mounted Music cannot find its presence service.
+* **Root:** RVX Runtime 1.1 supports the selected Music button target and the optional local PoToken
+  provider. Update notices and WebView setup can open the intended apps even when Android hides them.
 * **Music – Jam:** Pair the official Jam Layer app through RVX Runtime on root. The approval dialog names
   the runtime. Non-root installations still pair directly with Jam Layer.
 * **YouTube – Video delay:** Allow a trusted automation app to adjust video delay on root, even when YouTube

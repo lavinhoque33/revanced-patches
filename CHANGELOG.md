@@ -1,3 +1,37 @@
+## [1.68.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.67.0...v1.68.0) (2026-12-13)
+
+### Features
+
+* **Recommended app versions:** YouTube 21.49.128 (Android 10+) and YouTube Music 9.50.51
+  (ARM64, Android 9+). Previous targets remain supported. Use Music 9.40.51 on 32-bit ARM devices.
+  On Music 9.50.51, you can still change the seekbar position, but the thick seekbar is unavailable.
+* **YouTube – Custom branding:** On 21.49.128, choose Fur, Watercolor, Classic or Retro TV under
+  **App icon** when patching. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+
+### Bug Fixes
+
+* **YouTube Music – Android Auto:** Give the first online request more time when Music is still signing in.
+  Downloaded playlists remain available without waiting for a server response.
+* **YouTube Music – Lyrics:** Fix lookups on devices that use non-Latin digits. Pause lyrics updates while
+  the app is in the background. Tapping the lyrics strip now opens lyrics even when the Lyrics button
+  has scrolled out of view. Keep **Translate only** and **Romanize only** selected across songs with
+  nothing to translate or romanize.
+* **YouTube – Voice-over translation:** Recover after a failed audio request and ignore outdated seek
+  callbacks so they cannot move the translation back to an earlier position.
+* **YouTube and YouTube Music – Network:** Fall back to IPv4 when a network advertises IPv6 but drops
+  connections.
+* **YouTube – Background playback:** Prevent Android 17 from muting playback when leaving the app.
+* **YouTube Music – Up next:** After reconnecting, tapping a downloaded track in the queue plays it
+  instead of asking you to download it again.
+* **YouTube Music – Component filters:** Fix a possible crash when filtering items on 9.40 and 9.45.
+* **YouTube Music – Downloads:** Allow switching between Song and Video for a downloaded video even when
+  the app would normally block the switch.
+* **YouTube – Seekbar:** **Smooth seekbar** now also moves the Shorts progress bar between its once-a-second
+  updates. It stops with the Short when you pause, follows a drag, a seek and the loop. On YouTube 20.05 the
+  pause of the player cannot be found, so the Shorts progress bar stays as the app draws it (stepping once a
+  second) and a warning is printed while patching. Regular videos are smoothed on every supported version.
+  ([#172](https://github.com/lavinhoque33/revanced-patches/issues/172))
+
 ## [1.67.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.66.0...v1.67.0) (2026-12-12)
 
 ### Features

@@ -3919,4 +3919,40 @@ RVX の [一般] → [ボタンを置換] → [内蔵ダウンローダー] で�
     <string name="morphe_proxy_enabled_summary">対応するネットワーク リクエストを、設定した HTTP または HTTPS プロキシ経由で送信します。</string>
     <string name="morphe_proxy_enabled_title">プロキシを有効化</string>
     <string name="morphe_proxy_host_summary">プロキシ サーバーのホスト名または IP アドレスを指定します。</string>
+    <string name="morphe_proxy_host_title">プロキシのホスト名</string>
+    <string name="morphe_proxy_https_summary">HTTP の代わりに HTTPS を使用してプロキシ サーバーに接続します。</string>
+    <string name="morphe_proxy_https_title">HTTPS プロキシを使用</string>
+    <string name="morphe_proxy_port_summary">プロキシ サーバーのポート番号を指定します。</string>
+    <string name="morphe_proxy_port_title">プロキシのポート番号</string>
+    <string name="morphe_proxy_screen_summary">対応するネットワーク リクエストをプロキシ経由で送信します。</string>
+    <string name="morphe_proxy_screen_title">ネットワーク プロキシ</string>
+    <string name="morphe_queue_add_flyout_menu_summary">フライアウト メニューに項目を追加します。キューに追加する項目が表示されない場合は、この設定を有効にしてください。</string>
+    <string name="morphe_queue_add_flyout_menu_title">フィードのフライアウト メニューにキューへの追加項目を表示</string>
+    <string name="morphe_queue_flyout_title">RVX のキューに追加</string>
+    <string name="morphe_queue_override_flyout_menu_summary">"YouTube のキューの代わりに RVX のキューを開きます。
+
+キューのロック解除または Premium 形式のキューが有効な場合は適用されません。"</string>
+    <string name="morphe_queue_override_flyout_menu_title">フィードのフライアウト メニューにあるキュー ボタンの動作を上書き</string>
+    <string name="morphe_queue_thumbnail_button_title">サムネイルにキュー追加ボタンを表示</string>
+    <string name="morphe_queue_thumbnail_button_summary">対応するサムネイルの左上にキュー追加ボタンを表示します。ボタンをタップすると、選択した動画をキューに追加します。動画を開いていない場合は、その動画を再生します。</string>
+    <string name="morphe_queue_thumbnail_unavailable">この動画ではキューを利用できません。</string>
+    <string name="morphe_restore_cast_play_queue_summary">キャスト中に別の動画を選択したときに、キャスト先との接続を維持したまま、再生またはキューへの追加を選択できるようにします。</string>
+    <string name="morphe_restore_cast_play_queue_title">キャスト中の再生 / キューへの追加の選択画面を復元</string>
+    <string name="morphe_ryd_feed_like_count_title">フィードのサムネイルに高評価数を表示</string>
+    <string name="morphe_ryd_feed_like_ratio_title">フィードのサムネイルに高評価率を表示</string>
+    <string name="morphe_search_comments_dialog_title">コメントを検索</string>
+    <string name="morphe_search_comments_search">検索</string>
+    <string name="morphe_seek_notification_media_fast_forward_length_summary">[次へ] ボタンで早送りする時間 (秒) を指定します。</string>
+    <string name="morphe_seek_notification_media_fast_forward_length_title">早送り時間</string>
+    <string name="morphe_seek_notification_media_length_invalid">シーク時間は 1 ~ %d 秒の範囲で指定してください。デフォルト値に戻します。</string>
+    <string name="morphe_seek_notification_media_prev_next_summary">メディア通知とロック画面の前へ / 次へボタン、およびヘッドホンからの対応する操作で、動画を切り替える代わりに巻き戻し / 早送りを行います。</string>
+    <string name="morphe_seek_notification_media_prev_next_title">前へ / 次へボタンで巻き戻し / 早送り</string>
+    <string name="morphe_seek_notification_media_rewind_length_summary">前へボタンで巻き戻す時間 (秒) を指定します。</string>
+    <string name="morphe_seek_notification_media_rewind_length_title">巻き戻し時間</string>
+    <string name="morphe_hide_seekbar_thumbnail_preview_border_title">シークバーの旧形式のサムネイルの枠を非表示</string>
+    <string name="morphe_hide_seekbar_thumbnail_preview_border_summary_on">サムネイルの白い枠を非表示にします。</string>
+    <string name="morphe_hide_seekbar_thumbnail_preview_border_summary_off">サムネイルの白い枠を非表示にします。</string>
+    <string name="morphe_custom_seekbar_thumb_summary">シークバーのつまみを画像またはアニメーション GIF に置き換えます。アニメーション画像には Android 9 以降が必要です。</string>
+    <string name="morphe_custom_seekbar_thumb_file_summary">デバイスのストレージから画像またはアニメーション GIF を選択します。</string>
+    <string name="morphe_custom_seekbar_thumb_reset_title">シークバーのつまみをリセット</string>
 </resources>

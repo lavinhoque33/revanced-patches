@@ -73,7 +73,9 @@ Raporlar herkese açıktır ve bir kanal listeye eklenmeden önce incelenir. Kal
     <string name="morphe_caption_custom_provider_title">Altyazıları özel sağlayıcıyla çevir</string>
     <string name="morphe_caption_scale_summary">Tek ve iki dilli altyazılara uygulanır</string>
     <string name="morphe_caption_scale_title">Altyazı boyutu</string>
-    <string name="morphe_caption_timing_offset_summary">Tüm altyazıları milisaniye cinsinden daha erken veya daha geç gösterir. Negatif değer altyazıları daha erken, pozitif değer daha geç gösterir. Sabit altyazı bloklarına da uygulanır. 0, özgün zamanlamayı korur</string>
+    <string name="morphe_caption_timing_apply_all_summary">Yaratıcının yüklediği altyazıları da kaydırır. Kapalıyken yalnızca otomatik altyazılar ve çevirileri kayar, yüklenen altyazılar kendi zamanlamasını korur. Değiştirdikten sonra uygulamayı yeniden başlatın</string>
+    <string name="morphe_caption_timing_apply_all_title">Zamanlama kaymasını tüm altyazılara uygula</string>
+    <string name="morphe_caption_timing_offset_summary">Otomatik altyazıları milisaniye cinsinden daha erken veya daha geç gösterir. Negatif değer altyazıları daha erken, pozitif değer daha geç gösterir. Sabit altyazı bloklarına ve çift dilli altyazılara da uygulanır. 0, özgün zamanlamayı korur. Yaratıcının yüklediği altyazılar, aşağıdaki seçeneği açmadıkça zamanlamasını korur. YouTube 20.21 öncesi sürümlerde yüklenen ve otomatik altyazılar ayırt edilemez; kayma orada tüm altyazılara uygulanır ve aşağıdaki seçenek gizlenir</string>
     <string name="morphe_caption_timing_offset_title">Altyazı zamanlama kayması</string>
     <string name="morphe_captions_screen_summary">Otomatik altyazıları ve altyazı çerezlerini yönetin</string>
     <string name="morphe_captions_screen_title">Altyazılar</string>

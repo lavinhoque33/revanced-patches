@@ -7,6 +7,16 @@ import org.junit.Test;
 
 public class CaptionTimingPolicyTest {
     @Test
+    public void translatedTracksKeepTheTimingOfTheirSource() {
+        for (String id : new String[]{".en", "t.en.ko"}) {
+            assertEquals(0, CaptionTimingPolicy.effectiveOffset(-2000, CaptionTimingPolicy.automaticTrack(id), false));
+        }
+        for (String id : new String[]{"a.en", "ta.en.ko", null, ""}) {
+            assertEquals(-2000, CaptionTimingPolicy.effectiveOffset(-2000, CaptionTimingPolicy.automaticTrack(id), false));
+        }
+    }
+
+    @Test
     public void zeroOffsetKeepsEveryTime() {
         assertEquals(1234, CaptionTimingPolicy.shiftStart(1234, 0));
         assertEquals(5678, CaptionTimingPolicy.shiftEnd(5678, 0));
@@ -88,6 +98,30 @@ public class CaptionTimingPolicyTest {
         long open = CaptionTimingPolicy.OPEN_END_MS;
         assertEquals(open, CaptionTimingPolicy.shiftEnd(open, 700));
         assertEquals(open, CaptionTimingPolicy.shiftEnd(open, -700));
+    }
+
+    @Test
+    public void uploadedCaptionsKeepTheirTimingUnlessTheOffsetAppliesToAll() {
+        assertEquals(0, CaptionTimingPolicy.effectiveOffset(-1500, false, false));
+        assertEquals(-1500, CaptionTimingPolicy.effectiveOffset(-1500, false, true));
+    }
+
+    @Test
+    public void automaticAndUnknownTracksAlwaysUseTheOffset() {
+        assertEquals(-1500, CaptionTimingPolicy.effectiveOffset(-1500, true, false));
+        assertEquals(-1500, CaptionTimingPolicy.effectiveOffset(-1500, true, true));
+        assertEquals(700, CaptionTimingPolicy.effectiveOffset(700, null, false));
+    }
+
+    @Test
+    public void uploadedCaptionClockIsNotMappedWhileTheAutomaticClockIs() {
+        int uploaded = CaptionTimingPolicy.effectiveOffset(1000, false, false);
+        int automatic = CaptionTimingPolicy.effectiveOffset(1000, true, false);
+
+        assertEquals(5_000, CaptionTimingPolicy.toSourceTime(5_000, uploaded));
+        assertEquals(4_000, CaptionTimingPolicy.toSourceTime(5_000, automatic));
+        assertEquals(5_000, CaptionTimingPolicy.shiftStart(5_000, uploaded));
+        assertEquals(6_000, CaptionTimingPolicy.shiftStart(5_000, automatic));
     }
 
     @Test

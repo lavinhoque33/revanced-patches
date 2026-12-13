@@ -9,6 +9,8 @@
 
 package app.morphe.extension.youtube.patches;
 
+import androidx.annotation.Nullable;
+
 /**
  * Pure timing rules of the caption timing offset.
  * <p>
@@ -21,6 +23,9 @@ package app.morphe.extension.youtube.patches;
  * Instead the start of the video is eased in: until {@code 3 * |offset|} the source time is mapped to two thirds
  * of it, which is later than the plain shift. The cues of the first seconds are shown a little earlier and a
  * little shorter, none is lost, and from {@code 3 * |offset|} on the full offset applies.
+ * <p>
+ * The offset is meant for automatic captions, whose timing follows the speech recognizer. The cues that a creator
+ * uploaded keep their authored timing unless the user asks to apply the offset to every caption.
  */
 public final class CaptionTimingPolicy {
     public static final int MIN_OFFSET_MS = -5000;
@@ -36,8 +41,29 @@ public final class CaptionTimingPolicy {
 
     private CaptionTimingPolicy() {}
 
+    /** A translated track prefixes its source id with 't' and appends the target language. */
+    @Nullable
+    static Boolean automaticTrack(@Nullable String vssId) {
+        if (vssId == null) return null;
+        if (vssId.startsWith("a.") || vssId.startsWith("ta.")) return true;
+        if (vssId.startsWith(".") || vssId.startsWith("t.")) return false;
+        return null;
+    }
+
     static int clampOffset(int offsetMs) {
         return Math.max(MIN_OFFSET_MS, Math.min(MAX_OFFSET_MS, offsetMs));
+    }
+
+    /**
+     * @param automaticTrack True for an automatic caption track, including its translations, false for the
+     *                       cues a creator uploaded, and null if the kind of the track is not known.
+     * @param applyToAll     If the offset also applies to the cues a creator uploaded.
+     * @return The offset to use for the cues of the track. An unknown track is moved like an automatic one.
+     */
+    static int effectiveOffset(int offsetMs, @Nullable Boolean automaticTrack, boolean applyToAll) {
+        if (applyToAll || automaticTrack == null || automaticTrack) return offsetMs;
+
+        return 0;
     }
 
     /**

@@ -4,12 +4,17 @@
 
 * **Experimental app versions:** Add YouTube 21.49.128 and YouTube Music 9.50.51. The recommended
   versions remain YouTube 21.39.525 and YouTube Music 9.40.51.
-  On Music 9.50.51, the thick seekbar and seekbar position options are unavailable.
+  On Music 9.50.51, you can still change the seekbar position, but the thick seekbar is unavailable.
 * **YouTube – Custom branding:** On 21.49.128, choose Fur, Watercolor, Classic or Retro TV under
   **App icon** when patching. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
 
 ### Bug Fixes
 
+* **YouTube Music – Up next:** After reconnecting, tapping a downloaded track in the queue plays it
+  instead of asking you to download it again.
+* **YouTube Music – Component filters:** Fix a possible crash when filtering items on 9.40 and 9.45.
+* **YouTube Music – Downloads:** Allow switching between Song and Video for a downloaded video even when
+  the app would normally block the switch.
 * **YouTube – Seekbar:** **Smooth seekbar** now also moves the Shorts progress bar between its once-a-second
   updates. It stops with the Short when you pause, follows a drag, a seek and the loop. On YouTube 20.05 the
   pause of the player cannot be found, so the Shorts progress bar stays as the app draws it (stepping once a

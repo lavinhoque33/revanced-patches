@@ -67,7 +67,13 @@
     <string name="morphe_caption_custom_provider_title">Переводить субтитры через пользовательского поставщика</string>
     <string name="morphe_caption_scale_summary">Применяется к одноязычным и двуязычным субтитрам</string>
     <string name="morphe_caption_scale_title">Размер субтитров</string>
-    <string name="morphe_caption_timing_offset_summary">Отображает все субтитры раньше или позже в миллисекундах. Отрицательное значение показывает субтитры раньше, положительное — позже. Применяется также к статичным блокам субтитров. Значение 0 сохраняет исходный тайминг</string>
+    <string name="morphe_caption_timing_offset_summary">
+        Показывает автоматические субтитры раньше или позже на заданное число миллисекунд. Отрицательное значение
+        показывает их раньше, положительное — позже. Это касается и статичных блоков, и двуязычных субтитров.
+        Значение 0 сохраняет исходное время. Субтитры автора не смещаются, пока не включена настройка ниже.
+        В YouTube до версии 20.21 нельзя отличить субтитры автора от автоматических, поэтому смещаются все субтитры,
+        а настройка ниже скрыта
+    </string>
     <string name="morphe_caption_timing_offset_title">Смещение времени субтитров</string>
     <string name="morphe_captions_screen_summary">Управление автоматическими субтитрами и их cookie-файлами</string>
     <string name="morphe_captions_screen_title">Субтитры</string>
@@ -450,7 +456,11 @@
     <string name="morphe_glass_menus_dim_title">Затемнение за меню</string>
     <string name="morphe_glass_menus_opacity_title">Непрозрачность стекла</string>
     <string name="morphe_glass_menus_screen_title">Стеклянные меню</string>
-    <string name="morphe_glass_menus_summary">Отображать меню с эффектом матового стекла на устройствах с Android 12+ и поддержкой размытия окон</string>
+    <string name="morphe_glass_menus_summary">
+        Отображает меню с эффектом матового стекла на устройствах с Android 12 и новее. Когда включено размытие окон,
+        система размывает фон меню в реальном времени. Когда оно отключено, приложение размывает копию фона.
+        В режиме энергосбережения меню сохраняют однотонный фон без размытия.
+    </string>
     <string name="morphe_glass_menus_title">Включить стеклянные меню</string>
     <string name="morphe_glass_menus_video_rate_entry_1">В реальном времени (каждый кадр, выше расход батареи)</string>
     <string name="morphe_glass_menus_video_rate_entry_2">Плавно (по умолчанию)</string>
@@ -683,7 +693,7 @@
     <string name="morphe_local_queue_added">Добавлено в очередь</string>
     <string name="morphe_local_queue_clear">Очистить всё</string>
     <string name="morphe_local_queue_empty">В очереди ничего нет</string>
-    <string name="morphe_local_queue_empty_hint">Используйте \"Воспроизвести следующим\" на любом видео</string>
+    <string name="morphe_local_queue_empty_hint">Выберите «Воспроизвести следующим в очереди» у любого видео</string>
     <string name="morphe_local_queue_full">Очередь переполнена</string>
     <string name="morphe_local_queue_now_playing">Сейчас играет</string>
     <string name="morphe_local_queue_open">Очередь (%s)</string>
@@ -694,9 +704,12 @@
     <string name="morphe_local_queue_remove">Удалить</string>
     <string name="morphe_local_queue_reorder">Изменить порядок</string>
     <string name="morphe_local_queue_sheet_title">Очередь</string>
-    <string name="morphe_local_queue_summary">"Заменяет очередь RVX на локальную, которая воспроизводится автоматически и позволяет менять порядок видео перетаскиванием
-
-Информация: следующее видео в очереди запускается только когда YouTube открыт на экране"</string>
+    <string name="morphe_local_queue_summary">
+        Заменяет очередь RVX локальной очередью, которая хранится на устройстве, воспроизводится автоматически
+        и позволяет менять порядок видео перетаскиванием\n\n
+        Имеет приоритет над настройкой «Разблокировать очередь»\n\n
+        Информация: следующее видео в очереди запускается только когда YouTube открыт на экране
+    </string>
     <string name="morphe_local_queue_title">Очередь в стиле Premium</string>
     <string name="morphe_local_queue_unavailable">Не удалось добавить это видео в очередь</string>
     <string name="morphe_mark_as_watched_done">Отмечено как просмотренное</string>
@@ -827,7 +840,10 @@
     <string name="morphe_queue_flyout_title">Добавить в очередь RVX</string>
     <string name="morphe_queue_manager_check_failed_auth">Не вошел в систему</string>
     <string name="morphe_queue_manager_check_failed_video_id">ID видео не указан</string>
-    <string name="morphe_queue_override_flyout_menu_summary">Открывает очередь RVX вместо стандартной очереди YouTube</string>
+    <string name="morphe_queue_override_flyout_menu_summary">
+        Открывает очередь RVX вместо стандартной очереди YouTube\n\n
+        Не применяется, если включена настройка «Разблокировать очередь» или «Очередь в стиле Premium»
+    </string>
     <string name="morphe_queue_override_flyout_menu_title">Подменить кнопку очереди во всплывающем меню</string>
     <string name="morphe_queue_thumbnail_button_summary">Добавляет кнопку \"В очередь\" в левый верхний угол поддерживаемых превью. Кнопка добавляет видео в очередь или запускает его, если ничего не воспроизводится</string>
     <string name="morphe_queue_thumbnail_button_title">Показывать кнопку очереди на превью</string>
@@ -1084,7 +1100,10 @@
     <string name="morphe_video_delay_button_overlay_summary">Нажмите и удерживайте, чтобы сбросить задержку до 0 мс</string>
     <string name="morphe_video_delay_button_overlay_title">Показывать кнопку задержки видео</string>
     <string name="morphe_video_delay_dialog_input_hint">Задержка в миллисекундах</string>
-    <string name="morphe_video_delay_summary">Задерживает видео для синхронизации с отстающим звуком (например, в Bluetooth-наушниках) (0-5000 мс)</string>
+    <string name="morphe_video_delay_summary">
+        Задерживает видео для синхронизации с отстающим звуком (например, в Bluetooth-наушниках).
+        Отрицательное значение воспроизводит видео раньше (от -5000 до 5000 мс)
+    </string>
     <string name="morphe_video_delay_title">Задержка видео</string>
     <string name="morphe_video_effect_button_flyout_title">Показывать меню \"Видеоэффект\"</string>
     <string name="morphe_video_effect_entry_none">Выкл</string>
@@ -1264,7 +1283,7 @@
     <string name="revanced_bypass_ambient_mode_restrictions_title">Обойти ограничения режима подсветки</string>
     <string name="revanced_bypass_image_region_restrictions_domain_summary">"Домен для получения изображений.
 Примечание:
-   Вводите только название домена без префикса \"https\\:\\/\\/\""</string>
+   Вводите только название домена без префикса \"https://\""</string>
     <string name="revanced_bypass_image_region_restrictions_domain_title">Альтернативный домен</string>
     <string name="revanced_bypass_image_region_restrictions_summary_off">"Использование оригинального хоста изображений
 
@@ -1893,7 +1912,10 @@ Shorts
     <string name="revanced_hide_comments_dislike_button_summary_on">Кнопка дизлайка скрыта</string>
     <string name="revanced_hide_comments_dislike_button_title">Скрыть кнопку дизлайка</string>
     <string name="revanced_hide_comments_highlighted_search_links_summary_off">Подсвеченные ссылки поиска отображены</string>
-    <string name="revanced_hide_comments_highlighted_search_links_summary_on">Подсвеченные ссылки поиска скрыты</string>
+    <string name="revanced_hide_comments_highlighted_search_links_summary_on">
+        Подсвеченные ссылки поиска скрыты\n\n
+        Ограничение: некоторые подсвеченные ссылки с нестандартным оформлением текста могут остаться видимыми
+    </string>
     <string name="revanced_hide_comments_highlighted_search_links_title">Подсвеченные ссылки поиска</string>
     <string name="revanced_hide_comments_information_button_summary_off">Отображена</string>
     <string name="revanced_hide_comments_information_button_summary_on">Скрыта</string>
@@ -2241,7 +2263,10 @@ Shorts
     <string name="revanced_hide_player_flyout_menu_watch_in_vr_title">Скрыть меню \"Смотреть в VR\"</string>
     <string name="revanced_hide_player_flyout_quality_title">Скрыть меню \"Качество\"</string>
     <string name="revanced_hide_player_fullscreen_button_summary_off">Кнопка полноэкранного режима отображена</string>
-    <string name="revanced_hide_player_fullscreen_button_summary_on">Кнопка полноэкранного режима скрыта</string>
+    <string name="revanced_hide_player_fullscreen_button_summary_on">
+        Кнопка полноэкранного режима скрыта\n\n
+        Ограничение: после окончания видео все кнопки поверх плеера могут скрыться
+    </string>
     <string name="revanced_hide_player_fullscreen_button_title">Скрыть кнопку полноэкранного режима</string>
     <string name="revanced_hide_player_popup_ads_summary_off">Всплывающая реклама в плеере показана</string>
     <string name="revanced_hide_player_popup_ads_summary_on">Всплывающая реклама в плеере скрыта</string>
@@ -2313,8 +2338,16 @@ Shorts
 
 Заголовок раздела \"Подписки\" содержит кнопки \"Перейти в сообщество\" и \"Перейти на канал\", которые появляются при нажатии на значок подписанного канала в разделе \"Подписки\""</string>
     <string name="revanced_hide_section_header_in_feed_title">Скрыть заголовок раздела \"Подписки\"</string>
-    <string name="revanced_hide_seek_message_summary_off">Сообщение при перемотке отображено</string>
-    <string name="revanced_hide_seek_message_summary_on">Сообщение при перемотке скрыто</string>
+    <string name="revanced_hide_seek_message_summary_off">
+        Сообщение при перемотке отображено\n\n
+        Информация:\n• Эта настройка, вероятно, больше не поддерживается сервером\n
+        • Используйте «Покадровая лента при перемотке» или «Сообщение при отмотке назад»
+    </string>
+    <string name="revanced_hide_seek_message_summary_on">
+        Сообщение при перемотке скрыто\n\n
+        Информация:\n• Эта настройка, вероятно, больше не поддерживается сервером\n
+        • Используйте «Покадровая лента при перемотке» или «Сообщение при отмотке назад»
+    </string>
     <string name="revanced_hide_seek_message_title">Скрыть сообщение (устарело)</string>
     <string name="revanced_hide_seek_undo_message_summary_off">Сообщение при отмотке назад отображено</string>
     <string name="revanced_hide_seek_undo_message_summary_on">Сообщение при отмотке назад скрыто</string>
@@ -2415,8 +2448,14 @@ Shorts
 
 Информация:
 • Скрыты только полки с заголовком Shorts на домашней вкладке"</string>
-    <string name="revanced_hide_shorts_shelf_history_summary_on">В истории просмотра скрыты</string>
-    <string name="revanced_hide_shorts_shelf_search_summary_on">В результатах поиска скрыты</string>
+    <string name="revanced_hide_shorts_shelf_history_summary_on">
+        В истории просмотра скрыты\n\n
+        Побочный эффект: полка истории просмотра на вкладке «Вы» может скрыться
+    </string>
+    <string name="revanced_hide_shorts_shelf_search_summary_on">
+        В результатах поиска скрыты\n\n
+        Побочный эффект: официальные заголовки в результатах поиска будут скрыты
+    </string>
     <string name="revanced_hide_shorts_shelf_summary">"Скрывает полки Shorts
 
 Ограничения:
@@ -2561,7 +2600,11 @@ Shorts
     <string name="revanced_hide_youtube_doodles_summary_off">Анимация YouTube Doodles на логотипе показана</string>
     <string name="revanced_hide_youtube_doodles_summary_on">Анимация YouTube Doodles на логотипе скрыта</string>
     <string name="revanced_hide_youtube_doodles_title">Скрыть YouTube Doodles</string>
-    <string name="revanced_hide_youtube_doodles_user_dialog_message">Отображение Doodle от YouTube может помешать отображению пользовательских заголовков</string>
+    <string name="revanced_hide_youtube_doodles_user_dialog_message">
+        YouTube Doodles появляются несколько дней в году\n\n
+        Если YouTube Doodle сейчас показывается в вашем регионе и эта настройка включена,
+        панель фильтров под строкой поиска также будет скрыта
+    </string>
     <string name="revanced_hide_youtube_premium_promotion_summary_off">Продвижение YouTube Premium отображено</string>
     <string name="revanced_hide_youtube_premium_promotion_summary_on">"Продвижение YouTube Premium скрыто
 
@@ -2613,121 +2656,64 @@ Shorts
     <string name="revanced_keep_playback_speed_on_live_streams_summary_off">На прямых трансляциях скорость сбрасывается до 1x</string>
     <string name="revanced_keep_playback_speed_on_live_streams_summary_on">На прямых трансляциях используется скорость по умолчанию и сохраняются её изменения, если плеер и трансляция это поддерживают. Применяется к трансляциям, открытым после изменения</string>
     <string name="revanced_keep_playback_speed_on_live_streams_title">Сохранять скорость воспроизведения на прямых трансляциях</string>
-    <string name="revanced_language_AM">"Амхарский
-"</string>
-    <string name="revanced_language_AR">"Арабский
-"</string>
-    <string name="revanced_language_AZ">"Азербайджанский
-"</string>
-    <string name="revanced_language_BE">"Белорусский
-"</string>
-    <string name="revanced_language_BG">"Болгарский
-"</string>
-    <string name="revanced_language_BN">"Бенгальский
-"</string>
-    <string name="revanced_language_CA">"Каталонский
-"</string>
-    <string name="revanced_language_CS">"Чешский
-"</string>
-    <string name="revanced_language_DA">"Датский
-"</string>
-    <string name="revanced_language_DE">"Немецкий
-"</string>
+    <string name="revanced_language_AM">Амхарский\n<small>አማርኛ</small></string>
+    <string name="revanced_language_AR">Арабский\n<small>العربية</small></string>
+    <string name="revanced_language_AZ">Азербайджанский\n<small>Azərbaycan</small></string>
+    <string name="revanced_language_BE">Белорусский\n<small>беларуская</small></string>
+    <string name="revanced_language_BG">Болгарский\n<small>Български</small></string>
+    <string name="revanced_language_BN">Бенгальский\n<small>বাংলা</small></string>
+    <string name="revanced_language_CA">Каталонский\n<small>Català</small></string>
+    <string name="revanced_language_CS">Чешский\n<small>Čeština</small></string>
+    <string name="revanced_language_DA">Датский\n<small>Dansk</small></string>
+    <string name="revanced_language_DE">Немецкий\n<small>Deutsch</small></string>
     <string name="revanced_language_DEFAULT">Язык приложения YouTube</string>
-    <string name="revanced_language_EL">"Греческий
-"</string>
-    <string name="revanced_language_EN">"Английский
-"</string>
-    <string name="revanced_language_ES">"Испанский
-"</string>
-    <string name="revanced_language_ET">"Эстонский
-"</string>
-    <string name="revanced_language_FA">"Персидский
-"</string>
-    <string name="revanced_language_FI">"Финский
-"</string>
-    <string name="revanced_language_FR">"Французский
-"</string>
-    <string name="revanced_language_GA">"Ирландский
-"</string>
-    <string name="revanced_language_GU">"Гуджаратский
-"</string>
-    <string name="revanced_language_HE">"Ивритский
-"</string>
-    <string name="revanced_language_HI">"Хинди
-"</string>
-    <string name="revanced_language_HR">"Хорватский
-"</string>
-    <string name="revanced_language_HU">"Венгерский
-"</string>
-    <string name="revanced_language_ID">"Индонезийский
-"</string>
-    <string name="revanced_language_IT">"Итальянский
-"</string>
-    <string name="revanced_language_JA">"Японский
-"</string>
-    <string name="revanced_language_KK">"Казахский
-"</string>
-    <string name="revanced_language_KO">"Корейский
-"</string>
-    <string name="revanced_language_LT">"Литовский
-"</string>
-    <string name="revanced_language_LV">"Латышский
-"</string>
-    <string name="revanced_language_MK">"Македонский
-"</string>
-    <string name="revanced_language_MN">"Монгольский
-"</string>
-    <string name="revanced_language_MR">"Маратхский
-"</string>
-    <string name="revanced_language_MS">"Малайский
-"</string>
-    <string name="revanced_language_MY">"Бирманский
-"</string>
-    <string name="revanced_language_NL">"Голландский
-"</string>
-    <string name="revanced_language_OR">"Ория
-"</string>
-    <string name="revanced_language_PA">"Панджабский
-"</string>
-    <string name="revanced_language_PL">"Польский
-"</string>
-    <string name="revanced_language_PT">"Португальский
-"</string>
-    <string name="revanced_language_RO">"Румынский
-"</string>
-    <string name="revanced_language_RU">"Русский
-"</string>
-    <string name="revanced_language_SK">"Словацкий
-"</string>
-    <string name="revanced_language_SL">"Словенский
-"</string>
-    <string name="revanced_language_SQ">"Албанский
-"</string>
-    <string name="revanced_language_SR">"Сербский
-"</string>
-    <string name="revanced_language_SV">"Шведский
-"</string>
-    <string name="revanced_language_SW">"Суахилийский
-"</string>
-    <string name="revanced_language_TA">"Тамильский
-"</string>
-    <string name="revanced_language_TE">"Телугуский
-"</string>
-    <string name="revanced_language_TH">"Тайский
-"</string>
-    <string name="revanced_language_TL">"Филиппинский
-"</string>
-    <string name="revanced_language_TR">"Турецкий
-"</string>
-    <string name="revanced_language_UK">"Украинский
-"</string>
-    <string name="revanced_language_UR">"Урдуский
-"</string>
-    <string name="revanced_language_VI">"Вьетнамский
-"</string>
-    <string name="revanced_language_ZH">"Китайский
-"</string>
+    <string name="revanced_language_EL">Греческий\n<small>Ελληνικά</small></string>
+    <string name="revanced_language_EN">Английский\n<small>English</small></string>
+    <string name="revanced_language_ES">Испанский\n<small>Español</small></string>
+    <string name="revanced_language_ET">Эстонский\n<small>Eesti</small></string>
+    <string name="revanced_language_FA">Персидский\n<small>فارسی</small></string>
+    <string name="revanced_language_FI">Финский\n<small>Suomi</small></string>
+    <string name="revanced_language_FR">Французский\n<small>Français</small></string>
+    <string name="revanced_language_GA">Ирландский\n<small>Ирландский</small></string>
+    <string name="revanced_language_GU">Гуджаратский\n<small>ગુજરાતી</small></string>
+    <string name="revanced_language_HE">Ивритский\n<small>עברי</small></string>
+    <string name="revanced_language_HI">Хинди\n<small>हिन्दी</small></string>
+    <string name="revanced_language_HR">Хорватский\n<small>Hrvatski</small></string>
+    <string name="revanced_language_HU">Венгерский\n<small>Magyar</small></string>
+    <string name="revanced_language_ID">Индонезийский\n<small>Indonesia</small></string>
+    <string name="revanced_language_IT">Итальянский\n<small>Italiano</small></string>
+    <string name="revanced_language_JA">Японский\n<small>日本語</small></string>
+    <string name="revanced_language_KK">Казахский\n<small>Қазақ тілі</small></string>
+    <string name="revanced_language_KO">Корейский\n<small>한국어</small></string>
+    <string name="revanced_language_LT">Литовский\n<small>Lietuvių</small></string>
+    <string name="revanced_language_LV">Латышский\n<small>Latviešu</small></string>
+    <string name="revanced_language_MK">Македонский\n<small>Македонски</small></string>
+    <string name="revanced_language_MN">Монгольский\n<small>Монгол</small></string>
+    <string name="revanced_language_MR">Маратхский\n<small>मराठी</small></string>
+    <string name="revanced_language_MS">Малайский\n<small>Melayu</small></string>
+    <string name="revanced_language_MY">Бирманский\n<small>ဗမာ</small></string>
+    <string name="revanced_language_NL">Голландский\n<small>Nederlands</small></string>
+    <string name="revanced_language_OR">Ория\n<small>ଓଡ଼ିଆ</small></string>
+    <string name="revanced_language_PA">Панджабский\n<small>ਪੰਜਾਬੀ</small></string>
+    <string name="revanced_language_PL">Польский\n<small>Polski</small></string>
+    <string name="revanced_language_PT">Португальский\n<small>Português</small></string>
+    <string name="revanced_language_RO">Румынский\n<small>Română</small></string>
+    <string name="revanced_language_RU">Русский\n<small>Русский</small></string>
+    <string name="revanced_language_SK">Словацкий\n<small>Slovenčina</small></string>
+    <string name="revanced_language_SL">Словенский\n<small>Slovenščina</small></string>
+    <string name="revanced_language_SQ">Албанский\n<small>Shqip</small></string>
+    <string name="revanced_language_SR">Сербский\n<small>Српски</small></string>
+    <string name="revanced_language_SV">Шведский\n<small>Svenska</small></string>
+    <string name="revanced_language_SW">Суахилийский\n<small>Kiswahili</small></string>
+    <string name="revanced_language_TA">Тамильский\n<small>தமிழ்</small></string>
+    <string name="revanced_language_TE">Телугуский\n<small>తెలుగు</small></string>
+    <string name="revanced_language_TH">Тайский\n<small>ไทย</small></string>
+    <string name="revanced_language_TL">Филиппинский\n<small>Филиппинский</small></string>
+    <string name="revanced_language_TR">Турецкий\n<small>Türkçe</small></string>
+    <string name="revanced_language_UK">Украинский\n<small>Українська</small></string>
+    <string name="revanced_language_UR">Урдуский\n<small>اردو</small></string>
+    <string name="revanced_language_VI">Вьетнамский\n<small>Tiếng Việt</small></string>
+    <string name="revanced_language_ZH">Китайский\n<small>中文</small></string>
     <string name="revanced_language_title">Язык настроек RVX</string>
     <string name="revanced_minimal_comments_button_summary_off">На кнопке комментариев отображаются всплывающие карточки и переключатель страниц</string>
     <string name="revanced_minimal_comments_button_summary_on">На кнопке комментариев скрыты всплывающие карточки и переключатель страниц</string>
@@ -3051,8 +3037,12 @@ Shorts
     <string name="revanced_overlay_button_copy_video_url_title">Кнопка копирования URL видео</string>
     <string name="revanced_overlay_button_external_downloader_queue_manager_summary">Вместо запуска внешнего загрузчика открывается управление очередью</string>
     <string name="revanced_overlay_button_external_downloader_queue_manager_title">Управление очередью</string>
-    <string name="revanced_overlay_button_external_downloader_summary">Запустить внешний загрузчик</string>
-    <string name="revanced_overlay_button_external_downloader_title">Кнопка \"Внешний загрузчик\"</string>
+    <string name="revanced_overlay_button_external_downloader_summary">
+        Нажмите, чтобы скачать видео.\n
+        RVX &gt; Основные настройки &gt; Настройки действий кнопок &gt; Встроенный загрузчик
+        выбирает встроенный или внешний загрузчик
+    </string>
+    <string name="revanced_overlay_button_external_downloader_title">Показывать кнопку загрузки</string>
     <string name="revanced_overlay_button_gemini_about_summary">"• Анализ видео может занять некоторое время в зависимости от его длины.
 • Транскрибирование длинных видео может превысить лимиты Gemini.
 • Ответы, созданные AI, могут содержать неточную информацию"</string>
@@ -3179,8 +3169,8 @@ Shorts
     <string name="revanced_override_video_download_button_summary_off">Кнопка \"Скачать\" использует внутренний загрузчик</string>
     <string name="revanced_override_video_download_button_title">Действие кнопки \"Скачать\" для видео</string>
     <string name="revanced_patched_date_title">Дата применения патчей</string>
-    <string name="revanced_patches_excluded"></string>
-    <string name="revanced_patches_included"></string>
+    <string name="revanced_patches_excluded"><font color="#EA4335">Не применён</font></string>
+    <string name="revanced_patches_included"><font color="#4CAF50">Включён</font></string>
     <string name="revanced_patches_update_check_summary">Проверить наличие новых патчей, включая пропущенные версии. Если уведомления отключены, используется канал установленных патчей</string>
     <string name="revanced_patches_update_check_title">Проверить сейчас</string>
     <string name="revanced_patches_update_checking">Проверка обновлений патчей…</string>
@@ -3827,9 +3817,17 @@ Shorts
     <string name="revanced_shorts_custom_actions_copy_video_url_timestamp_title">Копирование URL с меткой времени</string>
     <string name="revanced_shorts_custom_actions_copy_video_url_title">Меню копирования URL видео</string>
     <string name="revanced_shorts_custom_actions_external_downloader_label">Внешний загрузчик</string>
-    <string name="revanced_shorts_custom_actions_external_downloader_summary_off">Меню внешнего загрузчика скрыто</string>
-    <string name="revanced_shorts_custom_actions_external_downloader_summary_on">Меню внешнего загрузчика отображено</string>
-    <string name="revanced_shorts_custom_actions_external_downloader_title">Меню внешнего загрузчика</string>
+    <string name="revanced_shorts_custom_actions_external_downloader_summary_off">
+        Пункт загрузки скрыт в меню Shorts.\n
+        RVX &gt; Основные настройки &gt; Настройки действий кнопок &gt; Встроенный загрузчик
+        выбирает встроенный или внешний загрузчик
+    </string>
+    <string name="revanced_shorts_custom_actions_external_downloader_summary_on">
+        Пункт загрузки отображается в меню Shorts.\n
+        RVX &gt; Основные настройки &gt; Настройки действий кнопок &gt; Встроенный загрузчик
+        выбирает встроенный или внешний загрузчик
+    </string>
+    <string name="revanced_shorts_custom_actions_external_downloader_title">Показывать пункт загрузки</string>
     <string name="revanced_shorts_custom_actions_gemini_label">Сводка Gemini</string>
     <string name="revanced_shorts_custom_actions_gemini_summary_off">Меню сводки Gemini скрыто</string>
     <string name="revanced_shorts_custom_actions_gemini_summary_on">Меню сводки Gemini показано</string>

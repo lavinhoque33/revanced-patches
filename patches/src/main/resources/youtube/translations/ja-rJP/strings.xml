@@ -3951,7 +3951,7 @@ RVX の [一般] → [ボタンを置換] → [内蔵ダウンローダー] で�
     <string name="morphe_seek_notification_media_rewind_length_title">巻き戻し時間</string>
     <string name="morphe_hide_seekbar_thumbnail_preview_border_title">シークバーの旧形式のサムネイルの枠を非表示</string>
     <string name="morphe_hide_seekbar_thumbnail_preview_border_summary_on">サムネイルの白い枠を非表示にします。</string>
-    <string name="morphe_hide_seekbar_thumbnail_preview_border_summary_off">サムネイルの白い枠を非表示にします。</string>
+    <string name="morphe_hide_seekbar_thumbnail_preview_border_summary_off">サムネイルの白い枠を表示します。</string>
     <string name="morphe_custom_seekbar_thumb_summary">シークバーのつまみを画像またはアニメーション GIF に置き換えます。アニメーション画像には Android 9 以降が必要です。</string>
     <string name="morphe_custom_seekbar_thumb_file_summary">デバイスのストレージから画像またはアニメーション GIF を選択します。</string>
     <string name="morphe_custom_seekbar_thumb_reset_title">シークバーのつまみをリセット</string>

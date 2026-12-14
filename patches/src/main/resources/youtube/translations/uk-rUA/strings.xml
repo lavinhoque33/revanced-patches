@@ -67,7 +67,12 @@
     <string name="morphe_caption_custom_provider_title">Перекладати субтитри через власного постачальника</string>
     <string name="morphe_caption_scale_summary">Застосовується до одномовних і двомовних субтитрів</string>
     <string name="morphe_caption_scale_title">Розмір субтитрів</string>
-    <string name="morphe_caption_timing_offset_summary">Показує всі субтитри раніше або пізніше в мілісекундах. Від’ємне значення показує субтитри раніше, додатне — пізніше. Застосовується також до стабільних блоків субтитрів. Значення 0 зберігає початкову синхронізацію</string>
+    <string name="morphe_caption_timing_offset_summary">
+        Показує автоматичні субтитри раніше або пізніше на задану кількість мілісекунд. Від’ємне значення показує
+        їх раніше, додатне — пізніше. Це стосується і стабільних блоків, і двомовних субтитрів. Значення 0 зберігає
+        початковий час. Субтитри автора не зміщуються, якщо не ввімкнути налаштування нижче. У YouTube до версії
+        20.21 не можна розрізнити субтитри автора й автоматичні, тому зміщуються всі субтитри, а налаштування нижче приховано
+    </string>
     <string name="morphe_caption_timing_offset_title">Зміщення часу субтитрів</string>
     <string name="morphe_captions_screen_summary">Керування автоматичними субтитрами та cookies субтитрів</string>
     <string name="morphe_captions_screen_title">Субтитри</string>
@@ -450,7 +455,11 @@
     <string name="morphe_glass_menus_dim_title">Затемнення за меню</string>
     <string name="morphe_glass_menus_opacity_title">Непрозорість скла</string>
     <string name="morphe_glass_menus_screen_title">Скляні меню</string>
-    <string name="morphe_glass_menus_summary">Показувати меню з ефектом матового скла на пристроях з Android 12+ та підтримкою розмиття вікон</string>
+    <string name="morphe_glass_menus_summary">
+        Показує меню з ефектом матового скла на пристроях з Android 12 і новіших. Коли розмиття вікон увімкнено,
+        система розмиває фон меню в реальному часі. Коли його вимкнено, застосунок розмиває копію фону.
+        У режимі енергозбереження меню мають однотонний фон без розмиття.
+    </string>
     <string name="morphe_glass_menus_title">Увімкнути скляні меню</string>
     <string name="morphe_glass_menus_video_rate_entry_1">У реальному часі (кожен кадр, вища витрата заряду)</string>
     <string name="morphe_glass_menus_video_rate_entry_2">Плавно (типово)</string>
@@ -796,7 +805,10 @@
     <string name="morphe_post_image_download_started_single">Завантаження зображення…</string>
     <string name="morphe_post_image_download_summary">Кнопка завантаження показується поруч із кнопкою \"Поділитися\" для дописів із зображеннями або GIF, а до їхнього меню додається пункт завантаження</string>
     <string name="morphe_post_image_download_title">Завантажити зображення з допису</string>
-    <string name="morphe_potoken_provider_summary">Виправляє проблеми з відтворенням за допомогою вбудованого провайдера PoToken (Експериментально) / Якщо ви користувач YouTube Premium, це налаштування може не знадобитися</string>
+    <string name="morphe_potoken_provider_summary">
+        Виправляє проблеми з відтворенням за допомогою вбудованого провайдера PoToken (Експериментально)\n\n
+        Якщо ви користувач YouTube Premium, це налаштування може не знадобитися
+    </string>
     <string name="morphe_potoken_provider_title">Провайдер PoToken</string>
     <string name="morphe_potoken_provider_unavailable_summary">"Виправляє проблеми з відтворенням за допомогою вбудованого провайдера PoToken (Експериментально)
 
@@ -1090,7 +1102,10 @@
     <string name="morphe_video_delay_button_overlay_summary">Натисніть і утримуйте, щоб скинути затримку до 0 мс</string>
     <string name="morphe_video_delay_button_overlay_title">Показувати кнопку затримки відео</string>
     <string name="morphe_video_delay_dialog_input_hint">Затримка в мілісекундах</string>
-    <string name="morphe_video_delay_summary">Затримує відео для синхронізації із запізнілим звуком, наприклад у Bluetooth-навушниках (0–5000 мс)</string>
+    <string name="morphe_video_delay_summary">
+        Затримує відео для синхронізації із запізнілим звуком, наприклад у Bluetooth-навушниках.
+        Від’ємне значення відтворює відео раніше (від -5000 до 5000 мс)
+    </string>
     <string name="morphe_video_delay_title">Затримка відео</string>
     <string name="morphe_video_effect_button_flyout_title">Показувати меню \"Відеоефект\"</string>
     <string name="morphe_video_effect_entry_none">Вимк</string>
@@ -1270,7 +1285,7 @@
     <string name="revanced_bypass_ambient_mode_restrictions_summary_on">Обмеження режиму \"Кінематографічне освітлення\" для режиму економії енергії ігноруються</string>
     <string name="revanced_bypass_ambient_mode_restrictions_title">Ігнорувати обмеження режиму \"Кінематографічне освітлення\"</string>
     <string name="revanced_bypass_image_region_restrictions_domain_summary">"Домен для отримання зображень.
-Зауваження: Вводьте лише ім'я домену, тобто без префікса \"https\\:\\/\\/\""</string>
+Зауваження: Вводьте лише ім'я домену, тобто без префікса \"https://\""</string>
     <string name="revanced_bypass_image_region_restrictions_domain_title">Альтернативний домен</string>
     <string name="revanced_bypass_image_region_restrictions_summary_off">"Використовується оригінальний хост зображень
 
@@ -2623,121 +2638,64 @@
     <string name="revanced_keep_playback_speed_on_live_streams_summary_off">На прямих трансляціях швидкість скидається до 1x</string>
     <string name="revanced_keep_playback_speed_on_live_streams_summary_on">На прямих трансляціях використовується типова швидкість і зберігаються її зміни, якщо плеєр і трансляція це підтримують. Застосовується до трансляцій, відкритих після зміни</string>
     <string name="revanced_keep_playback_speed_on_live_streams_title">Зберігати швидкість відтворення на прямих трансляціях</string>
-    <string name="revanced_language_AM">"Амхарська
-"</string>
-    <string name="revanced_language_AR">"Арабська
-"</string>
-    <string name="revanced_language_AZ">"Азербайджанська
-"</string>
-    <string name="revanced_language_BE">"Білоруська
-"</string>
-    <string name="revanced_language_BG">"Болгарська
-"</string>
-    <string name="revanced_language_BN">"Бенгальська
-"</string>
-    <string name="revanced_language_CA">"Каталонська
-"</string>
-    <string name="revanced_language_CS">"Чеська
-"</string>
-    <string name="revanced_language_DA">"Данська
-"</string>
-    <string name="revanced_language_DE">"Німецька
-"</string>
+    <string name="revanced_language_AM">Амхарська\n<small>አማርኛ</small></string>
+    <string name="revanced_language_AR">Арабська\n<small>العربية</small></string>
+    <string name="revanced_language_AZ">Азербайджанська\n<small>Azərbaycan</small></string>
+    <string name="revanced_language_BE">Білоруська\n<small>Беларуская</small></string>
+    <string name="revanced_language_BG">Болгарська\n<small>Български</small></string>
+    <string name="revanced_language_BN">Бенгальська\n<small>বাংলা</small></string>
+    <string name="revanced_language_CA">Каталонська\n<small>Català</small></string>
+    <string name="revanced_language_CS">Чеська\n<small>Čeština</small></string>
+    <string name="revanced_language_DA">Данська\n<small>Dansk</small></string>
+    <string name="revanced_language_DE">Німецька\n<small>Deutsch</small></string>
     <string name="revanced_language_DEFAULT">Мова застосунку</string>
-    <string name="revanced_language_EL">"Грецька
-"</string>
-    <string name="revanced_language_EN">"Англійська
-"</string>
-    <string name="revanced_language_ES">"Іспанська
-"</string>
-    <string name="revanced_language_ET">"Естонська
-"</string>
-    <string name="revanced_language_FA">"Перська
-"</string>
-    <string name="revanced_language_FI">"Фінська
-"</string>
-    <string name="revanced_language_FR">"Французька
-"</string>
-    <string name="revanced_language_GA">"Ґейлґе
-"</string>
-    <string name="revanced_language_GU">"Гуджараті
-"</string>
-    <string name="revanced_language_HE">"Іврит
-"</string>
-    <string name="revanced_language_HI">"Хінді
-"</string>
-    <string name="revanced_language_HR">"Хорватська
-"</string>
-    <string name="revanced_language_HU">"Угорська
-"</string>
-    <string name="revanced_language_ID">"Індонезійська
-"</string>
-    <string name="revanced_language_IT">"Італійська
-"</string>
-    <string name="revanced_language_JA">"Японська
-"</string>
-    <string name="revanced_language_KK">"Казахська
-"</string>
-    <string name="revanced_language_KO">"Корейська
-"</string>
-    <string name="revanced_language_LT">"Литовська
-"</string>
-    <string name="revanced_language_LV">"Латвійська
-"</string>
-    <string name="revanced_language_MK">"Македонська
-"</string>
-    <string name="revanced_language_MN">"Монгольська
-"</string>
-    <string name="revanced_language_MR">"Маратхі
-"</string>
-    <string name="revanced_language_MS">"Малайська
-"</string>
-    <string name="revanced_language_MY">"Бірманська
-"</string>
-    <string name="revanced_language_NL">"Нідерландська
-"</string>
-    <string name="revanced_language_OR">"Одія
-"</string>
-    <string name="revanced_language_PA">"Пенджабі
-"</string>
-    <string name="revanced_language_PL">"Польська
-"</string>
-    <string name="revanced_language_PT">"Португальська
-"</string>
-    <string name="revanced_language_RO">"Румунська
-"</string>
-    <string name="revanced_language_RU">"Російська
-"</string>
-    <string name="revanced_language_SK">"Словацька
-"</string>
-    <string name="revanced_language_SL">"Словенська
-"</string>
-    <string name="revanced_language_SQ">"Албанська
-"</string>
-    <string name="revanced_language_SR">"Сербська
-"</string>
-    <string name="revanced_language_SV">"Шведська
-"</string>
-    <string name="revanced_language_SW">"Суахілі
-"</string>
-    <string name="revanced_language_TA">"Тамільська
-"</string>
-    <string name="revanced_language_TE">"Телуґу
-"</string>
-    <string name="revanced_language_TH">"Тайська
-"</string>
-    <string name="revanced_language_TL">"Філіппінська
-"</string>
-    <string name="revanced_language_TR">"Турецька
-"</string>
-    <string name="revanced_language_UK">"Українська
-"</string>
-    <string name="revanced_language_UR">"Урду
-"</string>
-    <string name="revanced_language_VI">"В'єтнамська
-"</string>
-    <string name="revanced_language_ZH">"Китайська
-"</string>
+    <string name="revanced_language_EL">Грецька\n<small>Ελληνικά</small></string>
+    <string name="revanced_language_EN">Англійська\n<small>English</small></string>
+    <string name="revanced_language_ES">Іспанська\n<small>Español</small></string>
+    <string name="revanced_language_ET">Естонська\n<small>Eesti</small></string>
+    <string name="revanced_language_FA">Перська\n<small>فارسی</small></string>
+    <string name="revanced_language_FI">Фінська\n<small>Suomi</small></string>
+    <string name="revanced_language_FR">Французька\n<small>Français</small></string>
+    <string name="revanced_language_GA">Ґейлґе\n<small>Gaeilge</small></string>
+    <string name="revanced_language_GU">Гуджараті\n<small>ગુજરાતી</small></string>
+    <string name="revanced_language_HE">Іврит\n<small>עברי</small></string>
+    <string name="revanced_language_HI">Хінді\n<small>हिन्दी</small></string>
+    <string name="revanced_language_HR">Хорватська\n<small>Hrvatski</small></string>
+    <string name="revanced_language_HU">Угорська\n<small>Magyar</small></string>
+    <string name="revanced_language_ID">Індонезійська\n<small>Indonesia</small></string>
+    <string name="revanced_language_IT">Італійська\n<small>Italiano</small></string>
+    <string name="revanced_language_JA">Японська\n<small>日本語</small></string>
+    <string name="revanced_language_KK">Казахська\n<small>Қазақ тілі</small></string>
+    <string name="revanced_language_KO">Корейська\n<small>한국어</small></string>
+    <string name="revanced_language_LT">Литовська\n<small>Lietuvių</small></string>
+    <string name="revanced_language_LV">Латвійська\n<small>Latviešu</small></string>
+    <string name="revanced_language_MK">Македонська\n<small>Македонски</small></string>
+    <string name="revanced_language_MN">Монгольська\n<small>Монгол</small></string>
+    <string name="revanced_language_MR">Маратхі\n<small>मराठी</small></string>
+    <string name="revanced_language_MS">Малайська\n<small>Melayu</small></string>
+    <string name="revanced_language_MY">Бірманська\n<small>ဗမာ</small></string>
+    <string name="revanced_language_NL">Нідерландська\n<small>Nederlands</small></string>
+    <string name="revanced_language_OR">Одія\n<small>ଓଡ଼ିଆ</small></string>
+    <string name="revanced_language_PA">Пенджабі\n<small>ਪੰਜਾਬੀ</small></string>
+    <string name="revanced_language_PL">Польська\n<small>Polski</small></string>
+    <string name="revanced_language_PT">Португальська\n<small>Português</small></string>
+    <string name="revanced_language_RO">Румунська\n<small>Română</small></string>
+    <string name="revanced_language_RU">Російська\n<small>Русский</small></string>
+    <string name="revanced_language_SK">Словацька\n<small>Slovenčina</small></string>
+    <string name="revanced_language_SL">Словенська\n<small>Slovenščina</small></string>
+    <string name="revanced_language_SQ">Албанська\n<small>Shqip</small></string>
+    <string name="revanced_language_SR">Сербська\n<small>Српски</small></string>
+    <string name="revanced_language_SV">Шведська\n<small>Svenska</small></string>
+    <string name="revanced_language_SW">Суахілі\n<small>Kiswahili</small></string>
+    <string name="revanced_language_TA">Тамільська\n<small>தமிழ்</small></string>
+    <string name="revanced_language_TE">Телуґу\n<small>తెలుగు</small></string>
+    <string name="revanced_language_TH">Тайська\n<small>ไทย</small></string>
+    <string name="revanced_language_TL">Філіппінська\n<small>Filipino</small></string>
+    <string name="revanced_language_TR">Турецька\n<small>Türkçe</small></string>
+    <string name="revanced_language_UK">Українська\n<small>Українська</small></string>
+    <string name="revanced_language_UR">Урду\n<small>اردو</small></string>
+    <string name="revanced_language_VI">В\'єтнамська\n<small>Tiếng Việt</small></string>
+    <string name="revanced_language_ZH">Китайська\n<small>中文</small></string>
     <string name="revanced_language_title">Мова налаштувань RVX</string>
     <string name="revanced_minimal_comments_button_summary_off">На кнопці коментарів показуються спливні картки та перемикач сторінок</string>
     <string name="revanced_minimal_comments_button_summary_on">На кнопці коментарів приховано спливні картки та перемикач сторінок</string>
@@ -3193,8 +3151,8 @@ RVX &gt; Загальне &gt; Заміна кнопок &gt; Вбудовани
     <string name="revanced_override_video_download_button_summary_off">Кнопка завантаження відео відкриває вбудований завантажувач</string>
     <string name="revanced_override_video_download_button_title">Перевизначити кнопку завантаження відео</string>
     <string name="revanced_patched_date_title">Дата пропатчування</string>
-    <string name="revanced_patches_excluded"></string>
-    <string name="revanced_patches_included"></string>
+    <string name="revanced_patches_excluded"><font color="#EA4335">Виключено</font></string>
+    <string name="revanced_patches_included"><font color="#4CAF50">Включено</font></string>
     <string name="revanced_patches_update_check_summary">Перевірити наявність нових патчів, включно з пропущеними версіями. Якщо сповіщення вимкнено, використовується канал встановлених патчів</string>
     <string name="revanced_patches_update_check_title">Перевірити зараз</string>
     <string name="revanced_patches_update_checking">Перевірка оновлень патчів…</string>
@@ -3553,7 +3511,7 @@ RVX &gt; Загальне &gt; Заміна кнопок &gt; Вбудовани
     <string name="revanced_sb_new_segment_compare">Перевірити сегмент</string>
     <string name="revanced_sb_new_segment_confirm_content">"Сегмент триває з %1$02d:%2$02d до %3$02d:%4$02d (%5$d хв %6$02d сек)
 Готові надіслати?"</string>
-    <string name="revanced_sb_new_segment_confirm_contents">"Сегмент від 
+    <string name="revanced_sb_new_segment_confirm_contents">"Сегмент від
 
 %1$s
 до

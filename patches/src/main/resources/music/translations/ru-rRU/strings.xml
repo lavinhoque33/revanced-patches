@@ -70,7 +70,11 @@
     <string name="morphe_glass_menus_dim_title">Затемнение за меню</string>
     <string name="morphe_glass_menus_opacity_title">Непрозрачность стекла</string>
     <string name="morphe_glass_menus_screen_title">Стеклянные меню</string>
-    <string name="morphe_glass_menus_summary">Отображать меню с эффектом матового стекла на устройствах с Android 12+ и поддержкой размытия окон</string>
+    <string name="morphe_glass_menus_summary">
+        Отображает меню с эффектом матового стекла на устройствах с Android 12 и новее. Когда включено размытие окон,
+        система размывает фон меню в реальном времени. Когда оно отключено, приложение размывает копию фона.
+        В режиме энергосбережения меню сохраняют однотонный фон без размытия.
+    </string>
     <string name="morphe_glass_menus_title">Включить стеклянные меню</string>
     <string name="morphe_music_ab_repeat_active">Повтор %1$s – %2$s</string>
     <string name="morphe_music_ab_repeat_clear">Очистить</string>
@@ -163,7 +167,11 @@ SABR-воспроизведение (подмена видеопотоков о�
     <string name="morphe_music_crossfade_on_auto_advance_summary">Применяет эффект плавного перехода при автопереходе к следующему треку</string>
     <string name="morphe_music_crossfade_on_auto_advance_title">Плавный переход при автоматическом переходе</string>
     <string name="morphe_music_crossfade_on_seek_duration_title">Длительность кроссфейда при перемотке</string>
-    <string name="morphe_music_crossfade_on_seek_summary">При перемотке происходит плавный переход к новой позиции вместо резкого прыжка</string>
+    <string name="morphe_music_crossfade_on_seek_summary">
+        При переходе к другой позиции в треке звук на прежней позиции затихает, а на новой — нарастает.
+        Затухание ограничено уже буферизованным звуком (около 0,25 с на большинстве устройств),
+        а нарастание использует всю заданную длительность
+    </string>
     <string name="morphe_music_crossfade_on_seek_title">Плавный переход при перемотке</string>
     <string name="morphe_music_crossfade_on_skip_summary">Применяет эффект плавного перехода при ручном переключении трека</string>
     <string name="morphe_music_crossfade_on_skip_title">Плавный переход при ручном пропуске</string>
@@ -703,7 +711,13 @@ SABR-воспроизведение (подмена видеопотоков о�
     <string name="morphe_music_miniplayer_glass_hide_progress_bar_title">Скрыть полосу прогресса</string>
     <string name="morphe_music_miniplayer_glass_light_summary">Окрашивает стеклянный миниплеер в белый цвет вместо темного для создания более легкого и прозрачного эффекта стекла</string>
     <string name="morphe_music_miniplayer_glass_light_title">Светлое стекло</string>
-    <string name="morphe_music_miniplayer_glass_merge_navigation_bar_summary">Отображает стеклянный миниплеер и стеклянную панель навигации как одну стеклянную карточку. Требуется стеклянная панель навигации</string>
+    <string name="morphe_music_miniplayer_glass_merge_navigation_bar_summary">
+        Объединяет стеклянный миниплеер и стеклянную панель навигации в одну карточку, когда миниплеер находится
+        над панелью. Карточка использует стиль миниплеера (скругление, непрозрачность, обводку и светлое стекло),
+        более сильное из двух размытий и оттенок обложки, если он включён хотя бы для одного элемента.
+        Ширина панели совпадает с шириной миниплеера. Требуется стеклянная панель навигации.
+        В остальных случаях миниплеер и панель остаются раздельными
+    </string>
     <string name="morphe_music_miniplayer_glass_merge_navigation_bar_title">Объединить с панелью навигации</string>
     <string name="morphe_music_miniplayer_glass_opacity_title">Непрозрачность</string>
     <string name="morphe_music_miniplayer_glass_rim_title">Яркость кромки</string>
@@ -758,7 +772,10 @@ SABR-воспроизведение (подмена видеопотоков о�
     <string name="morphe_music_open_downloads_ready">Готово офлайн: %1$s из %2$s. Недостающие треки подгрузятся при подключении к интернету</string>
     <string name="morphe_music_open_downloads_summary">Открывает \"Библиотека\" → \"Скачанные\": плейлисты, альбомы и треки без плейлиста, сохранённые потоковым скачиванием, с интернетом или без</string>
     <string name="morphe_music_open_downloads_title">Открыть потоковые загрузки</string>
-    <string name="morphe_music_play_album_songs_summary">Воспроизводить песни из альбома вместо их музыкальных клипов</string>
+    <string name="morphe_music_play_album_songs_summary">
+        Воспроизводит аудиоверсии песен из альбома вместо музыкальных клипов.
+        Требуется «Подмена видеопотоков»
+    </string>
     <string name="morphe_music_play_album_songs_title">Воспроизводить аудиотреки альбомов</string>
     <string name="morphe_music_playback_source_inspector_audio">Источник аудио: %1$s</string>
     <string name="morphe_music_playback_source_inspector_audio_format">Формат аудио: itag %1$d</string>
@@ -1538,7 +1555,10 @@ SABR-воспроизведение (подмена видеопотоков о�
     <string name="revanced_sb_segments_outro">Конечные заставки / Титры</string>
     <string name="revanced_sb_segments_outro_sum">Титры или время появления конечных заставок YouTube. Не для выводов с информацией</string>
     <string name="revanced_sb_segments_preview">Предпросмотр / Пересказ</string>
-    <string name="revanced_sb_segments_preview_sum">Фрагменты, повторяющие текущее видео или предыдущие серии</string>
+    <string name="revanced_sb_segments_preview_sum">
+        Фрагменты, показывающие, что будет или уже было в этом видео или других видео серии.
+        Вся информация повторяется в другом месте
+    </string>
     <string name="revanced_sb_segments_selfpromo">Бесплатная реклама/самореклама</string>
     <string name="revanced_sb_segments_selfpromo_sum">Похоже на спонсорскую рекламу, за исключением безвозмездной рекламы или саморекламы. Включает разделы о товарах, пожертвованиях или информации о том, с кем они сотрудничали</string>
     <string name="revanced_sb_segments_sponsor">Спонсорская реклама</string>

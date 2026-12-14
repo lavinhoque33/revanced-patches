@@ -70,7 +70,11 @@
     <string name="morphe_glass_menus_dim_title">Затемнення за меню</string>
     <string name="morphe_glass_menus_opacity_title">Непрозорість скла</string>
     <string name="morphe_glass_menus_screen_title">Скляні меню</string>
-    <string name="morphe_glass_menus_summary">Показувати меню з ефектом матового скла на пристроях з Android 12+ та підтримкою розмиття вікон</string>
+    <string name="morphe_glass_menus_summary">
+        Показує меню з ефектом матового скла на пристроях з Android 12 і новіших. Коли розмиття вікон увімкнено,
+        система розмиває фон меню в реальному часі. Коли його вимкнено, застосунок розмиває копію фону.
+        У режимі енергозбереження меню мають однотонний фон без розмиття.
+    </string>
     <string name="morphe_glass_menus_title">Увімкнути скляні меню</string>
     <string name="morphe_music_ab_repeat_active">Повторення %1$s – %2$s</string>
     <string name="morphe_music_ab_repeat_clear">Очистити</string>
@@ -163,7 +167,11 @@
     <string name="morphe_music_crossfade_on_auto_advance_summary">Застосовує ефект плавного переходу, коли трек завершується природним чином</string>
     <string name="morphe_music_crossfade_on_auto_advance_title">Плавний перехід під час автоматичного перемикання</string>
     <string name="morphe_music_crossfade_on_seek_duration_title">Тривалість кросфейду при перемотуванні</string>
-    <string name="morphe_music_crossfade_on_seek_summary">Плавне злиття з новою позицією під час перемотування замість різкого стрибка</string>
+    <string name="morphe_music_crossfade_on_seek_summary">
+        Під час переходу до іншої позиції у треку звук на попередній позиції стихає, а на новій — наростає.
+        Затихання обмежено вже буферизованим звуком (близько 0,25 с на більшості пристроїв),
+        а наростання триває весь заданий час
+    </string>
     <string name="morphe_music_crossfade_on_seek_title">Плавний перехід під час перемотування</string>
     <string name="morphe_music_crossfade_on_skip_summary">Застосовує ефект плавного переходу, коли ви вручну переходите до наступного треку</string>
     <string name="morphe_music_crossfade_on_skip_title">Плавний перехід під час ручного пропуску</string>
@@ -703,7 +711,12 @@
     <string name="morphe_music_miniplayer_glass_hide_progress_bar_title">Приховати смугу прогресу</string>
     <string name="morphe_music_miniplayer_glass_light_summary">Робить скляний мініплеєр білим замість темного, щоб скло було світлішим і прозорішим</string>
     <string name="morphe_music_miniplayer_glass_light_title">Світле скло</string>
-    <string name="morphe_music_miniplayer_glass_merge_navigation_bar_summary">Показує скляний міні плеєр і скляну панель навігації як одну скляну картку. Потребує скляної панелі навігації</string>
+    <string name="morphe_music_miniplayer_glass_merge_navigation_bar_summary">
+        Об’єднує скляний мініплеєр і скляну панель навігації в одну картку, коли мініплеєр розташовано над панеллю.
+        Картка використовує стиль мініплеєра (заокруглення, непрозорість, обвідку й світле скло), сильніше з двох
+        розмиттів і відтінок обкладинки, якщо його увімкнено хоча б для одного елемента. Ширина панелі дорівнює
+        ширині мініплеєра. Потрібна скляна панель навігації. В інших випадках мініплеєр і панель залишаються окремими
+    </string>
     <string name="morphe_music_miniplayer_glass_merge_navigation_bar_title">Об\'єднати з панеллю навігації</string>
     <string name="morphe_music_miniplayer_glass_opacity_title">Непрозорість</string>
     <string name="morphe_music_miniplayer_glass_rim_title">Яскравість краю</string>
@@ -758,7 +771,10 @@
     <string name="morphe_music_open_downloads_ready">Готово офлайн: %1$s із %2$s. Неготові пісні дозавантажаться, коли ви будете в мережі</string>
     <string name="morphe_music_open_downloads_summary">"Відкриває \"Бібліотека\" → \"Завантаження\": плейлисти, альбоми та пісні \"Без плейлиста\", збережені через \"Потокове завантаження\", зі з'єднанням чи без нього"</string>
     <string name="morphe_music_open_downloads_title">Відкрити потокові завантаження</string>
-    <string name="morphe_music_play_album_songs_summary">Відтворювати пісні альбому замість їхніх музичних відео</string>
+    <string name="morphe_music_play_album_songs_summary">
+        Відтворює аудіоверсії пісень з альбому замість музичних відео.
+        Потрібно увімкнути «Підміна відеопотоків»
+    </string>
     <string name="morphe_music_play_album_songs_title">Відтворювати аудіоверсію альбому</string>
     <string name="morphe_music_playback_source_inspector_audio">Джерело аудіо: %1$s</string>
     <string name="morphe_music_playback_source_inspector_audio_format">Формат аудіо: itag %1$d</string>
@@ -896,7 +912,10 @@
     <string name="morphe_oauth2_toast_invalid">Недійсний токен входу у VR, спробуйте ввійти у VR ще раз</string>
     <string name="morphe_oauth2_toast_reset">Ви вийшли з \"Android VR\"</string>
     <string name="morphe_playback_in_feeds_entry_off">Вимкнено</string>
-    <string name="morphe_potoken_provider_summary">Виправляє проблеми з відтворенням за допомогою вбудованого провайдера PoToken (Експериментально) / Якщо ви користувач YouTube Premium, це налаштування може не знадобитися</string>
+    <string name="morphe_potoken_provider_summary">
+        Виправляє проблеми з відтворенням за допомогою вбудованого провайдера PoToken (Експериментально)\n\n
+        Якщо ви користувач YouTube Premium, це налаштування може не знадобитися
+    </string>
     <string name="morphe_potoken_provider_title">Провайдер PoToken</string>
     <string name="morphe_potoken_provider_unavailable_summary">"Виправляє проблеми з відтворенням за допомогою вбудованого провайдера PoToken (Експериментально)
 
@@ -1539,7 +1558,10 @@
     <string name="revanced_sb_segments_outro">Кінцеві заставки / Титри</string>
     <string name="revanced_sb_segments_outro_sum">Титри або час появи кінцевих заставок YouTube. Не для підбивання підсумків сказаного у відео</string>
     <string name="revanced_sb_segments_preview">Попередній перегляд / Підсумок</string>
-    <string name="revanced_sb_segments_preview_sum">Колекція кліпів, які показують, що відбувається або що сталося у відео чи в інших відео в серії, де вся інформація повторюється пізніше у відео</string>
+    <string name="revanced_sb_segments_preview_sum">
+        Добірка фрагментів, які показують, що буде або вже сталося в цьому відео чи в інших відео серії.
+        Уся інформація повторюється в іншому місці
+    </string>
     <string name="revanced_sb_segments_selfpromo">Самореклама / Рекомендація</string>
     <string name="revanced_sb_segments_selfpromo_sum">Подібно до \"Спонсор\", за винятком неоплачуваної або самореклами. Включає секції про товари, пожертви або інформацію про те, з ким вони співпрацювали</string>
     <string name="revanced_sb_segments_sponsor">Спонсор</string>

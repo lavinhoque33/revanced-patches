@@ -1,3 +1,23 @@
+## [1.69.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.0...v1.69.1) (2026-12-14)
+
+### Bug Fixes
+
+* **Morphe Manager and UP Manager:** Fix the v1.69.0 bundle import failure (#185). Refresh the repository
+  source or replace your local file with `patches-1.69.1.mpp`. Apps already patched with the desktop CLI
+  do not need to be reinstalled for the import fix.
+
+* **Music – Android 13 and earlier:** Fix a background crash while syncing downloaded playlists.
+  The same fix covers offline queues and Android Auto playlists. Thanks to BlackDamage-Plugin (#183).
+* **Music – Older Android versions:** Fix crashes when showing playlist errors, displaying romanized
+  lyrics or checking whether crossfade can advance to the next song.
+* **YouTube – Downloads:** Fix crashes on older Android versions when opening the offline library,
+  checking VP9 support, merging tracks, saving voice-over tags or handling subtitle and file errors.
+
+### Translations
+
+* **YouTube and Music:** Updated Russian and Ukrainian translations by bashinsky and MANCrimSon (#173).
+* **YouTube:** Updated Japanese translations from Crowdin via riolove1 (#174).
+
 ## [1.69.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.68.0...v1.69.0) (2026-12-13)
 
 ### Features

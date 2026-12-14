@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavin33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches;
@@ -80,15 +80,14 @@ public final class DualCaptionOverlay extends LinearLayout {
         layer.originalAlphas.clear();
     }
 
-    static void show(View view, String first, String second, TextPaint paint, int width,
-            CaptionSession session, long firstKey, long secondKey, boolean complete) {
-        show(view, first, second, paint, width, session, firstKey, secondKey, complete, true, true);
+    static int horizontalPadding() {
+        return Math.round(Dim.dp(2) * 2);
     }
 
     @SuppressLint("NewApi")
     static void show(View view, String first, String second, TextPaint paint, int width,
             CaptionSession session, long firstKey, long secondKey, boolean complete,
-            boolean primarySlot, boolean secondarySlot) {
+            boolean primarySlot, boolean secondarySlot, boolean firstAuthored, boolean secondAuthored) {
         if (!(view instanceof ViewGroup group) || !(view instanceof StableCaptionBlocks.Window window)) return;
         DualCaptionOverlay layer = get(view);
         if (layer == null) {
@@ -111,8 +110,10 @@ public final class DualCaptionOverlay extends LinearLayout {
         int backgroundColor = window.patch_getCaptionBackgroundColor();
         layer.primary.setVisibility(primarySlot ? VISIBLE : GONE);
         layer.secondary.setVisibility(secondarySlot ? VISIBLE : GONE);
-        layer.primary.configure(first, paint, style, backgroundColor, reset || layer.firstKey != firstKey, !complete);
-        layer.secondary.configure(second, paint, style, backgroundColor, reset || layer.secondKey != secondKey, !complete);
+        layer.primary.configure(first, paint, style, backgroundColor, reset || layer.firstKey != firstKey,
+                !complete, firstAuthored);
+        layer.secondary.configure(second, paint, style, backgroundColor, reset || layer.secondKey != secondKey,
+                !complete, secondAuthored);
         layer.firstKey = firstKey;
         layer.secondKey = secondKey;
         ((LayoutParams) layer.secondary.getLayoutParams()).topMargin =
@@ -249,7 +250,7 @@ public final class DualCaptionOverlay extends LinearLayout {
         private StaticLayout layout;
         private final float padding;
         private final boolean bottom;
-        private boolean pending;
+        private boolean pending, authored;
         private int slotHeight;
 
         Part(Context context, boolean bottom) {
@@ -259,9 +260,10 @@ public final class DualCaptionOverlay extends LinearLayout {
         }
 
         void configure(String text, TextPaint source, CaptioningManager.CaptionStyle style,
-                int backgroundColor, boolean reset, boolean pending) {
+                int backgroundColor, boolean reset, boolean pending, boolean authored) {
             if (reset) slotHeight = 0;
             this.pending = pending;
+            this.authored = authored;
             this.text = text;
             this.style = style;
             paint.set(source);
@@ -273,14 +275,10 @@ public final class DualCaptionOverlay extends LinearLayout {
 
         @Override
         protected void onMeasure(int widthSpec, int heightSpec) {
-            final int width = Math.max(1, MeasureSpec.getSize(widthSpec) - Math.round(padding * 2));
-            layout = StableCaptionBlocks.naturalLayout(text, paint, width, lines ->
-                    StaticLayout.Builder.obtain(lines, 0, lines.length(), paint, width)
-                            .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                            .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
-                            .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
-                            .setIncludePad(true)
-                            .build());
+            final int width = Math.max(1, MeasureSpec.getSize(widthSpec) - horizontalPadding());
+            layout = authored ? layoutText(text, paint, width)
+                    : StableCaptionBlocks.generatedLayout(text, paint, width,
+                            (lines, sized) -> layoutText(lines, sized, width));
             // Pending translations may arrive mid-cue. Keep their slots until the next cue
             // so completing a translation cannot move text that is already being read.
             final int height = pending
@@ -291,6 +289,15 @@ public final class DualCaptionOverlay extends LinearLayout {
             setMeasuredDimension(
                     MeasureSpec.getSize(widthSpec),
                     slotHeight + Math.round(padding * 2));
+        }
+
+        private StaticLayout layoutText(CharSequence lines, TextPaint sized, int width) {
+            return StaticLayout.Builder.obtain(lines, 0, lines.length(), sized, width)
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                    .setBreakStrategy(authored ? Layout.BREAK_STRATEGY_SIMPLE : Layout.BREAK_STRATEGY_BALANCED)
+                    .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+                    .setIncludePad(true)
+                    .build();
         }
 
         @Override
@@ -308,22 +315,23 @@ public final class DualCaptionOverlay extends LinearLayout {
                         padding,
                         padding,
                         background);
-            int color = paint.getColor();
-            paint.clearShadowLayer();
+            TextPaint ink = layout.getPaint();
+            int color = ink.getColor();
+            ink.clearShadowLayer();
             if (style.edgeType == CaptioningManager.CaptionStyle.EDGE_TYPE_OUTLINE) {
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(Math.max(1, paint.getTextSize() / 14));
-                paint.setStrokeJoin(Paint.Join.ROUND);
-                paint.setColor(style.edgeColor);
+                ink.setStyle(Paint.Style.STROKE);
+                ink.setStrokeWidth(Math.max(1, ink.getTextSize() / 14));
+                ink.setStrokeJoin(Paint.Join.ROUND);
+                ink.setColor(style.edgeColor);
                 layout.draw(canvas);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(color);
+                ink.setStyle(Paint.Style.FILL);
+                ink.setColor(color);
             } else if (style.edgeType != CaptioningManager.CaptionStyle.EDGE_TYPE_NONE) {
                 float offset =
                         style.edgeType == CaptioningManager.CaptionStyle.EDGE_TYPE_DEPRESSED
                                 ? -padding
                                 : padding;
-                paint.setShadowLayer(padding, offset, offset, style.edgeColor);
+                ink.setShadowLayer(padding, offset, offset, style.edgeColor);
             }
             layout.draw(canvas);
             canvas.restore();

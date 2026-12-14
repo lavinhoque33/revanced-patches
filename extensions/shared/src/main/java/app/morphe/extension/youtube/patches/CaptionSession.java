@@ -1,3 +1,8 @@
+/*
+ * Copyright (C) 2026 lavin33
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
+ */
 package app.morphe.extension.youtube.patches;
 
 import androidx.annotation.Nullable;
@@ -17,8 +22,7 @@ import java.util.function.BooleanSupplier;
 import app.morphe.extension.shared.utils.Logger;
 
 /**
- * Text of the caption cues of one source clock.
- * Translation delivery and display geometry never choose new cue times.
+ * Keeps provider rows aligned to the source clock. Generated display cues are planned separately.
  */
 final class CaptionSession {
     interface Translator {
@@ -36,13 +40,21 @@ final class CaptionSession {
     }
 
     static final class Snapshot {
-        final long start, end;
+        final long start, end, firstKey, secondKey, refreshAt;
         final String primary, secondary;
         final boolean complete;
 
         Snapshot(StableCaptionBlockPolicy.Block cue, String primary, String secondary, boolean complete) {
-            start = cue.start;
-            end = cue.end;
+            this(cue.start, cue.end, cue.start, cue.start, cue.end, primary, secondary, complete);
+        }
+
+        Snapshot(long start, long end, long firstKey, long secondKey, long refreshAt,
+                 String primary, String secondary, boolean complete) {
+            this.start = start;
+            this.end = end;
+            this.firstKey = firstKey;
+            this.secondKey = secondKey;
+            this.refreshAt = refreshAt;
             this.primary = primary;
             this.secondary = secondary;
             this.complete = complete;
@@ -80,6 +92,13 @@ final class CaptionSession {
     private final Runnable changed, failed;
     private final LongSupplier clock;
     private final boolean translatePrimary, translateSecondary;
+    final boolean generated, nativeTranslated;
+    private final boolean primaryGenerated, secondaryGenerated;
+    private int displayVersion;
+    private int plannedVersion = -1;
+    private long plannedFrom, plannedUntil, plannedMediaEnd;
+    @Nullable private Snapshot planned;
+    @Nullable private CaptionDisplayPlan.Fit plannedFit;
 
     private final byte[] status, attempts;
     private final long[] retryAt;
@@ -107,7 +126,17 @@ final class CaptionSession {
                    Executor worker, Runnable changed, Runnable failed,
                    boolean translatePrimary, boolean translateSecondary) {
         this(source, sourceLanguage, primaryLanguage, secondaryLanguage, translator, worker,
-                changed, failed, () -> System.nanoTime() / 1_000_000L, translatePrimary, translateSecondary);
+                changed, failed, () -> System.nanoTime() / 1_000_000L, translatePrimary, translateSecondary,
+                false, false);
+    }
+
+    CaptionSession(List<StableCaptionBlockPolicy.Block> source, String sourceLanguage,
+                   String primaryLanguage, @Nullable String secondaryLanguage, Translator translator,
+                   Executor worker, Runnable changed, Runnable failed,
+                   boolean translatePrimary, boolean translateSecondary, boolean nativeTranslated) {
+        this(source, sourceLanguage, primaryLanguage, secondaryLanguage, translator, worker,
+                changed, failed, () -> System.nanoTime() / 1_000_000L, translatePrimary, translateSecondary,
+                true, nativeTranslated);
     }
 
     CaptionSession(List<StableCaptionBlockPolicy.Block> source, String sourceLanguage,
@@ -121,17 +150,25 @@ final class CaptionSession {
                    String primaryLanguage, @Nullable String secondaryLanguage, Translator translator,
                    Executor worker, Runnable changed, Runnable failed, LongSupplier clock) {
         this(source, sourceLanguage, primaryLanguage, secondaryLanguage, translator, worker,
-                changed, failed, clock, true, true);
+                changed, failed, clock, true, true, false, false);
     }
 
     private CaptionSession(List<StableCaptionBlockPolicy.Block> source, String sourceLanguage,
                            String primaryLanguage, @Nullable String secondaryLanguage, Translator translator,
                            Executor worker, Runnable changed, Runnable failed, LongSupplier clock,
-                           boolean translatePrimary, boolean translateSecondary) {
+                           boolean translatePrimary, boolean translateSecondary, boolean displayTranslations,
+                           boolean nativeTranslated) {
         this.source = List.copyOf(source);
+        this.nativeTranslated = nativeTranslated;
+        boolean generatedSource = !source.isEmpty() && (source.get(0).generated || nativeTranslated);
         this.sourceLanguage = Objects.requireNonNull(sourceLanguage);
         this.primaryLanguage = Objects.requireNonNull(primaryLanguage);
         this.secondaryLanguage = primaryLanguage.equalsIgnoreCase(secondaryLanguage) ? null : secondaryLanguage;
+        primaryGenerated = translatePrimary
+                && (generatedSource || displayTranslations && !sourceLanguage.equalsIgnoreCase(primaryLanguage));
+        secondaryGenerated = translateSecondary && this.secondaryLanguage != null
+                && (generatedSource || displayTranslations && !sourceLanguage.equalsIgnoreCase(this.secondaryLanguage));
+        generated = primaryGenerated || secondaryGenerated;
         this.translator = translator;
         this.worker = worker;
         this.changed = changed;
@@ -164,6 +201,7 @@ final class CaptionSession {
         active = false;
         ready.clear();
         displayed = null;
+        planned = null;
     }
 
     void demand(long time) {
@@ -178,6 +216,7 @@ final class CaptionSession {
             if (time < position - SEEK_BACK_THRESHOLD_MS) {
                 for (int i = 0; i < status.length; i++) {
                     if (status[i] == STATUS_FAILED) {
+                        displayVersion++;
                         status[i] = STATUS_PENDING;
                         attempts[i] = 0;
                         retryAt[i] = 0;
@@ -204,8 +243,11 @@ final class CaptionSession {
      */
     private List<Integer> nextBatch() {
         List<Integer> batch = new ArrayList<>();
-        int first = 0;
-        while (first < source.size() && source.get(first).end <= position) first++;
+        int first = Math.max(0, floorCue(position));
+        if (first < source.size() && source.get(first).end <= position) first++;
+        // A seek directly into a generated row can still need its predecessor for punctuation ownership.
+        if (generated && first > 0 && first < source.size() && source.get(first).joinsPrevious
+                && position >= source.get(first).start) first--;
 
         final long prefetchEnd = position + (long) (PREFETCH_MS * Math.min(MAX_PREFETCH_SPEED, Math.max(1, playbackRate)));
         // Never prefetch more blocks than can remain cached, or evictions requeue completed work.
@@ -214,8 +256,7 @@ final class CaptionSession {
             StableCaptionBlockPolicy.Block cue = source.get(i);
             if (cue.start > prefetchEnd) break;
 
-            if (cue.end <= position
-                    || status[i] == STATUS_REQUESTED
+            if (status[i] == STATUS_REQUESTED
                     || (status[i] == STATUS_READY && ready.get(i) != null)
                     || (status[i] == STATUS_FAILED
                     && (attempts[i] >= MAX_ATTEMPTS || clock.getAsLong() < retryAt[i]))) {
@@ -298,6 +339,7 @@ final class CaptionSession {
 
         if (output != null) {
             synchronized (this) {
+                displayVersion++;
                 for (int i = 0; i < batch.size(); i++) {
                     if (output.get(i) != null) {
                         ready.computeIfAbsent(batch.get(i), ignored -> new String[SLOT_COUNT])[slot] = output.get(i);
@@ -332,6 +374,7 @@ final class CaptionSession {
             error |= missing || failedOutput;
         }
 
+        if (error) displayVersion++;
         final boolean firstFailure = error && !failureReported;
         failureReported |= error;
         return firstFailure;
@@ -374,6 +417,7 @@ final class CaptionSession {
     @Nullable
     synchronized Snapshot snapshot(long time, boolean paused) {
         if (!active) return null;
+        if (generated) return generatedSnapshot(time, Long.MAX_VALUE, CaptionDisplayPlan.FALLBACK_FIT);
 
         int found = indexOfCue(time);
         if (found < 0) {
@@ -421,6 +465,71 @@ final class CaptionSession {
         return displayed;
     }
 
+    @Nullable
+    synchronized Snapshot generatedSnapshot(long time, long mediaEnd, CaptionDisplayPlan.Fit fit) {
+        if (!active || time >= mediaEnd) return null;
+        if (plannedFit == fit && plannedVersion == displayVersion && plannedMediaEnd == mediaEnd
+                && time >= plannedFrom && time < plannedUntil) return planned;
+
+        int index = floorCue(time);
+        if (index < 0) return null;
+
+        CaptionDisplayPlan.Cue first = translatePrimary
+                ? displayCue(index, time, primaryLanguage, PRIMARY_SLOT, primaryGenerated, fit) : null;
+        CaptionDisplayPlan.Cue second = translateSecondary && secondaryLanguage != null
+                ? displayCue(index, time, secondaryLanguage, SECONDARY_SLOT, secondaryGenerated, fit) : null;
+        long sourceStart = source.get(index).start;
+        long firstKey = first == null ? sourceStart : first.start();
+        long secondKey = second == null ? sourceStart : second.start();
+        long firstEnd = first == null ? -1 : first.end();
+        long secondEnd = second == null ? -1 : second.end();
+        long end = Math.min(mediaEnd, Math.min(firstEnd > time ? firstEnd : mediaEnd,
+                secondEnd > time ? secondEnd : mediaEnd));
+
+        plannedFit = fit;
+        plannedVersion = displayVersion;
+        plannedMediaEnd = mediaEnd;
+        plannedFrom = time;
+        long next = index + 1 < source.size() ? source.get(index + 1).start : Long.MAX_VALUE;
+        long natural = source.get(index).naturalEnd;
+        plannedUntil = Math.min(Math.min(end, next), natural > time ? natural : Long.MAX_VALUE);
+        planned = (firstEnd <= time || first == null) && (secondEnd <= time || second == null) ? null
+                : new Snapshot(Math.min(firstKey, secondKey), end, firstKey, secondKey, plannedUntil,
+                first == null || firstEnd <= time ? "" : first.text(),
+                second == null || secondEnd <= time ? "" : second.text(),
+                (first == null || first.complete()) && (second == null || second.complete()));
+        return planned;
+    }
+
+    private CaptionDisplayPlan.Cue displayCue(int index, long time, String language, int slot,
+                                             boolean generated, CaptionDisplayPlan.Fit fit) {
+        if (generated) return new CaptionDisplayPlan(source, i -> displayOutput(i, slot), language, fit).at(index, time);
+        StableCaptionBlockPolicy.Block authored = source.get(index);
+        return new CaptionDisplayPlan.Cue(authored.start, authored.end, authored.text, true);
+    }
+
+    boolean authoredPrimary() {
+        return !primaryGenerated && primaryLanguage.equalsIgnoreCase(sourceLanguage);
+    }
+
+    boolean authoredSecondary() {
+        return !secondaryGenerated && sourceLanguage.equalsIgnoreCase(secondaryLanguage);
+    }
+
+    @Nullable
+    private String displayOutput(int index, int slot) {
+        StableCaptionBlockPolicy.Block cue = source.get(index);
+        String language = slot == PRIMARY_SLOT ? primaryLanguage : secondaryLanguage;
+        if (sourceLanguage.equalsIgnoreCase(language)) return cue.text;
+
+        String[] output = ready.get(index);
+        String value = output == null ? null : output[slot];
+        if (value == null) value = translator.cached(sourceLanguage, language, translationText(cue));
+        if (slot == PRIMARY_SLOT && (FAILED_OUTPUT.equals(value) || value == null && attempts[index] >= MAX_ATTEMPTS))
+            return cue.text;
+        return value;
+    }
+
     /**
      * @return The text of a cue as the translator reads it. The line breaks that the creator wrote are only a
      * layout, so a translation is made from the sentence on one line.
@@ -430,14 +539,17 @@ final class CaptionSession {
     }
 
     private int indexOfCue(long time) {
+        int index = floorCue(time);
+        return index >= 0 && time < source.get(index).end ? index : -1;
+    }
+
+    private int floorCue(long time) {
         int low = 0, high = source.size() - 1;
         while (low <= high) {
             int mid = (low + high) >>> 1;
-            StableCaptionBlockPolicy.Block cue = source.get(mid);
-            if (time < cue.start) high = mid - 1;
-            else if (time >= cue.end) low = mid + 1;
-            else return mid;
+            if (source.get(mid).start > time) high = mid - 1;
+            else low = mid + 1;
         }
-        return -1;
+        return high;
     }
 }

@@ -104,6 +104,10 @@ public final class CaptionTracks {
     @Nullable
     private static String uploadedKey;
     private static WeakReference<CaptionTrackHandlerInterface> uploadedHandler = new WeakReference<>(null);
+    private static volatile WeakReference<StableCaptionBlocks.State> installedState = new WeakReference<>(null);
+    private static boolean separateAuthoredClock;
+    private static long nextAuthoredBoundary = Long.MAX_VALUE;
+    private static long lastCaptionClock = -1;
 
     private CaptionTracks() {}
 
@@ -314,6 +318,7 @@ public final class CaptionTracks {
     public static synchronized void onSelectedTrack(@Nullable Object object) {
         if (!StableCaptionBlocks.isEnabled()) return;
 
+        installedState.clear();
         Track track = track(object);
         if (track == null) {
             if (!dualCaptionEnabled()) {
@@ -421,7 +426,8 @@ public final class CaptionTracks {
             Track track = track(captionRequest.patch_getCaptionTrack());
             if (track == null || !isCurrent(track)) return;
             StableCaptionBlocks.State state = timeline.patch_getBlockState();
-            if (state == null && dualCaptionEnabled() && !track.automatic && !track.translated
+            if (state == null && !track.automatic && (dualCaptionEnabled()
+                    || track.translated && Settings.STABLE_CAPTION_BLOCKS.get())
                     && !(primaryUploadPlanned && secondaryUploadPlanned)) {
                 captureNativeSource(track, timeline);
                 return;
@@ -452,6 +458,7 @@ public final class CaptionTracks {
                 Track selected = track(captionRequest.patch_getCaptionTrack());
                 StableCaptionBlocks.State state = timeline.patch_getBlockState();
                 if (selected == null) return;
+                final long time = VideoInformation.getVideoTime();
                 synchronized (CaptionTracks.class) {
                     if (handler != uploadedHandler.get() || !isCurrent(selected)) return;
                     if (state == null || state.nativeSource && !dualCaptionEnabled()) {
@@ -461,8 +468,15 @@ public final class CaptionTracks {
                         if (!isCurrentNativePair(state.nativePair)) return;
                     } else if (state.translation == null || state.translation != translatedSession
                             || !state.translation.isActive()) return;
+                    if (state != null) {
+                        separateAuthoredClock = state.automatic && state.nativePair != null
+                                && CaptionTimingPatch.hasSeparateAuthoredClock();
+                        nextAuthoredBoundary = separateAuthoredClock
+                                ? state.nativePair.nextAuthoredBoundary(time) : Long.MAX_VALUE;
+                        lastCaptionClock = time;
+                        installedState = new WeakReference<>(state);
+                    }
                 }
-                final long time = VideoInformation.getVideoTime();
                 if (time >= 0) {
                     ((CaptionTrackHandlerInterface) handler).patch_updateCaption(
                             time, VideoInformation.getPlaybackSpeed());
@@ -500,9 +514,9 @@ public final class CaptionTracks {
                     state.policy = policy;
                     state.captured = new Captured(track, policy);
                     timeline.patch_setBlockState(state);
-                    if (dualCaptionEnabled()) attachTranslation(track.withSecondary(secondaryLanguage()), policy, state);
+                    attachTranslation(track.withSecondary(secondaryLanguage()), policy, state);
                 }
-                if (dualCaptionEnabled()) reloadUploaded();
+                reloadUploaded();
             });
         });
     }
@@ -530,6 +544,7 @@ public final class CaptionTracks {
             primary = track.automatic
                     ? StableCaptionBlockPolicy.parseSource(document)
                     : StableCaptionBlockPolicy.parseManual(document);
+            if (primary == null && track.translated) primary = StableCaptionBlockPolicy.parseSource(document);
         }
         if (primary == null) {
             if (current) invalidateTranslation();
@@ -576,6 +591,41 @@ public final class CaptionTracks {
         }
     }
 
+    /** Runs only a scheduled boundary refresh, not a caption render on every player tick. */
+    public static void refreshCaptionBoundary(long time) {
+        StableCaptionBlocks.State state = installedState.get();
+        if (state == null) return;
+
+        boolean seekBack = time < lastCaptionClock;
+        lastCaptionClock = time;
+        if (seekBack) {
+            state.refreshedThrough = -1;
+            state.refreshedFrame = null;
+            if (state.lastGeneratedFrame != null) StableCaptionBlocks.requestLayout(state);
+            if (separateAuthoredClock && state.nativePair != null) {
+                nextAuthoredBoundary = state.nativePair.nextAuthoredBoundary(time);
+            }
+        }
+        if (time < Math.min(state.refreshAt, nextAuthoredBoundary)) return;
+        CaptionTrackHandlerInterface handler = uploadedHandler.get();
+        if (handler == null) return;
+
+        if (time >= nextAuthoredBoundary && state.nativePair != null) {
+            nextAuthoredBoundary = state.nativePair.nextAuthoredBoundary(time);
+        }
+        if (time >= state.refreshAt) {
+            state.refreshAt = Long.MAX_VALUE;
+            state.refreshedThrough = time;
+            state.refreshedFrame = state.lastGeneratedFrame;
+        }
+        try {
+            handler.patch_updateCaption(time, VideoInformation.getPlaybackSpeed());
+            StableCaptionBlocks.requestLayout(state);
+        } catch (Exception ex) {
+            Logger.printException(() -> "refreshCaptionBoundary failure", ex);
+        }
+    }
+
     private static void attachTranslation(Track track, StableCaptionBlockPolicy policy,
                                           @Nullable StableCaptionBlocks.State state) {
         if (state == null) return;
@@ -615,7 +665,7 @@ public final class CaptionTracks {
                     custom ? CaptionCustomTranslator.INSTANCE : CaptionBlockTranslator.DEFAULT,
                     Utils::runOnBackgroundThread,
                     () -> translationChanged(token),
-                    () -> translationFailed(token), !firstUploaded, !secondUploaded);
+                    () -> translationFailed(token), !firstUploaded, !secondUploaded, track.translated);
         }
 
         state.translation = translatedSession;
@@ -635,6 +685,14 @@ public final class CaptionTracks {
                     StableCaptionBlocks.State state = reference.get();
                     if (state != null) StableCaptionBlocks.refreshTranslation(state, translatedSession);
                 }
+            }
+
+            StableCaptionBlocks.State state = installedState.get();
+            CaptionTrackHandlerInterface handler = uploadedHandler.get();
+            long time = VideoInformation.getVideoTime();
+            if (handler != null && state != null && time >= 0 && state.translation != null
+                    && state.translation.generated && StableCaptionBlocks.usesBlockLayout(state)) {
+                handler.patch_updateCaption(time, VideoInformation.getPlaybackSpeed());
             }
         });
     }
@@ -786,6 +844,7 @@ public final class CaptionTracks {
         uploaded = null;
         primaryUploadPlanned = secondaryUploadPlanned = false;
         uploadedHandler.clear();
+        installedState.clear();
     }
 
     /**
@@ -823,17 +882,19 @@ public final class CaptionTracks {
 
         try {
             if (!(result instanceof StableCaptionBlocks.Timeline timeline) || !hasUploadedTracks()) return result;
-            if (nativeWindows(uploaded.first()) || nativeWindows(uploaded.second())) {
+            StableCaptionBlocks.State sourceState = timeline.patch_getBlockState();
+            boolean automatic = sourceState != null && sourceState.automatic;
+            if (automatic || sourceState != null && sourceState.translation != null && sourceState.translation.generated
+                    || nativeWindows(uploaded.first()) || nativeWindows(uploaded.second())) {
                 // Keep uploaded windows native; a missing output uses a separate translated window.
                 // Cached windows and event lists remain unchanged.
                 StableCaptionBlocks.Timeline sourceTimeline = timeline;
                 boolean fallback = uploaded.first() == null || uploaded.second() == null;
-                StableCaptionBlocks.State sourceState = sourceTimeline.patch_getBlockState();
                 if (fallback) {
                     if (uploaded.first() != null) timeline = timeline.patch_mergeWith(uploaded.first());
                     if (uploaded.second() != null) timeline = timeline.patch_mergeWith(uploaded.second());
                 } else timeline = uploaded.first().patch_mergeWith(uploaded.second());
-                StableCaptionBlocks.State state = new StableCaptionBlocks.State(false);
+                StableCaptionBlocks.State state = new StableCaptionBlocks.State(automatic);
                 state.nativePair = new NativeCaptionPair(uploaded, fallback ? sourceTimeline : null);
                 if (fallback && sourceState != null && sourceState.captured != null) {
                     Captured captured = sourceState.captured;

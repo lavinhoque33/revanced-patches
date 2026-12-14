@@ -18,6 +18,196 @@ public class CaptionSessionTest {
         void run() { while (!queue.isEmpty()) queue.remove().run(); }
     }
 
+    static List<StableCaptionBlockPolicy.Block> generatedRows(long... times) {
+        var blocks = new ArrayList<StableCaptionBlockPolicy.Block>();
+        for (int i = 0; i < times.length; i += 2) {
+            long start = times[i], naturalEnd = times[i + 1];
+            long next = i + 2 < times.length ? times[i + 2] : Long.MAX_VALUE;
+            boolean chain = next - naturalEnd <= StableCaptionBlockPolicy.MAX_GAP_MS;
+            blocks.add(new StableCaptionBlockPolicy.Block(start, chain ? next : naturalEnd, "source " + i, true,
+                    naturalEnd, StableCaptionBlockPolicy.displayEnd(start, naturalEnd, next, chain, Long.MAX_VALUE, -1),
+                    Long.MAX_VALUE, -1, true, i > 0 && start - times[i - 1] <= StableCaptionBlockPolicy.MAX_GAP_MS));
+        }
+        return blocks;
+    }
+
+    @Test public void punctuationOnlyRowIsAbsorbedWithoutDroppingItsTimeOrChangingTheCache() {
+        var source = generatedRows(0, 2200, 2200, 3100, 3100, 5500);
+        var raw = List.of("… 끝났습니다", ".”", "새로운 문장이 여기 있습니다.");
+        var session = new CaptionSession(source, "en", "ko", null, (f, t, rows) -> raw,
+                Runnable::run, () -> {}, () -> {});
+        session.demand(0);
+
+        assertEquals("… 끝났습니다.”", session.snapshot(100).primary);
+        assertEquals("… 끝났습니다.”", session.snapshot(2500).primary);
+        assertEquals("새로운 문장이 여기 있습니다.", session.snapshot(3100).primary);
+        assertEquals(".”", raw.get(1));
+    }
+
+    @Test public void severalPunctuationOnlyRowsHaveOneDisplayOwnerAcrossTheirEntireInterval() {
+        var rows = generatedRows(0, 1100, 1100, 1300, 1300, 1500, 1500, 1700, 1700, 1900, 1900, 2100);
+        var session = new CaptionSession(rows, "en", "ko", null, (f, t, batch) -> batch.stream()
+                .map(text -> switch (text) {
+                    case "source 0" -> "정말 끝났습니다";
+                    case "source 2" -> "?";
+                    case "source 4" -> "!";
+                    case "source 6" -> "”";
+                    case "source 8" -> "）";
+                    default -> "】";
+                }).toList(), Runnable::run, () -> {}, () -> {});
+        session.demand(0);
+
+        for (long time : new long[]{0, 1100, 1300, 1500, 1700, 1900, 3099}) {
+            var visible = session.snapshot(time);
+            assertEquals(0, visible.start);
+            assertEquals("정말 끝났습니다?!”）】", visible.primary);
+        }
+        assertNull(session.snapshot(3100));
+    }
+
+    @Test public void forwardAndBackwardFragmentMergesRespectMeasuredWidthAndSentenceClosure() {
+        var source = generatedRows(0, 1500, 1500, 3000, 3000, 4500);
+        var session = new CaptionSession(source, "en", "ko", null,
+                (f, t, rows) -> List.of("초기", "시장은 크게 달라졌습니다.", "맞아요."), Runnable::run, () -> {}, () -> {});
+        session.demand(0);
+
+        assertEquals("초기 시장은 크게 달라졌습니다.", session.snapshot(0).primary);
+        assertEquals("초기 시장은 크게 달라졌습니다.", session.snapshot(1500).primary);
+        assertEquals("맞아요.", session.snapshot(3000).primary);
+        assertEquals("초기", session.generatedSnapshot(0, 5000, (text, compact) -> false).primary);
+
+        var tail = new CaptionSession(generatedRows(0, 1500, 1500, 2333, 2333, 4500), "en", "ko", null,
+                (f, t, rows) -> List.of("앞부분 문장이 있었습니다.", "네.", "다음 문장이 또 나옵니다."),
+                Runnable::run, () -> {}, () -> {});
+        tail.demand(0);
+        assertEquals("앞부분 문장이 있었습니다. 네.", tail.snapshot(1500).primary);
+        assertEquals("다음 문장이 또 나옵니다.", tail.snapshot(2333).primary);
+    }
+
+    @Test public void exactly834MillisecondsDoesNotMergeALegitimateShortSentence() {
+        var session = new CaptionSession(generatedRows(0, 1500, 1500, 2334, 2334, 4500), "en", "ko", null,
+                (f, t, rows) -> List.of("앞부분 문장이 있었습니다.", "네.", "다음 문장이 또 나옵니다."),
+                Runnable::run, () -> {}, () -> {});
+        session.demand(0);
+        assertEquals("네.", session.snapshot(1500).primary);
+    }
+
+    @Test public void pendingSlotHoldsOnlyItsOwnPreviousTranslationUntilReadyOrExpired() {
+        var source = generatedRows(0, 2200, 2200, 4800);
+        var jobs = new Jobs();
+        long[] now = {0};
+        var session = new CaptionSession(source, "en", "ko", "fr", (f, t, rows) -> {
+            if (t.equals("fr")) return List.of("Précédent.", "Suivant.");
+            return now[0] == 0 ? Arrays.asList("이전 문장이 끝났습니다.", null) : List.of("다음 문장이 시작합니다.");
+        }, jobs, () -> {}, () -> {}, () -> now[0]);
+        session.demand(0);
+        jobs.run();
+
+        var held = session.snapshot(2500);
+        assertEquals("이전 문장이 끝났습니다.", held.primary);
+        assertEquals("Suivant.", held.secondary);
+        assertEquals(3200, held.end);
+        assertEquals("", session.snapshot(3200).primary);
+        assertEquals("Suivant.", session.snapshot(3200).secondary);
+
+        now[0] = 1000;
+        session.demand(2600);
+        jobs.run();
+        assertEquals("다음 문장이 시작합니다.", session.snapshot(2600).primary);
+    }
+
+    @Test public void overlappingMergeCandidatesCannotRepeatTheMiddleRow() {
+        var source = generatedRows(0, 1500, 1500, 3000, 3000, 4500);
+        var session = new CaptionSession(source, "en", "ko", null,
+                (f, t, rows) -> List.of("초기", "그 당시", "시장은 크게 달라졌습니다."),
+                Runnable::run, () -> {}, () -> {});
+        session.demand(0);
+
+        assertEquals("초기 그 당시", session.snapshot(100).primary);
+        assertEquals("초기 그 당시", session.snapshot(1500).primary);
+        assertEquals("시장은 크게 달라졌습니다.", session.snapshot(3000).primary);
+    }
+
+    @Test public void translatingAnUploadedSourceRepairsAndHoldsOnlyTheGeneratedLanguage() {
+        var blocks = StableCaptionBlockPolicy.parseManual(CaptionXml.read(("<timedtext format='3'><body>"
+                + "<p t='0' d='1800'>First authored\nline.</p>"
+                + "<p t='2600' d='2000'>Second authored line.</p></body></timedtext>")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8))).sourceBlocks("en");
+        var session = new CaptionSession(blocks, "en", "en", "ko",
+                (f, t, rows) -> List.of("이전 문장이 끝났습니다", ". 하지만 다음 문장입니다."),
+                Runnable::run, () -> {}, () -> {}, true, true, false);
+        session.demand(0);
+
+        var first = session.snapshot(100);
+        assertEquals("First authored\nline.", first.primary);
+        assertEquals("이전 문장이 끝났습니다.", first.secondary);
+        var gap = session.snapshot(2200);
+        assertEquals("", gap.primary);
+        assertEquals(first.secondary, gap.secondary);
+        assertEquals("하지만 다음 문장입니다.", session.snapshot(2600).secondary);
+        assertEquals("Second authored line.", session.snapshot(2600).primary);
+        assertEquals("", session.snapshot(4600).primary);
+        assertEquals("하지만 다음 문장입니다.", session.snapshot(4600).secondary);
+        assertNull(session.snapshot(5600));
+    }
+
+    @Test public void mergesUntranslatedAsrWithoutMakingAProviderRequest() {
+        var source = StableCaptionBlockPolicyTest.policy(StableCaptionBlockPolicyTest.p(0, 1500, "초기")
+                + StableCaptionBlockPolicyTest.p(1500, 2000, "시장은 크게 달라졌습니다 ."))
+                .plan(text -> !text.contains("초기") || text.equals("초기"));
+        var session = new CaptionSession(source, "ko", "ko", null, (f, t, rows) -> {
+            fail("Untranslated ASR must not call the provider");
+            return List.of();
+        }, Runnable::run, () -> {}, () -> {});
+
+        session.demand(0);
+        assertEquals("초기 시장은 크게 달라졌습니다.", session.snapshot(0).primary);
+        assertEquals("초기 시장은 크게 달라졌습니다.", session.snapshot(1500).primary);
+    }
+
+    @Test public void resamplesAtTheNaturalEndAndDoesNotRearmTheSameBoundary() {
+        var session = new CaptionSession(generatedRows(0, 1000, 2800, 4000), "en", "ko", null,
+                (f, t, rows) -> List.of("이전 문장이 끝났습니다.", "다음 문장이 시작합니다."),
+                Runnable::run, () -> {}, () -> {});
+        session.demand(0);
+
+        var natural = session.snapshot(999);
+        assertEquals(1000, natural.refreshAt);
+        var held = session.snapshot(1000);
+        assertEquals(natural.primary, held.primary);
+        assertEquals(2800, held.refreshAt);
+        assertEquals("다음 문장이 시작합니다.", session.snapshot(2800).primary);
+    }
+
+    @Test public void sevenSecondsIsAnInclusiveMergeLimitAndMediaEndClipsTheHold() {
+        var exact = new CaptionSession(generatedRows(0, 3500, 3500, 7000), "en", "ko", null,
+                (f, t, rows) -> List.of("초기", "시장은 크게 달라졌습니다."), Runnable::run, () -> {}, () -> {});
+        exact.demand(0);
+        assertEquals("초기 시장은 크게 달라졌습니다.", exact.snapshot(100).primary);
+        var clipped = exact.generatedSnapshot(6400, 6500, CaptionDisplayPlan.FALLBACK_FIT);
+        assertEquals(6500, clipped.end);
+        assertNull(exact.generatedSnapshot(6500, 6500, CaptionDisplayPlan.FALLBACK_FIT));
+
+        var over = new CaptionSession(generatedRows(0, 3500, 3500, 7001), "en", "ko", null,
+                (f, t, rows) -> List.of("초기", "시장은 크게 달라졌습니다."), Runnable::run, () -> {}, () -> {});
+        over.demand(0);
+        assertEquals("초기", over.snapshot(100).primary);
+    }
+
+    @Test public void ownershipWorksAcrossProviderBatchesWithoutAffectingTheirAlignment() {
+        var source = generatedRows(0, 2000, 2000, 4000, 4000, 6000, 6000, 8000, 8000, 10000, 10000, 12000);
+        var batches = new ArrayList<List<String>>();
+        var session = new CaptionSession(source, "en", "ko", null, (f, t, rows) -> {
+            batches.add(List.copyOf(rows));
+            return rows.stream().map(text -> "source 10".equals(text) ? ". 하지만" : "한 문장이 끝났습니다").toList();
+        }, Runnable::run, () -> {}, () -> {});
+        session.demand(0);
+
+        assertEquals(List.of("source 8", "source 10"), List.of(batches.get(0).get(4), batches.get(1).get(0)));
+        assertEquals("한 문장이 끝났습니다.", session.snapshot(9000).primary);
+        assertEquals("하지만", session.snapshot(10000).primary);
+    }
+
     @Test public void pendingTranslationDoesNotTemporarilyShowSourceLanguage() {
         Jobs jobs = new Jobs();
         var session = new CaptionSession(SOURCE, "en", "de", "tr",

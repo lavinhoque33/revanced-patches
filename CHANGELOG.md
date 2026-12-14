@@ -1,5 +1,17 @@
 ## Unreleased
 
+### Bug Fixes
+
+* **YouTube – Smooth seekbar:** After you drag the Shorts seekbar, it now stays where you released it until
+  the Short plays from there. It no longer creeps ahead and jumps back (#172).
+* **YouTube – Action buttons:** **Hide Hype** and **Hide Thanks** now also remove those options from the
+  action bar's ⋮ menu. If you hide every option in that menu, the ⋮ button is hidden too, instead of
+  opening an empty menu (#176).
+* **YouTube – Force system font:** Titles, channel and playlist names, and headers such as Comments stay
+  bold when the system font replaces YouTube's Marquee font, on YouTube 21.45 and later (#181).
+* **YouTube – Subscriptions:** **Hide community posts in Subscriptions feed** now also hides the
+  Communities shelf, including its header and the "Create a post" card (#186).
+
 ## [1.69.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.0...v1.69.1) (2026-12-14)
 
 ### Bug Fixes

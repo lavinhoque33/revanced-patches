@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-13
  */
 package app.morphe.extension.youtube.patches.components;
@@ -157,6 +158,26 @@ public class VideoActionBarButtonsTest {
     }
 
     @Test
+    public void removesOverflowWhenTheLastRenderableRowIsHidden() throws Exception {
+        VideoActionBarItemContent report = icon("yt_outline_flag");
+        VideoActionBarItemContent channel = contentTypes().get(CHANNEL_PROFILE);
+        VideoActionBarItemContent listItem = VideoActionBarItemContent.newBuilder()
+                .setMenuListItem(ByteString.copyFromUtf8("native list row")).build();
+
+        Element empty = element(false, true, overflow(channel, report));
+        Element filtered = Element.parseFrom(VideoActionBarButtons.hide(empty.toByteArray(), EnumSet.of(REPORT)));
+        VideoActionBarViewModel bar = filtered.getType().getComponentType().getModel()
+                .getLockupModel().getViewModel().getVideoActionBarViewModel();
+        assertTrue(bar.hasSubscribeButton());
+        assertFalse(bar.getActions(0).hasContent());
+
+        var surviving = VideoActionBarButtons.getShownActions(
+                List.of(overflow(channel, report, listItem)), EnumSet.of(REPORT));
+        assertEquals(List.of(channel, listItem),
+                surviving.get(0).getContent().getOverflow().getMenuItemsList());
+    }
+
+    @Test
     public void minimalRetainsRenderingSentinelButTwoRowsCanHaveNoButtons() throws Exception {
         VideoActionBarItem like = item(contentTypes().get(LIKE));
         VideoActionBarItem share = item(icon("yt_outline_share"));
@@ -166,7 +187,7 @@ public class VideoActionBarButtonsTest {
             VideoActionBarViewModel bar = after.getType().getComponentType().getModel()
                     .getLockupModel().getViewModel().getVideoActionBarViewModel();
             assertEquals(channel ? 1 : 0, bar.getActionsCount());
-            if (channel) assertEquals(like, bar.getActions(0));
+            if (channel) assertFalse(bar.getActions(0).hasContent());
             assertEquals(channel, bar.hasSubscribeButton());
         }
     }

@@ -1,6 +1,6 @@
 // Copyright (C) 2026 lavinhoque33. Action-bar messages ported from Morphe, Copyright 2026 Morphe.
 // Licensed under the GNU General Public License v3.0.
-// Modified by lavin33, 2026-12-04
+// Modified by lavin33, 2026-12-04.
 // Modified by lavinhoque33, 2026-11-23. See NOTICE for Morphe's GPLv3 Section 7 terms.
 syntax = "proto3";
 
@@ -352,6 +352,14 @@ message VideoActionBarItemContent {
     optional bytes accountLinkButton = 492031756;
     optional bytes clipButton = 490025863;
     optional bytes menuHeader = 15469; // Item of the overflow menu that is not a button.
+
+    // Additional row models read by overflow_menu_button_inner, not inline action bar buttons.
+    optional bytes legacyMenuButton = 363346874;
+    optional bytes legacySaveMenuItem = 356992121;
+    optional bytes legacyDownloadMenuItem = 273813828;
+    optional bytes commentsMenuItem = 238876245;
+    optional bytes liveChatToggle = 485137937;
+    optional bytes menuListItem = 489973921;
 }
 
 message VideoActionBarDownloadButton {

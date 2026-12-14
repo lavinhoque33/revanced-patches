@@ -9,6 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-13
  * Copyright (C) 2026 lavinhoque33
  *
@@ -211,19 +212,27 @@ final class VideoActionBarButtons {
 
         VideoActionBarOverflow overflow = content.getOverflow();
         List<VideoActionBarItemContent> menu = filterContents(overflow.getMenuItemsList(), hidden);
-        boolean hasButton = false;
-        for (VideoActionBarItemContent item : menu) {
-            if (!item.hasMenuHeader()) {
-                hasButton = true;
-                break;
-            }
-        }
-        if (!hasButton) return null;
+        if (!hasOverflowRows(menu)) return null;
 
         List<VideoActionBarItemContent> shown = filterContents(overflow.getShownItemsList(), hidden);
         if (menu == overflow.getMenuItemsList() && shown == overflow.getShownItemsList()) return action;
         return action.toBuilder().setContent(content.toBuilder().setOverflow(overflow.toBuilder()
                 .clearMenuItems().addAllMenuItems(menu).clearShownItems().addAllShownItems(shown))).build();
+    }
+
+    private static boolean hasOverflowRows(List<VideoActionBarItemContent> menu) {
+        // The sheet renders specific row models, not arbitrary extensions or the contextual menu header.
+        for (VideoActionBarItemContent item : menu) {
+            if (item.hasButton() || item.hasLegacyMenuButton() || item.hasMenuListItem()
+                    || item.hasSaveButton() || item.hasLegacySaveMenuItem()
+                    || item.hasDownloadButton() || item.hasLegacyDownloadMenuItem()
+                    || item.hasAccountLinkButton() || item.hasLikeButton() || item.hasDislikeButton()
+                    || item.hasLiveChatToggle() || item.hasCommentsMenuItem()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static List<VideoActionBarItemContent> filterContents(List<VideoActionBarItemContent> contents,
@@ -262,9 +271,9 @@ final class VideoActionBarButtons {
             List<VideoActionBarItem> shown = getShownActions(original, hidden);
             if (shown == original) return bytes;
             VideoActionBarViewModel.Builder bar = actionBar.toBuilder().clearActions().addAllActions(shown);
-            // Minimal needs one item to draw its channel. The litho filter hides this retained item.
-            if (shown.isEmpty() && actionBar.hasSubscribeButton() && !original.isEmpty()) {
-                bar.addActions(original.get(0));
+            // Minimal needs an action slot to draw the channel. An empty slot cannot open a menu.
+            if (shown.isEmpty() && actionBar.hasSubscribeButton()) {
+                bar.addActions(VideoActionBarItem.getDefaultInstance());
             }
             updated = model.toBuilder().setLockupModel(lockup.toBuilder().setViewModel(
                     lockup.getViewModel().toBuilder().setVideoActionBarViewModel(bar)));

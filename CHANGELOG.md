@@ -18,6 +18,15 @@
 
 ### Bug Fixes
 
+* **YouTube – Player:** Changing a video effect keeps the current Short in the Shorts player. The
+  **YouTube (legacy)** playback speed menu shows a selectable list instead of an empty sheet on
+  newer versions. ([#176](https://github.com/lavinhoque33/revanced-patches/issues/176))
+* **YouTube – Feed:** **Hide movies shelves** also checks where the shelf heading links, so it can
+  recognize movie recommendations without hiding the Movies & TV page.
+  ([#179](https://github.com/lavinhoque33/revanced-patches/issues/179))
+* **YouTube – Force system font:** Use the device font from the first title frame and for YouTube
+  Marquee headings, including channels, playlists and comments.
+  ([#181](https://github.com/lavinhoque33/revanced-patches/issues/181))
 * **YouTube – Shorts:** Wait for playback before advancing the smooth seekbar.
   ([#172](https://github.com/lavinhoque33/revanced-patches/issues/172))
 * **YouTube – Shorts:** Keep Download and playback speed actions out of the three-dot menu on comments.

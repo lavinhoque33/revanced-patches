@@ -149,19 +149,11 @@ final class VideoActionBarButtons {
     static ActionButton classify(VideoActionBarItemContent content) {
         if (content.hasButton()) {
             var model = content.getButton();
-            for (var source : model.getYticonImage().getSourcesList()) {
-                int iconNumber = source.getType().getIcon().getNumber().getValue();
-                if (iconNumber == 0) continue;
-                for (ActionButton button : BUTTONS) {
-                    if (iconNumber == button.iconNumber) return button;
-                }
-            }
-            String iconName = model.getIconName();
-            for (ActionButton button : BUTTONS) {
-                for (String icon : button.iconNames) {
-                    if (iconName.contains(icon)) return button;
-                }
-            }
+            return model.hasYticonImage()
+                    ? classifyImage(model.getYticonImage())
+                    : classifyIconName(model.getIconName());
+        } else if (content.hasMenuListItem()) {
+            return classifyImage(content.getMenuListItem().getLeadingImage());
         } else if (content.hasLikeDislikeButtons()) {
             return ActionButton.LIKE_DISLIKE;
         } else if (content.hasLikeButton()) {
@@ -179,6 +171,34 @@ final class VideoActionBarButtons {
         } else if (content.hasSubscribeButton()) {
             return ActionButton.CHANNEL_PROFILE;
         }
+        return ActionButton.UNKNOWN;
+    }
+
+    private static ActionButton classifyImage(ButtonImage image) {
+        for (var source : image.getSourcesList()) {
+            int iconNumber = source.getType().getIcon().getNumber().getValue();
+            if (iconNumber != 0) {
+                for (ActionButton button : BUTTONS) {
+                    if (iconNumber == button.iconNumber) return button;
+                }
+            }
+
+            if (source.hasNamedIcon()) {
+                ActionButton button = classifyIconName(source.getNamedIcon().getName());
+                if (button != ActionButton.UNKNOWN) return button;
+            }
+        }
+
+        return ActionButton.UNKNOWN;
+    }
+
+    private static ActionButton classifyIconName(String iconName) {
+        for (ActionButton button : BUTTONS) {
+            for (String icon : button.iconNames) {
+                if (iconName.contains(icon)) return button;
+            }
+        }
+
         return ActionButton.UNKNOWN;
     }
 

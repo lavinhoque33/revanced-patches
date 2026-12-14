@@ -1,5 +1,5 @@
 {
-  "version": "v1.68.0",
+  "version": "v1.69.0",
   "patches": [
     {
       "name": "Add to queue",
@@ -2822,7 +2822,7 @@
     },
     {
       "name": "Jam queue sharing",
-      "description": "Shares the host queue and playback controls through an authenticated Jam bridge. Root installation is not supported.",
+      "description": "Shares the host queue and playback controls through an authenticated Jam bridge. Mounted Music requires RVX Runtime and the official Jam Layer app.",
       "use": true,
       "dependencies": [
         "BytecodePatch",

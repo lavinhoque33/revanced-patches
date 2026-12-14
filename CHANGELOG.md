@@ -1,10 +1,13 @@
 ## Unreleased
 
+## [1.69.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.68.0...v1.69.0) (2026-12-13)
+
 ### Features
 
-* **Root:** YouTube and Music can share [RVX Runtime](https://github.com/lavinhoque33/revanced-patches/tree/runtime).
-  If you mount apps with a Manager, flash the optional runtime module once and reboot. Check its status
-  in RVX settings. Both apps still work without it.
+* **Root – RVX Runtime 1.1.0:** One optional companion serves both YouTube and Music. If you mount apps
+  with a Manager, [download the signed ZIP][runtime-110], flash it once in Magisk or KernelSU and reboot.
+  Skip this if your root module already includes Runtime. Non-root installs do not need it.
+  Check **RVX → Miscellaneous → RVX Runtime**. [Setup and verification][runtime-guide-110].
 * **YouTube – Ghost mode:** Share a link to Ghost mode from other apps on root with RVX Runtime 1.1.
   You can also ask how to open external video links before playback.
 * **Music – Discord Rich Presence:** RVX Runtime 1.1 can connect to the installed Discord app when
@@ -35,6 +38,9 @@
   ([#182](https://github.com/lavinhoque33/revanced-patches/issues/182))
 * **YouTube Music – Navigation:** **About replace button** is now informational. Use **Change start page**
   to choose where Music opens. ([#180](https://github.com/lavinhoque33/revanced-patches/issues/180))
+
+[runtime-110]: https://raw.githubusercontent.com/lavinhoque33/revanced-patches/runtime/rvx-runtime-1.1.0.zip
+[runtime-guide-110]: https://github.com/lavinhoque33/revanced-patches/tree/runtime#install
 
 ## [1.68.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.67.0...v1.68.0) (2026-12-13)
 

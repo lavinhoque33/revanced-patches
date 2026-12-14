@@ -18,6 +18,8 @@
 
 ### Bug Fixes
 
+* **Music – Stream downloads:** If a playlist download fails on a song, downloading that song separately
+  now gives the playlist its checkmark once every available song is ready offline. No need to tap **Resume**.
 * **YouTube – Player:** Changing a video effect keeps the current Short in the Shorts player. The
   **YouTube (legacy)** playback speed menu shows a selectable list instead of an empty sheet on
   newer versions. ([#176](https://github.com/lavinhoque33/revanced-patches/issues/176))

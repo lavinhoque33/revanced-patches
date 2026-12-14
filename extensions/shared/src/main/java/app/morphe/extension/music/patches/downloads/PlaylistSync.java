@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-11-26.
@@ -212,6 +213,7 @@ public final class PlaylistSync {
         Utils.runOnBackgroundThread(() -> {
             Set<String> pending = Set.of();
             try {
+                DownloadedMarkers.recoverIndividuallyCompletedSources();
                 pending = DownloadedMarkers.pendingPlaylistIds();
             } catch (RuntimeException failure) {
                 Logger.printWarn(() -> "PlaylistDownloads: could not read pending sources", failure);
@@ -258,15 +260,15 @@ public final class PlaylistSync {
     }
 
     /**
-     * An automatic resume ended. A removed list (Delete all, or its own removal) leaves nothing to retry, so its
-     * attempt is forgotten instead of counted: a later download of the same list starts with a clean record.
+     * An automatic resume ended. A completed or removed list leaves nothing to retry, so its attempt is forgotten:
+     * a later download of the same list starts with a clean record.
      */
     static void resumeFinished(String sourceId, long startedAt, boolean madeProgress, boolean interrupted,
                                boolean removed) {
         main.post(() -> {
             DownloadRetryPlan.Attempt attempt = null;
             synchronized (PlaylistSync.class) {
-                if (removed) {
+                if (removed || !DownloadedMarkers.hasPendingDownload(sourceId)) {
                     resumes.remove(sourceId);
                 } else {
                     attempt = DownloadRetryPlan.finish(resumes.get(sourceId), startedAt, madeProgress, interrupted);
@@ -288,6 +290,14 @@ public final class PlaylistSync {
 
     static void manualTransferPending() {
         scheduleResumeScan(SWEEP_INTERVAL);
+    }
+
+    static void individualTransferCompleted(String sourceId) {
+        main.post(() -> forgetResumeAttempt(sourceId));
+    }
+
+    private static synchronized void forgetResumeAttempt(String sourceId) {
+        resumes.remove(sourceId);
     }
 
     /** The transfer already knows the saved queue; fetch its genuine renderer independently of all media work. */

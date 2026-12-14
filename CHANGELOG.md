@@ -16,6 +16,15 @@
 * **YouTube – Video delay:** Allow a trusted automation app to adjust video delay on root, even when YouTube
   is closed. Access is off by default and can be revoked in RVX Runtime settings.
 
+### Bug Fixes
+
+* **YouTube – Shorts:** Wait for playback before advancing the smooth seekbar.
+  ([#172](https://github.com/lavinhoque33/revanced-patches/issues/172))
+* **YouTube – Shorts:** Keep Download and playback speed actions out of the three-dot menu on comments.
+  ([#182](https://github.com/lavinhoque33/revanced-patches/issues/182))
+* **YouTube Music – Navigation:** **About replace button** is now informational. Use **Change start page**
+  to choose where Music opens. ([#180](https://github.com/lavinhoque33/revanced-patches/issues/180))
+
 ## [1.68.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.67.0...v1.68.0) (2026-12-13)
 
 ### Features

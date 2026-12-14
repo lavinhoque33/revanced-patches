@@ -833,9 +833,7 @@
     <string name="revanced_replace_navigation_button_about_summary">"Ця функція є експериментальною
 Існують структурні обмеження патчу, оскільки такі Activities, як Пошук і Налаштування в YouTube Music, не є загальнодоступними
 Відомі проблеми:
-• Коли замінені Activity як Пошук і Налаштування закрито, відкривається початкова сторінка
-
-Натисніть, щоб відкрити \"Змінити початкову сторінку\""</string>
+• Після закриття пошуку або налаштувань, відкритих заміненою кнопкою, з’явиться початкова сторінка."</string>
     <string name="revanced_replace_navigation_button_about_title">Про заміну кнопки</string>
     <string name="revanced_replace_navigation_samples_button_summary">Замінює кнопку \"Семпли\" на кнопку \"Пошук\"</string>
     <string name="revanced_replace_navigation_samples_button_title">Заміна кнопки \"Семпли\"</string>

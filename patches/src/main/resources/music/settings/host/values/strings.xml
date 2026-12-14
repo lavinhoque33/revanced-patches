@@ -1387,13 +1387,8 @@ This does not bypass the age restriction. It just accepts it automatically"</str
     <string name="revanced_replace_flyout_menu_report_only_player_title">Keep Report in comments</string>
     <string name="revanced_replace_flyout_menu_report_summary">Replaces the Report menu with the Playback speed menu</string>
     <string name="revanced_replace_flyout_menu_report_title">Replace Report menu</string>
-    <string name="revanced_replace_navigation_button_about_summary">"This feature is experimental
-There are structural limitations of the patch, as Activities such as Search and Settings in YouTube Music are not public
-
-Known issues:
-• When a replaced Activity such as Search and Settings is closed, the start page opens
-
-Click to open the 'Change start page' settings"</string>
+    <string name="revanced_replace_navigation_button_about_summary">"Replacing navigation buttons is experimental.
+Closing Search or Settings after opening it from a replacement button takes you to your start page."</string>
     <string name="revanced_replace_navigation_button_about_title">About replace button</string>
     <string name="revanced_replace_navigation_samples_button_summary">Replaces the Samples button with the Search button</string>
     <string name="revanced_replace_navigation_samples_button_title">Replace Samples button</string>

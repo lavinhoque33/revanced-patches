@@ -86,6 +86,7 @@ final class CaptionSession {
     @Nullable
     final String secondaryLanguage;
     final List<StableCaptionBlockPolicy.Block> source;
+    final CaptionLayoutCache layouts = new CaptionLayoutCache();
 
     private final Translator translator;
     private final Executor worker;
@@ -99,6 +100,11 @@ final class CaptionSession {
     private long plannedFrom, plannedUntil, plannedMediaEnd;
     @Nullable private Snapshot planned;
     @Nullable private CaptionDisplayPlan.Fit plannedFit;
+
+    // Owned separately: a pending language must not delay or revise its ready sibling.
+    @Nullable private CaptionDisplayPlan.Cue shownPrimary, shownSecondary;
+    private long renderedThrough = -1;
+    private int presentationEpoch;
 
     private final byte[] status, attempts;
     private final long[] retryAt;
@@ -471,41 +477,112 @@ final class CaptionSession {
         if (plannedFit == fit && plannedVersion == displayVersion && plannedMediaEnd == mediaEnd
                 && time >= plannedFrom && time < plannedUntil) return planned;
 
-        int index = floorCue(time);
-        if (index < 0) return null;
-
-        CaptionDisplayPlan.Cue first = translatePrimary
-                ? displayCue(index, time, primaryLanguage, PRIMARY_SLOT, primaryGenerated, fit) : null;
-        CaptionDisplayPlan.Cue second = translateSecondary && secondaryLanguage != null
-                ? displayCue(index, time, secondaryLanguage, SECONDARY_SLOT, secondaryGenerated, fit) : null;
-        long sourceStart = source.get(index).start;
-        long firstKey = first == null ? sourceStart : first.start();
-        long secondKey = second == null ? sourceStart : second.start();
-        long firstEnd = first == null ? -1 : first.end();
-        long secondEnd = second == null ? -1 : second.end();
-        long end = Math.min(mediaEnd, Math.min(firstEnd > time ? firstEnd : mediaEnd,
-                secondEnd > time ? secondEnd : mediaEnd));
-
+        planned = generatedAt(time, time, mediaEnd, fit, false, false);
         plannedFit = fit;
         plannedVersion = displayVersion;
         plannedMediaEnd = mediaEnd;
         plannedFrom = time;
-        long next = index + 1 < source.size() ? source.get(index + 1).start : Long.MAX_VALUE;
-        long natural = source.get(index).naturalEnd;
-        plannedUntil = Math.min(Math.min(end, next), natural > time ? natural : Long.MAX_VALUE);
-        planned = (firstEnd <= time || first == null) && (secondEnd <= time || second == null) ? null
-                : new Snapshot(Math.min(firstKey, secondKey), end, firstKey, secondKey, plannedUntil,
-                first == null || firstEnd <= time ? "" : first.text(),
-                second == null || secondEnd <= time ? "" : second.text(),
-                (first == null || first.complete()) && (second == null || second.complete()));
+        plannedUntil = planned == null ? time : planned.refreshAt;
         return planned;
     }
 
+    synchronized long renderTime(long sample) {
+        return Math.max(sample, renderedThrough);
+    }
+
+    synchronized int presentationEpoch() {
+        return presentationEpoch;
+    }
+
+    synchronized void advancePresentation(long sample) {
+        renderedThrough = renderTime(sample);
+    }
+
+    synchronized void resetPresentation(long sample) {
+        shownPrimary = shownSecondary = null;
+        renderedThrough = sample;
+        presentationEpoch++;
+    }
+
+    /** Native template lookup may see the committed plan, but it never takes ownership of text. */
+    @Nullable
+    synchronized Snapshot previewGenerated(long time, long mediaEnd, CaptionDisplayPlan.Fit fit) {
+        return generatedAt(renderTime(time), time, mediaEnd, fit, true, false);
+    }
+
+    @Nullable
+    synchronized Snapshot presentGenerated(long time, int epoch, long mediaEnd, CaptionDisplayPlan.Fit fit) {
+        if (epoch != presentationEpoch) return null;
+        advancePresentation(time);
+        return generatedAt(renderedThrough, time, mediaEnd, fit, true, true);
+    }
+
+    @Nullable
+    private Snapshot generatedAt(long time, long authoredTime, long mediaEnd, CaptionDisplayPlan.Fit fit,
+                                 boolean presentation, boolean commit) {
+        if (!active || time >= mediaEnd) return null;
+        int index = floorCue(time);
+        if (index < 0) return null;
+
+        CaptionDisplayPlan.Cue first = translatePrimary
+                ? primaryGenerated ? displayCue(index, time, primaryLanguage, PRIMARY_SLOT, fit, presentation, commit)
+                        : authoredCue(authoredTime)
+                : null;
+        CaptionDisplayPlan.Cue second = translateSecondary && secondaryLanguage != null
+                ? secondaryGenerated ? displayCue(index, time, secondaryLanguage, SECONDARY_SLOT, fit,
+                        presentation, commit) : authoredCue(authoredTime)
+                : null;
+        long sourceStart = source.get(index).start;
+        long firstKey = first == null ? sourceStart : first.start();
+        long secondKey = second == null ? sourceStart : second.start();
+        long firstEnd = first == null || first.end() <= (primaryGenerated ? time : authoredTime) ? -1 : first.end();
+        long secondEnd = second == null || second.end() <= (secondaryGenerated ? time : authoredTime)
+                ? -1 : second.end();
+        long end = Math.min(mediaEnd, Math.min(firstEnd > time ? firstEnd : mediaEnd,
+                secondEnd > time ? secondEnd : mediaEnd));
+
+        long next = index + 1 < source.size() ? source.get(index + 1).start : Long.MAX_VALUE;
+        long natural = source.get(index).naturalEnd;
+        long refresh = Math.min(Math.min(end, next), natural > time ? natural : Long.MAX_VALUE);
+        return firstEnd < 0 && secondEnd < 0 ? null
+                : new Snapshot(Math.min(firstKey, secondKey), end, firstKey, secondKey, refresh,
+                        firstEnd < 0 ? "" : first.text(), secondEnd < 0 ? "" : second.text(),
+                        (first == null || first.complete()) && (second == null || second.complete()));
+    }
+
+    @Nullable
+    private CaptionDisplayPlan.Cue authoredCue(long time) {
+        int index = indexOfCue(time);
+        if (index < 0) return null;
+        StableCaptionBlockPolicy.Block cue = source.get(index);
+        return new CaptionDisplayPlan.Cue(cue.start, cue.end, cue.text, true, index);
+    }
+
     private CaptionDisplayPlan.Cue displayCue(int index, long time, String language, int slot,
-                                             boolean generated, CaptionDisplayPlan.Fit fit) {
-        if (generated) return new CaptionDisplayPlan(source, i -> displayOutput(i, slot), language, fit).at(index, time);
-        StableCaptionBlockPolicy.Block authored = source.get(index);
-        return new CaptionDisplayPlan.Cue(authored.start, authored.end, authored.text, true);
+                                             CaptionDisplayPlan.Fit fit, boolean presentation, boolean commit) {
+        StableCaptionBlockPolicy.Block current = source.get(index);
+
+        CaptionDisplayPlan.Cue shown = !presentation ? null : slot == PRIMARY_SLOT ? shownPrimary : shownSecondary;
+        int firstUncommitted = shown == null ? 0 : shown.last() + 1;
+        if (shown != null && (index < firstUncommitted || time < shown.end())) return shown;
+
+        if (presentation && displayOutput(index, slot) == null) {
+            if (shown != null && index == firstUncommitted && current.joinsPrevious) {
+                long hold = Math.min(shown.end() + StableCaptionBlockPolicy.MAX_TAIL_MS,
+                        Math.min(current.displayEnd, shown.start() + StableCaptionBlockPolicy.MAX_DISPLAY_MS));
+                if (time < hold) return new CaptionDisplayPlan.Cue(shown.start(), hold, shown.text(), false,
+                        shown.last());
+            }
+            return new CaptionDisplayPlan.Cue(current.start, current.displayEnd, "", false, index);
+        }
+
+        CaptionDisplayPlan.Cue candidate = new CaptionDisplayPlan(source, i -> displayOutput(i, slot),
+                language, fit, firstUncommitted).at(index, time);
+        if (commit && time < candidate.end() && !candidate.text().isEmpty()) {
+            if (slot == PRIMARY_SLOT) shownPrimary = candidate;
+            else shownSecondary = candidate;
+        }
+        return candidate;
     }
 
     boolean authoredPrimary() {

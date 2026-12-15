@@ -24,7 +24,7 @@ final class CaptionDisplayPlan {
     static final Fit FALLBACK_FIT = (text, compact) -> CaptionLineBreaker.fitsTwoLines(
             text, compact ? 16 : 42, compact ? CaptionLineBreaker::weightedWidth : (value, start, end) -> end - start);
 
-    record Cue(long start, long end, String text, boolean complete) {}
+    record Cue(long start, long end, String text, boolean complete, int last) {}
 
     private record Row(int first, int last, String text) {}
     private record Merge(String text, int priority) {}
@@ -33,10 +33,12 @@ final class CaptionDisplayPlan {
     private final IntFunction<String> output;
     private final boolean compact;
     private final Fit fit;
+    private final int firstUncommitted;
 
     CaptionDisplayPlan(List<StableCaptionBlockPolicy.Block> source, IntFunction<String> output,
-                       String language, Fit fit) {
+                       String language, Fit fit, int firstUncommitted) {
         this.source = source;
+        this.firstUncommitted = firstUncommitted;
         this.output = output;
         compact = CaptionLineBreaker.compact(language);
         this.fit = fit;
@@ -46,12 +48,13 @@ final class CaptionDisplayPlan {
         StableCaptionBlockPolicy.Block current = source.get(index);
         String text = output.apply(index);
         boolean pending = text == null;
-        if (pending && (!current.joinsPrevious || time >= source.get(index - 1).displayEnd + MAX_TAIL_MS)) {
-            return new Cue(current.start, current.displayEnd, "", false);
+        if (pending && (index <= firstUncommitted || !current.joinsPrevious
+                || time >= source.get(index - 1).displayEnd + MAX_TAIL_MS)) {
+            return new Cue(current.start, current.displayEnd, "", false, index);
         }
 
         Row row = rowContaining(pending ? index - 1 : index, pending ? output.apply(index - 1) : text);
-        if (row == null) return new Cue(current.start, current.displayEnd, "", !pending);
+        if (row == null || row.text.isEmpty()) return new Cue(current.start, current.displayEnd, "", !pending, index);
 
         Row before = before(row), after = after(row);
         Merge left = merge(before, row), right = merge(row, after);
@@ -80,8 +83,8 @@ final class CaptionDisplayPlan {
         if (pending) {
             end = Math.min(end + MAX_TAIL_MS, Math.min(current.displayEnd, first.start + MAX_DISPLAY_MS));
         }
-        if (time < end) return new Cue(first.start, end, row.text, !pending);
-        return new Cue(current.start, pending ? current.displayEnd : end, "", !pending);
+        if (time < end) return new Cue(first.start, end, row.text, !pending, row.last);
+        return new Cue(current.start, pending ? current.displayEnd : end, "", !pending, index);
     }
 
     /** Finds the row that owns this text, following any number of punctuation-only rows backwards. */
@@ -89,7 +92,8 @@ final class CaptionDisplayPlan {
     private Row rowContaining(int index, @Nullable String raw) {
         if (raw == null || raw.isBlank()) return null;
         String text = displayText(raw);
-        while (source.get(index).joinsPrevious && CaptionLineBreaker.closingPrefix(text) == text.length()) {
+        while (index > firstUncommitted && source.get(index).joinsPrevious
+                && CaptionLineBreaker.closingPrefix(text) == text.length()) {
             String previous = output.apply(index - 1);
             if (previous == null || previous.isBlank()) break;
             index--;
@@ -103,7 +107,11 @@ final class CaptionDisplayPlan {
         int prefix = CaptionLineBreaker.closingPrefix(text);
         if (prefix > 0 && source.get(index).joinsPrevious) {
             String previous = output.apply(index - 1);
-            if (previous != null && !previous.isBlank()) text = text.substring(prefix).stripLeading();
+            // The prefix either already belongs to the frozen preceding cue or arrived too late
+            // to amend it. Never repeat it or show it as a leading punctuation-only fragment.
+            if (index == firstUncommitted || previous != null && !previous.isBlank()) {
+                text = text.substring(prefix).stripLeading();
+            }
         }
 
         int last = index;
@@ -129,7 +137,9 @@ final class CaptionDisplayPlan {
 
     @Nullable
     private Row before(Row row) {
-        return source.get(row.first).joinsPrevious ? rowContaining(row.first - 1, output.apply(row.first - 1)) : null;
+        int first = row.first;
+        return first > firstUncommitted && source.get(first).joinsPrevious
+                ? rowContaining(first - 1, output.apply(first - 1)) : null;
     }
 
     @Nullable
@@ -140,7 +150,8 @@ final class CaptionDisplayPlan {
 
     @Nullable
     private Merge merge(@Nullable Row a, @Nullable Row b) {
-        if (a == null || b == null || source.get(b.last).naturalEnd - source.get(a.first).start > MAX_DISPLAY_MS) {
+        if (a == null || b == null || a.text.isEmpty() || b.text.isEmpty()
+                || source.get(b.last).naturalEnd - source.get(a.first).start > MAX_DISPLAY_MS) {
             return null;
         }
         int priority = 0;

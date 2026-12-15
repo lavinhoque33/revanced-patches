@@ -47,6 +47,7 @@ public final class StableCaptionBlocks {
     private static final ThreadLocal<State> parsing = new ThreadLocal<>();
     private static final Object FIXED_PARAGRAPH = new Object();
     private static final Object AUTHORED_PARAGRAPH = new Object();
+    private static final String GENERATED_CARRIER = "\u2060"; // Non-empty to the player, but has no visible glyph.
     private static final float MIN_GENERATED_TEXT_SCALE = .8f;
 
     /**
@@ -129,6 +130,8 @@ public final class StableCaptionBlocks {
         final long time, key;
         final boolean nativeStyle;
         private final int language;
+        private final int presentationEpoch;
+        private final boolean generated;
 
         Frame(State state, long time, long key) {
             this(state, time, key, -1, false);
@@ -140,6 +143,9 @@ public final class StableCaptionBlocks {
             this.key = key;
             this.language = language;
             this.nativeStyle = nativeStyle;
+            CaptionSession session = state.translation;
+            generated = !nativeStyle && session != null && session.generated;
+            presentationEpoch = generated ? session.presentationEpoch() : 0;
         }
 
         /** Capture stays active in native mode so the bilingual toggle can reuse this timeline. */
@@ -149,7 +155,7 @@ public final class StableCaptionBlocks {
 
         /** Injection point: native styled windows need a separate id for each language. */
         public int captionId(int original) {
-            if (state.nativePair == null) return original;
+            if (state.nativePair == null) return generated ? -2 : original;
             return nativeStyle ? (int) key : language == 1 ? -1 : -2;
         }
 
@@ -160,14 +166,16 @@ public final class StableCaptionBlocks {
         @Override
         public boolean equals(Object other) {
             return other instanceof Frame f && f.state == state && f.key == key
-                    && f.language == language && f.nativeStyle == nativeStyle;
+                    && f.language == language && f.nativeStyle == nativeStyle
+                    && f.presentationEpoch == presentationEpoch;
         }
 
         @Override
         public int hashCode() {
             int hash = 31 * System.identityHashCode(state) + Long.hashCode(key);
             hash = 31 * hash + language;
-            return 31 * hash + Boolean.hashCode(nativeStyle);
+            hash = 31 * hash + Boolean.hashCode(nativeStyle);
+            return 31 * hash + presentationEpoch;
         }
     }
 
@@ -190,15 +198,18 @@ public final class StableCaptionBlocks {
         @Nullable
         CaptionTracks.Captured captured;
         private final Map<View, Cache> caches = new WeakHashMap<>();
-        long refreshAt = Long.MAX_VALUE;
-        long refreshedThrough = -1;
-        @Nullable Frame lastGeneratedFrame;
-        @Nullable Frame refreshedFrame;
+        volatile long refreshSourceAt = Long.MAX_VALUE;
         @Nullable CaptionDisplayPlan.Fit measuredFit;
         private final List<Cache> ready = new ArrayList<>();
 
         State(boolean automatic) {
             this.automatic = automatic;
+        }
+
+        @Nullable
+        CaptionSession generatedSession() {
+            CaptionSession session = translation;
+            return session != null && session.generated && session.isActive() ? session : null;
         }
     }
 
@@ -290,8 +301,9 @@ public final class StableCaptionBlocks {
     /** Native player stages recreate cues, but retain their styled full-text sequence. */
     public static CharSequence carryFrame(@Nullable CharSequence text, @Nullable Frame frame) {
         //noinspection SizeReplaceableByIsEmpty
-        if (text == null || text.length() == 0 || frame == null) return text;
-        SpannableStringBuilder copy = new SpannableStringBuilder(text);
+        if (frame == null) return text;
+        if (!frame.generated && (text == null || text.length() == 0)) return text;
+        SpannableStringBuilder copy = new SpannableStringBuilder(frame.generated ? GENERATED_CARRIER : text);
         for (Frame previous : copy.getSpans(0, copy.length(), Frame.class))
             copy.removeSpan(previous);
         copy.setSpan(frame, 0, copy.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
@@ -312,8 +324,9 @@ public final class StableCaptionBlocks {
      */
     public static List<?> present(Timeline timeline, long time) {
         List<?> original = timeline.patch_getOriginalCaptions(time);
+        State state = timeline.patch_getBlockState();
+        boolean generated = state != null && state.generatedSession() != null;
         try {
-            State state = timeline.patch_getBlockState();
             if (state != null && state.nativePair != null) {
                 if (!CaptionTracks.isCurrentNativePair(state.nativePair)) return Collections.emptyList();
                 if (state.translation != null && !state.translation.isActive()) CaptionTracks.restoreTranslation(state);
@@ -321,11 +334,14 @@ public final class StableCaptionBlocks {
                 return state.nativePair.at(time, state);
             }
             if (state == null || state.nativeSource && !usesBlockLayout(state)) return original;
+            if (state.translation != null && !state.translation.isActive()
+                    && !CaptionTracks.restoreTranslation(state)) return Collections.emptyList();
+            generated = state.generatedSession() != null;
+            if (generated) return usesBlockLayout(state) ? presentGenerated(timeline, state, original, time) : original;
+
             final boolean uploaded = CaptionTracks.hasUploadedTracks();
             if (original != null && original.size() > 1 && !uploaded && !state.nativeSource) return original;
             Frame frame = new Frame(state, time, Long.MIN_VALUE);
-            if (state.translation != null && !state.translation.isActive()
-                    && !CaptionTracks.restoreTranslation(state)) return Collections.emptyList();
             boolean blocks = frame.usesBlockLayout();
             if (blocks) demand(state, time);
             if (uploaded || state.nativeSource && (state.translation == null || !state.translation.generated)) {
@@ -362,13 +378,36 @@ public final class StableCaptionBlocks {
             }
             if (cue == null) return original;
 
-            boolean generated = blocks && state.translation != null && state.translation.generated;
-            Object copy = cue.patch_copyBlockFrame(blocks ? new Frame(state, time, generated ? time : template) : frame);
+            Object copy = cue.patch_copyBlockFrame(blocks ? new Frame(state, time, template) : frame);
             return copy == null ? original : Collections.singletonList(copy);
         } catch (Exception ex) {
             Logger.printException(() -> "present failure", ex);
-            return original;
+            return generated ? Collections.emptyList() : original;
         }
+    }
+
+    private static List<?> presentGenerated(Timeline timeline, State state, List<?> original, long time) {
+        demand(state, time);
+        long template = templateTime(state, time);
+        if (template < 0) return Collections.emptyList();
+
+        Cue source = visibleCue(original);
+        if (source == null && template != time) source = visibleCue(timeline.patch_getOriginalCaptions(template));
+        if (source == null) return Collections.emptyList();
+
+        // Multiple scheduled source windows are only templates. Never return them directly to the player.
+        Object copy = source.patch_copyBlockFrame(new Frame(state, time, time));
+        return copy == null ? Collections.emptyList() : Collections.singletonList(copy);
+    }
+
+    @Nullable
+    private static Cue visibleCue(@Nullable List<?> cues) {
+        if (cues != null) {
+            for (Object item : cues) {
+                if (item instanceof Cue cue && hasVisibleText(cue)) return cue;
+            }
+        }
+        return null;
     }
 
     static boolean hasVisibleText(Cue cue) {
@@ -380,7 +419,8 @@ public final class StableCaptionBlocks {
     private static void demand(State state, long sampleTime) {
         CaptionSession session = state.translation;
         if (session == null || !Utils.isCurrentlyOnMainThread()) return;
-        long sourceTime = CaptionTimingPatch.sourceTime(VideoInformation.getVideoTime(), state.automatic);
+        long sourceTime = session.generated ? session.renderTime(sampleTime)
+                : CaptionTimingPatch.sourceTime(VideoInformation.getVideoTime(), state.automatic);
         session.demand(sourceTime >= 0 ? sourceTime : sampleTime, VideoInformation.getPlaybackSpeed());
     }
 
@@ -388,8 +428,10 @@ public final class StableCaptionBlocks {
         CaptionSession session = state.translation;
         if (session != null && session.generated) {
             CaptionDisplayPlan.Fit fit = state.measuredFit;
-            if (fit == null || !Utils.isCurrentlyOnMainThread()) fit = CaptionDisplayPlan.FALLBACK_FIT;
-            CaptionSession.Snapshot cue = session.generatedSnapshot(time, mediaEnd(state.automatic), fit);
+            long end = mediaEnd(state.automatic);
+            CaptionSession.Snapshot cue = fit != null && Utils.isCurrentlyOnMainThread()
+                    ? session.previewGenerated(time, end, fit)
+                    : session.generatedSnapshot(time, end, CaptionDisplayPlan.FALLBACK_FIT);
             if (cue == null) return -1;
             long nativeTime = state.policy.templateTime(time);
             return nativeTime >= 0 ? nativeTime : cue.start;
@@ -457,7 +499,7 @@ public final class StableCaptionBlocks {
                             - view.getPaddingRight();
             if (width <= 0) return;
             // EXACTLY discovers native legacy/new padding semantics without guessing row fields.
-            row.patch_setCaptionText("M");
+            row.patch_setCaptionText(frame.generated ? GENERATED_CARRIER : "M");
             measure.measure(
                     View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
@@ -544,23 +586,20 @@ public final class StableCaptionBlocks {
     private static void renderTranslation(View view, Frame frame, Cache cache,
                                           List<CharSequence> full, List<CharSequence> visible) {
         CaptionSession session = frame.state.translation;
-        long time = CaptionTimingPatch.sourceTime(VideoInformation.getVideoTime(), frame.state.automatic);
-        session.demand(time >= 0 ? time : frame.time, VideoInformation.getPlaybackSpeed());
-        if (!session.generated && time < 0) time = session.playbackTime();
+        demand(frame.state, frame.time);
 
         CaptionSession.Snapshot cue;
         if (session.generated) {
             State state = frame.state;
-            state.lastGeneratedFrame = frame;
-            // A seek supplies a new native frame. A boundary refresh can instead reuse the old window.
-            long sample = frame == state.refreshedFrame
-                    ? Math.max(frame.time, CaptionTimingPatch.sampleTime(state.refreshedThrough, state.automatic))
-                    : frame.time;
-            cue = session.generatedSnapshot(sample, mediaEnd(state.automatic), cache.displayFit);
-            long boundary = cue == null ? Long.MAX_VALUE : CaptionTimingPatch.playbackTime(cue.refreshAt, state.automatic);
-            state.refreshAt = boundary > state.refreshedThrough ? boundary : Long.MAX_VALUE;
+            cue = session.presentGenerated(frame.time, frame.presentationEpoch, mediaEnd(state.automatic),
+                    cache.displayFit);
+            if (frame.presentationEpoch == session.presentationEpoch()) {
+                state.refreshSourceAt = cue == null ? Long.MAX_VALUE : cue.refreshAt;
+            }
         } else {
-            cue = session.snapshot(time, VideoState.getCurrent() == VideoState.PAUSED);
+            long time = CaptionTimingPatch.sourceTime(VideoInformation.getVideoTime(), frame.state.automatic);
+            boolean paused = VideoState.getCurrent() == VideoState.PAUSED;
+            cue = session.snapshot(time >= 0 ? time : session.playbackTime(), paused);
         }
 
         boolean authoredFirst = session.authoredPrimary();
@@ -575,26 +614,34 @@ public final class StableCaptionBlocks {
                     session, fallback.firstKey(), fallback.secondKey(), cue.complete,
                     frame.state.nativePair.tracks.first() == null, frame.state.nativePair.tracks.second() == null,
                     authoredFirst, authoredSecond);
-            replace(full, visible, fallback.primary(), authoredFirst);
+            replaceTranslation(full, visible, session, fallback.primary(), fallback.secondary(), authoredFirst);
             return;
         }
-        UploadedCaptionPair.Frame uploaded = CaptionTracks.uploadedFrame(frame.time, session);
+        UploadedCaptionPair.Frame uploaded = CaptionTracks.uploadedFrame(frame.time, cue);
         if (uploaded != null) {
             DualCaptionOverlay.show(view, uploaded.primary(), uploaded.secondary(), cache.paint, cache.width,
                     session, uploaded.firstKey(), uploaded.secondKey(), true, true, true,
                     uploaded.firstAuthored() || authoredFirst, uploaded.secondAuthored() || authoredSecond);
-            replace(full, visible, uploaded.primary(), uploaded.firstAuthored() || authoredFirst);
+            replaceTranslation(full, visible, session, uploaded.primary(), uploaded.secondary(),
+                    uploaded.firstAuthored() || authoredFirst);
             return;
         }
         if (cue == null) {
             replace(full, visible, "");
             return;
         }
-        if (session.secondaryLanguage != null) {
+        if (session.generated || session.secondaryLanguage != null) {
             DualCaptionOverlay.show(view, cue.primary, cue.secondary, cache.paint, cache.width,
-                    session, cue.firstKey, cue.secondKey, cue.complete, true, true, authoredFirst, authoredSecond);
+                    session, cue.firstKey, cue.secondKey, cue.complete, true, session.secondaryLanguage != null,
+                    authoredFirst, authoredSecond);
         }
-        replace(full, visible, cue.primary, authoredFirst);
+        replaceTranslation(full, visible, session, cue.primary, cue.secondary, authoredFirst);
+    }
+
+    private static void replaceTranslation(List<CharSequence> full, List<CharSequence> visible,
+                                           CaptionSession session, String first, String second, boolean authored) {
+        String text = session.generated ? first.isEmpty() && second.isEmpty() ? "" : GENERATED_CARRIER : first;
+        replace(full, visible, text, authored || session.generated);
     }
 
     private static void replace(List<CharSequence> full, List<CharSequence> visible, String text) {

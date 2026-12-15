@@ -2,6 +2,7 @@ package app.morphe.extension.youtube.patches;
 
 import org.junit.Test;
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.util.*;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -116,6 +117,109 @@ public class CaptionSessionTest {
         assertEquals("다음 문장이 시작합니다.", session.snapshot(2600).primary);
     }
 
+    @Test public void authoredOnlyTrackDoesNotResampleEvenWithAnOldDueBoundary() throws Exception {
+        var state = new StableCaptionBlocks.State(false);
+        state.translation = new CaptionSession(SOURCE, "en", "en", null,
+                (from, to, rows) -> { throw new AssertionError("Uploaded English should be native"); },
+                Runnable::run, () -> {}, () -> {});
+        state.refreshSourceAt = 2000;
+
+        var installed = CaptionTracks.class.getDeclaredField("installedState");
+        var handler = CaptionTracks.class.getDeclaredField("uploadedHandler");
+        installed.setAccessible(true);
+        handler.setAccessible(true);
+        Object originalState = installed.get(null);
+        Object originalHandler = handler.get(null);
+        var nativeHandler = new CaptionTracks.CaptionTrackHandlerInterface() {
+            @Override public void patch_updateCaption(long time, float speed) {
+                fail("A scheduled refresh must not drive the authored caption clock");
+            }
+
+            @Override public void patch_fetchCaption(Object track, CaptionTracks.UploadedCaptionCallback callback) {
+                fail("A scheduled refresh must not load an authored track");
+            }
+
+            @Override public void patch_reloadCaption() {
+                fail("A scheduled refresh must not reload an authored track");
+            }
+        };
+        try {
+            installed.set(null, new WeakReference<>(state));
+            handler.set(null, new WeakReference<>(nativeHandler));
+            CaptionTracks.refreshCaptionBoundary(2400);
+            assertEquals(2000, state.refreshSourceAt);
+        } finally {
+            installed.set(null, originalState);
+            handler.set(null, originalHandler);
+        }
+    }
+
+    @Test public void forwardPresentationSurvivesLaggingRefreshAndOutOfOrderPublication() {
+        var rows = generatedRows(0, 1800, 1800, 3600, 3600, 5400, 5400, 7200, 7200, 9000, 9000, 9300);
+        var jobs = new Jobs();
+        var published = new HashMap<String, String>();
+        published.put("source 0", "초기");
+        published.put("source 4", "다음 문장이 여기 있습니다.");
+        published.put("source 8", "마지막 문장이 끝났습니다");
+        published.put("source 10", ".");
+        long[] now = {0};
+        var session = new CaptionSession(rows, "en", "ko", null,
+                (from, to, batch) -> batch.stream().map(published::get).toList(),
+                jobs, () -> {}, () -> {}, () -> now[0]);
+        CaptionDisplayPlan.Fit fit = (text, compact) -> true;
+        int epoch = session.presentationEpoch();
+        long end = 10300;
+        session.demand(0);
+        jobs.run();
+
+        var first = session.presentGenerated(0, epoch, end, fit);
+        assertEquals("초기", first.primary);
+        assertEquals(1800, first.end);
+        // Template lookahead can find a later cue without making it the displayed cue.
+        assertEquals("마지막 문장이 끝났습니다.", session.previewGenerated(7200, end, fit).primary);
+        assertEquals(first.primary, session.presentGenerated(1799, epoch, end, fit).primary);
+        assertEquals("초기", session.presentGenerated(1950, epoch, end, fit).primary);
+
+        published.put("source 2", ". 하지만 시장은 빠르게 커집니다.");
+        now[0] = 1000;
+        session.demand(1950);
+        jobs.run();
+        assertEquals("하지만 시장은 빠르게 커집니다.", session.previewGenerated(1500, end, fit).primary);
+        var second = session.presentGenerated(1950, epoch, end, fit);
+        assertEquals("하지만 시장은 빠르게 커집니다.", second.primary);
+        assertEquals(1800, second.firstKey);
+        assertEquals(3600, second.end);
+
+        session.advancePresentation(1700); // Stale boundary tick and subsequently measured old native window.
+        assertEquals(second.primary, session.presentGenerated(1700, epoch, end, fit).primary);
+        assertEquals(second.primary, session.presentGenerated(3599, epoch, end, fit).primary);
+        var third = session.presentGenerated(3600, epoch, end, fit);
+        assertEquals("다음 문장이 여기 있습니다.", third.primary);
+        assertEquals(third.primary, session.presentGenerated(6399, epoch, end, fit).primary);
+        session.advancePresentation(6400);
+        assertEquals("", session.presentGenerated(6250, epoch, end, fit).primary);
+
+        var last = session.presentGenerated(7200, epoch, end, fit);
+        assertEquals("마지막 문장이 끝났습니다.", last.primary);
+        assertEquals(7200, last.firstKey);
+        assertEquals(end, last.end);
+        assertEquals(last.primary, session.presentGenerated(9250, epoch, end, fit).primary);
+
+        published.put("source 6", "늦은 자막이 돌아오지 않습니다.");
+        now[0] = 3000;
+        session.demand(6000);
+        jobs.run();
+        assertTrue(session.generatedSnapshot(6000, end, fit).primary.contains("늦은 자막이 돌아오지 않습니다."));
+        assertEquals(last.primary, session.presentGenerated(6000, epoch, end, fit).primary);
+        assertNull(session.presentGenerated(end, epoch, end, fit));
+
+        session.resetPresentation(0);
+        assertNull(session.presentGenerated(9250, epoch, end, fit));
+        var rewound = session.presentGenerated(0, session.presentationEpoch(), end, fit);
+        assertEquals(0, rewound.firstKey);
+        assertTrue(rewound.primary.startsWith("초기."));
+    }
+
     @Test public void overlappingMergeCandidatesCannotRepeatTheMiddleRow() {
         var source = generatedRows(0, 1500, 1500, 3000, 3000, 4500);
         var session = new CaptionSession(source, "en", "ko", null,
@@ -149,6 +253,16 @@ public class CaptionSessionTest {
         assertEquals("", session.snapshot(4600).primary);
         assertEquals("하지만 다음 문장입니다.", session.snapshot(4600).secondary);
         assertNull(session.snapshot(5600));
+
+        int epoch = session.presentationEpoch();
+        CaptionDisplayPlan.Fit fit = CaptionDisplayPlan.FALLBACK_FIT;
+        assertEquals("First authored\nline.", session.presentGenerated(100, epoch, 7000, fit).primary);
+        var held = session.presentGenerated(2200, epoch, 7000, fit);
+        assertEquals("", held.primary);
+        assertEquals("이전 문장이 끝났습니다.", held.secondary);
+        var next = session.presentGenerated(2600, epoch, 7000, fit);
+        assertEquals("Second authored line.", next.primary);
+        assertEquals("하지만 다음 문장입니다.", next.secondary);
     }
 
     @Test public void mergesUntranslatedAsrWithoutMakingAProviderRequest() {

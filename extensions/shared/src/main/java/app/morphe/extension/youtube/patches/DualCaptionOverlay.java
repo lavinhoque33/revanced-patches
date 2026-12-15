@@ -111,9 +111,9 @@ public final class DualCaptionOverlay extends LinearLayout {
         layer.primary.setVisibility(primarySlot ? VISIBLE : GONE);
         layer.secondary.setVisibility(secondarySlot ? VISIBLE : GONE);
         layer.primary.configure(first, paint, style, backgroundColor, reset || layer.firstKey != firstKey,
-                !complete, firstAuthored);
+                !complete, firstAuthored, session.layouts, firstKey);
         layer.secondary.configure(second, paint, style, backgroundColor, reset || layer.secondKey != secondKey,
-                !complete, secondAuthored);
+                !complete, secondAuthored, session.layouts, secondKey);
         layer.firstKey = firstKey;
         layer.secondKey = secondKey;
         ((LayoutParams) layer.secondary.getLayoutParams()).topMargin =
@@ -158,17 +158,26 @@ public final class DualCaptionOverlay extends LinearLayout {
                     MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
 
-            final int paddedHeight = layer.getMeasuredHeight() + view.getPaddingTop() + view.getPaddingBottom();
+            final int padding = view.getPaddingTop() + view.getPaddingBottom();
+            int paddedHeight = layer.getMeasuredHeight() + padding;
             if (view.getParent() instanceof View parent) {
                 final int height = parent.getHeight() - parent.getPaddingTop() - parent.getPaddingBottom();
                 if (height > 0 && paddedHeight > height) {
-                    // The native children already contain the full primary translation.
-                    begin(view);
+                    CaptionSession session = layer.session.get();
+                    if (session == null || !session.generated) {
+                        // The native children already contain the full primary translation.
+                        begin(view);
+                    } else if (!layer.primary.text.isEmpty() && layer.secondary.getVisibility() == VISIBLE) {
+                        layer.secondary.setVisibility(GONE);
+                        layer.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                        paddedHeight = layer.getMeasuredHeight() + padding;
+                    }
                     if (!layer.sizeNotified) {
                         layer.sizeNotified = true;
                         Utils.showToastShort(StringRef.str("morphe_caption_blocks_too_large"));
                     }
-                    return;
+                    if (!layer.active) return;
                 }
             }
 
@@ -248,6 +257,8 @@ public final class DualCaptionOverlay extends LinearLayout {
         private String text = "";
         private CaptioningManager.CaptionStyle style;
         private StaticLayout layout;
+        private CaptionLayoutCache layouts;
+        private long cueKey;
         private final float padding;
         private final boolean bottom;
         private boolean pending, authored;
@@ -260,12 +271,15 @@ public final class DualCaptionOverlay extends LinearLayout {
         }
 
         void configure(String text, TextPaint source, CaptioningManager.CaptionStyle style,
-                int backgroundColor, boolean reset, boolean pending, boolean authored) {
+                int backgroundColor, boolean reset, boolean pending, boolean authored,
+                CaptionLayoutCache layouts, long cueKey) {
             if (reset) slotHeight = 0;
             this.pending = pending;
             this.authored = authored;
             this.text = text;
             this.style = style;
+            this.layouts = layouts;
+            this.cueKey = cueKey;
             paint.set(source);
             paint.setColor(style.foregroundColor);
             background.setColor(backgroundColor);
@@ -276,9 +290,7 @@ public final class DualCaptionOverlay extends LinearLayout {
         @Override
         protected void onMeasure(int widthSpec, int heightSpec) {
             final int width = Math.max(1, MeasureSpec.getSize(widthSpec) - horizontalPadding());
-            layout = authored ? layoutText(text, paint, width)
-                    : StableCaptionBlocks.generatedLayout(text, paint, width,
-                            (lines, sized) -> layoutText(lines, sized, width));
+            layout = authored ? layoutText(text, paint, width) : layouts.get(bottom, cueKey, text, width, paint);
             // Pending translations may arrive mid-cue. Keep their slots until the next cue
             // so completing a translation cannot move text that is already being read.
             final int height = pending
@@ -294,7 +306,7 @@ public final class DualCaptionOverlay extends LinearLayout {
         private StaticLayout layoutText(CharSequence lines, TextPaint sized, int width) {
             return StaticLayout.Builder.obtain(lines, 0, lines.length(), sized, width)
                     .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                    .setBreakStrategy(authored ? Layout.BREAK_STRATEGY_SIMPLE : Layout.BREAK_STRATEGY_BALANCED)
+                    .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
                     .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
                     .setIncludePad(true)
                     .build();
@@ -316,7 +328,8 @@ public final class DualCaptionOverlay extends LinearLayout {
                         padding,
                         background);
             TextPaint ink = layout.getPaint();
-            int color = ink.getColor();
+            int color = style.foregroundColor;
+            ink.setColor(color);
             ink.clearShadowLayer();
             if (style.edgeType == CaptioningManager.CaptionStyle.EDGE_TYPE_OUTLINE) {
                 ink.setStyle(Paint.Style.STROKE);

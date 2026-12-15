@@ -106,8 +106,9 @@ public final class CaptionTracks {
     private static WeakReference<CaptionTrackHandlerInterface> uploadedHandler = new WeakReference<>(null);
     private static volatile WeakReference<StableCaptionBlocks.State> installedState = new WeakReference<>(null);
     private static boolean separateAuthoredClock;
-    private static long nextAuthoredBoundary = Long.MAX_VALUE;
-    private static long lastCaptionClock = -1;
+    private static volatile long nextAuthoredBoundary = Long.MAX_VALUE;
+    private static volatile long nativeCaptionTime = -1;
+    private static long requestedSeek = -1;
 
     private CaptionTracks() {}
 
@@ -319,6 +320,7 @@ public final class CaptionTracks {
         if (!StableCaptionBlocks.isEnabled()) return;
 
         installedState.clear();
+        requestedSeek = -1;
         Track track = track(object);
         if (track == null) {
             if (!dualCaptionEnabled()) {
@@ -457,27 +459,25 @@ public final class CaptionTracks {
                         || !(result instanceof StableCaptionBlocks.Timeline timeline)) return;
                 Track selected = track(captionRequest.patch_getCaptionTrack());
                 StableCaptionBlocks.State state = timeline.patch_getBlockState();
-                if (selected == null) return;
-                final long time = VideoInformation.getVideoTime();
+                if (selected == null || state == null) return;
+                final long time;
                 synchronized (CaptionTracks.class) {
                     if (handler != uploadedHandler.get() || !isCurrent(selected)) return;
-                    if (state == null || state.nativeSource && !dualCaptionEnabled()) {
-                        // Turning bilingual captions off can install a cached styled primary.
-                        if (dualCaptionEnabled()) return;
-                    } else if (state.nativePair != null) {
-                        if (!isCurrentNativePair(state.nativePair)) return;
-                    } else if (state.translation == null || state.translation != translatedSession
-                            || !state.translation.isActive()) return;
-                    if (state != null) {
-                        separateAuthoredClock = state.automatic && state.nativePair != null
-                                && CaptionTimingPatch.hasSeparateAuthoredClock();
-                        nextAuthoredBoundary = separateAuthoredClock
-                                ? state.nativePair.nextAuthoredBoundary(time) : Long.MAX_VALUE;
-                        lastCaptionClock = time;
-                        installedState = new WeakReference<>(state);
-                    }
+                    CaptionSession session = state.generatedSession();
+                    if (session == null || !StableCaptionBlocks.usesBlockLayout(state)) return;
+                    boolean current = state.nativePair != null
+                            ? isCurrentNativePair(state.nativePair)
+                            : session == translatedSession;
+                    if (!current) return;
+
+                    time = nativeCaptionTime;
+                    separateAuthoredClock = state.automatic && state.nativePair != null
+                            && CaptionTimingPatch.hasSeparateAuthoredClock();
+                    nextAuthoredBoundary = separateAuthoredClock
+                            ? state.nativePair.nextAuthoredBoundary(time) : Long.MAX_VALUE;
+                    installedState = new WeakReference<>(state);
                 }
-                if (time >= 0) {
+                if (time >= 0 && VideoState.getCurrent() == VideoState.PAUSED) {
                     ((CaptionTrackHandlerInterface) handler).patch_updateCaption(
                             time, VideoInformation.getPlaybackSpeed());
                 }
@@ -591,38 +591,81 @@ public final class CaptionTracks {
         }
     }
 
+    /** Injection point. A seek request is not evidence that the player moved. */
+    public static synchronized void onCaptionSeekRequested(Object player, long time) {
+        StableCaptionBlocks.State state = installedState.get();
+        if (state != null && state.generatedSession() != null && VideoInformation.isCurrentPlayer(player)) {
+            requestedSeek = time;
+        }
+    }
+
+    /** Injection point for the native immediate sampler, never called by a synthetic resample. */
+    public static synchronized void onNativeCaptionTime(Object handler, long time) {
+        if (handler != uploadedHandler.get() || time < 0) return;
+
+        StableCaptionBlocks.State state = installedState.get();
+        CaptionSession session = state == null ? null : state.generatedSession();
+        if (session == null) {
+            // Record the native position for a later generated track installation, but never resample a native track.
+            nativeCaptionTime = time;
+            return;
+        }
+        long previous = renderPosition(state);
+        long duration = VideoInformation.getVideoLength();
+        boolean loop = duration > 1000 && previous >= duration - 1000 && time < 1000;
+        boolean seek = requestedSeek >= 0 && Math.abs(time - requestedSeek) <= 100;
+        nativeCaptionTime = time;
+        if (seek || loop) {
+            requestedSeek = -1;
+            if (time < previous) session.resetPresentation(CaptionTimingPatch.sampleTime(time, state.automatic));
+            state.refreshSourceAt = Long.MAX_VALUE;
+            nextAuthoredBoundary = separateAuthoredClock
+                    ? state.nativePair.nextAuthoredBoundary(time) : Long.MAX_VALUE;
+        }
+    }
+
+    private static long renderPosition(StableCaptionBlocks.State state) {
+        CaptionSession session = state.translation;
+        if (session == null || !session.generated) return nativeCaptionTime;
+        long rendered = session.renderTime(-1);
+        return rendered < 0 ? nativeCaptionTime
+                : Math.max(nativeCaptionTime, CaptionTimingPatch.playbackTime(rendered, state.automatic));
+    }
+
     /** Runs only a scheduled boundary refresh, not a caption render on every player tick. */
     public static void refreshCaptionBoundary(long time) {
         StableCaptionBlocks.State state = installedState.get();
         if (state == null) return;
+        CaptionSession session = state.generatedSession();
+        if (session == null) return;
 
-        boolean seekBack = time < lastCaptionClock;
-        lastCaptionClock = time;
-        if (seekBack) {
-            state.refreshedThrough = -1;
-            state.refreshedFrame = null;
-            if (state.lastGeneratedFrame != null) StableCaptionBlocks.requestLayout(state);
-            if (separateAuthoredClock && state.nativePair != null) {
-                nextAuthoredBoundary = state.nativePair.nextAuthoredBoundary(time);
-            }
+        long sourceBoundary = state.refreshSourceAt;
+        long generatedBoundary = sourceBoundary == Long.MAX_VALUE ? Long.MAX_VALUE
+                : CaptionTimingPatch.playbackTime(sourceBoundary, state.automatic);
+        long boundary = Math.min(generatedBoundary, nextAuthoredBoundary);
+        if (time < boundary) return;
+        long sample = Math.max(boundary, renderPosition(state));
+        if (sample >= nextAuthoredBoundary && state.nativePair != null) {
+            nextAuthoredBoundary = state.nativePair.nextAuthoredBoundary(sample);
         }
-        if (time < Math.min(state.refreshAt, nextAuthoredBoundary)) return;
+        if (sample >= generatedBoundary) {
+            // The eased offset rounds toward playback time. Keep the exact source boundary even
+            // when converting the rounded timestamp back would land one millisecond before it.
+            state.refreshSourceAt = Long.MAX_VALUE;
+            long sampledSource = CaptionTimingPatch.sampleTime(sample, state.automatic);
+            session.advancePresentation(Math.max(sourceBoundary, sampledSource));
+        }
+        resample(state, sample);
+    }
+
+    private static void resample(StableCaptionBlocks.State state, long sample) {
         CaptionTrackHandlerInterface handler = uploadedHandler.get();
-        if (handler == null) return;
-
-        if (time >= nextAuthoredBoundary && state.nativePair != null) {
-            nextAuthoredBoundary = state.nativePair.nextAuthoredBoundary(time);
-        }
-        if (time >= state.refreshAt) {
-            state.refreshAt = Long.MAX_VALUE;
-            state.refreshedThrough = time;
-            state.refreshedFrame = state.lastGeneratedFrame;
-        }
+        if (handler == null || sample < 0) return;
         try {
-            handler.patch_updateCaption(time, VideoInformation.getPlaybackSpeed());
+            handler.patch_updateCaption(sample, VideoInformation.getPlaybackSpeed());
             StableCaptionBlocks.requestLayout(state);
         } catch (Exception ex) {
-            Logger.printException(() -> "refreshCaptionBoundary failure", ex);
+            Logger.printException(() -> "Caption resample failure", ex);
         }
     }
 
@@ -688,11 +731,8 @@ public final class CaptionTracks {
             }
 
             StableCaptionBlocks.State state = installedState.get();
-            CaptionTrackHandlerInterface handler = uploadedHandler.get();
-            long time = VideoInformation.getVideoTime();
-            if (handler != null && state != null && time >= 0 && state.translation != null
-                    && state.translation.generated && StableCaptionBlocks.usesBlockLayout(state)) {
-                handler.patch_updateCaption(time, VideoInformation.getPlaybackSpeed());
+            if (state != null && state.generatedSession() != null && StableCaptionBlocks.usesBlockLayout(state)) {
+                resample(state, renderPosition(state));
             }
         });
     }
@@ -845,6 +885,7 @@ public final class CaptionTracks {
         primaryUploadPlanned = secondaryUploadPlanned = false;
         uploadedHandler.clear();
         installedState.clear();
+        nativeCaptionTime = requestedSeek = -1;
     }
 
     /**
@@ -924,17 +965,18 @@ public final class CaptionTracks {
     }
 
     /**
-     * @param fallback Session that translates the languages without an uploaded track.
+     * @param translated Committed display text for any language without an uploaded track.
      * @return Text of the uploaded tracks at the time, or null if there are no uploaded tracks.
      */
     @Nullable
-    static synchronized UploadedCaptionPair.Frame uploadedFrame(long time, @Nullable CaptionSession fallback) {
+    static synchronized UploadedCaptionPair.Frame uploadedFrame(long time,
+                                                                @Nullable CaptionSession.Snapshot translated) {
         UploadedCaptionPair current = uploaded;
         if (current == null || !uploadedEnabled()) return null;
-        CaptionSession.Snapshot translated = fallback == null ? null
-                : fallback.snapshot(time, VideoState.getCurrent() == VideoState.PAUSED);
-        return current.at(time, translated == null ? "" : translated.primary,
-                translated == null ? "" : translated.secondary, translated == null ? -1 : translated.start);
+        if (translated == null) return current.at(time, "", "", Long.MIN_VALUE);
+
+        long fallbackKey = current.first() == null ? translated.firstKey : translated.secondKey;
+        return current.at(time, translated.primary, translated.secondary, fallbackKey);
     }
 
     private static void publishUploaded(UploadedCaptionCallback callback,

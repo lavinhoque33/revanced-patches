@@ -11,6 +11,15 @@
   bold when the system font replaces YouTube's Marquee font, on YouTube 21.45 and later (#181).
 * **YouTube – Subscriptions:** **Hide community posts in Subscriptions feed** now also hides the
   Communities shelf, including its header and the "Create a post" card (#186).
+* **YouTube – Voice Over Translation:** When you pause and resume a video, the voice-over now continues the
+  sentence where it stopped instead of repeating it from the start, so it no longer falls behind. Sentences
+  whose time has passed are skipped, and seeking restarts speech at the new position. Edge voices work again;
+  they failed to connect before (#152).
+* **YouTube – Captions:** Stable and bilingual captions generated or translated by RVX no longer start a
+  caption or line with a period. One- or two-word fragments join the next or previous caption when both fit
+  on two lines, and a caption stays on screen until the next one when the gap is up to 2 seconds. Words are
+  no longer split across lines. Uploaded captions you watch untranslated keep their original text and
+  timing (#163).
 
 ## [1.69.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.0...v1.69.1) (2026-12-14)
 

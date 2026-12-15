@@ -154,6 +154,16 @@ public class CaptionSessionTest {
         }
     }
 
+    @Test public void requestedSeekIsConsumedByFirstChangeEvenWithinOrdinaryPlaybackTolerance() {
+        var clock = new CaptionPlaybackClock();
+        assertFalse(clock.tick(20000, 1000, 1, false));
+        clock.requestSeek(20000);
+        assertFalse(clock.tick(20000, 1100, 1, false));
+        assertTrue(clock.tick(20376, 1200, 1, false));
+        assertFalse(clock.tick(20200, 1300, 1, false));
+        assertFalse(clock.tick(20400, 1400, 1, false));
+    }
+
     @Test public void forwardPresentationSurvivesLaggingRefreshAndOutOfOrderPublication() {
         var rows = generatedRows(0, 1800, 1800, 3600, 3600, 5400, 5400, 7200, 7200, 9000, 9000, 9300);
         var jobs = new Jobs();

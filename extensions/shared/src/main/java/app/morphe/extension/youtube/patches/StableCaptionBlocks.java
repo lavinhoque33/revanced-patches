@@ -594,7 +594,9 @@ public final class StableCaptionBlocks {
             cue = session.presentGenerated(frame.time, frame.presentationEpoch, mediaEnd(state.automatic),
                     cache.displayFit);
             if (frame.presentationEpoch == session.presentationEpoch()) {
-                state.refreshSourceAt = cue == null ? Long.MAX_VALUE : cue.refreshAt;
+                state.refreshSourceAt = cue == null ? session.nextSourceStart(session.renderTime(frame.time))
+                        : cue.refreshAt;
+                CaptionTracks.onGeneratedWindow(state, session);
             }
         } else {
             long time = CaptionTimingPatch.sourceTime(VideoInformation.getVideoTime(), frame.state.automatic);

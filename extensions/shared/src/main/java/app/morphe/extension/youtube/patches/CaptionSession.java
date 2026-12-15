@@ -486,6 +486,11 @@ final class CaptionSession {
         return planned;
     }
 
+    long nextSourceStart(long time) {
+        int next = floorCue(time) + 1;
+        return next == source.size() ? Long.MAX_VALUE : source.get(next).start;
+    }
+
     synchronized long renderTime(long sample) {
         return Math.max(sample, renderedThrough);
     }

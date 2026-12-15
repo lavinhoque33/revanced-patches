@@ -177,6 +177,7 @@ public class GoogleVoiceOverTranslationPatch {
     private static long transcriptGeneration;
     private static final List<NativeClip> nativeClips = new ArrayList<>(NATIVE_LOOKAHEAD);
     private static NativeClip nativeSynthesis;
+    private static NativeClipFiles nativeClipFiles;
 
     private static final class NativeClip {
         final String utteranceId = NATIVE_CLIP_ID_PREFIX + System.nanoTime();
@@ -267,7 +268,10 @@ public class GoogleVoiceOverTranslationPatch {
             NativeClip clip = new NativeClip(i, segment.text, lang);
             nativeSynthesis = clip;
             try {
-                clip.file = File.createTempFile("vot_clip_", ".wav", Utils.getContext().getCacheDir());
+                if (nativeClipFiles == null) {
+                    nativeClipFiles = new NativeClipFiles(Utils.getContext().getCacheDir());
+                }
+                clip.file = nativeClipFiles.create();
                 updateTtsLanguage();
                 tts.setSpeechRate(1.0f);
                 if (tts.synthesizeToFile(segment.text, new Bundle(), clip.file, clip.utteranceId)

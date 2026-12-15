@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [1.69.2](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.1...v1.69.2) (2026-12-15)
+
 ### Bug Fixes
 
 * **YouTube – Smooth seekbar:** After you drag the Shorts seekbar, it now stays where you released it until

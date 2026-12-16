@@ -10,6 +10,12 @@
 * **YouTube – Classic channel header:** On YouTube 21.49 and later, opt in to a smaller, bold channel name
   and labelled subscriber and video counts on a separate line below the handle (#184).
 
+* **YouTube Music – Disable music video in album:** Available in standard builds on compatible versions.
+  It is off for new installs and keeps existing choices. Look in RVX settings under **Player**
+  (**Miscellaneous** in the classic layout). Restart Music after changing it (#189).
+  YouTube's **Hide accessibility controls dialog** stays build-time opt-in on 20.45 and earlier:
+  it removes the prompt when patching and can't restore it in the app.
+
 ### Bug Fixes
 
 * **YouTube – Feed video actions:** The Watch later button no longer appears on posts with multiple images.

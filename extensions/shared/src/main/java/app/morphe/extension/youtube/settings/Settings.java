@@ -781,8 +781,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR = new BooleanSetting("revanced_enable_wide_search_bar", FALSE, true);
     public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_WITH_HEADER = new BooleanSetting("revanced_enable_wide_search_bar_with_header", TRUE, true,
             parent(ENABLE_WIDE_SEARCH_BAR));
-    public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_IN_YOU_TAB = new BooleanSetting("revanced_enable_wide_search_bar_in_you_tab", FALSE, true,
-            "revanced_enable_wide_search_bar_in_you_tab_user_dialog_message", parent(ENABLE_WIDE_SEARCH_BAR));
+    public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_IN_YOU_TAB = new BooleanSetting(
+            "revanced_enable_wide_search_bar_in_you_tab", FALSE, true, parent(ENABLE_WIDE_SEARCH_BAR));
     public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_GLASS = new BooleanSetting(
             "revanced_enable_wide_search_bar_glass", FALSE, true, parent(ENABLE_WIDE_SEARCH_BAR));
     public static final BooleanSetting HIDE_TOOLBAR_CAST_BUTTON = new BooleanSetting("revanced_hide_toolbar_cast_button", TRUE, true);

@@ -849,20 +849,9 @@
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"此设置强制在播放器用户界面加载之前延迟。
 
 可用于测试主线程上的某些内容。"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary">"启用此设置将禁用你的选项卡中的设置按钮
-
-在这种情况下，请使用以下路径访问设置：
-你的选项卡 → 查看频道 → 菜单 → 设置"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_summary_off">“You”标签中的宽搜索栏已禁用。</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"宽搜索栏已在“你”标签页中启用。
-
-要访问设置，请通过以下路径：
-“你”标签页 → 查看频道 → 菜单 → 设置"</string>
+    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"宽搜索栏已在“你”标签页中启用。"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_title">在你的选项卡中启用宽搜索栏</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"启用此设置将禁用“你”标签页中的设置按钮。
-
-在这种情况下，你可能需要通过以下路径访问设置：
-“你”标签页 → 查看频道 → 菜单 → 设置"</string>
     <string name="revanced_enable_wide_search_bar_summary_off">宽搜索栏已禁用</string>
     <string name="revanced_enable_wide_search_bar_summary_on">宽搜索栏已启用</string>
     <string name="revanced_enable_wide_search_bar_title">宽搜索栏</string>

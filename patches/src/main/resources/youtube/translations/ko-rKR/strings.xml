@@ -940,20 +940,9 @@ Shorts 플레이어 배경을 탭하는 경우에 UI를 숨길 수 있습니다"
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"이 설정은 플레이어 UI를 불러오기 전에 지연을 강제합니다
 
 MainThread에서 무언가를 테스트할 경우에 사용할 수 있습니다"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary">"이 설정을 활성화하면 내 페이지에서 설정 버튼이 비활성화됩니다
-
-이 경우에 설정 메뉴를 보려면 다음 경로를 사용하세요:
-내 페이지 → 채널 보기 → 메뉴 더보기 (툴바) → 설정"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_summary_off">내 페이지에서 넓은 검색창을 비활성화합니다</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"내 페이지에서 넓은 검색창을 활성화합니다
-
-설정 메뉴에 접근하려면, 다음 경로를 사용하새요:
-내 페이지 → 채널 보기 → 메뉴 더보기 (툴바) → 설정"</string>
+    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"내 페이지에서 넓은 검색창을 활성화합니다"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_title">내 페이지에서 넓은 검색창 활성화하기</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"이 설정을 활성화하면 내 페이지의 설정 버튼이 비활성화됩니다
-
-이 경우에는 다음 경로를 사용하여 설정에 접근할 수 있습니다:
-내 페이지 → 채널 보기 → 메뉴 더보기 (툴바) → 설정"</string>
     <string name="revanced_enable_wide_search_bar_summary_off">넓은 검색창을 비활성화합니다</string>
     <string name="revanced_enable_wide_search_bar_summary_on">넓은 검색창을 활성화합니다</string>
     <string name="revanced_enable_wide_search_bar_title">넓은 검색창 활성화하기</string>

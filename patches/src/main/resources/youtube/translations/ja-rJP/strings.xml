@@ -907,21 +907,9 @@ API キーは決して共有しないでください。キーにアクセスで�
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"この設定により、プレーヤーの UI が読み込まれる前に遅延が強制されます。
 
 これは、MainThread で何かをテストする際に使用できます。"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary">"この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。
-
-この場合、以下の手順に従ってください:
-[マイページ] タブ → [チャンネルを表示] → メニュー → [設定]"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_summary_off">[マイページ] タブで幅広い検索バーを有効にします。\n\n注意: この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。\n設定にアクセスするには、次の手順に従ってください:\n[マイページ] タブ → [チャンネルを表示] → メニュー → [設定]</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"[マイページ] タブで幅広い検索バーを有効にします。
-
-注意: この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。
-設定にアクセスするには、次の手順に従ってください:
-[マイページ] タブ → [チャンネルを表示] → メニュー → [設定]"</string>
+    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"[マイページ] タブで幅広い検索バーを有効にします。"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_title">[マイページ] タブで幅の広い検索バーを有効化</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。
-
-この場合、設定にアクセスするためには次の手順に従ってください:
-[マイページ] タブ → [チャンネルを表示] → メニュー → [設定]"</string>
     <string name="revanced_enable_wide_search_bar_summary_off">検索バーの幅を広くします。</string>
     <string name="revanced_enable_wide_search_bar_summary_on">検索バーの幅を広くします。</string>
     <string name="revanced_enable_wide_search_bar_title">幅の広い検索バーを有効化</string>

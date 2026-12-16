@@ -18,6 +18,8 @@
 
 ### Bug Fixes
 
+* **YouTube – Wide search bar:** The You tab keeps your account name, View channel, account switcher and
+  Settings button when you turn on wide search, with or without glass.
 * **YouTube – Feed video actions:** The Watch later button no longer appears on posts with multiple images.
 * **YouTube – Ghost mode and player icons:** Ghost mode uses a native-style outlined ghost when off and a
   filled ghost when on. Video delay, queue, and reload match the top player controls in Automatic icon style,

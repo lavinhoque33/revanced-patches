@@ -907,20 +907,9 @@ Keterbatasan:
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Setelan ini memaksa penundaan sebelum antarmuka pemutar dimuat
 
 Ini dapat digunakan saat menguji sesuatu di Utas Utama"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary">"Mengaktifkan opsi ini akan menonaktifkan tombol Setelan di tab Anda
-
-Dalam hal ini, silakan gunakan jalur berikut untuk mengakses setelan:
-Tab Anda → Lihat channel → Menu → Setelan"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_summary_off">Kolom pencarian lebar dinonaktifkan di tab Anda</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"Bilah pencarian lebar diaktifkan di tab Anda
-
-Untuk mengakses setelan, silakan gunakan jalur berikut:
-Tab Anda → Lihat channel → Menu → Setelan"</string>
+    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"Bilah pencarian lebar diaktifkan di tab Anda"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_title">Aktifkan bilah pencarian lebar di tab Anda</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Mengaktifkan opsi ini akan menonaktifkan tombol Setelan di tab Anda
-
-Dalam hal ini, Anda mungkin perlu menggunakan jalur berikut untuk mengakses setelan:
-Tab Anda → Lihat channel → Menu → Setelan"</string>
     <string name="revanced_enable_wide_search_bar_summary_off">Kolom pencarian lebar dinonaktifkan</string>
     <string name="revanced_enable_wide_search_bar_summary_on">Kolom pencarian lebar diaktifkan</string>
     <string name="revanced_enable_wide_search_bar_title">Aktifkan bilah pencarian lebar</string>

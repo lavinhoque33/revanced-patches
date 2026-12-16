@@ -902,20 +902,9 @@ Hạn chế:
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Cài đặt này thêm một khoảng trễ trước khi giao diện trình phát được tải
 
 Có thể sử dụng để thử nghiệm gì đó trên MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary">"Bật cài đặt này sẽ làm ẩn nút Cài đặt trong thẻ Bạn
-
-Trong trường hợp đó, vui lòng làm theo các bước sau để vào Cài đặt:
-Thẻ Bạn → Xem kênh → Trình đơn → Cài đặt"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_summary_off">Thanh tìm kiếm rộng đã tắt trong thẻ Bạn</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"Thanh tìm kiếm rộng được bật trong thẻ Bạn 
-
-Để vào cài đặt, vui lòng thao tác theo đường dẫn sau:
-Thẻ Bạn → Xem kênh → Trình đơn → Cài đặt"</string>
+    <string name="revanced_enable_wide_search_bar_in_you_tab_summary_on">"Thanh tìm kiếm rộng được bật trong thẻ Bạn"</string>
     <string name="revanced_enable_wide_search_bar_in_you_tab_title">Thanh tìm kiếm rộng trong thẻ Bạn</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Bật cài đặt này sẽ làm ẩn nút Cài đặt trong thẻ Bạn
-
-Trong trường hợp đó, bạn cần thao tác theo đường dẫn sau để vào Cài đặt:
-Thẻ Bạn → Xem kênh → Trình đơn → Cài đặt"</string>
     <string name="revanced_enable_wide_search_bar_summary_off">Thanh tìm kiếm rộng đã tắt</string>
     <string name="revanced_enable_wide_search_bar_summary_on">Thanh tìm kiếm rộng đã bật</string>
     <string name="revanced_enable_wide_search_bar_title">Thanh tìm kiếm rộng</string>

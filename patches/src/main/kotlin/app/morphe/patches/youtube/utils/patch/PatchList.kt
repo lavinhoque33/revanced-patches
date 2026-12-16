@@ -50,6 +50,10 @@ internal enum class PatchList(
         "Change start page",
         "Adds an option to set which page the app opens in instead of the homepage."
     ),
+    CLASSIC_CHANNEL_HEADER(
+        "Classic channel header",
+        "Adds an option to show subscribers and videos below the channel handle, with a smaller, bold channel name."
+    ),
     CHANNEL_SEARCH(
         "Channel search",
         "Adds an option to search inside the channel that is currently open instead of searching all of YouTube."

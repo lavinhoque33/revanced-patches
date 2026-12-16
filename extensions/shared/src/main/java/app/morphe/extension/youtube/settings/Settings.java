@@ -376,6 +376,8 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_hide_feed_subtitle_age", FALSE, true);
     public static final BooleanSetting HOME_FEED_CHANNEL_NAMES =
             new BooleanSetting("morphe_home_feed_channel_names", FALSE, true);
+    public static final BooleanSetting CLASSIC_CHANNEL_HEADER =
+            new BooleanSetting("morphe_classic_channel_header", FALSE, true);
     public static final IntegerSetting CUSTOM_DPI = new IntegerSetting("morphe_custom_dpi", 0,
             true, new SliderConfig(0, 1_000, 1, "dpi"));
     public static final BooleanSetting OPEN_CHANNEL_OF_LIVE_AVATAR = new BooleanSetting("morphe_open_channel_of_live_avatar", FALSE);
@@ -781,6 +783,8 @@ public class Settings extends SharedYouTubeSettings {
             parent(ENABLE_WIDE_SEARCH_BAR));
     public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_IN_YOU_TAB = new BooleanSetting("revanced_enable_wide_search_bar_in_you_tab", FALSE, true,
             "revanced_enable_wide_search_bar_in_you_tab_user_dialog_message", parent(ENABLE_WIDE_SEARCH_BAR));
+    public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_GLASS = new BooleanSetting(
+            "revanced_enable_wide_search_bar_glass", FALSE, true, parent(ENABLE_WIDE_SEARCH_BAR));
     public static final BooleanSetting HIDE_TOOLBAR_CAST_BUTTON = new BooleanSetting("revanced_hide_toolbar_cast_button", TRUE, true);
     public static final BooleanSetting HIDE_TOOLBAR_COMPANION_BUTTON =
             new BooleanSetting("morphe_hide_toolbar_companion_button", FALSE, true);

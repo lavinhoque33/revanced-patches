@@ -491,6 +491,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_hide_feed_subtitle_views" to "revanced_hide_navigation_home_button",
     "morphe_hide_feed_subtitle_age" to "morphe_save_to_watch_later_kids_flyout_button",
     "morphe_home_feed_channel_names" to "morphe_open_channel_of_live_avatar",
+    "morphe_classic_channel_header" to "morphe_open_channel_of_live_avatar",
     // Feed video actions: tap and hold, and the clock of Watch later.
     "morphe_feed_long_press_menu" to "revanced_disable_haptic_feedback_tap_and_hold",
     "morphe_feed_watch_later_button" to "morphe_save_to_watch_later_kids_flyout_button",
@@ -1326,6 +1327,7 @@ private val rvxPreferenceKey = mapOf(
     "revanced_disable_precise_seeking_gesture" to "revanced_disable_swipe_to_enter_fullscreen_mode_below_the_player",
     "revanced_enable_custom_playback_speed" to "revanced_overlay_button_speed_dialog",
     "revanced_enable_playback_audio_pitch_controls" to "revanced_default_playback_audio_pitch",
+    "revanced_enable_wide_search_bar_glass" to "revanced_enable_wide_search_bar",
     "revanced_enable_wide_search_bar_in_you_tab" to "revanced_enable_wide_search_bar",
     "revanced_enable_wide_search_bar_with_header" to "revanced_enable_wide_search_bar",
     "revanced_external_downloader_package_name_playlist" to "revanced_overlay_button_external_downloader",

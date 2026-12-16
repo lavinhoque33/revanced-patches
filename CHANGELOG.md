@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [1.70.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.2...v1.70.0) (2026-12-16)
+
 ### Features
 
 * **YouTube and YouTube Music – Settings assistant:** Optionally find settings by describing what you want
@@ -19,7 +21,6 @@
   on devices that support window blur (#140).
 * **YouTube – Classic channel header:** On YouTube 21.49 and later, opt in to a smaller, bold channel name
   and labelled subscriber and video counts on a separate line below the handle (#184).
-
 * **YouTube Music – Disable music video in album:** Available in standard builds on compatible versions.
   It is off for new installs and keeps existing choices. Look in RVX settings under **Player**
   (**Miscellaneous** in the classic layout). Restart Music after changing it (#189).

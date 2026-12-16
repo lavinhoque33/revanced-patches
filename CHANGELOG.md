@@ -2,6 +2,16 @@
 
 ### Features
 
+* **YouTube and YouTube Music – Settings assistant:** Optionally find settings by describing what you want
+  to do. Search runs on your device. Download a model only if you choose to. Regular search works without
+  a model (#190).
+* **YouTube – Casting:** Keep your TV connected when changing videos and, on YouTube 21.28 and later,
+  when closing the player. On 21.23 and later, choose an ad-free route in the Cast menu and set its
+  video quality and codecs (#140).
+* **YouTube Music – Casting:** Stream phone audio to Cast, Sonos and other UPnP speakers on the same Wi-Fi
+  network. The speaker picker also lets you open the usual Google Cast dialog (#140).
+* **YouTube and YouTube Music – Settings search:** Search from any RVX settings page. Matches on the current
+  page come first. Select a result to scroll to and highlight it, opening another page only when needed.
 * **YouTube – Glass wide search bar:** Opt in to a translucent search bar that lets the header color show
   through in light and dark themes (#178).
 * **YouTube – Glass thumbnail badges:** On Android 12 and later, opt in to frosted glass for the duration,
@@ -18,6 +28,9 @@
 
 ### Bug Fixes
 
+* **YouTube and YouTube Music – Casting:** Verify Cast receivers before sharing media links and avoid duplicate
+  receivers when Google Play services and GmsCore are both installed. The standard Google Cast route in
+  GmsCore builds needs a provider with Cast controller support.
 * **YouTube – Wide search bar:** The You tab keeps your account name, View channel, account switcher and
   Settings button when you turn on wide search, with or without glass.
 * **YouTube – Feed video actions:** The Watch later button no longer appears on posts with multiple images.

@@ -2393,11 +2393,6 @@ AI生成的回复可能包含不准确的信息。
     <string name="revanced_settings_search_recent_searches">最近搜索</string>
     <string name="revanced_settings_search_remove">从搜索历史记录中移除</string>
     <string name="revanced_settings_search_remove_message">从搜索历史记录中删除？</string>
-    <string name="revanced_settings_search_tips_summary">"• 点击路径以导航到该位置
-• 长按设置以导航到该位置
-• 按回车键将搜索查询保存到历史记录
-• 搜索忽略大小写和标点符号
-• 父设置显示在禁用的子设置上方"</string>
     <string name="revanced_settings_search_tips_title">搜索技巧</string>
     <string name="revanced_settings_search_title">搜索 %s</string>
     <string name="revanced_share_copy_timestamp_success">时间戳已复制到剪贴板 (%s)</string>

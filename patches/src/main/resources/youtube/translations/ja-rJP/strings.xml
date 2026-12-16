@@ -2598,11 +2598,6 @@ Cookie の使用は万能薬ではありません。
     <string name="revanced_settings_search_recent_searches">検索履歴</string>
     <string name="revanced_settings_search_remove">検索履歴から削除</string>
     <string name="revanced_settings_search_remove_message">検索履歴から削除しますか？</string>
-    <string name="revanced_settings_search_tips_summary">"・カテゴリをタップするとそのカテゴリの設定メニューに移動します。
-・設定を長押しすると、その設定に移動できます。
-・エンターキーを押すと、検索クエリが履歴に保存されます。
-・検索では大文字と小文字および句読点は無視されます。
-・無効化されている下位設定の上には、その設定を無効化している上位設定が表示されます。"</string>
     <string name="revanced_settings_search_tips_title">検索のヒント</string>
     <string name="revanced_settings_search_title">%s を検索</string>
     <string name="revanced_settings_show_slider_summaries_summary_off">スライダー設定の下に概要を表示します。</string>

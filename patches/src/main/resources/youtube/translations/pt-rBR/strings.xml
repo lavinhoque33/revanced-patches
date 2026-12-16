@@ -2546,11 +2546,6 @@ Isso pode não funcionar se:
     <string name="revanced_settings_search_recent_searches">Pesquisas recentes</string>
     <string name="revanced_settings_search_remove">Remover do histórico de pesquisa</string>
     <string name="revanced_settings_search_remove_message">Remover do histórico de pesquisa?</string>
-    <string name="revanced_settings_search_tips_summary">"• Toque em um caminho para navegar até ele
-• Mantenha pressionada uma configuração para navegar até ela
-• Pressione Enter para salvar uma consulta de pesquisa no histórico
-• A pesquisa ignora maiúsculas/minúsculas e pontuação
-• As configurações pai aparecem acima das configurações filhas desabilitadas"</string>
     <string name="revanced_settings_search_tips_title">Dicas de Pesquisa</string>
     <string name="revanced_settings_search_title">Pesquisar %s</string>
     <string name="revanced_settings_show_slider_summaries_summary_off">Os resumos abaixo das configurações do controle deslizante estão ocultos</string>

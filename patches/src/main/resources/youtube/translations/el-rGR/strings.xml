@@ -2409,11 +2409,6 @@ Playlists
     <string name="revanced_settings_search_recent_searches">Πρόσφατες αναζητήσεις</string>
     <string name="revanced_settings_search_remove">Αφαίρεση από το ιστορικό αναζήτησης</string>
     <string name="revanced_settings_search_remove_message">Κατάργηση από το ιστορικό αναζήτησης;</string>
-    <string name="revanced_settings_search_tips_summary">"• Πατήστε μια διαδρομή για να μεταβείτε σε αυτήν
-• Πατήστε παρατεταμένα μια ρύθμιση για να μεταβείτε σε αυτήν
-• Πατήστε Enter για να αποθηκεύσετε ένα ερώτημα αναζήτησης στο ιστορικό
-• Η αναζήτηση αγνοεί πεζά/κεφαλαία και σημεία στίξης
-• Οι γονικές ρυθμίσεις εμφανίζονται πάνω από τις απενεργοποιημένες θυγατρικές ρυθμίσεις"</string>
     <string name="revanced_settings_search_tips_title">Συμβουλές Αναζήτησης</string>
     <string name="revanced_settings_search_title">Αναζήτηση %s</string>
     <string name="revanced_share_copy_timestamp_success">Η χρονική σήμανση αντιγράφηκε στο πρόχειρο (%s)</string>

@@ -1,5 +1,15 @@
 ## Unreleased
 
+### Features
+
+* **YouTube – Glass thumbnail badges:** On Android 12 and later, opt in to frosted glass for the duration,
+  view count, like count, Watch later and queue badges on feed thumbnails, including during inline playback
+  on devices that support window blur (#140).
+
+### Bug Fixes
+
+* **YouTube – Feed video actions:** The Watch later button no longer appears on posts with multiple images.
+
 ## [1.69.2](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.1...v1.69.2) (2026-12-15)
 
 ### Bug Fixes

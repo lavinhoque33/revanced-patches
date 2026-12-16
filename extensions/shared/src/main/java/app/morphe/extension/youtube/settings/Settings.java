@@ -50,6 +50,7 @@ import java.util.List;
 import java.util.Set;
 
 import app.morphe.extension.shared.patches.AutoCaptionsPatch.AutoCaptionsStyle;
+import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch.GlassMenusAvailability;
 import app.morphe.extension.shared.patches.spoof.SpoofStreamingDataPatch.HideAudioFlyoutMenuAvailability;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.BooleanSetting;
@@ -354,6 +355,20 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting FEED_CARD_LAYOUT_DYNAMIC_COLORS =
             new BooleanSetting("revanced_feed_card_layout_dynamic_colors", TRUE);
     public static final BooleanSetting FEED_VIEW_COUNT = new BooleanSetting("morphe_feed_view_count", FALSE, true);
+    public static final BooleanSetting FEED_GLASS_BADGES = new BooleanSetting(
+            "morphe_feed_glass_badges", FALSE, true, new Availability() {
+        private final Availability android12 = new GlassMenusAvailability();
+
+        @Override
+        public boolean isAvailable() {
+            return android12.isAvailable();
+        }
+
+        @Override
+        public boolean isVisible() {
+            return isAvailable();
+        }
+    });
     public static final StringSetting FEED_VIEW_COUNT_PATHS = new StringSetting("morphe_feed_view_count_paths", "", false, false);
     public static final BooleanSetting HIDE_FEED_SUBTITLE_VIEWS =
             new BooleanSetting("morphe_hide_feed_subtitle_views", FALSE, true);

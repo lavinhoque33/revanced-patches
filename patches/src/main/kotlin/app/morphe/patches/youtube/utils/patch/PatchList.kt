@@ -156,6 +156,10 @@ internal enum class PatchList(
         "Feed view count",
         "Adds options to hide view counts or upload dates below feed videos and show view counts on thumbnails."
     ),
+    GLASS_THUMBNAIL_BADGES(
+        "Glass thumbnail badges",
+        "Adds an option to draw the badges on the thumbnails of feed videos as frosted glass."
+    ),
     GHOST_PLAY(
         "Ghost mode",
         "Adds session and per-video controls to suppress supported YouTube watch-history signals."

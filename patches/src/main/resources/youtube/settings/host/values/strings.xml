@@ -396,6 +396,8 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
         Thumbnails in shelves may not show a count.
     </string>
     <string name="morphe_feed_view_count_title">Show view count on thumbnails</string>
+    <string name="morphe_feed_glass_badges_title">Glass thumbnail badges</string>
+    <string name="morphe_feed_glass_badges_summary">Draws the duration, view and like counts, and Watch later and queue buttons on feed thumbnails as frosted glass.</string>
     <string name="morphe_hide_feed_subtitle_views_title">Hide view counts below feed videos</string>
     <string name="morphe_hide_feed_subtitle_views_summary">Hides recognized view counts below video titles without filtering out videos or hiding the thumbnail badge.</string>
     <string name="morphe_hide_feed_subtitle_age_title">Hide upload dates below feed videos</string>

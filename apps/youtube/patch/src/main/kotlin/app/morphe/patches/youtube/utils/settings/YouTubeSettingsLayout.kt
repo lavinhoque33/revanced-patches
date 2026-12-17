@@ -754,9 +754,13 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle,
             PlayerSeekbarSettings.smoothSeekbar),
     )
-    val HIDE_TIME_BAR_ENTRY_POINT_BUTTONS: Array<SettingsSection> = arrayOf(
+    val HIDE_CHAPTERS_BUTTON: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle,
-            PlayerSeekbarSettings.hideChaptersButton, PlayerSeekbarSettings.hideInThisVideoButton),
+            PlayerSeekbarSettings.hideChaptersButton),
+    )
+    val HIDE_IN_THIS_VIDEO_BUTTON: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.seekbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSeekbarTitle,
+            PlayerSeekbarSettings.hideInThisVideoButton),
     )
     val DIRECTIONAL_DOUBLE_TAP_SEEK: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.player, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerTitle,
@@ -1090,7 +1094,8 @@ object YouTubeSettingsLayout {
         "SETTINGS: DIRECTIONAL_DOUBLE_TAP_SEEK" to DIRECTIONAL_DOUBLE_TAP_SEEK,
         "SETTINGS: DISABLE_PRECISE_SEEKING_GESTURE" to DISABLE_PRECISE_SEEKING_GESTURE,
         "SETTINGS: SMOOTH_SEEKBAR" to SMOOTH_SEEKBAR,
-        "SETTINGS: HIDE_TIME_BAR_ENTRY_POINT_BUTTONS" to HIDE_TIME_BAR_ENTRY_POINT_BUTTONS,
+        "SETTINGS: HIDE_CHAPTERS_BUTTON" to HIDE_CHAPTERS_BUTTON,
+        "SETTINGS: HIDE_IN_THIS_VIDEO_BUTTON" to HIDE_IN_THIS_VIDEO_BUTTON,
         "SETTINGS: CUSTOM_SEEKBAR_COLOR_ACCENT" to CUSTOM_SEEKBAR_COLOR_ACCENT,
         "SETTINGS: LIVESTREAM_DVR" to LIVESTREAM_DVR,
         "SETTINGS: DISABLE_ROLLING_NUMBER_ANIMATIONS" to DISABLE_ROLLING_NUMBER_ANIMATIONS,

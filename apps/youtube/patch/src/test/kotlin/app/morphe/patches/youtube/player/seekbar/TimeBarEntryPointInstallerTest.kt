@@ -2,11 +2,13 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.patches.youtube.player.seekbar
 
 import app.reseam.patch.dex.InstructionBuilder
 import app.reseam.patch.dex.buildInstructions
+import app.reseam.patch.dex.invokeRegisters
 import app.reseam.patch.types.FieldRef
 import app.reseam.patch.types.Instruction
 import org.junit.Assert.assertEquals
@@ -195,4 +197,130 @@ class TimeBarEntryPointInstallerTest {
 
         assertEquals(listOf(seam.setVisibility to 1), asked)
     }
+
+    // region YouTube 20.05 and 21.13
+
+    private val textView = "Landroid/widget/TextView;"
+    private val textSetter = "(Ljava/lang/CharSequence;)V"
+    private val wrapper = "LWrapper;"
+
+    /**
+     * The chapter title of YouTube 20.05: the title is checked, its text set, and the method ends with the call
+     * that sets its visibility, `wrapper.visibility(shown, animate)`. [end] ends the method after that call.
+     */
+    private fun legacyChapterTitle(shown: Int = 2, end: InstructionBuilder.() -> Unit = { returnVoid() }) =
+        buildInstructions {
+            titleCheck()
+            invokeVirtual(textView, "setText", textSetter, 5, 1)
+            ifNez(0, 2)
+            move(shown, 0, "Z")
+            invokeVirtual(wrapper, "m", "(ZZ)V", 3, shown, 4)
+            end()
+        }
+
+    @Test
+    fun legacyChapterTitleEndsWithTheVisibilityOfTheTitleRightAfterItsText() {
+        assertEquals(5, findLegacyChapterTitleVisibility(legacyChapterTitle()))
+    }
+
+    @Test
+    fun legacyChapterTitleOf2113ReturnsTheVisibility() {
+        assertEquals(5, findLegacyChapterTitleVisibility(legacyChapterTitle { returnValue(2) }))
+    }
+
+    @Test
+    fun legacyInThisVideoOf2113GoesOnAfterTheVisibilityAndIsNotTheChapterTitle() {
+        val code = legacyChapterTitle {
+            invokeVirtual(owner, "n", "()V", 3)
+            returnVoid()
+        }
+
+        assertNull(findLegacyChapterTitleVisibility(code))
+    }
+
+    @Test
+    fun legacyVisibilityFarFromTheTextIsNotTheChapterTitle() {
+        val code = buildInstructions {
+            titleCheck()
+            invokeVirtual(textView, "setText", textSetter, 5, 1)
+            repeat(5) { nop() }
+            invokeVirtual(wrapper, "m", "(ZZ)V", 3, 2, 4)
+            returnVoid()
+        }
+
+        assertNull(findLegacyChapterTitleVisibility(code))
+    }
+
+    private val chapterTitleFlag = FieldRef(owner, "c", "Z")
+
+    /** The consumer of "In this video" of YouTube 20.05, which reads a flag of the class of the chapter title. */
+    private fun legacyInThisVideoConsumer(flag: FieldRef = chapterTitleFlag) = buildInstructions {
+        invokeVirtual(textView, "setText", textSetter, 2, 1)
+        iget(4, 0, flag)
+        invokeVirtual(wrapper, "m", "(ZZ)V", 3, 4, 5)
+        returnVoid()
+    }
+
+    @Test
+    fun legacyInThisVideoConsumerSetsTheVisibilityFromTheChapterTitle() {
+        assertEquals(2, findLegacyInThisVideoConsumerVisibility(legacyInThisVideoConsumer(), owner))
+    }
+
+    @Test
+    fun legacyConsumerThatReadsAnotherClassIsNotInThisVideo() {
+        val code = legacyInThisVideoConsumer(FieldRef("LOther;", "c", "Z"))
+
+        assertNull(findLegacyInThisVideoConsumerVisibility(code, owner))
+    }
+
+    private val consumer = "LConsumer;"
+    private val consumerConstructor = "(Ljava/lang/Object;ZZI)V"
+
+    /**
+     * The chapter title of YouTube 21.13 with the consumer of "In this video" inlined: the allocation of the
+     * consumer, `Consumer(host, shown, animate, kind)`, then the text, the content description and the visibility.
+     */
+    private fun legacyInThisVideoInlined(shown: Int = 2, gap: Int = 0) = buildInstructions {
+        newInstance(6, consumer)
+        invokeDirect(consumer, "<init>", consumerConstructor, 6, 7, shown, 4, 8)
+        invokeVirtual(textView, "setText", textSetter, 5, 1)
+        invokeVirtual(textView, "setContentDescription", textSetter, 5, 1)
+        repeat(gap) { nop() }
+        invokeVirtual(wrapper, "m", "(ZZ)V", 3, shown, 4)
+        returnVoid()
+    }
+
+    @Test
+    fun legacyInThisVideoOf2113IsHookedAtTheAllocationOfItsConsumer() {
+        assertEquals(1, findLegacyInThisVideoAllocation(legacyInThisVideoInlined()))
+    }
+
+    @Test
+    fun legacyInlinedVisibilityFarFromTheDescriptionIsNotInThisVideo() {
+        assertNull(findLegacyInThisVideoAllocation(legacyInThisVideoInlined(gap = 3)))
+    }
+
+    @Test
+    fun legacyInlinedMethodWithoutTheDescriptionIsNotInThisVideo() {
+        val code = buildInstructions {
+            newInstance(6, consumer)
+            invokeDirect(consumer, "<init>", consumerConstructor, 6, 7, 2, 4, 8)
+            invokeVirtual(textView, "setText", textSetter, 5, 1)
+            invokeVirtual(wrapper, "m", "(ZZ)V", 3, 2, 4)
+            returnVoid()
+        }
+
+        assertNull(findLegacyInThisVideoAllocation(code))
+    }
+
+    @Test
+    fun legacyHookTakesTheShownFlagOfTheVisibilityAndOfTheAllocationNotTheAnimateFlag() {
+        val title = legacyChapterTitle(shown = 2)
+        val inlined = legacyInThisVideoInlined(shown = 9)
+
+        assertEquals(2, title[5].invokeRegisters!![VISIBILITY_SHOWN_ARGUMENT])
+        assertEquals(9, inlined[1].invokeRegisters!![CONSUMER_SHOWN_ARGUMENT])
+    }
+
+    // endregion
 }

@@ -46,6 +46,7 @@ import app.morphe.patches.youtube.utils.resourceid.inlineTimeBarPlayedNotHighlig
 import app.morphe.patches.youtube.utils.resourceid.reelTimeBarPlayedColor
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.youtube.utils.resourceid.ytStaticBrandRed
+import app.morphe.patches.youtube.utils.seekbar.shortsSeekbarPatch
 import app.morphe.patches.youtube.utils.seekbarOnDrawFingerprint
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
@@ -98,6 +99,7 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
         versionCheckPatch,
         resourceMappingPatch,
         chaptersHookPatch,
+        shortsSeekbarPatch,
     )
 
     settings(youtubeSettings) { rows.sections() }
@@ -115,12 +117,20 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
         } else {
             log.warn("Disable swipe-up precise seeking: native gesture or guide was not found.")
         }
-        if (installTimeBarEntryPointButtons()) {
-            settingArray += "SETTINGS: HIDE_TIME_BAR_ENTRY_POINT_BUTTONS"
+        val timeBarEntryPointButtons = installTimeBarEntryPointButtons()
+        if (timeBarEntryPointButtons.chapters) {
+            settingArray += "SETTINGS: HIDE_CHAPTERS_BUTTON"
         } else {
             log.warn(
-                "\"Hide Chapters button\" and \"Hide 'In this video' button\" are not supported: " +
-                    "the button visibility of the time bar was not found."
+                "\"Hide Chapters button\" is not supported: the chapter title visibility of the time bar was not found."
+            )
+        }
+        if (timeBarEntryPointButtons.inThisVideo) {
+            settingArray += "SETTINGS: HIDE_IN_THIS_VIDEO_BUTTON"
+        } else {
+            log.warn(
+                "\"Hide 'In this video' button\" is not supported: " +
+                    "the \"In this video\" visibility of the time bar was not found."
             )
         }
         if (installSmoothSeekbar()) {

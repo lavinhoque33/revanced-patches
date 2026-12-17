@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  *
  * The seekbar hook was moved out of the SponsorBlock patch (Copyright (C) 2026 anddea)
  * so Shorts swipe gestures can seek without SponsorBlock.
@@ -13,6 +14,7 @@ import app.morphe.extension.youtube.shared.bindings.ShortsSeekbar
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.seekbarFingerprint
 import app.morphe.patches.youtube.utils.seekbarOnDrawFingerprint
+import app.reseam.patch.ExtMethod
 import app.reseam.patch.RunList
 import app.reseam.patch.addMethod
 import app.reseam.patch.alwaysReturn
@@ -24,6 +26,16 @@ private val installed = RunList<Boolean>()
 
 /** Whether the Shorts seekbar hook was installed. Read by patches that cannot work without it. */
 internal val shortsSeekbarHooked get() = installed.values.isNotEmpty()
+
+/**
+ * Lets [observer], `(View, long)`, see the committed time of a Shorts scrub before the app dispatches the seek,
+ * which can update the seekbar right away. Does nothing unless [shortsSeekbarHooked].
+ */
+internal fun hookShortsSeekCommit(observer: ExtMethod) {
+    if (!shortsSeekbarHooked) return
+
+    shortsSeekCompleteFingerprint.before { call(observer, thisObject, param(0)) }
+}
 
 private const val SHORTS_SEEKBAR_INTERFACE = $$"Lapp/morphe/extension/youtube/shared/ShortsSeekbar$Seekbar;"
 

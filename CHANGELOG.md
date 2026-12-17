@@ -97,6 +97,13 @@
 * **YouTube – Feed thumbnails:** Show view counts on newer Home cards that show their counts separately below the
   title. Those cards keep their existing metadata. The thumbnail like count uses the newer thumbs-up icon where
   available.
+* **YouTube and YouTube Music – Settings search:** Search from any RVX settings page, not only the main one. Results
+  from the page you are on and its sub-pages come first, and opening a result goes to that exact setting and
+  highlights it, also on nested pages or when another setting has to be turned on first. Searches typed for an
+  on-device assistant and restored after rotation are never saved to search history.
+* **YouTube – Search settings with Gemini:** When nothing matches locally, Gemini suggests settings after you stop
+  typing. Only the query and the visible setting names are sent, never your settings values, and nothing is sent
+  when the query changes, search closes or the option is off.
 
 * **YouTube:** Adds Ghost playback, a long-press account picker on the You tab, individual notification inbox entries,
   Cast Play/Queue, and controls for the status bar, font, animations, and playback notification.

@@ -3,16 +3,21 @@
 package app.morphe.patches.shared.settings
 
 import app.morphe.extension.shared.settings.bindings.RvxSettingsUi
+import app.morphe.extension.shared.settings.bindings.SettingsSearchNavigation
 import app.morphe.extension.shared.settings.bindings.SettingsSearchUi
+import app.morphe.extension.youtube.settings.bindings.YouTubeSettingsSearchFallback
 import app.reseam.patch.ExtClass
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.AccessFlags
+import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.jumps
 import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.point
+import app.reseam.patch.points
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.types.NewField
 
@@ -27,10 +32,14 @@ private const val EDITOR_ACTION = $$"Landroid/widget/TextView$OnEditorActionList
 private object SearchResults : ExtClass("app.reseam.runtime.SearchResults") {
     val view by field("Landroid/widget/LinearLayout;")
     val bundle by field("Lapp/reseam/runtime/ReseamBundle;")
+    val rows by field("Lapp/reseam/runtime/SettingRows;")
+    val page by field("Landroid/view/View;")
+    val empty by field("Landroid/widget/TextView;")
     val show by method("Ljava/lang/String;")
 }
 
-internal fun installSettingsSearch() {
+/** RVX settings search on every page; YouTube also gets the Gemini fallback for queries without a local match. */
+internal fun installSettingsSearch(music: Boolean) {
     val navigation = klass(SEARCH_BAR)
     val opener = "patch_openSettingsPage"
     navigation.classDef.addField(NewField(opener, OPEN_PAGE_CALLBACK, AccessFlags.PUBLIC.toUInt()))
@@ -42,8 +51,8 @@ internal fun installSettingsSearch() {
         capture("editorAction").assign(SettingsSearchUi.chainEditorAction(capture("editorAction")))
     }
 
-    // Adapt the runtime's relocated Kotlin callback to the extension's interface. The extension reveals
-    // the row itself, so the page opens like a page link: unscrolled, with no query and nothing to reveal.
+    // Adapt the runtime's relocated Kotlin callback to the extension's interface. Pages open like a page link:
+    // unscrolled, with no query and nothing for the runtime to reveal.
     navigation.classDef.addInterface(SettingsSearchUi.Navigator.descriptor)
     navigation.addMethod("patch_openPage", "(Ljava/lang/String;)V") {
         val page = newInstance(
@@ -56,6 +65,7 @@ internal fun installSettingsSearch() {
     }
 
     val page = SettingsScreen.settingsPage.target
+    showSearchOnEveryPage()
     val open = page.reserveLocal("rvxSearchOpen", OPEN_PAGE_CALLBACK)
     page.before { local(open).assign(param(4)) }
     page.point {
@@ -63,16 +73,18 @@ internal fun installSettingsSearch() {
     }.captureArgumentAs("search", 0, SEARCH_BAR).after {
         val search = capture("search")
         search.set(callback, local(open))
-        SettingsSearchUi.install(search, param(0), param(1))
+        SettingsSearchUi.install(search, param(0), param(1), param(2))
+        if (!music) YouTubeSettingsSearchFallback.install()
     }
     page.after {
         val scroll = result.callVirtual(BUILT_PAGE, "getScroll", "()$SCROLL_VIEW")
         val pageId = param(2).openPageId()
-        SettingsSearchUi.reveal(scroll, param(0), pageId)
+        SettingsSearchNavigation.reveal(scroll, param(0), pageId)
         RvxSettingsUi.enablePatchInfoSectionCopy(scroll, pageId)
     }
 
     val session = klass(SETTINGS_SESSION)
+    session.method("display").before { SettingsSearchNavigation.track(thisObject) }
     val shown = session.field("shown")
     session.addMethod("patch_leaveSearch", "()Z") {
         val current = thisObject.field(shown)
@@ -88,14 +100,39 @@ internal fun installSettingsSearch() {
         whenTrue(capture("session").callVirtual(SETTINGS_SESSION, "patch_leaveSearch", "()Z")) { returnVoid() }
     }
 
-    // Search results use the same SettingRows as their page. Do not replace click/change
-    // listeners: Reseam invokes onChange after storing, including for edits made from search.
+    // Results use the same SettingRows as their page. Do not replace click/change listeners of editable rows:
+    // Reseam invokes onChange after storing, including for edits made from search.
     klass("app.reseam.runtime.SettingRows").method("create").after {
         val key = param(0).callVirtual("app.reseam.runtime.SchemaSetting", "getKey", "()Ljava/lang/String;")
         SettingsSearchUi.tagRow(result, key)
         RvxSettingsUi.enablePatchInfoCopy(result, key)
     }
-    SearchResults.show.target.after {
-        SettingsSearchUi.bindResults(thisObject.field(SearchResults.view), thisObject.field(SearchResults.bundle))
+    klass("app.reseam.runtime.SearchResults").method("<init>").after {
+        SettingsSearchUi.prepareResults(thisObject.field(SearchResults.view))
+    }
+    SearchResults.show.target.before {
+        val shown = SettingsSearchUi.showResults(
+            thisObject.field(SearchResults.view), thisObject.field(SearchResults.page),
+            thisObject.field(SearchResults.rows), thisObject.field(SearchResults.empty),
+            thisObject.field(SearchResults.bundle), param(0),
+        )
+        whenTrue(shown) { returnVoid() }
+    }
+}
+
+/** Reseam builds the search bar and its results on the root page only; RVX pages all get them. */
+private fun showSearchOnEveryPage() {
+    val page = SettingsScreen.settingsPage.target
+    val searchBar = page.point {
+        invokeVirtual { owner("app.reseam.runtime.ui.Ui"); name("searchBar") }
+    }
+    val guard = searchBar.previous { opcode(Opcode.IF_EQZ) }
+    val skipIndex = checkNotNull(page.method.jumps(guard.index)?.branch)
+    check(skipIndex > searchBar.index) { "Not the root guard of the settings search bar" }
+    val skip = page.points { where { true } }.all.single { it.index == skipIndex }
+    val show = guard.next { where { true } }
+    guard.before {
+        whenFalse(SettingsSearchUi.showsSearch(param(0), param(2).openPageId())) { jumpTo(skip) }
+        jumpTo(show)
     }
 }

@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 
 @file:Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
@@ -58,8 +59,12 @@ object RvxSettingsSectionsUi {
 
     @JvmStatic
     @Export
-    fun installSearchToolbar(bar: TopBar, scroll: ScrollView, bundle: ReseamBundle, ui: Ui) {
+    fun installSearchToolbar(bar: TopBar, scroll: ScrollView, bundle: ReseamBundle, ui: Ui, page: String) {
         if (!RvxSettingsUi.owns(bundle.name)) return
+        if (page.isNotEmpty()) {
+            SettingsSearchUi.installPageToolbar(bar, scroll, ui)
+            return
+        }
         val musicInfo = bundle.schema.settingOrNull(MUSIC_INFO)
         bar.action(infoIcon, musicInfo?.title?.resolve(bundle.name) ?: SharedSettingsStrings.rvxSettingsAbout) {
             if (musicInfo != null) Reseam.runAction(bundle.name, MUSIC_INFO, activity(ui.context))

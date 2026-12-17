@@ -631,6 +631,8 @@ Known issue: Sometimes the swipe overlay appears before switching to fullscreen 
     <string name="gemini_settings_search_summary">Gemini is used when local settings search finds no results</string>
     <string name="gemini_settings_search_summary_off">"Gemini is not used for settings search"</string>
     <string name="gemini_settings_search_summary_on">"Gemini is used when local settings search finds no results"</string>
+    <string name="settings_search_gemini_results">Gemini results</string>
+    <string name="settings_search_gemini_searching_title">Searching with Gemini…</string>
     <string name="gemini_transcribe_subtitles_font_size">Subtitles font size</string>
     <string name="gemini_transcribe_subtitles_font_size_summary">The font size of the transcribed video subtitles. Tap the subtitle box to hide it, or long-press to drag it to a different position</string>
     <string name="gms_core_dialog_not_whitelisted_not_allowed_in_background_message">"GmsCore does not have the permission to run in background\n\nFollow the \'Don\'t kill my app!\' guide for your device, and apply the instructions to your GmsCore installation\n\nThis is required for the app to work"</string>

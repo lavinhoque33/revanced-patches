@@ -492,6 +492,7 @@ object PreferenceIcons {
         "544.62 539 585.88 580.27 Q 627.15 621.54 686.15 621.54 Z"
     ),
     "morphe_enhanced_ambient_mode" to "revanced_preference_screen_ambient_mode",
+    "morphe_interface_ambient_colors" to "revanced_preference_screen_ambient_mode",
     "morphe_enhanced_ambient_mode_blur" to "revanced_swipe_overlay_style",
     "morphe_enhanced_ambient_mode_smoothing" to "revanced_swipe_overlay_timeout",
     "morphe_enhanced_ambient_mode_strength" to "revanced_swipe_overlay_progress_brightness_color",
@@ -518,6 +519,7 @@ object PreferenceIcons {
     ),
     "morphe_feed_card_layout" to "revanced_preference_screen_feed",
     "morphe_feed_view_count" to "revanced_hide_navigation_home_button",
+    "morphe_feed_glass_badges" to "revanced_preference_screen_feed",
     "morphe_hide_feed_subtitle_views" to "revanced_hide_navigation_home_button",
     "morphe_hide_feed_subtitle_age" to "morphe_save_to_watch_later_kids_flyout_button",
     "morphe_home_feed_channel_names" to "morphe_open_channel_of_live_avatar",

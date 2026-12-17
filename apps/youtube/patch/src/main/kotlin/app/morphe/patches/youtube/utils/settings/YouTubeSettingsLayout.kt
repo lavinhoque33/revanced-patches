@@ -513,6 +513,12 @@ object YouTubeSettingsLayout {
             FeedSettings.feedViewCount, FeedSettings.hideFeedSubtitleViews, FeedSettings.hideFeedSubtitleAge,
         ),
     )
+    val GLASS_THUMBNAIL_BADGES = arrayOf(
+        section(
+            YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
+            FeedSettings.feedGlassBadges,
+        ),
+    )
     val FEED_ENGAGEMENT = arrayOf(section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
         FeedSettings.rydFeedLikeCount, FeedSettings.rydFeedLikeRatio,
         FeedSettings.rydFeedCountsPosition,
@@ -623,6 +629,12 @@ object YouTubeSettingsLayout {
     )
     val AMBIENT_MODE_CONTROLS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.ambientMode, YouTubeSettingsStrings.sectionRevancedPreferenceScreenAmbientModeTitle, PlayerAmbientModeSettings.enhancedAmbientMode, PlayerAmbientModeSettings.enhancedAmbientModeStrength, PlayerAmbientModeSettings.enhancedAmbientModeSmoothing, PlayerAmbientModeSettings.enhancedAmbientModeBlur, PlayerAmbientModeSettings.enhancedAmbientModeReadableText, PlayerAmbientModeSettings.enhancedAmbientModeDimWhileScrolling, PlayerAmbientModeSettings.enhancedAmbientModeDimDuration, PlayerAmbientModeSettings.bypassAmbientModeRestrictions, PlayerAmbientModeSettings.disableAmbientMode, PlayerAmbientModeSettings.disableAmbientModeInFullscreen),
+    )
+    val INTERFACE_AMBIENT_COLORS: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.ambientMode, YouTubeSettingsStrings.sectionRevancedPreferenceScreenAmbientModeTitle,
+            PlayerAmbientModeSettings.interfaceAmbientColors,
+        ),
     )
     val BILINGUAL_CAPTIONS: Array<SettingsContribution> = arrayOf(
         section(YouTubeSettingsPages.captionsScreen, YouTubeSettingsStrings.sectionMorpheCaptionsScreenTitle, CoreSettings.secondaryCaptionLanguageDialog, CoreSettings.captionScale, CoreSettings.stableCaptionBlocks),
@@ -1070,6 +1082,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: FEED_CARD_LAYOUT" to FEED_CARD_LAYOUT,
         "SETTINGS: HOME_FEED_CHANNEL_NAMES" to HOME_FEED_CHANNEL_NAMES,
         "SETTINGS: FEED_VIEW_COUNT" to FEED_VIEW_COUNT,
+        "SETTINGS: GLASS_THUMBNAIL_BADGES" to GLASS_THUMBNAIL_BADGES,
         "SETTINGS: FEED_ENGAGEMENT" to FEED_ENGAGEMENT,
         "SETTINGS: FEED_VIDEO_ACTIONS" to FEED_VIDEO_ACTIONS,
         "SETTINGS: PLAYLIST_IMPROVEMENTS" to PLAYLIST_IMPROVEMENTS,
@@ -1090,6 +1103,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: ADD_TO_QUEUE" to ADD_TO_QUEUE,
         "SETTINGS: HIDE_ACTION_BUTTONS" to HIDE_ACTION_BUTTONS,
         "SETTINGS: AMBIENT_MODE_CONTROLS" to AMBIENT_MODE_CONTROLS,
+        "SETTINGS: INTERFACE_AMBIENT_COLORS" to INTERFACE_AMBIENT_COLORS,
         "SETTINGS: BILINGUAL_CAPTIONS" to BILINGUAL_CAPTIONS,
         "SETTINGS: PLAYER_COMPONENTS" to PLAYER_COMPONENTS,
         "SETTINGS: HIDE_COMMENTS_COMPONENTS" to HIDE_COMMENTS_COMPONENTS,

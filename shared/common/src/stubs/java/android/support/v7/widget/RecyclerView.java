@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-03
+// Modified by lavin33, 2026-12-04.
 package android.support.v7.widget;
 
 import android.content.Context;
@@ -29,6 +30,11 @@ public class RecyclerView extends ViewGroup {
 
     @Override
     public int computeHorizontalScrollOffset() {
+        return 0;
+    }
+
+    @Override
+    public int computeVerticalScrollOffset() {
         return 0;
     }
 }

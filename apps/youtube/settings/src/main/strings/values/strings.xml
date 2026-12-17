@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by lavinhoque33, 2026-12-05 -->
 <!-- Modified by lavinhoque33, 2026-12-04. -->
+<!-- Modified by lavin33, 2026-12-04. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ads_channel_whitelist">Channel ad whitelist</string>
     <string name="advanced_video_quality_menu">Show advanced video quality menu</string>
@@ -534,6 +535,8 @@ You tab → View channel → Menu → Settings"</string>
     <string name="enhanced_ambient_mode_blur_summary">How much the light next to the video is blurred. With 0 it keeps the shapes of the video</string>
     <string name="enhanced_ambient_mode_dim_duration">Dim duration</string>
     <string name="enhanced_ambient_mode_dim_duration_summary">How long the light stays dim after scrolling stops. With 0 only scrolling dims the light, and it comes back as soon as scrolling stops</string>
+    <string name="interface_ambient_colors">Interface ambient colors</string>
+    <string name="interface_ambient_colors_summary">Colors the top of the Home, Subscriptions and channel pages with a soft glow from their thumbnails, banner or avatar</string>
     <string name="enhanced_ambient_mode_dim_while_scrolling">Dim while scrolling</string>
     <string name="enhanced_ambient_mode_dim_while_scrolling_summary">Dims the light while the page is scrolled or touched</string>
     <string name="enhanced_ambient_mode_readable_text">Keep text readable</string>
@@ -3965,8 +3968,10 @@ Authorization is required to request translation with live voices for videos tha
     <string name="morphe_feed_card_layout_entry_2">Cards</string>
     <string name="morphe_feed_card_layout_entry_3">Cards with like, comment and save buttons</string>
     <string name="feed_card_layout">Feed card layout</string>
-    <string name="feed_view_count_summary">The view count of feed videos is shown at the bottom left of their thumbnails instead of below the title. Some videos, such as in shelves, may not show a view count</string>
+    <string name="feed_view_count_summary">Show view counts at the bottom left of feed thumbnails. Some cards also keep the count below the title. Thumbnails in shelves may not show a count.</string>
     <string name="feed_view_count">Show view count on thumbnails</string>
+    <string name="feed_glass_badges">Glass thumbnail badges</string>
+    <string name="feed_glass_badges_summary">Draws the duration, view and like counts, and Watch later and queue buttons on feed thumbnails as frosted glass.</string>
     <string name="hide_feed_subtitle_views">Hide view counts below feed videos</string>
     <string name="hide_feed_subtitle_views_summary">Hides recognized view counts below video titles without filtering out videos or hiding the thumbnail badge.</string>
     <string name="hide_feed_subtitle_age">Hide upload dates below feed videos</string>

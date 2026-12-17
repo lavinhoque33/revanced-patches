@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by lavinhoque33, 2026-12-05 -->
 <!-- Modified by lavinhoque33, 2026-12-04 -->
+<!-- Modified by lavin33, 2026-12-04. -->
 <resources>
     <string name="network_proxy">Network proxy</string>
     <string name="network_proxy_description">Adds an option to send app requests through an HTTP or HTTPS proxy.</string>
     <string name="ambient_mode_control">Ambient mode control</string>
-    <string name="ambient_mode_control_description">Adds Enhanced Ambient mode and options to force Ambient mode on, bypass its power saving restrictions, and disable it entirely or in fullscreen</string>
+    <string name="ambient_mode_control_description">Adds Enhanced Ambient mode, ambient colors for Home, Subscriptions and channel pages, and options to force Ambient mode on, bypass its power saving restrictions, and disable it entirely or in fullscreen</string>
     <string name="app_refresh_rate">App refresh rate</string>
     <string name="app_refresh_rate_description">Adds an option to change the app refresh rate</string>
     <string name="bypass_image_region_restrictions">Bypass image region restrictions</string>
@@ -373,6 +374,8 @@
     <string name="home_feed_channel_names_description">Adds an option to show channel display names instead of handles below video titles in the Home feed.</string>
     <string name="feed_view_count">Feed view count</string>
     <string name="feed_view_count_description">Adds options to hide view counts or upload dates below feed videos and show view counts on thumbnails.</string>
+    <string name="glass_thumbnail_badges">Glass thumbnail badges</string>
+    <string name="glass_thumbnail_badges_description">Adds an option to draw the badges on the thumbnails of feed videos as frosted glass.</string>
     <string name="ghost_share_target">Ghost mode share target</string>
     <string name="ghost_share_target_description">Adds an optional share target for YouTube video links.</string>
 </resources>

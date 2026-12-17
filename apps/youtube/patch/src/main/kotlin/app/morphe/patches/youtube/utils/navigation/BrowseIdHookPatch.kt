@@ -96,6 +96,27 @@ fun addBrowseIdHook(hook: ExtMethod) =
     browseEndpointStore.after { call(hook, call(browseIdMethod, param(0))) }
 
 /**
+ * Calls the extension method with the browse fragment and its browse id, every time the fragment is handed the
+ * endpoint of the page it shows, including a page that is returned to and served from cache.
+ *
+ * @param hook Static extension method `(Ljava/lang/Object;Ljava/lang/String;)V`. The id can be null.
+ */
+fun addBrowsePageHook(hook: ExtMethod) =
+    browseEndpointStore.after { call(hook, thisObject, call(browseIdMethod, param(0))) }
+
+/**
+ * Calls the extension methods with the browse fragment when it starts to create its view, and with the view it
+ * returns from every return. The fragment is passed first because its register can be reused before the return.
+ *
+ * @param creating Static extension method `(Ljava/lang/Object;)V`.
+ * @param created Static extension method `(Landroid/view/View;)V`. The view can be null.
+ */
+fun addBrowseViewHook(creating: ExtMethod, created: ExtMethod) {
+    BrowseFragmentOnCreateViewFingerprint.before { call(creating, thisObject) }
+    BrowseFragmentOnCreateViewFingerprint.after { call(created, result) }
+}
+
+/**
  * Calls the extension method when the search feed is shown. It is not a browse page,
  * so returning to it from a browse page does not call the hooks of [addBrowseIdHook].
  *

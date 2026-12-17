@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04
- * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.feed;
@@ -53,6 +53,7 @@ import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.patches.components.ContextInterface;
 import app.morphe.extension.shared.utils.Logger;
+import app.morphe.extension.youtube.patches.GlassThumbnailBadgesPatch;
 import app.morphe.extension.youtube.patches.utils.FeedVideoCards;
 
 /**
@@ -1044,6 +1045,9 @@ public final class FeedViewCountPatch {
                         info.texts.removeIf(placed -> placed.top < textsTop);
                     }
                     viewCount = findViewCountInTexts(info.texts);
+                    if (viewCount == null) {
+                        viewCount = findElementViewCount(videoId, info, duration, thumbnail);
+                    }
                 }
                 final String id = videoId == null ? "unknown" : videoId;
                 if (viewCount == null) {
@@ -1082,6 +1086,22 @@ public final class FeedViewCountPatch {
             // as its path was not known yet. Texts of this path do not show it from now on.
             addCardPath(span.path);
         }
+    }
+
+    /**
+     * @return The view count that the element of the video has in a part of its own, such as "171K" with the
+     *         play icon next to it, or null. It is used only for a card that shows a duration and has a thumbnail
+     *         to draw the badge on: not for a live video or another badge, and not if no thumbnail is placed.
+     *         The text of the part is not changed, so the card keeps showing it.
+     */
+    @Nullable
+    private static String findElementViewCount(@Nullable String videoId, CardInfo info,
+                                               @Nullable Rect duration, @Nullable Rect thumbnail) {
+        if (videoId == null || !info.hasDuration || (duration == null && thumbnail == null)
+                || (info.durationText != null && !FeedVideoCards.isDurationText(info.durationText))) {
+            return null;
+        }
+        return shortenViewCount(FeedElementViewCounts.get(videoId));
     }
 
     /**
@@ -1153,6 +1173,9 @@ public final class FeedViewCountPatch {
         private final Path backgroundPath = new Path();
         private final float[] radii = new float[8];
         private final RectF rect = new RectF();
+        @Nullable
+        private final GlassThumbnailBadgesPatch.Glass glass = GlassThumbnailBadgesPatch.ENABLED
+                ? new GlassThumbnailBadgesPatch.Glass() : null;
         private final float density;
         private final float maxTextSize;
         private final WeakReference<ComponentHost> hostRef;
@@ -1162,6 +1185,8 @@ public final class FeedViewCountPatch {
         private boolean added;
         /** If the like count badge is shown right after this badge, at its right. */
         private boolean joined;
+        private int thumbnailEdgesSum;
+        private final Rect inlineBounds = new Rect();
         private int alpha = 255;
         @Nullable
         private ValueAnimator fadeIn;
@@ -1225,6 +1250,7 @@ public final class FeedViewCountPatch {
             final int width = Math.round(px(PADDING_DP) * 2 + iconSize + px(GAP_DP)
                     + textPaint.measureText(viewCount));
 
+            thumbnailEdgesSum = frame.left + frame.right;
             setBounds(left, top, left + width, bottom);
             if (!added) {
                 host.getOverlay().add(this);
@@ -1259,6 +1285,7 @@ public final class FeedViewCountPatch {
         }
 
         void detach(ComponentHost host) {
+            if (glass != null) glass.releaseWindowBlur();
             endFadeIn();
             if (added) {
                 host.getOverlay().remove(this);
@@ -1266,35 +1293,55 @@ public final class FeedViewCountPatch {
             }
         }
 
-        @Override
-        public void draw(@NonNull Canvas canvas) {
-            if (viewCount == null) {
-                return;
-            }
-            ComponentHost host = hostRef.get();
-            if (host != null && FeedVideoCards.isCardPlayingInline(host)) {
-                // The inline player shows its own controls over the thumbnail.
-                return;
-            }
-            backgroundPaint.setAlpha(Color.alpha(BACKGROUND_COLOR) * alpha / 255);
-            textPaint.setAlpha(alpha);
-            iconPaint.setAlpha(alpha);
+        private void setBackgroundRadii(float radius) {
+            // The like count badge continues this badge on the right.
+            final float right = joined ? 0 : radius;
+            radii[0] = radii[1] = radii[6] = radii[7] = radius;
+            radii[2] = radii[3] = radii[4] = radii[5] = right;
+        }
 
-            Rect bounds = getBounds();
+        private void drawBackground(Canvas canvas) {
             final float radius = px(RADIUS_DP);
-            rect.set(bounds);
             if (joined) {
-                // The like count badge continues this badge at its right, so its right corners are square.
-                // Top left, top right, bottom right and bottom left corners.
-                radii[0] = radii[1] = radius;
-                radii[2] = radii[3] = 0;
-                radii[4] = radii[5] = 0;
-                radii[6] = radii[7] = radius;
+                setBackgroundRadii(radius);
                 backgroundPath.reset();
                 backgroundPath.addRoundRect(rect, radii, Path.Direction.CW);
                 canvas.drawPath(backgroundPath, backgroundPaint);
             } else {
                 canvas.drawRoundRect(rect, radius, radius, backgroundPaint);
+            }
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            if (GlassThumbnailBadgesPatch.isDrawingCopy()) return;
+
+            ComponentHost host = hostRef.get();
+            if (viewCount == null || host == null) {
+                if (glass != null) glass.releaseWindowBlur();
+                if (viewCount == null) return;
+            }
+            final boolean inline = host != null && FeedVideoCards.isCardPlayingInline(host);
+            if (inline && glass == null) return;
+            backgroundPaint.setAlpha(Color.alpha(BACKGROUND_COLOR) * alpha / 255);
+            textPaint.setAlpha(alpha);
+            iconPaint.setAlpha(alpha);
+
+            Rect bounds = getBounds();
+            if (inline && host.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
+                inlineBounds.set(bounds);
+                inlineBounds.offset(thumbnailEdgesSum - bounds.left - bounds.right, 0);
+                bounds = inlineBounds;
+            }
+            rect.set(bounds);
+            if (glass != null && host != null) {
+                setBackgroundRadii(GlassThumbnailBadgesPatch.getCornerRadius(bounds.height()));
+                if (!glass.draw(canvas, host, rect, radii, 0, 0, alpha, inline)) {
+                    if (inline) return;
+                    drawBackground(canvas);
+                }
+            } else {
+                drawBackground(canvas);
             }
 
             final float centerY = bounds.exactCenterY();

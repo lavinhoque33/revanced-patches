@@ -6,6 +6,7 @@
  * Copyright (C) 2026 lavinhoque33.
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  * Written by lavinhoque33, 2026-11-17 (adapted port).
  */
 
@@ -409,6 +410,10 @@ public final class AmbientLightController {
      */
     @Export
     public static int getLithoColor(Drawable drawable, int color) {
+        // The glow of the home and channel pages.
+        final int glowColor = PageAmbientColors.getLithoColor(drawable, color);
+        if (glowColor != color) return glowColor;
+
         // The cards of the feed card layout stay opaque, as their content has its own opaque backgrounds.
         if (!seeThrough) return color;
 

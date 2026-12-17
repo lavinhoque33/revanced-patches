@@ -6,7 +6,6 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04
- * Modified by lavinhoque33, 2026-12-04
  * Modified by lavin33, 2026-12-04.
  */
 
@@ -517,6 +516,10 @@ public class FeedCardLayoutPatch {
     private static final Map<RecyclerView, Boolean> listsWithShortsOutlineListener =
             Collections.synchronizedMap(new WeakHashMap<>());
     /**
+     * Lists of the layout of the app whose cards get the color of their background before every frame.
+     */
+    private static final Map<RecyclerView, Boolean> listsWithBackdropListener = new WeakHashMap<>();
+    /**
      * Videos of vertical shelves that were below a shelf header, to keep drawing the card
      * after the header is scrolled out of the list.
      */
@@ -550,6 +553,11 @@ public class FeedCardLayoutPatch {
      * Backgrounds of the items of the feed that were not mounted yet when their color was looked up.
      */
     private static final Map<Drawable, Boolean> unmountedItemBackgrounds = new WeakHashMap<>();
+    /**
+     * Litho backgrounds of the cards. They keep their color on a page that glows with the Interface ambient
+     * colors, or that is see-through with the Enhanced Ambient mode, which otherwise make them transparent.
+     */
+    public static final Map<Drawable, Boolean> cardBackgrounds = new WeakHashMap<>();
     /**
      * Edges of the last Shorts shelf card, for the header of a shelf whose Shorts are not in the list yet.
      */
@@ -1542,7 +1550,11 @@ public class FeedCardLayoutPatch {
     @Export
     public static void onChildAdded(RecyclerView recyclerView, View child) {
         try {
-            if (!CARD_LAYOUT || child == null) {
+            if (!CARD_LAYOUT) {
+                addBackdropListener(recyclerView);
+                return;
+            }
+            if (child == null) {
                 return;
             }
 
@@ -1559,6 +1571,25 @@ public class FeedCardLayoutPatch {
         } catch (Exception ex) {
             Logger.printException(() -> "onChildAdded failure", ex);
         }
+    }
+
+    /**
+     * The cards of the layout of the app keep the blurred image behind their metadata in the color of their
+     * background, which a patch such as the theme can change, before every frame of the window.
+     */
+    private static void addBackdropListener(RecyclerView list) {
+        if (!isCardList(list) || listsWithBackdropListener.put(list, Boolean.TRUE) != null) {
+            return;
+        }
+
+        WeakReference<RecyclerView> listRef = new WeakReference<>(list);
+        list.getViewTreeObserver().addOnPreDrawListener(() -> {
+            RecyclerView current = listRef.get();
+            if (current != null) {
+                FeedCardColorSampler.updateCardBackdrops(current);
+            }
+            return true;
+        });
     }
 
     /**
@@ -1588,7 +1619,9 @@ public class FeedCardLayoutPatch {
     @Export
     public static int getCardColor(Drawable drawable, int color) {
         try {
-            if (CARD_LAYOUT && Color.alpha(color) == 255) {
+            if (!CARD_LAYOUT) {
+                FeedCardColorSampler.onBackdropColor(drawable, color);
+            } else if (Color.alpha(color) == 255) {
                 boolean inCard = false;
                 final View drawableView = getDrawableView(drawable);
                 View view = drawableView;
@@ -1627,15 +1660,33 @@ public class FeedCardLayoutPatch {
                 }
 
                 if (inCard) {
+                    cardBackgrounds.put(drawable, Boolean.TRUE);
                     // The theme patch changes only some exact colors, such as the background of the cards.
                     // The lowest bit of blue is not visible.
                     return color ^ 1;
                 }
             }
+            // The drawables are recycled for other elements.
+            cardBackgrounds.remove(drawable);
         } catch (Exception ex) {
             Logger.printException(() -> "getCardColor failure", ex);
         }
         return color;
+    }
+
+    /**
+     * Injection point.
+     * Called with the color that a Litho background drawable is drawn with, after every patch changed it.
+     */
+    @Export
+    public static void onCardColorDrawn(Drawable drawable, int color) {
+        try {
+            if (!CARD_LAYOUT) {
+                FeedCardColorSampler.onBackdropDrawn(drawable, color);
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "onCardColorDrawn failure", ex);
+        }
     }
 
     /**
@@ -2025,7 +2076,7 @@ public class FeedCardLayoutPatch {
      * The accessibility label of the converted videos ends with an invisible character,
      * to find the cards in lists that have other items.
      */
-    static boolean isCardLabel(@Nullable CharSequence label) {
+    public static boolean isCardLabel(@Nullable CharSequence label) {
         return endsWith(label, CARD_LABEL_MARKER);
     }
 

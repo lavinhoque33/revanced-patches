@@ -2,12 +2,14 @@
  * Copyright 2026 Morphe.
  * See NOTICE for the GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.patches.youtube.feed.cardlayout
 
 import app.morphe.extension.youtube.patches.feed.bindings.FeedCardLayoutPatch
 import app.morphe.patches.shared.drawable.drawableColorOwner
 import app.morphe.patches.shared.drawable.addDrawableColorHook
+import app.morphe.patches.shared.drawable.addDrawableColorObserver
 import app.morphe.patches.shared.drawable.drawableColorHookPatch
 import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.paramsLike
@@ -65,6 +67,9 @@ val feedCardLayoutPatch = patch(YouTubePatchStrings.feedCardLayout) {
     execute {
         hookElement(FeedCardLayoutPatch.setFeedCardLayout)
         addDrawableColorHook(FeedCardLayoutPatch.getCardColor, passDrawable = true)
+        // The theme patch draws the cards of the layout of the app in its own color, which the blurred image
+        // behind the metadata of the cards does not have. The color is observed after every patch changed it.
+        addDrawableColorObserver(FeedCardLayoutPatch.onCardColorDrawn)
         hookRecyclerView("onViewAdded", VIEW, FeedCardLayoutPatch.onChildAdded)
         hookRecyclerView("onDraw", CANVAS, FeedCardLayoutPatch.onListDraw)
         hookMountedBackgrounds()

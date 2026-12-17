@@ -296,6 +296,9 @@ object FeedSettings : SettingsGroup(YouTubeSettingsStrings) {
     val feedViewCount by toggle(default = false, key = "morphe_feed_view_count",
         icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
     )
+    val feedGlassBadges by toggle(default = false, key = "morphe_feed_glass_badges",
+        icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
+    )
     val feedViewCountPaths by text(default = "", key = "morphe_feed_view_count_paths",
     )
     val hideFeedSubtitleViews by toggle(default = false, key = "morphe_hide_feed_subtitle_views",

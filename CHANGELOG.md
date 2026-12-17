@@ -70,6 +70,15 @@
   menu can hide the Hype and Thanks rows, and **Hide movie shelf** hides the newer movie shelves.
 * **YouTube – Feed filters before 20.21:** The keyword, video duration and Premium filters now work on YouTube
   versions before 20.21.
+* **YouTube – Interface ambient colors (21.30+):** Turn on **Interface ambient colors** in **RVX → Player → Ambient
+  mode** to color the top of Home, Subscriptions and channel pages with a soft glow from their thumbnails, banner or
+  avatar. Other pages keep their colors. Needs a restart.
+* **YouTube – Glass thumbnail badges:** On Android 12 and later, opt in to frosted glass for the duration, view
+  count, like count, Watch later and queue badges on feed thumbnails, including during inline playback on devices
+  that support window blur. The setting is in **RVX → Feed** and needs a restart.
+* **YouTube – Feed thumbnails:** Show view counts on newer Home cards that show their counts separately below the
+  title. Those cards keep their existing metadata. The thumbnail like count uses the newer thumbs-up icon where
+  available.
 
 * **YouTube:** Adds Ghost playback, a long-press account picker on the You tab, individual notification inbox entries,
   Cast Play/Queue, and controls for the status bar, font, animations, and playback notification.
@@ -209,6 +218,10 @@
 
 ### Bug Fixes
 
+* **YouTube – Feed video actions:** The Watch later button no longer appears on posts with multiple images.
+* **YouTube – Feed card layout:** On music videos and Mix cards with a two-line title, the darker band behind the
+  channel row no longer overlaps the last line of the title. The band now takes the color of the card with a dark
+  theme such as **Amoled Black**, a custom theme color, or **Dynamic card colors**.
 * **YouTube – Miniplayer:** With **Hide overlay buttons** on, a short downward drag no longer closes a
   miniplayer that can be dragged around. Drag it down off the screen to close it.
 * **YouTube – Minimal miniplayer:** Keep the title, **Play/Pause** and **Close** shown after switching

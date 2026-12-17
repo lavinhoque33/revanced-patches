@@ -119,6 +119,16 @@ public final class NavigationBar {
         }
     }
 
+    private static volatile WeakReference<FrameLayout> toolbarLayoutRef = new WeakReference<>(null);
+
+    /**
+     * @return The layout of the toolbar at the top of the browse pages, or null if not yet created.
+     */
+    @Nullable
+    public static FrameLayout getToolbarLayout() {
+        return toolbarLayoutRef.get();
+    }
+
     /**
      * Injection point.
      */
@@ -134,6 +144,7 @@ public final class NavigationBar {
         }
 
         toolbarResultsRef = new WeakReference<>(toolbar);
+        toolbarLayoutRef = new WeakReference<>(layout);
     }
 
     /**

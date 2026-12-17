@@ -1,3 +1,5 @@
+// Modified by lavin33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.SettingsGroup
@@ -48,6 +50,7 @@ object PlayerAmbientModeSettings : SettingsGroup(YouTubeSettingsStrings) {
             slider = Slider(0.0, 10.0, 1.0, "s", dialog = true),
             takesEffect = TakesEffect.IMMEDIATELY,
         )
+    val interfaceAmbientColors by toggle(default = false, key = "morphe_interface_ambient_colors")
     val disableAmbientMode by toggle(default = false, key = "revanced_disable_ambient_mode")
     val bypassAmbientModeRestrictions by
         toggle(

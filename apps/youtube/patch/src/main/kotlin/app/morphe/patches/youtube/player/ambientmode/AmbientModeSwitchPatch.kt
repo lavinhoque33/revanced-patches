@@ -8,11 +8,13 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.ambientmode
 
 import app.morphe.extension.youtube.ambientlight.bindings.AmbientLightController
+import app.morphe.extension.youtube.ambientlight.bindings.PageAmbientColors
 import app.morphe.extension.youtube.patches.player.bindings.AmbientModeRenderer
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
 import app.morphe.patches.shared.addInMorpheOrder
@@ -25,9 +27,15 @@ import app.morphe.patches.shared.misc.fix.proto.ProtobufClassParseByteArrayFinge
 import app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch
 import app.morphe.patches.shared.morpheOrderPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
+import app.morphe.patches.youtube.utils.navigation.addBrowsePageHook
+import app.morphe.patches.youtube.utils.navigation.addBrowseViewHook
+import app.morphe.patches.youtube.utils.navigation.addSearchResultsHook
+import app.morphe.patches.youtube.utils.navigation.browseIdHookPatch
+import app.morphe.patches.youtube.utils.navigation.navigationBarHookPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.AMBIENT_MODE_CONTROL
 import app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.utils.playservice.is_21_12_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_30_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.insetOverlayViewLayout
 import app.morphe.patches.youtube.utils.settings.SettingsRows
@@ -54,6 +62,16 @@ import app.reseam.patch.skipWhen
 
 private val rows = SettingsRows()
 
+/**
+ * Hooks the browse pages, which the glow of the Home, Subscriptions and channel pages follows.
+ * The Litho color hook that colors the feed is the one of Enhanced Ambient mode.
+ */
+private fun addPageAmbientColorsHooks() {
+    addBrowsePageHook(PageAmbientColors.setBrowsePage)
+    addBrowseViewHook(PageAmbientColors.onBrowseViewCreating, PageAmbientColors.onBrowseViewCreated)
+    addSearchResultsHook(PageAmbientColors.clearBrowseId)
+}
+
 /** The class of the direct call next to the power save mode broadcast, after it or [before] it. */
 private fun MethodTarget.powerSaveModeCallbackClass(before: Boolean): String? {
     val broadcast = point { string(POWER_SAVE_MODE_CHANGED) }.index
@@ -75,6 +93,8 @@ val ambientModeSwitchPatch = patch(AMBIENT_MODE_CONTROL.title) {
         playerTypeHookPatch,
         videoInformationPatch,
         drawableColorHookPatch,
+        browseIdHookPatch,
+        navigationBarHookPatch,
     )
 
     settings(youtubeSettings) { rows.sections() }
@@ -224,6 +244,17 @@ val ambientModeSwitchPatch = patch(AMBIENT_MODE_CONTROL.title) {
                 "SETTINGS: AMBIENT_MODE_CONTROLS"
             )
         )
+
+        // Without the hooks the setting has no effect, so its row is not added.
+        if (is_21_30_or_greater) {
+            addPageAmbientColorsHooks()
+            rows.addPreference(arrayOf("PREFERENCE_SCREEN: PLAYER", "SETTINGS: INTERFACE_AMBIENT_COLORS"))
+        } else {
+            log.warn(
+                "\"Interface ambient colors\" is not available before YouTube 21.30, " +
+                    "the feed of older versions is not covered by the glow."
+            )
+        }
         AMBIENT_MODE_CONTROL.markIncluded()
 
         // endregion

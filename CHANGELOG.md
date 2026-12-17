@@ -1,5 +1,11 @@
 ## Unreleased
 
+### Bug Fixes
+
+* **YouTube Music – Stream downloads:** Pick a song in a downloaded playlist, then turn on Shuffle.
+  On your phone and in Android Auto, ordinary Shuffle keeps the other songs in the playlist, including
+  those before your starting song, instead of switching to recommendations.
+
 ### Translations
 
 * **YouTube and YouTube Music – Translations:** Added 139 YouTube and 115 YouTube Music Turkish strings

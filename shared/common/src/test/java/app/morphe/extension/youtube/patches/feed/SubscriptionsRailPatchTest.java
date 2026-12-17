@@ -7,6 +7,9 @@
 
 package app.morphe.extension.youtube.patches.feed;
 
+import app.morphe.extension.shared.settings.SettingsMigrationTest;
+import app.reseam.runtime.Reseam;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -43,8 +46,8 @@ public class SubscriptionsRailPatchTest {
     @Before
     public void initializeExtensionContext() throws Exception {
         Context app = RuntimeEnvironment.getApplication();
-        app.morphe.extension.shared.settings.SettingsMigrationTest.installSettingsAssets(app);
-        app.reseam.runtime.Reseam.init(app);
+        SettingsMigrationTest.installSettingsAssets(app);
+        Reseam.init(app);
         PackageInfo info = new PackageInfo();
         info.packageName = app.getPackageName();
         info.versionName = "21.45.90";

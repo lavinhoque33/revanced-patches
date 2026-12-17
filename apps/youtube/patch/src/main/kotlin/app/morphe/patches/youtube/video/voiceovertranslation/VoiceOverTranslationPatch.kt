@@ -48,6 +48,7 @@ import app.morphe.extension.youtube.patches.utils.bindings.PatchStatus
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.CustomProviderConnectionTest
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.GoogleVoiceOverTranslationPatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.TranslationPlaybackController
+import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.TranslationApiKeyExportWarning
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.VoiceOverTranslationPatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.VotProxyHostRefresh
 import app.morphe.extension.youtube.settings.VoiceOverTranslationGoogleSettings
@@ -84,6 +85,7 @@ import app.morphe.patches.youtube.video.information.videoTimeHook
 import app.morphe.patches.youtube.video.videoid.hookBackgroundPlayVideoId
 import app.morphe.patches.youtube.video.videoid.hookVideoId
 import app.morphe.patches.youtube.video.videoid.videoIdPatch
+import app.reseam.patch.ExtClass
 import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
@@ -97,6 +99,12 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.settings.onAction
 import app.reseam.patch.settings.onSummary
+
+// The Reseam settings export to a file and as text.
+private object SettingsTransfer : ExtClass("app.reseam.runtime.SettingsTransferKt") {
+    val exportSettings by static("Landroid/app/Activity;", "Lapp/reseam/runtime/ReseamBundle;")
+    val settingsAsText by static("Landroid/app/Activity;", "Lapp/reseam/runtime/ReseamBundle;")
+}
 
 val voiceOverTranslationBytecodePatch = patch {
     dependsOn(
@@ -207,6 +215,14 @@ val voiceOverTranslationBytecodePatch = patch {
 
         // Update the patch status to enabled for the extension (Google)
         PatchStatus.GoogleVoiceOverTranslation.target.alwaysReturn(true)
+
+        // Warn before settings that hold a translation API key are exported.
+        SettingsTransfer.exportSettings.target.before {
+            whenTrue(TranslationApiKeyExportWarning.holdExport(param(0), param(1), bool(false))) { returnVoid() }
+        }
+        SettingsTransfer.settingsAsText.target.before {
+            whenTrue(TranslationApiKeyExportWarning.holdExport(param(0), param(1), bool(true))) { returnVoid() }
+        }
     }
 }
 

@@ -73,26 +73,6 @@ import app.morphe.extension.youtube.utils.GeminiManager;
 @SuppressWarnings({"unused", "deprecation", "RedundantSuppression", "ResultOfMethodCallIgnored"})
 public class GoogleVoiceOverTranslationPatch {
 
-    private static void showExportWarningIfNeeded(@Nullable Activity activity) {
-        Utils.verifyOnMainThread();
-        if (activity == null) return;
-        if (VoiceOverTranslationGoogleSettings.googleVotOpenrouterApiKey.getValue().trim().isEmpty()) return;
-        if (VoiceOverTranslationGoogleSettings.googleVotHideExportWarning.getValue()) return;
-        Pair<Dialog, LinearLayout> dialogPair = CustomDialog.create(
-                activity,
-                null,
-                YouTubeSettingsStrings.INSTANCE.getMorpheVotExportApiKeyWarning(),
-                null,
-                null,
-                () -> {},
-                null,
-                YouTubeSettingsStrings.INSTANCE.getRevancedSbSettingsRevancedExportUserIdWarningDismiss(),
-                () -> VoiceOverTranslationGoogleSettings.googleVotHideExportWarning.setValue(true),
-                true
-        );
-        Utils.showDialog(activity, dialogPair.first, false, null);
-    }
-
     // Long server error messages would fill the screen as a toast.
     private static final int CUSTOM_ERROR_DETAIL_MAX_CHARS = 150;
 

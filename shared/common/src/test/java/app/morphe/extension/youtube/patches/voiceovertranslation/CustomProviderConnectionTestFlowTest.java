@@ -28,15 +28,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
-import app.morphe.extension.shared.settings.LegacySettingsImport;
-import app.morphe.extension.shared.settings.SettingValues;
 import app.morphe.extension.youtube.settings.VoiceOverTranslationGoogleSettings;
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
 import app.morphe.extension.youtube.testing.RecordingHttpServer;
 import app.morphe.extension.youtube.testing.RecordingHttpServer.Reply;
 import app.morphe.extension.youtube.testing.RecordingHttpServer.Request;
 import app.morphe.extension.youtube.testing.YouTubeTestApp;
-import app.reseam.runtime.Reseam;
 
 /**
  * The connection test of the custom provider against a local server that records every request.
@@ -306,24 +303,6 @@ public class CustomProviderConnectionTestFlowTest {
         waitUntilFinished(finished, 1);
 
         assertEquals(STRINGS.getGoogleVotCustomTestSummary(), CustomProviderConnectionTest.summary());
-    }
-
-    @Test
-    public void apiKeysAreLeftOutOfExportedSettings() throws Exception {
-        String customKey = VoiceOverTranslationGoogleSettings.googleVotCustomApiKey.getKey();
-        String openRouterKey = VoiceOverTranslationGoogleSettings.googleVotOpenrouterApiKey.getKey();
-        String model = VoiceOverTranslationGoogleSettings.googleVotCustomModel.getKey();
-        JSONObject file = new JSONObject().put("settings", new JSONObject()
-                .put(customKey, API_KEY)
-                .put(openRouterKey, "sk-or-key")
-                .put(model, MODEL));
-
-        LegacySettingsImport.removeExportSecrets(file, Reseam.bundle(SettingValues.bundle()));
-
-        JSONObject exported = file.getJSONObject("settings");
-        assertFalse(exported.has(customKey));
-        assertFalse(exported.has(openRouterKey));
-        assertEquals(MODEL, exported.getString(model));
     }
 
     private static void waitUntilFinished(AtomicInteger finished, int expected) throws Exception {

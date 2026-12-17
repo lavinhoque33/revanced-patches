@@ -8,6 +8,7 @@
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 @file:Suppress("SpellCheckingInspection")
@@ -138,11 +139,9 @@ internal val MiniplayerHorizontalDragPlaybackFingerprintMatch2 = MiniplayerHoriz
 
 /**
  * Matches the Rect drag method so its previous bounds and screen width fields can be reused.
+ * 21.47+ inlines this into a method of another class, so the method signature is not matched.
  */
 internal val MiniplayerRectDragFieldsNameFingerprint = method("MiniplayerRectDragFieldsNameFingerprint") {
-    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
-    returns("Landroid/graphics/Rect;")
-    params("I", "I")
     opcodeSequence(
         Opcode.IF_GEZ,
         Opcode.IGET_OBJECT,
@@ -178,17 +177,24 @@ internal val MiniplayerRectDragFieldsNameFingerprintMatch1 = MiniplayerRectDragF
     field { type("Landroid/graphics/Rect;") }
 }
 
-internal val miniplayerRectDragClass = classTarget("MiniplayerRectDragFieldsNameFingerprint class") {
-    MiniplayerRectDragFieldsNameFingerprint.method.classDef
-}
-
+/**
+ * Moves the floating miniplayer to a Rect: `reposition(rect) { if (rect.equals(previousRect)) ...; rect.left ... }`.
+ */
 internal val MiniplayerHorizontalRepositionFingerprint = method("MiniplayerHorizontalRepositionFingerprint") {
-    inClass(miniplayerRectDragClass)
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     params("Landroid/graphics/Rect;")
     opcode(Opcode.IGET)
     accesses { owner("Landroid/graphics/Rect;"); name("left") }
+    calls { owner("Landroid/graphics/Rect;"); name("equals"); params("Ljava/lang/Object;"); returns("Z") }
+}
+
+/**
+ * Class that positions the floating miniplayer, which is the class of [MiniplayerHorizontalRepositionFingerprint].
+ * 21.47+ has the Rect drag logic in a method of another class, so that logic does not identify the class.
+ */
+internal val miniplayerControllerClass = classTarget("Floating miniplayer controller class") {
+    MiniplayerHorizontalRepositionFingerprint.method.classDef
 }
 
 internal val MiniplayerHorizontalRepositionFingerprintMatch0 = MiniplayerHorizontalRepositionFingerprint.point {

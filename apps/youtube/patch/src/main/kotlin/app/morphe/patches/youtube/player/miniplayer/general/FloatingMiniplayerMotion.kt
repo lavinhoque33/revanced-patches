@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.miniplayer.general
@@ -53,10 +54,11 @@ private val FLING_ANGLE_BITS = (-135.0).toRawBits()
  * Moves the miniplayer to a corner, such as after it is dropped:
  * `snap(corner) { rect.set(cornerRect(corner)); animator.start(); }`
  *
- * Newer versions animate to the corner rect without setting a rect first, and are not matched.
+ * Newer versions animate to the corner rect without setting a rect first, and are matched by
+ * [MiniplayerSnapToCornerModernFingerprint] from 21.49.
  */
 internal val MiniplayerSnapToCornerFingerprint = methods("MiniplayerSnapToCornerFingerprint") {
-    inClass(miniplayerRectDragClass)
+    inClass(miniplayerControllerClass)
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     paramsLike("L")
@@ -66,10 +68,22 @@ internal val MiniplayerSnapToCornerFingerprint = methods("MiniplayerSnapToCorner
 }
 
 /**
+ * [MiniplayerSnapToCornerFingerprint] for 21.49+, which hands the corner rect to a method
+ * that sets it and animates to it, with the parameters of the rect, whether it is animated and a flag.
+ */
+internal val MiniplayerSnapToCornerModernFingerprint = methods("MiniplayerSnapToCornerModernFingerprint") {
+    inClass(miniplayerControllerClass)
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("V")
+    paramsLike("L")
+    custom { instructions.animatedCornerRectResults(owner).isNotEmpty() }
+}
+
+/**
  * Sets the size of the area the miniplayer is in, and moves the miniplayer to its corner.
  */
 internal val MiniplayerLayoutFingerprint = methods("MiniplayerLayoutFingerprint") {
-    inClass(miniplayerRectDragClass)
+    inClass(miniplayerControllerClass)
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     params("I", "I")
@@ -81,7 +95,7 @@ internal val MiniplayerLayoutFingerprint = methods("MiniplayerLayoutFingerprint"
  * hides or shows while scrolling.
  */
 internal val MiniplayerBottomBarChangeFingerprint = methods("MiniplayerBottomBarChangeFingerprint") {
-    inClass(miniplayerRectDragClass)
+    inClass(miniplayerControllerClass)
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     params()
@@ -128,6 +142,23 @@ private fun List<Instruction>.cornerRectResults(owner: String): List<Int> = indi
     val set = firstWithin(result, 5) { callsRectSet() } ?: return@mapNotNull null
     firstWithin(set, 10) { callsAnimatorStart() }?.let { result }
 }
+
+/**
+ * The `move-result-object` of the corner rect in `rect = this.cornerRect(corner); ...; this.animateTo(rect, z, z)`
+ * of 21.49+, the call taking the corner and returning a rect.
+ */
+private fun List<Instruction>.animatedCornerRectResults(owner: String): List<Int> = indices.mapNotNull { call ->
+    if (!this[call].callsOwn(owner, RECT) { it.size == 1 && it[0].startsWith("L") }) return@mapNotNull null
+
+    val result = call + 1
+    if (getOrNull(result)?.opcode != Opcode.MOVE_RESULT_OBJECT) return@mapNotNull null
+
+    firstWithin(result, 5) { callsOwn(owner, "V") { it == listOf(RECT, "Z", "Z") } }?.let { result }
+}
+
+/** The corner rect results of either snap to corner shape. */
+private fun List<Instruction>.snapCornerRectResults(owner: String) =
+    cornerRectResults(owner).ifEmpty { animatedCornerRectResults(owner) }
 
 /**
  * The `move-result-object` of the corner rect in `this.moveTo(this.cornerRect())`, which is a call returning a rect
@@ -240,7 +271,7 @@ private fun findScrollSeams(): ScrollSeams? {
  * the corner controller interface to the stock controller. The corner index is the ordinal of its corner enum.
  */
 private fun addCornerController(currentRect: FieldRef, cornerRect: MethodRef) {
-    val controller = miniplayerRectDragClass
+    val controller = miniplayerControllerClass
     val cornerType = cornerRect.parameterTypes.single()
 
     controller.classDef.addInterface(FloatingMiniplayerPatch.MiniplayerCornerController.descriptor)
@@ -309,7 +340,8 @@ private fun MethodTarget.currentRectField(): FieldRef? {
 internal fun PatchRuntime.installFloatingMiniplayerMotion(): List<String> {
     val currentRect = MiniplayerOffscreenHandlerFingerprint.currentRectField()
     val snapToCorner = MiniplayerSnapToCornerFingerprint.all.singleOrNull()
-    val cornerRect = snapToCorner?.ownRectResult(snapToCorner.method.instructions.cornerRectResults(snapToCorner.owner))
+        ?: MiniplayerSnapToCornerModernFingerprint.all.singleOrNull()
+    val cornerRect = snapToCorner?.let { it.ownRectResult(it.method.instructions.snapCornerRectResults(it.owner)) }
 
     val cornerRectCall = cornerRect?.let { snapToCorner.method.instructions[it.index - 1].methodRef }
     if (currentRect == null || snapToCorner == null || cornerRect == null || cornerRectCall == null) {

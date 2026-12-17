@@ -7,6 +7,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.splashanimation
@@ -36,7 +37,7 @@ internal val splashScreenAnimationBytecodePatch = patch {
         }
         val comparison = splashSetup.splashScreenVisibilityComparison()
         val animatedType = comparison.previous { opcode(Opcode.CONST_4, Opcode.CONST_16) }
-        val visibility = animatedType.previous { opcode(Opcode.IF_EQZ, Opcode.IF_NEZ) }
+        val visibility = comparison.previous { opcode(Opcode.IF_EQZ, Opcode.IF_NEZ) }
             .previous { opcode(Opcode.MOVE_RESULT) }
         splashSetup.splashScreenStyleConstant().insertLiteralOverride(ThemePatch.getLoadingScreenType)
 

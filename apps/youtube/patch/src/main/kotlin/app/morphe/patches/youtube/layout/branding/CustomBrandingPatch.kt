@@ -9,6 +9,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -48,6 +49,7 @@ import app.morphe.patches.shared.layout.branding.CustomBrandingConfig
 import app.morphe.patches.shared.layout.branding.NotificationBuilderFingerprintMatch0
 import app.morphe.patches.shared.layout.branding.NotificationBuilderFingerprintMatch2
 import app.morphe.patches.shared.layout.branding.NotificationIconFingerprintMatch1
+import app.morphe.patches.shared.layout.branding.StockLauncherIcon
 import app.morphe.patches.shared.layout.branding.addBrandingIconPackOptions
 import app.morphe.patches.shared.layout.branding.applyCustomBranding
 import app.morphe.patches.shared.layout.branding.customBrandingSplashThemePatch
@@ -85,6 +87,24 @@ private const val ADAPTIVE_ICON_FOREGROUND_FILE_NAME =
 private const val ADAPTIVE_ICON_MONOCHROME_FILE_NAME =
     "adaptive_monochrome_ic_youtube_launcher"
 private const val DEFAULT_ICON = "youtube"
+
+/**
+ * Launcher icons newer YouTube versions ship themselves. They are patch-time choices of the stock icon
+ * only, so they are not in the in-app picker. Versions without them keep the stock icon.
+ */
+private val stockLauncherIcons = listOf(
+    StockLauncherIcon("classic", "Classic", "ic_launcher_icon6"),
+    StockLauncherIcon("fur", "Fur", "ic_launcher_icon4"),
+    StockLauncherIcon("retro_tv", "Retro TV", "ic_launcher_icon7"),
+    StockLauncherIcon("watercolor", "Watercolor", "ic_launcher_icon5"),
+)
+
+private val stockLauncherIconLabels = mapOf(
+    "classic" to YouTubePatchStrings.customBrandingAppIconClassic,
+    "fur" to YouTubePatchStrings.customBrandingAppIconFur,
+    "retro_tv" to YouTubePatchStrings.customBrandingAppIconRetroTv,
+    "watercolor" to YouTubePatchStrings.customBrandingAppIconWatercolor,
+)
 
 private val availableIcon = listOf(
     BrandingIcon("afn_blue", "AFN Blue", true),
@@ -239,6 +259,7 @@ val customBrandingPatch = patch(CUSTOM_BRANDING_FOR_YOUTUBE.title) {
         key = "appIcon",
         default = "original",
         presets = listOf(OptionPreset(YouTubePatchStrings.customBrandingAppIconStock, "original")) +
+            stockLauncherIcons.map { OptionPreset(stockLauncherIconLabels.getValue(it.key), it.key) } +
             availableIcon.map { OptionPreset(iconOptionLabels.getValue(it.key), it.key) } +
             OptionPreset(YouTubePatchStrings.customBrandingAppIconCustom, "custom"),
         title = YouTubePatchStrings.customBrandingAppIcon,
@@ -268,6 +289,7 @@ val customBrandingPatch = patch(CUSTOM_BRANDING_FOR_YOUTUBE.title) {
             options.getOrNull(customIconOption),
             options[appIconOption],
             includedIconKeys = iconPackOptions.filterValues { options[it] }.keys,
+            stockLauncherIcons = stockLauncherIcons,
         )
         rows.show(YouTubeSharedSettings.customBrandingIcon.copy(default = defaults.icon, choices = defaults.iconChoices))
         rows.show(YouTubeSharedSettings.customBrandingSplashIcon.copy(choices = defaults.splashChoices))

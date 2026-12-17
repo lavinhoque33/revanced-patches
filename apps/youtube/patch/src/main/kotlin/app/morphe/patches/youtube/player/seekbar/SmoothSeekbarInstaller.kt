@@ -8,6 +8,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.patches.youtube.player.seekbar
 
@@ -58,7 +59,7 @@ private val SEEK_SOURCE_NAMES = listOf(
  * The seekbar and the player controller are obfuscated differently in every app version. Each one of these was
  * traced to the shapes the matchers below look for, so the setting is offered on these versions only.
  */
-private val SMOOTH_SEEKBAR_VERSIONS = setOf("20.05.46", "21.13.164", "21.39.525", "21.45.90")
+private val SMOOTH_SEEKBAR_VERSIONS = setOf("20.05.46", "21.13.164", "21.39.525", "21.45.90", "21.49.128")
 
 internal fun isSmoothSeekbarVersionSupported(versionName: String?) =
     versionName != null && versionName in SMOOTH_SEEKBAR_VERSIONS

@@ -33,10 +33,14 @@
  *    derived from this material must maintain a visible credit or
  *    acknowledgment to the original author(s) within the application's
  *    user interface (e.g., in an "About" or "Credits" section).
+ *
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.startpage
 
+import app.morphe.patches.shared.ANYWHERE
+import app.reseam.patch.dex.Opcode
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.point
@@ -59,7 +63,19 @@ internal val BrowseIdFingerprint = method("BrowseIdFingerprint") {
 
     //parameters() // 20.30 and earlier is no parameters = listOf(.  20.31+ parameter is L.),
     strings("FEwhat_to_watch")
-    literals(512L)
+    opcode(Opcode.OR_INT_LIT16)
 }
 
-internal val BrowseIdFingerprintMatch0 = BrowseIdFingerprint.point { string("FEwhat_to_watch") }
+/**
+ * The browse id is built from the string and stored with its has bit, which is 0x400 in 21.47+ and 0x200 before.
+ */
+internal val BrowseIdFingerprintMatch0 = BrowseIdFingerprint.point {
+    string("FEwhat_to_watch")
+    then { invokeStatic { params("Ljava/lang/String;") } }
+    then(within = ANYWHERE) { opcode(Opcode.OR_INT_LIT16) }
+    then { opcode(Opcode.IPUT) }
+    then {
+        opcode(Opcode.IPUT_OBJECT)
+        field { type("Ljava/lang/String;") }
+    }
+}.previous { string("FEwhat_to_watch") }

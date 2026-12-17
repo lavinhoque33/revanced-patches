@@ -10,6 +10,7 @@
  *
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.misc.backgroundplayback
@@ -30,6 +31,7 @@ import app.morphe.patches.youtube.utils.playservice.is_21_30_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_39_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_41_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_45_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_46_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
@@ -191,7 +193,11 @@ val backgroundPlaybackPatch = patch(REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS.titl
         }
 
         // Force allowing background play for videos labeled for kids.
-        KidsBackgroundPlaybackPolicyControllerFingerprint.alwaysReturn()
+        if (is_21_46_or_greater) {
+            KidsBackgroundPlaybackPolicyControllerFingerprint.alwaysReturn()
+        } else {
+            KidsBackgroundPlaybackPolicyControllerLegacyFingerprint.alwaysReturn()
+        }
 
         onCreateHook(BackgroundPlaybackPatch.initialize)
 

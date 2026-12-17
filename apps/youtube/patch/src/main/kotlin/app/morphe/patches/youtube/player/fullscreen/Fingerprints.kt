@@ -4,6 +4,8 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.fullscreen
@@ -40,10 +42,12 @@ internal val OpenVideosFullscreenPortraitFingerprint = method("OpenVideosFullscr
     literals(45666112L)
 }
 
+// The checked boolean is read right before the flag in old versions, and up to ten instructions before it in 21.49.
 internal val OpenVideosFullscreenPortraitFingerprintMatch1 = OpenVideosFullscreenPortraitFingerprint.point {
-    opcode(Opcode.MOVE_RESULT) // Conditional check to modify.
+    invoke(Opcode.INVOKE_VIRTUAL) { params(); returns("Z") }
+    then { opcode(Opcode.MOVE_RESULT) } // Conditional check to modify.
     // Open videos fullscreen portrait feature flag.
-    then(within = 6) { literal(45666112L) } // Cannot be more than 5.
+    then(within = 11) { literal(45666112L) }
 }
 
 internal val OpenVideosFullscreenPortraitFingerprintMatch0 = OpenVideosFullscreenPortraitFingerprintMatch1.previous {
@@ -51,8 +55,9 @@ internal val OpenVideosFullscreenPortraitFingerprintMatch0 = OpenVideosFullscree
 }
 
 internal val OpenVideosFullscreenPortraitFingerprintMatch2 = OpenVideosFullscreenPortraitFingerprint.point {
-    opcode(Opcode.MOVE_RESULT)
-    then(within = 6) { literal(45666112L) }
+    invoke(Opcode.INVOKE_VIRTUAL) { params(); returns("Z") }
+    then { opcode(Opcode.MOVE_RESULT) }
+    then(within = 11) { literal(45666112L) }
     then(within = 11) { opcode(Opcode.MOVE_RESULT) }
 }
 

@@ -5,6 +5,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-03
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.components
@@ -47,6 +48,7 @@ import app.morphe.patches.youtube.utils.playservice.is_20_12_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_07_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_11_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_49_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.darkBackground
 import app.morphe.patches.youtube.utils.resourceid.eduOverlayStub
@@ -250,7 +252,8 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
 
         // region patch for hide crowdfunding box
 
-        crowdfundingBoxFingerprintMatch2.captureArgumentAs("crowdfundingBox", 1).before {
+        // 21.49+ does not have the crowdfunding layout, and its literal matches an unrelated constructor.
+        if (!is_21_49_or_greater) crowdfundingBoxFingerprintMatch2.captureArgumentAs("crowdfundingBox", 1).before {
             PlayerPatch.hideCrowdfundingBox(capture("crowdfundingBox"))
         }
 

@@ -3,6 +3,8 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.utils.litho.rendernext
@@ -11,6 +13,7 @@ import app.morphe.patches.shared.ANYWHERE
 import app.reseam.patch.MethodTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.method
@@ -35,7 +38,7 @@ internal val RenderNextFeatureFlagFingerprint = methods("RenderNextFeatureFlagFi
 
 /**
  * Provides ElementsServices to the section list, if the RenderNext flag is enabled.
- * 21.30+ the flag is inlined here instead of using [RenderNextFeatureFlagFingerprint].
+ * 21.30 - 21.48 the flag is inlined here instead of using [RenderNextFeatureFlagFingerprint].
  */
 internal val RenderNextPresentContextFeatureFlagFingerprint = methods("RenderNextPresentContextFeatureFlagFingerprint") {
     literals(RenderNextFlagLiteral)
@@ -49,20 +52,6 @@ internal val RenderNextPresentContextFeatureFlagFingerprint = methods("RenderNex
 }
 
 /**
- * Presents an element with RenderNext if it's a RenderNext element, otherwise with Litho.
- */
-internal val HybridElementPresenterFingerprint = method("HybridElementPresenterFingerprint") {
-    returns("V")
-    // RenderNext element check.
-    opcode(Opcode.INSTANCE_OF)
-    strings("HybridElementPresenter: ElementsServices not provided through builder or PresentContext.")
-}
-
-internal val HybridElementPresenterFingerprintMatch0 = HybridElementPresenterFingerprint.point {
-    opcode(Opcode.INSTANCE_OF)
-}
-
-/**
  * Reads the enable_rendernext field of an Element proto, set by the server.
  * If true, the element is presented with an ElementsView instead of Litho.
  */
@@ -70,6 +59,27 @@ internal val RenderNextEnablementCheckFingerprint = method("RenderNextEnablement
     returns("Z")
     strings("Failed to read Element proto passed in to RenderNextEnablementCheck: ")
 }
+
+/**
+ * The calls of the enablement check, if it reads the bytes of the element, such as in 20.51 and 21.45.
+ */
+internal fun renderNextEnablementChecks(enablementCheck: MethodRef) = methods("renderNextEnablementChecks") {
+    calls(enablementCheck)
+}.points { where { methodRef == enablementCheck } }
+
+/**
+ * The proto readers the callers of the enablement check create from the bytes of the element and its length,
+ * if the check reads a proto reader.
+ */
+internal fun renderNextEnablementCheckReaders(enablementCheck: MethodRef) =
+    methods("renderNextEnablementCheckReaders") {
+        calls(enablementCheck)
+    }.points {
+        opcode(Opcode.ARRAY_LENGTH)
+        then(within = 2) { invoke(Opcode.INVOKE_STATIC) { params("[B", "I", "I", "Z") } }
+        then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+        then { where { methodRef == enablementCheck } }
+    }.all.map { it.previous { opcode(Opcode.MOVE_RESULT_OBJECT) }.previous { opcode(Opcode.INVOKE_STATIC) } }
 
 /**
  * Callers of the enablement check, that decide if an element is RenderNext.
@@ -103,6 +113,7 @@ internal fun getRenderNextConfigFieldReadFingerprintMatch0(configField: FieldRef
 /**
  * Checks if a component identifier is in the comma separated list of the flag 45661551
  * ("template" or "parentTemplate:template"). If true, the Litho component is converted to RenderNext.
+ * 20.29 - 21.48.
  */
 internal val RenderNextTemplateCheckFingerprint = method("RenderNextTemplateCheckFingerprint") {
     flags(AccessFlags.STATIC)
@@ -139,6 +150,20 @@ internal val PageFragmentRouteFingerprint = method("PageFragmentRouteFingerprint
                 returnType.startsWith("L") &&
                 parameterTypes[0].startsWith("L")
     }
+}
+
+internal const val ElementsRuntimeMetadataFlagLiteral = 45864244L
+
+/**
+ * Gets the Elements runtime metadata that is sent with every InnerTube request,
+ * if the client flag 45864244 (enableRuntimeMetadataTracking) is enabled.
+ * 21.46+.
+ */
+internal val ElementsRuntimeMetadataFingerprint = method("ElementsRuntimeMetadataFingerprint") {
+    returns("Lcom/google/protos/youtube/api/innertube/ElementsRuntimeMetadataOuterClass\$ElementsRuntimeMetadata;")
+    params()
+    literals(ElementsRuntimeMetadataFlagLiteral)
+    strings("Failed to read Elements runtime metadata")
 }
 
 internal val PageFragmentRouteFingerprintMatch1 = PageFragmentRouteFingerprint.point {

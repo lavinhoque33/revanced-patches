@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.request
@@ -17,6 +18,7 @@ import app.reseam.patch.ExtMethod
 import app.reseam.patch.FieldTarget
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.addMethod
+import app.reseam.patch.after
 import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.fieldOfType
@@ -42,10 +44,24 @@ private fun ClassTarget.addRequestCopy(
 }
 
 /**
+ * Since 21.46 a config of the server can make the media requests with a native implementation,
+ * whose requests never reach the hooks of the app's own implementation.
+ * The factory of the native one then gives none, so the app uses its own one,
+ * as it does without the config. Older versions and YouTube Music do not have it.
+ */
+private fun useOwnMediaRequestImplementation() {
+    NativeNetFetchFingerprint.all.forEach { factoryResult ->
+        factoryResult.captureAs("nativeNetFetch").after { capture("nativeNetFetch").assign(nullObject) }
+    }
+}
+
+/**
  * Lets the extension read the media requests that native code starts, and replace them.
  */
 val mediaRequestPatch = patch {
     execute {
+        useOwnMediaRequestImplementation()
+
         klass(HTTP_REQUEST_CLASS_TYPE).apply {
             classDef.addInterface(MediaHttpRequest.descriptor)
 

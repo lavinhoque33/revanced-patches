@@ -7,6 +7,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.utils.fix.litho
@@ -16,6 +17,8 @@ import app.morphe.patches.youtube.utils.scrollTopParentFingerprint
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methods
@@ -109,9 +112,14 @@ internal val RecyclerViewTopScrollingCallingMethodFingerprint = method("Recycler
     flags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("Z")
     params()
-    literals(45359224L, 45414493L)
+    literals(45359224L)
     calls { returns("V"); params() }
-    custom { info.accessFlags.toInt() == (AccessFlags.PUBLIC or AccessFlags.FINAL) }
+    // 21.49 has a second such method, which scrolls with a virtual call instead of the interface.
+    custom {
+        info.accessFlags.toInt() == (AccessFlags.PUBLIC or AccessFlags.FINAL) && instructions.any {
+            it.opcode == Opcode.INVOKE_INTERFACE && it.methodRef?.proto == "()V"
+        }
+    }
 }
 
 internal val RecyclerViewTopScrollingCallingMethodFingerprintMatch0 = RecyclerViewTopScrollingCallingMethodFingerprint.point {

@@ -11,6 +11,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -43,7 +44,9 @@
 
 package app.morphe.patches.youtube.utils.pip
 
+import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.youtube.utils.PLAYER_RESPONSE_MODEL_CLASS_DESCRIPTOR
+import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.method
 import app.reseam.patch.methods
@@ -98,6 +101,15 @@ internal val pipPlaybackModernV2FingerprintMatch2 = pipPlaybackModernV2Fingerpri
     opcode(Opcode.INVOKE_VIRTUAL)
     then { opcode(Opcode.MOVE_RESULT) }
     then { opcode(Opcode.IF_NEZ) }
+}
+
+// 21.49 moves the entry into a static helper that is called by every PiP implementation,
+// so the only place that is shared is the call that enters picture in picture.
+internal val pipPlaybackModernV4Fingerprint = methods("pipPlaybackModernV4Fingerprint") {
+    flags(AccessFlags.STATIC)
+    returns("Z")
+    paramsLike("Landroid/app/Activity;", "Landroid/app/PictureInPictureParams;", "L")
+    stringsContaining("Error entering picture and picture")
 }
 
 // 21.45 makes the eligibility helper private and branches on failure.

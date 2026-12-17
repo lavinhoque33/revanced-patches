@@ -4,12 +4,14 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.request
 
 import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.exactFlags
+import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.shared.returnsLike
 import app.reseam.patch.MethodRefMatch
 import app.reseam.patch.dex.AccessFlags
@@ -18,6 +20,7 @@ import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
+import app.reseam.patch.points
 
 private val newUrlRequestBuilder: MethodRefMatch.() -> Unit = {
     name("newUrlRequestBuilder")
@@ -103,6 +106,19 @@ internal val NetFetchStartFetchTaskFingerprint = method("NetFetchStartFetchTaskF
     returns("${MEDIA_INTERFACES}NetFetchTask;")
     params(HTTP_REQUEST_CLASS_TYPE, "${MEDIA_INTERFACES}NetFetchCallbacks;")
     custom { classDef.superclass == "${MEDIA_INTERFACES}NetFetch;" && !owner.endsWith($$"$CppProxy;") }
+}
+
+/**
+ * Picks the media request implementation of a video (21.46+).
+ * A config of the server can make it take a native implementation from a factory, instead of the
+ * app's own implementation, which is used when the factory gives none. The points are the results of the factory.
+ */
+internal val NativeNetFetchFingerprint = methods("NativeNetFetchFingerprint") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    paramsLike("L", "${MEDIA_INTERFACES}Executor;")
+}.points {
+    invoke { returns("${MEDIA_INTERFACES}NetFetch;"); params("${MEDIA_INTERFACES}Executor;", "I", "I") }
+    then { opcode(Opcode.MOVE_RESULT_OBJECT) }
 }
 
 /**

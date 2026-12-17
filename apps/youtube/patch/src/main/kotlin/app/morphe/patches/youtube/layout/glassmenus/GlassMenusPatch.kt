@@ -1,5 +1,6 @@
 /*
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/5107
  *
@@ -31,6 +32,7 @@ import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.invokeRegisters
 import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.RunList
@@ -40,6 +42,7 @@ import app.reseam.patch.patch
 import app.reseam.patch.points
 import app.reseam.patch.klass
 import app.reseam.patch.MethodTarget
+import app.reseam.patch.PointTarget
 import app.reseam.patch.types.FieldRef
 import app.reseam.patch.types.MethodRef
 
@@ -109,8 +112,28 @@ private val gearController = methods("Landscape player gear controller") {
     }
 }
 
+/**
+ * The Gear fragment is the one created before its arguments are set. The call that shows it has the class
+ * that declares the method in 21.49+, which is not the Gear fragment.
+ */
+private fun gearFragmentClass(show: PointTarget): String? {
+    val code = show.method.method.instructions
+    val setArguments = code.indexOfFirst { instruction ->
+        instruction.methodRef?.let {
+            it.returnType == "V" && it.parameterTypes.size == 2 && it.parameterTypes[0].startsWith("L") &&
+                it.parameterTypes[1] == "Lcom/google/protobuf/MessageLite;"
+        } == true
+    }
+    if (setArguments < 0) return null
+
+    return (setArguments - 1 downTo maxOf(0, setArguments - 4)).firstNotNullOfOrNull { index ->
+        code[index].takeIf { it.opcode == Opcode.INVOKE_DIRECT }?.methodRef
+            ?.takeIf { it.name == "<init>" && it.parameterTypes.isEmpty() }?.definingClass
+    }
+}
+
 private fun PatchRuntime.hookLandscapePlayerSheets() {
-    val gear = gearController.all.singleOrNull()?.instruction?.methodRef?.definingClass
+    val gear = gearController.all.singleOrNull()?.let(::gearFragmentClass)
     val hierarchy = generateSequence(gear?.let(bytecode::findClass)) { owner ->
         owner.superclass?.let(bytecode::findClass)
     }
@@ -120,7 +143,7 @@ private fun PatchRuntime.hookLandscapePlayerSheets() {
             returns(VIEW)
             params(*fragmentParams)
             calls { owner(FRAME_LAYOUT); name("<init>") }
-            calls { owner(FRAME_LAYOUT); name("setOnApplyWindowInsetsListener") }
+            // The window insets listener is set with a static helper in 21.49+, so it is not matched.
             calls { owner(FRAME_LAYOUT); name("addView"); params(VIEW) }
         }.all.singleOrNull()
     }

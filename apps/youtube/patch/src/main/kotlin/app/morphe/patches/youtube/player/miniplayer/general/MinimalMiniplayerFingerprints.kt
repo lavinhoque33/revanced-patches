@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 @file:Suppress("SpellCheckingInspection")
@@ -36,7 +37,7 @@ private const val GET_LAYOUT_PARAMS =
 private const val SET_VISIBILITY = "Landroid/view/ViewGroup;->setVisibility(I)V"
 
 internal val MiniplayerOffscreenHandlerFingerprint = method("MiniplayerOffscreenHandlerFingerprint") {
-    inClass(classTarget("MiniplayerRectDragFieldsNameFingerprint class") { MiniplayerRectDragFieldsNameFingerprint.method.classDef })
+    inClass(miniplayerControllerClass)
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     params("I", "I", "I", "I")

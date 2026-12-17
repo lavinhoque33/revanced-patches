@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-20.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 import com.android.tools.smali.dexlib2.DexFileFactory;
 import com.android.tools.smali.dexlib2.Opcode;
@@ -33,7 +34,8 @@ class CheckChromeBindings {
             "20.05.46", new Stock("Lmdh;", "Lasuo;", "Lhxm;", null, 0),
             "21.13.164", new Stock("Lobq;", "Lbaqd;", "Laurc;", null, 0),
             "21.39.525", new Stock("Lpls;", "Lbfhp;", "Laxla;", "Lmka;", 0x7F0B11CA),
-            "21.45.90", new Stock("Lpwd;", "Lbgrj;", "Layvd;", "Lmrz;", 0x7F0B11EC));
+            "21.45.90", new Stock("Lpwd;", "Lbgrj;", "Layvd;", "Lmrz;", 0x7F0B11EC),
+            "21.49.128", new Stock("Lqbl;", "Lbhyn;", "Lbaas;", "Lmsn;", 0x7F0B11E8));
 
     private record Stock(String toolbar, String iconEnum, String window, String shorts, int educationId) { }
 

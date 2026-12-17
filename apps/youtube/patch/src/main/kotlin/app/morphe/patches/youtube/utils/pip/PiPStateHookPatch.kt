@@ -11,6 +11,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -48,6 +49,7 @@ import app.morphe.patches.shared.overrideResult
 import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_45_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.patch
 
@@ -55,6 +57,15 @@ val pipStateHookPatch = patch {
     dependsOn(versionCheckPatch)
 
     execute {
+        val sharedPipEntry = pipPlaybackModernV4Fingerprint.all.singleOrNull()
+        if (sharedPipEntry != null) {
+            // The static helper that enters PiP gets no PiP while an external downloader is launched.
+            sharedPipEntry.before {
+                whenFalse(VideoUtils.getExternalDownloaderLaunchedState(bool(true))) { returnFalse() }
+            }
+            return@execute
+        }
+
         // YouTube 21.39: PiP entry method signature changed (returns Z); use the V2 fingerprint.
         val pipAllowedCheck =
             if (is_21_04_or_greater) {

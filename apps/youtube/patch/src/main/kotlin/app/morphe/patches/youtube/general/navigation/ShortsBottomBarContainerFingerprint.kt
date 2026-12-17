@@ -6,6 +6,8 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.navigation
@@ -16,6 +18,19 @@ import app.morphe.patches.shared.mapping.getResourceId
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.method
+
+/**
+ * 21.49+ reads the height of the bottom bar container in a separate method, so this method has no
+ * call of getHeight anymore.
+ */
+internal val ShortsBottomBarContainerWithoutHeightFingerprint =
+    method("ShortsBottomBarContainerWithoutHeightFingerprint") {
+        exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+        returns("V")
+        params("Landroid/view/View;", "Landroid/os/Bundle;")
+        strings("r_pfvc")
+        literals(getResourceId(ResourceType.ID, "bottom_bar_container"))
+    }
 
 internal val ShortsBottomBarContainerFingerprint = method("ShortsBottomBarContainerFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)

@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.layout.notifications
@@ -50,7 +51,7 @@ val ungroupNotificationsPatch = patch(UNGROUP_NOTIFICATIONS.title) {
                 NetworkResponseBuffersConstructorLegacyFingerprint to
                     UngroupNotificationsPatch.ungroupNotificationBuffers,
             )
-            "21.45.90" -> listOf(
+            "21.45.90", "21.49.128" -> listOf(
                 NetworkResponseBytesConstructorFingerprint to UngroupNotificationsPatch.ungroupNotificationBytes,
                 NetworkResponseBuffersConstructorFingerprint to UngroupNotificationsPatch.ungroupNotificationBuffers,
             )

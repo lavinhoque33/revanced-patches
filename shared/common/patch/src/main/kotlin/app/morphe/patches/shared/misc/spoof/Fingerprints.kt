@@ -8,6 +8,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.spoof
@@ -138,8 +139,10 @@ internal val CreateStreamingDataFingerprintMatch7 = CreateStreamingDataFingerpri
     then(within = 6) { opcode(Opcode.IGET_OBJECT) }
 }
 
+/**
+ * Returns a long, or 21.49+ an object.
+ */
 internal fun abrStateDataFingerprint(playerConfigClass: String) = method("abrStateDataFingerprint") {
-    returns("J")
     accesses { type(playerConfigClass) }
     accesses { owner(playerConfigClass) }
     strings("/videoplayback", "AbrStateDataSpec: Unexpected http body.")

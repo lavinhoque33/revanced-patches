@@ -8,6 +8,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.shorts.components
@@ -26,6 +27,8 @@ import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.methods
+import app.reseam.patch.point
+import app.reseam.patch.reserveLocal
 
 private const val FRAME_LAYOUT = "Landroid/widget/FrameLayout;"
 
@@ -95,8 +98,14 @@ internal fun PatchRuntime.hookShortsClearScreenButton(): Boolean {
         "revanced_shorts_clear_screen_button_icon.xml",
     )
 
-    // The page is complete when its constructor returns. The parameter of the writer is the clear mode state.
-    overlayBuilder.after { ShortsClearScreenButton.install(thisObject.cast(FRAME_LAYOUT)) }
+    // The page is complete when its constructor returns. The constructor of 21.49+ reuses the register of the
+    // receiver for other values, so the page is kept in a register of its own once the superclass initialized it.
+    val page = overlayBuilder.reserveLocal("Shorts overlay page", FRAME_LAYOUT)
+    overlayBuilder.point { invokeDirect { owner(FRAME_LAYOUT); name("<init>") } }.after {
+        local(page).assign(thisObject.cast(FRAME_LAYOUT))
+    }
+    overlayBuilder.after { ShortsClearScreenButton.install(local(page)) }
+    // The parameter of the writer is the clear mode state.
     clearModeKeyWriter.before { ShortsClearScreenButton.onClearModeChanged(param(0)) }
 
     return true

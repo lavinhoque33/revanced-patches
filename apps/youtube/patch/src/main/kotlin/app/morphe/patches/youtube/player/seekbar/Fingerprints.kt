@@ -7,6 +7,7 @@
  *
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.seekbar
@@ -26,6 +27,7 @@ import app.morphe.patches.youtube.utils.resourceid.reelTimeBarPlayedColor
 import app.morphe.patches.youtube.utils.resourceid.ytStaticBrandRed
 import app.morphe.patches.youtube.utils.resourceid.ytTextSecondary
 import app.morphe.patches.youtube.utils.resourceid.ytYoutubeMagenta
+import app.reseam.patch.MethodTarget
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Method
@@ -35,12 +37,15 @@ import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.literal
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
+import app.reseam.patch.dex.parameterTypes
+import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
 import app.reseam.patch.points
+import app.reseam.patch.types.MethodRef
 
 internal val ShortsSeekbarColorFingerprint = method("ShortsSeekbarColorFingerprint") {
     returns("V")
@@ -529,8 +534,19 @@ internal val SeekbarBigBoardsUpdateLegacyFingerprint = method("SeekbarBigBoardsU
 /**
  * Where the full screen seek preview handles a scrub start (1), move (2) or end (3, 4).
  * A scrub start shows the preview, then seeks it, and that is the last call of the seek method.
+ * 21.49+
  */
 internal val SeekbarBigBoardsScrubFingerprint = method("SeekbarBigBoardsScrubFingerprint") {
+    inClass(seekbarBigBoardsScaleTypeClass)
+    returns("V")
+    paramsLike("I", "L", "J")
+    custom { instructions.any { it.opcode == Opcode.INVOKE_DIRECT && it.methodRef?.isOwnSeek(owner, "L") == true } }
+}
+
+/**
+ * [SeekbarBigBoardsScrubFingerprint] for 21.48 and older.
+ */
+internal val SeekbarBigBoardsScrubLegacyFingerprint = method("SeekbarBigBoardsScrubLegacyFingerprint") {
     inClass(seekbarBigBoardsScaleTypeClass)
     returns("V")
     params("I", "J")
@@ -538,8 +554,41 @@ internal val SeekbarBigBoardsScrubFingerprint = method("SeekbarBigBoardsScrubFin
     calls { owner(SeekbarBigBoardsScaleTypeFingerprint.owner); params("J"); returns("V") }
 }
 
-internal val SeekbarBigBoardsScrubFingerprintMatch0 = SeekbarBigBoardsScrubFingerprint.point {
-    invoke(Opcode.INVOKE_DIRECT) { owner(SeekbarBigBoardsScrubFingerprint.owner); params("J"); returns("V") }
+/** A seek of the preview of [owner], with a long position after the parameters starting with [leading]. */
+private fun MethodRef.isOwnSeek(owner: String, vararg leading: String) =
+    definingClass == owner && returnType == "V" && parameterTypes.size == leading.size + 1 &&
+        parameterTypes.last() == "J" && leading.indices.all { parameterTypes[it].startsWith(leading[it]) }
+
+/** The seek of the preview in [scrub], which the legacy scrub calls with the position only. */
+internal fun seekOfBigBoardsScrub(scrub: MethodTarget, legacy: Boolean): MethodRef {
+    val leading = if (legacy) emptyArray<String>() else arrayOf("L")
+
+    return scrub.method.instructions.mapNotNull { instruction ->
+        instruction.methodRef?.takeIf {
+            instruction.opcode == Opcode.INVOKE_DIRECT && it.isOwnSeek(scrub.owner, *leading)
+        }
+    }.distinct().single()
+}
+
+/**
+ * 21.49+ sets the time of the Shorts scrub preview in the shared preview controller, which gives the preview view
+ * with a method of its own: `setTime(timeline, ms) { view = getView(); view.timeText.setText(format(position(ms))) }`.
+ * The points end at the text view read after the move of the preview view.
+ */
+internal val ShortsScrubbedPreviewTimeModernFingerprint = methods("ShortsScrubbedPreviewTimeModernFingerprint") {
+    exactFlags(AccessFlags.PRIVATE or AccessFlags.FINAL)
+    returns("V")
+    paramsLike("L", "J")
+}.points {
+    invoke { params() }
+    where { methodRef?.returnType?.startsWith("L") == true }
+    then { opcode(Opcode.MOVE_RESULT_OBJECT) }
+    then { invoke { params("J"); returns("J") } }
+    then { opcode(Opcode.MOVE_RESULT_WIDE) }
+    then {
+        opcode(Opcode.IGET_OBJECT)
+        field { type("Landroid/widget/TextView;") }
+    }
 }
 
 internal val ShortsDisableSeekbarThumbnailsFeatureFlagFingerprint = methods("ShortsDisableSeekbarThumbnailsFeatureFlagFingerprint") {

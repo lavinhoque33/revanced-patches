@@ -27,6 +27,10 @@
     <string name="custom_branding_app_icon">App icon</string>
     <string name="custom_branding_app_icon_afn_blue" translatable="false">AFN Blue</string>
     <string name="custom_branding_app_icon_afn_red" translatable="false">AFN Red</string>
+    <string name="custom_branding_app_icon_classic">Classic</string>
+    <string name="custom_branding_app_icon_fur">Fur</string>
+    <string name="custom_branding_app_icon_retro_tv">Retro TV</string>
+    <string name="custom_branding_app_icon_watercolor">Watercolor</string>
     <string name="custom_branding_app_icon_custom">Custom</string>
     <string name="custom_branding_app_icon_description">Icon used by Android and selected by default in the app. Choose custom to use the Custom icon folder, or enter a resource folder path. Mounted (root) installs require patching again to change the launcher icon</string>
     <string name="custom_branding_app_icon_mmt" translatable="false">MMT</string>

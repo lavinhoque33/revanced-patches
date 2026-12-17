@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-03.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.patches.youtube.utils.playservice
 
@@ -212,6 +213,12 @@ var is_21_45_or_greater : Boolean by Delegates.notNull()
     private set
 var is_21_46_or_greater : Boolean by Delegates.notNull()
     private set
+var is_21_47_or_greater : Boolean by Delegates.notNull()
+    private set
+var is_21_48_or_greater : Boolean by Delegates.notNull()
+    private set
+var is_21_49_or_greater : Boolean by Delegates.notNull()
+    private set
 
 val versionCheckPatch = patch {
     execute {
@@ -325,5 +332,8 @@ val versionCheckPatch = patch {
         is_21_43_or_greater = isEqualsOrGreaterThan("21.43.00")
         is_21_45_or_greater = isEqualsOrGreaterThan("21.45.00")
         is_21_46_or_greater = isEqualsOrGreaterThan("21.46.00")
+        is_21_47_or_greater = isEqualsOrGreaterThan("21.47.00")
+        is_21_48_or_greater = isEqualsOrGreaterThan("21.48.00")
+        is_21_49_or_greater = isEqualsOrGreaterThan("21.49.00")
     }
 }

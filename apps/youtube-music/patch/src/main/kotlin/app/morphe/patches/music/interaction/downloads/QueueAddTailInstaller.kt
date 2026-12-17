@@ -120,6 +120,7 @@ internal fun PatchRuntime.prepareQueueAddTail(): QueueAddTailPlan {
             isContinuationArm(checkNotNull(point.instruction.methodRef).parameterTypes.last())
     }
     val saveRef = checkNotNull(save.instruction.methodRef)
+    val routeRadio = prepareAutomaticRadioLane(page, save, append, saveRef.parameterTypes.last())
     val arm = save.captureArgumentAs("tailPageModel", 0, model.descriptor)
         .captureArgumentAs("tailPageArm", 2, saveRef.parameterTypes.last())
     val appended = append.captureArgumentAs("tailPageLane", 1, "I").captureArgumentAs("tailPageIndex", 2, "I")
@@ -151,11 +152,14 @@ internal fun PatchRuntime.prepareQueueAddTail(): QueueAddTailPlan {
         shuffleTarget.before { QueueAddTail.shuffleBegin(thisObject) }
         shuffleReturn.before { QueueAddTail.shuffleEnd(thisObject) }
         val pageModel = page.reserveLocal("rvxTailPageModel", model.descriptor)
+        val pageArm = page.reserveLocal("rvxTailPageArm", saveRef.parameterTypes.last())
         arm.before {
             val owner = capture("tailPageModel")
             local(pageModel).assign(owner)
+            local(pageArm).assign(capture("tailPageArm"))
             QueueAddTail.pageArm(owner, capture("tailPageArm"))
         }
+        routeRadio?.invoke(pageModel, pageArm)
         appended.after {
             QueueAddTail.pageAppended(local(pageModel), capture("tailPageLane"),
                 capture("tailPageIndex"), capture("tailPageRows"))

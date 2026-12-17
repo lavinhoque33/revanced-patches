@@ -31,7 +31,6 @@ import app.reseam.patch.klass
 import app.reseam.patch.points
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.types.FieldRef
-import app.reseam.patch.types.Instruction
 import app.reseam.patch.types.MethodRef
 import app.reseam.patch.types.NewField
 import app.reseam.patch.types.NewMethod
@@ -113,6 +112,11 @@ internal fun PatchRuntime.prepareSavedShuffle(watch: SavedWatchAbi, id: MethodRe
     val panelId = klass(panelType).watchField("i", DOWNLOAD_STRING)
     val marker = FieldRef(watch.reply, "rvxShuffleStart", "Z")
     val token = FieldRef(watch.reply, "rvxShuffleContinuation", DOWNLOAD_OBJECT)
+    val panelExtractor = checkNotNull(apply.method.instructions[panelRead.index - 1].methodRef)
+    val boundary = prepareStreamShuffleBoundary(ShuffleBoundarySite(
+        queue, base, apply, stock.takeIf { modern }, shuffle, baseline, cursorMethod, sizeMethod, row,
+        panelExtractor, panelId, watch.proto,
+    ))
     return SavedShuffle(marker, token) {
         val retain = if (modern) {
             val method = stock.method
@@ -238,6 +242,10 @@ internal fun PatchRuntime.prepareSavedShuffle(watch: SavedWatchAbi, id: MethodRe
         commit.after {
             val response = local(shuffleReply)
             val owner = local(shuffleOwner)
+            // A replay continuation keeps its source; only an accepted new panel owns the native queue.
+            if (boundary != null && !modern) whenNull(response.field(token)) {
+                boundary.recordCommit(this, owner, local(activePanel))
+            }
             whenTrue(response.field(marker)) {
                 val panelPlaylist = local(activePanel).field(panelId)
                 whenNotNull(panelPlaylist) {
@@ -292,20 +300,7 @@ internal fun PatchRuntime.prepareSavedShuffle(watch: SavedWatchAbi, id: MethodRe
             }
         }
         OfflineReplayHooks.localPlaylistShuffleSupported.target.alwaysReturn(true)
+        // After the retained clone exists, so the replay continuation never records a source.
+        boundary?.install?.invoke()
     }
-}
-
-private fun branchTarget(code: List<Instruction>, source: Int): Int {
-    val offset = when (val instruction = code[source]) {
-        is Instruction.Branch -> instruction.field0.offset
-        is Instruction.Branch2 -> instruction.field0.offset
-        is Instruction.Branch0 -> instruction.field0.offset
-        else -> error("Music: expected a stock branch at $source")
-    }
-    var remaining = offset
-    for (index in source until code.size) {
-        if (remaining == 0) return index
-        remaining -= code[index].musicCodeUnits()
-    }
-    error("Music: no stock branch destination at $source + $offset")
 }

@@ -427,7 +427,7 @@ private fun PatchRuntime.skipSubscriptionsRail(reason: String) =
     log.warn("Subscriptions rail: $reason The rail keeps the stock width.")
 
 /** The icon of the toolbar toggle of the watched videos filter. */
-private val unwatchedVideosResourcesPatch = patch {
+internal val unwatchedVideosResourcesPatch = patch {
     execute {
         resources.copyResources("unwatchedvideos", "drawable", "morphe_unwatched_videos_button.xml")
     }

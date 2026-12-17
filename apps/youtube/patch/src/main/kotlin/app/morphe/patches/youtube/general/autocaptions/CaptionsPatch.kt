@@ -1,3 +1,7 @@
+/*
+ * Modified by lavin33, 2026-12-04.
+ */
+
 package app.morphe.patches.youtube.general.autocaptions
 
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
@@ -7,7 +11,7 @@ import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.reseam.patch.patch
 
-private val rows = SettingsRows()
+internal val captionRows = SettingsRows()
 
 @Suppress("unused")
 val captionsPatch = patch(CAPTIONS.title) {
@@ -21,13 +25,14 @@ val captionsPatch = patch(CAPTIONS.title) {
         captionWindowMeasurePatch,
         stableCaptionBlocksPatch,
         captionViewportPatch,
+        captionTimingOffsetPatch,
     )
     compatibleWith(COMPATIBILITY_YOUTUBE)
 
-    settings(youtubeSettings) { rows.sections() }
+    settings(youtubeSettings) { captionRows.sections() }
 
     execute {
-        rows.addPreference(arrayOf("PREFERENCE_SCREEN: PLAYER", "SETTINGS: BILINGUAL_CAPTIONS"))
+        captionRows.addPreference(arrayOf("PREFERENCE_SCREEN: PLAYER", "SETTINGS: BILINGUAL_CAPTIONS"))
         CAPTIONS.markIncluded()
     }
 }

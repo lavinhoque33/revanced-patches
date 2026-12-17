@@ -628,6 +628,12 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.captionsScreen, YouTubeSettingsStrings.sectionMorpheCaptionsScreenTitle, CoreSettings.secondaryCaptionLanguageDialog, CoreSettings.captionScale, CoreSettings.stableCaptionBlocks),
         stored(CoreSettings.secondaryCaptionLanguage),
     )
+    val CAPTION_TIMING_OFFSET: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.captionsScreen, YouTubeSettingsStrings.sectionMorpheCaptionsScreenTitle, CoreSettings.captionTimingOffset),
+    )
+    val CAPTION_TIMING_APPLY_ALL: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.captionsScreen, YouTubeSettingsStrings.sectionMorpheCaptionsScreenTitle, CoreSettings.captionTimingApplyAll),
+    )
     val PLAYER_COMPONENTS: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.channelBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenChannelBarTitle, PlayerChannelBarSettings.hideJoinButton, PlayerChannelBarSettings.hideStartTrialButton, FeedChannelPageSettings.hideGetPremiumButton),
         section(YouTubeSettingsPages.player, YouTubeSettingsStrings.sectionRevancedPreferenceScreenPlayerTitle, PlayerSettings.customPlayerOverlayOpacity, PlayerSettings.disableAutoSwitchMixPlaylists, PlayerSettings.disableChapterSkipDoubleTap, PlayerSettings.disableAutoPlayerPopupPanels, PlayerSettings.disableSpeedOverlay, PlayerSettings.speedOverlayValue, PlayerSettings.hideChannelWatermark, PlayerSettings.hideCrowdfundingBox, PlayerSettings.hideDoubleTapOverlayFilter, PlayerSettings.hideEndScreenCards, PlayerSettings.hideEndScreenSuggestedVideo, PlayerSettings.skipAutoplayCountdown, PlayerSettings.hideFilmstripOverlay, PlayerSettings.hideInfoCards, PlayerSettings.hideInfoPanel, PlayerSettings.hideMedicalPanel, PlayerSettings.hideRelatedVideos, PlayerSettings.hideSeekMessage, PlayerSettings.hideSeekUndoMessage, PlayerSettings.hideSuggestedAction, PlayerSettings.hideTimedReactions, PlayerSettings.hideZoomOverlay, PlayerSettings.sanitizeVideoSubtitle),
@@ -1091,6 +1097,8 @@ object YouTubeSettingsLayout {
         "SETTINGS: HIDE_ACTION_BUTTONS" to HIDE_ACTION_BUTTONS,
         "SETTINGS: AMBIENT_MODE_CONTROLS" to AMBIENT_MODE_CONTROLS,
         "SETTINGS: BILINGUAL_CAPTIONS" to BILINGUAL_CAPTIONS,
+        "SETTINGS: CAPTION_TIMING_OFFSET" to CAPTION_TIMING_OFFSET,
+        "SETTINGS: CAPTION_TIMING_APPLY_ALL" to CAPTION_TIMING_APPLY_ALL,
         "SETTINGS: PLAYER_COMPONENTS" to PLAYER_COMPONENTS,
         "SETTINGS: HIDE_COMMENTS_COMPONENTS" to HIDE_COMMENTS_COMPONENTS,
         "SETTINGS: PICTURE_IN_PICTURE_FLYOUT_BUTTON" to PICTURE_IN_PICTURE_FLYOUT_BUTTON,

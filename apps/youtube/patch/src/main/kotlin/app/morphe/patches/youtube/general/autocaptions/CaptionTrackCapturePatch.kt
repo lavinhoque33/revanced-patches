@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4213
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.autocaptions
@@ -10,6 +11,9 @@ package app.morphe.patches.youtube.general.autocaptions
 import app.morphe.extension.youtube.patches.bindings.CaptionTracks
 import app.morphe.patches.youtube.utils.playservice.is_21_15_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.morphe.patches.youtube.video.information.SeekFingerprint
+import app.morphe.patches.youtube.video.information.videoInformationPatch
+import app.morphe.patches.youtube.video.information.videoTimeHook
 import app.morphe.patches.youtube.video.videoid.hookVideoId
 import app.morphe.patches.youtube.video.videoid.videoIdPatch
 import app.reseam.patch.addMethod
@@ -27,7 +31,7 @@ import app.reseam.patch.replace
  * Uses the native loader to also load the uploaded tracks of the output languages.
  */
 internal val captionTrackCapturePatch = patch {
-    dependsOn(versionCheckPatch, translatedCaptionPensPatch, videoIdPatch)
+    dependsOn(versionCheckPatch, translatedCaptionPensPatch, videoIdPatch, videoInformationPatch)
 
     execute {
         // The track handler has the methods that are hooked since 21.15.
@@ -73,6 +77,11 @@ internal val captionTrackCapturePatch = patch {
             }
         }
 
+        // Synthetic updates call the clone, so they cannot masquerade as native playback positions.
+        val resample = CaptionTrackHandlerTimeFingerprint.method.clone("patch_resampleCaption")
+        val resampleTarget = methodTarget("patch_resampleCaption") { resample }
+        CaptionTrackHandlerTimeFingerprint.before { CaptionTracks.onNativeCaptionTime(thisObject, param(0)) }
+
         captionTrackHandlerClass.apply {
             classDef.addInterface(CaptionTracks.CaptionTrackHandlerInterface.descriptor)
 
@@ -94,7 +103,7 @@ internal val captionTrackCapturePatch = patch {
             }
 
             addMethod("patch_updateCaption", "(JF)V") {
-                thisObject.call(CaptionTrackHandlerTimeFingerprint, param(0), param(1))
+                thisObject.call(resampleTarget, param(0), param(1))
                 returnVoid()
             }
         }
@@ -116,6 +125,14 @@ internal val captionTrackCapturePatch = patch {
             returnVoid()
         }
 
+        // The local seek entry of the player since YouTube 21.04. Takes the seek time first.
+        if (SeekFingerprint.parameterTypes.firstOrNull() != "J") {
+            log.warn("Stable caption blocks could not find the native seek hook.")
+        } else {
+            SeekFingerprint.before { CaptionTracks.onCaptionSeekRequested(thisObject, param(0)) }
+        }
+
         hookVideoId(CaptionTracks.onVideoId)
+        videoTimeHook(CaptionTracks.refreshCaptionBoundary)
     }
 }

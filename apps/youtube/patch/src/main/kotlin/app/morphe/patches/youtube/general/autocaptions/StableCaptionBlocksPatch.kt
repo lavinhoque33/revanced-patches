@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/4149
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.autocaptions
@@ -11,7 +12,6 @@ import app.morphe.extension.youtube.patches.bindings.CaptionMenu
 import app.morphe.extension.youtube.patches.bindings.DualCaptionOverlay
 import app.morphe.extension.youtube.patches.bindings.StableCaptionBlocks
 import app.morphe.patches.shared.addInMorpheOrder
-import app.morphe.patches.shared.beforeReturnsFallenInto
 import app.morphe.patches.shared.litho.node.hookTreeNodeResult
 import app.morphe.patches.shared.morpheOrderPatch
 import app.morphe.patches.youtube.general.downloads.ModernFeedBottomSheetFlyoutFingerprint
@@ -182,10 +182,10 @@ internal val stableCaptionBlocksPatch = patch {
 
         CaptionWindowMeasureFingerprint.before { StableCaptionBlocks.prepare(thisObject, param(0)) }
 
-        // Bilingual captions reserve their height after the native measurement.
+        // Caption overlays reserve their height even when the native method branches to its return.
         CaptionWindowMeasureFingerprint.after { DualCaptionOverlay.afterMeasure(thisObject) }
 
-        CaptionWindowLayoutFingerprint.beforeReturnsFallenInto { DualCaptionOverlay.afterLayout(thisObject) }
+        CaptionWindowLayoutFingerprint.after { DualCaptionOverlay.afterLayout(thisObject) }
 
         // Player subclasses can recreate the cue placement.
         getCaptionOverlayPresenterFingerprint(cueType).before {

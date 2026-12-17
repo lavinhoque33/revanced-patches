@@ -99,6 +99,7 @@ public final class RowAvailability {
             case "morphe_spoof_video_streams_av1" -> YouTubeSharedSettings.spoofVideoStreams.getValue() && Set.of(ClientType.ANDROID_VR_DASH, ClientType.ANDROID_VR_SABR, ClientType.ANDROID_VR_EXPERIMENTAL, ClientType.VISIONOS_1_02, ClientType.VISIONOS_1_06).contains(SettingValues.enumValue(LiveChatTranslationSettings.spoofVideoStreamsClientType, ClientType.class));
             case "morphe_spoof_video_streams_player_js_variant" -> SpoofVideoStreamsPatch.isJavaScriptVariantAvailable();
             case "morphe_stable_caption_blocks" -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+            case "morphe_caption_timing_apply_all" -> SettingValues.intValue(CoreSettings.captionTimingOffset) != 0;
             case "morphe_theme_color_change_foreground" -> !GeneralSettings.darkTheme.getValue().equals(GeneralSettings.darkTheme.getDefault()) || !GeneralSettings.lightTheme.getValue().equals(GeneralSettings.lightTheme.getDefault());
             case "morphe_volume_boost" -> anyZone(a -> a == SwipeZoneAction.VOLUME, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone, SwipeControlsSettings.swipeShortsTopZone, SwipeControlsSettings.swipeShortsBottomZone);
             case "morphe_vot_mymemory_email" -> TranscriptTranslator.TRANSLATION_SERVICE_MY_MEMORY.equals(VoiceOverTranslationGoogleSettings.googleVotTranslationService.getValue());

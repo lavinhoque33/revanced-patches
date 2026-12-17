@@ -442,12 +442,8 @@
     <string name="enable_watch_next_processing_delay_summary_on">"已启用观看下一个处理延迟。"</string>
     <string name="enable_wide_search_bar">宽搜索栏</string>
     <string name="enable_wide_search_bar_in_you_tab">在你的选项卡中启用宽搜索栏</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"宽搜索栏已在“你”标签页中启用。
-
-要访问设置，请通过以下路径：
-“你”标签页 → 查看频道 → 菜单 → 设置"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"“You”标签中的宽搜索栏已禁用。"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"宽搜索栏已在“你”标签页中启用。\n\n要访问设置，请通过以下路径：\n“你”标签页 → 查看频道 → 菜单 → 设置"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"宽搜索栏已在“你”标签页中启用。"</string>
     <string name="enable_wide_search_bar_summary">宽搜索栏已启用</string>
     <string name="enable_wide_search_bar_summary_off">"宽搜索栏已禁用"</string>
     <string name="enable_wide_search_bar_summary_on">"宽搜索栏已启用"</string>
@@ -2134,7 +2130,6 @@ AI生成的回复可能包含不准确的信息。
     <string name="revanced_disable_layout_updates_user_dialog_message">"应用布局将还原为首次安装时使用的布局。\n\n某些服务器端布局可能无法还原。\n\n更改包括：\n• 全屏视频推荐可能会失效\n• 播放器弹出菜单中的组件（或相关设置）可能无法工作\n• 视频描述中的音乐部分可能无法工作\n• 播放器弹出菜单项无法隐藏\n• 滚动数字不再有动画效果\n• 库选项卡上可能不会出现账户切换按钮"</string>
     <string name="revanced_dismiss_player_not_available_toast">"视频 ID 不可用。请手动重新加载视频"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"此设置强制在播放器用户界面加载之前延迟。\n\n可用于测试主线程上的某些内容。"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"启用此设置将禁用“你”标签页中的设置按钮。\n\n在这种情况下，你可能需要通过以下路径访问设置：\n“你”标签页 → 查看频道 → 菜单 → 设置"</string>
     <string name="revanced_external_downloader_empty_warning">"包名不能为空"</string>
     <string name="revanced_external_downloader_not_found_title">"应用未安装"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> 未安装。请安装它"</string>

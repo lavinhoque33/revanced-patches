@@ -41,6 +41,13 @@
 * **Experimental compatibility:** Reseam lists YouTube 21.45.90 and YouTube Music 9.45.51 without a force flag.
   Reseam 1.6 cannot label individual versions as experimental in Manager.
 * **YouTube – 21.49.128:** Adds support for YouTube 21.49.128.
+* **YouTube – Wide search bar:** New **Glass wide search bar** option in **RVX → General → Toolbar** lets the header
+  colour show through the search pill. With **Enable wide search bar in You tab**, the You tab now keeps its own
+  account and settings buttons next to the wide search pill, so RVX settings stay one tap away.
+* **YouTube – Classic channel header:** Turn on **Classic channel header** in **RVX → Feed** to show a smaller, bold
+  channel name with the subscriber and video counts below the handle. Requires YouTube 21.49 or newer.
+* **YouTube – Force system font:** On YouTube 21.45 and newer, headings keep their bold weight with the system font,
+  and formatted text shows the system font right away instead of switching after YouTube's font loads.
 * **YouTube – Shorts ambient mode:** When enabled, the glow now reaches the visible status and navigation bars,
   including behind the system gesture handle and around the **Glass** navigation capsule. The video and bar icons
   stay unobscured.

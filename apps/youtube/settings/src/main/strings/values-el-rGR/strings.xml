@@ -444,12 +444,8 @@
     <string name="enable_watch_next_processing_delay_summary_on">"Η καθυστέρηση επεξεργασίας επόμενης παρακολούθησης είναι ενεργοποιημένη"</string>
     <string name="enable_wide_search_bar">Ευρεία γραμμή αναζήτησης</string>
     <string name="enable_wide_search_bar_in_you_tab">Ευρεία γραμμή αναζήτησης στην καρτέλα «Εσείς»</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"Η ευρεία γραμμή αναζήτησης είναι ενεργοποιημένη στην καρτέλα «Εσείς»
-
-Για πρόσβαση στις ρυθμίσεις, ακολουθήστε την εξής διαδρομή:
-Καρτέλα «Εσείς» → Προβολή καναλιού → Μενού → Ρυθμίσεις"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"Η ευρεία γραμμή αναζήτησης είναι απενεργοποιημένη στην καρτέλα «Εσείς»"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Η ευρεία γραμμή αναζήτησης είναι ενεργοποιημένη στην καρτέλα «Εσείς»\n\nΓια πρόσβαση στις ρυθμίσεις, ακολουθήστε την εξής διαδρομή:\nΚαρτέλα «Εσείς» → Προβολή καναλιού → Μενού → Ρυθμίσεις"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Η ευρεία γραμμή αναζήτησης είναι ενεργοποιημένη στην καρτέλα «Εσείς»"</string>
     <string name="enable_wide_search_bar_summary">Η ευρεία γραμμή αναζήτησης είναι ενεργοποιημένη</string>
     <string name="enable_wide_search_bar_summary_off">"Η ευρεία γραμμή αναζήτησης είναι απενεργοποιημένη"</string>
     <string name="enable_wide_search_bar_summary_on">"Η ευρεία γραμμή αναζήτησης είναι ενεργοποιημένη"</string>
@@ -2140,7 +2136,6 @@
     <string name="revanced_disable_layout_updates_user_dialog_message">"Η διάταξη της εφαρμογής επαναφέρειται στη διάταξη που χρησιμοποιήθηκε κατά την πρώτη εγκατάσταση\n\nΟρισμένες διατάξεις πλευράς διακομιστή ενδέχεται να μην επαναφερθούν\n\nΟι αλλαγές περιλαμβάνουν:\n• Οι προτάσεις βίντεο σε πλήρη οθόνη ενδέχεται να μην λειτουργούν σωστά\n• Τα συστατικά στο αναδυόμενο μενού του παίκτη (ή σχετικές ρυθμίσεις) ενδέχεται να μην λειτουργούν\n• Η ενότητα μουσικής στην περιγραφή του βίντεο ενδέχεται να μην λειτουργεί\n• Τα στοιχεία του αναδυόμενου μενού του παίκτη δεν μπορούν να κρυφτούν\n• Οι αριθμοί που κυλούν δεν είναι κινηματογραφημένοι\n• Το κουμπί εναλλαγής λογαριασμού ενδέχεται να μην εμφανίζεται στην καρτέλα Βιβλιοθήκη"</string>
     <string name="revanced_dismiss_player_not_available_toast">"Το ID του βίντεο δεν είναι διαθέσιμο. Παρακαλώ ανανεώστε το βίντεο χειροκίνητα"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Αυτή η ρύθμιση εξαναγκάζει μια καθυστέρηση πριν τη φόρτωση της διεπαφής του προγράμματος αναπαραγωγής\n\nΑυτό μπορεί να χρησιμοποιηθεί όταν δοκιμάζεται κάτι στο MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Η ενεργοποίηση αυτής της λειτουργίας θα απενεργοποιήσει το κουμπί ρυθμίσεων στην καρτέλα «Εσείς»\n\nΣε αυτή την περίπτωση, για πρόσβαση στις ρυθμίσεις χρησιμοποιήστε την εξής διαδρομή:\nΚαρτέλα «Εσείς» → Προβολή καναλιού → Μενού → Ρυθμίσεις"</string>
     <string name="revanced_external_downloader_empty_warning">"Το όνομα πακέτου δεν μπορεί να είναι κενό"</string>
     <string name="revanced_external_downloader_not_found_title">"Η εφαρμογή δεν είναι εγκατεστημένη"</string>
     <string name="revanced_external_downloader_not_installed_warning">"Το <xliff:g id="arg1">%1$s</xliff:g> δεν είναι εγκατεστημένο. Παρακαλώ εγκαταστήστε το"</string>

@@ -372,6 +372,8 @@
     <string name="feed_card_layout_description">Adds an option to show or hide the card layout of feed videos, which YouTube sends as an A/B test.</string>
     <string name="home_feed_channel_names">Home feed channel names</string>
     <string name="home_feed_channel_names_description">Adds an option to show channel display names instead of handles below video titles in the Home feed.</string>
+    <string name="classic_channel_header">Classic channel header</string>
+    <string name="classic_channel_header_description">Adds an option to show subscribers and videos below the channel handle, with a smaller, bold channel name.</string>
     <string name="feed_view_count">Feed view count</string>
     <string name="feed_view_count_description">Adds options to hide view counts or upload dates below feed videos and show view counts on thumbnails.</string>
     <string name="glass_thumbnail_badges">Glass thumbnail badges</string>

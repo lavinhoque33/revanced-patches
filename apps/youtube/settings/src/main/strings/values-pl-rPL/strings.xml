@@ -472,13 +472,8 @@ Ograniczenia:
     <string name="enable_watch_next_processing_delay_summary_on">"Włączone"</string>
     <string name="enable_wide_search_bar">Szeroki pasek wyszukiwania</string>
     <string name="enable_wide_search_bar_in_you_tab">Szeroki pasek wyszukiwania w zakładce Ty</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"Włączony
-
-By dostać się do ustawień, użyj następującej ścieżki:
-Zakładka Ty → Zobacz kanał → Menu → Ustawienia
-"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"Wyłączony"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Włączony\n\nBy dostać się do ustawień, użyj następującej ścieżki:\nZakładka Ty → Zobacz kanał → Menu → Ustawienia\n"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Włączony"</string>
     <string name="enable_wide_search_bar_summary">Włączony</string>
     <string name="enable_wide_search_bar_summary_off">"Wyłączony"</string>
     <string name="enable_wide_search_bar_summary_on">"Włączony"</string>
@@ -2302,7 +2297,6 @@ Informacje:
     <string name="revanced_disable_layout_updates_user_dialog_message">"Układ aplikacji zostanie przywrócony do wersji z momentu pierwszej instalacji\n\n​Niektóre elementy układu po stronie serwera mogą nie zostać przywrócone\n\nZmiany obejmują:\n• Sugestie filmów na pełnym ekranie mogą nie działać prawidłowo\n• Elementy w menu odtwarzacza (lub powiązane ustawienia) mogą nie działać\n• Sekcja muzyki w opisie filmu może nie działać\n• Nie można ukryć pozycji w menu odtwarzacza\n• Liczniki nie są animowane\n• Przycisk przełączania konta może nie wyświetlać się w zakładce Biblioteka"</string>
     <string name="revanced_dismiss_player_not_available_toast">"Film jest niedostępny. Otwórz film ponownie ręcznie"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Ustawienie wymusza opóźnienie zanim interfejs odtwarzacza się załaduje\n\nMoże być używane podczas testowania czegokolwiek na głównym wątku (MainThread)"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Włączenie tego ustawienia ukryje przycisk ustawień w zakładce Ty\n\nW takim razie, by dostać się do ustawień, użyj następującej ścieżki:\nZakładka Ty → Zobacz kanał → Menu → Ustawienia"</string>
     <string name="revanced_external_downloader_empty_warning">"Nazwa pakietu nie może być pusta"</string>
     <string name="revanced_external_downloader_not_found_title">"Aplikacja nie jest zainstalowana"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> nie jest zainstalowany. Zainstaluj go"</string>

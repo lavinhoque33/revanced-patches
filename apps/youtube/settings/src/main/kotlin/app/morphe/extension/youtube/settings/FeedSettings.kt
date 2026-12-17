@@ -310,6 +310,9 @@ object FeedSettings : SettingsGroup(YouTubeSettingsStrings) {
     val homeFeedChannelNames by toggle(default = false, key = "morphe_home_feed_channel_names",
         icon = PreferenceIcons.icon("account_switcher_key"),
     )
+    val classicChannelHeader by toggle(default = false, key = "morphe_classic_channel_header",
+        icon = PreferenceIcons.icon("morphe_classic_channel_header"),
+    )
     val rydFeedLikeCount by toggle(default = false, key = "morphe_ryd_feed_like_count",
         icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
     )

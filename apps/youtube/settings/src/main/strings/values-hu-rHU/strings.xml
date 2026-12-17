@@ -445,12 +445,8 @@ Korlátozások:
     <string name="enable_watch_next_processing_delay_summary_on">"A Következő a lejátszási sorban feldolgozási késleltetése engedélyezett"</string>
     <string name="enable_wide_search_bar">Széles keresősáv engedélyezése</string>
     <string name="enable_wide_search_bar_in_you_tab">Széles kereső sáv engedélyezése a Te lapon</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"A széles keresősáv engedélyezve van a Te lapon
-
-A beállítások eléréséhez használja a következő utat:
-Te lap → Csatorna megtekintése → Menü → Beállítások"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"A széles keresősáv le van tiltva a Te lapon"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"A széles keresősáv engedélyezve van a Te lapon\n\nA beállítások eléréséhez használja a következő utat:\nTe lap → Csatorna megtekintése → Menü → Beállítások"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"A széles keresősáv engedélyezve van a Te lapon"</string>
     <string name="enable_wide_search_bar_summary">A széles keresősáv engedélyezve van</string>
     <string name="enable_wide_search_bar_summary_off">"A széles keresősáv le van tiltva"</string>
     <string name="enable_wide_search_bar_summary_on">"A széles keresősáv engedélyezve van"</string>
@@ -2139,7 +2135,6 @@ Nincs margó a lejátszó tetején és alján"</string>
     <string name="revanced_disable_layout_updates_user_dialog_message">"Az alkalmazás-elrendezés visszatér ahhoz az elrendezéshez, amely a telepítés első pillanatában volt\n\nNéhány szerveroldali elrendezés esetében előfordulhat, hogy a visszaállítás nem történik meg\n\nA változások ezeket tartalmazzák:\n• A teljes képernyős videójavaslatok nem működhetnek\n• A lejátszó felugró menüjének elemei (vagy a kapcsolódó beállítások) nem működhetnek\n• A videóleírások zenei szekciója nem működhet\n• A lejátszó felugró menüjének elemeit nem lehet elrejteni\n• A pörgő számok animációja megszűnik\n• A fiókváltó gomb nem jelenhet meg a Könyvtár lapon"</string>
     <string name="revanced_dismiss_player_not_available_toast">"A videóazonosító nem érhető el. Kérjük, töltse újra a videót manuálisan"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Ez a beállítás késleltetést kényszerít ki a lejátszó felhasználói felületének betöltése előtt\n\nEz akkor hasznos, ha valamit tesztelni kell a MainThread-en"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"A beállítás engedélyezése letiltja a Beállítások gombot a Te lapon\n\nEbben az esetben előfordulhat, hogy a következő elérési utat kell használnia a beállítások eléréséhez:\nÖn fül → Csatorna megtekintése → Menü → Beállítások"</string>
     <string name="revanced_external_downloader_empty_warning">"A csomagnév nem lehet üres"</string>
     <string name="revanced_external_downloader_not_found_title">"Az alkalmazás nincs telepítve"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> nincs telepítve. Kérjük, telepítse"</string>

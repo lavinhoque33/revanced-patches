@@ -28,6 +28,8 @@ object GeneralToolbarSettings : SettingsGroup(YouTubeSettingsStrings) {
         toggle(default = true, key = "revanced_enable_wide_search_bar_with_header")
     val enableWideSearchBarInYouTab by
         toggle(default = false, key = "revanced_enable_wide_search_bar_in_you_tab")
+    val enableWideSearchBarGlass by
+        toggle(default = false, key = "revanced_enable_wide_search_bar_glass")
     val hideToolbarCastButton by
         toggle(
             default = true,

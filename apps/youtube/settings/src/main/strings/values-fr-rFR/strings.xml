@@ -466,12 +466,8 @@ Limitations :
     <string name="enable_watch_next_processing_delay_summary_on">"Le délai de traitement de visionnage suivant est activé"</string>
     <string name="enable_wide_search_bar">Activer la barre de recherche large</string>
     <string name="enable_wide_search_bar_in_you_tab">Activer la barre de recherche large dans l\'onglet \'Vous\'</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"La barre de recherche large est activée dans l\'onglet \'Vous\'
-
-Pour accéder aux paramètres, vous devez utiliser le chemin suivant :
-Vous → Afficher la chaîne → Menu → Paramètres"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"La barre de recherche large est désactivé dans l\'onglet \'Vous\'"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"La barre de recherche large est activée dans l\'onglet \'Vous\'\n\nPour accéder aux paramètres, vous devez utiliser le chemin suivant :\nVous → Afficher la chaîne → Menu → Paramètres"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"La barre de recherche large est activée dans l\'onglet \'Vous\'"</string>
     <string name="enable_wide_search_bar_summary">La barre de recherche large est activée</string>
     <string name="enable_wide_search_bar_summary_off">"La barre de recherche large est désactivée"</string>
     <string name="enable_wide_search_bar_summary_on">"La barre de recherche large est activée"</string>
@@ -2263,7 +2259,6 @@ Pas de marges en haut et en bas du lecteur"</string>
     <string name="revanced_disable_layout_updates_user_dialog_message">"La mise en page de l\'application revient à la mise en page utilisée lors de sa première installation\n\nCertaines mises en page côté serveur peuvent ne pas revenir à leur état initial\n\nLes changements incluent :\n• Les vidéos suggérées en plein écran peuvent ne pas fonctionner\n• Les composants du menu déroulant du lecteur (ou des paramètres associés) peuvent ne pas fonctionner\n• La section \'Musique\' de la description vidéo peut ne pas fonctionner\n• Les éléments du menu déroulant du lecteur ne peuvent pas être masqués\n• Les statistiques en temps réel ne sont pas animées\n• Le bouton \'Changer de compte\' peut ne pas apparaître dans l\'onglet \'Bibliothèque\'"</string>
     <string name="revanced_dismiss_player_not_available_toast">"L\'identifiant de la vidéo est indisponible. Veuillez rouvrir la vidéo manuellement"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Ce paramètre impose un délai avant le chargement de l\'interface utilisateur du lecteur\n\nCela peut être utilisé pour tester quelque chose sur le MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Activer ce paramètre désactive le bouton \'Paramètres\' dans l\'onglet \'Vous\'\n\nDans ce cas, vous devez utiliser le chemin suivant pour accéder aux paramètres :\nVous → Afficher la chaîne → Menu → Paramètres"</string>
     <string name="revanced_external_downloader_empty_warning">"Le nom du paquet ne peut pas être vide"</string>
     <string name="revanced_external_downloader_not_found_title">"Application non installée"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> n\'est pas installé. Veuillez l\'installer"</string>

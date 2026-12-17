@@ -3,7 +3,8 @@
  * https://github.com/anddea/revanced-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.layout.widesearchbar
@@ -14,7 +15,6 @@ import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YO
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.WIDE_SEARCH_BAR
 import app.morphe.patches.youtube.utils.playservice.is_20_31_or_greater
-import app.morphe.patches.youtube.utils.playservice.is_21_02_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
@@ -47,18 +47,22 @@ val wideSearchBarPatch = patch(WIDE_SEARCH_BAR.title) {
         rows.addPreference(arrayOf("SETTINGS: ENABLE_WIDE_SEARCH_BAR"))
         WIDE_SEARCH_BAR.markIncluded()
 
+        hookToolBarWithImageView(WideSearchBarPatch.setSearchButtonView)
+
+        val version = manifest.versionName
+        if (version in COMPATIBILITY_YOUTUBE.versions) {
+            hookNativeYouToolbar()
+            rows.addPreference(arrayOf("SETTINGS: ENABLE_WIDE_SEARCH_BAR_IN_YOU_TAB"))
+        } else {
+            log.warn("Wide search in You is unavailable on $version: the native toolbar has not been verified.")
+        }
+
         if (!is_20_31_or_greater) {
             applyLegacyWideSearchBar()
             return@execute
         }
 
-        hookToolBarWithImageView(WideSearchBarPatch.setSearchButtonView)
-
         // Newer builds join all image-view branches at a shared return.
         ActionbarRingoViewFingerprint.after { WideSearchBarPatch.initializeWideSearchbar(result) }
-
-        if (is_21_02_or_greater) {
-            applyYouTabWideSearchBar2031()
-        }
     }
 }

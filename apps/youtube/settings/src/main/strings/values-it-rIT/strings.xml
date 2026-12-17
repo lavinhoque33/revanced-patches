@@ -471,13 +471,8 @@ Note:
     <string name="enable_watch_next_processing_delay_summary_on">"Il ritardo di elaborazione del video successivo è attivato"</string>
     <string name="enable_wide_search_bar">Attiva la barra di ricerca estesa</string>
     <string name="enable_wide_search_bar_in_you_tab">Attiva la barra di ricerca estesa nella scheda Tu</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"La barra di ricerca estesa nella scheda Tu è attivato
-
-Segui questi percorsi per accedere alle impostazioni:
-• Scheda Tu → Visualizza canale → 3 punti verticali → Impostazioni
-• Scheda Home → Pulsante Esplora → Tendenze → 3 punti verticali → Impostazioni"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"La barra di ricerca estesa nella scheda Tu è disattivato"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"La barra di ricerca estesa nella scheda Tu è attivato\n\nSegui questi percorsi per accedere alle impostazioni:\n• Scheda Tu → Visualizza canale → 3 punti verticali → Impostazioni\n• Scheda Home → Pulsante Esplora → Tendenze → 3 punti verticali → Impostazioni"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"La barra di ricerca estesa nella scheda Tu è attivato"</string>
     <string name="enable_wide_search_bar_summary">La barra di ricerca estesa è attivata</string>
     <string name="enable_wide_search_bar_summary_off">"La barra di ricerca estesa è disattivata"</string>
     <string name="enable_wide_search_bar_summary_on">"La barra di ricerca estesa è attivata"</string>
@@ -2346,7 +2341,6 @@ I cambiamenti riguarderanno:
 • Il pulsante di cambio account, che potrebbe non apparire nella scheda Libreria"</string>
     <string name="revanced_dismiss_player_not_available_toast">"ID video non disponibile. Ricarica manualmente il video"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Questa impostazione impone un ritardo prima del caricamento dell\'interfaccia utente\nPuò essere usata quando si testa qualcosa sul MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"L\'attivazione di questa impostazione disattiverà il pulsante Impostazioni nella scheda Tu\n\nPerciò segui questi percorsi per accedere alle impostazioni:\n• Scheda Tu → Visualizza canale → 3 punti verticali → Impostazioni\n• Scheda Home → Pulsante Esplora → Tendenze → 3 punti verticali → Impostazioni"</string>
     <string name="revanced_external_downloader_empty_warning">"Il nome del pacchetto non può essere vuoto"</string>
     <string name="revanced_external_downloader_not_found_title">"App non installata"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> non è installato. Si prega di installarlo"</string>

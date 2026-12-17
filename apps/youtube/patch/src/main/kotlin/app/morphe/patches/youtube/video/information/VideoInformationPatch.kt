@@ -500,7 +500,13 @@ val videoInformationPatch = patch {
         VideoInformationActions.overrideShortsPlaybackSpeed.implement {
             val playbackSpeedClass = param(0).cast(shortsPlayerResponseClass.descriptor).field(shortsPlaybackSpeedClassField)
             // For some reason, in YouTube 19.44.39 this value is sometimes null.
-            whenNotNull(playbackSpeedClass) { playbackSpeedClass.invoke(setPlaybackSpeed, param(1)) }
+            whenNotNull(playbackSpeedClass) {
+                playbackSpeedClass.invoke(setPlaybackSpeed, param(1))
+                // The Shorts setter, unlike the regular player's, does not report to the shared speed state,
+                // and the override returns before it can. Without this a Short keeps the speed it loaded with
+                // for everyone who reads it back, such as the speed swipe.
+                VideoInformation.setPlaybackSpeed(param(1))
+            }
             returnVoid()
         }
 

@@ -38,6 +38,7 @@ public final class SliderRanges {
         SeekBarRanges.register(new SeekBarConfig(GeneralNavigationBarSettings.navigationBarGlassWidth, 50, 100, 5, "%"));
         SeekBarRanges.register(new SeekBarConfig(GeneralNavigationBarSettings.navigationBarGlassButtonSpacing, 8, 96, 4, "dp"));
         SeekBarRanges.register(new SeekBarConfig(GeneralNavigationBarSettings.navigationBarGlassBottomSpacing, 0, 96, 2, "dp"));
+        SeekBarRanges.register(new SeekBarConfig(GeneralNavigationBarSettings.navigationBarGlassBottomMargin, 0, 48, 1, "dp"));
         SeekBarRanges.register(new SeekBarConfig(GeneralNavigationBarSettings.navigationBarGlassOpacity, 0, 100, 1, "%"));
         SeekBarRanges.register(new SeekBarConfig(PlayerAmbientModeSettings.enhancedAmbientModeStrength, 10, 100, 5, "%"));
         SeekBarRanges.register(new SeekBarConfig(PlayerAmbientModeSettings.enhancedAmbientModeSmoothing, 0, 30, 1, "s", 10));

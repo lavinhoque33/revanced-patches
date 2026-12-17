@@ -1,5 +1,6 @@
 /*
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/4424
  *
@@ -17,6 +18,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Picture;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -31,6 +33,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -39,6 +42,7 @@ import java.util.List;
 import app.morphe.extension.shared.settings.preference.SeekBarSize;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.Dim;
+import app.morphe.extension.shared.ui.glass.GlassCapsuleDrawable;
 import app.morphe.extension.shared.ui.glass.GlassCapsuleGeometry;
 import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
 import app.morphe.extension.youtube.settings.GeneralNavigationBarSettings;
@@ -47,7 +51,7 @@ import app.reseam.runtime.Export;
 
 /**
  * Sets the height, the width, the button spacing and the bottom spacing of the glass navigation bar,
- * with a preview of the bar that follows the sliders.
+ * with a preview of the bar that follows the sliders, and the edge, the corners and the bottom margin settings.
  */
 public final class GlassNavigationBarSizeDialog {
 
@@ -208,7 +212,7 @@ public final class GlassNavigationBarSizeDialog {
      * The bottom of the screen with the glass navigation bar, scaled to the width of the preview.
      * The buttons are laid out as in the navigation bar, see {@link GlassNavigationBar}.
      */
-    private static final class PreviewView extends View {
+    private static final class PreviewView extends View implements GlassCapsuleDrawable.Host {
         private static final int ICON_SIZE = Dim.dp24;
         private static final float LABEL_SIZE_SP = 12;
 
@@ -228,9 +232,18 @@ public final class GlassNavigationBarSizeDialog {
         private final TextPaint labelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rect = new RectF();
 
+        /**
+         * The glass of the bar itself, so the preview shows its edge, corners and shadow as the bar draws them.
+         */
+        private final GlassCapsuleDrawable glass;
+        private final Rect capsuleBounds = new Rect();
+        private final float cornerRadiusFraction = GlassNavigationBar.getCornerRadiusFraction();
+
         PreviewView(Context context, List<String> labels, List<Picture> icons, int selected, boolean showLabels,
                     int[] values) {
             super(context);
+            glass = new GlassCapsuleDrawable(this, this, GlassNavigationBar.getOpacityScale(), false,
+                    GlassNavigationBar.getRimScale());
             this.labels = labels;
             this.icons = icons;
             this.selected = selected;
@@ -239,6 +252,23 @@ public final class GlassNavigationBarSizeDialog {
             labelPaint.setTextAlign(Paint.Align.CENTER);
             labelPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SIZE_SP,
                     context.getResources().getDisplayMetrics()));
+        }
+
+        @Override
+        public void getCapsule(Rect bounds, RectF out) {
+            out.set(bounds);
+        }
+
+        @Override
+        public float getCornerRadius(RectF capsule) {
+            return capsule.height() * cornerRadiusFraction;
+        }
+
+        @Nullable
+        @Override
+        public View getSelectedTabView() {
+            // The indicator is drawn by the preview, which has no buttons.
+            return null;
         }
 
         /**
@@ -295,21 +325,13 @@ public final class GlassNavigationBarSizeDialog {
             final float capsuleHeight = GlassNavigationBar.getCapsuleHeight(baseHeight, contentHeight, values[0]) * scale;
             final float capsuleWidth = shownButtons * buttonWidth;
             final float left = (width - capsuleWidth) / 2;
-            final float bottom = height - Dim.dp(values[3]) * scale;
+            // The bottom margin is added to the bottom spacing, as in the navigation bar.
+            final float bottom = height - (Dim.dp(values[3]) + GlassNavigationBar.getBottomMargin()) * scale;
             final float top = bottom - capsuleHeight;
-            rect.set(left, top, left + capsuleWidth, bottom);
-            final float radius = capsuleHeight / 2;
-
-            paint.setColor(dark ? 0x99383838 : 0x99F7F7F7);
-            canvas.drawRoundRect(rect, radius, radius, paint);
-            // The preview uses the same edge setting as the navigation bar.
-            {
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(Dim.dp1);
-                paint.setColor(dark ? 0x80FFFFFF : 0xF2FFFFFF);
-                canvas.drawRoundRect(rect, radius, radius, paint);
-                paint.setStyle(Paint.Style.FILL);
-            }
+            capsuleBounds.set(Math.round(left), Math.round(top),
+                    Math.round(left + capsuleWidth), Math.round(bottom));
+            glass.setBounds(capsuleBounds);
+            glass.draw(canvas);
 
             // The buttons that do not fit are hidden from the end, but never the selected one.
             final int selectedButton = Math.min(selected, buttons - 1);
@@ -318,7 +340,9 @@ public final class GlassNavigationBarSizeDialog {
             final float selectedLeft = left + buttonWidth * selectedSlot;
             paint.setColor(dark ? 0x26FFFFFF : 0x14000000);
             rect.set(selectedLeft + inset, top + inset, selectedLeft + buttonWidth - inset, bottom - inset);
-            canvas.drawRoundRect(rect, (capsuleHeight - 2 * inset) / 2, (capsuleHeight - 2 * inset) / 2, paint);
+            final float indicatorRadius = GlassCapsuleGeometry.indicatorRadius(
+                    capsuleHeight * cornerRadiusFraction, rect.height(), inset);
+            canvas.drawRoundRect(rect, indicatorRadius, indicatorRadius, paint);
 
             // The icon and the label of each button, in the middle of the capsule.
             // Buttons without a recorded icon, such as before the bar was shown, get a placeholder.

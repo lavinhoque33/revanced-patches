@@ -2,14 +2,22 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-22.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.youtube.patches.shorts;
+
+import static app.morphe.extension.youtube.shared.RootView.isShortsActive;
 
 import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.components.ShortsCustomActionsFilter;
+import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
+import app.morphe.extension.youtube.utils.VideoUtils;
 
 import app.reseam.runtime.Export;
 
@@ -34,6 +42,22 @@ public final class ShortsDownloadTarget {
     @Export
     public static boolean usesNativeSource() {
         return false;
+    }
+
+    /**
+     * Downloads the Short that is open, with the downloader the user chose, and tells the user if there is none.
+     *
+     * @param dismiss Closes the menu the download was chosen in, or null if there is none.
+     */
+    public static void downloadActiveShort(@Nullable Runnable dismiss) {
+        INSTANCE.launch(
+                isShortsActive(),
+                usesNativeSource(),
+                ShortsCustomActionsFilter::getShortsVideoId,
+                dismiss,
+                VideoUtils::launchVideoExternalDownloader,
+                () -> Utils.showToastShort(YouTubeSettingsStrings.INSTANCE.getRevancedOfflineDownloadUnavailable())
+        );
     }
 
     void bind(Source fragment) {

@@ -282,7 +282,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralNavigationBarSettings.navigationBarOrderDialog, GeneralNavigationBarSettings.navigationBarOrder, GeneralNavigationBarSettings.hideNavigationHomeButton, GeneralNavigationBarSettings.hideNavigationShortsButton, GeneralNavigationBarSettings.hideNavigationCreateButton, GeneralNavigationBarSettings.hideNavigationSubscriptionsButton, GeneralNavigationBarSettings.hideNavigationNotificationsButton, GeneralNavigationBarSettings.hideNavigationLibraryButton, GeneralNavigationBarSettings.hideNavigationExploreButton, GeneralNavigationBarSettings.showSearchButton, GeneralNavigationBarSettings.showSettingsButton, GeneralNavigationBarSettings.showWatchLaterButton, GeneralNavigationBarSettings.switchCreateWithNotificationsButton),
     )
     val NAVIGATION_BAR_GLASS: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralNavigationBarSettings.navigationBarGlass, GeneralNavigationBarSettings.navigationBarGlassOpacity, PlayerMiniplayerSettings.navigationBarGlassRound, PlayerMiniplayerSettings.navigationBarGlassEdge, GeneralNavigationBarSettings.navigationBarGlassHeight, GeneralNavigationBarSettings.navigationBarGlassWidth, GeneralNavigationBarSettings.navigationBarGlassButtonSpacing, GeneralNavigationBarSettings.navigationBarGlassBottomSpacing, GeneralNavigationBarSettings.navigationBarGlassSize),
+        section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralNavigationBarSettings.navigationBarGlass, GeneralNavigationBarSettings.navigationBarGlassOpacity, PlayerMiniplayerSettings.navigationBarGlassRound, PlayerMiniplayerSettings.navigationBarGlassEdge, GeneralNavigationBarSettings.navigationBarGlassBottomMargin, GeneralNavigationBarSettings.navigationBarGlassHeight, GeneralNavigationBarSettings.navigationBarGlassWidth, GeneralNavigationBarSettings.navigationBarGlassButtonSpacing, GeneralNavigationBarSettings.navigationBarGlassBottomSpacing, GeneralNavigationBarSettings.navigationBarGlassSize),
     )
     val ANIMATED_NAVIGATION_BAR: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.navigationBar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenNavigationBarTitle, GeneralNavigationBarSettings.navigationBarAnimations, GeneralNavigationBarSettings.showSettingsButtonType),
@@ -849,6 +849,18 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle,
             ShortsPlayerComponentsActionButtonsSettings.shortsClearScreenButton),
     )
+    private val SHORTS_DOWNLOAD_BUTTON: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle,
+            ShortsPlayerComponentsActionButtonsSettings.shortsDownloadButton),
+    )
+    private val SHORTS_DESCRIPTION_BUTTON: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle,
+            ShortsPlayerComponentsActionButtonsSettings.shortsDescriptionButton),
+    )
+    private val SHORTS_QUALITY_BUTTON: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.shortsPlayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenShortsPlayerTitle,
+            ShortsPlayerComponentsActionButtonsSettings.shortsQualityButton),
+    )
     private val ENABLE_SHORTS_INCOGNITO_SCROLLING: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts,
             ShortsSettings.enableShortsIncognitoScrolling),
@@ -886,7 +898,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.shorts, YouTubeSettingsStrings.sectionRevancedChangeStartPageEntryShorts, ShortsSettings.disableResumingShortsPlayer),
     )
     val SCREEN_SWIPE_CONTROLS: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.swipeControls, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSwipeControlsTitle, SwipeControlsSettings.swipeVerticalZonePreview, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeVerticalZone, SwipeControlsSettings.swipeHorizontalZonePreview, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone, SwipeControlsSettings.swipeHorizontalZone, SwipeControlsSettings.swipeOverlayStyle, SwipeControlsSettings.swipeSideOverlayStyle, SwipeControlsSettings.swipeTopBottomOverlayStyle, SwipeControlsSettings.swipeOverlayBrightnessColor, SwipeControlsSettings.swipeBrightnessDistance, SwipeControlsSettings.swipeLowestValueEnableAutoBrightness, SwipeControlsSettings.swipeSaveAndRestoreBrightness, SwipeControlsSettings.swipeOverlayVolumeColor, SwipeControlsSettings.swipeVolumeDistance, SwipeControlsSettings.swipeVolumesSensitivity, SwipeControlsSettings.swipeOverlaySpeedColor, SwipeControlsSettings.swipeSpeedDistance, SwipeControlsSettings.swipeOverlaySeekColor, SwipeControlsSettings.swipeSeekDistance, SwipeControlsSettings.swipeDelay, SwipeControlsSettings.swipePortrait, SwipeControlsSettings.swipePressToEngage, SwipeControlsSettings.swipeHapticFeedback, SwipeControlsSettings.swipeLockMode, SwipeControlsSettings.swipeOverlayBackgroundColor, SwipeControlsSettings.swipeOverlayForegroundColor, SwipeControlsSettings.swipeOverlayOpacity, SwipeControlsSettings.swipeMagnitudeThreshold, SwipeControlsSettings.swipeOverlayTimeout, SwipeControlsSettings.swipeOverlayTextSize, SwipeControlsSettings.swipeShortsTopZone, SwipeControlsSettings.swipeShortsBottomZone, SwipeControlsSettings.swipeShortsHorizontalZone, SwipeControlsSettings.disableFullscreenZoomGesture, SwipeControlsSettings.fixSwipeTapAndHoldSpeed),
+        section(YouTubeSettingsPages.swipeControls, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSwipeControlsTitle, SwipeControlsSettings.swipeVerticalZonePreview, SwipeControlsSettings.swipeLeftZone, SwipeControlsSettings.swipeRightZone, SwipeControlsSettings.swipeVerticalZone, SwipeControlsSettings.swipeHorizontalZonePreview, SwipeControlsSettings.swipeTopZone, SwipeControlsSettings.swipeBottomZone, SwipeControlsSettings.swipeHorizontalZone, SwipeControlsSettings.swipeOverlayStyle, SwipeControlsSettings.swipeSideOverlayStyle, SwipeControlsSettings.swipeTopBottomOverlayStyle, SwipeControlsSettings.swipeOverlayBrightnessColor, SwipeControlsSettings.swipeBrightnessDistance, SwipeControlsSettings.swipeLowestValueEnableAutoBrightness, SwipeControlsSettings.swipeSaveAndRestoreBrightness, SwipeControlsSettings.swipeOverlayVolumeColor, SwipeControlsSettings.swipeVolumeDistance, SwipeControlsSettings.swipeVolumesSensitivity, SwipeControlsSettings.swipeOverlaySpeedColor, SwipeControlsSettings.swipeSpeedDistance, SwipeControlsSettings.swipeOverlaySeekColor, SwipeControlsSettings.swipeSeekDistance, SwipeControlsSettings.swipeDelay, SwipeControlsSettings.swipePortrait, SwipeControlsSettings.swipePressToEngage, SwipeControlsSettings.swipeHapticFeedback, SwipeControlsSettings.swipeLockMode, SwipeControlsSettings.swipeOverlayBackgroundColor, SwipeControlsSettings.swipeOverlayForegroundColor, SwipeControlsSettings.swipeOverlayOpacity, SwipeControlsSettings.swipeMagnitudeThreshold, SwipeControlsSettings.swipeOverlayTimeout, SwipeControlsSettings.swipeOverlayTextSize, SwipeControlsSettings.swipeShortsZonePreview, SwipeControlsSettings.swipeShortsTopZone, SwipeControlsSettings.swipeShortsBottomZone, SwipeControlsSettings.swipeShortsHorizontalZone, SwipeControlsSettings.disableFullscreenZoomGesture, SwipeControlsSettings.fixSwipeTapAndHoldSpeed),
     )
     val PLAYER_FULLSCREEN_SWIPE_GESTURES: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.swipeControls, YouTubeSettingsStrings.sectionRevancedPreferenceScreenSwipeControlsTitle, SwipeControlsSettings.disableSwipeToEnterFullscreenModeInThePlayer, SwipeControlsSettings.disableSwipeToExitFullscreenMode),
@@ -1132,6 +1144,9 @@ object YouTubeSettingsLayout {
         "SETTINGS: SHORTS_MENU_ITEMS" to SHORTS_MENU_ITEMS,
         "SETTINGS: HIDE_SHORTS_SPEED_EDUCATION" to HIDE_SHORTS_SPEED_EDUCATION,
         "SETTINGS: SHORTS_CLEAR_SCREEN_BUTTON" to SHORTS_CLEAR_SCREEN_BUTTON,
+        "SETTINGS: SHORTS_DOWNLOAD_BUTTON" to SHORTS_DOWNLOAD_BUTTON,
+        "SETTINGS: SHORTS_DESCRIPTION_BUTTON" to SHORTS_DESCRIPTION_BUTTON,
+        "SETTINGS: SHORTS_QUALITY_BUTTON" to SHORTS_QUALITY_BUTTON,
         "SETTINGS: ENABLE_SHORTS_INCOGNITO_SCROLLING" to ENABLE_SHORTS_INCOGNITO_SCROLLING,
         "SETTINGS: SHORTS_COMPONENTS" to SHORTS_COMPONENTS,
         "SETTINGS: SHORTS_PLAY_PAUSE_BUTTON_BACKGROUND" to SHORTS_PLAY_PAUSE_BUTTON_BACKGROUND,

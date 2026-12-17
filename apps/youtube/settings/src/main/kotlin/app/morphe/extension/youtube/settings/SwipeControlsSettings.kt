@@ -323,6 +323,7 @@ object SwipeControlsSettings : SettingsGroup(YouTubeSettingsStrings) {
         toggle(default = false, key = "revanced_fix_swipe_tap_and_hold_speed")
     val swipeVerticalZonePreview by note(key = "revanced_swipe_vertical_zone_preview")
     val swipeHorizontalZonePreview by note(key = "revanced_swipe_horizontal_zone_preview")
+    val swipeShortsZonePreview by note(key = "revanced_swipe_shorts_zone_preview")
 
     /** The overlay styles in the order of the fork; a per-axis list starts with the default's follower. */
     private fun overlayStyleChoices(followDefault: Boolean): List<Choice> =

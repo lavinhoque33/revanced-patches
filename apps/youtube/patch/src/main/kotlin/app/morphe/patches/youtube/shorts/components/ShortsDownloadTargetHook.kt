@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-22.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.patches.youtube.shorts.components
 
@@ -160,6 +161,12 @@ internal fun reelVideoIdSlot(metadata: String): Int? {
     if (prefix[1] <= 0 || prefix[4] != 1 || prefix[10] != 1 || (prefix[11] and 0xff) != 8) return null
     return prefix[2] * 2 + prefix[3]
 }
+
+/**
+ * If the Shorts reel that is open can be read from the app, so a download acts on the Short that is open.
+ * It is set by the patch that hooks it, before the patches that depend on it run.
+ */
+internal var shortsDownloadTargetBound = false
 
 /** Binds the Shorts watch fragment so the extension can read the video ID of the reel that the pager selected. */
 internal fun PatchRuntime.hookShortsDownloadTarget(): Boolean {

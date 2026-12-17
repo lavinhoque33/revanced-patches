@@ -3698,6 +3698,9 @@ object PreferenceIcons {
     "revanced_shorts_immersive_status_bar" to "revanced_hide_status_bar",
     "revanced_shorts_ambient_mode" to "revanced_preference_screen_ambient_mode",
     "revanced_shorts_clear_screen_button" to "revanced_preference_screen_fullscreen",
+    "revanced_shorts_description_button" to "revanced_preference_screen_video_description",
+    "revanced_shorts_download_button" to "revanced_overlay_button_external_downloader",
+    "revanced_shorts_quality_button" to "video_quality_settings_key",
     "revanced_show_offline_library_button" to (
         "M 380.77 599.92 L 201.54 419.92 L 223 397.92 L 380.77 556.46 L 737.23 200 L 759.23 222.23 L 380.77 " +
         "599.92 Z M 240 760 L 240 729.23 L 720 729.23 L 720 760 L 240 760 Z"
@@ -4308,6 +4311,9 @@ object PreferenceIcons {
     "morphe_opaque_system_navigation_bar_dark" to "revanced_swipe_overlay_background_opacity",
     "morphe_navigation_bar_glass" to "revanced_navigation_bar_animations",
     "morphe_navigation_bar_glass_opacity" to "revanced_swipe_overlay_background_opacity",
+    "morphe_navigation_bar_glass_round" to "revanced_navigation_bar_animations",
+    "morphe_navigation_bar_glass_edge" to "revanced_navigation_bar_animations",
+    "morphe_navigation_bar_glass_bottom_margin" to "revanced_minimal_comments_button",
     "morphe_navigation_bar_glass_height" to "revanced_navigation_bar_order",
     "morphe_navigation_bar_glass_width" to "revanced_navigation_bar_order",
     "morphe_navigation_bar_glass_button_spacing" to "revanced_navigation_bar_order",
@@ -4483,6 +4489,7 @@ object PreferenceIcons {
     "revanced_swipe_shorts_bottom_zone" to "revanced_swipe_bottom_zone",
     "revanced_swipe_shorts_horizontal_zone" to "revanced_swipe_horizontal_zone",
     "revanced_swipe_shorts_top_zone" to "revanced_swipe_top_zone",
+    "revanced_swipe_shorts_zone_preview" to "revanced_swipe_horizontal_zone",
     "revanced_swipe_speed_distance" to "revanced_swipe_threshold",
     "revanced_swipe_vertical_zone_preview" to "revanced_swipe_horizontal_zone",
     "revanced_swipe_volume_distance" to "revanced_swipe_threshold",

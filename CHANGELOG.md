@@ -28,6 +28,19 @@
 * **Experimental compatibility:** Reseam lists YouTube 21.45.90 and YouTube Music 9.45.51 without a force flag.
   Reseam 1.6 cannot label individual versions as experimental in Manager.
 * **YouTube – 21.49.128:** Adds support for YouTube 21.49.128.
+* **YouTube – Shorts ambient mode:** When enabled, the glow now reaches the visible status and navigation bars,
+  including behind the system gesture handle and around the **Glass** navigation capsule. The video and bar icons
+  stay unobscured.
+* **YouTube – Shorts swipe gestures:** Preview the top and bottom swipe areas and their assigned actions in
+  settings. A longer speed swipe can change playback speed by more than one step.
+* **YouTube – Shorts:** On YouTube 21.39 and newer, turn on **Download button**, **Description button**
+  or **Quality button** in **RVX → Shorts → Shorts player → Action buttons** to add them above the Like
+  button of Shorts, each with its own switch. Download uses the downloader you chose, Description opens the
+  description of the Short, and Quality opens the quality menu. The buttons follow the Shorts icon style.
+* **YouTube – Glass navigation bar:** Raise the bar by up to 48 dp with **Glass navigation bar bottom
+  margin**. Turn off **Glass navigation bar edge** to hide the rim and inner line without losing the shadow.
+  Turn off **Round glass navigation bar** for squarer corners. The size preview reflects your choices.
+  The defaults keep the original appearance.
 * **YouTube – Custom branding:** Adds the app icons Classic, Fur, Retro TV and Watercolor, which use icons YouTube
   ships itself. A YouTube version without the chosen icon keeps the stock icon.
 * **Reseam engine 1.6.0:** The bundle needs Reseam 1.6.0 or newer (Reseam Manager 1.10.0 and later). RVX settings

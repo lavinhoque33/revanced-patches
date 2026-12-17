@@ -25,6 +25,9 @@ import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowToast;
 
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CancellationException;
@@ -238,9 +241,17 @@ public class CaptionCustomTranslatorTest {
     public void unreachableServerIsRetryable() throws IOException {
         server.stop();
 
-        CaptionBlockTranslator.Failure failure = assertThrows(CaptionBlockTranslator.Failure.class,
-                () -> translator.translate("en", "de", List.of("Hello")));
+        // A freed port can be taken again by another listener or by a client connecting to itself.
+        // A port held by a bound socket that does not listen refuses every connection.
+        try (Socket closedPort = new Socket()) {
+            closedPort.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+            VoiceOverTranslationGoogleSettings.googleVotCustomBaseUrl.setValue(
+                    "http://127.0.0.1:" + closedPort.getLocalPort() + "/v1");
 
-        assertTrue(failure.retryable);
+            CaptionBlockTranslator.Failure failure = assertThrows(CaptionBlockTranslator.Failure.class,
+                    () -> translator.translate("en", "de", List.of("Hello")));
+
+            assertTrue(failure.retryable);
+        }
     }
 }

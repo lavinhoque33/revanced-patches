@@ -7,6 +7,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.swipe.controls
@@ -101,6 +102,9 @@ val swipeControlsPatch = patch(SWIPE_CONTROLS.title) {
         )
         onView(SwipeControlsSettings.swipeVerticalZonePreview) { returnValue(SwipeZonePreview.create(context, bool(false))) }
         onView(SwipeControlsSettings.swipeHorizontalZonePreview) { returnValue(SwipeZonePreview.create(context, bool(true))) }
+        onView(SwipeControlsSettings.swipeShortsZonePreview) {
+            returnValue(SwipeZonePreview.createShorts(context))
+        }
 
         // region patch for disable HDR auto brightness
 

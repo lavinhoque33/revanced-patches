@@ -1,6 +1,7 @@
 /*
  * Copyright 2026 Morphe.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  * https://github.com/MorpheApp/morphe-patches/pull/4338
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
@@ -8,6 +9,7 @@
 
 package app.morphe.extension.youtube.patches.general;
 
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
@@ -39,9 +41,12 @@ import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.shared.settings.SeekBarRanges;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.ui.Dim;
+import app.morphe.extension.shared.ui.glass.GlassCapsuleDrawable;
 import app.morphe.extension.shared.ui.glass.GlassCapsuleGeometry;
 import app.morphe.extension.youtube.patches.general.NavigationButtonsPatch.NavigationBarStyle;
+import app.morphe.extension.youtube.patches.shorts.ShortsAmbientEdges;
 import app.morphe.extension.youtube.settings.GeneralNavigationBarSettings;
+import app.morphe.extension.youtube.settings.PlayerMiniplayerSettings;
 import app.morphe.extension.shared.settings.SettingValues;
 import app.morphe.extension.youtube.shared.NavigationBar;
 import app.morphe.extension.youtube.shared.NavigationBar.NavigationButton;
@@ -119,19 +124,59 @@ public final class GlassNavigationBar {
         return OPACITY / 50f;
     }
 
+    /**
+     * Also used by the preview in the settings.
+     *
+     * @return How bright the light edge of the capsule is with the current settings: 1 draws the rim and the line
+     *         inside it, 0 draws neither and leaves the glass and its shadow as they are.
+     */
+    public static float getRimScale() {
+        return PlayerMiniplayerSettings.navigationBarGlassEdge.getValue() ? 1 : 0;
+    }
+
+    /**
+     * Also used by the preview in the settings.
+     *
+     * @return The corner radius of the capsule in parts of its height, with the current settings.
+     */
+    public static float getCornerRadiusFraction() {
+        return NavigationBarRoom.cornerRadiusFraction(PlayerMiniplayerSettings.navigationBarGlassRound.getValue());
+    }
+
+    /**
+     * Also used by the preview in the settings.
+     *
+     * @return The room the bottom margin slider adds below the capsule, in pixels.
+     */
+    public static int getBottomMargin() {
+        return Dim.dp(SeekBarRanges.clampToRange(GeneralNavigationBarSettings.navigationBarGlassBottomMargin));
+    }
+
+    /**
+     * The navigation bar that has the glass as its background in this window, or null when no such bar is shown there,
+     * as when only a rail or no bar is drawn.
+     */
+    @Nullable
+    public static View getBar(View root) {
+        View pivotBar = currentPivotBar.get();
+        if (pivotBar == null || !pivotBar.isShown() || !pivotBar.isAttachedToWindow()
+                || pivotBar.getRootView() != root || !(pivotBar.getBackground() instanceof GlassDrawable)
+                || !isHorizontalBottomBar(pivotBar)) {
+            return null;
+        }
+        return pivotBar;
+    }
+
     /** The actual capsule edges in this window, or false when only a rail or no bar is drawn. */
     public static boolean getCapsuleSpanInWindow(int[] out) {
         View pivot = currentPivotBar.get();
         return pivot != null && getCapsuleSpanInWindow(pivot.getRootView(), out);
     }
 
+    /** The actual capsule edges in this window, or false when only a rail or no bar is drawn. */
     public static boolean getCapsuleSpanInWindow(View root, int[] out) {
-        View pivotBar = currentPivotBar.get();
-        if (pivotBar == null || !pivotBar.isShown() || !pivotBar.isAttachedToWindow()
-                || pivotBar.getRootView() != root || !(pivotBar.getBackground() instanceof GlassDrawable)
-                || !isHorizontalBottomBar(pivotBar)) {
-            return false;
-        }
+        View pivotBar = getBar(root);
+        if (pivotBar == null) return false;
 
         getCapsuleHorizontalBounds(pivotBar, pivotBar.getWidth(), capsuleSpan);
         if (capsuleSpan.right <= capsuleSpan.left) return false;
@@ -141,6 +186,22 @@ public final class GlassNavigationBar {
         out[1] = capsuleLocation[0] + Math.round(capsuleSpan.right);
         return out[1] > out[0];
     }
+
+    /**
+     * Room added between the capsule and the bottom of the bar, on top of the room for the system navigation
+     * buttons and the floating room, so the capsule floats higher. It is part of the bottom padding of the bar
+     * and is added to its height when it is measured, like the other room the app does not know.
+     */
+    private static final int BOTTOM_MARGIN = getBottomMargin();
+
+    private static final float RIM_SCALE = getRimScale();
+
+    private static final float CORNER_RADIUS_FRACTION = getCornerRadiusFraction();
+
+    /**
+     * Set while the glass sets the padding of the bar itself, which already has the bottom margin.
+     */
+    private static boolean settingOwnPadding;
 
     /**
      * The least room between the bottom of the capsule and the bottom of the bar,
@@ -307,7 +368,7 @@ public final class GlassNavigationBar {
      * stays the same, also while the app animates the height to hide the bar.
      */
     private static void updateSeenAppRoom(View navigationBar, int height) {
-        final int padding = navigationBar.getPaddingBottom();
+        final int padding = getAppPadding(navigationBar);
         if (padding != seenAppRoomPadding) {
             seenAppRoom = 0;
             seenAppRoomPadding = padding;
@@ -326,7 +387,7 @@ public final class GlassNavigationBar {
      * @return The room below the buttons the app added to the height of the bar itself.
      */
     private static int getAppRoom(View navigationBar) {
-        final int padding = navigationBar.getPaddingBottom();
+        final int padding = getAppPadding(navigationBar);
         final int seenRoom = padding == seenAppRoomPadding ? seenAppRoom : 0;
         // The stored room can still be the room of a previous bar, such as after switching between
         // gesture and 3-button navigation, and the app never adds more room than the padding.
@@ -440,8 +501,7 @@ public final class GlassNavigationBar {
         if (!ENABLED || room >= FLOATING_ROOM) return room;
 
         try {
-            final int width = navigationBar.getWidth();
-            if (width > 0 && !isHorizontalBottomBar(navigationBar)) return room;
+            if (!isBottomMarginApplied(navigationBar)) return room;
 
             if (!floatingRoomLogged) {
                 floatingRoomLogged = true;
@@ -451,6 +511,59 @@ public final class GlassNavigationBar {
         } catch (Exception ex) {
             Logger.printException(() -> "getFloatingRoom failure", ex);
             return room;
+        }
+    }
+
+    /**
+     * Injection point helper, called when the app sets the bottom padding of the bar.
+     * <p>
+     * The bottom margin is added here, once, to the room the app leaves below the buttons, which stays without it
+     * where the app keeps it. The glass sets its own padding with the margin already in it.
+     *
+     * @param padding The room the app leaves below the buttons.
+     * @return The bottom padding of the bar.
+     */
+    static int getPaddingRoom(View navigationBar, int padding) {
+        if (!ENABLED || settingOwnPadding) return padding;
+
+        try {
+            final int room = getFloatingRoom(navigationBar, padding);
+            return room + getAppliedBottomMargin(navigationBar);
+        } catch (Exception ex) {
+            Logger.printException(() -> "getPaddingRoom failure", ex);
+            return padding;
+        }
+    }
+
+    /**
+     * @return If the bar is, or may still be, the bar along the bottom of the screen. Not a navigation rail
+     *         along the side, which has no room below its buttons for the capsule to float in.
+     */
+    private static boolean isBottomMarginApplied(View navigationBar) {
+        final int width = navigationBar.getWidth();
+        return width <= 0 || isHorizontalBottomBar(navigationBar);
+    }
+
+    /**
+     * @return The bottom margin this bar has in its bottom padding.
+     */
+    private static int getAppliedBottomMargin(View navigationBar) {
+        return isBottomMarginApplied(navigationBar) ? BOTTOM_MARGIN : 0;
+    }
+
+    /**
+     * @return The room the app left below the buttons, the bottom padding without the bottom margin.
+     */
+    private static int getAppPadding(View navigationBar) {
+        return NavigationBarRoom.appPadding(navigationBar.getPaddingBottom(), getAppliedBottomMargin(navigationBar));
+    }
+
+    private static void setOwnPadding(View navigationBar, int left, int top, int right, int bottom) {
+        settingOwnPadding = true;
+        try {
+            navigationBar.setPadding(left, top, right, bottom);
+        } finally {
+            settingOwnPadding = false;
         }
     }
 
@@ -570,10 +683,11 @@ public final class GlassNavigationBar {
                     // buttons moved down.
                     // The room is added to the height of the bar when it is measured.
                     final int room = pivotBar.getPaddingBottom();
-                    if (room < FLOATING_ROOM) {
-                        Logger.printDebug(() -> "Glass navigation bar floating room set: " + room + " -> " + FLOATING_ROOM);
-                        pivotBar.setPadding(pivotBar.getPaddingLeft(), pivotBar.getPaddingTop(),
-                                pivotBar.getPaddingRight(), FLOATING_ROOM);
+                    if (room < FLOATING_ROOM + BOTTOM_MARGIN) {
+                        final int newRoom = NavigationBarRoom.paddingRoom(room, FLOATING_ROOM, BOTTOM_MARGIN);
+                        Logger.printDebug(() -> "Glass navigation bar floating room set: " + room + " -> " + newRoom);
+                        setOwnPadding(pivotBar, pivotBar.getPaddingLeft(), pivotBar.getPaddingTop(),
+                                pivotBar.getPaddingRight(), newRoom);
                         layoutChanged = true;
                     }
 
@@ -679,7 +793,7 @@ public final class GlassNavigationBar {
                                 if (pivotBar.getPaddingLeft() != horizontalPadding) appPadding[0] = pivotBar.getPaddingLeft();
                                 if (pivotBar.getPaddingTop() != paddingTop) appPadding[1] = pivotBar.getPaddingTop();
                                 if (pivotBar.getPaddingRight() != horizontalPadding) appPadding[2] = pivotBar.getPaddingRight();
-                                pivotBar.setPadding(horizontalPadding, paddingTop,
+                                setOwnPadding(pivotBar, horizontalPadding, paddingTop,
                                         horizontalPadding, pivotBar.getPaddingBottom());
                                 layoutChanged = true;
                             }
@@ -755,7 +869,8 @@ public final class GlassNavigationBar {
     private static boolean isHorizontalBottomBar(View pivotBar) {
         final int width = pivotBar.getWidth();
         final int height = pivotBar.getHeight();
-        return width > 0 && height > 0 && width > 2 * height;
+        // The bottom margin makes the bar taller, which must not make a narrow window look like a rail.
+        return width > 0 && height > 0 && width > 2 * Math.max(0, height - BOTTOM_MARGIN);
     }
 
     private static void getCapsuleHorizontalBounds(View host, int width, RectF out) {
@@ -779,7 +894,7 @@ public final class GlassNavigationBar {
         private int capsuleTop;
 
         GlassDrawable(View host) {
-            super(host, new CapsuleHost(host), getOpacityScale());
+            super(host, new CapsuleHost(host), getOpacityScale(), false, RIM_SCALE);
         }
     }
 
@@ -796,7 +911,8 @@ public final class GlassNavigationBar {
         public void getCapsule(Rect bounds, RectF capsule) {
             final int bottomRoom = host.getPaddingBottom();
             float bottom = bounds.bottom - bottomRoom
-                    + Math.max(0, Math.min(bottomRoom - FLOATING_ROOM, Dim.dp4));
+                    + NavigationBarRoom.capsuleTuck(bottomRoom, FLOATING_ROOM,
+                    getAppliedBottomMargin(host), Dim.dp4);
 
             View slimStatusBar = host.getParent() instanceof ViewGroup container
                     ? container.findViewById(NavigationButtonsPatch.SLIM_STATUS_BAR) : null;
@@ -812,6 +928,11 @@ public final class GlassNavigationBar {
             capsule.set(bounds.left + capsule.left, bounds.top + top, bounds.left + capsule.right, bottom);
         }
 
+        @Override
+        public float getCornerRadius(RectF capsule) {
+            return capsule.height() * CORNER_RADIUS_FRACTION;
+        }
+
         @Nullable
         @Override
         public View getSelectedTabView() {
@@ -821,6 +942,13 @@ public final class GlassNavigationBar {
         @Override
         public boolean isOverDarkPlayer() {
             return ShortsPlayerState.getCurrent().isOpen();
+        }
+
+        @Override
+        public void drawDarkPlayerBar(Canvas canvas, Rect bounds) {
+            GlassCapsuleDrawable.Host.super.drawDarkPlayerBar(canvas, bounds);
+            // The glow of the Shorts ambient mode, if it is on, goes between the black and the capsule.
+            ShortsAmbientEdges.drawBar(host, canvas, bounds);
         }
     }
 

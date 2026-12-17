@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Written by lavinhoque33, 2026-12-04.
  */
 
@@ -48,6 +49,7 @@ class SwipeZonesStartSideTest {
     @After
     fun tearDown() {
         SwipeControlsSettings.swipeVerticalZone.reset()
+        SwipeControlsSettings.swipeHorizontalZone.reset()
         activityController.close()
     }
 
@@ -110,6 +112,17 @@ class SwipeZonesStartSideTest {
         assertEquals(left.right, right.left)
         assertEquals(SwipeSide.LEFT, sideAt(zones, left.right))
         assertEquals(SwipeSide.RIGHT, sideAt(zones, right.left + 1))
+    }
+
+    @Test
+    @Config(qualifiers = "mdpi")
+    fun theWatchPlayersHorizontalZonesKeepTheirInsetsAndSideDeadZones() {
+        SettingValues.save(SwipeControlsSettings.swipeHorizontalZone, 20.0)
+
+        val zones = zonesIn(Rectangle(0, 0, 1000, 500))
+
+        assertEquals(Rectangle(60, 40, 900, 80), zones.top)
+        assertEquals(Rectangle(60, 360, 900, 80), zones.bottom)
     }
 
     private fun clearReseamContext() {

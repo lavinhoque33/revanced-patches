@@ -55,4 +55,22 @@ object ShortsPlayerComponentsActionButtonsSettings : SettingsGroup(YouTubeSettin
             key = "revanced_shorts_clear_screen_button",
             icon = PreferenceIcons.icon("revanced_preference_screen_fullscreen"),
         )
+    val shortsDownloadButton by
+        toggle(
+            default = false,
+            key = "revanced_shorts_download_button",
+            icon = PreferenceIcons.icon("revanced_overlay_button_external_downloader"),
+        )
+    val shortsDescriptionButton by
+        toggle(
+            default = false,
+            key = "revanced_shorts_description_button",
+            icon = PreferenceIcons.icon("revanced_preference_screen_video_description"),
+        )
+    val shortsQualityButton by
+        toggle(
+            default = false,
+            key = "revanced_shorts_quality_button",
+            icon = PreferenceIcons.icon("video_quality_settings_key"),
+        )
 }

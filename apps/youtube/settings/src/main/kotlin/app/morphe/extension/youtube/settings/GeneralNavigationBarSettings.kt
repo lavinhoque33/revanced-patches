@@ -101,6 +101,12 @@ object GeneralNavigationBarSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "morphe_navigation_bar_glass_bottom_spacing",
             slider = Slider(0.0, 96.0, 2.0, "dp"),
         )
+    val navigationBarGlassBottomMargin by
+        number(
+            default = 0.0,
+            key = "morphe_navigation_bar_glass_bottom_margin",
+            slider = Slider(0.0, 48.0, 1.0, "dp"),
+        )
     val enableNarrowNavigationButtons by
         toggle(default = false, key = "revanced_enable_narrow_navigation_buttons")
     val navigationBarAnimations by

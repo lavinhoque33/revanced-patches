@@ -99,7 +99,7 @@ class SwipeControlsConfigurationProvider {
      */
     val topZoneAction: SwipeZoneAction
         get() = if (isShortsSurface) {
-            shortsAction(SwipeControlsSettings.swipeShortsTopZone)
+            shortsTopAction()
         } else {
             SettingValues.enumValue(SwipeControlsSettings.swipeTopZone, SwipeZoneAction::class.java)
         }
@@ -109,7 +109,7 @@ class SwipeControlsConfigurationProvider {
      */
     val bottomZoneAction: SwipeZoneAction
         get() = if (isShortsSurface) {
-            shortsAction(SwipeControlsSettings.swipeShortsBottomZone)
+            shortsBottomAction()
         } else {
             SettingValues.enumValue(SwipeControlsSettings.swipeBottomZone, SwipeZoneAction::class.java)
         }
@@ -150,19 +150,8 @@ class SwipeControlsConfigurationProvider {
      */
     internal fun isActionAssignedOnAnySurface(action: SwipeZoneAction) =
         playerEdgeSettings().any { SettingValues.enumValue(it, SwipeZoneAction::class.java) == action } ||
-            shortsAction(SwipeControlsSettings.swipeShortsTopZone) == action ||
-            shortsAction(SwipeControlsSettings.swipeShortsBottomZone) == action
-
-    /**
-     * A Shorts seek goes through the Shorts seekbar. If the patch could not hook it, the gesture
-     * is left to the native player instead of doing nothing.
-     */
-    private fun shortsAction(setting: ChoiceValue): SwipeZoneAction {
-        val action = SettingValues.enumValue(setting, SwipeZoneAction::class.java)
-        if (action == SwipeZoneAction.SEEK && !ShortsSeekbar.isHookInstalled()) return SwipeZoneAction.OFF
-
-        return action
-    }
+            shortsTopAction() == action ||
+            shortsBottomAction() == action
 
     /**
      * Fix https://github.com/inotia00/ReVanced_Extended/issues/3052.
@@ -336,7 +325,7 @@ class SwipeControlsConfigurationProvider {
     }
 
     private val shortsHorizontalZoneSize: Int by lazy {
-        SettingValues.intValue(SwipeControlsSettings.swipeShortsHorizontalZone)
+        shortsHorizontalZonePercent()
     }
 
     /**
@@ -454,8 +443,49 @@ class SwipeControlsConfigurationProvider {
 
     // endregion
 
-    private companion object {
-        const val SHORTS_HORIZONTAL_DOMINANCE = 1.5f
+    companion object {
+        private const val SHORTS_HORIZONTAL_DOMINANCE = 1.5f
+        private const val SHORTS_ZONE_SIZE_MIN = 0
+        private const val SHORTS_ZONE_SIZE_MAX = 50
+
+        /**
+         * The action assigned to the top swipe zone of a Short, which is what the gesture and the settings
+         * preview of the Shorts zones act on.
+         */
+        @JvmStatic
+        fun shortsTopAction(): SwipeZoneAction = shortsAction(SwipeControlsSettings.swipeShortsTopZone)
+
+        /**
+         * The action assigned to the bottom swipe zone of a Short.
+         */
+        @JvmStatic
+        fun shortsBottomAction(): SwipeZoneAction = shortsAction(SwipeControlsSettings.swipeShortsBottomZone)
+
+        /**
+         * A Shorts seek goes through the Shorts seekbar. If the patch could not hook it, the gesture
+         * is left to the native player instead of doing nothing.
+         */
+        private fun shortsAction(setting: ChoiceValue): SwipeZoneAction {
+            val action = SettingValues.enumValue(setting, SwipeZoneAction::class.java)
+            if (action == SwipeZoneAction.SEEK && !ShortsSeekbar.isHookInstalled()) return SwipeZoneAction.OFF
+
+            return action
+        }
+
+        /**
+         * The percentage of the height of a Short that each horizontal zone takes. A stored value out of range
+         * counts as the default, which is what the gesture resets it to. It is read at every call, so
+         * the settings preview follows the slider without a restart.
+         */
+        @JvmStatic
+        fun shortsHorizontalZonePercent(): Int {
+            val setting = SwipeControlsSettings.swipeShortsHorizontalZone
+            val percent = SettingValues.intValue(setting)
+
+            val inRange = percent in SHORTS_ZONE_SIZE_MIN..SHORTS_ZONE_SIZE_MAX
+
+            return if (inRange) percent else SettingValues.intDefault(setting)
+        }
     }
 }
 

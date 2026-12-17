@@ -391,6 +391,9 @@ internal fun enableRowsLikeRvx() {
     onEnabled(PlayerMiniplayerSettings.navigationBarGlassEdge) {
         returnValue(RowAvailability.isEnabled(string("morphe_navigation_bar_glass_edge")))
     }
+    onEnabled(GeneralNavigationBarSettings.navigationBarGlassBottomMargin) {
+        returnValue(RowAvailability.isEnabled(string("morphe_navigation_bar_glass_bottom_margin")))
+    }
     onEnabled(GeneralNavigationBarSettings.navigationBarGlassHeight) {
         returnValue(RowAvailability.isEnabled(string("morphe_navigation_bar_glass_height")))
     }

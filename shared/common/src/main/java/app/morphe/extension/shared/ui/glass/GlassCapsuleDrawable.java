@@ -7,6 +7,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  * Written by lavinhoque33, 2026-11-13.
  */
 
@@ -78,6 +79,18 @@ public class GlassCapsuleDrawable extends Drawable {
         /** Uses the dark player glass colors without painting black outside the capsule. */
         default boolean isOverVideo() {
             return false;
+        }
+
+        /**
+         * Paints the bar around the capsule over a player that is always dark, see {@link #isOverDarkPlayer()}.
+         * By default the bar is black. A host that shows something behind the bar, such as the glow of the
+         * Shorts ambient mode, draws it here after the black, and the capsule is drawn over it.
+         *
+         * @param canvas The canvas of the bar, clipped to its bounds.
+         * @param bounds The bounds of the drawable, the size of the navigation bar.
+         */
+        default void drawDarkPlayerBar(Canvas canvas, Rect bounds) {
+            canvas.drawColor(Color.BLACK);
         }
 
         /**
@@ -522,7 +535,7 @@ public class GlassCapsuleDrawable extends Drawable {
             // would show around the capsule, which is white with the light theme.
             // The player is always dark, so the bar is kept black around the capsule.
             if (style == STYLE_DARK_PLAYER && !host.isOverVideo()) {
-                canvas.drawColor(Color.BLACK);
+                host.drawDarkPlayerBar(canvas, getBounds());
             }
 
             // Soft shadow below the capsule.
@@ -601,17 +614,10 @@ public class GlassCapsuleDrawable extends Drawable {
         final float tabLeft = host.getSelectedTabLeft(tab, view);
         if (Float.isNaN(tabLeft)) return;
 
-        final float minLeft = capsule.left + INDICATOR_INSET;
-        final float maxRight = capsule.right - INDICATOR_INSET;
-        float targetLeft = tabLeft + INDICATOR_INSET;
-        float targetRight = tabLeft + tab.getWidth() - INDICATOR_INSET;
-        if (targetRight - targetLeft > INDICATOR_MAX_WIDTH) {
-            final float center = (targetLeft + targetRight) / 2;
-            targetLeft = center - INDICATOR_MAX_WIDTH / 2f;
-            targetRight = center + INDICATOR_MAX_WIDTH / 2f;
-        }
-        targetLeft = Math.max(targetLeft, minLeft);
-        targetRight = Math.min(targetRight, maxRight);
+        final float indicatorTop = Math.max(capsule.top, host.getIndicatorTop(capsule));
+        getIndicatorBounds(tabLeft, tab.getWidth(), capsule, indicatorTop, scratch);
+        final float targetLeft = scratch.left;
+        final float targetRight = scratch.right;
 
         float left = targetLeft;
         float right = targetRight;
@@ -622,15 +628,40 @@ public class GlassCapsuleDrawable extends Drawable {
         }
         if (right - left <= 0) return;
 
-        scratch.set(left, Math.max(capsule.top, host.getIndicatorTop(capsule)) + INDICATOR_INSET,
-                right, capsule.bottom - INDICATOR_INSET);
+        scratch.set(left, scratch.top, right, scratch.bottom);
         if (scratch.height() <= 0) return;
-        final float radius = scratch.height() / 2;
+        // The corners follow the corners of the capsule, half the height with a round capsule.
+        final float radius = getIndicatorRadius(host.getCornerRadius(capsule), scratch.height());
         canvas.drawRoundRect(scratch, radius, radius, indicatorPaint);
 
         lastIndicatorLeft = left;
         lastIndicatorRight = right;
         lastIndicatorValid = true;
+    }
+
+    /**
+     * The selected button indicator of a button, also the area of its touch feedback.
+     *
+     * @param tabLeft  The left of the button, in the coordinates of the capsule.
+     * @param tabWidth The width of the button.
+     * @param capsule  The capsule.
+     * @param top      The top of the part of the capsule the buttons are in.
+     * @param out      Set to the indicator.
+     */
+    public static void getIndicatorBounds(float tabLeft, float tabWidth, RectF capsule, float top, RectF out) {
+        out.set(GlassCapsuleGeometry.indicatorLeft(tabLeft, tabWidth, capsule.left, INDICATOR_INSET,
+                        INDICATOR_MAX_WIDTH),
+                top + INDICATOR_INSET,
+                GlassCapsuleGeometry.indicatorRight(tabLeft, tabWidth, capsule.right, INDICATOR_INSET,
+                        INDICATOR_MAX_WIDTH),
+                capsule.bottom - INDICATOR_INSET);
+    }
+
+    /**
+     * @return The corner radius of the selected button indicator inside a capsule with this corner radius.
+     */
+    public static float getIndicatorRadius(float capsuleRadius, float indicatorHeight) {
+        return GlassCapsuleGeometry.indicatorRadius(capsuleRadius, indicatorHeight, INDICATOR_INSET);
     }
 
     @Override

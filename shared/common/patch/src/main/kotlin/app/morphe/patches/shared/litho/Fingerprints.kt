@@ -43,6 +43,7 @@ import app.morphe.patches.shared.ANYWHERE
 import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.paramsLike
 import app.morphe.patches.shared.returnsLike
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
@@ -173,7 +174,11 @@ internal val ComponentCreateFingerprint = method("ComponentCreateFingerprint") {
     strings("Element missing correct type extension", "Element missing type")
 }
 
-internal val ProtobufBufferReferenceFingerprint = method("ProtobufBufferReferenceFingerprint") {
+/**
+ * Decodes the bytes of an element into its message, in YouTube 20.22+. Optional: the features that change the bytes
+ * before they are decoded warn and are left out when it is not found.
+ */
+internal fun PatchRuntime.protobufBufferReference() = methods("ProtobufBufferReferenceFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     params("[B")
@@ -185,18 +190,7 @@ internal val ProtobufBufferReferenceFingerprint = method("ProtobufBufferReferenc
             } == true
         }
     }
-}
-
-internal val ProtobufBufferReferenceFingerprintMatch1 = ProtobufBufferReferenceFingerprint.point {
-    opcode(Opcode.IGET_OBJECT)
-    field {
-        owner(ProtobufBufferReferenceFingerprint.owner)
-        type("Lcom/google/android/libraries/elements/adl/UpbMessage;")
-    }
-    then(within = ANYWHERE) {
-        invoke { owner("Lcom/google/android/libraries/elements/adl/UpbMessage;"); name("jniDecode") }
-    }
-}
+}.all.singleOrNull()
 
 internal val ProtobufBufferEncodeFingerprint = method("ProtobufBufferEncodeFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)

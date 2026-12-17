@@ -212,7 +212,8 @@ private fun PatchRuntime.narrowSubscriptionsRail() {
         field { type("Landroid/widget/FrameLayout;") }
     }.all.singleOrNull { it.index == contextIndex - 1 }?.field()
         ?: return skipSubscriptionsRail("The rail that holds the frame was not found.")
-    val width = railWidth.points { opcode(Opcode.MOVE_RESULT) }.all.single { it.index == dimenIndex + 2 }
+    val width = railWidth.points { opcode(Opcode.MOVE_RESULT) }.all.singleOrNull { it.index == dimenIndex + 2 }
+        ?: return skipSubscriptionsRail("The rail width is not read in a known way.")
 
     val listCap = planSubscriptionsListCap(styleFields)
         ?: return skipSubscriptionsRail("The list of channels was not found where its component is built.")

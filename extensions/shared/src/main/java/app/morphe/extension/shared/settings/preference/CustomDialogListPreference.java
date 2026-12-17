@@ -11,7 +11,8 @@
  * https://github.com/ReVanced/revanced-patches
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-11-12
+ * Modified by lavin33, 2026-12-04
+ * Modified by lavinhoque33, 2026-12-05
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -69,6 +70,7 @@ import androidx.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Set;
 
+import app.morphe.extension.shared.settings.search.SettingsSearchNavigation;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.ResourceUtils;
@@ -100,7 +102,6 @@ public class CustomDialogListPreference extends ListPreference {
             ResourceUtils.getDrawableIdentifier("yt_outline_experimental_check_vd_theme_24");
 
     private String staticSummary = null;
-    private CharSequence[] highlightedEntriesForDialog = null;
     @Nullable
     private Set<String> newEntryValues;
     @ColorInt
@@ -133,21 +134,6 @@ public class CustomDialogListPreference extends ListPreference {
     }
 
     /**
-     * Sets highlighted entries for display in the dialog.
-     * These entries are used only for the current dialog and are automatically cleared.
-     */
-    public void setHighlightedEntriesForDialog(CharSequence[] highlightedEntries) {
-        this.highlightedEntriesForDialog = highlightedEntries;
-    }
-
-    /**
-     * Clears highlighted entries after the dialog is closed.
-     */
-    public void clearHighlightedEntriesForDialog() {
-        this.highlightedEntriesForDialog = null;
-    }
-
-    /**
      * @return If an entry that was not shown before is a new option added by an update.
      *         False if the entries depend on the device, installed apps or user data.
      */
@@ -170,11 +156,10 @@ public class CustomDialogListPreference extends ListPreference {
 
     /**
      * Returns entries for display in the dialog.
-     * If highlighted entries exist, they are used; otherwise, the original entries are returned.
-     * New entries are shown with a dot.
+     * A matching search result highlights entries for this dialog only. New entries are shown with a dot.
      */
     protected CharSequence[] getEntriesForDialog() {
-        CharSequence[] entries = highlightedEntriesForDialog != null ? highlightedEntriesForDialog : getEntries();
+        CharSequence[] entries = SettingsSearchNavigation.highlightDialogEntries(this, getEntries());
         CharSequence[] entryValues = getEntryValues();
         if (newEntryValues == null || entries == null || entryValues == null) {
             return entries;
@@ -248,6 +233,13 @@ public class CustomDialogListPreference extends ListPreference {
 
         public void setSelectedValue(String value) {
             this.selectedValue = value;
+        }
+
+        /**
+         * @return The value of the entry at the position.
+         */
+        public CharSequence getEntryValue(int position) {
+            return entryValues[position];
         }
     }
 
@@ -390,15 +382,13 @@ public class CustomDialogListPreference extends ListPreference {
                 null,
                 null,
                 null,
-                this::clearHighlightedEntriesForDialog, // Cancel button action.
+                () -> {}, // Cancel button action.
                 null,
                 null,
                 true
         );
 
         Dialog dialog = dialogPair.first;
-        // Add a listener to clear when the dialog is closed in any way.
-        dialog.setOnDismissListener(dialogInterface -> clearHighlightedEntriesForDialog());
 
         // Add the ListView to the main layout.
         LinearLayout mainLayout = dialogPair.second;
@@ -427,8 +417,6 @@ public class CustomDialogListPreference extends ListPreference {
                 adapter.notifyDataSetChanged();
             }
 
-            // Clear highlighted entries before closing.
-            clearHighlightedEntriesForDialog();
             dialog.dismiss();
         });
 

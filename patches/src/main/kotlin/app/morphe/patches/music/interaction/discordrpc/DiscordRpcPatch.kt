@@ -6,6 +6,8 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-12-02.
+ * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.music.interaction.discordrpc
@@ -25,30 +27,22 @@ import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerpr
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
 import app.morphe.patches.shared.misc.settings.preference.InputType
 import app.morphe.util.adoptChild
+import app.morphe.util.setExtensionIsPatchIncluded
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 
-private const val EXTENSION_PACKAGE = "app.morphe.extension.music.patches.discordrpc"
 private const val EXTENSION_CLASS = "Lapp/morphe/extension/music/patches/discordrpc/DiscordRpcPatch;"
-private const val LOGIN_ACTIVITY_CLASS_NAME = "$EXTENSION_PACKAGE.DiscordLoginActivity"
-private const val LOGIN_REDIRECT_ACTIVITY_CLASS_NAME = "$EXTENSION_PACKAGE.DiscordLoginRedirectActivity"
 private const val ACCOUNT_PREFERENCE =
     "app.morphe.extension.music.settings.preference.DiscordAccountPreference"
-
-/**
- * The redirect of the Discord login page. These must match the redirect URI that the Discord application
- * allows, which DiscordApplication.java in the extension holds as well.
- */
-private const val REDIRECT_SCHEME = "morphediscord"
-private const val REDIRECT_HOST = "oauth2"
-private const val REDIRECT_PATH = "/callback"
 
 private const val DISCORD_PACKAGE = "com.discord"
 
 private const val ENABLED = "morphe_music_discord_rpc_enabled"
 
 /**
- * Adds the manifest entries of the Discord login, and the Discord Rich Presence screen.
+ * Makes the Discord app visible to the app, and adds the Discord Rich Presence screen. The login of the account
+ * has no manifest entry: a patched app that is mounted over the installed app keeps the manifest of the
+ * installed app, so the login page is a dialog of the settings screen.
  *
  * The screen has an own top level entry like Scrobbling. Its settings depend on the enable switch, but the
  * account row does not, so the user can log in before turning the presence on.
@@ -59,7 +53,6 @@ private val discordRpcResourcePatch = resourcePatch {
     execute {
         document("AndroidManifest.xml").use { manifest ->
             addDiscordAppQuery(manifest)
-            addLoginActivities(manifest)
         }
 
         fun Element.addSwitch(key: String, defaultValue: String, summary: Boolean = true) =
@@ -163,50 +156,6 @@ private fun addDiscordAppQuery(manifest: Document) {
     )
 }
 
-private fun addLoginActivities(manifest: Document) {
-    val application = manifest.getElementsByTagName("application").item(0)
-
-    // Opens the Discord login page in the browser, and stays below it.
-    application.appendChild(
-        manifest.createElement("activity").apply {
-            setAttribute("android:name", LOGIN_ACTIVITY_CLASS_NAME)
-            setAttribute("android:exported", "false")
-            setAttribute("android:excludeFromRecents", "true")
-            setAttribute("android:theme", "@android:style/Theme.Translucent.NoTitleBar")
-        }
-    )
-
-    // Receives the redirect of the Discord login page.
-    application.appendChild(
-        manifest.createElement("activity").apply {
-            setAttribute("android:name", LOGIN_REDIRECT_ACTIVITY_CLASS_NAME)
-            setAttribute("android:exported", "true")
-            setAttribute("android:excludeFromRecents", "true")
-            setAttribute("android:noHistory", "true")
-            // The activity finishes before it is shown.
-            setAttribute("android:theme", "@android:style/Theme.NoDisplay")
-            appendChild(
-                manifest.createElement("intent-filter").apply {
-                    appendChild(manifest.createElement("action").apply {
-                        setAttribute("android:name", "android.intent.action.VIEW")
-                    })
-                    appendChild(manifest.createElement("category").apply {
-                        setAttribute("android:name", "android.intent.category.DEFAULT")
-                    })
-                    appendChild(manifest.createElement("category").apply {
-                        setAttribute("android:name", "android.intent.category.BROWSABLE")
-                    })
-                    appendChild(manifest.createElement("data").apply {
-                        setAttribute("android:scheme", REDIRECT_SCHEME)
-                        setAttribute("android:host", REDIRECT_HOST)
-                        setAttribute("android:path", REDIRECT_PATH)
-                    })
-                }
-            )
-        }
-    )
-}
-
 @Suppress("unused")
 val discordRpcPatch = bytecodePatch(
     name = "Discord Rich Presence",
@@ -222,6 +171,8 @@ val discordRpcPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
 
     execute {
+        setExtensionIsPatchIncluded(EXTENSION_CLASS)
+
         MediaSessionSetPlaybackStateFingerprint.hookMediaSessionArgument(
             "$EXTENSION_CLASS->onSetPlaybackState(Landroid/media/session/PlaybackState;)V"
         )

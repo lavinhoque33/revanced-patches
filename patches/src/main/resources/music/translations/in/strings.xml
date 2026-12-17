@@ -853,9 +853,7 @@ Keterbatasan:
 Terdapat batasan struktural pada patch ini, karena Aktivitas seperti Pencarian dan Pengaturan di YouTube Music tidak bersifat publik
 
 Masalah yang diketahui:
-• Saat Aktivitas yang diganti seperti Pencarian dan Pengaturan ditutup, halaman awal akan terbuka
-
-Klik untuk membuka pengaturan ‘Ubah halaman awal’"</string>
+• Saat Aktivitas yang diganti seperti Pencarian dan Pengaturan ditutup, halaman awal akan terbuka"</string>
     <string name="revanced_replace_navigation_button_about_title">Tentang tombol ganti</string>
     <string name="revanced_replace_navigation_samples_button_summary">Menggantikan tombol Sampel dengan tombol Pencarian</string>
     <string name="revanced_replace_navigation_samples_button_title">Ganti tombol Sampel</string>
@@ -991,11 +989,6 @@ ID video yang Anda tonton dikirim ke API Return YouTube Dislike, dan suka dan ti
     <string name="revanced_settings_search_recent_searches">Pencarian terbaru</string>
     <string name="revanced_settings_search_remove">Hapus dari riwayat pencarian</string>
     <string name="revanced_settings_search_remove_message">Hapus dari riwayat pencarian?</string>
-    <string name="revanced_settings_search_tips_summary">"• Ketuk jalur untuk berpindah ke lokasi tersebut
-• Tekan lama setelan untuk berpindah ke lokasinya
-• Tekan Enter untuk menyimpan kueri pencarian ke riwayat
-• Pencarian mengabaikan huruf besar/kecil dan tanda baca
-• Setelan induk muncul di atas setelan turunan yang nonaktif"</string>
     <string name="revanced_settings_search_tips_title">Tips Pencarian</string>
     <string name="revanced_settings_search_title">Cari %s</string>
     <string name="revanced_settings_show_slider_summaries_summary">Menampilkan atau menyembunyikan ringkasan di bawah pengaturan slider</string>

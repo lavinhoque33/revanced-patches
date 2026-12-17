@@ -7,6 +7,9 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-28.
+ * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-10.
+ * Modified by lavinhoque33, 2026-12-11.
  */
 
 package app.morphe.extension.youtube.patches.feed;
@@ -150,7 +153,10 @@ import app.morphe.extension.youtube.innertube.IconOuterClass.YTIconType;
 import app.morphe.extension.youtube.innertube.PlaylistEdit;
 import app.morphe.extension.youtube.innertube.queue.PlaylistQueueRenderer;
 import app.morphe.extension.youtube.patches.components.FeedComponentsFilter;
+import app.morphe.extension.youtube.patches.components.PremiumExclusiveVideoFilter;
 import app.morphe.extension.youtube.patches.components.ShortsShelfFilter;
+import app.morphe.extension.youtube.patches.components.VideoDurationFilter;
+import app.morphe.extension.youtube.patches.components.WatchedVideoFilter;
 import app.morphe.extension.youtube.patches.player.SeekbarColorPatch;
 import app.morphe.extension.youtube.patches.queue.ThumbnailQueuePatch;
 import app.morphe.extension.youtube.patches.utils.ProtoNode;
@@ -511,6 +517,10 @@ public class FeedCardLayoutPatch {
     private static final Map<RecyclerView, Boolean> listsWithShortsOutlineListener =
             Collections.synchronizedMap(new WeakHashMap<>());
     /**
+     * Lists of the layout of the app whose cards get the color of their background before every frame.
+     */
+    private static final Map<RecyclerView, Boolean> listsWithBackdropListener = new WeakHashMap<>();
+    /**
      * Videos of vertical shelves that were below a shelf header, to keep drawing the card
      * after the header is scrolled out of the list.
      */
@@ -544,6 +554,11 @@ public class FeedCardLayoutPatch {
      * Backgrounds of the items of the feed that were not mounted yet when their color was looked up.
      */
     private static final Map<Drawable, Boolean> unmountedItemBackgrounds = new WeakHashMap<>();
+    /**
+     * Litho backgrounds of the cards. They keep their color on a page that glows with the Interface ambient
+     * colors, or that is see-through with the Enhanced Ambient mode, which otherwise make them transparent.
+     */
+    public static final Map<Drawable, Boolean> cardBackgrounds = new WeakHashMap<>();
     /**
      * Edges of the last Shorts shelf card, for the header of a shelf whose Shorts are not in the list yet.
      */
@@ -796,6 +811,14 @@ public class FeedCardLayoutPatch {
                         if (Settings.HIDE_SHORTS_SHELF.get()
                                 && ShortsShelfFilter.isShortsThumbnail(thumbnail.getImage().toByteArray())
                                 && isShortsHiddenInCurrentFeed()) {
+                            break toCard;
+                        }
+                        // The cards have no row of badges, and the filter finds the Premium videos by their badge.
+                        if (PremiumExclusiveVideoFilter.isHiddenPremiumVideo(bytes)) {
+                            break toCard;
+                        }
+                        // The conversion can drop the progress bar, which the filter of watched videos reads.
+                        if (WatchedVideoFilter.isHiddenWatchedVideo(bytes)) {
                             break toCard;
                         }
 
@@ -1203,6 +1226,15 @@ public class FeedCardLayoutPatch {
                         break toClassic;
                     }
 
+                    // The classic layout has no row of badges, and the filter finds the Premium videos by their badge.
+                    if (PremiumExclusiveVideoFilter.isHiddenPremiumVideo(bytes)) {
+                        break toClassic;
+                    }
+                    // The conversion drops the progress bar, which the filter of watched videos reads.
+                    if (WatchedVideoFilter.isHiddenWatchedVideo(bytes)) {
+                        break toClassic;
+                    }
+
                     String templateUri = CLASSIC.getUri();
                     if (templateUri == null) {
                         break toClassic;
@@ -1210,22 +1242,37 @@ public class FeedCardLayoutPatch {
 
                     VideoThumbnail.Builder thumbnail = VideoThumbnail.newBuilder()
                             .setImage(thumbnailViewModel.getImage());
+                    // The classic thumbnail has one text, so the badge that shows the duration is kept, and a badge
+                    // after it, such as "4K", is not. Without a duration, such as a live stream, the last text stays.
+                    ThumbnailBadgeViewModel durationBadge = null;
+                    ThumbnailBadgeViewModel lastTextBadge = null;
                     for (ThumbnailOverlay overlay : thumbnailViewModel.getOverlaysList()) {
                         List<ThumbnailBadge> badges = overlay.hasThumbnailOverlayBadgeViewModel()
                                 ? overlay.getThumbnailOverlayBadgeViewModel().getThumbnailBadgesList()
                                 : overlay.getThumbnailBottomOverlayViewModel().getBadgesList();
                         for (ThumbnailBadge badge : badges) {
                             ThumbnailBadgeViewModel badgeViewModel = badge.getThumbnailBadgeViewModel();
-                            if (!badgeViewModel.getText().isEmpty()) {
-                                if (isPlaylist) {
-                                    thumbnail.setVideoCountText(badgeViewModel.getText());
-                                } else {
-                                    thumbnail.setTimestampText(badgeViewModel.getText())
-                                            .setTimestampAccessibilityText(badgeViewModel.getRendererContext()
-                                                    .getAccessibilityContext().getLabel());
-                                }
+                            final String badgeText = badgeViewModel.getText();
+                            if (badgeText.isEmpty()) {
+                                continue;
+                            }
+
+                            if (isPlaylist) {
+                                thumbnail.setVideoCountText(badgeText);
+                                continue;
+                            }
+
+                            lastTextBadge = badgeViewModel;
+                            if (durationBadge == null && VideoDurationFilter.parseDurationSeconds(badgeText) > 0) {
+                                durationBadge = badgeViewModel;
                             }
                         }
+                    }
+                    ThumbnailBadgeViewModel timestampBadge = durationBadge != null ? durationBadge : lastTextBadge;
+                    if (timestampBadge != null) {
+                        thumbnail.setTimestampText(timestampBadge.getText())
+                                .setTimestampAccessibilityText(timestampBadge.getRendererContext()
+                                        .getAccessibilityContext().getLabel());
                     }
 
                     final String playlistId = lockupViewModel.getContentId();
@@ -1502,7 +1549,11 @@ public class FeedCardLayoutPatch {
      */
     public static void onChildAdded(RecyclerView recyclerView, View child) {
         try {
-            if (!CARD_LAYOUT || child == null) {
+            if (!CARD_LAYOUT) {
+                addBackdropListener(recyclerView);
+                return;
+            }
+            if (child == null) {
                 return;
             }
 
@@ -1519,6 +1570,25 @@ public class FeedCardLayoutPatch {
         } catch (Exception ex) {
             Logger.printException(() -> "onChildAdded failure", ex);
         }
+    }
+
+    /**
+     * The cards of the layout of the app keep the blurred image behind their metadata in the color of their
+     * background, which a patch such as the theme can change, before every frame of the window.
+     */
+    private static void addBackdropListener(RecyclerView list) {
+        if (!isCardList(list) || listsWithBackdropListener.put(list, Boolean.TRUE) != null) {
+            return;
+        }
+
+        WeakReference<RecyclerView> listRef = new WeakReference<>(list);
+        list.getViewTreeObserver().addOnPreDrawListener(() -> {
+            RecyclerView current = listRef.get();
+            if (current != null) {
+                FeedCardColorSampler.updateCardBackdrops(current);
+            }
+            return true;
+        });
     }
 
     /**
@@ -1545,7 +1615,9 @@ public class FeedCardLayoutPatch {
      */
     public static int getCardColor(Drawable drawable, int color) {
         try {
-            if (CARD_LAYOUT && Color.alpha(color) == 255) {
+            if (!CARD_LAYOUT) {
+                FeedCardColorSampler.onBackdropColor(drawable, color);
+            } else if (Color.alpha(color) == 255) {
                 boolean inCard = false;
                 final View drawableView = getDrawableView(drawable);
                 View view = drawableView;
@@ -1584,15 +1656,32 @@ public class FeedCardLayoutPatch {
                 }
 
                 if (inCard) {
+                    cardBackgrounds.put(drawable, Boolean.TRUE);
                     // The theme patch changes only some exact colors, such as the background of the cards.
                     // The lowest bit of blue is not visible.
                     return color ^ 1;
                 }
             }
+            // The drawables are recycled for other elements.
+            cardBackgrounds.remove(drawable);
         } catch (Exception ex) {
             Logger.printException(() -> "getCardColor failure", ex);
         }
         return color;
+    }
+
+    /**
+     * Injection point.
+     * Called with the color that a Litho background drawable is drawn with, after every patch changed it.
+     */
+    public static void onCardColorDrawn(Drawable drawable, int color) {
+        try {
+            if (!CARD_LAYOUT) {
+                FeedCardColorSampler.onBackdropDrawn(drawable, color);
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "onCardColorDrawn failure", ex);
+        }
     }
 
     /**
@@ -1976,7 +2065,7 @@ public class FeedCardLayoutPatch {
      * The accessibility label of the converted videos ends with an invisible character,
      * to find the cards in lists that have other items.
      */
-    static boolean isCardLabel(@Nullable CharSequence label) {
+    public static boolean isCardLabel(@Nullable CharSequence label) {
         return endsWith(label, CARD_LABEL_MARKER);
     }
 

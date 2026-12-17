@@ -12,6 +12,8 @@
  * Modified by lavinhoque33, 2026-11-25.
  * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-12-01.
+ * Modified by lavinhoque33, 2026-12-10.
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -52,6 +54,7 @@
 
 package app.morphe.patches.music.player.components
 
+import app.morphe.patches.music.interaction.downloads.deadScratchRegisterAt
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterWithin
 import app.morphe.patcher.fieldAccess
@@ -115,6 +118,7 @@ import app.morphe.patches.shared.litho.addLithoFilter
 import app.morphe.patches.shared.litho.lithoFilterPatch
 import app.morphe.patches.shared.mainactivity.getMainActivityMethod
 import app.morphe.patches.shared.mapping.ResourceType
+import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.mapping.resourceLiteral
 import app.morphe.util.REGISTER_TEMPLATE_REPLACEMENT
 import app.morphe.util.Utils.printWarn
@@ -137,6 +141,7 @@ import app.morphe.util.getWalkerMethod
 import app.morphe.util.indexOfFirstInstruction
 import app.morphe.util.indexOfFirstInstructionOrThrow
 import app.morphe.util.indexOfFirstInstructionReversedOrThrow
+import app.morphe.util.indexOfFirstLiteralInstruction
 import app.morphe.util.indexOfFirstLiteralInstructionOrThrow
 import app.morphe.util.indexOfFirstStringInstructionOrThrow
 import app.morphe.util.insertNode
@@ -615,9 +620,11 @@ val playerComponentsPatch = bytecodePatch(
                         it.returnType == "V"
             }.forEach { method ->
                 method.apply {
-                    val freeRegister = implementation!!.registerCount - parameters.size - 3
                     val invokeDirectIndex =
                         indexOfFirstInstructionReversedOrThrow(Opcode.INVOKE_DIRECT)
+                    val freeRegister = deadScratchRegisterAt(
+                        invokeDirectIndex + 1, emptyList(), implementation!!.registerCount - parameters.size - 3
+                    )
                     val invokeDirectReference =
                         getInstruction<ReferenceInstruction>(invokeDirectIndex).reference
 
@@ -707,8 +714,10 @@ val playerComponentsPatch = bytecodePatch(
                         method.returnType == "V" &&
                         method.parameters.map { it.type } == toggleMethodParameters
             }.apply {
-                val freeRegister = implementation!!.registerCount - parameters.size - 3
                 val invokeDirectIndex = indexOfFirstInstructionReversedOrThrow(Opcode.INVOKE_DIRECT)
+                val freeRegister = deadScratchRegisterAt(
+                    invokeDirectIndex + 1, emptyList(), implementation!!.registerCount - parameters.size - 3
+                )
                 val invokeDirectReference =
                     getInstruction<ReferenceInstruction>(invokeDirectIndex).reference
 
@@ -808,11 +817,12 @@ val playerComponentsPatch = bytecodePatch(
 
         // endregion
 
-        // region patch for enable thick seek bar
+        // region patch for seekbar style and position
 
         var thickSeekBar = false
+        var seekBarPosition = false
 
-        fun MutableMethod.thickSeekBarHook(index: Int, methodName: String = "enableThickSeekBar") {
+        fun MutableMethod.hookSeekBarFlag(index: Int, methodName: String) {
             val register = getInstruction<OneRegisterInstruction>(index + 1).registerA
 
             addInstructions(
@@ -824,36 +834,68 @@ val playerComponentsPatch = bytecodePatch(
         }
 
         if (is_7_25_or_greater) {
-            val thickSeekBarMethodCall = thickSeekBarFeatureFlagFingerprint.methodCall()
-            val filter: Instruction.() -> Boolean = {
-                opcode == Opcode.INVOKE_VIRTUAL &&
-                        getReference<MethodReference>()?.toString() == thickSeekBarMethodCall
-            }
+            val inflateMethod = thickSeekBarInflateFingerprint.matchOrNull()?.method
+            val flagCall = thickSeekBarFeatureFlagFingerprint.matchOrNull()?.method?.methodCall()
 
-            thickSeekBarInflateFingerprint.methodOrThrow().apply {
-                val indexes = findInstructionIndicesReversed(filter)
+            if (inflateMethod != null && flagCall != null) {
+                val filter: Instruction.() -> Boolean = {
+                    opcode == Opcode.INVOKE_VIRTUAL &&
+                            getReference<MethodReference>()?.toString() == flagCall
+                }
+                val inflateCalls = inflateMethod.findInstructionIndicesReversed(filter)
 
-                if (indexes.size > 1) {
-                    thickSeekBarHook(indexes.first(), "changeSeekBarPosition")
-                    thickSeekBarHook(indexes.last())
-                } else if (indexes.isNotEmpty()) {
-                    thickSeekBarHook(indexes.first())
+                if (inflateCalls.size > 1) {
+                    inflateMethod.hookSeekBarFlag(inflateCalls.first(), "changeSeekBarPosition")
+                    seekBarPosition = true
+                }
+
+                val colorMethod = if (is_7_29_or_greater) {
+                    thickSeekBarColorFingerprint.matchOrNull()?.method
+                } else {
+                    null
+                }
+                val colorCalls = colorMethod?.findInstructionIndicesReversed(filter).orEmpty()
+
+                if (inflateCalls.isNotEmpty() && (!is_7_29_or_greater || colorCalls.isNotEmpty())) {
+                    inflateMethod.hookSeekBarFlag(inflateCalls.last(), "enableThickSeekBar")
+                    colorMethod?.let { method ->
+                        colorCalls.forEach { method.hookSeekBarFlag(it, "enableThickSeekBar") }
+                    }
+                    thickSeekBar = true
                 }
             }
 
-            if (is_7_29_or_greater) {
-                thickSeekBarColorFingerprint.methodOrThrow().apply {
-                    findInstructionIndicesReversed(filter).forEach { thickSeekBarHook(it) }
+            // Newer players no longer have the position branch, but still inflate both native layout anchors.
+            if (!seekBarPosition && inflateMethod != null) {
+                val timeBarId = getResourceId(ResourceType.ID, "time_bar")
+                val controlsId = getResourceId(ResourceType.ID, "controls_container")
+
+                val firstInstruction = inflateMethod.getInstruction(0)
+                if (firstInstruction.opcode == Opcode.INVOKE_SUPER &&
+                    firstInstruction.getReference<MethodReference>()?.name == "onFinishInflate" &&
+                    timeBarId >= 0 && controlsId >= 0 &&
+                    inflateMethod.indexOfFirstLiteralInstruction(timeBarId) >= 0 &&
+                    inflateMethod.indexOfFirstLiteralInstruction(controlsId) >= 0
+                ) {
+                    // Children are inflated already, and p0 is still the view receiver here.
+                    inflateMethod.addInstructions(
+                        1,
+                        "invoke-static/range {p0 .. p0}, " +
+                                "$PLAYER_CLASS_DESCRIPTOR->moveSeekBarBelowControls(Landroid/view/View;)V"
+                    )
+                    seekBarPosition = true
                 }
             }
 
-            addSwitchPreference(
-                CategoryType.PLAYER,
-                "revanced_change_seekbar_position",
-                "false"
-            )
+            if (seekBarPosition) {
+                addSwitchPreference(CategoryType.PLAYER, "revanced_change_seekbar_position", "false")
+            } else {
+                printWarn("Seekbar position option is unavailable: playback controls layout hooks are missing.")
+            }
 
-            thickSeekBar = true
+            if (!thickSeekBar) {
+                printWarn("Thick seekbar option is unavailable: native seekbar style hooks are missing.")
+            }
         }
 
         // endregion
@@ -875,33 +917,44 @@ val playerComponentsPatch = bytecodePatch(
 
                 getInstruction<ReferenceInstruction>(targetIndex).reference.toString()
             }
-            // 9.40: the view pager callbacks are no longer registered in MusicActivity.onStart();
-            // that code moved to a method of the miniplayer controller class (called from onStart).
-            fun Method.indexOfViewPagerGet() = indexOfFirstInstruction {
-                opcode == Opcode.IGET_OBJECT &&
-                        getReference<FieldReference>()?.toString() == viewPagerReference
+            // The view pager callbacks are registered in MusicActivity.onStart(), or (9.40) in a method of the
+            // miniplayer controller class. The same field is also read earlier in that method to add an item
+            // decoration (iget-object pager, iget int, ..., invoke-virtual addItemDecoration), which must not be
+            // mistaken for the callback registration:
+            // iget-object pager, iget-object callback, invoke-virtual registerOnPageChangeCallback.
+            fun Method.indexOfPagerGetBeforeCallbackRegistration(): Int {
+                val instructions = implementation?.instructions?.toList() ?: return -1
+
+                return instructions.indices.firstOrNull { index ->
+                    instructions[index].opcode == Opcode.IGET_OBJECT &&
+                            instructions[index].getReference<FieldReference>()?.toString() == viewPagerReference &&
+                            instructions.getOrNull(index + 1)?.opcode == Opcode.IGET_OBJECT &&
+                            instructions.getOrNull(index + 2)?.opcode == Opcode.INVOKE_VIRTUAL
+                } ?: -1
             }
 
-            val gestureMethod = if (mainActivityOnStartMethod.indexOfViewPagerGet() >= 0) {
+            val gestureMethod = if (mainActivityOnStartMethod.indexOfPagerGetBeforeCallbackRegistration() >= 0) {
                 mainActivityOnStartMethod
             } else {
                 ModernMiniPlayerConstructorFingerprint.classDef.methods.firstOrNull {
-                    it.indexOfViewPagerGet() >= 0
+                    it.indexOfPagerGetBeforeCallbackRegistration() >= 0
                 } ?: throw PatchException("Could not find view pager gesture registration method")
             }
 
             gestureMethod.apply {
-                val insertIndex = indexOfViewPagerGet()
-                val insertRegister = getInstruction<TwoRegisterInstruction>(insertIndex).registerA
-                val jumpIndex =
-                    indexOfFirstInstructionOrThrow(insertIndex, Opcode.INVOKE_VIRTUAL) + 1
+                // Insert between the pager getter and the callback getter: branches (9.40 skips the decoration
+                // through one) target the pager getter, so an insertion before it would be bypassed on that path,
+                // and the callback register is not yet loaded, so it is free to hold the setting.
+                val pagerGetIndex = indexOfPagerGetBeforeCallbackRegistration()
+                val callbackGetIndex = pagerGetIndex + 1
+                val scratchRegister = getInstruction<TwoRegisterInstruction>(callbackGetIndex).registerA
 
                 addInstructionsWithLabels(
-                    insertIndex, """
+                    callbackGetIndex, """
                         invoke-static {}, $PLAYER_CLASS_DESCRIPTOR->$methodName()Z
-                        move-result v$insertRegister
-                        if-nez v$insertRegister, :disable
-                        """, ExternalLabel("disable", getInstruction(jumpIndex))
+                        move-result v$scratchRegister
+                        if-nez v$scratchRegister, :disable
+                        """, ExternalLabel("disable", getInstruction(pagerGetIndex + 3))
                 )
             }
         }

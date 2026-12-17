@@ -189,7 +189,7 @@ To keep it working during background playback, set the battery usage of YouTube 
 Logging out also removes the authorization from the authorized apps of your Discord account"</string>
     <!-- %s is the error, such as 'HTTP 400'. -->
     <string name="morphe_music_discord_rpc_account_login_failed">Could not log in to Discord: %s</string>
-    <string name="morphe_music_discord_rpc_account_no_browser">Could not log in to Discord, no web browser is installed</string>
+    <string name="morphe_music_discord_rpc_account_login_unavailable">Could not open the Discord login page. Android System WebView may be missing or turned off</string>
     <string name="morphe_music_discord_rpc_account_revoke_failed">Logged out, but Discord could not be reached to remove the authorization. You can remove it in Discord under Authorized Apps</string>
     <string name="morphe_music_discord_rpc_account_summary_discord_app">The Discord app on this device shows the track. Tap to log in and use your own account instead</string>
     <!-- %s is the Discord user name. -->
@@ -435,6 +435,13 @@ Logging out also removes the authorization from the authorized apps of your Disc
     <string name="morphe_music_jam_scan_qr">Scan QR</string>
     <string name="morphe_music_jam_seek_not_ready">Song did not become ready to seek</string>
     <string name="morphe_music_jam_seek_to">Seek to %s?</string>
+    <string name="morphe_music_jam_open_layer">Open Jam Layer</string>
+    <string name="morphe_music_jam_pairing_denied">Pairing canceled. Tap Set up Jam Layer to try again.</string>
+    <string name="morphe_music_jam_root_official_layer">Mounted Music uses the official Jam Layer app.</string>
+    <string name="morphe_music_jam_runtime_layer_unavailable">Open Jam Layer and check its permissions.</string>
+    <string name="morphe_music_jam_runtime_operation_failed">Jam could not complete that action.</string>
+    <string name="morphe_music_jam_runtime_pairing_required">Set up Jam Layer again to reconnect.</string>
+    <string name="morphe_music_jam_runtime_unavailable">Install or update RVX Runtime to use Jam on root.</string>
     <string name="morphe_music_jam_setup_layer">Set up Jam Layer</string>
     <string name="morphe_music_jam_share_prompt">Share a queue. Let everyone add songs</string>
     <string name="morphe_music_jam_show_qr">Show QR</string>
@@ -1039,6 +1046,27 @@ Use a dark color to keep player controls readable with a dark theme"</string>
 Use a dark color to keep player controls readable with a dark theme"</string>
     <string name="revanced_custom_player_background_color_secondary_title">Player background secondary color</string>
     <string name="revanced_custom_player_background_invalid_toast">Invalid player background color</string>
+    <string name="rvx_music_casting_title">Casting</string>
+    <string name="rvx_music_casting_summary"
+        >Cast without ads to Wi-Fi speakers. If the button is hidden, turn off General → Hide Cast button.</string>
+    <string name="rvx_music_casting_sheet_title">Connect to a device</string>
+    <string name="rvx_music_casting_searching">Searching for speakers on your Wi-Fi network…</string>
+    <string name="rvx_music_casting_choose_speaker">Choose a speaker on your Wi-Fi network</string>
+    <string name="rvx_music_casting_to">Casting to %s</string>
+    <string name="rvx_music_casting_connected">Connected</string>
+    <string name="rvx_music_casting_disconnect">Disconnect</string>
+    <string name="rvx_music_casting_speakers_header">Speakers on Wi-Fi</string>
+    <string name="rvx_music_casting_active">Active</string>
+    <string name="rvx_music_casting_volume_label">Speaker volume</string>
+    <string name="rvx_music_casting_google_cast">Google Cast</string>
+    <string name="rvx_music_casting_google_cast_summary">Use YouTube Music’s standard Cast menu</string>
+    <string name="rvx_music_casting_disconnect_native_first"
+        >Disconnect Google Cast before connecting to a speaker.</string>
+    <string name="rvx_music_casting_cast_device">Cast device, no ads</string>
+    <string name="rvx_music_casting_connection_failed">Could not connect to %s</string>
+    <string name="rvx_music_casting_permission_required">Allow local network access to find Wi-Fi speakers.</string>
+    <string name="rvx_music_casting_permission_request">Allow local network access</string>
+    <string name="rvx_music_casting_permission_settings">Open Android settings</string>
     <string name="morphe_music_disable_audio_ducking_title">Disable audio ducking</string>
     <string name="morphe_music_disable_audio_ducking_summary">Volume is not lowered when another app plays a short sound, such as a notification</string>
     <string name="revanced_debug_export_logs_to_file_summary">Export RVX debug logs to a file</string>
@@ -1073,13 +1101,9 @@ Use a dark color to keep player controls readable with a dark theme"</string>
     <string name="revanced_disable_music_video_in_album_redirect_type_entry_on_click">Tap Song / Video toggle</string>
     <string name="revanced_disable_music_video_in_album_redirect_type_entry_on_long_click">Tap and hold Song / Video toggle</string>
     <string name="revanced_disable_music_video_in_album_redirect_type_entry_redirect">Redirect</string>
-    <string name="revanced_disable_music_video_in_album_redirect_type_summary">Specifies how to redirect to official song</string>
+    <string name="revanced_disable_music_video_in_album_redirect_type_summary">Choose when to switch to songs.</string>
     <string name="revanced_disable_music_video_in_album_redirect_type_title">Redirection type</string>
-    <string name="revanced_disable_music_video_in_album_summary">"When a non-premium user plays a song included in an album, the music video is sometimes played instead of the official song
-
-Find the official song if a music video is detected playing from an album
-
-Limitations: Kids videos may not redirect"</string>
+    <string name="revanced_disable_music_video_in_album_summary">Prefer songs; kids videos may not redirect.</string>
     <string name="revanced_disable_music_video_in_album_title">Disable music video in album</string>
     <string name="revanced_disable_player_gesture_summary">Disables swipe to change tracks in the player</string>
     <string name="revanced_disable_player_gesture_title">Disable player gesture</string>
@@ -1380,13 +1404,8 @@ This does not bypass the age restriction. It just accepts it automatically"</str
     <string name="revanced_replace_flyout_menu_report_only_player_title">Keep Report in comments</string>
     <string name="revanced_replace_flyout_menu_report_summary">Replaces the Report menu with the Playback speed menu</string>
     <string name="revanced_replace_flyout_menu_report_title">Replace Report menu</string>
-    <string name="revanced_replace_navigation_button_about_summary">"This feature is experimental
-There are structural limitations of the patch, as Activities such as Search and Settings in YouTube Music are not public
-
-Known issues:
-• When a replaced Activity such as Search and Settings is closed, the start page opens
-
-Click to open the 'Change start page' settings"</string>
+    <string name="revanced_replace_navigation_button_about_summary">"Replacing navigation buttons is experimental.
+Closing Search or Settings after opening it from a replacement button takes you to your start page."</string>
     <string name="revanced_replace_navigation_button_about_title">About replace button</string>
     <string name="revanced_replace_navigation_samples_button_summary">Replaces the Samples button with the Search button</string>
     <string name="revanced_replace_navigation_samples_button_title">Replace Samples button</string>
@@ -1527,11 +1546,12 @@ Click to see how to issue an API key"</string>
     <string name="revanced_settings_search_recent_searches">Recent searches</string>
     <string name="revanced_settings_search_remove">Remove from search history</string>
     <string name="revanced_settings_search_remove_message">Remove from search history?</string>
-    <string name="revanced_settings_search_tips_summary">"• Tap a path to navigate to it
-• Long-press a setting to navigate to it
+    <string name="revanced_settings_search_tips_summary">"• Matches within the current subpage appear first
+• Tap a result to find it in Settings or a path to open that page
+• Use a switch or slider directly to change its setting
 • Press Enter to save a search query to history
 • Search ignores casing and punctuation
-• Parent settings appear above disabled child settings"</string>
+• Search also shows settings that can enable disabled results"</string>
     <string name="revanced_settings_search_tips_title">Search Tips</string>
     <string name="revanced_settings_search_title">Search %s</string>
     <string name="revanced_settings_show_slider_summaries_summary">Shows or hides summaries below slider settings</string>
@@ -1618,7 +1638,7 @@ Side effect (Block request):
     <string name="revanced_webview_toast_unavailable">WebView is not available</string>
     <string name="revanced_webview_visitor_data" translatable="false">Visitor Data</string>
 
-    <!-- Morphe glass UI: PRs #4542, #4621 and #4742; modified by lavinhoque33, 2026-11-14. -->
+    <!-- Morphe glass UI: PRs #4542, #4621, #4742 and #6102; modified by lavinhoque33, 2026-11-14 and 2026-12-04. -->
     <string name="morphe_music_navigation_bar_glass_title">Enable glass navigation bar</string>
     <string name="morphe_music_navigation_bar_glass_summary">Shows the navigation bar as a floating, rounded, translucent capsule</string>
     <string name="morphe_music_navigation_bar_glass_size_title">Glass navigation bar size and style</string>
@@ -1627,6 +1647,10 @@ Side effect (Block request):
     <string name="morphe_music_navigation_bar_glass_size_width">Maximum width</string>
     <string name="morphe_music_navigation_bar_glass_size_button_spacing">Button spacing</string>
     <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Buttons shown: %1$s of %2$s</string>
+    <string name="morphe_music_navigation_bar_glass_full_width_title">Full width glass navigation bar</string>
+    <string name="morphe_music_navigation_bar_glass_full_width_summary">Stretches the glass navigation bar to the width set in its size, as wide as the miniplayer at 100%, also with few buttons</string>
+    <string name="morphe_music_navigation_bar_glass_round_title">Round glass navigation bar</string>
+    <string name="morphe_music_navigation_bar_glass_round_summary">Gives the glass navigation bar round ends, instead of corners like the glass miniplayer</string>
     <string name="morphe_music_navigation_bar_glass_opacity_title">Opacity</string>
     <string name="morphe_music_navigation_bar_glass_rim_title">Rim brightness</string>
     <string name="morphe_music_navigation_bar_glass_blur_title">Glass blur</string>
@@ -1639,6 +1663,8 @@ Side effect (Block request):
     <string name="morphe_music_navigation_bar_glass_hide_indicator_summary">Hides the rounded highlight behind the selected button of the glass navigation bar</string>
     <string name="morphe_music_miniplayer_glass_title">Enable glass miniplayer</string>
     <string name="morphe_music_miniplayer_glass_summary">Shows the floating miniplayer as a rounded, translucent glass card</string>
+    <string name="morphe_music_miniplayer_glass_merge_navigation_bar_title">Merge glass miniplayer and navigation bar</string>
+    <string name="morphe_music_miniplayer_glass_merge_navigation_bar_summary">Draws the glass miniplayer and the glass navigation bar as one card while the miniplayer rests on the bar. The card has the glass miniplayer style (corner radius, opacity, rim and light glass), the larger blur of the two styles and the album art tint if either has it, and the bar is as wide as the miniplayer. Needs the glass navigation bar. Everywhere else the two stay separate</string>
     <string name="morphe_music_miniplayer_glass_style_title">Glass miniplayer style</string>
     <string name="morphe_music_miniplayer_glass_style_summary">Adjust the corner radius, the artwork padding, the rim brightness and the opacity of the glass miniplayer, with a preview</string>
     <string name="morphe_music_miniplayer_glass_corner_radius_title">Corner radius</string>
@@ -1666,4 +1692,33 @@ Side effect (Block request):
     <string name="morphe_smart_shuffle_dismiss">Dismiss</string>
     <string name="morphe_smart_shuffle_on">Smart Shuffle on. Long press to turn off.</string>
     <string name="morphe_smart_shuffle_off">Smart Shuffle off. Long press to turn on.</string>
+    <string name="morphe_video_effect_title">Video effect</string>
+    <string name="morphe_video_effect_entry_none">Off</string>
+    <string name="morphe_video_effects_custom_empty">No video effects. Tap Add effect to make one.</string>
+    <string name="morphe_video_effects_custom_add">Add effect</string>
+    <string name="morphe_video_effects_custom_close">Close</string>
+    <string name="morphe_video_effects_custom_delete">Delete</string>
+    <string name="morphe_video_effects_custom_restore">Restore defaults</string>
+    <string name="morphe_video_effects_custom_add_title">New effect</string>
+    <string name="morphe_video_effects_custom_edit_title">Edit effect</string>
+    <string name="morphe_video_effects_custom_name_empty">Enter a name for the effect</string>
+    <string name="morphe_video_effects_custom_name_exists">An effect with this name already exists</string>
+    <string name="morphe_video_effects_custom_error_title">Effect has an error</string>
+    <string name="morphe_video_effects_custom_error_message">"Videos are shown without the effect until the code is fixed. Give this error to the AI that wrote the code:
+
+%s"</string>
+    <string name="morphe_video_effects_custom_cut_off_message">"The code ends inside a function or comment, so it was probably cut off while it was copied or pasted. Pasted text can be cut off at %d characters.
+
+Ask the AI for shorter code, or paste the code in parts."</string>
+    <string name="morphe_video_effects_custom_copy_error">Copy error</string>
+    <string name="morphe_video_effects_custom_save_anyway">Save anyway</string>
+    <string name="morphe_video_effects_custom_delete_title">Delete effect?</string>
+    <string name="morphe_video_effects_custom_delete_message">%s will be deleted.</string>
+    <string name="morphe_name">Name</string>
+    <string name="morphe_copy_code">Copy code</string>
+    <string name="morphe_video_effects_custom_editor_title">Edit video effects</string>
+    <string name="morphe_video_effects_custom_editor_summary">Change, rename, delete or add video effects. Effects are shader code, so an AI chatbot can write new ones</string>
+    <string name="morphe_music_video_effect_menu_title">Show Video effect menu</string>
+    <string name="morphe_music_video_effect_menu_summary">Adds Video effect to the player menu while a video plays</string>
+    <string name="morphe_music_video_effect_next_video">The effect shows from the next video</string>
 </resources>

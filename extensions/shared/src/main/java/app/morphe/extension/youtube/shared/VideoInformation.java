@@ -23,6 +23,9 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-20
+ * Modified by lavinhoque33, 2026-12-05
+ * Modified by lavinhoque33, 2026-12-10
+ * Modified by lavinhoque33, 2026-12-11
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -128,6 +131,16 @@ public final class VideoInformation {
     private static boolean videoIdSet;
     @NonNull
     private static String videoTitle = "";
+    /**
+     * The title and the channel of the videos that were loaded, as {@link #videoTitle} and {@link #channelName}
+     * are the ones of the last video that was loaded, which is not always the video that plays.
+     */
+    private static final LoadedVideoMetadata loadedMetadata = new LoadedVideoMetadata(32);
+    /**
+     * The video id of the player response that is being loaded, until its title is set.
+     */
+    @NonNull
+    private static volatile String loadedVideoId = "";
     @Nullable
     private static volatile Runnable displayMetadataListener;
     private static long videoLength = 0;
@@ -201,6 +214,7 @@ public final class VideoInformation {
     private static String playbackAudioPitchFormattedString = "1.0x (0.0st)";
 
     private static final List<Runnable> playbackSpeedChangeListeners = new CopyOnWriteArrayList<>();
+    private static final List<Runnable> videoChangeListeners = new CopyOnWriteArrayList<>();
     private static final List<Consumer<Float>> playbackAudioPitchChangeListeners = new CopyOnWriteArrayList<>();
     private static WeakReference<ExoPlayerImpl> exoPlayerImplRef = new WeakReference<>(null);
 
@@ -217,6 +231,24 @@ public final class VideoInformation {
 
     public static void removeOnPlaybackSpeedChangeListener(Runnable listener) {
         if (listener != null) playbackSpeedChangeListeners.remove(listener);
+    }
+
+    /**
+     * Add a listener that is run when a different video than the last one is loaded.
+     * It can run on any thread.
+     */
+    public static void addOnVideoChangeListener(Runnable listener) {
+        if (listener != null) videoChangeListeners.add(listener);
+    }
+
+    private static void notifyVideoChanged() {
+        for (Runnable listener : videoChangeListeners) {
+            try {
+                listener.run();
+            } catch (Exception ex) {
+                Logger.printException(() -> "Video change listener failure", ex);
+            }
+        }
     }
 
     public static void addOnPlaybackAudioPitchChangeListener(Consumer<Float> listener) {
@@ -395,13 +427,41 @@ public final class VideoInformation {
     }
 
     /**
+     * Injection point used by the YouTube 21.29 player-response path, before the title of the same response.
+     */
+    public static void setLoadedVideoId(@Nullable String newlyLoadedVideoId) {
+        loadedVideoId = newlyLoadedVideoId != null ? newlyLoadedVideoId : "";
+    }
+
+    /**
+     * @return The title and the channel of the videos that were loaded.
+     */
+    public static LoadedVideoMetadata getLoadedMetadata() {
+        return loadedMetadata;
+    }
+
+    /**
      * Injection point.
      */
     public static void setVideoTitle(@Nullable String newlyLoadedVideoTitle) {
         videoTitle = newlyLoadedVideoTitle != null ? newlyLoadedVideoTitle : "";
+        rememberLoadedMetadata();
         // The modern player-response hook has already supplied the matching channel name.
         notifyDisplayMetadataChanged();
         Logger.printDebug(() -> "Extracted Video Title: " + videoTitle);
+    }
+
+    /**
+     * The title is set after the channel name of the same player response. Where the video id of the response is
+     * not passed, the last video that was requested is taken as its video.
+     */
+    private static void rememberLoadedMetadata() {
+        String id = loadedVideoId;
+        loadedVideoId = "";
+
+        final String loadedFor = id.isEmpty() ? playerResponseVideoId : id;
+        loadedMetadata.remember(loadedFor, videoTitle, channelName);
+        Logger.printDebug(() -> "Loaded metadata of " + loadedFor + ": " + videoTitle + " / " + channelName);
     }
 
     public static boolean isPlayerInitialized() {
@@ -433,9 +493,12 @@ public final class VideoInformation {
         videoIsLiveStream = newlyLoadedLiveStreamValue;
         notifyDisplayMetadataChanged();
         app.morphe.extension.youtube.patches.general.offline.OfflineStreamSource.onVideoLoaded(newlyLoadedVideoId);
+        app.morphe.extension.youtube.patches.LocalQueuePatch.onVideoStarted(newlyLoadedVideoId);
 
         if (!videoChanged)
             return;
+
+        notifyVideoChanged();
 
         SkipLiveShortsPatch.onVideoLoaded(newlyLoadedLiveStreamValue);
 
@@ -487,6 +550,8 @@ public final class VideoInformation {
         isOriginalLikeCountPrecise = false;
 
         videoId = newlyLoadedVideoId;
+        notifyDisplayMetadataChanged();
+        notifyVideoChanged();
     }
 
     /**
@@ -620,6 +685,7 @@ public final class VideoInformation {
                                                     @Nullable String playlistId, boolean isShortAndOpeningOrPlaying) {
         final boolean isShort = playerParametersAreShort(playerParameter);
         playerResponseVideoIdIsShort = isShort;
+        if (isShort) loadedMetadata.markShort(videoId);
         if (!isShort || isShortAndOpeningOrPlaying) {
             if (videoIdIsShort != isShort) {
                 videoIdIsShort = isShort;

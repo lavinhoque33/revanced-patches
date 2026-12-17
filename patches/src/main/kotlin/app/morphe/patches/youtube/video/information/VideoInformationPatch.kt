@@ -24,6 +24,8 @@
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-20.
  * Modified by lavinhoque33, 2026-11-29.
+ * Modified by lavinhoque33, 2026-12-08.
+ * Modified by lavinhoque33, 2026-12-10.
  *
  * Modified by lavinhoque33, 2026-10-24
  *
@@ -101,6 +103,7 @@ import app.morphe.patches.youtube.video.quality.getPlaybackStartParametersConstr
 import app.morphe.patches.youtube.video.videoid.hookBackgroundPlayVideoIdNoArgs
 import app.morphe.patches.youtube.video.videoid.hookPlayerResponseVideoId
 import app.morphe.patches.youtube.video.videoid.hookVideoId
+import app.morphe.patches.youtube.video.videoid.playerResponseVideoIdMethod
 import app.morphe.patches.youtube.video.videoid.videoIdPatch
 import app.morphe.util.Utils.printInfo
 import app.morphe.util.Utils.printWarn
@@ -537,7 +540,24 @@ val videoInformationPatch = bytecodePatch(
                     val videoTitleMethodCall = getVideoTitleFingerprint(playerResponseType)
                         .instructionMatches.first().methodReference
 
+                    // The title and the channel are of the player response of any video that is loaded, so the
+                    // video id of the response is passed first, to tell whose they are.
+                    val loadedVideoIdInstructions = playerResponseVideoIdMethod
+                        ?.takeIf { it.definingClass == playerResponseType }
+                        ?.let { videoIdMethodReference ->
+                            """
+                                invoke-interface { p1 }, $videoIdMethodReference
+                                move-result-object v0
+                                invoke-static { v0 }, $EXTENSION_CLASS_DESCRIPTOR->setLoadedVideoId(Ljava/lang/String;)V
+                            """
+                        }
+                    if (loadedVideoIdInstructions == null) {
+                        printWarn("The video id of the player response was not found, so the minimal miniplayer " +
+                                "can show the title of another video.")
+                    }
+
                     """
+                        ${loadedVideoIdInstructions ?: ""}
                         invoke-interface { p1 }, $videoTitleMethodCall
                         move-result-object v0
                         invoke-static { v0 }, $EXTENSION_CLASS_DESCRIPTOR->setVideoTitle(Ljava/lang/String;)V
@@ -982,6 +1002,11 @@ val videoInformationPatch = bytecodePatch(
 
                                 # Invoke setPlaybackSpeed on that class.
                                 invoke-virtual {v0, v2}, $setPlaybackSpeedMethodReference
+
+                                # The Shorts setter, unlike the regular player's, does not report to the
+                                # shared speed state, and the Java override returns before it can. Without
+                                # this a Short keeps the speed it loaded with for everyone who reads it back.
+                                invoke-static {v2}, $EXTENSION_CLASS_DESCRIPTOR->setPlaybackSpeed(F)V
 
                                 :ignore
                                 return-void

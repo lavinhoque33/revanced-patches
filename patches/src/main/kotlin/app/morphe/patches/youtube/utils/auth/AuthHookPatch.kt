@@ -3,6 +3,8 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ * Modified by lavinhoque33, 2026-12-04, 2026-12-11
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.patches.youtube.utils.auth
@@ -11,27 +13,32 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patches.shared.extension.Constants.EXTENSION_PATH
-import app.morphe.patches.shared.misc.request.buildRequestPatch
-import app.morphe.patches.shared.misc.request.hookBuildRequest
+import app.morphe.patches.shared.misc.request.authHeadersPatch
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.playservice.is_21_02_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.morphe.util.Utils.printWarn
 import app.morphe.util.findFieldFromToString
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
 private const val EXTENSION_AUTH_UTILS_CLASS_DESCRIPTOR =
     "$EXTENSION_PATH/innertube/utils/AuthUtils;"
 
+/** Whether the selected account is tracked, which the extension reads with AuthUtils.getStableAccountId. */
+internal var watchedAccountHookInstalled = false
+    private set
+
 val authHookPatch = bytecodePatch(
     description = "Hook to get the parameters required for account authentication."
 ) {
     dependsOn(
         sharedExtensionPatch,
-        buildRequestPatch,
+        authHeadersPatch,
         versionCheckPatch,
     )
 
     execute {
+        watchedAccountHookInstalled = false
         val (pageIdField, incognitoField) =
             with(AccountIdentityToStringFingerprint.method) {
                 Pair(
@@ -39,6 +46,13 @@ val authHookPatch = bytecodePatch(
                     findFieldFromToString(IS_INCOGNITO_STRING)
                 )
             }
+
+        watchedAccountHookInstalled = hookWatchedAccount(
+            EXTENSION_AUTH_UTILS_CLASS_DESCRIPTOR, pageIdField, incognitoField
+        )
+        if (!watchedAccountHookInstalled) {
+            printWarn("Mark as watched is unavailable: could not track the selected YouTube account.")
+        }
 
         val pageIdFingerprints = mutableListOf(getPageIdFingerprint(pageIdField))
 
@@ -69,9 +83,5 @@ val authHookPatch = bytecodePatch(
                 )
             }
         }
-
-        hookBuildRequest(
-            "$EXTENSION_AUTH_UTILS_CLASS_DESCRIPTOR->setRequestHeaders(Ljava/lang/String;Ljava/util/Map;)V"
-        )
     }
 }

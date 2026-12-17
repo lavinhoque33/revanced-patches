@@ -3,8 +3,10 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3758
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-10-29
+ * Modified by lavinhoque33, 2026-12-04 and 2026-12-08
  */
 
 package app.morphe.extension.youtube.patches.utils;
@@ -44,7 +46,9 @@ import app.morphe.extension.shared.utils.ElementTemplates;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.FeedVideoActionsPatch;
+import app.morphe.extension.youtube.patches.GlassThumbnailBadgesPatch;
 import app.morphe.extension.youtube.patches.PostImageDownloadPatch;
+import app.morphe.extension.youtube.patches.feed.FeedElementViewCounts;
 import app.morphe.extension.youtube.patches.feed.FeedEngagementCountsPatch;
 import app.morphe.extension.youtube.patches.feed.FeedViewCountPatch;
 import app.morphe.extension.youtube.shared.PlayerType;
@@ -69,8 +73,10 @@ import kotlin.Unit;
 public final class FeedVideoCardsPatch {
 
     // The Watch later button of Feed video actions is hidden on cards whose video plays in the feed.
+    // Mark as watched finds the video that the menu button of a card belongs to.
     private static final boolean ENABLED = FeedViewCountPatch.ENABLED || FeedEngagementCountsPatch.ENABLED
-            || Settings.FEED_WATCH_LATER_BUTTON.get() || PostImageDownloadPatch.ENABLED;
+            || Settings.FEED_WATCH_LATER_BUTTON.get() || PostImageDownloadPatch.ENABLED
+            || Settings.MARK_AS_WATCHED_FLYOUT_BUTTON.get() || GlassThumbnailBadgesPatch.ENABLED;
 
     /**
      * A card must be as wide as a card of a grid of up to three columns, such as the feed in landscape.
@@ -194,9 +200,11 @@ public final class FeedVideoCardsPatch {
     private static void redrawCards() {
         Utils.runOnMainThread(() -> {
             try {
+                GlassThumbnailBadgesPatch.releaseInlineEffects(null);
                 for (ComponentHost host : cardVideoIds.keySet()) {
                     if (host != null) {
                         host.invalidate();
+                        FeedVideoActionsPatch.invalidateInlineQueueButton(host);
                     }
                 }
             } catch (Exception ex) {
@@ -371,6 +379,11 @@ public final class FeedVideoCardsPatch {
                 return;
             }
 
+            if (FeedViewCountPatch.ENABLED) {
+                // The view count of the newer cards is a part with the play icon, next to its text.
+                FeedElementViewCounts.register(videoId, textNodes);
+            }
+
             synchronized (textVideoIds) {
                 for (ProtoNode node : textNodes) {
                     String text = normalizeText(node.getText());
@@ -469,11 +482,17 @@ public final class FeedVideoCardsPatch {
     private static final Pattern BADGE_PATTERN = Pattern.compile("^\\p{Lu}{2,12}$");
 
     /**
+     * @return If the text is a duration, such as 4:05, which is not a badge such as the live badge.
+     */
+    public static boolean isDurationText(String text) {
+        return text.length() <= MAX_DURATION_TEXT_LENGTH && DURATION_PATTERN.matcher(text).find();
+    }
+
+    /**
      * @return If the text is a duration, such as 4:05, or a badge such as the live badge.
      */
     public static boolean isVideoBadgeText(String text) {
-        return (text.length() <= MAX_DURATION_TEXT_LENGTH && DURATION_PATTERN.matcher(text).find())
-                || BADGE_PATTERN.matcher(text).matches();
+        return isDurationText(text) || BADGE_PATTERN.matcher(text).matches();
     }
 
     /**
@@ -809,12 +828,12 @@ public final class FeedVideoCardsPatch {
                 if (NOT_READY.equals(videoId)) {
                     continue;
                 }
-                if (videoId == null) {
-                    cardVideoIds.remove(root);
-                } else {
-                    cardVideoIds.put(root, videoId);
+                String previousId = videoId == null ? cardVideoIds.remove(root) : cardVideoIds.put(root, videoId);
+                if (previousId != null && !previousId.equals(videoId)) {
+                    GlassThumbnailBadgesPatch.releaseInlineEffects(root);
                 }
                 final String cardVideoId = PLAYLIST.equals(videoId) ? null : videoId;
+                GlassThumbnailBadgesPatch.onRootLaidOut(root);
                 FeedViewCountPatch.onCardLaidOut(root, cardVideoId);
                 FeedEngagementCountsPatch.onCardLaidOut(root, cardVideoId);
                 FeedVideoActionsPatch.onCardLaidOut(root, cardVideoId);

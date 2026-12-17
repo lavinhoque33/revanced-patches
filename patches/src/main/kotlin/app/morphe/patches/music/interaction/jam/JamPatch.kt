@@ -5,6 +5,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-10-24: ported to the RVX fork (fork settings screen, extension,
+ * Modified by lavin33, 2026-12-04
  * main activity and video information patches; skipped with a warning before YouTube Music 9.00,
  * whose queue manager does not exist on 8.x).
  */
@@ -19,6 +20,7 @@ import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUT
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
 import app.morphe.patches.music.utils.mainactivity.mainActivityResolvePatch
 import app.morphe.patches.music.utils.playservice.is_9_00_or_greater
+import app.morphe.patches.music.utils.playservice.is_9_50_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
 import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.ResourceUtils
@@ -31,6 +33,7 @@ import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.util.Utils.printWarn
 import app.morphe.util.adoptChild
 import app.morphe.util.findElementByAttributeValueOrThrow
+import app.morphe.util.setExtensionIsPatchIncluded
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import org.w3c.dom.Element
 
@@ -103,7 +106,7 @@ private val jamResources = resourcePatch {
 val jamQueueSharingPatch = bytecodePatch(
     name = "Jam queue sharing",
     description = "Shares the host queue and playback controls through an authenticated Jam bridge. "
-            + "Root installation is not supported."
+            + "Mounted Music requires RVX Runtime and the official Jam Layer app."
 ) {
     dependsOn(
         sharedExtensionPatch,
@@ -130,9 +133,15 @@ val jamQueueSharingPatch = bytecodePatch(
         installJamQueueBridges(queue)
         installJamUiBridges(ui, queue)
 
+        setExtensionIsPatchIncluded(EXTENSION_CLASS)
         injectOnCreateMethodCall(EXTENSION_CLASS, "install")
 
-        BottomSheetPeekHeightFingerprint.let {
+        val bottomSheetPeekHeightFingerprint = if (is_9_50_or_greater) {
+            BottomSheetPeekHeight950Fingerprint
+        } else {
+            BottomSheetPeekHeightFingerprint
+        }
+        bottomSheetPeekHeightFingerprint.let {
             it.method.apply {
                 val index = it.instructionMatches.last().index
                 val register = getInstruction<OneRegisterInstruction>(index).registerA

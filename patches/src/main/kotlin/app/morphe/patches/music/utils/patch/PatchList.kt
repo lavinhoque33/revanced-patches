@@ -1,10 +1,17 @@
 package app.morphe.patches.music.utils.patch
 
+import app.morphe.patches.shared.misc.assistant.SETTINGS_ASSISTANT_DESCRIPTION
+import app.morphe.patches.shared.misc.assistant.SETTINGS_ASSISTANT_TITLE
+
 internal enum class PatchList(
     val title: String,
     val summary: String,
     var included: Boolean? = false
 ) {
+    SETTINGS_ASSISTANT(
+        SETTINGS_ASSISTANT_TITLE,
+        SETTINGS_ASSISTANT_DESCRIPTION
+    ),
     PATCHES_UPDATE_NOTICE(
         "Patches update notice",
         "Notifies about newer fork patches and opens Manager to re-patch. Does not download APKs."
@@ -20,6 +27,10 @@ internal enum class PatchList(
     BYPASS_IMAGE_REGION_RESTRICTIONS(
         "Bypass image region restrictions",
         "Adds an option to use a different host for static images, so that images blocked in some countries can be received."
+    ),
+    CASTING(
+        "Casting",
+        "Adds an option to cast without ads to Google Cast devices and stream to Sonos or other UPnP speakers."
     ),
     CERTIFICATE_SPOOF(
         "Certificate spoof",
@@ -195,6 +206,11 @@ internal enum class PatchList(
     TRANSLATIONS_FOR_YOUTUBE_MUSIC(
         "Translations for YouTube Music",
         "Add translations or remove string resources."
+    ),
+    VIDEO_EFFECTS(
+        "Video effects",
+        "Adds an option to change the colors of videos or add visual effects, such as black and white. " +
+                "This patch works with YouTube Music 9.15 and newer."
     ),
     VIDEO_PLAYBACK(
         "Video playback",

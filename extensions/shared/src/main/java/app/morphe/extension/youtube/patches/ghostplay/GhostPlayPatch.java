@@ -3,7 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/5197
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-11-25.
+ * Modified by lavin33, 2026-12-04.
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
@@ -11,6 +11,7 @@
 package app.morphe.extension.youtube.patches.ghostplay;
 
 import static app.morphe.extension.shared.utils.StringRef.str;
+import static app.morphe.extension.youtube.settings.YouTubeActivityHook.useBoldFlyoutIcons;
 
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -21,6 +22,7 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.patches.MediaHttpRequest;
+import app.morphe.extension.shared.runtime.GhostProtocol;
 import app.morphe.extension.shared.utils.IntentUtils;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
@@ -40,6 +42,8 @@ public final class GhostPlayPatch {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final GhostPlaybackState STATE = new GhostPlaybackState();
     private static final long MINUTE_MS = 60_000;
+    /** The app may start cold for a link of another app, which delays the video beyond the usual launch window. */
+    private static final long EXTERNAL_LAUNCH_WINDOW_MS = 60_000;
     private static volatile long timedUntil;
     private static String historyId;
 
@@ -80,11 +84,17 @@ public final class GhostPlayPatch {
                 clearPlaybackIfIdle();
                 return kotlin.Unit.INSTANCE;
             });
+            GhostExternalLinks.syncShareTarget();
         }
 
         static boolean active() {
-            return Settings.GHOST_PLAY_MODE_ACTIVE.get() || SystemClock.elapsedRealtime() < timedUntil;
+            return Settings.GHOST_PLAY_MODE_ACTIVE.get() || timerActive(SystemClock.elapsedRealtime(), timedUntil);
         }
+    }
+
+    /** @param until The elapsed realtime the timer ends, or 0 without a timer. */
+    static boolean timerActive(long now, long until) {
+        return until > 0 && now < until;
     }
 
     private static boolean isPlaybackOpen() {
@@ -214,10 +224,28 @@ public final class GhostPlayPatch {
         IntentUtils.launchView(url, Utils.getContext().getPackageName());
     }
 
+    /** Marks the next playback of this video, which a link of another app opens, as Ghost. */
+    static void prepareExternalGhostLaunch(String id) {
+        STATE.request(id, SystemClock.elapsedRealtime(), EXTERNAL_LAUNCH_WINDOW_MS);
+    }
+
+    /** @return If this video, not another one, is waiting to play in Ghost mode. */
+    static boolean isGhostLaunchPending(String id) {
+        return STATE.pendingMatches(id, SystemClock.elapsedRealtime());
+    }
+
+    /** Forgets the pending launch of this video, if the link could not be opened. */
+    static void cancelGhostLaunch(String id) {
+        STATE.cancel(id);
+    }
+
     public static int addFlyoutButton(Object panel, int index, String id, boolean playing) {
         if (!isEnabled() || !Settings.GHOST_PLAY_FLYOUT_BUTTON.get() || !validVideoId(id)) return index;
-        Drawable icon = ResourceUtils.getDrawable("morphe_ghost_play_flyout");
+        boolean active = playing && id.equals(VideoInformation.getVideoId()) && isCurrentVideoGhost();
+        String iconName = active ? "morphe_ghost_play_button_on" : "morphe_ghost_play_button_off";
+        Drawable icon = ResourceUtils.getDrawable(useBoldFlyoutIcons() ? iconName + "_bold" : iconName);
         if (icon == null) return index;
+
         return FlyoutUtils.addFlyoutButton(panel, icon, str("morphe_ghost_play_flyout_action"), view -> {
             FlyoutUtils.dismissFlyout();
             if (!isEnabled()) return;
@@ -259,13 +287,28 @@ public final class GhostPlayPatch {
 
     public static Map<String, String> overrideRequestHeaders(String url, Map<String, String> headers, byte[] body) {
         if (!isEnabled() || headers == null || headers.isEmpty()) return headers;
+        return overrideHeaders(url, headers, body);
+    }
+
+    /** Without the enabled check, which needs the patched app. */
+    static Map<String, String> overrideHeaders(String url, Map<String, String> headers, byte[] body) {
+        // The account saves a search to its search history, which only a Ghost session or timer prevents.
+        // The playback settings do not apply, and the unrelated requests keep the account.
+        if (GhostRequestHeaders.isSearchRequest(url)) {
+            return GhostRequestHeaders.searchHeaders(headers, Session.active());
+        }
         if (!Settings.GHOST_PLAY_ANONYMIZE_REQUESTS.get() && !Settings.GHOST_PLAY_AUTO_SHORTS.get()
                 && !Settings.GHOST_PLAY_AUTO_SEARCH.get()) return headers;
         return GhostRequestHeaders.sanitize(url, headers, body);
     }
 
     public static MediaHttpRequest onMediaRequest(MediaHttpRequest request, Object callbacks) {
-        if (!isEnabled() || request == null || !Settings.GHOST_PLAY_ANONYMIZE_REQUESTS.get()) return request;
+        if (!isEnabled() || request == null) return request;
+        if (Session.active()) {
+            MediaHttpRequest search = GhostRequestHeaders.sanitizeNativeSearch(request);
+            if (search != request) return search;
+        }
+        if (!Settings.GHOST_PLAY_ANONYMIZE_REQUESTS.get()) return request;
         return GhostRequestHeaders.sanitizeNative(request);
     }
 
@@ -279,13 +322,7 @@ public final class GhostPlayPatch {
     }
 
     static boolean validVideoId(@Nullable String id) {
-        if (id == null || id.length() != 11) return false;
-        for (int i = 0; i < id.length(); i++) {
-            char c = id.charAt(i);
-            if (!(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9'
-                    || c == '_' || c == '-')) return false;
-        }
-        return true;
+        return GhostProtocol.validVideoId(id);
     }
 
     private static void beginRecording(String id) {

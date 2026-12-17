@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Morphe.
+ * Modified by lavin33, 2026-12-04
  * https://github.com/MorpheApp/morphe-patches
  *
  * Original hard forked code:
@@ -15,7 +16,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-10-21, 2026-12-11.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -87,6 +88,7 @@ import app.morphe.util.or
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.iface.Field
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -98,6 +100,26 @@ import com.android.tools.smali.dexlib2.util.MethodUtil
 
 lateinit var addLithoFilter: (String) -> Unit
     private set
+
+/**
+ * Passes the bytes of every element that is decoded into a message through `descriptor`
+ * (`static byte[] method(byte[])`), before they are decoded. Only YouTube 20.22+ has this method.
+ *
+ * @return If the hook was added.
+ */
+fun hookElementDecode(descriptor: String): Boolean {
+    val method = elementDecodeMethod ?: return false
+    method.addInstructions(
+        0,
+        """
+            invoke-static { p1 }, $descriptor
+            move-result-object p1
+        """
+    )
+    return true
+}
+
+private var elementDecodeMethod: MutableMethod? = null
 
 private const val EXTENSION_LITHO_FILTER_CLASS_DESCRIPTOR = "$COMPONENTS_PATH/LithoFilterPatch;"
 private const val EXTENSION_ENCODABLE_ELEMENT = "$COMPONENTS_PATH/LithoFilterPatch\$EncodableElement;"
@@ -114,7 +136,7 @@ private lateinit var helperMethod: MutableMethod
 
 private data class FlatBufferElementReferences(
     val elementClass: String,
-    val elementField: FieldReference,
+    val elementField: Field,
     val byteBufferField: FieldReference,
 )
 
@@ -134,7 +156,40 @@ val lithoFilterPatch = bytecodePatch(
     val filterClassDescriptors = mutableSetOf<String>()
 
     execute {
+        fun readFlatBufferElement(field: Field, register: Int): String {
+            if (!AccessFlags.PRIVATE.isSet(field.accessFlags)) {
+                return "iget-object v$register, v$register, $field"
+            }
+
+            // Keep the private table field read inside its declaring class.
+            val getter = ImmutableMethod(
+                field.definingClass,
+                "patch_getFlatBufferElement",
+                emptyList(),
+                field.type,
+                AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
+                null,
+                null,
+                MutableMethodImplementation(2),
+            ).toMutable().apply {
+                addInstructions(
+                    0,
+                    """
+                    iget-object v0, p0, $field
+                    return-object v0
+                    """
+                )
+            }
+            mutableClassDefBy(field.definingClass).methods.add(getter)
+
+            return """
+                invoke-virtual { v$register }, $getter
+                move-result-object v$register
+            """
+        }
+
         val isYouTubeMusic = packageMetadata.packageName == YOUTUBE_MUSIC_PACKAGE_NAME
+
         val useModernFilterDataInLegacyBridge = !isYouTubeMusic &&
                 is_20_21_or_greater && !is_20_22_or_greater
         isNewLitho = if (isYouTubeMusic) {
@@ -198,6 +253,10 @@ val lithoFilterPatch = bytecodePatch(
                 // Hook method that bridges between UPB buffer native code and FB Litho.
                 // Method is found in 19.25+, but is forcefully turned off for 20.21 and lower.
                 ProtobufBufferReferenceFingerprint.let {
+                    if (!isYouTubeMusic) {
+                        elementDecodeMethod = it.method
+                    }
+
                     // Hook the buffer after the call to jniDecode().
                     it.method.addInstruction(
                         it.instructionMatches.last().index + 1,
@@ -206,19 +265,17 @@ val lithoFilterPatch = bytecodePatch(
                 }
             }
 
-            // the looser ByteBuffer-field shape is only a fallback for
-            // YouTube 21.39 / YouTube Music 9.40; on older versions it also matches unrelated classes.
-            val protobufBufferLegacyMatch = ProtobufBufferReferenceLegacyFingerprint.matchOrNull()
-                ?: ProtobufBufferReferenceLegacyByteBufferFingerprint.match()
-
-            if (!isYouTubeMusic) {
-                // Legacy non-native buffer. Supported YT Music versions use the native Upb encode
-                // path exposed at component creation, so the old ByteBuffer hook is only needed
-                // for YouTube's hybrid runtime.
-                protobufBufferLegacyMatch.method.addInstruction(
-                    0,
-                    "invoke-static { p2 }, $EXTENSION_LITHO_FILTER_CLASS_DESCRIPTOR->setProtoBuffer(Ljava/nio/ByteBuffer;)V",
-                )
+            // YouTube hands the element itself to the filter (isFilteredElement) and encodes it on demand,
+            // so it has no use for the staged ByteBuffer, which YouTube 21.49 no longer has in its
+            // FlatBuffer table. Only YouTube Music reads the FlatBuffer table of the element, and
+            // YouTube Music 9.50 has no FlatBuffer elements left, so the match is null there.
+            // The looser ByteBuffer-field shape is only a fallback for YouTube Music 9.40;
+            // on older versions it also matches unrelated classes.
+            val protobufBufferLegacyMatch = if (isYouTubeMusic) {
+                ProtobufBufferReferenceLegacyFingerprint.matchOrNull()
+                    ?: ProtobufBufferReferenceLegacyByteBufferFingerprint.matchOrNull()
+            } else {
+                null
             }
 
             val protoBufferEncodeMethod = ProtobufBufferEncodeFingerprint.method
@@ -251,7 +308,7 @@ val lithoFilterPatch = bytecodePatch(
                 }
             }
 
-            val flatBufferElementReferences = if (isYouTubeMusic) {
+            val flatBufferElementReferences = if (isYouTubeMusic && protobufBufferLegacyMatch != null) {
                 val elementInterface = ComponentCreateFingerprint.method.parameterTypes[2].toString()
                 val flatBufferBaseClass = protobufBufferLegacyMatch.classDef
                 val byteBufferField = flatBufferBaseClass.fields.single {
@@ -406,7 +463,7 @@ val lithoFilterPatch = bytecodePatch(
                         instance-of v$freeRegister, v$bufferRegister, $elementClass
                         if-eqz v$freeRegister, :missing_buffer
                         check-cast v$bufferRegister, $elementClass
-                        iget-object v$bufferRegister, v$bufferRegister, $elementField
+                        ${readFlatBufferElement(elementField, bufferRegister)}
                         iget-object v$bufferRegister, v$bufferRegister, $byteBufferField
                         invoke-static { v$bufferRegister }, $EXTENSION_LITHO_FILTER_CLASS_DESCRIPTOR->setDirectProtoBuffer(Ljava/nio/ByteBuffer;)V
                         goto :filter
@@ -428,6 +485,32 @@ val lithoFilterPatch = bytecodePatch(
                         invoke-static { v$identifierRegister, v$accessibilityIdRegister, v$accessibilityTextRegister, v$pathRegister, v$freeRegister }, $EXTENSION_LITHO_FILTER_CLASS_DESCRIPTOR->isFiltered(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/StringBuilder;Ljava/lang/Object;)Z
                         """
                     }
+                } else if (isYouTubeMusic) {
+                    // YouTube Music 9.50 only has UPB elements: an element of another type gets an empty buffer.
+                    """
+                    move-object/from16 v$bufferRegister, p3
+                    instance-of v$freeRegister, v$bufferRegister, ${protoBufferEncodeMethod.definingClass}
+                    if-eqz v$freeRegister, :missing_buffer
+                    check-cast v$bufferRegister, ${protoBufferEncodeMethod.definingClass}
+                    invoke-virtual { v$bufferRegister }, $protoBufferEncodeMethod
+                    move-result-object v$bufferRegister
+                    goto :set_direct_buffer
+
+                    :missing_buffer
+                    const/4 v$freeRegister, 0x0
+                    new-array v$bufferRegister, v$freeRegister, [B
+
+                    :set_direct_buffer
+                    invoke-static { v$bufferRegister }, $EXTENSION_LITHO_FILTER_CLASS_DESCRIPTOR->setDirectProtoBuffer([B)V
+
+                    move-object/from16 v$freeRegister, p2
+                    instance-of v$identifierRegister, v$freeRegister, ${conversionContextClass.type}
+                    if-eqz v$identifierRegister, :unfiltered
+
+                    iget-object v$identifierRegister, v$freeRegister, $conversionContextIdentifierField
+                    iget-object v$pathRegister, v$freeRegister, $conversionContextPathBuilderField
+                    invoke-static { v$identifierRegister, v$accessibilityIdRegister, v$accessibilityTextRegister, v$pathRegister, v$freeRegister }, $EXTENSION_LITHO_FILTER_CLASS_DESCRIPTOR->isFiltered(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/StringBuilder;Ljava/lang/Object;)Z
+                    """.trimIndent()
                 } else {
                     """
                     move-object/from16 v$freeRegister, p2
@@ -571,7 +654,7 @@ val lithoFilterPatch = bytecodePatch(
                         instance-of v$test, v$buffer, ${flat.elementClass}
                         if-eqz v$test, :no_flat_buffer
                         check-cast v$buffer, ${flat.elementClass}
-                        iget-object v$buffer, v$buffer, ${flat.elementField}
+                        ${readFlatBufferElement(flat.elementField, buffer)}
                         iget-object v$buffer, v$buffer, ${flat.byteBufferField}
                         invoke-static { v$buffer }, $EXTENSION_LEGACY_LITHO_FILTER_CLASS_DESCRIPTOR->setDirectProtoBuffer(Ljava/nio/ByteBuffer;)V
                         goto :flat_buffer_set

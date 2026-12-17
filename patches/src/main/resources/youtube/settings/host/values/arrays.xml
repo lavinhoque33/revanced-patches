@@ -1,5 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavin33, 2026-12-04. -->
 <resources>
+    <string-array name="rvx_cast_ad_free_codecs_entries">
+        <item>@string/rvx_cast_ad_free_codecs_entry_h264</item>
+        <item>@string/rvx_cast_ad_free_codecs_entry_vp9</item>
+        <item>@string/rvx_cast_ad_free_codecs_entry_av1</item>
+    </string-array>
+    <string-array name="rvx_cast_ad_free_codecs_entry_values">
+        <item>H264</item>
+        <item>VP9</item>
+        <item>AV1</item>
+    </string-array>
+    <string-array name="rvx_cast_ad_free_quality_entries">
+        <item>2160p (4K)</item>
+        <item>1440p</item>
+        <item>1080p</item>
+        <item>720p</item>
+        <item>480p</item>
+    </string-array>
+    <string-array name="rvx_cast_ad_free_quality_entry_values">
+        <item>P2160</item>
+        <item>P1440</item>
+        <item>P1080</item>
+        <item>P720</item>
+        <item>P480</item>
+    </string-array>
+
     <string-array name="morphe_auto_pause_on_screen_lock_entries">
         <item>@string/morphe_playback_in_feeds_entry_off</item>
         <item>@string/morphe_auto_pause_on_screen_lock_always</item>
@@ -225,9 +251,9 @@
         <item>PORTRAIT_LANDSCAPE</item>
     </string-array>
     <string-array name="morphe_open_videos_fullscreen_entries">
-        <item>@string/revanced_exit_fullscreen_entry_1</item>
-        <item>@string/revanced_exit_fullscreen_entry_2</item>
-        <item>@string/revanced_exit_fullscreen_entry_3</item>
+        <item>@string/morphe_open_videos_fullscreen_entry_1</item>
+        <item>@string/morphe_open_videos_fullscreen_entry_2</item>
+        <item>@string/morphe_open_videos_fullscreen_entry_3</item>
     </string-array>
     <string-array name="morphe_open_videos_fullscreen_entry_values">
         <item>DISABLED</item>
@@ -827,11 +853,33 @@
         <item>@string/morphe_app_refresh_rate_default</item>
         <item>@string/morphe_fullscreen_video_scale_entry_stretch</item>
         <item>@string/morphe_fullscreen_video_scale_entry_zoom</item>
+        <item>@string/morphe_fullscreen_video_scale_entry_custom</item>
     </string-array>
     <string-array name="morphe_fullscreen_video_scale_entry_values">
         <item>DEFAULT</item>
         <item>STRETCH</item>
         <item>ZOOM</item>
+        <item>CUSTOM</item>
+    </string-array>
+    <string-array name="morphe_fullscreen_video_scale_custom_target_entries">
+        <item>@string/morphe_fullscreen_video_scale_custom_target_entry_percent</item>
+        <item>@string/morphe_fullscreen_video_scale_custom_target_entry_ratio_16_10</item>
+        <item>@string/morphe_fullscreen_video_scale_custom_target_entry_ratio_3_2</item>
+    </string-array>
+    <string-array name="morphe_fullscreen_video_scale_custom_target_entry_values" translatable="false">
+        <item>PERCENT</item>
+        <item>RATIO_16_10</item>
+        <item>RATIO_3_2</item>
+    </string-array>
+    <string-array name="morphe_fullscreen_video_alignment_entries">
+        <item>@string/morphe_fullscreen_video_alignment_entry_top</item>
+        <item>@string/morphe_fullscreen_video_alignment_entry_center</item>
+        <item>@string/morphe_fullscreen_video_alignment_entry_bottom</item>
+    </string-array>
+    <string-array name="morphe_fullscreen_video_alignment_entry_values" translatable="false">
+        <item>TOP</item>
+        <item>CENTER</item>
+        <item>BOTTOM</item>
     </string-array>
     <string-array name="morphe_playback_in_feeds_entries">
         <item>@string/morphe_playback_in_feeds_entry_always_on</item>
@@ -854,6 +902,18 @@
         <item>CLASSIC</item>
         <item>CARDS</item>
         <item>CARDS_WITH_ACTION_BUTTONS</item>
+    </string-array>
+    <string-array name="morphe_ryd_feed_counts_position_entries">
+        <item>@string/morphe_ryd_feed_counts_position_entry_0</item>
+        <item>@string/morphe_ryd_feed_counts_position_entry_1</item>
+        <item>@string/morphe_ryd_feed_counts_position_entry_2</item>
+        <item>@string/morphe_ryd_feed_counts_position_entry_3</item>
+    </string-array>
+    <string-array name="morphe_ryd_feed_counts_position_entry_values">
+        <item>ABOVE_DURATION</item>
+        <item>NEXT_TO_VIEW_COUNT</item>
+        <item>MIDDLE_RIGHT</item>
+        <item>TOP_LEFT</item>
     </string-array>
     <string-array name="morphe_splash_screen_animation_style_entries">
         <item>@string/revanced_exit_fullscreen_entry_1</item>
@@ -1201,11 +1261,13 @@
         <item>@string/morphe_vot_service_google</item>
         <item>@string/morphe_vot_service_openrouter</item>
         <item>@string/morphe_vot_service_mymemory</item>
+        <item>@string/morphe_vot_service_custom</item>
     </string-array>
     <string-array name="morphe_vot_translation_service_entry_values">
         <item>google</item>
         <item>openrouter</item>
         <item>mymemory</item>
+        <item>custom</item>
     </string-array>
     <string-array name="morphe_playback_buffer_size_entries">
         <item>@string/morphe_app_refresh_rate_default</item>
@@ -1646,6 +1708,16 @@
         <item>2000</item>
         <item>0</item>
     </string-array>
+    <string-array name="morphe_ghost_play_external_links_entries">
+        <item>@string/morphe_ghost_play_external_links_entry_normal</item>
+        <item>@string/morphe_ghost_play_external_links_entry_ask</item>
+        <item>@string/morphe_ghost_play_external_links_entry_ghost</item>
+    </string-array>
+    <string-array name="morphe_ghost_play_external_links_entry_values" translatable="false">
+        <item>NORMAL</item>
+        <item>ASK</item>
+        <item>GHOST</item>
+    </string-array>
     <string-array name="revanced_settings_menu_icon_entries">
         <item>@string/revanced_settings_menu_icon_entry_extension</item>
         <item>@string/revanced_settings_menu_icon_entry_gear</item>
@@ -1675,5 +1747,51 @@
         <item>BOLD</item>
         <item>BOLD_STOCK</item>
         <item>YOUTUBE</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_speed_step_entries" translatable="false">
+        <item>0.05x</item>
+        <item>0.10x</item>
+        <item>0.25x</item>
+        <item>0.50x</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_speed_step_entry_values" translatable="false">
+        <item>STEP_005</item>
+        <item>STEP_010</item>
+        <item>STEP_025</item>
+        <item>STEP_050</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_speed_sensitivity_entries">
+        <item>@string/morphe_hold_gesture_speed_sensitivity_entry_1</item>
+        <item>@string/morphe_hold_gesture_speed_sensitivity_entry_2</item>
+        <item>@string/morphe_hold_gesture_speed_sensitivity_entry_3</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_speed_sensitivity_entry_values" translatable="false">
+        <item>LOW</item>
+        <item>NORMAL</item>
+        <item>HIGH</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_launcher_slot_count_entries" translatable="false">
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_launcher_slot_count_entry_values" translatable="false">
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_launcher_action_entries">
+        <item>@string/morphe_hold_gesture_launcher_action_screen_lock</item>
+        <item>@string/morphe_hold_gesture_launcher_action_loop</item>
+        <item>@string/morphe_hold_gesture_launcher_action_screenshot</item>
+        <item>@string/morphe_save_to_watch_later_flyout_title</item>
+        <item>@string/morphe_hold_gesture_launcher_action_timestamp_url</item>
+    </string-array>
+    <string-array name="morphe_hold_gesture_launcher_action_entry_values" translatable="false">
+        <item>SCREEN_LOCK</item>
+        <item>LOOP</item>
+        <item>SCREENSHOT</item>
+        <item>WATCH_LATER</item>
+        <item>TIMESTAMP_URL</item>
     </string-array>
 </resources>

@@ -8,6 +8,9 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-08.
+ * Modified by lavinhoque33, 2026-12-05.
  * Modified by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-02.
  * Modified by lavinhoque33, 2026-11-30.
@@ -194,8 +197,8 @@ val visualPreferencesIconsPatch = resourcePatch(
         }
         if (useStockIconSize) {
             setStockPreferenceIconGeometry(settingsIconDrawable)
-            installStockPreferenceIconLayout(paddingStartDp = 24, titleInsetDp = 80)
         }
+        installIconRowLayouts(useStockIconSize)
 
         installDynamicRvxSettingsIcon("revanced_settings_icon")
 
@@ -203,6 +206,83 @@ val visualPreferencesIconsPatch = resourcePatch(
 
         updatePatchStatus(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUSIC)
     }
+}
+
+/** The row of the native settings list, which starts the icon box at the row padding. */
+private const val HEADER_ICON_LAYOUT = "revanced_preference_header_icon"
+
+/** The row of the RVX screens, which keeps the icon position of the framework row they used before. */
+private const val RVX_ICON_LAYOUT = "revanced_preference_rvx_icon"
+
+/** Music's own row start padding (`item_extra_extra_large_spacing`), which the RVX settings theme repeats. */
+private const val ROW_PADDING_START_DP = 24
+
+/** The framework row inflated by the RVX screens starts its icon frame 4 dp before the row padding. */
+private const val FRAMEWORK_ICON_FRAME_PULL_DP = 4
+
+/** YouTube's own settings row: a 24 dp icon, then 18 dp to the label. */
+private const val STOCK_ICON_LABEL_GAP_DP = 18
+
+/** A 48 dp icon box already holds about 18 dp of air beside its glyph, so the label needs only a thin gutter. */
+private const val ICON_BOX_LABEL_GAP_DP = 3
+
+internal data class IconRowGeometry(val paddingStartDp: Int, val titleInsetDp: Int, val iconSizeDp: Int)
+
+/**
+ * Music's native row keeps the label 80 dp from the row start whatever the icon size, which leaves a 26 dp
+ * (regular, bold) to 35 dp (stock size) gap after the glyph, against 19 dp in YouTube's settings.
+ * The icon box stays where it is, and the label follows it after [STOCK_ICON_LABEL_GAP_DP] or
+ * [ICON_BOX_LABEL_GAP_DP].
+ */
+internal fun iconRowGeometry(stockIconSize: Boolean, rvxRow: Boolean): IconRowGeometry {
+    val iconSizeDp = if (stockIconSize) STOCK_PREFERENCE_ICON_SIZE_DP else DEFAULT_PREFERENCE_ICON_SIZE_DP
+    val labelGapDp = if (stockIconSize) STOCK_ICON_LABEL_GAP_DP else ICON_BOX_LABEL_GAP_DP
+
+    val keepsFrameworkIconPosition = rvxRow && !stockIconSize
+    val paddingStartDp =
+        if (keepsFrameworkIconPosition) ROW_PADDING_START_DP - FRAMEWORK_ICON_FRAME_PULL_DP else ROW_PADDING_START_DP
+
+    return IconRowGeometry(paddingStartDp, paddingStartDp + iconSizeDp + labelGapDp, iconSizeDp)
+}
+
+/**
+ * Both rows are installed for every icon style. The 48 dp icons of the regular and bold styles keep the app's own
+ * icon view, which draws them (and any launcher icon of the RVX entry) as before; only the stock-size style fixes
+ * the 24 dp view and tells the RVX icon about it.
+ */
+private fun ResourcePatchContext.installIconRowLayouts(stockIconSize: Boolean) {
+    val header = iconRowGeometry(stockIconSize, rvxRow = false)
+    val rvx = iconRowGeometry(stockIconSize, rvxRow = true)
+
+    val installed = installPreferenceIconLayout(
+        layoutName = HEADER_ICON_LAYOUT,
+        paddingStartDp = header.paddingStartDp,
+        titleInsetDp = header.titleInsetDp,
+        iconSizeDp = header.iconSizeDp,
+        keepAppIconView = !stockIconSize,
+    ) && installPreferenceIconLayout(
+        layoutName = RVX_ICON_LAYOUT,
+        paddingStartDp = rvx.paddingStartDp,
+        titleInsetDp = rvx.titleInsetDp,
+        iconSizeDp = rvx.iconSizeDp,
+        keepAppIconView = !stockIconSize,
+    )
+
+    if (installed && stockIconSize) addStockPreferenceIconSizeDimen()
+}
+
+/** Rows under the RVX entry are RVX rows; the entry itself and the native headers use the native row. */
+private fun ResourcePatchContext.setIconRowLayout(node: Element) {
+    var parent = node.parentNode
+    while (parent is Element) {
+        if (parent.getAttribute("android:key") == "revanced_settings") {
+            setPreferenceIconLayout(node, RVX_ICON_LAYOUT)
+            return
+        }
+        parent = parent.parentNode
+    }
+
+    setPreferenceIconLayout(node, HEADER_ICON_LAYOUT)
 }
 
 /** Apply icons after all settings finalizers have added their preferences, before the searchable copy. */
@@ -228,14 +308,7 @@ internal fun ResourcePatchContext.applyVisualPreferenceIcons() {
                     }
                 }
 
-            var parent = node.parentNode
-            while (parent is Element) {
-                if (parent.getAttribute("android:key") == "revanced_settings") {
-                    setStockPreferenceIconLayout(node)
-                    break
-                }
-                parent = parent.parentNode
-            }
+            setIconRowLayout(node)
         }
     }
 
@@ -261,7 +334,7 @@ internal fun ResourcePatchContext.applySectionScreenIcons(root: Element) {
         }
         val iconKey = sectionScreenIcons[node.getAttribute(KEY_ATTRIBUTE)] ?: return@doRecursively
         node.setAttribute("android:icon", "@drawable/${resolvePreferenceIcon(iconKey)}")
-        setStockPreferenceIconLayout(node)
+        setPreferenceIconLayout(node, RVX_ICON_LAYOUT)
     }
 }
 
@@ -367,6 +440,10 @@ private var preferenceKey = mutableMapOf(
 )
 
 private val rvxPreferenceKey = mapOf(
+    "rvx_runtime_status" to "morphe_music_lyrics_hide_info",
+    "morphe_video_effect" to "M 720 328 L 685 250 L 608 215 L 685 181 L 720 103 L 755 181 L 832 215 L 755 250 Z M 720 857 L 685 779 L 608 745 L 685 710 L 720 632 L 755 710 L 832 745 L 755 779 Z M 351 703 L 282 549 L 128 480 L 282 411 L 351 257 L 420 411 L 574 480 L 420 549 Z M 351 606 L 391 520 L 477 480 L 391 440 L 351 354 L 311 440 L 225 480 L 311 520 Z",
+    "morphe_video_effects_custom_editor" to "M 200 760 L 243.92 760 L 671.85 332.08 L 627.92 288.15 L 200 716.08 L 200 760 Z M 160 800 L 160 699.23 L 687.23 171.46 Q 693.38 165.98 700.8 162.99 Q 708.23 160 716.29 160 Q 724.35 160 731.91 162.54 Q 739.46 165.08 745.85 171.69 L 788.54 214.62 Q 795.15 221 797.58 228.62 Q 800 236.25 800 243.87 Q 800 252 797.26 259.43 Q 794.52 266.85 788.54 273 L 260.77 800 L 160 800 Z M 760.77 243.69 L 716.31 199.23 L 760.77 243.69 Z M 649.5 310.5 L 627.92 288.15 L 671.85 332.08 L 649.5 310.5 Z",
+    "morphe_music_video_effect_menu" to "morphe_video_effect",
     "morphe_music_hide_get_premium_label" to "revanced_hide_premium_promotion",
     "revanced_hide_premium_menu_promotion" to "revanced_hide_premium_promotion",
     "morphe_glass_menus_screen" to "revanced_preference_screen_flyout",
@@ -381,7 +458,10 @@ private val rvxPreferenceKey = mapOf(
     "morphe_music_navigation_bar_glass_light" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_navigation_bar_glass_album_tint" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_navigation_bar_glass_hide_indicator" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass_full_width" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass_round" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_miniplayer_glass_merge_navigation_bar" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass_corner_radius" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass_blur" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass_light" to "revanced_enable_custom_navigation_bar_color",
@@ -1616,6 +1696,7 @@ private val rvxPreferenceKey = mapOf(
         "153 q -13.23 7.24 -27.69 7.24 t -27.69 -7.24 Z m 177.84 -455 120.47 -69.76 -258.31 -149.39 q -6.16 " +
         "-3.08 -12.31 -3.08 t -12.31 3.08 l -106.61 61.31 269.07 157.84 Z M 480 462.92 l 120.15 -70.23 " +
         "-270.84 -156.31 -120.16 69.24 L 480 462.92 Z",
+    "rvx_music_casting" to "revanced_hide_cast_button",
     "morphe_music_crossfade_enabled" to "morphe_music_crossfade_screen",
     // Material Symbols: show_chart.
     "morphe_music_crossfade_curve" to 

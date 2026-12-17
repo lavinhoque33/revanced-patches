@@ -45,6 +45,8 @@ import app.morphe.extension.shared.settings.LongSetting;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.settings.StringSetting;
+import app.morphe.extension.shared.settings.search.AiSearchAvailability;
+import app.morphe.extension.shared.settings.search.AiSearchType;
 import app.morphe.extension.music.patches.lyrics.MiniLyricsFormatter;
 import app.morphe.extension.shared.spoof.ClientType;
 import app.morphe.extension.shared.utils.Logger;
@@ -52,6 +54,10 @@ import app.morphe.extension.shared.utils.Utils;
 
 @SuppressWarnings("unused")
 public class Settings extends SharedYouTubeSettings {
+    public static final EnumSetting<AiSearchType> AI_SEARCH_TYPE = new EnumSetting<>(
+            "morphe_settings_ai_search_type", AiSearchType.NONE, false, false, null,
+            new AiSearchAvailability(PatchStatus::SettingsAssistant));
+
     /** Enables the notification-dot picker for every theme except Material You. */
     private static Setting.Availability notificationDotColorAvailability() {
         return new Setting.Availability() {
@@ -201,7 +207,8 @@ public class Settings extends SharedYouTubeSettings {
             "morphe_music_hide_you_may_also_like_section", FALSE, true);
     public static final BooleanSetting HIDE_BUTTON_SHELF = new BooleanSetting("revanced_hide_button_shelf", FALSE, true);
     public static final BooleanSetting HIDE_CAROUSEL_SHELF = new BooleanSetting("revanced_hide_carousel_shelf", FALSE, true);
-    public static final BooleanSetting HIDE_CAST_BUTTON = new BooleanSetting("revanced_hide_cast_button", TRUE);
+    public static final BooleanSetting HIDE_CAST_BUTTON =
+            new BooleanSetting("revanced_hide_cast_button", !PatchStatus.Casting());
     public static final BooleanSetting HIDE_CATEGORY_BAR = new BooleanSetting("revanced_hide_category_bar", FALSE, true);
     public static final BooleanSetting HIDE_FLOATING_BUTTON = new BooleanSetting("revanced_hide_floating_button", FALSE, true);
     public static final BooleanSetting HIDE_HISTORY_BUTTON = new BooleanSetting("revanced_hide_history_button", FALSE);
@@ -265,7 +272,6 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_NAVIGATION_LABEL = new BooleanSetting("revanced_hide_navigation_label", FALSE, true);
     public static final BooleanSetting REPLACE_NAVIGATION_SAMPLES_BUTTON = new BooleanSetting("revanced_replace_navigation_samples_button", FALSE, true);
     public static final BooleanSetting REPLACE_NAVIGATION_UPGRADE_BUTTON = new BooleanSetting("revanced_replace_navigation_upgrade_button", FALSE, true);
-    public static final BooleanSetting REPLACE_NAVIGATION_BUTTON_ABOUT = new BooleanSetting("revanced_replace_navigation_button_about", FALSE, false);
 
     public static final BooleanSetting NAVIGATION_BAR_GLASS = new BooleanSetting(
             "morphe_music_navigation_bar_glass", FALSE, true, parentInverted(HIDE_NAVIGATION_BAR));
@@ -276,7 +282,7 @@ public class Settings extends SharedYouTubeSettings {
             "morphe_music_navigation_bar_glass_blur", 20, false,
             new Setting.SliderConfig(0, 40, 1, "dp"), parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR)));
     public static final IntegerSetting NAVIGATION_BAR_GLASS_RIM = new IntegerSetting(
-            "morphe_music_navigation_bar_glass_rim", 50, false,
+            "morphe_music_navigation_bar_glass_rim", 30, false,
             new Setting.SliderConfig(0, 100, 5, "%"), parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR)));
     public static final BooleanSetting NAVIGATION_BAR_GLASS_LIGHT = new BooleanSetting(
             "morphe_music_navigation_bar_glass_light", FALSE, false, parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR)));
@@ -290,11 +296,18 @@ public class Settings extends SharedYouTubeSettings {
     public static final IntegerSetting NAVIGATION_BAR_GLASS_WIDTH = new IntegerSetting(
             "morphe_music_navigation_bar_glass_width", 100, false,
             new Setting.SliderConfig(50, 100, 5, "%"), parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR)));
+    public static final BooleanSetting NAVIGATION_BAR_GLASS_FULL_WIDTH = new BooleanSetting(
+            "morphe_music_navigation_bar_glass_full_width", TRUE, false, parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR)));
+    public static final BooleanSetting NAVIGATION_BAR_GLASS_ROUND = new BooleanSetting(
+            "morphe_music_navigation_bar_glass_round", FALSE, false, parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR)));
     public static final IntegerSetting NAVIGATION_BAR_GLASS_BUTTON_SPACING = new IntegerSetting(
             "morphe_music_navigation_bar_glass_button_spacing", 48, false,
             new Setting.SliderConfig(8, 96, 4, "dp"), parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR)));
     public static final BooleanSetting MINIPLAYER_GLASS = new BooleanSetting(
             "morphe_music_miniplayer_glass", FALSE, true);
+    public static final BooleanSetting MINIPLAYER_GLASS_MERGE_NAVIGATION_BAR = new BooleanSetting(
+            "morphe_music_miniplayer_glass_merge_navigation_bar", FALSE, false,
+            parentsAll(parent(NAVIGATION_BAR_GLASS), parent(MINIPLAYER_GLASS), parentInverted(HIDE_NAVIGATION_BAR)));
     public static final IntegerSetting MINIPLAYER_GLASS_OPACITY = new IntegerSetting(
             "morphe_music_miniplayer_glass_opacity", 25, false,
             new Setting.SliderConfig(0, 100, 1, "%"), parent(MINIPLAYER_GLASS));
@@ -302,7 +315,7 @@ public class Settings extends SharedYouTubeSettings {
             "morphe_music_miniplayer_glass_blur", 20, false,
             new Setting.SliderConfig(0, 40, 1, "dp"), parent(MINIPLAYER_GLASS));
     public static final IntegerSetting MINIPLAYER_GLASS_RIM = new IntegerSetting(
-            "morphe_music_miniplayer_glass_rim", 50, false,
+            "morphe_music_miniplayer_glass_rim", 30, false,
             new Setting.SliderConfig(0, 100, 5, "%"), parent(MINIPLAYER_GLASS));
     public static final BooleanSetting MINIPLAYER_GLASS_LIGHT = new BooleanSetting(
             "morphe_music_miniplayer_glass_light", FALSE, false, parent(MINIPLAYER_GLASS));
@@ -365,6 +378,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting CHANGE_NAVIGATION_BAR_COLOR =
             new BooleanSetting("revanced_music_change_navigation_bar_color", FALSE, true, parent(CHANGE_MINIPLAYER_COLOR));
     public static final BooleanSetting CHANGE_PLAYER_BACKGROUND_COLOR = new BooleanSetting("revanced_change_player_background_color", FALSE, true);
+    public static final BooleanSetting CASTING = new BooleanSetting("rvx_music_casting", FALSE, true);
     public static final BooleanSetting DISABLE_AUDIO_DUCKING =
             new BooleanSetting("morphe_music_disable_audio_ducking", FALSE, true);
     public static final BooleanSetting CROSSFADE_ENABLED = new BooleanSetting("morphe_music_crossfade_enabled", FALSE, true);
@@ -589,6 +603,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final FloatSetting DEFAULT_PLAYBACK_SPEED = new FloatSetting("revanced_default_playback_speed", 1.0f);
     public static final IntegerSetting DEFAULT_VIDEO_QUALITY_MOBILE = new IntegerSetting("revanced_default_video_quality_mobile", -2);
     public static final IntegerSetting DEFAULT_VIDEO_QUALITY_WIFI = new IntegerSetting("revanced_default_video_quality_wifi", -2);
+    public static final BooleanSetting VIDEO_EFFECT_MENU = new BooleanSetting("morphe_music_video_effect_menu", TRUE);
 
 
     // PreferenceScreen: Miscellaneous
@@ -675,13 +690,11 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting DISCORD_RPC_SHOW_BUTTONS = new BooleanSetting("morphe_music_discord_rpc_show_buttons", TRUE, parent(DISCORD_RPC_ENABLED));
     public static final StringSetting DISCORD_RPC_BUTTON_LABEL = new StringSetting("morphe_music_discord_rpc_button_label", "Listen on YouTube Music", parentsAll(DISCORD_RPC_ENABLED, DISCORD_RPC_SHOW_BUTTONS));
     public static final BooleanSetting DISCORD_RPC_SHOW_TIMESTAMPS = new BooleanSetting("morphe_music_discord_rpc_show_timestamps", TRUE, parent(DISCORD_RPC_ENABLED));
-    // The OAuth tokens and the login state of the Discord account are not exported.
+    // The OAuth tokens of the Discord account are not exported.
     public static final StringSetting DISCORD_RPC_ACCESS_TOKEN = new StringSetting("morphe_music_discord_rpc_access_token", "", false, false);
     public static final StringSetting DISCORD_RPC_REFRESH_TOKEN = new StringSetting("morphe_music_discord_rpc_refresh_token", "", false, false);
     public static final LongSetting DISCORD_RPC_TOKEN_EXPIRY = new LongSetting("morphe_music_discord_rpc_token_expiry", 0L, false, false);
     public static final StringSetting DISCORD_RPC_USER_NAME = new StringSetting("morphe_music_discord_rpc_user_name", "", false, false);
-    public static final StringSetting DISCORD_RPC_LOGIN_STATE = new StringSetting("morphe_music_discord_rpc_login_state", "", false, false);
-    public static final StringSetting DISCORD_RPC_LOGIN_VERIFIER = new StringSetting("morphe_music_discord_rpc_login_verifier", "", false, false);
 
     // PreferenceScreen: Return YouTube Dislike
     public static final BooleanSetting RYD_ENABLED = new BooleanSetting("revanced_ryd_enabled", TRUE);
@@ -894,7 +907,6 @@ public class Settings extends SharedYouTubeSettings {
             FADE_ON_PAUSE_RESUME_DURATION.key,
             HIDE_ACCOUNT_MENU_FILTER_STRINGS.key,
             OPEN_DEFAULT_APP_SETTINGS,
-            REPLACE_NAVIGATION_BUTTON_ABOUT.key,
             RETURN_YOUTUBE_USERNAME_ABOUT.key,
             RETURN_YOUTUBE_USERNAME_DISPLAY_FORMAT.key,
             RETURN_YOUTUBE_USERNAME_YOUTUBE_DATA_API_V3_DEVELOPER_KEY.key,

@@ -12,6 +12,8 @@
  * Original author(s):
  * - anddea (https://github.com/anddea)
  * - COOLak (https://github.com/COOLak)
+ * Modified by lavin33, 2026-12-04
+ * Modified by lavinhoque33, 2026-12-10.
  * Modified by lavinhoque33, 2026-11-30.
  */
 
@@ -22,6 +24,7 @@ import static app.morphe.extension.youtube.settings.Settings.HIDE_PREVIEW_COMMEN
 import static app.morphe.extension.youtube.settings.Settings.HIDE_PREVIEW_COMMENT_TYPE;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.content.Intent;
@@ -32,11 +35,16 @@ import android.preference.SwitchPreference;
 import android.widget.Toolbar;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.util.List;
 
 import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.shared.settings.preference.CustomDialogListPreference;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.shared.settings.preference.NewSettingsIndicator;
 import app.morphe.extension.shared.settings.preference.ToolbarPreferenceFragment;
+import app.morphe.extension.shared.settings.search.BaseSearchViewController;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.HideStatusBarPatch;
@@ -49,6 +57,7 @@ import app.morphe.extension.youtube.returnyoutubedislike.ReturnYouTubeDislike;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.settings.icons.SettingsIcons;
 import app.morphe.extension.youtube.settings.YouTubeActivityHook;
+import app.morphe.extension.youtube.settings.search.YouTubeSearchViewController;
 import app.morphe.extension.youtube.utils.ExtendedUtils;
 
 /**
@@ -56,10 +65,6 @@ import app.morphe.extension.youtube.utils.ExtendedUtils;
  */
 @SuppressWarnings("deprecation")
 public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
-    /**
-     * The main PreferenceScreen used to display the current set of preferences.
-     */
-    private PreferenceScreen preferenceScreen;
     private Preference glassMiniplayerPreference;
     private PreferenceGroup glassMiniplayerParent;
 
@@ -107,7 +112,7 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
         super.initialize();
 
         try {
-            preferenceScreen = getPreferenceScreen();
+            PreferenceScreen preferenceScreen = getPreferenceScreen();
             SettingsIcons.apply(preferenceScreen);
             glassMiniplayerPreference = findPreference(Settings.MINIPLAYER_GLASS.key);
             if (glassMiniplayerPreference != null) {
@@ -116,8 +121,9 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
             }
             Utils.sortPreferenceGroups(preferenceScreen);
 
-            setPreferenceScreenToolbar(preferenceScreen);
             bindSeekbarThumbPreferences();
+            setMiniplayerTypeSummary();
+            setOpenVideosFullscreenSummary();
 
             // Import / Export
             setBackupRestorePreference();
@@ -147,6 +153,30 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
         });
     }
 
+    /**
+     * YouTube 21.29+ offers fewer miniplayer types. A list summary is replaced by the selected entry
+     * when the settings are synced, unless it is static.
+     */
+    private void setMiniplayerTypeSummary() {
+        if (!ExtendedUtils.IS_21_29_OR_GREATER) {
+            return;
+        }
+
+        if (findPreference(Settings.MINIPLAYER_TYPE.key) instanceof CustomDialogListPreference typePreference) {
+            typePreference.setStaticSummary(str("revanced_miniplayer_type_summary"));
+        }
+    }
+
+    /**
+     * The summary explains that the chosen orientation applies regardless of how the device is held.
+     * It must be static, otherwise the selected entry replaces it.
+     */
+    private void setOpenVideosFullscreenSummary() {
+        if (findPreference(Settings.OPEN_VIDEOS_FULLSCREEN.key) instanceof CustomDialogListPreference preference) {
+            preference.setStaticSummary(str("morphe_open_videos_fullscreen_summary"));
+        }
+    }
+
     @Override
     protected void updateUIAvailability() {
         super.updateUIAvailability();
@@ -168,8 +198,8 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
             glassMiniplayerParent.removePreference(glassMiniplayerPreference);
         }
 
-        if (isResumed() && YouTubeActivityHook.searchViewController != null) {
-            YouTubeActivityHook.searchViewController.onPreferenceVisibilityChanged();
+        if (isResumed()) {
+            onSearchPreferenceVisibilityChanged();
         }
     }
 
@@ -188,6 +218,14 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
                 && setting == Settings.NAVIGATION_BAR_ORDER) {
             if (applySettingToPreference) {
                 navigationBarOrderPreference.updateSummary();
+            }
+            return;
+        }
+
+        if (pref instanceof OverlayButtonOrderPreference overlayButtonOrderPreference
+                && setting == Settings.OVERLAY_BUTTONS_ORDER) {
+            if (applySettingToPreference) {
+                overlayButtonOrderPreference.updateSummary();
             }
             return;
         }
@@ -232,16 +270,7 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
     @Override
     public void onStart() {
         super.onStart();
-        try {
-            // Initialize search controller if needed.
-            if (YouTubeActivityHook.searchViewController != null) {
-                // Trigger search data collection after fragment is ready.
-                YouTubeActivityHook.searchViewController.initializeSearchData();
-            }
-            Setting.preferences.preferences.registerOnSharedPreferenceChangeListener(preferenceChangeListener);
-        } catch (Exception ex) {
-            Logger.printException(() -> "onStart failure", ex);
-        }
+        Setting.preferences.preferences.registerOnSharedPreferenceChangeListener(preferenceChangeListener);
     }
 
     /** Refreshes the main settings Activity after YouTube's stock appearance changes. */
@@ -274,18 +303,14 @@ public class YouTubePreferenceFragment extends ToolbarPreferenceFragment {
 
         // The back arrow of the selected icon style, not the regular one of the shared toolbar.
         toolbar.setNavigationIcon(SettingsIcons.getBackButtonDrawable());
-
-        if (YouTubeActivityHook.searchViewController != null
-                && YouTubeActivityHook.searchViewController.isSearchActive()) {
-            toolbar.post(() -> YouTubeActivityHook.searchViewController.closeSearch());
-        }
     }
 
-    /**
-     * Returns the preference screen for external access by SearchViewController.
-     */
-    public PreferenceScreen getPreferenceScreenForSearch() {
-        return preferenceScreen;
+    @Override
+    protected BaseSearchViewController createSearchController(Activity activity, Toolbar toolbar,
+                                                               List<PreferenceScreen> pagePath,
+                                                               @Nullable Dialog dialog,
+                                                               @Nullable BaseSearchViewController rootController) {
+        return new YouTubeSearchViewController(activity, toolbar, this, pagePath, dialog, rootController);
     }
 
     /**

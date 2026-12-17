@@ -4,6 +4,8 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3412
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavinhoque33, 2026-12-10.
+ * Modified by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-24.
  * Modified by lavinhoque33, 2026-11-23.
  */
@@ -18,11 +20,13 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
+import android.os.Build
 import android.os.Looper
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.WindowInsets
 import android.widget.RelativeLayout
 import android.widget.TextView
 import app.morphe.extension.shared.utils.ResourceType
@@ -32,8 +36,11 @@ import app.morphe.extension.shared.utils.Utils.getTimeStamp
 import app.morphe.extension.youtube.patches.SoundBoostPatch
 import app.morphe.extension.youtube.shared.VideoInformation
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeOverlayStyle
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeSurface
 import app.morphe.extension.youtube.swipecontrols.controller.gesture.core.SwipeDetector.SwipeDirection
 import app.morphe.extension.youtube.swipecontrols.misc.SwipeControlsOverlay
+import app.morphe.extension.youtube.swipecontrols.misc.SwipeSide
 import app.morphe.extension.youtube.videoplayer.PlayerIcons
 import java.text.NumberFormat
 import kotlin.math.ceil
@@ -43,6 +50,12 @@ import kotlin.math.round
 
 private const val VOLUME_BOOST_PERCENT_PER_STEP = 25
 private const val VOLUME_BOOST_PROGRESS_COLOR = 0xBFFF7043.toInt()
+
+/**
+ * How far a view that starts [viewTopInWindow] pixels below the window top reaches under the top system bars.
+ * A view that already starts below them needs no offset.
+ */
+internal fun topSystemInsetOverlap(insetTop: Int, viewTopInWindow: Int): Int = max(0, insetTop - viewTopInWindow)
 
 private fun Context.dp(value: Float): Float = value * resources.displayMetrics.density
 
@@ -115,7 +128,21 @@ class SwipeControlsOverlayLayout(
     private var direction = SwipeDirection.NONE
     private var style = config.overlayStyle(direction)
 
-    internal fun selectGestureStyle(newDirection: SwipeDirection) {
+    /** The side where the current touch started, or null if the feedback has no touch, like a volume key. */
+    private var startSide: SwipeSide? = null
+
+    /**
+     * Selects the style and the placement for the feedback that a gesture is about to show.
+     * A swipe passes the same start side on every step, and any other caller replaces it,
+     * so a bar never keeps the side of an earlier gesture.
+     *
+     * @param newDirection the direction of the swipe, or [SwipeDirection.NONE] if the feedback has no swipe.
+     * @param newStartSide the side where the touch started. A vertical bar sits on the opposite side, clear of
+     * the finger. Null if there is no touch, as for the volume keys: brightness then keeps the right side
+     * and volume the left side.
+     */
+    fun selectGestureStyle(newDirection: SwipeDirection, newStartSide: SwipeSide?) {
+        startSide = newStartSide
         if (direction == newDirection) return
 
         direction = newDirection
@@ -189,10 +216,41 @@ class SwipeControlsOverlayLayout(
         }
     }
 
+    /**
+     * The top margin of the horizontal bar. The Shorts player draws edge-to-edge, so the minimal top bar
+     * is moved below the status bar and the display cutout there. Other styles and the watch player keep
+     * their margin.
+     */
+    private fun horizontalBarTopMargin(): Int = when {
+        style.isHorizontalCenter -> 0
+        style == SwipeOverlayStyle.HORIZONTAL_MINIMAL_TOP && config.surface == SwipeSurface.SHORTS ->
+            horizontalTopMargin + overlappedTopSystemInset()
+        else -> horizontalTopMargin
+    }
+
+    /** The part of the status bar and the display cutout that this view is drawn under. */
+    private fun overlappedTopSystemInset(): Int {
+        val insets = rootWindowInsets ?: return 0
+        val location = IntArray(2)
+        getLocationInWindow(location)
+
+        return topSystemInsetOverlap(topSystemInset(insets), location[1])
+    }
+
+    @Suppress("DEPRECATION")
+    private fun topSystemInset(insets: WindowInsets): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val types = WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
+            return insets.getInsets(types).top
+        }
+
+        return insets.systemWindowInsetTop
+    }
+
     private fun positionedHorizontalProgressView(): HorizontalProgressView =
         horizontalProgressView.apply {
             val params = layoutParams as LayoutParams
-            val topMargin = if (style.isHorizontalCenter) 0 else horizontalTopMargin
+            val topMargin = horizontalBarTopMargin()
             if (params.topMargin != topMargin) {
                 params.topMargin = topMargin
                 params.addRule(CENTER_VERTICAL, if (style.isHorizontalCenter) TRUE else 0)
@@ -200,10 +258,11 @@ class SwipeControlsOverlayLayout(
             }
         }
 
-    private val verticalBrightnessProgressView by lazy { verticalProgressView(rightSide = true) }
-    private val verticalVolumeProgressView by lazy { verticalProgressView(rightSide = false) }
+    private val verticalMargin = context.dp(40f).toInt()
+    private val verticalBrightnessProgressView by lazy { verticalProgressView() }
+    private val verticalVolumeProgressView by lazy { verticalProgressView() }
 
-    private fun verticalProgressView(rightSide: Boolean) =
+    private fun verticalProgressView() =
         VerticalProgressView(
             context,
             config.overlayBackgroundColor,
@@ -212,19 +271,33 @@ class SwipeControlsOverlayLayout(
             config.overlayTextSize,
         ).apply {
             layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-                val margin = context.dp(40f).toInt()
-                if (rightSide) {
-                    addRule(ALIGN_PARENT_RIGHT)
-                    rightMargin = margin
-                } else {
-                    addRule(ALIGN_PARENT_LEFT)
-                    leftMargin = margin
-                }
                 addRule(CENTER_VERTICAL)
             }
             visibility = GONE
             addView(this)
         }
+
+    /**
+     * Places the bar of a control on the side opposite to where the swipe started, whichever control
+     * the zone has. The sides are physical, so they do not mirror in a right-to-left layout.
+     */
+    private fun positionedVerticalProgressView(type: FeedbackType): VerticalProgressView {
+        val isBrightness = type == FeedbackType.BRIGHTNESS
+        val defaultSide = if (isBrightness) SwipeSide.RIGHT else SwipeSide.LEFT
+        val side = startSide?.opposite ?: defaultSide
+
+        return (if (isBrightness) verticalBrightnessProgressView else verticalVolumeProgressView).apply {
+            val params = layoutParams as LayoutParams
+            val sideRule = if (side == SwipeSide.RIGHT) ALIGN_PARENT_RIGHT else ALIGN_PARENT_LEFT
+            if (params.getRule(sideRule) == 0) {
+                params.addRule(ALIGN_PARENT_LEFT, if (side == SwipeSide.LEFT) TRUE else 0)
+                params.addRule(ALIGN_PARENT_RIGHT, if (side == SwipeSide.RIGHT) TRUE else 0)
+                params.leftMargin = if (side == SwipeSide.LEFT) verticalMargin else 0
+                params.rightMargin = if (side == SwipeSide.RIGHT) verticalMargin else 0
+                layoutParams = params
+            }
+        }
+    }
 
     private val feedbackTextView by lazy {
         LegacyFeedbackView(
@@ -294,11 +367,10 @@ class SwipeControlsOverlayLayout(
             return
         }
 
-        val isBrightness = type == FeedbackType.BRIGHTNESS
         val viewToShow = when {
             style.isCircular -> circularProgressView
-            style.isVertical && isBrightness -> verticalBrightnessProgressView
-            style.isVertical && type == FeedbackType.VOLUME -> verticalVolumeProgressView
+            style.isVertical && (type == FeedbackType.BRIGHTNESS || type == FeedbackType.VOLUME) ->
+                positionedVerticalProgressView(type)
             else -> positionedHorizontalProgressView() // Vertical styles use horizontal for speed and seek.
         }
         val progressColor = when (type) {

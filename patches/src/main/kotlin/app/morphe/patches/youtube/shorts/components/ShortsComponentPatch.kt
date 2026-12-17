@@ -18,7 +18,9 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-10.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -75,6 +77,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.ResourcePatchContext
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
+import app.morphe.patcher.util.findFreeRegister
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -86,10 +89,11 @@ import app.morphe.patches.shared.litho.lithoFilterPatch
 import app.morphe.patches.shared.mainactivity.injectOnCreateMethodCall
 import app.morphe.patches.shared.textcomponent.hookSpannableString
 import app.morphe.patches.shared.textcomponent.textComponentPatch
+import app.morphe.patches.youtube.general.downloads.videoFlyoutMenuHookPatch
 import app.morphe.patches.youtube.player.fullscreen.openVideosFullscreenHookPatch
 import app.morphe.patches.youtube.player.overlaybuttons.geminiButton
 import app.morphe.patches.youtube.utils.bottomSheetMenuItemBuilderFingerprint
-import app.morphe.patches.youtube.utils.bottomsheet.bottomSheetFlyoutMenuPatch
+import app.morphe.patches.youtube.utils.commandrouter.commandRouterHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.engagement.engagementPanelHookPatch
 import app.morphe.patches.youtube.utils.extension.Constants.COMPONENTS_PATH
@@ -126,9 +130,8 @@ import app.morphe.patches.youtube.utils.playservice.is_21_10_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_17_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_25_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_39_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_49_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
-import app.morphe.patches.youtube.utils.recyclerview.recyclerViewTreeObserverHook
-import app.morphe.patches.youtube.utils.recyclerview.recyclerViewTreeObserverPatch
 import app.morphe.patches.youtube.utils.resourceid.bottomBarContainer
 import app.morphe.patches.youtube.utils.resourceid.likeTapFeedbackCairo
 import app.morphe.patches.youtube.utils.resourceid.reelDynRemix
@@ -589,6 +592,54 @@ private val shortsCustomActionsResourcesPatch = resourcePatch {
     }
 }
 
+/** Bind the fragment to the actual menu sender, before either branch shows it. */
+context(context: BytecodePatchContext)
+private fun hookShortsSheetOrigin(sheetType: String): Boolean {
+    val mapType = "Ljava/util/Map;"
+    val controller = Fingerprint(
+        returnType = "V",
+        filters = listOf(methodCall(opcode = Opcode.INVOKE_STATIC_RANGE, returnType = sheetType)),
+        custom = { method, _ ->
+            AccessFlags.STATIC.isSet(method.accessFlags) && method.parameterTypes.count { it == mapType } == 1
+        },
+    ).matchOrNull()?.method ?: return false
+
+    val mapParameter = controller.parameterTypes.indexOf(mapType)
+    val factoryCalls = controller.findInstructionIndicesReversed {
+        opcode == Opcode.INVOKE_STATIC_RANGE && getReference<MethodReference>()?.returnType == sheetType
+    }
+    val bindings = factoryCalls.map { index ->
+        val resultIndex = index + 1
+        if (controller.getInstruction(resultIndex).opcode != Opcode.MOVE_RESULT_OBJECT) {
+            return false
+        }
+
+        val sheet = controller.getInstruction<OneRegisterInstruction>(resultIndex).registerA
+        if (sheet > 15) {
+            return false
+        }
+        val insertIndex = resultIndex + 1
+        val highRegisters = (16 until controller.implementation!!.registerCount).toList()
+        val scratch = runCatching {
+            controller.findFreeRegister(insertIndex, highRegisters + sheet)
+        }.getOrNull() ?: return false
+
+        Triple(insertIndex, sheet, scratch)
+    }
+
+    val bind = "$EXTENSION_CUSTOM_ACTIONS_CLASS_DESCRIPTOR->bindBottomSheetMenu"
+    bindings.forEach { (index, sheet, scratch) ->
+        controller.addInstructions(
+            index,
+            """
+                move-object/from16 v$scratch, p$mapParameter
+                invoke-static {v$sheet, v$scratch}, $bind(Ljava/lang/Object;Ljava/util/Map;)V
+            """,
+        )
+    }
+    return bindings.isNotEmpty()
+}
+
 private val shortsCustomActionsPatch = bytecodePatch(
     description = "shortsCustomActionsPatch"
 ) {
@@ -596,13 +647,11 @@ private val shortsCustomActionsPatch = bytecodePatch(
         lithoFilterPatch,
         lithoLayoutPatch,
         playerTypeHookPatch,
-        recyclerViewTreeObserverPatch,
         toolBarHookPatch,
         videoIdPatch,
         videoInformationPatch,
         versionCheckPatch,
-        // Custom actions are added to the bottom sheet menu.
-        bottomSheetFlyoutMenuPatch,
+        videoFlyoutMenuHookPatch,
     )
 
     execute {
@@ -639,7 +688,8 @@ private val shortsCustomActionsPatch = bytecodePatch(
 
         // endregion
 
-        if (is_21_04_or_greater && !hookShortsDownloadTarget()) {
+        shortsDownloadTargetBound = is_21_04_or_greater && hookShortsDownloadTarget()
+        if (is_21_04_or_greater && !shortsDownloadTargetBound) {
             printWarn("Could not bind the active Shorts reel for downloads on this YouTube version.")
         }
 
@@ -651,6 +701,11 @@ private val shortsCustomActionsPatch = bytecodePatch(
 
         bottomSheetMenuListBuilderFingerprint.matchOrThrow().let {
             it.method.apply {
+                if (!hookShortsSheetOrigin(definingClass)) {
+                    printWarn("Could not identify the sender of Shorts custom-action sheets on this YouTube version.")
+                    return@execute
+                }
+
                 val addListIndex = indexOfFirstInstructionOrThrow {
                     opcode == Opcode.INVOKE_VIRTUAL &&
                             getReference<MethodReference>()?.name == "add"
@@ -722,6 +777,21 @@ private val shortsCustomActionsPatch = bytecodePatch(
                     getInstruction<TwoRegisterInstruction>(bottomSheetMenuListIndex).registerB
                 val bottomSheetMenuListRegister =
                     getInstruction<TwoRegisterInstruction>(bottomSheetMenuListIndex).registerA
+                val templateOwnerRegister = getInstruction<TwoRegisterInstruction>(setFlyoutMenuObjectIndex).registerB
+
+                if (is_19_11_or_greater) {
+                    val recyclerViewType = "Landroid/support/v7/widget/RecyclerView;"
+                    val constructorIndex = indexOfFirstInstructionOrThrow(bottomSheetMenuListIndex) {
+                        val reference = getReference<MethodReference>()
+                        reference?.definingClass == recyclerViewType && reference.name == "<init>"
+                    }
+                    val viewRegister = getInstruction<FiveRegisterInstruction>(constructorIndex).registerC
+                    val onCreated = "$EXTENSION_CUSTOM_ACTIONS_CLASS_DESCRIPTOR->onFlyoutMenuCreate"
+                    addInstruction(
+                        constructorIndex + 1,
+                        "invoke-static {p0, v$viewRegister}, $onCreated(Ljava/lang/Object;$recyclerViewType)V",
+                    )
+                }
 
                 addInstruction(
                     bottomSheetMenuListIndex + 1,
@@ -731,8 +801,9 @@ private val shortsCustomActionsPatch = bytecodePatch(
 
                 addInstruction(
                     setFlyoutMenuObjectIndex,
-                    "invoke-static {v$bottomSheetMenuObjectRegister, v$elementTransformerFlagRegister}, " +
-                            "$EXTENSION_CUSTOM_ACTIONS_CLASS_DESCRIPTOR->setFlyoutMenuObject(Ljava/lang/Object;Z)V"
+                    "invoke-static {v$templateOwnerRegister, v$bottomSheetMenuObjectRegister, " +
+                        "v$elementTransformerFlagRegister}, $EXTENSION_CUSTOM_ACTIONS_CLASS_DESCRIPTOR->" +
+                        "setFlyoutMenuObject(Ljava/lang/Object;Ljava/lang/Object;Z)V",
                 )
 
                 val addFlyoutMenuMethod =
@@ -744,18 +815,22 @@ private val shortsCustomActionsPatch = bytecodePatch(
                 val customActionClass = with(addFlyoutMenuMethod) {
                     val thirdParameter = parameters[2]
 
+                    val builder = "$bottomSheetMenuClass->buildFlyoutMenu($bottomSheetMenuObject$thirdParameter)" +
+                        getObjectReference.definingClass
+                    removeInstructions(0, implementation!!.instructions.size)
                     addInstructions(
-                        3, """
+                        0,
+                        """
                             check-cast p0, $bottomSheetMenuClass
-                            check-cast v0, $bottomSheetMenuObject
-                            invoke-virtual {p0, v0, p2}, $bottomSheetMenuClass->buildFlyoutMenu(${bottomSheetMenuObject}${thirdParameter})${getObjectReference.definingClass}
-                            move-result-object v0
-                            invoke-virtual {v0}, $getObjectReference
-                            move-result-object v0
+                            check-cast p3, $bottomSheetMenuObject
+                            invoke-virtual {p0, p3, p2}, $builder
+                            move-result-object p3
+                            invoke-virtual {p3}, $getObjectReference
+                            move-result-object p3
                             check-cast p1, $bottomSheetMenuList
-                            invoke-virtual {p1, v0}, $addListReference
+                            invoke-virtual {p1, p3}, $addListReference
                             return-void
-                            """
+                        """,
                     )
 
                     thirdParameter
@@ -903,10 +978,7 @@ private val shortsCustomActionsPatch = bytecodePatch(
             }
         }
 
-        if (is_19_11_or_greater) {
-            // The type of the Shorts flyout menu is RecyclerView.
-            recyclerViewTreeObserverHook("$EXTENSION_CUSTOM_ACTIONS_CLASS_DESCRIPTOR->onFlyoutMenuCreate(Landroid/support/v7/widget/RecyclerView;)V")
-        } else {
+        if (!is_19_11_or_greater) {
             // The type of the Shorts flyout menu is ListView.
             val dismissReference = with(
                 bottomSheetMenuDismissFingerprint.methodOrThrow(
@@ -917,12 +989,14 @@ private val shortsCustomActionsPatch = bytecodePatch(
                 getInstruction<ReferenceInstruction>(dismissIndex).reference
             }
 
+            val legacyItemClick = "$EXTENSION_CUSTOM_ACTIONS_CLASS_DESCRIPTOR->onBottomSheetMenuItemClick" +
+                "(Ljava/lang/Object;Ljava/lang/Object;Landroid/view/View;)Z"
             bottomSheetMenuItemClickFingerprint
                 .methodOrThrow(bottomSheetMenuListBuilderFingerprint)
                 .addInstructionsWithLabels(
                     0,
                     """
-                        invoke-static/range {p2 .. p2}, $EXTENSION_CUSTOM_ACTIONS_CLASS_DESCRIPTOR->onBottomSheetMenuItemClick(Landroid/view/View;)Z
+                        invoke-static/range {p0 .. p2}, $legacyItemClick
                         move-result v0
                         if-eqz v0, :ignore
                         invoke-virtual {p0}, $dismissReference
@@ -936,6 +1010,27 @@ private val shortsCustomActionsPatch = bytecodePatch(
         // endregion
 
     }
+}
+
+/** The height of the bottom bar container is read here, by a method without parameters in 21.49 and later. */
+private fun readsBottomBarContainerHeight(method: Method) =
+    method.returnType == "I" &&
+            method.parameters.isEmpty() &&
+            method.containsLiteralInstruction(bottomBarContainer) &&
+            method.indexOfFirstInstruction {
+                getReference<MethodReference>()?.name == "getHeight"
+            } >= 0
+
+/** Replaces the height that [moveResultIndex], the move-result of reading the height, holds. */
+private fun MutableMethod.hookNavigationBarHeight(moveResultIndex: Int) {
+    val heightRegister = getInstruction<OneRegisterInstruction>(moveResultIndex).registerA
+
+    addInstructions(
+        moveResultIndex + 1, """
+            invoke-static {v$heightRegister}, $SHORTS_CLASS_DESCRIPTOR->setNavigationBarHeight(I)I
+            move-result v$heightRegister
+            """
+    )
 }
 
 private val shortsNavigationBarPatch = bytecodePatch(
@@ -956,22 +1051,32 @@ private val shortsNavigationBarPatch = bytecodePatch(
                         method.containsStringInstruction("r_pfvc") &&
                         method.containsLiteralInstruction(bottomBarContainer)
             }.forEach { method ->
-                mutableClassDefBy(classDef)
-                    .findMutableMethodOf(method).apply {
-                        val constIndex = indexOfFirstLiteralInstruction(bottomBarContainer)
-                        val targetIndex = indexOfFirstInstructionOrThrow(constIndex) {
-                            getReference<MethodReference>()?.name == "getHeight"
-                        } + 1
-                        val heightRegister =
-                            getInstruction<OneRegisterInstruction>(targetIndex).registerA
-                        addInstructions(
-                            targetIndex + 1, """
-                                invoke-static {v$heightRegister}, $SHORTS_CLASS_DESCRIPTOR->setNavigationBarHeight(I)I
-                                move-result v$heightRegister
-                                """
-                        )
-                        count++
+                val mutableClass = mutableClassDefBy(classDef)
+                mutableClass.findMutableMethodOf(method).apply {
+                    val constIndex = indexOfFirstLiteralInstruction(bottomBarContainer)
+                    val heightIndex = indexOfFirstInstruction(constIndex) {
+                        getReference<MethodReference>()?.name == "getHeight"
                     }
+
+                    if (heightIndex >= 0) {
+                        hookNavigationBarHeight(heightIndex + 1)
+                        count++
+                    } else {
+                        // 21.49+ reads the height of the bottom bar container in a separate method.
+                        classDef.methods.filter(::readsBottomBarContainerHeight).forEach { getter ->
+                            mutableClass.findMutableMethodOf(getter).apply {
+                                hookNavigationBarHeight(
+                                    indexOfFirstInstructionOrThrow(
+                                        indexOfFirstLiteralInstructionOrThrow(bottomBarContainer)
+                                    ) {
+                                        getReference<MethodReference>()?.name == "getHeight"
+                                    } + 1
+                                )
+                            }
+                            count++
+                        }
+                    }
+                }
             }
         }
 
@@ -1469,6 +1574,7 @@ val shortsComponentPatch = bytecodePatch(
         fixProtoLibraryPatch,
 
         shortsCustomActionsResourcesPatch,
+        shortsRailButtonsResourcePatch,
 
         shortsAnimationPatch,
         shortsAutoplayPatch,
@@ -1478,6 +1584,7 @@ val shortsComponentPatch = bytecodePatch(
         shortsTimeStampPatch,
         shortsToolBarPatch,
 
+        commandRouterHookPatch,
         engagementPanelHookPatch,
         lithoFilterPatch,
         lithoLayoutPatch,
@@ -1579,6 +1686,12 @@ val shortsComponentPatch = bytecodePatch(
         } else {
             printWarn("Hiding Shorts menu items is not supported on this YouTube version.")
         }
+
+        val railButtons = hookShortsRailButtons()
+        if (railButtons.clearScreen) settingArray += "SETTINGS: SHORTS_CLEAR_SCREEN_BUTTON"
+        if (railButtons.download) settingArray += "SETTINGS: SHORTS_DOWNLOAD_BUTTON"
+        if (railButtons.description) settingArray += "SETTINGS: SHORTS_DESCRIPTION_BUTTON"
+        if (railButtons.quality) settingArray += "SETTINGS: SHORTS_QUALITY_BUTTON"
 
         // region patch for hide comments button (non-litho)
 
@@ -1829,7 +1942,8 @@ val shortsComponentPatch = bytecodePatch(
         addLithoFilter(BUTTON_FILTER_CLASS_DESCRIPTOR)
 
         if (is_20_07_or_greater) {
-            ShortsNavigationBarModeFingerprint.match().let {
+            val layoutName = if (is_21_49_or_greater) "reel_watch_fragment_linear" else "reel_watch_fragment"
+            shortsNavigationBarModeFingerprint(layoutName).match().let {
                 val navigationBarField = it.instructionMatches.first().fieldReference
                 val navigationBarModeField = it.instructionMatches[3].fieldReference
 

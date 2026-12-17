@@ -3,9 +3,11 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3758
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-23
  * Modified by lavinhoque33, 2026-11-24
  * Modified by lavinhoque33, 2026-11-25
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches;
@@ -117,6 +119,7 @@ public final class FeedVideoActionsPatch {
     private static final int BADGE_ALPHA = 0xB3;
     private static final int BADGE_PRESSED_ALPHA = 0xFF;
     private static final int BADGE_ICON_COLOR = 0xFFFFFFFF;
+    private static final int INLINE_CONTROL_SPACE_DP = 48;
 
     /** Space between the duration badge and the bottom of the thumbnail. */
     private static final int DURATION_BOTTOM_MARGIN_DP = 8;
@@ -274,6 +277,7 @@ public final class FeedVideoActionsPatch {
         void removeBadge(ComponentHost host) {
             cancelBadgePress(host);
             if (badgeAdded) {
+                badge.releaseGlass();
                 host.getOverlay().remove(badge);
                 badgeAdded = false;
             }
@@ -288,9 +292,11 @@ public final class FeedVideoActionsPatch {
         }
 
         boolean isBadgeHit(ComponentHost host, float x, float y) {
-            if (!badgeAdded || FeedVideoCardsPatch.isCardPlayingInline(host)
-                    || FeedVideoCardsPatch.isPlaylistCard(host)) {
-                return false;
+            if (!badgeAdded || FeedVideoCardsPatch.isPlaylistCard(host)) return false;
+
+            if (FeedVideoCardsPatch.isCardPlayingInline(host)) {
+                if (!badge.drawnInline) return false;
+                x -= WatchLaterBadge.inlineOffset(host);
             }
             Rect bounds = badge.getBounds();
             final int slop = dp(host, BADGE_TOUCH_SLOP_DP);
@@ -304,7 +310,11 @@ public final class FeedVideoActionsPatch {
      */
     private static final class WatchLaterBadge extends Drawable {
         private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        @Nullable
+        private final GlassThumbnailBadgesPatch.Glass glass = GlassThumbnailBadgesPatch.ENABLED
+                ? new GlassThumbnailBadgesPatch.Glass() : null;
         private boolean pressed;
+        private boolean drawnInline;
         WeakReference<ComponentHost> hostRef = new WeakReference<>(null);
 
         WatchLaterBadge() {
@@ -320,16 +330,32 @@ public final class FeedVideoActionsPatch {
 
         @Override
         public void draw(@NonNull Canvas canvas) {
+            if (GlassThumbnailBadgesPatch.isDrawingCopy()) return;
+
+            drawnInline = false;
             ComponentHost host = hostRef.get();
-            if (host != null && (FeedVideoCardsPatch.isCardPlayingInline(host)
-                    || FeedVideoCardsPatch.isPlaylistCard(host))) {
-                // The mute button of the inline player is here, or the card is a playlist or a mix.
+            if (host == null || FeedVideoCardsPatch.isPlaylistCard(host)) {
+                releaseGlass();
                 return;
             }
+
+            final boolean inline = FeedVideoCardsPatch.isCardPlayingInline(host);
+            if (inline && glass == null) return;
+
             Rect bounds = getBounds();
-            backgroundPaint.setAlpha(pressed ? BADGE_PRESSED_ALPHA : BADGE_ALPHA);
-            canvas.drawCircle(bounds.exactCenterX(), bounds.exactCenterY(),
-                    bounds.width() / 2f, backgroundPaint);
+            final int offset = inline ? inlineOffset(host) : 0;
+            final int saveCount = canvas.save();
+            canvas.translate(offset, 0);
+            if (glass == null || !glass.drawButton(canvas, host, host, bounds, pressed, offset, inline)) {
+                if (inline) {
+                    canvas.restoreToCount(saveCount);
+                    return;
+                }
+                backgroundPaint.setAlpha(pressed ? BADGE_PRESSED_ALPHA : BADGE_ALPHA);
+                canvas.drawCircle(bounds.exactCenterX(), bounds.exactCenterY(),
+                        bounds.width() / 2f, backgroundPaint);
+            }
+            drawnInline = inline;
 
             Drawable icon = getClockIcon();
             if (icon != null) {
@@ -339,6 +365,17 @@ public final class FeedVideoActionsPatch {
                 icon.setBounds(left, top, left + iconSize, top + iconSize);
                 icon.draw(canvas);
             }
+            canvas.restoreToCount(saveCount);
+        }
+
+        void releaseGlass() {
+            drawnInline = false;
+            if (glass != null) glass.releaseWindowBlur();
+        }
+
+        private static int inlineOffset(View host) {
+            final int offset = dp(host, INLINE_CONTROL_SPACE_DP);
+            return host.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? offset : -offset;
         }
 
         @Override
@@ -415,6 +452,14 @@ public final class FeedVideoActionsPatch {
                 && rect.height() >= min && rect.height() <= max
                 && centerFromStart >= width * MENU_BUTTON_MIN_CENTER_X
                 && rect.top >= width * THUMBNAIL_RATIO - dp(root, THUMBNAIL_OVERLAP_DP);
+    }
+
+    /**
+     * @return If the view is where the menu button of the video card is, see {@link #isMenuButtonShaped}.
+     *         The other buttons of a card, such as the comment button of a post with an image, are not.
+     */
+    public static boolean isMenuButton(ComponentHost root, View view) {
+        return isMenuButtonShaped(root, view, new Rect());
     }
 
     /**
@@ -703,7 +748,8 @@ public final class FeedVideoActionsPatch {
     private static VideoCard updateCard(ComponentHost host) {
         VideoCard card = cards.get(host);
         View menuButton = null;
-        if (isVideoShaped(host)) {
+        // Multi-image posts can have the same shape as a video and a similar menu button.
+        if (isVideoShaped(host) && !FeedVideoCardsPatch.hasHorizontalList(host)) {
             String learned = getLearnedPattern(host);
             menuButton = findMenuButton(host, learned);
             // Until the menu button is learned, buttons are found only by their shape,
@@ -756,6 +802,12 @@ public final class FeedVideoActionsPatch {
         } else {
             queueButtons.put(root, button);
         }
+    }
+
+    /** Re-record the actual thumbnail host, which can retain its overlay when only the card redraws. */
+    public static void invalidateInlineQueueButton(ComponentHost card) {
+        ThumbnailQueueButton button = queueButtons.get(card);
+        if (button != null) button.invalidateForInlinePlayback(card);
     }
 
     public static void invalidateQueueButtons() {
@@ -1144,6 +1196,7 @@ public final class FeedVideoActionsPatch {
      * Not every such button opens a menu, such as the comment button of posts.
      */
     public static void onFlyoutSender(@Nullable View sender) {
+        MarkAsWatchedFlyoutButton.onFeedClick(sender);
         if (FEED_ACTIONS_ENABLED && sender != null) {
             lastSenderRef = new WeakReference<>(sender);
         }

@@ -3,7 +3,8 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3966
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-01.
+ * Modified by lavin33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-01, 2026-12-11.
  */
 
 package app.morphe.extension.youtube.patches;
@@ -56,6 +57,7 @@ import java.util.WeakHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.utils.ElementTemplates;
 import app.morphe.extension.shared.utils.Logger;
@@ -1039,7 +1041,7 @@ public final class PostImageDownloadPatch {
     private static byte[] fetch(String url) {
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) new URL(url).openConnection();
+            connection = Requester.openDirectConnection(new URL(url));
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
             connection.setInstanceFollowRedirects(true);
@@ -1099,13 +1101,20 @@ public final class PostImageDownloadPatch {
     /**
      * @return The folder the images are saved to, as shown to the user.
      */
-    private static String getSaveFolderName() {
+    public static String getSaveFolderName() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                 ? Environment.DIRECTORY_PICTURES + File.separator + FOLDER
                 : getLegacySaveFolder().getPath();
     }
 
-    private static boolean save(byte[] data, String name) throws Exception {
+    /**
+     * Saves an image to the pictures of the device.
+     *
+     * @param data Image file as JPEG, PNG, WebP or GIF.
+     * @param name File name without the extension.
+     * @return Whether the image was saved.
+     */
+    public static boolean save(byte[] data, String name) throws Exception {
         ImageType type = getType(data);
         String fileName = name + '.' + type.extension;
 

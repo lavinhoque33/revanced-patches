@@ -802,9 +802,7 @@ Töltsd le a(z) %2$s weboldalról"</string>
 A javításnak vannak strukturális korlátai, mivel az olyan tevékenységek, mint a keresés és a beállítások a youtube zenében nem nyilvánosak
 
 Ismert problémák:
-- Amikor egy helyettesített tevékenység, például a Keresés és a Beállítások bezárásra kerül, megnyílik a kezdőlap
-
-Kattintson a 'Kezdőlap módosítása' beállítások megnyitásához"</string>
+- A cseregombbal megnyitott Keresés vagy Beállítások bezárásakor megnyílik a kezdőlap."</string>
     <string name="revanced_replace_navigation_button_about_title">A kicserélés gombról</string>
     <string name="revanced_replace_navigation_samples_button_summary">Kicseréli a minták gombot egy kereső gombra</string>
     <string name="revanced_replace_navigation_samples_button_title">Minták gomb kicserélése</string>
@@ -940,11 +938,6 @@ A megtekintett videó azonosítóját elküldjük a Return YouTube Dislike API-n
     <string name="revanced_settings_search_recent_searches">Legutóbbi keresések</string>
     <string name="revanced_settings_search_remove">Eltávolítás a keresési előzményekből</string>
     <string name="revanced_settings_search_remove_message">Eltávolítja a keresési előzményekből?</string>
-    <string name="revanced_settings_search_tips_summary">"• Érintse meg az útvonalat az oda navigáláshoz
-• Hosszan nyomja meg a beállítást az oda navigáláshoz
-• Nyomja meg az Entert a keresési lekérdezés előzményekbe mentéséhez
-• A keresés figyelmen kívül hagyja a kis- és nagybetűket, valamint az írásjeleket
-• A szülőbeállítások a letiltott gyermekbeállítások felett jelennek meg"</string>
     <string name="revanced_settings_search_tips_title">Keresési tippek</string>
     <string name="revanced_settings_search_title">%s keresése</string>
     <string name="revanced_share_copy_settings_success">A beállítások vágólapra másolva</string>

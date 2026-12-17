@@ -20,6 +20,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-01.
+ * Modified by lavinhoque33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.components;
@@ -43,6 +44,7 @@ import app.morphe.extension.shared.utils.StringTrieSearch;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.shared.patches.components.BufferPhraseFilter;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.youtube.innertube.ElementTexts.CommentData;
 import app.morphe.extension.youtube.innertube.ElementTexts.Element;
 import app.morphe.extension.youtube.innertube.ElementTexts.ElementModel;
@@ -268,10 +270,25 @@ public final class KeywordContentFilter extends BufferPhraseFilter {
         lastKeywordPhrasesParsed = rawKeywords; // Must set last.
     }
 
+    /**
+     * If the videos of the rows of a list are also read, as the search results of the oldest app versions are.
+     * The rows of the channel pages have the same model, and they are not filtered.
+     */
+    private final boolean includeListVideos;
+
     public KeywordContentFilter() {
+        this(false);
+    }
+
+    KeywordContentFilter(boolean includeListVideos) {
         super(); // commentsFilter is registered below because instance fields initialize after super().
+        this.includeListVideos = includeListVideos;
         addPathCallbacks(commentsFilter);
         // Keywords are parsed on first call to isFiltered().
+    }
+
+    boolean isCommentFiltered(byte[] buffer) {
+        return commentsFilter.isEnabled() && isElementFiltered(buffer, commentsFilter);
     }
 
     @Override
@@ -286,20 +303,30 @@ public final class KeywordContentFilter extends BufferPhraseFilter {
 
     @Override
     protected boolean isActiveForFeedContext() {
+        return isActiveForFeedContext(Settings.HIDE_KEYWORD_CONTENT_HOME, Settings.HIDE_KEYWORD_CONTENT_SEARCH,
+                Settings.HIDE_KEYWORD_CONTENT_SUBSCRIPTIONS);
+    }
+
+    /**
+     * @return If the setting of the screen that shows the videos is on: the Home setting for the home feed and
+     *         the videos under the playing video, the Search setting for the search results and the Subscriptions
+     *         setting for the Subscriptions feed. Other tabs, such as the Library, are never filtered.
+     */
+    static boolean isActiveForFeedContext(BooleanSetting home, BooleanSetting search, BooleanSetting subscriptions) {
         // Must check player type first, as search bar can be active behind the player.
         if (PlayerType.getCurrent().isMaximizedOrFullscreen()) {
             // For now, consider the under video results the same as the home feed.
-            return Settings.HIDE_KEYWORD_CONTENT_HOME.get();
+            return home.get();
         }
 
         // Must check second, as search can be from any tab.
         if (RootView.isSearchBarActive()) {
-            return Settings.HIDE_KEYWORD_CONTENT_SEARCH.get();
+            return search.get();
         }
 
         // Avoid checking navigation button status if all other settings are off.
-        final boolean hideHome = Settings.HIDE_KEYWORD_CONTENT_HOME.get();
-        final boolean hideSubscriptions = Settings.HIDE_KEYWORD_CONTENT_SUBSCRIPTIONS.get();
+        final boolean hideHome = home.get();
+        final boolean hideSubscriptions = subscriptions.get();
         if (!hideHome && !hideSubscriptions) {
             return false;
         }
@@ -327,20 +354,20 @@ public final class KeywordContentFilter extends BufferPhraseFilter {
         }
 
         try {
-            ElementModel model = findModel(Element.parseFrom(buffer.get()));
-            if (model == null) {
-                return null;
-            }
-
             KeywordMatch match = new KeywordMatch();
-            if (!matchesShownTexts(search, model, match)) {
-                for (CompositeRule rule : compositeRules) {
-                    if (rule.matches(match)) return rule.phrase();
-                }
-                return null;
+            if (includeListVideos && matchedGroup == commentsFilter) {
+                String text = LegacyCommentText.read(buffer.get());
+                if (text == null) return null;
+                if (matches(search, text, match)) return match.keyword;
+            } else {
+                ElementModel model = findModel(Element.parseFrom(buffer.get()));
+                if (model == null) return null;
+                if (matchesShownTexts(search, model, match)) return match.keyword;
             }
-
-            return match.keyword;
+            for (CompositeRule rule : compositeRules) {
+                if (rule.matches(match)) return rule.phrase();
+            }
+            return null;
         } catch (InvalidProtocolBufferException ex) {
             Logger.printException(() -> "matchBuffer failure", ex);
             return null;
@@ -357,12 +384,13 @@ public final class KeywordContentFilter extends BufferPhraseFilter {
      *         Remix menu item of a video.
      */
     @Nullable
-    private static ElementModel findModel(Element element) {
+    private ElementModel findModel(Element element) {
         ElementModel model = element.getType().getComponentType().getModel();
         if (model.hasVideoWithContextModel()
                 || model.getYoutubeModel().getViewModel().hasShortsLockupViewModel()
                 || model.hasCommentModel()
-                || model.hasCompactVideoMetadataModel()) {
+                || model.hasCompactVideoMetadataModel()
+                || (includeListVideos && model.hasCompactVideoModel())) {
             return model;
         }
 
@@ -408,6 +436,11 @@ public final class KeywordContentFilter extends BufferPhraseFilter {
 
         if (model.hasCompactVideoMetadataModel()) {
             return matches(search, model.getCompactVideoMetadataModel().getMetadata().getTitle(), match);
+        }
+
+        if (model.hasCompactVideoModel()) {
+            return matches(search, model.getCompactVideoModel().getData().getVideoInfo().getTexts().getTitle(),
+                    match);
         }
 
         ShortsLockupViewModel shorts = model.getYoutubeModel().getViewModel().getShortsLockupViewModel();

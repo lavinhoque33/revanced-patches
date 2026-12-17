@@ -5,7 +5,8 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-11-20 and 2026-12-01.
+ * Modified by lavinhoque33, 2026-11-20, 2026-12-01, 2026-12-04 and 2026-12-11.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.seekbar
@@ -49,12 +50,14 @@ import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_02_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_12_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_21_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_49_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.inlineTimeBarColorizedBarPlayedColorDark
 import app.morphe.patches.youtube.utils.resourceid.inlineTimeBarPlayedNotHighlightedColor
 import app.morphe.patches.youtube.utils.resourceid.reelTimeBarPlayedColor
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
 import app.morphe.patches.youtube.utils.resourceid.ytStaticBrandRed
+import app.morphe.patches.youtube.utils.seekbar.shortsSeekbarPatch
 import app.morphe.patches.youtube.utils.seekbarFingerprint
 import app.morphe.patches.youtube.utils.seekbarOnDrawFingerprint
 import app.morphe.patches.youtube.utils.settings.ResourceUtils.addPreference
@@ -109,6 +112,7 @@ val seekbarComponentsPatch = bytecodePatch(
         resourceMappingPatch,
         chaptersHookPatch,
         playerControlsPatch,
+        shortsSeekbarPatch,
     )
 
     execute {
@@ -123,6 +127,29 @@ val seekbarComponentsPatch = bytecodePatch(
             settingArray += "SETTINGS: DISABLE_PRECISE_SEEKING_GESTURE"
         } else {
             printWarn("\"Disable swipe-up precise seeking\" is not supported: native gesture or guide hook not found.")
+        }
+
+        val timeBarEntryPointButtons = installTimeBarEntryPointButtons()
+
+        if (timeBarEntryPointButtons.chapters) {
+            settingArray += "SETTINGS: HIDE_CHAPTERS_BUTTON"
+        } else {
+            printWarn(
+                "\"Hide Chapters button\" is not supported: the chapter title visibility of the time bar was not found."
+            )
+        }
+
+        if (timeBarEntryPointButtons.inThisVideo) {
+            settingArray += "SETTINGS: HIDE_IN_THIS_VIDEO_BUTTON"
+        } else {
+            printWarn(
+                "\"Hide 'In this video' button\" is not supported: " +
+                    "the \"In this video\" visibility of the time bar was not found."
+            )
+        }
+
+        if (installSmoothSeekbar()) {
+            settingArray += "SETTINGS: SMOOTH_SEEKBAR"
         }
 
         // region patch for enable seekbar tapping patch
@@ -904,7 +931,11 @@ val seekbarComponentsPatch = bytecodePatch(
         }
 
         // Match the video size instead of fitting a zoomed video inside the preview.
-        SeekbarBigBoardsScrubFingerprint.let {
+        (if (is_21_49_or_greater) {
+            SeekbarBigBoardsScrubFingerprint
+        } else {
+            SeekbarBigBoardsScrubLegacyFingerprint
+        }).let {
             val previewField = it.classDef.fields.single { field ->
                 field.type == "Landroid/widget/ImageView;"
             }
@@ -936,12 +967,24 @@ val seekbarComponentsPatch = bytecodePatch(
         }
 
         // The scrub preview of Shorts is the one of the app, not the RVX popup. It has its own border.
-        ShortsScrubbedPreviewTimeFingerprint.matchOrNull()?.method?.addInstruction(
-            0,
-            "invoke-static/range { p0 .. p0 }, " +
-                    "Lapp/morphe/extension/youtube/patches/SeekbarThumbnailPreviewPatch;->" +
-                    "updateShortsPreviewBorder(Landroid/view/View;)V"
-        ) ?: printWarn("Shorts seekbar thumbnail border: the Shorts scrub preview was not found.")
+        val shortsPreviewBorderHook = "Lapp/morphe/extension/youtube/patches/SeekbarThumbnailPreviewPatch;->" +
+                "updateShortsPreviewBorder(Landroid/view/View;)V"
+        val shortsPreviewTime = ShortsScrubbedPreviewTimeFingerprint.matchOrNull()
+        val shortsPreviewTimeModern = ShortsScrubbedPreviewTimeModernFingerprint.matchOrNull()
+        if (shortsPreviewTime != null) {
+            shortsPreviewTime.method.addInstruction(0, "invoke-static/range { p0 .. p0 }, $shortsPreviewBorderHook")
+        } else if (shortsPreviewTimeModern != null) {
+            // The only subclass of this controller is the one of the Shorts player.
+            val viewIndex = shortsPreviewTimeModern.instructionMatches[1].index
+            val viewRegister = shortsPreviewTimeModern.method
+                .getInstruction<OneRegisterInstruction>(viewIndex).registerA
+            shortsPreviewTimeModern.method.addInstruction(
+                viewIndex + 1,
+                "invoke-static { v$viewRegister }, $shortsPreviewBorderHook"
+            )
+        } else {
+            printWarn("Shorts seekbar thumbnail border: the Shorts scrub preview was not found.")
+        }
 
         // endregion
 

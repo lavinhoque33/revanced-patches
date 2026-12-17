@@ -8,7 +8,12 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavinhoque33, 2026-12-08.
+ * Modified by lavinhoque33, 2026-12-10.
+ * Modified by lavinhoque33, 2026-12-11.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -80,6 +85,34 @@ private val SETTINGS_TOOLBAR_ICONS = listOf("revanced_settings_toolbar_arrow_lef
 private const val RVX_SETTINGS_ICON = "revanced_settings_key_icon"
 private const val RVX_SETTINGS_CAIRO_ICON = "revanced_settings_cairo_key_icon"
 
+/** Row of the 48 dp regular and bold icons. The row of the stock-size icons is installed by the shared helper. */
+private const val REGULAR_ICON_LAYOUT = "revanced_preference_regular_icon"
+
+/** Where the app's own settings put the icon and the label: the 24 dp icon starts 18 dp from the row start. */
+private const val ROW_TITLE_INSET_DP = 60
+private const val STOCK_ROW_PADDING_START_DP = 18
+
+internal data class IconRowGeometry(val paddingStartDp: Int, val titleInsetDp: Int, val iconSizeDp: Int)
+
+/** The row of the stock-size icons, which is the reference for the margins of the settings. */
+internal fun stockIconRowGeometry() =
+    IconRowGeometry(STOCK_ROW_PADDING_START_DP, ROW_TITLE_INSET_DP, STOCK_PREFERENCE_ICON_SIZE_DP)
+
+/**
+ * The regular and bold icons come in a 48 dp box with air around the glyph. The box is centered on the stock icon and
+ * the label starts where the stock label does, so the glyph and the label line up with the app's own settings.
+ */
+internal fun regularIconRowGeometry(): IconRowGeometry {
+    val stock = stockIconRowGeometry()
+    val stockIconCenterDp = stock.paddingStartDp + stock.iconSizeDp / 2
+
+    return IconRowGeometry(
+        paddingStartDp = stockIconCenterDp - DEFAULT_PREFERENCE_ICON_SIZE_DP / 2,
+        titleInsetDp = stock.titleInsetDp,
+        iconSizeDp = DEFAULT_PREFERENCE_ICON_SIZE_DP,
+    )
+}
+
 private const val PARENT_KEYS_ARRAY = "revanced_settings_icon_parent_keys"
 private const val ALIASES_ARRAY = "revanced_settings_icon_aliases"
 
@@ -103,7 +136,11 @@ val visualPreferencesIconsPatch = resourcePatch(
         installRvxSettingsIconLayout()
 
         // The row with the size of the icons the app has in its own settings, for the styles that have them.
-        installStockPreferenceIconLayout(paddingStartDp = 18, titleInsetDp = 60)
+        val stock = stockIconRowGeometry()
+        installStockPreferenceIconLayout(paddingStartDp = stock.paddingStartDp, titleInsetDp = stock.titleInsetDp)
+
+        // The row of the regular and bold icons, which has the margins of the app's own settings too.
+        installRegularIconLayout()
 
         addPreference(
             arrayOf(
@@ -114,6 +151,19 @@ val visualPreferencesIconsPatch = resourcePatch(
         )
     }
 
+}
+
+/** The app's own icon view stays, so the icons are drawn at their own 48 dp size. */
+private fun ResourcePatchContext.installRegularIconLayout() {
+    val regular = regularIconRowGeometry()
+
+    installPreferenceIconLayout(
+        layoutName = REGULAR_ICON_LAYOUT,
+        paddingStartDp = regular.paddingStartDp,
+        titleInsetDp = regular.titleInsetDp,
+        iconSizeDp = regular.iconSizeDp,
+        keepAppIconView = true,
+    )
 }
 
 /** Apply after all feature patches and the optional section layout have assembled the final preferences. */
@@ -384,6 +434,7 @@ private val preferenceKey = mapOf(
  * when that preference is enabled, otherwise its aliases are followed to the shared drawable.
  */
 private val rvxPreferenceKey = mapOf(
+    "rvx_runtime_status" to "about_key",
     DOWNLOADS_SCREEN to "revanced_preference_screen_offline_download_options",
     PRIVACY_SCREEN to "privacy_key",
     "revanced_offline_show_option_icons" to "revanced_offline_save_thumbnail",
@@ -392,6 +443,24 @@ private val rvxPreferenceKey = mapOf(
     "morphe_app_refresh_rate" to "M 436.31 368.23 L 477.77 258.15 L 480.69 258.15 L 524.69 368.23 L 436.31 368.23 Z M 480.36 549.54 Q 397.62 549.54 341.23 493.33 Q 284.85 437.13 284.85 354.95 Q 284.85 272.77 340.87 216.38 Q 396.89 160 479.64 160 Q 562.38 160 618.77 216.2 Q 675.15 272.41 675.15 354.59 Q 675.15 436.77 619.13 493.15 Q 563.11 549.54 480.36 549.54 Z M 425.64 394.54 L 534.15 394.54 L 556.15 453 Q 557.38 457.46 561.65 460.19 Q 565.92 462.92 570.89 462.92 Q 579.42 462.92 583.67 456.35 Q 587.92 449.77 585.59 442.15 L 492.69 210.77 Q 491.46 208.64 488.97 206.78 Q 486.48 204.92 483.15 204.92 L 476.23 204.92 Q 473.15 204.92 470.46 206.78 Q 467.77 208.64 466.54 210.77 L 376.48 443.68 Q 374.15 449.67 378.41 456.3 Q 382.66 462.92 390.16 462.92 Q 393.92 462.92 397.88 460.61 Q 401.85 458.3 403.08 453.77 L 425.64 394.54 Z M 169.01 860 Q 162.38 860 158.12 855.58 Q 153.85 851.15 153.85 844.62 L 153.85 721.23 Q 153.85 714.69 158.33 710.27 Q 162.82 705.85 169.45 705.85 Q 176.08 705.85 180.35 710.27 Q 184.62 714.69 184.62 721.23 L 184.62 844.62 Q 184.62 851.15 180.13 855.58 Q 175.64 860 169.01 860 Z M 275.04 855.58 Q 270.77 851.15 270.77 844.62 L 270.77 721.23 Q 270.77 714.69 275.25 710.27 Q 279.74 705.85 286.37 705.85 Q 293 705.85 297.27 710.27 Q 301.54 714.69 301.54 721.23 L 301.54 844.62 Q 301.54 851.15 297.05 855.58 Q 292.57 860 285.94 860 Q 279.31 860 275.04 855.58 Z M 391.96 855.58 Q 387.69 851.15 387.69 844.62 L 387.69 721.23 Q 387.69 714.69 392.18 710.27 Q 396.66 705.85 403.29 705.85 Q 409.92 705.85 414.19 710.27 Q 418.46 714.69 418.46 721.23 L 418.46 844.62 Q 418.46 851.15 413.98 855.58 Q 409.49 860 402.86 860 Q 396.23 860 391.96 855.58 Z M 520 860 Q 513.46 860 509.04 855.58 Q 504.62 851.15 504.62 844.62 L 504.62 721.23 Q 504.62 714.69 509.04 710.27 Q 513.46 705.85 520 705.85 L 790.77 705.85 Q 797.31 705.85 801.73 710.27 Q 806.15 714.69 806.15 721.23 L 806.15 844.62 Q 806.15 851.15 801.73 855.58 Q 797.31 860 790.77 860 L 520 860 Z",
     "morphe_auto_pause_on_screen_lock" to "revanced_disable_resuming_miniplayer",
     "morphe_captions_screen" to "captions_key",
+    "morphe_hold_gesture_screen" to "revanced_overlay_button_speed_dialog",
+    "morphe_hold_gesture" to "revanced_swipe_press_to_engage",
+    "morphe_hold_gesture_haptic_feedback" to "revanced_swipe_haptic_feedback",
+    "morphe_hold_gesture_speed_swipe" to "revanced_swipe_horizontal_zone",
+    "morphe_hold_gesture_speed_step" to "revanced_overlay_button_speed_dialog",
+    "morphe_hold_gesture_speed_sensitivity" to "revanced_swipe_threshold",
+    "morphe_hold_gesture_speed_min" to "revanced_speed_overlay_value",
+    "morphe_hold_gesture_speed_max" to "revanced_speed_overlay_value",
+    "morphe_hold_gesture_lock" to "revanced_swipe_gestures_lock_mode",
+    "morphe_hold_gesture_lock_badge_always" to "revanced_swipe_overlay_style",
+    "morphe_hold_gesture_unlock_on_video_change" to "morphe_reload_video",
+    "morphe_hold_gesture_launcher" to "revanced_swipe_press_to_engage",
+    "morphe_hold_gesture_launcher_slot_count" to "revanced_swipe_threshold",
+    "morphe_hold_gesture_launcher_slot_1" to "revanced_overlay_buttons_order",
+    "morphe_hold_gesture_launcher_slot_2" to "revanced_overlay_buttons_order",
+    "morphe_hold_gesture_launcher_slot_3" to "revanced_overlay_buttons_order",
+    "morphe_hold_gesture_launcher_slot_4" to "revanced_overlay_buttons_order",
+    "morphe_hold_gesture_launcher_slot_5" to "revanced_overlay_buttons_order",
     "morphe_channel_search" to "revanced_hide_shorts_shelf_search",
     "morphe_custom_branding_icon" to "M 106 573.77 Q 100 567.77 100 559.15 Q 100 550.54 106 544.54 Q 112 538.54 120.62 538.54 Q 129.23 538.54 135.23 544.54 Q 141.23 550.54 141.23 559.15 Q 141.23 567.77 135.23 573.77 Q 129.23 579.77 120.62 579.77 Q 112 579.77 106 573.77 Z M 106 415.46 Q 100 409.46 100 400.85 Q 100 392.23 106 386.23 Q 112 380.23 120.62 380.23 Q 129.23 380.23 135.23 386.23 Q 141.23 392.23 141.23 400.85 Q 141.23 409.46 135.23 415.46 Q 129.23 421.46 120.62 421.46 Q 112 421.46 106 415.46 Z M 216.85 743.15 Q 207.38 733.69 207.38 720 Q 207.38 706.31 216.85 696.85 Q 226.31 687.38 240 687.38 Q 253.69 687.38 263.15 696.85 Q 272.62 706.31 272.62 720 Q 272.62 733.69 263.15 743.15 Q 253.69 752.62 240 752.62 Q 226.31 752.62 216.85 743.15 Z M 216.85 582.69 Q 207.38 573.23 207.38 559.15 Q 207.38 545.08 216.85 535.62 Q 226.31 526.15 240 526.15 Q 253.69 526.15 263.15 535.62 Q 272.62 545.08 272.62 559.15 Q 272.62 573.23 263.15 582.69 Q 253.69 592.15 240 592.15 Q 226.31 592.15 216.85 582.69 Z M 216.85 424.38 Q 207.38 414.92 207.38 400.85 Q 207.38 386.77 216.85 377.31 Q 226.31 367.85 240 367.85 Q 253.69 367.85 263.15 377.31 Q 272.62 386.77 272.62 400.85 Q 272.62 414.92 263.15 424.38 Q 253.69 433.85 240 433.85 Q 226.31 433.85 216.85 424.38 Z M 216.85 263.15 Q 207.38 253.69 207.38 240 Q 207.38 226.31 216.85 216.85 Q 226.31 207.38 240 207.38 Q 253.69 207.38 263.15 216.85 Q 272.62 226.31 272.62 240 Q 272.62 253.69 263.15 263.15 Q 253.69 272.62 240 272.62 Q 226.31 272.62 216.85 263.15 Z M 368.88 591.12 Q 355.69 577.92 355.69 559.15 Q 355.69 540.38 368.88 527.19 Q 382.08 514 400.85 514 Q 419.62 514 432.81 527.19 Q 446 540.38 446 559.15 Q 446 577.92 432.81 591.12 Q 419.62 604.31 400.85 604.31 Q 382.08 604.31 368.88 591.12 Z M 368.88 432.81 Q 355.69 419.62 355.69 400.85 Q 355.69 382.08 368.88 368.88 Q 382.08 355.69 400.85 355.69 Q 419.62 355.69 432.81 368.88 Q 446 382.08 446 400.85 Q 446 419.62 432.81 432.81 Q 419.62 446 400.85 446 Q 382.08 446 368.88 432.81 Z M 377.31 743.15 Q 367.85 733.69 367.85 720 Q 367.85 706.31 377.31 696.85 Q 386.77 687.38 400.85 687.38 Q 414.92 687.38 424.38 696.85 Q 433.85 706.31 433.85 720 Q 433.85 733.69 424.38 743.15 Q 414.92 752.62 400.85 752.62 Q 386.77 752.62 377.31 743.15 Z M 377.31 263.15 Q 367.85 253.69 367.85 240 Q 367.85 226.31 377.31 216.85 Q 386.77 207.38 400.85 207.38 Q 414.92 207.38 424.38 216.85 Q 433.85 226.31 433.85 240 Q 433.85 253.69 424.38 263.15 Q 414.92 272.62 400.85 272.62 Q 386.77 272.62 377.31 263.15 Z M 386.23 854 Q 380.23 848 380.23 839.38 Q 380.23 830.77 386.23 824.77 Q 392.23 818.77 400.85 818.77 Q 409.46 818.77 415.46 824.77 Q 421.46 830.77 421.46 839.38 Q 421.46 848 415.46 854 Q 409.46 860 400.85 860 Q 392.23 860 386.23 854 Z M 386.23 135.23 Q 380.23 129.23 380.23 120.62 Q 380.23 112 386.23 106 Q 392.23 100 400.85 100 Q 409.46 100 415.46 106 Q 421.46 112 421.46 120.62 Q 421.46 129.23 415.46 135.23 Q 409.46 141.23 400.85 141.23 Q 392.23 141.23 386.23 135.23 Z M 527.19 591.12 Q 514 577.92 514 559.15 Q 514 540.38 527.19 527.19 Q 540.38 514 559.15 514 Q 577.92 514 591.12 527.19 Q 604.31 540.38 604.31 559.15 Q 604.31 577.92 591.12 591.12 Q 577.92 604.31 559.15 604.31 Q 540.38 604.31 527.19 591.12 Z M 527.19 432.81 Q 514 419.62 514 400.85 Q 514 382.08 527.19 368.88 Q 540.38 355.69 559.15 355.69 Q 577.92 355.69 591.12 368.88 Q 604.31 382.08 604.31 400.85 Q 604.31 419.62 591.12 432.81 Q 577.92 446 559.15 446 Q 540.38 446 527.19 432.81 Z M 535.62 743.15 Q 526.15 733.69 526.15 720 Q 526.15 706.31 535.62 696.85 Q 545.08 687.38 559.15 687.38 Q 573.23 687.38 582.69 696.85 Q 592.15 706.31 592.15 720 Q 592.15 733.69 582.69 743.15 Q 573.23 752.62 559.15 752.62 Q 545.08 752.62 535.62 743.15 Z M 535.62 263.15 Q 526.15 253.69 526.15 240 Q 526.15 226.31 535.62 216.85 Q 545.08 207.38 559.15 207.38 Q 573.23 207.38 582.69 216.85 Q 592.15 226.31 592.15 240 Q 592.15 253.69 582.69 263.15 Q 573.23 272.62 559.15 272.62 Q 545.08 272.62 535.62 263.15 Z M 547.46 854 Q 541.46 848 541.46 839.38 Q 541.46 830.77 547.46 824.77 Q 553.46 818.77 562.08 818.77 Q 570.69 818.77 576.69 824.77 Q 582.69 830.77 582.69 839.38 Q 582.69 848 576.69 854 Q 570.69 860 562.08 860 Q 553.46 860 547.46 854 Z M 544.54 135.23 Q 538.54 129.23 538.54 120.62 Q 538.54 112 544.54 106 Q 550.54 100 559.15 100 Q 567.77 100 573.77 106 Q 579.77 112 579.77 120.62 Q 579.77 129.23 573.77 135.23 Q 567.77 141.23 559.15 141.23 Q 550.54 141.23 544.54 135.23 Z M 696.85 743.15 Q 687.38 733.69 687.38 720 Q 687.38 706.31 696.85 696.85 Q 706.31 687.38 720 687.38 Q 733.69 687.38 743.15 696.85 Q 752.62 706.31 752.62 720 Q 752.62 733.69 743.15 743.15 Q 733.69 752.62 720 752.62 Q 706.31 752.62 696.85 743.15 Z M 696.85 582.69 Q 687.38 573.23 687.38 559.15 Q 687.38 545.08 696.85 535.62 Q 706.31 526.15 720 526.15 Q 733.69 526.15 743.15 535.62 Q 752.62 545.08 752.62 559.15 Q 752.62 573.23 743.15 582.69 Q 733.69 592.15 720 592.15 Q 706.31 592.15 696.85 582.69 Z M 696.85 424.38 Q 687.38 414.92 687.38 400.85 Q 687.38 386.77 696.85 377.31 Q 706.31 367.85 720 367.85 Q 733.69 367.85 743.15 377.31 Q 752.62 386.77 752.62 400.85 Q 752.62 414.92 743.15 424.38 Q 733.69 433.85 720 433.85 Q 706.31 433.85 696.85 424.38 Z M 696.85 263.15 Q 687.38 253.69 687.38 240 Q 687.38 226.31 696.85 216.85 Q 706.31 207.38 720 207.38 Q 733.69 207.38 743.15 216.85 Q 752.62 226.31 752.62 240 Q 752.62 253.69 743.15 263.15 Q 733.69 272.62 720 272.62 Q 706.31 272.62 696.85 263.15 Z M 824.77 573.77 Q 818.77 567.77 818.77 559.15 Q 818.77 550.54 824.77 544.54 Q 830.77 538.54 839.38 538.54 Q 848 538.54 854 544.54 Q 860 550.54 860 559.15 Q 860 567.77 854 573.77 Q 848 579.77 839.38 579.77 Q 830.77 579.77 824.77 573.77 Z M 824.77 415.46 Q 818.77 409.46 818.77 400.85 Q 818.77 392.23 824.77 386.23 Q 830.77 380.23 839.38 380.23 Q 848 380.23 854 386.23 Q 860 392.23 860 400.85 Q 860 409.46 854 415.46 Q 848 421.46 839.38 421.46 Q 830.77 421.46 824.77 415.46 Z",
     "morphe_custom_branding_name" to "M 597.69 240.77 L 416.15 240.77 Q 407.82 240.77 401.99 234.86 Q 396.15 228.95 396.15 220.52 Q 396.15 212.08 401.99 206.04 Q 407.82 200 416.15 200 L 820 200 Q 828.33 200 834.17 205.91 Q 840 211.81 840 220.25 Q 840 228.69 834.17 234.73 Q 828.33 240.77 820 240.77 L 638.46 240.77 L 638.46 740 Q 638.46 748.33 632.55 754.17 Q 626.65 760 618.21 760 Q 609.77 760 603.73 753.94 Q 597.69 747.88 597.69 739.23 L 597.69 240.77 Z M 243.08 436.92 L 140 436.92 Q 131.67 436.92 125.83 431.02 Q 120 425.11 120 416.67 Q 120 408.23 125.83 402.19 Q 131.67 396.15 140 396.15 L 386.15 396.15 Q 394.49 396.15 400.32 402.06 Q 406.15 407.97 406.15 416.41 Q 406.15 424.85 400.32 430.88 Q 394.49 436.92 386.15 436.92 L 283.08 436.92 L 283.08 740 Q 283.08 748.33 277.17 754.17 Q 271.26 760 262.82 760 Q 254.38 760 248.73 754.17 Q 243.08 748.33 243.08 740 L 243.08 436.92 Z",
@@ -405,6 +474,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_disable_notification_media_seekbar" to "M 686.15 652.31 Q 619.08 652.31 571.77 609.54 T 513.54 495.38 L 269.08 495.38 Q 263.69 523.62 241.42 544.12 Q 219.15 564.62 185.92 564.62 Q 151.08 564.62 126.19 539.73 Q 101.31 514.85 101.31 480 Q 101.31 445.15 126.19 420.27 Q 151.08 395.38 185.92 395.38 Q 219.15 395.38 241.42 415.88 Q 263.69 436.38 269.08 464.62 L 513.54 464.62 Q 524.46 393.23 571.77 350.46 Q 619.08 307.69 686.15 307.69 Q 757.62 307.69 808.04 358.88 Q 858.46 410.08 858.46 481.54 Q 858.46 551.46 808.04 601.88 Q 757.62 652.31 686.15 652.31 Z M 686.15 621.54 Q 745.15 621.54 786.42 580.27 Q 827.69 539 827.69 480 Q 827.69 421 786.42 379.73 Q 745.15 338.46 686.15 338.46 Q 627.15 338.46 585.88 379.73 Q 544.62 421 544.62 480 Q 544.62 539 585.88 580.27 Q 627.15 621.54 686.15 621.54 Z",
     "morphe_disable_scrolling_speed_limit" to "M 480 687.54 L 659.31 507.46 Q 663.69 503.08 669.92 502.69 Q 676.15 502.31 681.31 507.46 Q 686.46 512.62 686.46 518.46 Q 686.46 524.31 681.31 529.46 L 499.46 711.31 Q 495.23 715.54 490.62 717.54 Q 486 719.54 480 719.54 Q 474 719.54 469.38 717.54 Q 464.77 715.54 460.54 711.31 L 278.69 529.46 Q 274.31 525.08 273.92 518.85 Q 273.54 512.62 278.69 507.46 Q 283.85 502.31 289.69 502.31 Q 295.54 502.31 300.69 507.46 L 480 687.54 Z M 480 443 L 659.31 262.92 Q 663.69 258.54 669.92 258.54 Q 676.15 258.54 681.31 262.92 Q 686.46 268.08 686.46 273.92 Q 686.46 279.77 681.31 284.92 L 499.46 466.77 Q 495.23 471 490.62 473.38 Q 486 475.77 480 475.77 Q 474 475.77 469.38 473.38 Q 464.77 471 460.54 466.77 L 278.69 284.92 Q 274.31 280.54 273.92 274.31 Q 273.54 268.08 278.69 262.92 Q 283.85 257.77 289.69 257.77 Q 295.54 257.77 300.69 262.92 L 480 443 Z",
     "morphe_enhanced_ambient_mode" to "revanced_preference_screen_ambient_mode",
+    "morphe_interface_ambient_colors" to "revanced_preference_screen_ambient_mode",
     "morphe_enhanced_ambient_mode_blur" to "revanced_swipe_overlay_style",
     "morphe_enhanced_ambient_mode_smoothing" to "revanced_swipe_overlay_timeout",
     "morphe_enhanced_ambient_mode_strength" to "revanced_swipe_overlay_progress_brightness_color",
@@ -417,15 +487,19 @@ private val rvxPreferenceKey = mapOf(
     "morphe_external_downloader_quick_menu" to "M 480 626.23 L 341.62 487.85 L 363.85 466.38 L 464.62 566.38 L 464.62 200 L 495.38 200 L 495.38 566.38 L 596.15 466.38 L 618.38 487.85 L 480 626.23 Z M 255.38 760 Q 232.33 760 216.16 743.84 Q 200 727.67 200 704.62 L 200 597 L 230.77 597 L 230.77 704.62 Q 230.77 713.85 238.46 721.54 Q 246.15 729.23 255.38 729.23 L 704.62 729.23 Q 713.85 729.23 721.54 721.54 Q 729.23 713.85 729.23 704.62 L 729.23 597 L 760 597 L 760 704.62 Q 760 727.67 743.84 743.84 Q 727.67 760 704.62 760 L 255.38 760 Z",
     "morphe_feed_card_layout" to "revanced_preference_screen_feed",
     "morphe_feed_view_count" to "revanced_hide_navigation_home_button",
+    "morphe_feed_glass_badges" to "revanced_preference_screen_feed",
     "morphe_hide_feed_subtitle_views" to "revanced_hide_navigation_home_button",
     "morphe_hide_feed_subtitle_age" to "morphe_save_to_watch_later_kids_flyout_button",
     "morphe_home_feed_channel_names" to "morphe_open_channel_of_live_avatar",
+    "morphe_classic_channel_header" to "morphe_open_channel_of_live_avatar",
     // Feed video actions: tap and hold, and the clock of Watch later.
     "morphe_feed_long_press_menu" to "revanced_disable_haptic_feedback_tap_and_hold",
     "morphe_feed_watch_later_button" to "morphe_save_to_watch_later_kids_flyout_button",
+    "morphe_mark_as_watched_flyout_button" to "history_key",
     "morphe_force_animations" to "M 418.08 609.23 L 602.69 479.77 L 418.08 350.77 L 418.08 609.23 Z M 480 840 Q 405.46 840 339.77 811.96 Q 274.08 783.92 225.46 735.31 Q 176.85 686.69 148.42 621.38 Q 120 556.08 120 481.54 Q 120 445.41 126.46 411.44 Q 132.92 377.46 145.31 344.85 L 168.77 368.31 Q 160 395.54 155.38 423.39 Q 150.77 451.24 150.77 480 Q 150.77 617.87 246.43 713.55 T 479.93 809.23 Q 617.76 809.23 713.5 713.57 Q 809.23 617.91 809.23 480.07 Q 809.23 342.24 713.43 246.5 Q 617.62 150.77 479.58 150.77 Q 451.77 150.77 424.02 155.15 Q 396.27 159.53 369.85 168.77 L 345.38 145.08 Q 376.46 134.15 408.42 127.08 Q 440.38 120 473.69 120 Q 548.98 120 615.43 148.04 T 731.96 225.08 Q 782.05 274.08 811.02 339.77 Q 840 405.46 840 480 Q 840 554.54 811.58 620.23 Q 783.15 685.92 734.54 734.54 Q 685.92 783.15 620.23 811.58 Q 554.54 840 480 840 Z M 233.61 263.31 Q 221.23 263.31 212.12 254.03 Q 203 244.75 203 232.38 Q 203 220 212.28 210.88 Q 221.56 201.77 233.93 201.77 Q 246.31 201.77 255.42 211.05 Q 264.54 220.33 264.54 232.7 Q 264.54 245.08 255.26 254.19 Q 245.98 263.31 233.61 263.31 Z M 480 480 Z",
     "morphe_force_original_audio" to "revanced_hide_player_flyout_menu_audio_track",
     "morphe_fullscreen_large_seekbar" to "M 479.23 800 L 347.69 668.46 L 368.92 647.23 L 463.85 740.38 L 463.85 218.85 L 369.69 312.77 L 348.46 291.54 L 480 160 L 611.54 291.54 L 589.31 313.77 L 494.62 219.62 L 494.62 740.38 L 589.54 647.23 L 610.77 668.46 L 479.23 800 Z",
+    "morphe_fullscreen_video_alignment_button" to "revanced_preference_screen_fullscreen",
     "morphe_fullscreen_video_scale_button" to "revanced_preference_screen_fullscreen",
     "morphe_hide_aislist_blocklist_home" to "M 480.13 840 Q 405.46 840 339.72 811.66 Q 273.99 783.32 225.36 734.74 Q 176.73 686.16 148.37 620.48 Q 120 554.81 120 480.13 Q 120 405.46 148.34 339.72 Q 176.68 273.99 225.26 225.36 Q 273.84 176.73 339.52 148.37 Q 405.19 120 479.87 120 Q 554.54 120 620.28 148.34 Q 686.01 176.68 734.64 225.26 Q 783.27 273.84 811.63 339.52 Q 840 405.19 840 479.87 Q 840 554.54 811.66 620.28 Q 783.32 686.01 734.74 734.64 Q 686.16 783.27 620.48 811.63 Q 554.81 840 480.13 840 Z M 480 809.23 Q 542.52 809.23 599.41 787.19 Q 656.31 765.15 702.08 723.08 L 236.92 257.92 Q 195.85 304.69 173.31 361.26 T 150.77 480 Q 150.77 617.76 246.5 713.5 Q 342.24 809.23 480 809.23 Z M 722.85 702.08 Q 763.69 656.31 786.46 599.41 Q 809.23 542.52 809.23 480 Q 809.23 342.24 713.5 246.5 Q 617.76 150.77 480 150.77 Q 417.56 150.77 360.36 172.92 Q 303.15 195.08 257.92 237.15 L 722.85 702.08 Z",
     "morphe_hide_aislist_blocklist_search" to "M 275.38 824.62 Q 210.46 824.62 165.23 779.38 Q 120 734.15 120 669.23 Q 120 604.31 165.23 559.08 Q 210.46 513.85 275.38 513.85 Q 340.31 513.85 385.54 559.08 Q 430.77 604.31 430.77 669.23 Q 430.77 734.15 385.54 779.38 Q 340.31 824.62 275.38 824.62 Z M 823.69 806.15 L 569.15 551.62 Q 551.31 565.69 528.42 579.27 Q 505.54 592.85 484.92 600.62 Q 484.54 591.23 482.77 582.88 Q 481 574.54 477.62 567.92 Q 535.46 548.46 575.27 498.81 Q 615.08 449.15 615.08 378.31 Q 615.08 296.54 557.69 239.04 Q 500.31 181.54 418.54 181.54 Q 336.54 181.54 279.04 239.04 T 221.54 378.31 Q 221.54 395.31 225.04 413.81 T 232.77 446.85 Q 226.69 447.31 218.38 449.88 Q 210.08 452.46 203.23 454.62 Q 197.77 439.69 194.27 418.85 Q 190.77 398 190.77 378.31 Q 190.77 282.85 256.92 216.81 Q 323.08 150.77 418.54 150.77 Q 513 150.77 579.42 216.92 Q 645.85 283.08 645.85 378.31 Q 645.85 421.31 630.08 461 T 589.85 528.62 L 846.15 783.69 L 823.69 806.15 Z M 206.38 758.62 L 275.38 689.62 L 344.15 758.38 L 364.08 739.23 L 294.31 669.46 L 364.54 599.23 L 345.38 580.08 L 275.38 649.31 L 205.38 580.08 L 186.23 599.23 L 256.23 669.23 L 186.23 739.23 L 206.38 758.62 Z",
@@ -520,6 +594,9 @@ private val rvxPreferenceKey = mapOf(
     "morphe_video_delay_bluetooth_only" to "M 464.62 846 L 464.62 517.38 L 256 726 L 234 704 L 458 480 L 234 256 L 256 234 L 464.62 442.62 L 464.62 114 L 480 114 L 674 308 L 502 480 L 674 652 L 480 846 L 464.62 846 Z M 495.38 442.62 L 630 308 L 495.38 173.85 L 495.38 442.62 Z M 495.38 786.15 L 630 652 L 495.38 517.38 L 495.38 786.15 Z",
     "morphe_video_delay_button_flyout" to "M 375.38 90.77 L 375.38 60 L 584.62 60 L 584.62 90.77 L 375.38 90.77 Z M 464.62 538.54 L 495.38 538.54 L 495.38 333.92 L 464.62 333.92 L 464.62 538.54 Z M 480 839.77 Q 413.69 839.77 355.5 814.35 Q 297.31 788.92 253.69 745.69 Q 210.08 702.46 185.04 643.88 Q 160 585.31 160 519.38 Q 160 453.46 185.04 395.27 T 253.69 293.46 Q 297.31 249.85 355.5 224.81 Q 413.69 199.77 480 199.77 Q 540.85 199.77 596 221.5 T 694.85 282.46 L 735.85 240.69 L 757.85 262.69 L 716.08 304.46 Q 753.62 344.46 776.81 398.77 Q 800 453.08 800 519.77 Q 800 585.31 774.96 643.88 Q 749.92 702.46 706.31 745.69 Q 662.69 788.92 604.5 814.35 Q 546.31 839.77 480 839.77 Z M 479.89 809 Q 600.38 809 684.81 724.69 Q 769.23 640.37 769.23 519.88 Q 769.23 399.38 684.92 314.96 Q 600.6 230.54 480.11 230.54 Q 359.62 230.54 275.19 314.85 Q 190.77 399.17 190.77 519.66 Q 190.77 640.15 275.08 724.58 Q 359.4 809 479.89 809 Z M 480 520 Z",
     "morphe_video_delay_button_overlay" to "M 480 800 Q 413.82 800 355.5 774.98 Q 297.18 749.97 253.61 706.39 Q 210.03 662.82 185.02 604.5 Q 160 546.18 160 480 Q 160 442.05 168.46 407.33 Q 176.92 372.62 192.08 341.5 Q 207.23 310.38 228.73 283.12 Q 250.23 255.85 276.54 233.92 L 519.15 476.54 L 497.15 498.77 L 274.85 276.46 Q 239.69 313.85 215.23 364.19 Q 190.77 414.54 190.77 480 Q 190.77 600.54 275.08 684.88 Q 359.4 769.23 479.89 769.23 Q 600.38 769.23 684.81 684.88 Q 769.23 600.54 769.23 480 Q 769.23 369.69 693.69 284.35 Q 618.15 199 492.46 190.23 L 492.46 280.23 L 461.69 280.23 L 461.69 160 L 478.77 160 Q 544.67 160 603.68 185.11 Q 662.69 210.23 706.31 253.48 Q 749.92 296.72 774.96 355.27 Q 800 413.82 800 480 T 774.98 604.5 Q 749.97 662.82 706.39 706.39 Q 662.82 749.97 604.5 774.98 Q 546.18 800 480 800 Z M 270.82 509.08 Q 257.85 509.08 249.54 500.49 T 241.23 479.21 Q 241.23 466.51 249.49 457.87 Q 257.74 449.23 270.72 449.23 Q 283.69 449.23 292 457.82 T 300.31 479.1 Q 300.31 491.8 292.05 500.44 T 270.82 509.08 Z M 479.21 718.54 Q 466.51 718.54 457.87 710.28 Q 449.23 702.03 449.23 689.05 Q 449.23 676.08 457.8 667.38 Q 466.36 658.69 479.03 658.69 Q 491.69 658.69 500.38 667.41 Q 509.08 676.14 509.08 689.03 T 500.49 710.23 Q 491.9 718.54 479.21 718.54 Z M 689.05 509.08 Q 676.08 509.08 667.38 500.38 Q 658.69 491.68 658.69 478.82 Q 658.69 466.29 667.41 457.76 Q 676.14 449.23 689.03 449.23 T 710.23 457.82 Q 718.54 466.41 718.54 479.1 Q 718.54 491.8 710.28 500.44 Q 702.03 509.08 689.05 509.08 Z",
+    "morphe_video_effect" to "M 720 328 L 685 250 L 608 215 L 685 181 L 720 103 L 755 181 L 832 215 L 755 250 Z M 720 857 L 685 779 L 608 745 L 685 710 L 720 632 L 755 710 L 832 745 L 755 779 Z M 351 703 L 282 549 L 128 480 L 282 411 L 351 257 L 420 411 L 574 480 L 420 549 Z M 351 606 L 391 520 L 477 480 L 391 440 L 351 354 L 311 440 L 225 480 L 311 520 Z",
+    "morphe_video_effect_button_flyout" to "morphe_video_effect",
+    "morphe_video_effects_custom_editor" to "M 200 760 L 243.92 760 L 671.85 332.08 L 627.92 288.15 L 200 716.08 L 200 760 Z M 160 800 L 160 699.23 L 687.23 171.46 Q 693.38 165.98 700.8 162.99 Q 708.23 160 716.29 160 Q 724.35 160 731.91 162.54 Q 739.46 165.08 745.85 171.69 L 788.54 214.62 Q 795.15 221 797.58 228.62 Q 800 236.25 800 243.87 Q 800 252 797.26 259.43 Q 794.52 266.85 788.54 273 L 260.77 800 L 160 800 Z M 760.77 243.69 L 716.31 199.23 L 760.77 243.69 Z M 649.5 310.5 L 627.92 288.15 L 671.85 332.08 L 649.5 310.5 Z",
     "morphe_vot_auto_translate" to "M 206 602.08 Q 192.15 573 186.08 543.04 Q 180 513.08 180 482 Q 180 357.92 267.96 269.58 Q 355.92 181.23 480 181.23 L 552.23 181.23 L 460.69 89.69 L 481.23 69.15 L 608.69 196.62 L 481.23 323.31 L 460.46 302.54 L 551 212 L 480 212 Q 368.38 212 289.58 291.19 Q 210.77 370.38 210.77 482 Q 210.77 507.15 215.5 532.38 Q 220.23 557.62 228.23 579.85 L 206 602.08 Z M 478.31 892.31 L 350.85 764.85 L 478.31 638.15 L 498.08 657.92 L 407.31 749.46 L 480 749.46 Q 591.62 749.46 670.42 670.27 Q 749.23 591.08 749.23 479.46 Q 749.23 454.31 745 429.08 Q 740.77 403.85 731.54 381.62 L 753.77 359.38 Q 766.85 388.46 773.42 418.42 Q 780 448.38 780 479.46 Q 780 603.54 692.04 691.88 Q 604.08 780.23 480 780.23 L 407.31 780.23 L 498.08 871.77 L 478.31 892.31 Z",
     "morphe_vot_caption_language" to "M 480 840 Q 405.23 840 339.54 811.58 Q 273.85 783.15 224.85 734.54 Q 175.85 685.92 147.92 620.12 Q 120 554.31 120 478.77 Q 120 404 147.92 338.42 Q 175.85 272.85 224.85 224.23 Q 273.85 175.62 339.54 147.81 Q 405.23 120 480 120 Q 554.77 120 620.46 147.81 Q 686.15 175.62 735.15 224.23 Q 784.15 272.85 812.08 338.42 Q 840 404 840 478.77 Q 840 554.31 812.08 620.12 Q 784.15 685.92 735.15 734.54 Q 686.15 783.15 620.46 811.58 Q 554.77 840 480 840 Z M 480 811.23 Q 519.62 766.77 544.27 719.12 Q 568.92 671.46 584.69 609 L 375.54 609 Q 391.85 673.62 416.5 721.23 Q 441.15 768.85 480 811.23 Z M 438.08 806.92 Q 406.92 772 381.62 719.15 Q 356.31 666.31 343.54 609 L 175.08 609 Q 213.85 693.08 280 742.42 Q 346.15 791.77 438.08 806.92 Z M 522.92 806.69 Q 608 794.46 677.42 742.31 Q 746.85 690.15 784.92 609 L 616.69 609 Q 599.85 667.62 575.04 719.69 Q 550.23 771.77 522.92 806.69 Z M 165.85 578.23 L 337.92 578.23 Q 333.38 550.46 331.73 525.88 Q 330.08 501.31 330.08 478.77 Q 330.08 455.31 331.85 431.58 Q 333.62 407.85 338.15 381.54 L 165.85 381.54 Q 158.08 404 154.42 428.38 Q 150.77 452.77 150.77 478.77 Q 150.77 505.54 154.42 530.27 Q 158.08 555 165.85 578.23 Z M 369.15 578.23 L 591.08 578.23 Q 595.85 548.77 597.62 525.81 Q 599.38 502.85 599.38 478.77 Q 599.38 455.69 597.62 433.35 Q 595.85 411 591.08 381.54 L 369.15 381.54 Q 364.38 411 362.62 433.35 Q 360.85 455.69 360.85 478.77 Q 360.85 502.85 362.62 525.81 Q 364.38 548.77 369.15 578.23 Z M 621.85 578.23 L 794.15 578.23 Q 801.92 555 805.58 530.27 Q 809.23 505.54 809.23 478.77 Q 809.23 452.77 805.58 428.38 Q 801.92 404 794.15 381.54 L 622.85 381.54 Q 626.62 412.69 628.38 435.81 Q 630.15 458.92 630.15 478.77 Q 630.15 501.54 628.27 525.27 Q 626.38 549 621.85 578.23 Z M 616.46 350.77 L 784.92 350.77 Q 747.31 266.38 679.81 215.38 Q 612.31 164.38 521.92 152.31 Q 553.08 190.85 577.5 241.92 Q 601.92 293 616.46 350.77 Z M 375.54 350.77 L 585.69 350.77 Q 570.08 290.85 543.69 240.19 Q 517.31 189.54 480 149.23 Q 444.15 184.69 419.46 232.54 Q 394.77 280.38 375.54 350.77 Z M 175.08 350.77 L 343.77 350.77 Q 357.85 293.69 381.77 243.12 Q 405.69 192.54 437.08 152.54 Q 346.69 165.38 279.92 215.77 Q 213.15 266.15 175.08 350.77 Z",
     "morphe_vot_enabled" to "M 475.77 840 L 651.54 400 L 689.77 400 L 865.54 840 L 831.31 840 L 782.46 719.92 L 557.85 719.92 L 509.77 840 L 475.77 840 Z M 162 724.38 L 140 702.38 L 335.62 506 Q 293.85 463 257.04 407.35 Q 220.23 351.69 206.85 310.77 L 241.08 310.77 Q 254 346.08 286.88 395.77 Q 319.77 445.46 357.85 483.77 Q 416.15 424.23 458.23 355.88 Q 500.31 287.54 512.69 230.77 L 95.38 230.77 L 95.38 200 L 344.62 200 L 344.62 150.77 L 375.38 150.77 L 375.38 200 L 624.62 200 L 624.62 230.77 L 546.23 230.77 Q 530 296.46 485.5 370.27 T 379.08 506.23 L 483.38 613.31 L 470.92 645.54 L 356.85 528.23 L 162 724.38 Z M 569.62 691.08 L 770.69 691.08 L 670.54 438.46 L 569.62 691.08 Z",
@@ -866,6 +943,11 @@ private val rvxPreferenceKey = mapOf(
         "M 450 410 H 660 V 840 H 450 Z M 485 445 V 805 H 625 V 445 Z " +
         "M 530 750 H 580 V 785 H 530 Z",
     "morphe_restore_cast_play_queue" to "revanced_hide_player_cast_button",
+    "rvx_cast_screen" to "revanced_hide_player_cast_button",
+    "rvx_restore_old_cast_behavior" to "revanced_hide_player_cast_button",
+    "rvx_cast_ad_free_cast_menu" to "revanced_hide_video_ads",
+    "rvx_cast_ad_free_quality" to "video_quality_settings_key",
+    "rvx_cast_ad_free_codecs" to "revanced_disable_vp9_codec",
     "revanced_hide_toolbar_create_button" to "revanced_hide_navigation_create_button",
     "revanced_hide_toolbar_messages_button" to "revanced_hide_quick_actions_comment_button",
     "revanced_hide_toolbar_notification_button" to "notification_key",
@@ -994,6 +1076,10 @@ private val rvxPreferenceKey = mapOf(
     "revanced_shorts_play_pause_button_background_opacity" to "revanced_swipe_overlay_background_opacity",
     "revanced_shorts_immersive_status_bar" to "revanced_hide_status_bar",
     "revanced_shorts_ambient_mode" to "revanced_preference_screen_ambient_mode",
+    "revanced_shorts_clear_screen_button" to "revanced_preference_screen_fullscreen",
+    "revanced_shorts_description_button" to "revanced_preference_screen_video_description",
+    "revanced_shorts_download_button" to "revanced_overlay_button_external_downloader",
+    "revanced_shorts_quality_button" to "video_quality_settings_key",
     "revanced_show_offline_library_button" to "M 380.77 599.92 L 201.54 419.92 L 223 397.92 L 380.77 556.46 L 737.23 200 L 759.23 222.23 L 380.77 599.92 Z M 240 760 L 240 729.23 L 720 729.23 L 720 760 L 240 760 Z",
     "revanced_show_search_button" to "revanced_hide_shorts_shelf_search",
     "revanced_show_settings_button" to "revanced_preference_screen_settings_menu",
@@ -1078,6 +1164,8 @@ private val rvxPreferenceKey = mapOf(
     "morphe_app_refresh_rate_type" to "morphe_app_refresh_rate",
     "morphe_auto_translate_additional_languages" to "vot_source_language",
     "morphe_caption_scale" to "captions_key",
+    "morphe_caption_timing_apply_all" to "captions_key",
+    "morphe_caption_timing_offset" to "captions_key",
     "morphe_custom_branding_apply_to_rvx_settings" to "morphe_custom_branding_icon",
     "morphe_custom_branding_splash_animation_size" to "morphe_custom_dpi",
     "morphe_custom_branding_splash_icon" to "morphe_custom_branding_icon",
@@ -1096,14 +1184,36 @@ private val rvxPreferenceKey = mapOf(
     "morphe_disable_icon_only_navigation_buttons" to "revanced_hide_navigation_label",
     "morphe_disable_system_splash" to "morphe_custom_branding_icon",
     "morphe_disable_toolbar_navigation_tabs" to "revanced_preference_screen_toolbar",
+    "morphe_enable_shorts_incognito_scrolling" to "privacy_key",
+    "morphe_fullscreen_video_alignment" to "revanced_preference_screen_fullscreen",
     "morphe_fullscreen_video_scale" to "revanced_preference_screen_fullscreen",
     "morphe_fullscreen_video_scale_button_fullscreen_only" to "revanced_preference_screen_fullscreen",
+    "morphe_fullscreen_video_scale_custom_target" to "revanced_preference_screen_fullscreen",
+    "morphe_fullscreen_video_scale_height" to "revanced_preference_screen_fullscreen",
+    "morphe_fullscreen_video_scale_width" to "revanced_preference_screen_fullscreen",
     "morphe_hide_aislist_about" to "about_key",
     "morphe_hide_aislist_attribution" to "about_key",
+    "morphe_hide_chapters_button" to "revanced_hide_chapters_section",
     "morphe_hide_comments_gifs_and_images" to "revanced_hide_image_shelf",
+    "morphe_hide_comments_visit_the_community_section" to "revanced_hide_community_button",
+    "morphe_hide_in_this_video_button" to "revanced_hide_transcript_section",
     "morphe_hide_live_chat_gift_animation_and_cards" to "morphe_hide_live_chat_gift_button",
     "morphe_hide_members_only_videos" to "revanced_hide_members_shelf",
+    "morphe_hide_premium_exclusive_videos" to "revanced_hide_youtube_premium_promotion",
     "morphe_hide_seekbar_thumbnail_preview_border" to "morphe_seekbar_thumbnail_preview",
+    "morphe_hide_videos_by_duration_home" to "revanced_hide_video_by_view_counts_home",
+    "morphe_hide_videos_by_duration_maximum" to "revanced_hide_video_view_counts_greater_than",
+    "morphe_hide_videos_by_duration_minimum" to "revanced_hide_video_view_counts_less_than",
+    "morphe_hide_videos_by_duration_search" to "revanced_hide_video_by_view_counts_search",
+    "morphe_hide_videos_by_duration_subscriptions" to "revanced_hide_video_by_view_counts_subscriptions",
+    "morphe_hide_watched_videos" to "history_key",
+    "morphe_unwatched_videos_button" to "revanced_hide_latest_videos_button",
+    "morphe_unwatched_videos_channels" to "account_switcher_key",
+    "morphe_unwatched_videos_home" to "revanced_hide_video_by_view_counts_home",
+    "morphe_unwatched_videos_search" to "revanced_hide_video_by_view_counts_search",
+    "morphe_unwatched_videos_subscriptions" to "revanced_hide_video_by_view_counts_subscriptions",
+    "morphe_watched_video_percentage" to "revanced_hide_video_view_counts_less_than",
+    "morphe_smooth_seekbar" to "revanced_preference_screen_seekbar",
     "morphe_light_theme_custom_color" to "morphe_light_theme",
     "morphe_live_chat_translate" to "live_chat_key",
     "morphe_live_chat_translate_bold" to "morphe_custom_branding_name",
@@ -1130,6 +1240,8 @@ private val rvxPreferenceKey = mapOf(
     "morphe_ghost_play_anonymize_requests" to "privacy_key",
     "morphe_ghost_play_auto_shorts" to "revanced_preference_screen_shorts",
     "morphe_ghost_play_auto_search" to "revanced_hide_shorts_shelf_search",
+    "morphe_ghost_play_external_links" to "revanced_open_links_externally",
+    "morphe_ghost_play_external_links_share" to "revanced_hide_shorts_share_button",
     "morphe_ghost_play_manage_channels" to "account_switcher_key",
     "morphe_ghost_play_local_history" to "history_key",
     "morphe_ghost_play_view_history" to "history_key",
@@ -1137,12 +1249,16 @@ private val rvxPreferenceKey = mapOf(
     "morphe_live_chat_translate_provider" to "morphe_vot_translation_service",
     "morphe_live_chat_translate_style" to "morphe_custom_branding_name",
     "morphe_live_chat_translate_use_color" to "revanced_enable_custom_seekbar_color",
+    "morphe_mark_downloads_as_watched" to "history_key",
     "morphe_music_package_name" to "revanced_hide_player_youtube_music_button",
     "morphe_navigation_bar_style" to "revanced_navigation_bar_animations",
     "morphe_opaque_system_navigation_bar_light" to "revanced_swipe_overlay_background_opacity",
     "morphe_opaque_system_navigation_bar_dark" to "revanced_swipe_overlay_background_opacity",
     "morphe_navigation_bar_glass" to "revanced_navigation_bar_animations",
     "morphe_navigation_bar_glass_opacity" to "revanced_swipe_overlay_background_opacity",
+    "morphe_navigation_bar_glass_round" to "revanced_navigation_bar_animations",
+    "morphe_navigation_bar_glass_edge" to "revanced_navigation_bar_animations",
+    "morphe_navigation_bar_glass_bottom_margin" to "revanced_minimal_comments_button",
     "morphe_navigation_bar_glass_height" to "revanced_navigation_bar_order",
     "morphe_navigation_bar_glass_width" to "revanced_navigation_bar_order",
     "morphe_navigation_bar_glass_button_spacing" to "revanced_navigation_bar_order",
@@ -1162,10 +1278,12 @@ private val rvxPreferenceKey = mapOf(
     "morphe_you_button_account_switcher" to "account_switcher_key",
     "morphe_proxy_host" to "sb_api_url",
     "morphe_replace_links_with_shortener" to "revanced_bypass_url_redirects",
+    "morphe_ryd_feed_counts_position" to "morphe_ryd_feed_like_count",
     "morphe_save_to_watch_later_shorts_flyout_button" to "morphe_save_to_watch_later_button",
     "morphe_playlist_wide_drag_handles" to "morphe_save_to_watch_later_button",
     "morphe_playlist_hide_removal_snackbar" to "morphe_save_to_watch_later_button",
     "morphe_playlist_long_press_drag" to "morphe_save_to_watch_later_button",
+    "morphe_restore_old_playlist_button" to "morphe_save_to_watch_later_button",
     "morphe_secondary_caption_language" to "captions_key",
     "morphe_settings_name" to "morphe_custom_branding_name",
     "revanced_settings_icon_apply_to_all" to "morphe_custom_branding_name",
@@ -1180,6 +1298,11 @@ private val rvxPreferenceKey = mapOf(
     "morphe_unlock_queue" to "morphe_local_queue",
     "morphe_video_quality_prioritize" to "video_quality_settings_key",
     "morphe_volume_boost" to "vot_translation_volume",
+    "morphe_caption_custom_provider" to "captions_key",
+    "morphe_vot_custom_api_key" to "morphe_proxy_auth_password",
+    "morphe_vot_custom_base_url" to "sb_api_url",
+    "morphe_vot_custom_model" to "revanced_preference_screen_vot_google",
+    "morphe_vot_custom_test" to "sb_toast_on_connection_error",
     "morphe_vot_mymemory_info" to "about_key",
     "morphe_vot_openrouter_api_key" to "morphe_proxy_auth_password",
     "morphe_vot_openrouter_info" to "about_key",
@@ -1209,6 +1332,7 @@ private val rvxPreferenceKey = mapOf(
     "revanced_disable_precise_seeking_gesture" to "revanced_disable_swipe_to_enter_fullscreen_mode_below_the_player",
     "revanced_enable_custom_playback_speed" to "revanced_overlay_button_speed_dialog",
     "revanced_enable_playback_audio_pitch_controls" to "revanced_default_playback_audio_pitch",
+    "revanced_enable_wide_search_bar_glass" to "revanced_enable_wide_search_bar",
     "revanced_enable_wide_search_bar_in_you_tab" to "revanced_enable_wide_search_bar",
     "revanced_enable_wide_search_bar_with_header" to "revanced_enable_wide_search_bar",
     "revanced_external_downloader_package_name_playlist" to "revanced_overlay_button_external_downloader",
@@ -1237,6 +1361,7 @@ private val rvxPreferenceKey = mapOf(
     "revanced_hide_shorts_preview_comment" to "revanced_hide_preview_comment",
     "revanced_hide_subscribed_channels_bar_names" to "revanced_hide_subscribed_channels_bar",
     "revanced_keep_landscape_mode_timeout" to "revanced_keep_landscape_mode",
+    "revanced_keep_playback_speed_on_live_streams" to "revanced_overlay_button_speed_dialog",
     "revanced_miniplayer_disable_horizontal_drag_playback" to "revanced_swipe_horizontal_zone",
     "revanced_miniplayer_disable_horizontal_reposition" to "revanced_swipe_horizontal_zone",
     "revanced_miniplayer_double_tap_action" to "revanced_enable_seekbar_tapping",
@@ -1248,7 +1373,10 @@ private val rvxPreferenceKey = mapOf(
     "revanced_miniplayer_hide_title" to "morphe_custom_branding_name",
     "revanced_miniplayer_horizontal_drag" to "revanced_swipe_horizontal_zone",
     "revanced_miniplayer_opacity" to "revanced_swipe_overlay_background_opacity",
+    "revanced_miniplayer_restore_session" to "revanced_disable_resuming_miniplayer",
     "revanced_miniplayer_rounded_corners" to "morphe_feed_card_layout_corner_radius",
+    "revanced_miniplayer_snap_to_sides" to "revanced_swipe_horizontal_zone",
+    "revanced_miniplayer_stop_auto_move_on_scroll" to "morphe_disable_scrolling_speed_limit",
     "revanced_miniplayer_width_dip" to "morphe_custom_dpi",
     "revanced_overlay_button_external_downloader_queue_manager" to "morphe_local_queue",
     "revanced_overlay_button_gemini_about" to "about_key",
@@ -1262,6 +1390,7 @@ private val rvxPreferenceKey = mapOf(
     "revanced_overlay_buttons_change_top" to "morphe_player_icon_style",
     "revanced_overlay_buttons_icon_type" to "morphe_player_icon_style",
     "revanced_overlay_buttons_margin" to "revanced_overlay_buttons_max_portrait",
+    "revanced_overlay_buttons_order" to "revanced_navigation_bar_order",
     "revanced_overlay_buttons_wider_space" to "revanced_overlay_buttons_max_landscape",
     "revanced_override_video_download_button_queue_manager" to "morphe_local_queue",
     "revanced_playback_audio_time_stretching" to "revanced_default_playback_audio_pitch",
@@ -1303,6 +1432,10 @@ private val rvxPreferenceKey = mapOf(
     "revanced_swipe_delay" to "revanced_swipe_overlay_timeout",
     "revanced_swipe_horizontal_zone_preview" to "revanced_swipe_horizontal_zone",
     "revanced_swipe_seek_distance" to "revanced_swipe_threshold",
+    "revanced_swipe_shorts_bottom_zone" to "revanced_swipe_bottom_zone",
+    "revanced_swipe_shorts_horizontal_zone" to "revanced_swipe_horizontal_zone",
+    "revanced_swipe_shorts_top_zone" to "revanced_swipe_top_zone",
+    "revanced_swipe_shorts_zone_preview" to "revanced_swipe_horizontal_zone",
     "revanced_swipe_speed_distance" to "revanced_swipe_threshold",
     "revanced_swipe_vertical_zone_preview" to "revanced_swipe_horizontal_zone",
     "revanced_swipe_volume_distance" to "revanced_swipe_threshold",

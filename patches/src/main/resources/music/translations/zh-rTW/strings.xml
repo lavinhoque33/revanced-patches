@@ -787,9 +787,7 @@ SABR 播放（影片串流模擬已關閉）"</string>
 該補丁存在結構上的限制，因為YouTube Music中的搜尋和設定等動作並不公開。
 
 已知問題：
-・當關閉「搜尋和設定」等替換動作時，起始頁面就會打開。
-
-點擊打開「變更起始頁面」設定。"</string>
+・當關閉「搜尋和設定」等替換動作時，起始頁面就會打開。"</string>
     <string name="revanced_replace_navigation_button_about_title">關於替換按鈕</string>
     <string name="revanced_replace_navigation_samples_button_summary">用搜尋按鈕取代範例按鈕。</string>
     <string name="revanced_replace_navigation_samples_button_title">替換範例按鈕</string>
@@ -927,11 +925,6 @@ SABR 播放（影片串流模擬已關閉）"</string>
     <string name="revanced_settings_search_recent_searches">最近搜尋</string>
     <string name="revanced_settings_search_remove">從搜尋記錄中移除</string>
     <string name="revanced_settings_search_remove_message">要從搜尋記錄中移除嗎？</string>
-    <string name="revanced_settings_search_tips_summary">"• 輕觸路徑即可前往
-• 長按設定即可前往
-• 按下 Enter 鍵即可將搜尋查詢儲存至記錄
-• 搜尋會忽略大小寫和標點符號
-• 父設定會顯示在停用的子設定上方"</string>
     <string name="revanced_settings_search_tips_title">搜尋秘訣</string>
     <string name="revanced_settings_search_title">搜尋 %s</string>
     <string name="revanced_share_copy_settings_success">設定已複製到剪貼簿</string>

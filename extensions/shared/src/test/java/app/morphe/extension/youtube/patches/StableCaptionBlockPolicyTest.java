@@ -389,6 +389,40 @@ public class StableCaptionBlockPolicyTest {
     }
 
     @Test
+    public void sourcePlanAvoidsAWeakCutThatWouldIsolateTwoWords() {
+        var blocks = policy(p(0, 1800, "one two") + p(1800, 3300, "three four five six arrived."))
+                .sourceBlocks("en");
+        assertEquals(List.of("one two three four five six arrived."), blocks.stream().map(b -> b.text).toList());
+    }
+
+    @Test
+    public void displayHoldsExactlyTwoSecondGapsButOnlyTailsLongGapsAndLastCue() {
+        var policy = policy(p(0, 1000, "first.") + p(3000, 1000, "second.") + p(6001, 1000, "third."));
+        var blocks = policy.plan(text -> text.length() <= 7);
+        assertEquals(3000, blocks.get(0).displayEnd);
+        assertEquals(5000, blocks.get(1).displayEnd);
+        assertEquals(8001, blocks.get(2).displayEnd);
+    }
+
+    @Test
+    public void earlyExplicitClearCapsTheTailEvenWhenTheNaturalCueAlreadyEnded() {
+        var blocks = policy(p(0, 1000, "first.") + p(1500, 500, "") + p(2500, 1000, "second."))
+                .sourceBlocks("en");
+        assertEquals(1000, blocks.get(0).naturalEnd);
+        assertEquals(1500, blocks.get(0).displayEnd);
+        assertFalse(blocks.get(1).joinsPrevious);
+    }
+
+    @Test
+    public void holdsRespectSevenSecondsWithoutTruncatingAnUnsplittableLongAtom() {
+        var capped = policy(p(0, 6600, "first.") + p(7500, 1000, "second.")).sourceBlocks("en");
+        assertEquals(7000, capped.get(0).displayEnd);
+
+        var longAtom = policy(p(0, 8000, "first.") + p(9000, 1000, "second.")).sourceBlocks("en");
+        assertEquals(8000, longAtom.get(0).displayEnd);
+    }
+
+    @Test
     public void borrowsShortUnclearedGapButNeverRevivesExplicitClear() {
         var p = policy(p(0, 1000, "first") + p(2500, 1000, "second"));
         var blocks = p.plan(text -> text.length() <= 6);
@@ -411,6 +445,59 @@ public class StableCaptionBlockPolicyTest {
         assertEquals("windows.", blocks.get(0).text);
         assertFalse(blocks.get(0).fits);
     }
+
+    private static String abbreviationSource() {
+        return p(0, 8000, s(0, "We ") + s(1000, "met ") + s(2000, "Dr. ")
+                + s(3000, "Jones ") + s(4000, "again ") + s(5000, "today"));
+    }
+
+    @Test
+    public void measuredBlocksDoNotEndWithAnAbbreviationWhenAnotherSplitCostsAboutTheSame() {
+        // Without the penalty "We met Dr." | "Jones again today" is the cheapest split.
+        var blocks = policy(abbreviationSource()).plan(text -> text.length() <= 21);
+        assertEquals(2, blocks.size());
+        assertEquals("We met", blocks.get(0).text);
+        assertEquals("Dr. Jones again today", blocks.get(1).text);
+        assertTrue(blocks.get(0).fits && blocks.get(1).fits);
+        assertEquals(2000, blocks.get(0).end);
+        assertEquals(2000, blocks.get(1).start);
+    }
+
+    @Test
+    public void sourceBlocksThatFeedTheTranslationIgnoreTheSplitPreference() {
+        var blocks = policy(p(0, 9000, s(0, "We ") + s(1000, "met ") + s(2000, "Dr. ") + s(3000, "Jones")))
+                .sourceBlocks("en");
+        assertEquals(2, blocks.size());
+        assertEquals("We met Dr.", blocks.get(0).text);
+        assertEquals("Jones", blocks.get(1).text);
+        assertEquals(3000, blocks.get(1).start);
+    }
+
+    @Test
+    public void blocksStartAtASentenceWhenBothSentencesHaveTimeToBeRead() {
+        var source = policy(p(0, 7200,
+                s(0, "Nothing ") + s(800, "ventured, ") + s(1600, "nothing ") + s(2400, "gained. ")
+                        + s(3200, "This ") + s(4000, "too ") + s(4800, "shall ") + s(5600, "pass ")
+                        + s(6400, "away.")));
+        var blocks = source.plan(text -> text.length() <= 60);
+        assertEquals(2, blocks.size());
+        assertEquals("Nothing ventured, nothing gained.", blocks.get(0).text);
+        assertEquals("This too shall pass away.", blocks.get(1).text);
+        assertEquals(3200, blocks.get(0).end);
+        assertEquals(3200, blocks.get(1).start);
+        assertTrue(blocks.get(0).fits && blocks.get(1).fits);
+    }
+
+    @Test
+    public void aShortSentenceIsNotSplitOffOnlyToStartABlock() {
+        var source = policy(p(0, 3600,
+                s(0, "Hi. ") + s(600, "Nice ") + s(1200, "to ") + s(1800, "see ") + s(2400, "you ")
+                        + s(3000, "again.")));
+        var blocks = source.plan(text -> text.length() <= 40);
+        assertEquals(1, blocks.size());
+        assertEquals("Hi. Nice to see you again.", blocks.get(0).text);
+    }
+
     @Test
     public void japaneseTimedPhrasesCanBreakWithoutAsciiSpaces() {
         var source = policy(p(0, 6000,
@@ -490,7 +577,8 @@ public class StableCaptionBlockPolicyTest {
         assertNotNull(manual);
         for (var blocks : List.of(manual.sourceBlocks("en"), manual.plan(text -> true))) {
             assertEquals(2, blocks.size());
-            assertEquals("First phrase.", blocks.get(0).text);
+            // The line break of the creator stays, the block of a cue is never rebuilt.
+            assertEquals("First\nphrase.", blocks.get(0).text);
             assertEquals(1000, blocks.get(0).start);
             assertEquals(2000, blocks.get(0).end);
             assertEquals(2200, blocks.get(1).start);

@@ -8,6 +8,8 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavinhoque33, 2026-12-11.
  */
 
 /*
@@ -115,6 +117,7 @@ import app.morphe.util.indexOfFirstInstructionOrThrow
 import app.morphe.util.indexOfFirstInstructionReversed
 import app.morphe.util.indexOfFirstInstructionReversedOrThrow
 import app.morphe.util.inputStreamFromBundledResourceOrThrow
+import app.morphe.util.setExtensionIsPatchIncluded
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -139,6 +142,9 @@ private val overlayButtonsBytecodePatch = bytecodePatch(
     execute {
 
         // region patch for always repeat
+
+        // The launcher of the hold gesture offers always repeat only when these hooks are in the app.
+        setExtensionIsPatchIncluded(EXTENSION_ALWAYS_REPEAT_CLASS_DESCRIPTOR)
 
         if (!is_21_13_or_greater) videoEndMethod.apply {
             addInstructionsWithLabels(
@@ -280,6 +286,10 @@ private val buttonIcons = listOf(
     "revanced_copy_button",
     "revanced_copy_timestamp_button",
     "revanced_external_download_button",
+    "revanced_fullscreen_video_alignment_bottom",
+    "revanced_fullscreen_video_alignment_center",
+    "revanced_fullscreen_video_alignment_top",
+    "revanced_fullscreen_video_scale_custom",
     "revanced_fullscreen_video_scale_fit",
     "revanced_fullscreen_video_scale_stretch",
     "revanced_fullscreen_video_scale_zoom",

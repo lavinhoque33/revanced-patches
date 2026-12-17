@@ -3,7 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3867
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
- * Modified by lavinhoque33, 2026-10-24
+ * Modified by lavinhoque33, 2026-12-04
  */
 
 package app.morphe.patches.youtube.video.delay
@@ -13,6 +13,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+import app.morphe.patches.youtube.player.icons.copyPlayerButtonIcons
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.VIDEO_DELAY
@@ -21,8 +22,6 @@ import app.morphe.patches.youtube.utils.playercontrols.injectControl
 import app.morphe.patches.youtube.utils.playercontrols.playerControlsPatch
 import app.morphe.patches.youtube.utils.settings.ResourceUtils.addPreference
 import app.morphe.patches.youtube.utils.settings.settingsPatch
-import app.morphe.util.ResourceGroup
-import app.morphe.util.copyResources
 import app.morphe.util.setExtensionIsPatchIncluded
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
@@ -45,14 +44,7 @@ private val videoDelayResourcePatch = resourcePatch {
     )
 
     execute {
-        copyResources(
-            "youtube/videodelaybutton",
-            ResourceGroup(
-                "drawable",
-                "morphe_video_delay_button.xml",
-                "morphe_video_delay_button_bold.xml",
-            ),
-        )
+        copyPlayerButtonIcons("youtube/videodelaybutton", "morphe_video_delay_button")
 
         // Lets automation apps change the delay with a broadcast.
         document("AndroidManifest.xml").use { document ->
@@ -116,8 +108,8 @@ val videoDelayPatch = bytecodePatch(
 
         setExtensionIsPatchIncluded(EXTENSION_CLASS_DESCRIPTOR)
 
-        // Video frames are released when the audio clock reaches their timestamp,
-        // so reporting an earlier audio position holds every frame back by the same amount.
+        // Video frames are released against the audio clock; an earlier reported position holds them back,
+        // while a later position advances the video relative to the audio.
         // Both audio renderers are hooked, as the player uses either depending on the audio codec.
         listOf(
             MediaCodecAudioRendererPositionFingerprint,

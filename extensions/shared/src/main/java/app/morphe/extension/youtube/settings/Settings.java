@@ -1,7 +1,14 @@
 package app.morphe.extension.youtube.settings;
 
+import app.morphe.extension.youtube.cast.CastCodecs;
+import app.morphe.extension.youtube.cast.CastQuality;
+import app.morphe.extension.youtube.holdgesture.HoldGestureController.LauncherSlotAvailability;
+import app.morphe.extension.youtube.holdgesture.HoldGestureController.Sensitivity;
+import app.morphe.extension.youtube.holdgesture.HoldGestureController.SpeedStep;
+import app.morphe.extension.youtube.holdgesture.LauncherAction;
 import app.morphe.extension.youtube.patches.components.LayoutComponentsFilter.PostButtonsLayout;
 import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
+import app.morphe.extension.youtube.patches.ghostplay.GhostExternalLinks;
 import app.morphe.extension.youtube.patches.overlaybutton.OverlayButtonsLayout.BottomMargin;
 import app.morphe.extension.youtube.patches.overlaybutton.OverlayIconDrawable.IconType;
 import app.morphe.extension.youtube.settings.icons.RvxSettingsIcon;
@@ -45,14 +52,19 @@ import java.util.List;
 import java.util.Set;
 
 import app.morphe.extension.shared.patches.AutoCaptionsPatch.AutoCaptionsStyle;
+import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch.GlassMenusAvailability;
 import app.morphe.extension.shared.patches.spoof.SpoofStreamingDataPatch.HideAudioFlyoutMenuAvailability;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.utils.StringRef;
+import app.morphe.extension.youtube.patches.CaptionTimingPatch;
+import app.morphe.extension.youtube.patches.CaptionTimingPolicy;
 import app.morphe.extension.youtube.patches.LiveChatTranslatePatch.DeepLAvailability;
 import app.morphe.extension.youtube.patches.LiveChatTranslatePatch.TranslationProvider;
 import app.morphe.extension.youtube.patches.LiveChatTranslatePatch.TranslationStyle;
 import app.morphe.extension.shared.settings.EnumSetting;
+import app.morphe.extension.shared.settings.search.AiSearchAvailability;
+import app.morphe.extension.shared.settings.search.AiSearchType;
 import app.morphe.extension.youtube.patches.CustomSeekbarThumbPatch.ThumbScaleType;
 import app.morphe.extension.youtube.patches.general.NavigationButtonsPatch.NavigationBarStyle;
 import app.morphe.extension.youtube.patches.PlaybackBufferPatch.PlaybackBufferSize;
@@ -64,6 +76,7 @@ import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.youtube.patches.PictureinPictureButtonPatch.PipButtonPatchAvailability;
 import app.morphe.extension.youtube.patches.LocalQueuePatch;
 import app.morphe.extension.youtube.patches.queue.QueuePatch;
+import app.morphe.extension.shared.settings.Setting.Availability;
 import app.morphe.extension.shared.settings.Setting.SliderConfig;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.settings.StringSetting;
@@ -72,7 +85,9 @@ import app.morphe.extension.shared.spoof.ClientType;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.CustomScaleTarget;
 import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoScaleMode;
+import app.morphe.extension.youtube.patches.FullscreenVideoScalePatch.VideoVerticalAlignment;
 import app.morphe.extension.youtube.videoplayer.PlayerIcons;
 import app.morphe.extension.youtube.patches.misc.BackgroundPlaybackPatch.AutoPauseOnLockMode;
 import app.morphe.extension.youtube.patches.PlaybackInFeedsPatch;
@@ -83,6 +98,7 @@ import app.morphe.extension.youtube.patches.dearrow.DeArrowPatch.ThumbnailOption
 import app.morphe.extension.youtube.patches.dearrow.DeArrowPatch.ThumbnailStillTime;
 import app.morphe.extension.youtube.patches.components.FeedComponentsFilter;
 import app.morphe.extension.youtube.patches.feed.FeedCardLayoutPatch.FeedCardLayout;
+import app.morphe.extension.youtube.patches.feed.FeedEngagementCountsPatch.FeedCountsPosition;
 import app.morphe.extension.youtube.patches.general.ChangeFormFactorPatch.FormFactor;
 import app.morphe.extension.youtube.patches.player.VideoActionBarLayout;
 import app.morphe.extension.youtube.patches.general.ChangeStartPagePatch;
@@ -110,6 +126,9 @@ import app.morphe.extension.youtube.sponsorblock.SponsorBlockSettings;
 import app.morphe.extension.youtube.sponsorblock.ui.NewSegmentAlignment;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.AnySwipeZoneAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.HorizontalSwipeZonesAvailability;
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.PlayerHorizontalSwipeZonesAvailability;
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.PlayerSwipeZonesAvailability;
+import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.ShortsHorizontalSwipeZonesAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SideSwipeZonesAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeActionAvailability;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeOverlayStyle;
@@ -117,12 +136,20 @@ import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProv
 
 @SuppressWarnings("unused")
 public class Settings extends SharedYouTubeSettings {
+    public static final EnumSetting<AiSearchType> AI_SEARCH_TYPE = new EnumSetting<>(
+            "morphe_settings_ai_search_type", AiSearchType.NONE, false, false, null,
+            new AiSearchAvailability(PatchStatus::SettingsAssistant));
+
     public static final BooleanSetting STABLE_CAPTION_BLOCKS = new BooleanSetting("morphe_stable_caption_blocks", FALSE, true,
             () -> android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q);
     public static final BooleanSetting DUAL_CAPTIONS_ENABLED = new BooleanSetting("morphe_dual_captions_enabled", TRUE);
     public static final StringSetting SECONDARY_CAPTION_LANGUAGE = new StringSetting("morphe_secondary_caption_language", "off", true,
             () -> android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q);
     public static final IntegerSetting CAPTION_SCALE = new IntegerSetting("morphe_caption_scale", 100, true);
+    public static final IntegerSetting CAPTION_TIMING_OFFSET =
+            new IntegerSetting("morphe_caption_timing_offset", 0, true);
+    public static final BooleanSetting CAPTION_TIMING_APPLY_ALL = new BooleanSetting(
+            "morphe_caption_timing_apply_all", FALSE, true, new CaptionTimingPatch.ApplyToAllAvailability());
 
     // Live chat translation
     public static final int LIVE_CHAT_TRANSLATE_MAX_LENGTH_NO_LIMIT = 500;
@@ -229,6 +256,16 @@ public class Settings extends SharedYouTubeSettings {
             false,
             false
     );
+    /**
+     * Ensures the 'Visit the Community' section of the comments, which followed the community posts before it
+     * got its own switch, is migrated only once and a later choice of the user is kept.
+     */
+    static final BooleanSetting COMMENTS_VISIT_THE_COMMUNITY_MIGRATED = new BooleanSetting(
+            "morphe_comments_visit_the_community_migrated",
+            FALSE,
+            false,
+            false
+    );
     public static final BooleanSetting SPOOF_VIDEO_STREAMS_AV1 = new BooleanSetting(
             "morphe_spoof_video_streams_av1",
             FALSE,
@@ -299,6 +336,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_MIX_PLAYLISTS = new BooleanSetting("revanced_hide_mix_playlists", FALSE);
     public static final BooleanSetting HIDE_MOVIE_SHELF = new BooleanSetting("revanced_hide_movie_shelf", FALSE);
     public static final BooleanSetting HIDE_NOTIFY_ME_BUTTON = new BooleanSetting("revanced_hide_notify_me_button", FALSE);
+    public static final BooleanSetting HIDE_PREMIUM_EXCLUSIVE_VIDEOS = new BooleanSetting("morphe_hide_premium_exclusive_videos", FALSE);
     public static final EnumSetting<PostButtonsLayout> POST_BUTTONS_LAYOUT = new EnumSetting<>("morphe_post_buttons_layout", PostButtonsLayout.SERVER);
     public static final BooleanSetting HIDE_POST_LIKE_DISLIKE_BUTTONS = new BooleanSetting("morphe_hide_post_like_dislike_buttons", FALSE);
     public static final BooleanSetting HIDE_POST_DISLIKE_BUTTON = new BooleanSetting("morphe_hide_post_dislike_button", FALSE, parentInverted(HIDE_POST_LIKE_DISLIKE_BUTTONS));
@@ -325,6 +363,20 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting FEED_CARD_LAYOUT_DYNAMIC_COLORS =
             new BooleanSetting("revanced_feed_card_layout_dynamic_colors", TRUE);
     public static final BooleanSetting FEED_VIEW_COUNT = new BooleanSetting("morphe_feed_view_count", FALSE, true);
+    public static final BooleanSetting FEED_GLASS_BADGES = new BooleanSetting(
+            "morphe_feed_glass_badges", FALSE, true, new Availability() {
+        private final Availability android12 = new GlassMenusAvailability();
+
+        @Override
+        public boolean isAvailable() {
+            return android12.isAvailable();
+        }
+
+        @Override
+        public boolean isVisible() {
+            return isAvailable();
+        }
+    });
     public static final StringSetting FEED_VIEW_COUNT_PATHS = new StringSetting("morphe_feed_view_count_paths", "", false, false);
     public static final BooleanSetting HIDE_FEED_SUBTITLE_VIEWS =
             new BooleanSetting("morphe_hide_feed_subtitle_views", FALSE, true);
@@ -332,6 +384,8 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_hide_feed_subtitle_age", FALSE, true);
     public static final BooleanSetting HOME_FEED_CHANNEL_NAMES =
             new BooleanSetting("morphe_home_feed_channel_names", FALSE, true);
+    public static final BooleanSetting CLASSIC_CHANNEL_HEADER =
+            new BooleanSetting("morphe_classic_channel_header", FALSE, true);
     public static final IntegerSetting CUSTOM_DPI = new IntegerSetting("morphe_custom_dpi", 0,
             true, new SliderConfig(0, 1_000, 1, "dpi"));
     public static final BooleanSetting OPEN_CHANNEL_OF_LIVE_AVATAR = new BooleanSetting("morphe_open_channel_of_live_avatar", FALSE);
@@ -415,6 +469,33 @@ public class Settings extends SharedYouTubeSettings {
             parentsAny(HIDE_VIDEO_BY_VIEW_COUNTS_HOME, HIDE_VIDEO_BY_VIEW_COUNTS_SEARCH, HIDE_VIDEO_BY_VIEW_COUNTS_SUBSCRIPTIONS));
     public static final StringSetting HIDE_VIDEO_VIEW_COUNTS_MULTIPLIER = new StringSetting("revanced_hide_video_view_counts_multiplier", str("revanced_hide_video_view_counts_multiplier_default_value"), true,
             parentsAny(HIDE_VIDEO_BY_VIEW_COUNTS_HOME, HIDE_VIDEO_BY_VIEW_COUNTS_SEARCH, HIDE_VIDEO_BY_VIEW_COUNTS_SUBSCRIPTIONS));
+
+    public static final BooleanSetting HIDE_VIDEOS_BY_DURATION_HOME = new BooleanSetting("morphe_hide_videos_by_duration_home", FALSE);
+    public static final BooleanSetting HIDE_VIDEOS_BY_DURATION_SEARCH = new BooleanSetting("morphe_hide_videos_by_duration_search", FALSE);
+    public static final BooleanSetting HIDE_VIDEOS_BY_DURATION_SUBSCRIPTIONS = new BooleanSetting("morphe_hide_videos_by_duration_subscriptions", FALSE);
+    /** Videos shorter than this many minutes are hidden. Zero hides no video for being short. */
+    public static final LongSetting HIDE_VIDEOS_BY_DURATION_MINIMUM = new LongSetting("morphe_hide_videos_by_duration_minimum", 0L,
+            new SliderConfig(0, 1_440, 1, " min", true),
+            parentsAny(HIDE_VIDEOS_BY_DURATION_HOME, HIDE_VIDEOS_BY_DURATION_SEARCH, HIDE_VIDEOS_BY_DURATION_SUBSCRIPTIONS));
+    /** Videos longer than this many minutes are hidden. Zero hides no video for being long. */
+    public static final LongSetting HIDE_VIDEOS_BY_DURATION_MAXIMUM = new LongSetting("morphe_hide_videos_by_duration_maximum", 0L,
+            new SliderConfig(0, 1_440, 1, " min", true),
+            parentsAny(HIDE_VIDEOS_BY_DURATION_HOME, HIDE_VIDEOS_BY_DURATION_SEARCH, HIDE_VIDEOS_BY_DURATION_SUBSCRIPTIONS));
+
+    public static final BooleanSetting HIDE_WATCHED_VIDEOS = new BooleanSetting("morphe_hide_watched_videos", FALSE);
+    public static final BooleanSetting UNWATCHED_VIDEOS_BUTTON = new BooleanSetting("morphe_unwatched_videos_button", FALSE, true);
+    public static final BooleanSetting UNWATCHED_VIDEOS_HOME = new BooleanSetting("morphe_unwatched_videos_home", TRUE,
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
+    public static final BooleanSetting UNWATCHED_VIDEOS_SUBSCRIPTIONS = new BooleanSetting("morphe_unwatched_videos_subscriptions", TRUE,
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
+    public static final BooleanSetting UNWATCHED_VIDEOS_SEARCH = new BooleanSetting("morphe_unwatched_videos_search", TRUE,
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
+    public static final BooleanSetting UNWATCHED_VIDEOS_CHANNELS = new BooleanSetting("morphe_unwatched_videos_channels", TRUE,
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
+    /** Videos watched to this percentage or more are hidden. */
+    public static final IntegerSetting WATCHED_VIDEO_PERCENTAGE = new IntegerSetting("morphe_watched_video_percentage", 90,
+            new SliderConfig(1, 100, 1, "%"),
+            parentsAny(HIDE_WATCHED_VIDEOS, UNWATCHED_VIDEOS_BUTTON));
 
 
     // PreferenceScreen: General
@@ -500,6 +581,10 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_ghost_play_auto_shorts", FALSE, parent(GHOST_PLAY_ENABLED));
     public static final BooleanSetting GHOST_PLAY_AUTO_SEARCH =
             new BooleanSetting("morphe_ghost_play_auto_search", FALSE, parent(GHOST_PLAY_ENABLED));
+    public static final EnumSetting<GhostExternalLinks.Mode> GHOST_PLAY_EXTERNAL_LINKS = new EnumSetting<>(
+            "morphe_ghost_play_external_links", GhostExternalLinks.Mode.NORMAL, parent(GHOST_PLAY_ENABLED));
+    public static final BooleanSetting GHOST_PLAY_EXTERNAL_LINKS_SHARE =
+            new BooleanSetting("morphe_ghost_play_external_links_share", FALSE, parent(GHOST_PLAY_ENABLED));
     public static final BooleanSetting GHOST_PLAY_LOCAL_HISTORY =
             new BooleanSetting("morphe_ghost_play_local_history", FALSE, parent(GHOST_PLAY_ENABLED));
     public static final IntegerSetting GHOST_PLAY_HISTORY_LIMIT = new IntegerSetting(
@@ -570,6 +655,21 @@ public class Settings extends SharedYouTubeSettings {
 
     public static final IntegerSetting NAVIGATION_BAR_GLASS_BOTTOM_SPACING = new IntegerSetting(
             "morphe_navigation_bar_glass_bottom_spacing", 10, true, new SliderConfig(0, 96, 2, "dp"),
+            parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR),
+                    new GlassNavigationBar.GlassAvailability()));
+
+    public static final BooleanSetting NAVIGATION_BAR_GLASS_ROUND = new BooleanSetting(
+            "morphe_navigation_bar_glass_round", TRUE, true,
+            parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR),
+                    new GlassNavigationBar.GlassAvailability()));
+
+    public static final BooleanSetting NAVIGATION_BAR_GLASS_EDGE = new BooleanSetting(
+            "morphe_navigation_bar_glass_edge", TRUE, true,
+            parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR),
+                    new GlassNavigationBar.GlassAvailability()));
+
+    public static final IntegerSetting NAVIGATION_BAR_GLASS_BOTTOM_MARGIN = new IntegerSetting(
+            "morphe_navigation_bar_glass_bottom_margin", 0, true, new SliderConfig(0, 48, 1, "dp"),
             parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR),
                     new GlassNavigationBar.GlassAvailability()));
 
@@ -650,6 +750,8 @@ public class Settings extends SharedYouTubeSettings {
             "revanced_offline_save_thumbnail", FALSE, parent(IN_APP_DOWNLOADER));
     public static final BooleanSetting OFFLINE_FILE_NAME_VIDEO_ID = new BooleanSetting(
             "revanced_offline_file_name_video_id", TRUE, parent(IN_APP_DOWNLOADER));
+    public static final BooleanSetting MARK_DOWNLOADS_AS_WATCHED = new BooleanSetting(
+            "morphe_mark_downloads_as_watched", FALSE, parent(IN_APP_DOWNLOADER));
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_PLAYLIST = new StringSetting("revanced_external_downloader_package_name_playlist", "com.deniscerri.ytdl");
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_VIDEO = new StringSetting("revanced_external_downloader_package_name_video", "com.deniscerri.ytdl", false, parentInverted(IN_APP_DOWNLOADER));
     public static final StringSetting EXTERNAL_DOWNLOADER_PACKAGE_NAME_VIDEO_LONG_PRESS = new StringSetting("revanced_external_downloader_package_name_video_long_press", "com.maheshtechnicals.sealplus");
@@ -687,9 +789,12 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR = new BooleanSetting("revanced_enable_wide_search_bar", FALSE, true);
     public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_WITH_HEADER = new BooleanSetting("revanced_enable_wide_search_bar_with_header", TRUE, true,
             parent(ENABLE_WIDE_SEARCH_BAR));
-    public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_IN_YOU_TAB = new BooleanSetting("revanced_enable_wide_search_bar_in_you_tab", FALSE, true,
-            "revanced_enable_wide_search_bar_in_you_tab_user_dialog_message", parent(ENABLE_WIDE_SEARCH_BAR));
-    public static final BooleanSetting HIDE_TOOLBAR_CAST_BUTTON = new BooleanSetting("revanced_hide_toolbar_cast_button", TRUE, true);
+    public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_IN_YOU_TAB = new BooleanSetting(
+            "revanced_enable_wide_search_bar_in_you_tab", FALSE, true, parent(ENABLE_WIDE_SEARCH_BAR));
+    public static final BooleanSetting ENABLE_WIDE_SEARCH_BAR_GLASS = new BooleanSetting(
+            "revanced_enable_wide_search_bar_glass", FALSE, true, parent(ENABLE_WIDE_SEARCH_BAR));
+    public static final BooleanSetting HIDE_TOOLBAR_CAST_BUTTON =
+            new BooleanSetting("revanced_hide_toolbar_cast_button", !PatchStatus.Casting(), true);
     public static final BooleanSetting HIDE_TOOLBAR_COMPANION_BUTTON =
             new BooleanSetting("morphe_hide_toolbar_companion_button", FALSE, true);
     public static final BooleanSetting HIDE_TOOLBAR_CREATE_BUTTON = new BooleanSetting("revanced_hide_toolbar_create_button", FALSE, true);
@@ -828,6 +933,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final IntegerSetting ENHANCED_AMBIENT_MODE_DIM_DURATION = new IntegerSetting(
             "morphe_enhanced_ambient_mode_dim_duration", 3, new SliderConfig(0, 10, 1, "s"),
             parentsAll(ENHANCED_AMBIENT_MODE, ENHANCED_AMBIENT_MODE_DIM_WHILE_SCROLLING));
+    public static final BooleanSetting INTERFACE_AMBIENT_COLORS =
+            new BooleanSetting("morphe_interface_ambient_colors", FALSE, true);
     public static final BooleanSetting DISABLE_AMBIENT_MODE = new BooleanSetting(
             "revanced_disable_ambient_mode", FALSE, true, parentInverted(ENHANCED_AMBIENT_MODE));
     public static final BooleanSetting BYPASS_AMBIENT_MODE_RESTRICTIONS = new BooleanSetting(
@@ -840,6 +947,16 @@ public class Settings extends SharedYouTubeSettings {
     // PreferenceScreen: Player - Channel bar
     public static final BooleanSetting HIDE_JOIN_BUTTON = new BooleanSetting("revanced_hide_join_button", TRUE);
     public static final BooleanSetting HIDE_START_TRIAL_BUTTON = new BooleanSetting("revanced_hide_start_trial_button", TRUE);
+
+    // PreferenceScreen: Player - Casting
+    public static final BooleanSetting RESTORE_OLD_CAST_BEHAVIOR =
+            new BooleanSetting("rvx_restore_old_cast_behavior", FALSE, true);
+    public static final BooleanSetting CAST_AD_FREE_CAST_MENU =
+            new BooleanSetting("rvx_cast_ad_free_cast_menu", TRUE, true);
+    public static final EnumSetting<CastCodecs> CAST_AD_FREE_CODECS =
+            new EnumSetting<>("rvx_cast_ad_free_codecs", CastCodecs.VP9, parent(CAST_AD_FREE_CAST_MENU));
+    public static final EnumSetting<CastQuality> CAST_AD_FREE_QUALITY =
+            new EnumSetting<>("rvx_cast_ad_free_quality", CastQuality.P1080, parent(CAST_AD_FREE_CAST_MENU));
 
     // PreferenceScreen: Player - Comments
     public static final BooleanSetting HIDE_COMMENTS_CAROUSEL = new BooleanSetting("revanced_hide_comments_carousel", FALSE, "revanced_hide_comments_carousel_user_dialog_message");
@@ -870,6 +987,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_COMMENTS_MENU_BUTTON = new BooleanSetting("revanced_hide_comments_menu_button", FALSE);
     public static final BooleanSetting HIDE_COMMENTS_TRANSLATE_BUTTON = new BooleanSetting("revanced_hide_comments_translate_button", FALSE);
     public static final BooleanSetting HIDE_COMMENTS_ZERO_STATE = new BooleanSetting("revanced_hide_comments_zero_state", FALSE);
+    public static final BooleanSetting HIDE_COMMENTS_VISIT_THE_COMMUNITY_SECTION =
+            new BooleanSetting("morphe_hide_comments_visit_the_community_section", FALSE);
     public static final BooleanSetting MINIMAL_COMMENTS_BUTTON = new BooleanSetting("revanced_minimal_comments_button", FALSE);
     public static final BooleanSetting HIDE_COMMENTS_THANKS_BUTTON = new BooleanSetting("revanced_hide_comments_thanks_button", FALSE, true);
     public static final BooleanSetting SANITIZE_COMMENTS_CATEGORY_BAR = new BooleanSetting("revanced_sanitize_comments_category_bar", FALSE);
@@ -937,8 +1056,51 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting DISABLE_HAPTIC_FEEDBACK_SEEK_UNDO = new BooleanSetting("revanced_disable_haptic_feedback_seek_undo", FALSE);
     public static final BooleanSetting DISABLE_HAPTIC_FEEDBACK_ZOOM = new BooleanSetting("revanced_disable_haptic_feedback_zoom", FALSE);
 
+    // PreferenceScreen: Player - Hold gesture
+    // The gesture takes over the long press that plays faster, which "Disable speed overlay" hands to slide to seek.
+    public static final BooleanSetting HOLD_GESTURE = new BooleanSetting("morphe_hold_gesture", FALSE, true,
+            parentInverted(DISABLE_SPEED_OVERLAY));
+    private static final Availability HOLD_GESTURE_ON = parentsAll(
+            parent(HOLD_GESTURE), parentInverted(DISABLE_SPEED_OVERLAY));
+    public static final BooleanSetting HOLD_GESTURE_HAPTIC_FEEDBACK = new BooleanSetting(
+            "morphe_hold_gesture_haptic_feedback", TRUE, HOLD_GESTURE_ON);
+    public static final BooleanSetting HOLD_GESTURE_SPEED_SWIPE = new BooleanSetting(
+            "morphe_hold_gesture_speed_swipe", TRUE, HOLD_GESTURE_ON);
+    public static final EnumSetting<SpeedStep> HOLD_GESTURE_SPEED_STEP = new EnumSetting<>(
+            "morphe_hold_gesture_speed_step", SpeedStep.STEP_025, HOLD_GESTURE_ON);
+    public static final EnumSetting<Sensitivity> HOLD_GESTURE_SPEED_SENSITIVITY = new EnumSetting<>(
+            "morphe_hold_gesture_speed_sensitivity", Sensitivity.NORMAL, HOLD_GESTURE_ON);
+    public static final FloatSetting HOLD_GESTURE_SPEED_MIN = new FloatSetting(
+            "morphe_hold_gesture_speed_min", 0.25f, new SliderConfig(0.1, 8, 0.05, "x"), HOLD_GESTURE_ON);
+    public static final FloatSetting HOLD_GESTURE_SPEED_MAX = new FloatSetting(
+            "morphe_hold_gesture_speed_max", 4.0f, new SliderConfig(0.1, 8, 0.05, "x"), HOLD_GESTURE_ON);
+    public static final BooleanSetting HOLD_GESTURE_LOCK = new BooleanSetting(
+            "morphe_hold_gesture_lock", TRUE, HOLD_GESTURE_ON);
+    public static final BooleanSetting HOLD_GESTURE_LOCK_BADGE_ALWAYS = new BooleanSetting(
+            "morphe_hold_gesture_lock_badge_always", FALSE, HOLD_GESTURE_ON);
+    public static final BooleanSetting HOLD_GESTURE_UNLOCK_ON_VIDEO_CHANGE = new BooleanSetting(
+            "morphe_hold_gesture_unlock_on_video_change", TRUE, HOLD_GESTURE_ON);
+    public static final BooleanSetting HOLD_GESTURE_LAUNCHER = new BooleanSetting(
+            "morphe_hold_gesture_launcher", TRUE, HOLD_GESTURE_ON);
+    private static final Availability HOLD_GESTURE_LAUNCHER_ON = parentsAll(
+            HOLD_GESTURE_ON, parent(HOLD_GESTURE_LAUNCHER));
+    public static final IntegerSetting HOLD_GESTURE_LAUNCHER_SLOT_COUNT = new IntegerSetting(
+            "morphe_hold_gesture_launcher_slot_count", 4, HOLD_GESTURE_LAUNCHER_ON);
+    public static final EnumSetting<LauncherAction> HOLD_GESTURE_LAUNCHER_SLOT_1 = new EnumSetting<>(
+            "morphe_hold_gesture_launcher_slot_1", LauncherAction.SCREEN_LOCK, new LauncherSlotAvailability(1));
+    public static final EnumSetting<LauncherAction> HOLD_GESTURE_LAUNCHER_SLOT_2 = new EnumSetting<>(
+            "morphe_hold_gesture_launcher_slot_2", LauncherAction.LOOP, new LauncherSlotAvailability(2));
+    public static final EnumSetting<LauncherAction> HOLD_GESTURE_LAUNCHER_SLOT_3 = new EnumSetting<>(
+            "morphe_hold_gesture_launcher_slot_3", LauncherAction.SCREENSHOT, new LauncherSlotAvailability(3));
+    public static final EnumSetting<LauncherAction> HOLD_GESTURE_LAUNCHER_SLOT_4 = new EnumSetting<>(
+            "morphe_hold_gesture_launcher_slot_4", LauncherAction.WATCH_LATER, new LauncherSlotAvailability(4));
+    public static final EnumSetting<LauncherAction> HOLD_GESTURE_LAUNCHER_SLOT_5 = new EnumSetting<>(
+            "morphe_hold_gesture_launcher_slot_5", LauncherAction.TIMESTAMP_URL, new LauncherSlotAvailability(5));
+
     // PreferenceScreen: Player - Miniplayer
     public static final BooleanSetting DISABLE_RESUMING_MINIPLAYER = new BooleanSetting("revanced_disable_resuming_miniplayer", FALSE, true);
+    public static final BooleanSetting MINIPLAYER_RESTORE_SESSION = new BooleanSetting(
+            "revanced_miniplayer_restore_session", FALSE, true);
     public static final EnumSetting<MiniplayerType> MINIPLAYER_TYPE = new EnumSetting<>("revanced_miniplayer_type",
             IS_21_29_OR_GREATER ? MiniplayerType.MODERN_4 : MiniplayerType.DEFAULT, true);
     public static final BooleanSetting MINIPLAYER_GLASS = new BooleanSetting(
@@ -950,6 +1112,11 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting MINIPLAYER_HORIZONTAL_DRAG = new BooleanSetting("revanced_miniplayer_horizontal_drag", IS_21_39_OR_GREATER ? TRUE : FALSE, true, new MiniplayerPatch.MiniplayerHorizontalDragAvailability());
     public static final BooleanSetting MINIPLAYER_DISABLE_HORIZONTAL_DRAG_PLAYBACK = new BooleanSetting("revanced_miniplayer_disable_horizontal_drag_playback", IS_21_39_OR_GREATER ? TRUE : FALSE, true, new MiniplayerPatch.MiniplayerHorizontalDragPlaybackAvailability());
     public static final BooleanSetting MINIPLAYER_DISABLE_HORIZONTAL_REPOSITION = new BooleanSetting("revanced_miniplayer_disable_horizontal_reposition", FALSE, true, new MiniplayerPatch.MiniplayerHorizontalRepositioningAvailability());
+    public static final BooleanSetting MINIPLAYER_SNAP_TO_SIDES = new BooleanSetting(
+            "revanced_miniplayer_snap_to_sides", FALSE, true, new MiniplayerPatch.MiniplayerSnapToSidesAvailability());
+    public static final BooleanSetting MINIPLAYER_STOP_AUTO_MOVE_ON_SCROLL = new BooleanSetting(
+            "revanced_miniplayer_stop_auto_move_on_scroll", FALSE, true,
+            new MiniplayerPatch.MiniplayerFloatingAvailability());
     public static final BooleanSetting MINIPLAYER_HIDE_OVERLAY_BUTTONS = new BooleanSetting("revanced_miniplayer_hide_overlay_buttons", FALSE, true, new MiniplayerPatch.MiniplayerHideOverlayButtonsAvailability());
     public static final BooleanSetting MINIPLAYER_HIDE_SUBTEXT = new BooleanSetting("revanced_miniplayer_hide_subtext", FALSE, true, new MiniplayerPatch.MiniplayerHideSubtextsAvailability());
     public static final BooleanSetting MINIPLAYER_HIDE_TITLE = new BooleanSetting("revanced_miniplayer_hide_title", FALSE, true, new MiniplayerPatch.MiniplayerMinimalBar2Availability());
@@ -963,7 +1130,8 @@ public class Settings extends SharedYouTubeSettings {
     // PreferenceScreen: Player - Player buttons
     public static final BooleanSetting HIDE_PLAYER_AUTOPLAY_BUTTON = new BooleanSetting("revanced_hide_player_autoplay_button", TRUE, true);
     public static final BooleanSetting HIDE_PLAYER_CAPTIONS_BUTTON = new BooleanSetting("revanced_hide_player_captions_button", FALSE, true);
-    public static final BooleanSetting HIDE_PLAYER_CAST_BUTTON = new BooleanSetting("revanced_hide_player_cast_button", TRUE, true);
+    public static final BooleanSetting HIDE_PLAYER_CAST_BUTTON =
+            new BooleanSetting("revanced_hide_player_cast_button", !PatchStatus.Casting(), true);
     public static final BooleanSetting HIDE_PLAYER_COLLAPSE_BUTTON = new BooleanSetting("revanced_hide_player_collapse_button", FALSE, true);
     public static final BooleanSetting HIDE_PLAYER_FULLSCREEN_BUTTON = new BooleanSetting("revanced_hide_player_fullscreen_button", FALSE, true);
     public static final BooleanSetting HIDE_PLAYER_PREVIOUS_NEXT_BUTTON = new BooleanSetting("revanced_hide_player_previous_next_button", FALSE, true);
@@ -1002,6 +1170,9 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting FEED_LONG_PRESS_MENU = new BooleanSetting("morphe_feed_long_press_menu", FALSE, true);
     public static final BooleanSetting FEED_WATCH_LATER_BUTTON = new BooleanSetting("morphe_feed_watch_later_button", FALSE, true);
     public static final StringSetting FEED_MENU_BUTTON_DESCRIPTION = new StringSetting("morphe_feed_menu_button_description", "", false, false);
+    public static final BooleanSetting MARK_AS_WATCHED_FLYOUT_BUTTON = new BooleanSetting(
+            "morphe_mark_as_watched_flyout_button", FALSE, true,
+            new app.morphe.extension.youtube.patches.MarkAsWatchedFlyoutButton.SwitchAvailability());
 
     // Post image download
     public static final BooleanSetting POST_IMAGE_DOWNLOAD = new BooleanSetting("morphe_post_image_download", TRUE);
@@ -1022,6 +1193,19 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting FULLSCREEN_VIDEO_SCALE_BUTTON = new BooleanSetting("morphe_fullscreen_video_scale_button", FALSE, true);
     public static final BooleanSetting FULLSCREEN_VIDEO_SCALE_BUTTON_FULLSCREEN_ONLY = new BooleanSetting("morphe_fullscreen_video_scale_button_fullscreen_only", FALSE, parent(FULLSCREEN_VIDEO_SCALE_BUTTON));
     public static final EnumSetting<VideoScaleMode> FULLSCREEN_VIDEO_SCALE = new EnumSetting<>("morphe_fullscreen_video_scale", VideoScaleMode.DEFAULT);
+    public static final EnumSetting<CustomScaleTarget> FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET = new EnumSetting<>("morphe_fullscreen_video_scale_custom_target", CustomScaleTarget.PERCENT,
+            FULLSCREEN_VIDEO_SCALE.availability(VideoScaleMode.CUSTOM));
+    private static final Setting.Availability FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY = parentsAll(
+            FULLSCREEN_VIDEO_SCALE.availability(VideoScaleMode.CUSTOM),
+            FULLSCREEN_VIDEO_SCALE_CUSTOM_TARGET.availability(CustomScaleTarget.PERCENT));
+    public static final IntegerSetting FULLSCREEN_VIDEO_SCALE_WIDTH = new IntegerSetting("morphe_fullscreen_video_scale_width", 0,
+            new SliderConfig(0, 100, 1, "%"), FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY);
+    public static final IntegerSetting FULLSCREEN_VIDEO_SCALE_HEIGHT = new IntegerSetting("morphe_fullscreen_video_scale_height", 0,
+            new SliderConfig(0, 100, 1, "%"), FULLSCREEN_VIDEO_SCALE_PERCENT_AVAILABILITY);
+    // Stretch and Zoom fill the window, so they leave nothing to align.
+    public static final EnumSetting<VideoVerticalAlignment> FULLSCREEN_VIDEO_ALIGNMENT = new EnumSetting<>("morphe_fullscreen_video_alignment", VideoVerticalAlignment.CENTER,
+            FULLSCREEN_VIDEO_SCALE.availability(VideoScaleMode.DEFAULT, VideoScaleMode.CUSTOM));
+    public static final BooleanSetting FULLSCREEN_VIDEO_ALIGNMENT_BUTTON = new BooleanSetting("morphe_fullscreen_video_alignment_button", FALSE, true);
 
     public static final BooleanSetting OVERLAY_BUTTON_SPEED_DIALOG = new BooleanSetting("revanced_overlay_button_speed_dialog", FALSE);
     public static final EnumSetting<PlaybackSpeedMenuType> OVERLAY_BUTTON_SPEED_DIALOG_TYPE = new EnumSetting<>("revanced_overlay_button_speed_dialog_type", PlaybackSpeedMenuType.CUSTOM_MODERN, parent(OVERLAY_BUTTON_SPEED_DIALOG));
@@ -1039,6 +1223,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final EnumSetting<IconType> OVERLAY_BUTTONS_ICON_TYPE = new EnumSetting<>("revanced_overlay_buttons_icon_type", IconType.ROUNDED, true);
     public static final EnumSetting<BottomMargin> OVERLAY_BUTTONS_BOTTOM_MARGIN = new EnumSetting<>("revanced_overlay_buttons_margin", BottomMargin.DEFAULT, true, new PlayerControlsPatch.OldPlayerButtonsAvailability());
     public static final BooleanSetting OVERLAY_BUTTONS_WIDER_SPACE = new BooleanSetting("revanced_overlay_buttons_wider_space", FALSE, true);
+    public static final StringSetting OVERLAY_BUTTONS_ORDER = new StringSetting("revanced_overlay_buttons_order", "");
     public static final BooleanSetting OVERLAY_BUTTONS_CHANGE_TOP = new BooleanSetting("revanced_overlay_buttons_change_top", TRUE, true, new PlayerControlsPatch.OldPlayerButtonsAvailability());
 
     public static final StringSetting OVERLAY_BUTTON_WHITELIST_SPONSORBLOCK = new StringSetting("revanced_overlay_button_whitelist_sponsorblock", "", true);
@@ -1088,7 +1273,12 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting ENABLE_SEEKBAR_TAPPING = new BooleanSetting("revanced_enable_seekbar_tapping", TRUE);
     public static final BooleanSetting DISABLE_PRECISE_SEEKING_GESTURE =
             new BooleanSetting("revanced_disable_precise_seeking_gesture", FALSE);
+    public static final BooleanSetting SMOOTH_SEEKBAR = new BooleanSetting("morphe_smooth_seekbar", FALSE);
     public static final BooleanSetting HIDE_SEEKBAR_CHAPTER_LABEL = new BooleanSetting("revanced_hide_seekbar_chapter_label", FALSE, true);
+    public static final BooleanSetting HIDE_CHAPTERS_BUTTON =
+            new BooleanSetting("morphe_hide_chapters_button", FALSE, true);
+    public static final BooleanSetting HIDE_IN_THIS_VIDEO_BUTTON =
+            new BooleanSetting("morphe_hide_in_this_video_button", FALSE, true);
     public static final BooleanSetting HIDE_SEEKBAR = new BooleanSetting("revanced_hide_seekbar", FALSE, true);
     public static final BooleanSetting CUSTOM_SEEKBAR_THUMB =
             new BooleanSetting("morphe_custom_seekbar_thumb", FALSE);
@@ -1148,6 +1338,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SHORTS_AUTOPLAY_BACKGROUND = new BooleanSetting("revanced_shorts_autoplay_background", TRUE);
     public static final EnumSetting<ShortsPlayerType> SHORTS_PLAYER_TYPE = new EnumSetting<>("revanced_shorts_player_type", ShortsPlayerType.SHORTS_PLAYER);
     public static final BooleanSetting SKIP_LIVE_SHORTS = new BooleanSetting("morphe_skip_live_shorts", FALSE);
+    public static final BooleanSetting ENABLE_SHORTS_INCOGNITO_SCROLLING =
+            new BooleanSetting("morphe_enable_shorts_incognito_scrolling", FALSE, true);
     public static final BooleanSetting HIDE_SHORTS_DIMMING =
             new BooleanSetting("revanced_hide_shorts_dimming", FALSE);
     public static final IntegerSetting SHORTS_OVERLAY_OPACITY =
@@ -1200,6 +1392,10 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_SHORTS_REMIX_BUTTON = new BooleanSetting("revanced_hide_shorts_remix_button", FALSE);
     public static final BooleanSetting HIDE_SHORTS_SHARE_BUTTON = new BooleanSetting("revanced_hide_shorts_share_button", FALSE);
     public static final BooleanSetting HIDE_SHORTS_SOUND_BUTTON = new BooleanSetting("revanced_hide_shorts_sound_button", FALSE);
+    public static final BooleanSetting SHORTS_CLEAR_SCREEN_BUTTON = new BooleanSetting("revanced_shorts_clear_screen_button", FALSE, true);
+    public static final BooleanSetting SHORTS_DOWNLOAD_BUTTON = new BooleanSetting("revanced_shorts_download_button", FALSE, true);
+    public static final BooleanSetting SHORTS_DESCRIPTION_BUTTON = new BooleanSetting("revanced_shorts_description_button", FALSE, true);
+    public static final BooleanSetting SHORTS_QUALITY_BUTTON = new BooleanSetting("revanced_shorts_quality_button", FALSE, true);
 
     // PreferenceScreen: Shorts - Shorts player components - Menu items
     public static final BooleanSetting HIDE_SHORTS_MENU_REPORT = new BooleanSetting("revanced_hide_shorts_menu_report", FALSE);
@@ -1230,6 +1426,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting RELOAD_VIDEO = new BooleanSetting("morphe_reload_video", FALSE);
     public static final BooleanSetting VIDEO_DELAY_OVERLAY_BUTTON = new BooleanSetting("morphe_video_delay_button_overlay", FALSE);
     public static final BooleanSetting VIDEO_DELAY_FLYOUT_BUTTON = new BooleanSetting("morphe_video_delay_button_flyout", FALSE);
+    public static final BooleanSetting VIDEO_EFFECT_FLYOUT_BUTTON = new BooleanSetting("morphe_video_effect_button_flyout", TRUE);
 
     // Playlists
     public static final BooleanSetting PLAYLIST_WIDE_DRAG_HANDLES =
@@ -1238,6 +1435,8 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_playlist_hide_removal_snackbar", FALSE);
     public static final BooleanSetting PLAYLIST_LONG_PRESS_DRAG =
             new BooleanSetting("morphe_playlist_long_press_drag", FALSE);
+    public static final BooleanSetting RESTORE_OLD_PLAYLIST_BUTTON =
+            new BooleanSetting("morphe_restore_old_playlist_button", FALSE, true);
 
     public static final BooleanSetting SAVE_TO_WATCH_LATER_BUTTON = new BooleanSetting("morphe_save_to_watch_later_button", FALSE);
     public static final BooleanSetting SWAP_SAVE_AND_QUEUE_ACTIONS = new BooleanSetting("morphe_swap_save_and_queue_actions", TRUE, true, parent(SAVE_TO_WATCH_LATER_BUTTON));
@@ -1289,8 +1488,15 @@ public class Settings extends SharedYouTubeSettings {
     public static final EnumSetting<SwipeZoneAction> SWIPE_BOTTOM_ZONE = new EnumSetting<>(
             "revanced_swipe_bottom_zone", SwipeZoneAction.SPEED, true);
 
+    /** Assigns brightness, volume, speed, seek, or no action to the top edge of a Short. */
+    public static final EnumSetting<SwipeZoneAction> SWIPE_SHORTS_TOP_ZONE = new EnumSetting<>(
+            "revanced_swipe_shorts_top_zone", SwipeZoneAction.OFF, true);
+    /** Assigns brightness, volume, speed, seek, or no action to the bottom edge of a Short. */
+    public static final EnumSetting<SwipeZoneAction> SWIPE_SHORTS_BOTTOM_ZONE = new EnumSetting<>(
+            "revanced_swipe_shorts_bottom_zone", SwipeZoneAction.OFF, true);
+
     public static final BooleanSetting SWIPE_PORTRAIT = new BooleanSetting("revanced_swipe_portrait", FALSE, true,
-            new AnySwipeZoneAvailability());
+            new PlayerSwipeZonesAvailability());
 
     public static final LongSetting SWIPE_DELAY = new LongSetting("revanced_swipe_delay", 50L,
             true, new SliderConfig(0, 1_000, 10, "ms"), new AnySwipeZoneAvailability());
@@ -1304,7 +1510,7 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SWIPE_SAVE_AND_RESTORE_BRIGHTNESS = new BooleanSetting("revanced_swipe_save_and_restore_brightness", TRUE, true,
             new SwipeActionAvailability(SwipeZoneAction.BRIGHTNESS));
     public static final BooleanSetting SWIPE_LOCK_MODE = new BooleanSetting("revanced_swipe_gestures_lock_mode", FALSE, true,
-            new AnySwipeZoneAvailability());
+            new PlayerSwipeZonesAvailability());
     public static final IntegerSetting SWIPE_MAGNITUDE_THRESHOLD = new IntegerSetting("revanced_swipe_threshold", 30,
             true, new SliderConfig(0, 100, 1, "px"),
             new AnySwipeZoneAvailability());
@@ -1340,7 +1546,10 @@ public class Settings extends SharedYouTubeSettings {
             new SideSwipeZonesAvailability());
     public static final IntegerSetting SWIPE_HORIZONTAL_ZONE = new IntegerSetting("revanced_swipe_horizontal_zone", 20,
             true, new SliderConfig(0, 50, 1, "%"),
-            new HorizontalSwipeZonesAvailability());
+            new PlayerHorizontalSwipeZonesAvailability());
+    public static final IntegerSetting SWIPE_SHORTS_HORIZONTAL_ZONE = new IntegerSetting("revanced_swipe_shorts_horizontal_zone", 20,
+            true, new SliderConfig(0, 50, 1, "%"),
+            new ShortsHorizontalSwipeZonesAvailability());
     public static final IntegerSetting SWIPE_OVERLAY_TEXT_SIZE = new IntegerSetting("revanced_swipe_text_overlay_size", 14,
             true, new SliderConfig(1, 30, 1, "sp"),
             new AnySwipeZoneAvailability());
@@ -1384,6 +1593,7 @@ public class Settings extends SharedYouTubeSettings {
 
     // PreferenceScreen: Video - Playback speed
     public static final FloatSetting DEFAULT_PLAYBACK_SPEED = new FloatSetting("revanced_default_playback_speed", -2.0f);
+    public static final BooleanSetting KEEP_PLAYBACK_SPEED_ON_LIVE_STREAMS = new BooleanSetting("revanced_keep_playback_speed_on_live_streams", FALSE);
     public static final FloatSetting DEFAULT_PLAYBACK_AUDIO_PITCH = new FloatSetting("revanced_default_playback_audio_pitch", -2.0f);
     public static final BooleanSetting REMEMBER_PLAYBACK_SPEED_LAST_SELECTED = new BooleanSetting("revanced_remember_playback_speed_last_selected", TRUE);
     public static final BooleanSetting REMEMBER_PLAYBACK_SPEED_LAST_SELECTED_TOAST = new BooleanSetting("revanced_remember_playback_speed_last_selected_toast", TRUE, parent(REMEMBER_PLAYBACK_SPEED_LAST_SELECTED));
@@ -1410,7 +1620,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final StringSetting REMEMBER_LIVESTREAM_POSITION_TIMES = new StringSetting("morphe_remember_livestream_position_times", "", false, false);
     public static final BooleanSetting RESTORE_CAST_PLAY_QUEUE =
             new BooleanSetting("morphe_restore_cast_play_queue", FALSE);
-    public static final IntegerSetting VIDEO_DELAY = new IntegerSetting("morphe_video_delay", 0, new SliderConfig(0, 5000, 25, "ms"));
+    public static final IntegerSetting VIDEO_DELAY =
+            new IntegerSetting("morphe_video_delay", 0, new SliderConfig(-5000, 5000, 25, "ms"));
     public static final BooleanSetting VIDEO_DELAY_BLUETOOTH_ONLY = new BooleanSetting("morphe_video_delay_bluetooth_only", TRUE);
     public static final BooleanSetting ADVANCED_VIDEO_QUALITY_MENU = new BooleanSetting("revanced_advanced_video_quality_menu", TRUE, true);
     public static final BooleanSetting ADVANCED_VIDEO_QUALITY_MENU_TYPE = new BooleanSetting("revanced_advanced_video_quality_menu_type", TRUE, true, parent(ADVANCED_VIDEO_QUALITY_MENU));
@@ -1454,6 +1665,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting RYD_TOAST_ON_CONNECTION_ERROR = new BooleanSetting("ryd_toast_on_connection_error", TRUE, parent(RYD_ENABLED));
     public static final BooleanSetting RYD_FEED_LIKE_COUNT = new BooleanSetting("morphe_ryd_feed_like_count", FALSE, true, parent(RYD_ENABLED));
     public static final BooleanSetting RYD_FEED_LIKE_RATIO = new BooleanSetting("morphe_ryd_feed_like_ratio", FALSE, true, parent(RYD_ENABLED));
+    public static final EnumSetting<FeedCountsPosition> RYD_FEED_COUNTS_POSITION = new EnumSetting<>(
+            "morphe_ryd_feed_counts_position", FeedCountsPosition.ABOVE_DURATION, true, parent(RYD_ENABLED));
 
 
     // PreferenceScreen: Voice Over Translation - Yandex
@@ -1486,6 +1699,10 @@ public class Settings extends SharedYouTubeSettings {
     public static final StringSetting GOOGLE_VOT_TRANSLATION_SERVICE = new StringSetting("morphe_vot_translation_service", "google", parent(GOOGLE_VOT_ENABLED));
     public static final StringSetting GOOGLE_VOT_OPENROUTER_API_KEY = new StringSetting("morphe_vot_openrouter_api_key", "", new GoogleVoiceOverTranslationPatch.OpenRouterServiceAvailability());
     public static final StringSetting GOOGLE_VOT_OPENROUTER_MODEL = new StringSetting("morphe_vot_openrouter_model", "mistralai/mistral-nemo", new GoogleVoiceOverTranslationPatch.OpenRouterServiceAvailability());
+    public static final StringSetting GOOGLE_VOT_CUSTOM_BASE_URL = new StringSetting("morphe_vot_custom_base_url", "", new GoogleVoiceOverTranslationPatch.CustomServiceAvailability());
+    public static final StringSetting GOOGLE_VOT_CUSTOM_API_KEY = new StringSetting("morphe_vot_custom_api_key", "", new GoogleVoiceOverTranslationPatch.CustomServiceAvailability());
+    public static final StringSetting GOOGLE_VOT_CUSTOM_MODEL = new StringSetting("morphe_vot_custom_model", "", new GoogleVoiceOverTranslationPatch.CustomServiceAvailability());
+    public static final BooleanSetting CAPTION_CUSTOM_PROVIDER = new BooleanSetting("morphe_caption_custom_provider", FALSE);
     public static final StringSetting GOOGLE_VOT_MYMEMORY_EMAIL = new StringSetting("morphe_vot_mymemory_email", "", new GoogleVoiceOverTranslationPatch.MyMemoryServiceAvailability());
     public static final BooleanSetting GOOGLE_VOT_USE_NATIVE_TTS = new BooleanSetting("morphe_vot_use_native_tts", FALSE, parent(GOOGLE_VOT_ENABLED));
     public static final BooleanSetting GOOGLE_VOT_SHOW_HTTP_ERROR_DIALOG = new BooleanSetting("morphe_vot_show_http_error_dialog", TRUE);
@@ -1569,6 +1786,28 @@ public class Settings extends SharedYouTubeSettings {
     private static final FloatSetting DEPRECATED_SB_CATEGORY_PREVIEW_OPACITY = new FloatSetting("sb_preview_opacity", 0.8f, false, false);
     private static final FloatSetting DEPRECATED_SB_CATEGORY_FILLER_OPACITY = new FloatSetting("sb_filler_opacity", 0.8f, false, false);
     private static final FloatSetting DEPRECATED_SB_CATEGORY_MUSIC_OFFTOPIC_OPACITY = new FloatSetting("sb_music_offtopic_opacity", 0.8f, false, false);
+
+    /**
+     * Whether the 'Visit the Community' section of the comments was hidden in every place a video is
+     * watched from. It followed the community posts of the Home feed and related videos, except when the
+     * Subscriptions tab was selected. Only a user who hid the posts in both is migrated, as the
+     * Home switch is on by default and a default is not told apart from a choice.
+     */
+    static boolean wasVisitTheCommunityHiddenEverywhere(boolean hiddenInHomeAndRelated, boolean hiddenInSubscriptions) {
+        return hiddenInHomeAndRelated && hiddenInSubscriptions;
+    }
+
+    static void migrateCommentsVisitTheCommunity() {
+        if (COMMENTS_VISIT_THE_COMMUNITY_MIGRATED.get()) {
+            return;
+        }
+
+        if (wasVisitTheCommunityHiddenEverywhere(
+                HIDE_COMMUNITY_POSTS_HOME_RELATED_VIDEOS.get(), HIDE_COMMUNITY_POSTS_SUBSCRIPTIONS.get())) {
+            HIDE_COMMENTS_VISIT_THE_COMMUNITY_SECTION.save(TRUE);
+        }
+        COMMENTS_VISIT_THE_COMMUNITY_MIGRATED.save(TRUE);
+    }
 
     /**
      * Converts the former independent gesture switches to the four edge actions once.
@@ -1704,6 +1943,9 @@ public class Settings extends SharedYouTubeSettings {
         SeekBarPreference.register(new SeekBarPreference.SeekBarConfig(ENHANCED_AMBIENT_MODE_SMOOTHING,
                 0, 30, 1, "s", 10));
         SeekBarPreference.register(new SeekBarPreference.SeekBarConfig(CAPTION_SCALE, 30, 150, 5, "%"));
+        SeekBarPreference.register(new SeekBarPreference.SeekBarConfig(CAPTION_TIMING_OFFSET,
+                CaptionTimingPolicy.MIN_OFFSET_MS, CaptionTimingPolicy.MAX_OFFSET_MS,
+                CaptionTimingPolicy.OFFSET_STEP_MS, "ms"));
         SeekBarPreference.register(new SeekBarPreference.SeekBarConfig(LIVE_CHAT_TRANSLATE_MAX_LENGTH,
                 20, LIVE_CHAT_TRANSLATE_MAX_LENGTH_NO_LIMIT, 20, "", 1,
                 StringRef.sfc("morphe_live_chat_translate_max_length_no_limit")));
@@ -1823,6 +2065,9 @@ public class Settings extends SharedYouTubeSettings {
             }
             AUTO_CAPTIONS_STYLE_MIGRATED.save(TRUE);
         }
+
+        // The section got its own switch, which keeps it hidden for a user who hid it with the community posts.
+        migrateCommentsVisitTheCommunity();
 
         // Migrate old open Shorts in regular player to new Shorts player type.
         final String oldOpenShortsInRegularPlayerKey = "revanced_open_shorts_in_regular_player";

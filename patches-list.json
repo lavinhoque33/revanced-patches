@@ -1,5 +1,5 @@
 {
-  "version": "v1.60.0",
+  "version": "v1.70.0",
   "patches": [
     {
       "name": "Add to queue",
@@ -23,8 +23,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -42,8 +43,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -54,7 +56,7 @@
     },
     {
       "name": "Ambient mode control",
-      "description": "Adds Enhanced Ambient mode and controls for stock Ambient mode, including power saving and fullscreen.",
+      "description": "Adds Enhanced Ambient mode, ambient colors for Home, Subscriptions and channel pages, and controls for stock Ambient mode, including power saving and fullscreen.",
       "use": true,
       "dependencies": [
         "ResourcePatch",
@@ -62,12 +64,15 @@
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
         "BytecodePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -86,8 +91,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -116,8 +122,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -136,8 +143,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -155,8 +163,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -174,8 +183,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -194,8 +204,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -212,8 +223,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -232,8 +244,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -252,12 +265,61 @@
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
+        "BytecodePatch",
         "BytecodePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
+          "21.13.164",
+          "20.05.46"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Casting",
+      "description": "Adds an option to cast without ads to Google Cast devices and stream to Sonos or other UPnP speakers.",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "ResourcePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.apps.youtube.music": [
+          "9.50.51",
+          "9.45.51",
+          "9.40.51",
+          "9.15.51",
+          "8.30.54",
+          "8.28.54",
+          "8.12.54"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Casting",
+      "description": "Adds options to keep the Cast session connected when selecting a different video or, on YouTube 21.28 and newer, when closing the player. Casting without ads requires YouTube 21.23 or newer.",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.49.128",
+          "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -271,8 +333,9 @@
       "dependencies": [],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -294,8 +357,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -322,8 +386,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -341,8 +406,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -361,8 +427,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -379,8 +446,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -399,8 +467,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -441,8 +510,52 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
+          "21.13.164",
+          "20.05.46"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Classic channel header",
+      "description": "Adds an option to show subscribers and videos below the channel handle, with a smaller, bold channel name.",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.49.128"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Continue watching on startup",
+      "description": "Adds an option to reopen the last watched video, paused, in the miniplayer when the app starts.",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.49.128",
+          "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -462,8 +575,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -479,8 +593,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -498,8 +613,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -523,6 +639,10 @@
           "default": "original",
           "values": {
             "Stock": "original",
+            "Classic": "classic",
+            "Fur": "fur",
+            "Retro TV": "retro_tv",
+            "Watercolor": "watercolor",
             "AFN Blue": "afn_blue",
             "AFN Red": "afn_red",
             "MMT": "mmt",
@@ -798,8 +918,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1028,8 +1149,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1063,8 +1185,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1088,8 +1211,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1107,8 +1231,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1127,8 +1252,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1147,8 +1273,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1165,8 +1292,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1185,8 +1313,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1204,8 +1333,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1222,8 +1352,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1250,8 +1381,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1274,8 +1406,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1292,8 +1425,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1309,8 +1443,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1320,7 +1455,7 @@
     {
       "name": "Disable music video in album",
       "description": "Adds option to redirect music videos from albums for non-premium users.",
-      "use": false,
+      "use": true,
       "dependencies": [
         "ResourcePatch",
         "ResourcePatch",
@@ -1329,8 +1464,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1349,8 +1485,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1367,8 +1504,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1386,8 +1524,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1405,8 +1544,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1423,8 +1563,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1443,8 +1584,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1466,8 +1608,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1491,12 +1634,34 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
           "8.12.54"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Enable Shorts scrolling in incognito",
+      "description": "Adds an option to scroll through Shorts while in incognito mode.",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.49.128",
+          "21.45.90",
+          "21.39.525",
+          "21.13.164",
+          "20.05.46"
         ]
       },
       "options": []
@@ -1516,8 +1681,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1535,8 +1701,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1556,8 +1723,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1573,8 +1741,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1592,8 +1761,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1610,8 +1780,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1630,8 +1801,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1654,8 +1826,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1675,8 +1848,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1696,8 +1870,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1722,8 +1897,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1734,18 +1910,20 @@
     },
     {
       "name": "Force animations",
-      "description": "Adds an option to always turn on or off the app animations that YouTube can turn off, such as the player transitions.",
+      "description": "Adds an option to always turn on or off the app animations that YouTube can turn off, such as the player transitions, and to animate the floating menus.",
       "use": true,
       "dependencies": [
         "BytecodePatch",
+        "ResourcePatch",
         "ResourcePatch",
         "ResourcePatch",
         "ResourcePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1763,8 +1941,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1785,8 +1964,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1803,8 +1983,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1820,12 +2001,15 @@
       "dependencies": [
         "BytecodePatch",
         "ResourcePatch",
-        "ResourcePatch"
+        "ResourcePatch",
+        "BytecodePatch",
+        "BytecodePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1850,8 +2034,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1870,8 +2055,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1890,8 +2076,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1909,8 +2096,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1929,8 +2117,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -1952,8 +2141,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -1971,12 +2161,33 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
           "8.12.54"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Glass thumbnail badges",
+      "description": "Adds an option to draw the badges on the thumbnails of feed videos as frosted glass.",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.49.128",
+          "21.45.90",
+          "21.39.525",
+          "21.13.164",
+          "20.05.46"
         ]
       },
       "options": []
@@ -1991,8 +2202,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2078,8 +2290,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2165,8 +2378,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2182,8 +2396,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2200,8 +2415,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2224,8 +2440,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2250,8 +2467,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2276,8 +2494,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2304,8 +2523,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2330,8 +2550,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2351,12 +2572,16 @@
         "ResourcePatch",
         "BytecodePatch",
         "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "ResourcePatch",
         "ResourcePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2373,8 +2598,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2393,8 +2619,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2418,8 +2645,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2436,8 +2664,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2459,8 +2688,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2484,8 +2714,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2502,8 +2733,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2522,8 +2754,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2588,8 +2821,35 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
+          "21.13.164",
+          "20.05.46"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Hold gesture",
+      "description": "Adds options to change the playback speed, to keep it and to run actions by dragging after tapping and holding the video player.",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.49.128",
+          "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2611,8 +2871,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2631,12 +2892,14 @@
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
+        "BytecodePatch",
         "BytecodePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2645,7 +2908,7 @@
     },
     {
       "name": "Jam queue sharing",
-      "description": "Shares the host queue and playback controls through an authenticated Jam bridge. Root installation is not supported.",
+      "description": "Shares the host queue and playback controls through an authenticated Jam bridge. Mounted Music requires RVX Runtime and the official Jam Layer app.",
       "use": true,
       "dependencies": [
         "BytecodePatch",
@@ -2658,8 +2921,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2677,8 +2941,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2697,8 +2962,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2717,8 +2983,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2739,8 +3006,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2765,8 +3033,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2784,8 +3053,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2805,8 +3075,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2826,8 +3097,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2844,8 +3116,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2871,8 +3144,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2889,8 +3163,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2917,8 +3192,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -2939,8 +3215,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2957,8 +3234,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2979,8 +3257,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -2999,8 +3278,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3019,8 +3299,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3037,8 +3318,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3062,8 +3344,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3105,8 +3388,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3126,8 +3410,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3146,7 +3431,7 @@
     },
     {
       "name": "Playlist improvements",
-      "description": "Adds options to widen playlist drag handles, reorder videos by long press, and hide removal confirmations.",
+      "description": "Adds options to widen playlist drag handles, reorder videos by long press, hide removal confirmations, and restore the old button that opens the playlist below the player.",
       "use": true,
       "dependencies": [
         "BytecodePatch",
@@ -3158,8 +3443,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3178,8 +3464,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3200,8 +3487,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3221,8 +3509,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3241,8 +3530,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3260,8 +3550,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3279,8 +3570,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3297,8 +3589,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3320,8 +3613,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3338,8 +3632,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3358,8 +3653,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3373,12 +3669,14 @@
       "dependencies": [
         "BytecodePatch",
         "ResourcePatch",
-        "ResourcePatch"
+        "ResourcePatch",
+        "BytecodePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3394,8 +3692,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3421,8 +3720,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3439,8 +3739,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3462,12 +3763,14 @@
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
+        "BytecodePatch",
         "BytecodePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3485,8 +3788,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3505,8 +3809,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3523,8 +3828,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3542,8 +3848,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3565,8 +3872,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3585,8 +3893,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3605,13 +3914,15 @@
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
+        "BytecodePatch",
         "ResourcePatch",
         "ResourcePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3631,12 +3942,14 @@
         "ResourcePatch",
         "ResourcePatch",
         "BytecodePatch",
+        "BytecodePatch",
         "BytecodePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3654,8 +3967,49 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
+          "21.13.164",
+          "20.05.46"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Settings assistant",
+      "description": "Adds optional on-device AI to settings search using Gemini Nano or a downloadable model.",
+      "use": false,
+      "dependencies": [
+        "ResourcePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.apps.youtube.music": [
+          "9.50.51",
+          "9.45.51",
+          "9.40.51",
+          "9.15.51",
+          "8.30.54",
+          "8.28.54",
+          "8.12.54"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Settings assistant",
+      "description": "Adds optional on-device AI to settings search using Gemini Nano or a downloadable model.",
+      "use": false,
+      "dependencies": [
+        "ResourcePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.49.128",
+          "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3678,8 +4032,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3696,8 +4051,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3749,8 +4105,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3769,8 +4126,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3779,15 +4137,16 @@
     },
     {
       "name": "Settings sections",
-      "description": "Organizes RVX settings into sections, with dedicated screens and a search bar. Exclude to keep the classic layout.",
+      "description": "Organizes RVX settings into sections with dedicated screens. Exclude to keep the classic layout.",
       "use": true,
       "dependencies": [
         "ResourcePatch"
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3798,15 +4157,16 @@
     },
     {
       "name": "Settings sections",
-      "description": "Organizes RVX settings into sections, with dedicated screens and a search bar. Exclude to keep the classic layout.",
+      "description": "Organizes RVX settings into sections with dedicated screens. Exclude to keep the classic layout.",
       "use": true,
       "dependencies": [
         "ResourcePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3823,8 +4183,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3841,6 +4202,8 @@
         "ResourcePatch",
         "BytecodePatch",
         "ResourcePatch",
+        "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
@@ -3862,8 +4225,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3880,8 +4244,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3900,8 +4265,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3918,8 +4284,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3939,8 +4306,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3960,8 +4328,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -3980,8 +4349,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -3998,8 +4368,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4019,8 +4390,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4048,8 +4420,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4070,8 +4443,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4089,8 +4463,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4145,8 +4520,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4172,8 +4548,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4190,8 +4567,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4206,15 +4584,18 @@
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
+        "BytecodePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "ResourcePatch",
         "BytecodePatch",
         "ResourcePatch"
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4230,8 +4611,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4290,8 +4672,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4374,8 +4757,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51"
         ]
       },
@@ -4396,8 +4780,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4417,8 +4802,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4440,8 +4826,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4457,8 +4844,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4502,8 +4890,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4552,8 +4941,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4573,8 +4963,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4595,8 +4986,57 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
+          "21.13.164",
+          "20.05.46"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Video effects",
+      "description": "Adds an option to change the colors of videos or add visual effects, such as black and white. This patch works with YouTube Music 9.15 and newer.",
+      "use": true,
+      "dependencies": [
+        "ResourcePatch",
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "BytecodePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.apps.youtube.music": [
+          "9.50.51",
+          "9.45.51",
+          "9.40.51",
+          "9.15.51",
+          "8.30.54",
+          "8.28.54",
+          "8.12.54"
+        ]
+      },
+      "options": []
+    },
+    {
+      "name": "Video effects",
+      "description": "Adds an option to change the colors of videos or add visual effects, such as black and white. This patch works with YouTube 20.51 and newer.",
+      "use": true,
+      "dependencies": [
+        "ResourcePatch",
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "BytecodePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.49.128",
+          "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4619,8 +5059,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4658,8 +5099,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4675,8 +5117,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4692,8 +5135,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4754,8 +5198,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]
@@ -4772,8 +5217,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.apps.youtube.music": [
-          "9.40.51",
+          "9.50.51",
           "9.45.51",
+          "9.40.51",
           "9.15.51",
           "8.30.54",
           "8.28.54",
@@ -4796,8 +5242,9 @@
       ],
       "compatiblePackages": {
         "com.google.android.youtube": [
-          "21.39.525",
+          "21.49.128",
           "21.45.90",
+          "21.39.525",
           "21.13.164",
           "20.05.46"
         ]

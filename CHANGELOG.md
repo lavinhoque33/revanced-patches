@@ -1,3 +1,554 @@
+## Unreleased
+
+### Translations
+
+* **YouTube and YouTube Music – Translations:** Added 139 YouTube and 115 YouTube Music Turkish strings
+  covering the settings assistant, on-device AI search, RVX Runtime, casting, glass navigation bars, the
+  voice-over connection test and settings search tips, and refreshed five strings whose English source or
+  quoting style changed. Translation by BlackDamage-Plugin.
+
+## [1.70.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.2...v1.70.0) (2026-12-16)
+
+### Features
+
+* **YouTube and YouTube Music – Settings assistant:** Optionally find settings by describing what you want
+  to do. Search runs on your device. Download a model only if you choose to. Regular search works without
+  a model (#190).
+* **YouTube – Casting:** Keep your TV connected when changing videos and, on YouTube 21.28 and later,
+  when closing the player. On 21.23 and later, choose an ad-free route in the Cast menu and set its
+  video quality and codecs (#140).
+* **YouTube Music – Casting:** Stream phone audio to Cast, Sonos and other UPnP speakers on the same Wi-Fi
+  network. The speaker picker also lets you open the usual Google Cast dialog (#140).
+* **YouTube and YouTube Music – Settings search:** Search from any RVX settings page. Matches on the current
+  page come first. Select a result to scroll to and highlight it, opening another page only when needed.
+* **YouTube – Glass wide search bar:** Opt in to a translucent search bar that lets the header color show
+  through in light and dark themes (#178).
+* **YouTube – Glass thumbnail badges:** On Android 12 and later, opt in to frosted glass for the duration,
+  view count, like count, Watch later and queue badges on feed thumbnails, including during inline playback
+  on devices that support window blur (#140).
+* **YouTube – Classic channel header:** On YouTube 21.49 and later, opt in to a smaller, bold channel name
+  and labelled subscriber and video counts on a separate line below the handle (#184).
+* **YouTube Music – Disable music video in album:** Available in standard builds on compatible versions.
+  It is off for new installs and keeps existing choices. Look in RVX settings under **Player**
+  (**Miscellaneous** in the classic layout). Restart Music after changing it (#189).
+  YouTube's **Hide accessibility controls dialog** stays build-time opt-in on 20.45 and earlier:
+  it removes the prompt when patching and can't restore it in the app.
+
+### Bug Fixes
+
+* **YouTube and YouTube Music – Casting:** Verify Cast receivers before sharing media links and avoid duplicate
+  receivers when Google Play services and GmsCore are both installed. The standard Google Cast route in
+  GmsCore builds needs a provider with Cast controller support.
+* **YouTube – Wide search bar:** The You tab keeps your account name, View channel, account switcher and
+  Settings button when you turn on wide search, with or without glass.
+* **YouTube – Feed video actions:** The Watch later button no longer appears on posts with multiple images.
+* **YouTube – Ghost mode and player icons:** Ghost mode uses a native-style outlined ghost when off and a
+  filled ghost when on. Video delay, queue, and reload match the top player controls in Automatic icon style,
+  and the Video delay icon no longer looks oversized (#188).
+* **YouTube – Force system font:** Playlist titles opened from You, You tab headings, channel and community
+  names, and emphasized text in Shorts descriptions stay bold without making the surrounding text bold (#181).
+
+## [1.69.2](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.1...v1.69.2) (2026-12-15)
+
+### Bug Fixes
+
+* **YouTube – Smooth seekbar:** After you drag the Shorts seekbar, it now stays where you released it until
+  the Short plays from there. It no longer creeps ahead and jumps back (#172).
+* **YouTube – Action buttons:** **Hide Hype** and **Hide Thanks** now also remove those options from the
+  action bar's ⋮ menu. If you hide every option in that menu, the ⋮ button is hidden too, instead of
+  opening an empty menu (#176).
+* **YouTube – Force system font:** Titles, channel and playlist names, and headers such as Comments stay
+  bold when the system font replaces YouTube's Marquee font, on YouTube 21.45 and later (#181).
+* **YouTube – Subscriptions:** **Hide community posts in Subscriptions feed** now also hides the
+  Communities shelf, including its header and the "Create a post" card (#186).
+* **YouTube – Voice Over Translation:** When you pause and resume a video, the voice-over now continues the
+  sentence where it stopped instead of repeating it from the start, so it no longer falls behind. Sentences
+  whose time has passed are skipped, and seeking restarts speech at the new position. Edge voices work again;
+  they failed to connect before (#152).
+* **YouTube – Captions:** Stable and bilingual captions generated or translated by RVX no longer start a
+  caption or line with a period. One- or two-word fragments join the next or previous caption when both fit
+  on two lines, and a caption stays on screen until the next one when the gap is up to 2 seconds. Words are
+  no longer split across lines. Uploaded captions you watch untranslated keep their original text and
+  timing (#163).
+
+## [1.69.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.0...v1.69.1) (2026-12-14)
+
+### Bug Fixes
+
+* **Morphe Manager and UP Manager:** Fix the v1.69.0 bundle import failure (#185). Refresh the repository
+  source or replace your local file with `patches-1.69.1.mpp`. Apps already patched with the desktop CLI
+  do not need to be reinstalled for the import fix.
+
+* **Music – Android 13 and earlier:** Fix a background crash while syncing downloaded playlists.
+  The same fix covers offline queues and Android Auto playlists. Thanks to BlackDamage-Plugin (#183).
+* **Music – Older Android versions:** Fix crashes when showing playlist errors, displaying romanized
+  lyrics or checking whether crossfade can advance to the next song.
+* **YouTube – Downloads:** Fix crashes on older Android versions when opening the offline library,
+  checking VP9 support, merging tracks, saving voice-over tags or handling subtitle and file errors.
+
+### Translations
+
+* **YouTube and Music:** Updated Russian and Ukrainian translations by bashinsky and MANCrimSon (#173).
+* **YouTube:** Updated Japanese translations from Crowdin via riolove1 (#174).
+
+## [1.69.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.68.0...v1.69.0) (2026-12-13)
+
+### Features
+
+* **Root – RVX Runtime 1.1.0:** One optional companion serves both YouTube and Music. If you mount apps
+  with a Manager, [download the signed ZIP][runtime-110], flash it once in Magisk or KernelSU and reboot.
+  Skip this if your root module already includes Runtime. Non-root installs do not need it.
+  Check **RVX → Miscellaneous → RVX Runtime**. [Setup and verification][runtime-guide-110].
+* **YouTube – Ghost mode:** Share a link to Ghost mode from other apps on root with RVX Runtime 1.1.
+  You can also ask how to open external video links before playback.
+* **Music – Discord Rich Presence:** RVX Runtime 1.1 can connect to the installed Discord app when
+  mounted Music cannot find its presence service.
+* **Root:** RVX Runtime 1.1 supports the selected Music button target and the optional local PoToken
+  provider. Update notices and WebView setup can open the intended apps even when Android hides them.
+* **Music – Jam:** Pair the official Jam Layer app through RVX Runtime on root. The approval dialog names
+  the runtime. Non-root installations still pair directly with Jam Layer.
+* **YouTube – Video delay:** Allow a trusted automation app to adjust video delay on root, even when YouTube
+  is closed. Access is off by default and can be revoked in RVX Runtime settings.
+
+### Bug Fixes
+
+* **Music – Stream downloads:** If a playlist download fails on a song, downloading that song separately
+  now gives the playlist its checkmark once every available song is ready offline. No need to tap **Resume**.
+* **YouTube – Player:** Changing a video effect keeps the current Short in the Shorts player. The
+  **YouTube (legacy)** playback speed menu shows a selectable list instead of an empty sheet on
+  newer versions. ([#176](https://github.com/lavinhoque33/revanced-patches/issues/176))
+* **YouTube – Feed:** **Hide movies shelves** also checks where the shelf heading links, so it can
+  recognize movie recommendations without hiding the Movies & TV page.
+  ([#179](https://github.com/lavinhoque33/revanced-patches/issues/179))
+* **YouTube – Force system font:** Use the device font from the first title frame and for YouTube
+  Marquee headings, including channels, playlists and comments.
+  ([#181](https://github.com/lavinhoque33/revanced-patches/issues/181))
+* **YouTube – Shorts:** Wait for playback before advancing the smooth seekbar.
+  ([#172](https://github.com/lavinhoque33/revanced-patches/issues/172))
+* **YouTube – Shorts:** Keep Download and playback speed actions out of the three-dot menu on comments.
+  ([#182](https://github.com/lavinhoque33/revanced-patches/issues/182))
+* **YouTube Music – Navigation:** **About replace button** is now informational. Use **Change start page**
+  to choose where Music opens. ([#180](https://github.com/lavinhoque33/revanced-patches/issues/180))
+
+[runtime-110]: https://raw.githubusercontent.com/lavinhoque33/revanced-patches/runtime/rvx-runtime-1.1.0.zip
+[runtime-guide-110]: https://github.com/lavinhoque33/revanced-patches/tree/runtime#install
+
+## [1.68.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.67.0...v1.68.0) (2026-12-13)
+
+### Features
+
+* **Recommended app versions:** YouTube 21.49.128 (Android 10+) and YouTube Music 9.50.51
+  (ARM64, Android 9+). Previous targets remain supported. Use Music 9.40.51 on 32-bit ARM devices.
+  On Music 9.50.51, you can still change the seekbar position, but the thick seekbar is unavailable.
+* **YouTube – Custom branding:** On 21.49.128, choose Fur, Watercolor, Classic or Retro TV under
+  **App icon** when patching. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+
+### Bug Fixes
+
+* **YouTube Music – Android Auto:** Give the first online request more time when Music is still signing in.
+  Downloaded playlists remain available without waiting for a server response.
+* **YouTube Music – Lyrics:** Fix lookups on devices that use non-Latin digits. Pause lyrics updates while
+  the app is in the background. Tapping the lyrics strip now opens lyrics even when the Lyrics button
+  has scrolled out of view. Keep **Translate only** and **Romanize only** selected across songs with
+  nothing to translate or romanize.
+* **YouTube – Voice-over translation:** Recover after a failed audio request and ignore outdated seek
+  callbacks so they cannot move the translation back to an earlier position.
+* **YouTube and YouTube Music – Network:** Fall back to IPv4 when a network advertises IPv6 but drops
+  connections.
+* **YouTube – Background playback:** Prevent Android 17 from muting playback when leaving the app.
+* **YouTube Music – Up next:** After reconnecting, tapping a downloaded track in the queue plays it
+  instead of asking you to download it again.
+* **YouTube Music – Component filters:** Fix a possible crash when filtering items on 9.40 and 9.45.
+* **YouTube Music – Downloads:** Allow switching between Song and Video for a downloaded video even when
+  the app would normally block the switch.
+* **YouTube – Seekbar:** **Smooth seekbar** now also moves the Shorts progress bar between its once-a-second
+  updates. It stops with the Short when you pause, follows a drag, a seek and the loop. On YouTube 20.05 the
+  pause of the player cannot be found, so the Shorts progress bar stays as the app draws it (stepping once a
+  second) and a warning is printed while patching. Regular videos are smoothed on every supported version.
+  ([#172](https://github.com/lavinhoque33/revanced-patches/issues/172))
+
+## [1.67.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.66.0...v1.67.0) (2026-12-12)
+
+### Features
+
+* **YouTube – Glass navigation bar:** Raise the bar by up to 48 dp with **Glass navigation bar bottom
+  margin**. Turn off **Glass navigation bar edge** to hide the rim and inner line without losing the shadow.
+  Turn off **Round glass navigation bar** for squarer corners. The size preview reflects your choices.
+  The defaults keep the original appearance.
+  ([#167](https://github.com/lavinhoque33/revanced-patches/issues/167),
+  [#168](https://github.com/lavinhoque33/revanced-patches/issues/168))
+
+### Bug Fixes
+
+* **YouTube – Voice Over Translation:** When a video has automatically dubbed audio, the translator no
+  longer mistakes captions generated for the dub for the original language and skips translation.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Captions:** Stable blocks keep the line breaks in uploaded captions. On YouTube 20.21 and newer,
+  **Caption timing offset** leaves uploaded captions at their original times by default. Turn on **Apply timing
+  offset to all captions** to shift them too. Earlier versions still shift all captions.
+  Seeking while paused now shows the same caption as playback at that position.
+  ([#170](https://github.com/lavinhoque33/revanced-patches/issues/170))
+* **YouTube – Captions:** Stable caption blocks prefer to end at a sentence boundary when there is time to read
+  both sentences. Line wrapping also recognizes common Korean sentence endings without punctuation.
+  ([#163](https://github.com/lavinhoque33/revanced-patches/issues/163))
+* **YouTube – Hide watched videos:** On a channel's Videos tab, **Unwatched** now filters multi-column grids as
+  well as lists. Videos below your chosen watched percentage stay visible. The remaining cards fill the gaps.
+  ([#171](https://github.com/lavinhoque33/revanced-patches/issues/171))
+* **YouTube 20.05 – Feed filters:** Fixed filtering by duration, keywords and Premium badges on older video
+  cards. **Hide Members only videos** now closes gaps in the channel grid. Keywords also filter comment text.
+  Shorts inside shelves, Premium badges in search results and comment author names are not covered on this version.
+
+## [1.66.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.65.0...v1.66.0) (2026-12-12)
+
+### Features
+
+* **YouTube – Captions:** When a stable or bilingual caption needs two lines, it now prefers to start the
+  second line at a new sentence. If the sentences do not fit, it looks for a natural pause instead.
+  ([#163](https://github.com/lavinhoque33/revanced-patches/issues/163))
+* **YouTube Music – Navigation bar:** **Full width glass navigation bar** keeps the bar at your chosen width
+  even with three or fewer buttons. Turn it off for a compact bar. The corners now match the glass miniplayer
+  by default. Turn on **Round glass navigation bar** for fully rounded ends. Both glass rims now default to
+  30% brightness. Your saved brightness settings stay the same.
+  ([#160](https://github.com/lavinhoque33/revanced-patches/issues/160))
+* **YouTube – Voice Over Translation:** **Test connection** under **RVX → Voice Over Translation → Google**
+  sends one short request to your custom provider. It shows the model, host, HTTP status, time taken and reply
+  or error. If voice-over uses a different provider, the result tells you which one. The test may use API credits.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Captions:** **Caption timing offset** now lets you show captions up to 5 seconds earlier instead
+  of 2. The full range is −5000 to +2000 ms in steps of 100 ms. Your saved offset stays the same.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Translations:** Added six Japanese strings for notification controls, search and the local
+  queue. Translation by riolove1. ([#161](https://github.com/lavinhoque33/revanced-patches/pull/161))
+* **YouTube – Translations:** Added 93 Turkish strings for Shorts buttons, the hold gesture, watched video
+  filtering, captions, voice-over translation and resuming playback. Translation by BlackDamage-Plugin.
+  ([#166](https://github.com/lavinhoque33/revanced-patches/pull/166))
+
+### Bug Fixes
+
+* **YouTube Music – Navigation bar:** The glass bar highlights the selected tab on startup and when you go
+  back. Touch ripples stay inside the button highlight. In landscape, the bar no longer stretches beyond
+  the floating miniplayer. ([#160](https://github.com/lavinhoque33/revanced-patches/issues/160))
+* **YouTube – Return YouTube Dislike:** Like and dislike counts no longer appear a second time below the
+  buttons when the counts are already shown together inside the button.
+  ([#164](https://github.com/lavinhoque33/revanced-patches/issues/164))
+* **YouTube – Settings:** Switching between **Regular**, **Bold**, **Bold (stock size)** and **YouTube**
+  no longer shifts the icons and labels sideways in RVX settings.
+  ([#165](https://github.com/lavinhoque33/revanced-patches/issues/165))
+
+## [1.65.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.64.0...v1.65.0) (2026-12-11)
+
+### Features
+
+* **YouTube – Seekbar:** **Hide Chapters button** and **Hide 'In this video' button** now also work on
+  YouTube 20.05.46 and 21.13.164, where the chapter title and "In this video" next to the timestamp are two
+  separate texts. Each switch hides only its own text, and the other one stays.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Hide feed components:** Turn on **Hide watched videos** in **RVX → Feed → Hide feed
+  components → Video filter → Watched videos filter** to hide the videos whose watch progress bar
+  reaches the **Watched percentage** you choose (90% by default). It works on Home, Subscriptions, search
+  results and channel pages, in every feed card layout, and you can turn off any of these screens.
+  Videos without a progress bar, Shorts, playlists, mixes and live streams are never hidden.
+  **Show toolbar toggle** adds a toggle to the toolbar of these screens that switches between all and
+  unwatched videos and reloads the page, and an **Unwatched** chip next to the sort chips of the Videos tab
+  of a channel. Requires YouTube 20.22 or newer. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Miniplayer:** Turn on **Continue watching on startup** in **RVX → Player → Miniplayer** to reopen
+  the last regular video you watched, paused at the position you left it, in the miniplayer when YouTube starts.
+  It shows a play button and YouTube's "Continue watching" label until you play it; nothing starts playing by
+  itself.
+  The video, position and playlist are kept only on your device, for the account that watched them. Shorts, live
+  streams, downloaded files, Ghost Play and Incognito are never saved, opening a link or a notification takes
+  priority, and closing the miniplayer forgets the session. Requires YouTube 21.39 or newer.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Gestures:** Turn on **Hold gesture** in **RVX → Gestures → Hold gesture** to take over YouTube's
+  tap and hold (2x). While you keep holding, drag left or right to change the playback speed, and drag down to
+  lock it, with a lock badge you tap to unlock. Letting go without locking brings back the speed you had before.
+  The speed steps, drag sensitivity, slowest and fastest speed, haptic feedback, and unlocking when the video
+  changes are adjustable. It works only on the regular player, not on Shorts, the miniplayer, ads, or while a menu
+  or panel is open, and it is not available while **Disable speed overlay** or **Press to swipe** is on.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Gestures:** **Hold gesture** now also opens a launcher when you drag up while holding. Actions
+  fan out around your finger. Lift the finger on one to run it, or lift it anywhere else to cancel; dragging
+  sideways or down still changes or locks the speed. Choose 3 to 5 actions in **RVX → Gestures → Hold gesture**:
+  **Lock screen** (all touches are blocked until you tap the unlock button), **Always repeat** (the same state
+  as the always repeat button of the player controls), **Save frame** (saves the picture of the video without
+  the controls to Pictures/YouTube, or to the app's Pictures folder before Android 10), **Save to Watch later**
+  and **Copy link at current time**. **Always repeat** is offered only when the Overlay buttons patch is used.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Captions:** Turn on **Translate captions with the custom provider** in **RVX → Voice Over
+  Translation → Google**, below the custom provider fields, to translate stable and bilingual captions with the
+  **Custom (OpenAI-compatible)** base URL, API key and model entered there, instead of Google Translate. The
+  captions are translated in small batches and cached. If the custom provider is not set up, you get a message
+  and Google Translate is used. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Captions:** **Caption timing offset** in **RVX → Player → Captions** shows all captions earlier or
+  later, from −2000 to +2000 ms in steps of 100 ms (0 by default). A negative value shows captions earlier, a
+  positive value later. It moves every caption cue, including **Stable caption blocks** and bilingual captions,
+  and keeps working when you seek, pause or change the playback speed. Restart the app after changing it.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+
+### Bug Fixes
+
+* **YouTube – Voice over translation:** The **Custom (OpenAI-compatible)** and **OpenRouter** providers now tell
+  you why nothing was translated. Before, only an HTTP error showed a message, so a base URL typed without
+  `https://`, a missing model name, a wrong host, a TLS problem, a timeout, a redirect or an answer without a
+  translation looked as if the provider was never called. The message names the HTTP status and the error text
+  of the server (including the `detail` errors of API gateways such as BAZE), and never your API key. The
+  request also sends `Accept` and `User-Agent` headers, which gateways behind a firewall require, and no longer
+  follows a redirect to another address. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Voice over translation:** After you tap the translate button on a video, you now get a message when
+  the video has no captions to translate or when its captions already are in your language, instead of nothing.
+  Changing an API key now reloads the translation of the current video, so a corrected key works without
+  opening the video again. ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+
+### Bug Fixes
+
+* **YouTube – Hide feed components:** **Hide Members only videos** no longer leaves blank places in the
+  grid of a channel's Videos tab on wide windows (tablets, unfolded foldables, landscape). The videos that stay
+  move up and fill the grid row by row, and a row that would be empty disappears. Each loaded page is regrouped
+  on its own, so the last row of a page can have a single video. Needs YouTube 20.22 or newer.
+  ([#159](https://github.com/lavinhoque33/revanced-patches/issues/159))
+
+## [1.64.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.63.0...v1.64.0) (2026-12-10)
+
+### Features
+
+* **YouTube – Shorts:** On YouTube 21.39 and newer, turn on **Download button**, **Description button**
+  or **Quality button** in **RVX → Shorts → Shorts player → Action buttons** to add them above the Like
+  button of Shorts, each with its own switch. Download uses the downloader you chose, Description opens the
+  description of the Short, and Quality opens the quality menu. The buttons follow the Shorts icon style,
+  and a long label is made smaller so it keeps clear of the edge of the screen.
+  ([#141](https://github.com/lavinhoque33/revanced-patches/issues/141))
+* **YouTube – Ambient mode:** Turn on **Interface ambient colors** to add a soft glow from the content
+  to the top of Home, Subscriptions and channel pages. Requires YouTube 21.30 or newer.
+  ([#147](https://github.com/lavinhoque33/revanced-patches/issues/147))
+* **YouTube – Voice over translation:** Added a **Custom (OpenAI-compatible)** translation provider with
+  its own base URL, API key and model name.
+  ([#152](https://github.com/lavinhoque33/revanced-patches/issues/152))
+* **YouTube – Overlay buttons:** Use **Button order** to rearrange the overlay buttons at the bottom of
+  the player. ([#146](https://github.com/lavinhoque33/revanced-patches/issues/146))
+* **YouTube and YouTube Music – Translations:** Added about 1,100 Turkish strings for the RVX settings in YouTube
+  and about 560 in YouTube Music, and corrected a few mistranslated messages, including the SponsorBlock
+  segment confirmation. Translation by BlackDamage-Plugin.
+  ([#136](https://github.com/lavinhoque33/revanced-patches/pull/136))
+* **YouTube – Translations:** Updated the Japanese translation of the RVX settings with about 530 new
+  strings and about 340 reworded ones. Translation by riolove1.
+  ([#138](https://github.com/lavinhoque33/revanced-patches/pull/138))
+
+### Bug Fixes
+
+* **YouTube Music – Player:** **Disable player gesture** now blocks swiping between tracks in the full
+  player on newer YouTube Music versions, including 9.40.
+  ([#154](https://github.com/lavinhoque33/revanced-patches/issues/154))
+* **YouTube – Miniplayer:** With **Hide overlay buttons** on, a short downward drag no longer closes a
+  miniplayer that can be dragged around. Drag it down off the screen to close it.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Minimal miniplayer:** Keep the title, **Play/Pause** and **Close** shown after switching
+  videos, including when the next video starts on its own while the bar is minimized and its title stayed
+  empty. The title and channel stay those of the video that plays after a Short is closed, also when
+  YouTube loads another video in advance, and the title of the next video is shown with **Restore original
+  titles** on.
+  ([#158](https://github.com/lavinhoque33/revanced-patches/issues/158))
+* **YouTube – Fullscreen:** **Open videos in fullscreen mode** now has its own option names and a
+  description. It opens every video in the chosen fullscreen orientation, however the device is held.
+  ([#155](https://github.com/lavinhoque33/revanced-patches/issues/155))
+* **YouTube – Shorts swipe gestures:** **Horizontal overlay (minimal - top)** now appears below the status
+  bar and camera cutout in Shorts.
+  ([#156](https://github.com/lavinhoque33/revanced-patches/issues/156))
+* **YouTube – Feed:** **Hide 'Members only' videos** now also hides them where a channel's videos show
+  as a grid, such as on foldables and tablets. The videos beside them stay.
+  ([#150](https://github.com/lavinhoque33/revanced-patches/issues/150))
+* **YouTube – Feed card layout:** On music videos and Mix cards with a two-line title, the darker band
+  behind the channel row no longer overlaps the last line of the title. The band now takes the color of
+  the card with a dark theme such as **Amoled Black**, a custom theme color, or **Dynamic card colors**.
+  ([#157](https://github.com/lavinhoque33/revanced-patches/issues/157))
+
+## [1.63.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.62.0...v1.63.0) (2026-12-08)
+
+### Features
+
+* **YouTube – Shorts ambient mode:** When enabled, the glow now reaches the visible status and navigation bars,
+  including behind the system gesture handle and around the **Glass** navigation capsule. The video and bar icons
+  stay unobscured.
+  ([#142](https://github.com/lavinhoque33/revanced-patches/issues/142))
+* **YouTube – Shorts swipe gestures:** Preview the top and bottom swipe areas and their assigned actions in
+  settings. ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube – Video playback:** Turn on **Keep playback speed on live streams** to use the default speed
+  and keep manual speed changes when the same stream reloads, where playback speed is supported.
+  ([#149](https://github.com/lavinhoque33/revanced-patches/issues/149))
+
+### Bug Fixes
+
+* **YouTube Music – Discord Rich Presence:** Fixed an Android error that prevented activity updates from being
+  created after a successful Discord login.
+  ([#144](https://github.com/lavinhoque33/revanced-patches/issues/144))
+* **YouTube Music – Glass miniplayer:** Keep the cover above the progress bar when collapsing the player
+  back into the merged Glass dock. ([#133](https://github.com/lavinhoque33/revanced-patches/issues/133))
+* **YouTube – Built-in downloader:** Use a text-style **OK** button in **Audio language**, matching
+  **Subtitle languages**. The button stays visible while the list scrolls.
+  ([#135](https://github.com/lavinhoque33/revanced-patches/issues/135))
+* **YouTube – Shorts swipe gestures:** A longer speed swipe can change playback speed by more than one step.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube – Built-in downloader:** **Subtitle languages** and **Auto-translated** now follow the downloader's
+  theme, including Glass menus when enabled. ([#135](https://github.com/lavinhoque33/revanced-patches/issues/135))
+* **YouTube – Feed thumbnails:** Show view counts on newer Home cards that render counts separately below
+  the title. Those cards keep their existing metadata. The thumbnail like count uses the newer thumbs-up icon
+  where available. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube Music – Settings:** Reduce the gap between icons and labels in YouTube Music and RVX settings.
+  ([#145](https://github.com/lavinhoque33/revanced-patches/issues/145))
+* **YouTube – Miniplayer:** The **Miniplayer type** setting explains why Automotive is not offered on
+  YouTube 21.29 and newer. ([#153](https://github.com/lavinhoque33/revanced-patches/issues/153))
+* **YouTube – Subscriptions:** On large screens in YouTube 21.39.525 and 21.45.90, hiding channel names
+  in the subscribed channels bar also narrows the vertical rail, leaving more room for the feed.
+  ([#151](https://github.com/lavinhoque33/revanced-patches/issues/151))
+
+## [1.62.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.61.0...v1.62.0) (2026-12-07)
+
+### Features
+
+* **YouTube Music – Glass miniplayer:** Turn on **Merge glass miniplayer and navigation bar** to join the collapsed
+  miniplayer and navigation bar in one glass dock. On Music 9.39 and newer, the option is off by default and
+  requires both surfaces to use glass and the navigation bar to be visible.
+  ([#133](https://github.com/lavinhoque33/revanced-patches/issues/133))
+* **YouTube – Fullscreen video scale:** **Custom** adjusts how much of the available width and height a video fills
+  independently, without cropping it. Your adjustments are saved. **16:10** and **3:2** presets are also available.
+  ([#139](https://github.com/lavinhoque33/revanced-patches/issues/139))
+* **YouTube – Video delay:** Set a Bluetooth video delay between −5,000 and +5,000 ms. A negative value
+  advances the video relative to the audio. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Playlists:** **Restore old playlist button** brings back the previous next-video bar
+  on supported newer versions. Leaving it off keeps YouTube's choice.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Comments:** **Hide 'Visit the Community'** controls that entry separately from community posts.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Ghost mode:** During an active Ghost session, searches are sent without your account, even
+  with **Anonymize playback requests** off. This does not change searches outside the session.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Ghost mode:** Choose whether to open video links from other apps normally, ask each time,
+  or open them in Ghost mode. The choice applies only to the linked video.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Shorts:** Turn on **Enable scrolling in incognito** to swipe to more Shorts without
+  signing in or changing other Incognito requests. The option is off by default. Shorts ads may still
+  appear in that Incognito feed even if **Hide video ads** is on.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Feed:** **Hide Premium-exclusive videos** leaves Members-only videos and Premium promotions
+  to their own settings. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Feed:** **Duration filter** hides videos shorter or longer than you choose. Enable it separately
+  for Home, Search and Subscriptions. Videos without a duration stay visible.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Return YouTube Dislike:** The description's **Video details** shows a **Dislikes** row when a
+  count is available for that video. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Return YouTube Dislike:** Choose where the feed thumbnail like count appears: above the duration,
+  next to the view count, middle right, or top left.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Seekbar:** **Smooth seekbar** moves the played portion and thumb between progress updates.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Seekbar:** Hide the **Chapters** and **In this video** timestamp buttons independently on
+  YouTube 21.39.525 and 21.45.90. The chapter labels and description controls are unchanged.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Force animations:** Floating menus fade and zoom with **Always on**, including when Glass menus
+  is enabled. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Fullscreen video scale:** In **Fit** and **Custom**, align the picture to the top, center or
+  bottom. An optional player button cycles between them.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Floating miniplayer:** **Snap to nearest side** keeps the dropped height instead of snapping to a
+  corner. **Stop auto-move on scroll** keeps the miniplayer in place when the navigation bar hides or reappears.
+  The two options are independent and off by default. ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Minimal miniplayer:** The title and controls fade with the drag in Type 1 and Type 2, including
+  glass styles, instead of waiting for the bar to settle.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Feed:** Enable **Mark as watched** to add a video to your signed-in watch history from its feed menu
+  without playing it. The action respects Ghost mode and **Block watch history**.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+* **YouTube – Downloads:** **Mark downloads as watched** adds successfully saved in-app downloads to your
+  signed-in watch history. It is off by default and respects the same privacy settings.
+  ([#140](https://github.com/lavinhoque33/revanced-patches/issues/140))
+
+### Bug Fixes
+
+* **YouTube – Swipe controls:** The vertical volume and brightness overlays now appear on the opposite side from
+  where you started swiping, so your finger does not cover the overlay.
+  ([#82](https://github.com/lavinhoque33/revanced-patches/issues/82))
+
+## [1.61.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.60.0...v1.61.0) (2026-12-06)
+
+### Features
+
+* **YouTube – Video effects:** The new **Video effects** patch, on by default, changes the colors of videos or adds
+  visual effects. Pick an effect in the new **Video effect** row of the player's gear menu or in **RVX → Video →
+  Video effects**: **Enhance** in three strengths, more contrast, sharpen, black and white, color blind assist,
+  and fun effects such as VHS tape, thermal camera and tiny planet. The effect is drawn on the video by the app's
+  own OpenGL video renderer, and choosing **Off** restores the original picture. **Edit video effects** changes
+  or deletes the effects and adds your own effects written in GLSL, and a broken effect shows the compiler errors
+  instead of changing the video. HDR videos keep their brightness, and videos with DRM are not changed. The gear
+  menu row can be hidden with **Show Video effect menu** in the player's flyout menu settings. This patch works
+  with YouTube 20.51 and newer and is skipped on older versions.
+  ([#132](https://github.com/lavinhoque33/revanced-patches/issues/132))
+* **YouTube Music – Video effects:** The **Video effects** patch now also works in YouTube Music, on by default.
+  While a video plays, the player's menu has a new **Video effect** row after **Quality**, and **RVX → Video** has
+  **Video effect** and **Edit video effects** with the same effects, custom GLSL effects and error messages as in
+  YouTube. **Off** restores the original picture, and playing only the audio is not changed. When a video was
+  started without an effect, the effect shows from the next video. The menu row can be hidden with **Show Video
+  effect menu** in **RVX → Video**. This patch works with YouTube Music 9.15 and newer and is skipped on older
+  versions.
+  ([#132](https://github.com/lavinhoque33/revanced-patches/issues/132))
+* **YouTube – Shorts:** On YouTube 21.39 and newer, turn on **Clear screen button** in **RVX → Shorts →
+  Shorts player → Action buttons** to enter YouTube's Clear screen mode from the Shorts action rail.
+  Use YouTube's **Restore screen** button to bring the controls back.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+* **YouTube – Swipe controls:** Assign **Volume**, **Brightness**, **Speed**, or **Seek** to the top and bottom
+  horizontal swipe areas independently under **Shorts swipe gestures**. Adjust the area size and use your
+  existing swipe overlay style. Both areas are off by default; vertical swipes still move between Shorts.
+  ([#117](https://github.com/lavinhoque33/revanced-patches/issues/117))
+
+### Bug Fixes
+
+* **YouTube – Add to queue:** With **Premium-style queue** on and the app in the background, **Next** in the media
+  notification or the media controls, and the end of a video, now play the next queued video. Before, the queued
+  video was taken from the queue but never played, and a video that ended in the background left nothing playing.
+  A queued video the player does not load within 10 seconds goes back to the queue, and then YouTube's own Next and
+  autoplay play the next video in the background until the app restarts. Without the part of YouTube that plays a
+  video in the background, the patch warns, YouTube's own Next and autoplay play there, and the queue keeps its
+  videos for the next time the app is on screen.
+* **YouTube – Built-in downloader:** **Audio language** and **Subtitle format** now open as compact sheets in the
+  colors of the downloader's own sheet, in dark and light mode, instead of a gray list.
+  **Audio language** has a handle and a title with the hint **Choose one audio track**, and keeps a fixed **OK**
+  button: pick a language and tap **OK** to apply it, and Back or dragging the sheet down keeps the language you had.
+  A long list of languages scrolls inside the free height of the screen, so the last language, such as Vietnamese,
+  can be scrolled fully into view and selected, in landscape and with large fonts too. **Subtitle format** keeps
+  choosing SRT or VTT with one tap. With **Glass menus** on, the sheets are glass like the downloader's other
+  sheets, and they stay solid in the theme color otherwise. The other lists of the built-in player and the playlist
+  picker are not changed.
+  ([#135](https://github.com/lavinhoque33/revanced-patches/issues/135))
+* **YouTube – Glass menus:** The highlight of the selected row of a menu that opens as a small
+  popup, such as **Sort comments** over a Short, no longer shows as a square, lighter rectangle past the rounded
+  corners of the glass. The corners outside the rounded panel are clear now, with the live blur of the system, with
+  the blurred copy of the screen when window blurs are off, and with the plain tint of Battery saver.
+  ([#105](https://github.com/lavinhoque33/revanced-patches/issues/105))
+* **YouTube – Settings sections:** In YouTube 21.45, the RVX row in YouTube's own settings now sits under its own
+  heading with the RVX name, as in the other versions. The heading was missing there, because that version builds
+  the headings of its settings from a class of its own.
+  ([#127](https://github.com/lavinhoque33/revanced-patches/issues/127))
+* **YouTube / YouTube Music – Settings sections:** The rows on the RVX main screen, such as **Comments** and
+  **Captions**, no longer show a summary below their title, like the other rows. The screens inside them keep
+  their summaries.
+  ([#127](https://github.com/lavinhoque33/revanced-patches/issues/127))
+* **YouTube / YouTube Music – Settings sections:** The search field that opens when you tap the search bar at the
+  top of the RVX settings now has the height and rounded corners of the bar, so the bar no longer gets shorter when
+  you tap it.
+  ([#127](https://github.com/lavinhoque33/revanced-patches/issues/127))
+* **YouTube Music – Discord Rich Presence:** Tapping **Discord account** to log in no longer closes the app when
+  YouTube Music runs from a root module. The login needed a screen that only an installed patched APK has, and
+  the module keeps the screens of the original app. The Discord login page opens in a full screen window over the
+  RVX settings now, in every kind of install, instead of in the browser, and the login completes there. If the
+  page can not open, for example without Android System WebView, a message is shown. The Discord session of the
+  page is removed when the window opens and when it closes.
+  ([#137](https://github.com/lavinhoque33/revanced-patches/issues/137))
+* **YouTube / YouTube Music – Settings sections:** **Experimental flags** is no longer a title with no setting under
+  it, such as at the bottom of **Advanced**, where **Change share sheet** moved to another screen and left the
+  title alone. **Change share sheet** now stays in **Advanced**, under its title, and any title with no setting
+  under it is hidden. A setting that moves to another screen, such as **Force system font**, keeps an
+  **Experimental flags** title there. The settings that join a screen that has experimental flags, such as
+  **Change start page** in **Navigation**, no longer show under the **Experimental flags** title.
+  ([#134](https://github.com/lavinhoque33/revanced-patches/issues/134))
+
 ## [1.60.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.59.0...v1.60.0) (2026-12-05)
 
 ### Features

@@ -1,3 +1,5 @@
+// Modified by lavin33, 2026-12-04
+
 package app.morphe.extension.shared.settings.preference;
 
 import app.morphe.extension.shared.settings.SharedSettingsStrings;
@@ -15,7 +17,6 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import app.morphe.extension.shared.patches.PatchStatus;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.PackageUtils;
 import app.morphe.extension.shared.utils.TextFileExport;
@@ -106,8 +107,9 @@ public final class LogBufferManager {
         }
         Collection<String> lines = exportToLines();
         if (lines == null) return;
+        String patchesVersion = PatchInformation.knownPatchesVersion();
         String fileName = PackageUtils.getAppLabel() + "_v" + PackageUtils.getAppVersionName()
-                + ("Unknown".equals(PatchStatus.PatchVersion()) ? "" : "_rvp_v" + PatchStatus.PatchVersion())
+                + (patchesVersion == null ? "" : "_rvp_v" + patchesVersion)
                 + "_log_" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
         TextFileExport.save(activity, fileName, lines, error -> Utils.showToastShort(error == null
                 ? SharedSettingsStrings.INSTANCE.getRevancedDebugLogsExportSuccess()

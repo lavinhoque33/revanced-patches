@@ -4,11 +4,14 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2625
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ *
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.music.patches.lyrics.requests;
 
 import app.morphe.extension.music.settings.LyricsSettings;
+import app.morphe.extension.shared.settings.preference.PatchInformation;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -81,7 +84,7 @@ public final class LyricsRequests {
 
     static String userAgent() {
         return "Morphe/" + Utils.getAppVersionName()
-                + " (" + app.morphe.extension.shared.patches.PatchStatus.PatchVersion() + ")"
+                + " (" + PatchInformation.patchesVersion() + ")"
                 + " https://github.com/MorpheApp/morphe-patches";
     }
 

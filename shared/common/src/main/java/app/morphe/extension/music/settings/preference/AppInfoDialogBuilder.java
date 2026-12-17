@@ -9,6 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -42,14 +43,12 @@
 package app.morphe.extension.music.settings.preference;
 
 import app.morphe.extension.music.settings.MusicSettingsStrings;
-import static app.morphe.extension.shared.patches.PatchStatus.PatchVersion;
-import static app.morphe.extension.shared.patches.PatchStatus.PatchedTime;
 
 import android.app.Activity;
 
-import java.util.Date;
 import java.util.Locale;
 
+import app.morphe.extension.shared.settings.preference.PatchInformation;
 import app.morphe.extension.shared.settings.preference.WebViewDialog;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.Logger;
@@ -68,9 +67,6 @@ public class AppInfoDialogBuilder {
             final String backgroundColorHex = BaseThemeUtils.getBackgroundColorHexString();
             final String foregroundColorHex = BaseThemeUtils.getForegroundColorHexString();
 
-            long patchedTime = PatchedTime();
-            Date date = new Date(patchedTime);
-
             final String creditsUrl = "https://github.com/anddea/revanced-patches/wiki/Credits";
 
             final String htmlDialog = "<html>" +
@@ -85,8 +81,8 @@ public class AppInfoDialogBuilder {
                     MusicSettingsStrings.INSTANCE.revancedAppInfoDialogMessage(
                             PackageUtils.getAppLabel(),
                             PackageUtils.getAppVersionName(),
-                            PatchVersion(),
-                            date.toLocaleString()
+                            PatchInformation.patchesVersion(),
+                            PatchInformation.patchedDate()
                     ) +
                     "<br><br>" +
                     "<a href=\"" + creditsUrl + "\">" + MusicSettingsStrings.INSTANCE.getRevancedCreditsTitle() + "</a>" +

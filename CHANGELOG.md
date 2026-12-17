@@ -153,6 +153,9 @@
 * **YouTube and YouTube Music – Network:** Requests no longer stall on networks that advertise IPv6 but drop it.
   A cancelled request is never sent.
 * **YouTube – Background playback:** Playback keeps going on Android 17 when you leave the app.
+* **YouTube Music – App info:** The App info dialog shows the RVX patches version instead of "Unknown". Lyrics,
+  Last.fm and ListenBrainz requests also send that version.
+* **YouTube and YouTube Music – Debug logs:** Exported debug log files carry the RVX patches version in their name.
 * **YouTube and YouTube Music – Older Android:** Fixes crashes in Music playlist sync, Android Auto, lyrics and
   downloads on older Android versions.
 * **YouTube Music – Lyrics:** Lyrics providers, translation and romanization languages, local dictionaries and

@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.music.patches.scrobbling.listenbrainz;
@@ -18,17 +18,18 @@ import java.nio.charset.StandardCharsets;
 
 import app.morphe.extension.music.patches.scrobbling.ScrobbleManager;
 import app.morphe.extension.music.settings.ScrobblingSettings;
-import app.morphe.extension.shared.patches.PatchStatus;
 import app.morphe.extension.shared.requests.Requester;
+import app.morphe.extension.shared.settings.preference.PatchInformation;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 
 public class ListenBrainz {
     private static final String BASE_URL = "https://api.listenbrainz.org/";
-    private static final String USER_AGENT =
-            "Morphe/" + PatchStatus.PatchVersion() + " (YTMusic/" + Utils.getAppVersionName() + ")";
-    private static final String CLIENT_VERSION = PatchStatus.PatchVersion();
-    
+
+    private static String userAgent() {
+        return "Morphe/" + PatchInformation.patchesVersion() + " (YTMusic/" + Utils.getAppVersionName() + ")";
+    }
+
     public static class TokenValidation {
         public boolean valid;
         public String userName;
@@ -46,7 +47,7 @@ public class ListenBrainz {
         }
         HttpURLConnection conn = Requester.openConnection(BASE_URL + "1/validate-token");
         conn.setRequestMethod("GET");
-        conn.setRequestProperty("User-Agent", USER_AGENT);
+        conn.setRequestProperty("User-Agent", userAgent());
         conn.setRequestProperty("Authorization", "Token " + token);
         conn.setConnectTimeout(10000);
         conn.setReadTimeout(10000);
@@ -151,7 +152,7 @@ public class ListenBrainz {
             info.put("origin_url", "https://music.youtube.com/watch?v=" + songId);
         }
         info.put("submission_client", "Morphe");
-        info.put("submission_client_version", CLIENT_VERSION);
+        info.put("submission_client_version", PatchInformation.patchesVersion());
         
         metadata.put("additional_info", info);
         return metadata;
@@ -163,7 +164,7 @@ public class ListenBrainz {
 
         HttpURLConnection conn = Requester.openConnection(BASE_URL + path);
         conn.setRequestMethod("POST");
-        conn.setRequestProperty("User-Agent", USER_AGENT);
+        conn.setRequestProperty("User-Agent", userAgent());
         conn.setRequestProperty("Authorization", "Token " + token);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setFixedLengthStreamingMode(jsonBodyBytes.length);

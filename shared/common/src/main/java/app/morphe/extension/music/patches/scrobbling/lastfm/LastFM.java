@@ -4,7 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  * API key and secret are Morphe's, unchanged.
  */
 
@@ -29,21 +29,23 @@ import java.util.Map;
 
 import app.morphe.extension.music.patches.scrobbling.ScrobbleManager;
 import app.morphe.extension.music.settings.ScrobblingSettings;
-import app.morphe.extension.shared.patches.PatchStatus;
 import app.morphe.extension.shared.requests.Requester;
+import app.morphe.extension.shared.settings.preference.PatchInformation;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 
 public class LastFM {
     private static final String BASE_URL = "https://ws.audioscrobbler.com/2.0/";
-    private static final String USER_AGENT = "Morphe/" + PatchStatus.PatchVersion()
-            + " (YTMusic/" + Utils.getAppVersionName() + ")";
 
     public static final String API_KEY = "986d00852eea80eda8b2930e0abf5c46";
     public static final String SECRET = "1d802c749ccec53103400582fcaebd01";
 
     private static final Map<String, CacheEntry> albumCache = Collections.synchronizedMap(
             Utils.createSizeRestrictedMap(20));
+
+    private static String userAgent() {
+        return "Morphe/" + PatchInformation.patchesVersion() + " (YTMusic/" + Utils.getAppVersionName() + ")";
+    }
 
     private static class CacheEntry {
         private static final long CACHE_HIT_TTL = 24 * 60 * 60 * 1000L;
@@ -131,7 +133,7 @@ public class LastFM {
 
         HttpURLConnection conn = Requester.openConnection(BASE_URL);
         conn.setRequestMethod("POST");
-        conn.setRequestProperty("User-Agent", USER_AGENT);
+        conn.setRequestProperty("User-Agent", userAgent());
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
         conn.setRequestProperty("Content-Length", String.valueOf(postDataBytes.length));
         conn.setFixedLengthStreamingMode(postDataBytes.length);
@@ -192,7 +194,7 @@ public class LastFM {
                 + "&autocorrect=1&format=json";
         HttpURLConnection conn = Requester.openConnection(url);
         conn.setRequestMethod("GET");
-        conn.setRequestProperty("User-Agent", USER_AGENT);
+        conn.setRequestProperty("User-Agent", userAgent());
         conn.setConnectTimeout(5000);
         conn.setReadTimeout(5000);
         final int code = conn.getResponseCode();

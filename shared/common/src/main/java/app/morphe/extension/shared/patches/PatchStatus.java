@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03.
+// Modified by lavin33, 2026-12-04
 
 package app.morphe.extension.shared.patches;
 
@@ -37,10 +37,6 @@ public class PatchStatus {
     public static boolean PoTokenProvider() {
         // Replace this with true if the 'PoToken provider' patch succeeds.
         return false;
-    }
-
-    public static String PatchVersion() {
-        return "Unknown";
     }
 
     @Export

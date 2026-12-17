@@ -1,0 +1,169 @@
+[
+ {
+  "type": "action",
+  "key": "null_text_action",
+  "title": null,
+  "summary": null,
+  "icon": null,
+  "restart": false,
+  "enabledBy": null,
+  "shownBy": null,
+  "code": []
+ },
+ {
+  "type": "choice",
+  "key": "null_text_choice",
+  "title": null,
+  "summary": null,
+  "icon": null,
+  "restart": true,
+  "enabledBy": null,
+  "shownBy": null,
+  "code": [],
+  "showValue": true,
+  "default": "DEFAULT",
+  "choices": [
+   {
+    "value": "DEFAULT",
+    "title": {
+     "text": "app refresh rate default"
+    }
+   },
+   {
+    "value": "PREMIUM",
+    "title": {
+     "text": "settings name entry 1"
+    }
+   },
+   {
+    "value": "EXTRAS",
+    "title": {
+     "text": "settings name entry 2"
+    }
+   },
+   {
+    "value": "TWEAKS",
+    "title": {
+     "text": "settings name entry 3"
+    }
+   },
+   {
+    "value": "MORPHING_TIME",
+    "title": {
+     "text": "settings name entry 4"
+    }
+   },
+   {
+    "value": "CUSTOM",
+    "title": {
+     "text": "icon custom"
+    }
+   }
+  ]
+ },
+ {
+  "type": "color",
+  "key": "null_text_color",
+  "title": null,
+  "summary": null,
+  "icon": null,
+  "restart": false,
+  "enabledBy": null,
+  "shownBy": null,
+  "code": [],
+  "default": 4288406539,
+  "opacity": false,
+  "choice": null
+ },
+ {
+  "type": "note",
+  "key": "null_text_note",
+  "title": null,
+  "summary": null,
+  "icon": null,
+  "restart": false,
+  "enabledBy": null,
+  "shownBy": null,
+  "code": []
+ },
+ {
+  "type": "number",
+  "key": "null_text_number",
+  "title": null,
+  "summary": null,
+  "icon": null,
+  "restart": false,
+  "enabledBy": null,
+  "shownBy": null,
+  "code": [],
+  "default": 3.0,
+  "slider": {
+   "min": 0.0,
+   "max": 30.0,
+   "step": 1.0,
+   "unit": "",
+   "logarithmic": false,
+   "dialog": true,
+   "scale": 1.0,
+   "minLabel": {
+    "text": "settings new indicator days off"
+   },
+   "maxLabel": null
+  }
+ },
+ {
+  "type": "range",
+  "key": "null_text_range",
+  "title": null,
+  "summary": null,
+  "icon": null,
+  "restart": false,
+  "enabledBy": null,
+  "shownBy": null,
+  "code": [],
+  "default": {
+   "start": 0.7,
+   "end": 1.0
+  },
+  "slider": {
+   "min": 0.0,
+   "max": 1.0,
+   "step": 0.001,
+   "unit": "",
+   "logarithmic": false,
+   "dialog": false,
+   "scale": 1.0,
+   "minLabel": null,
+   "maxLabel": null
+  }
+ },
+ {
+  "type": "text",
+  "key": "null_text_text",
+  "title": null,
+  "summary": null,
+  "icon": null,
+  "restart": true,
+  "enabledBy": null,
+  "shownBy": null,
+  "code": [],
+  "default": "",
+  "multiline": false,
+  "showValue": false
+ },
+ {
+  "type": "toggle",
+  "key": "null_text_toggle",
+  "title": null,
+  "summary": null,
+  "icon": null,
+  "restart": false,
+  "enabledBy": null,
+  "shownBy": null,
+  "code": [],
+  "default": true,
+  "summaryOn": null,
+  "summaryOff": null,
+  "covers": []
+ }
+]

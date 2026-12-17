@@ -123,6 +123,13 @@ public class SettingsPageSearchTest {
                 toggle("auto_sync", "Auto sync", "auto_downloads"),
                 toggle("auto_resume", "Auto resume", null),
                 toggle("auto_resume", "Auto resume", null))));
+        // One row of every kind the real YouTube and Music schemas use, with every optional text left out, in a
+        // section without a title, as the shipped schemas have them.
+        try (var rows = getClass().getResourceAsStream("search-null-text-rows.json")) {
+            var textless = new JSONObject().put("page", "advanced").put("title", JSONObject.NULL)
+                    .put("settings", new JSONArray(new String(rows.readAllBytes(), StandardCharsets.UTF_8)));
+            schema.getJSONArray("sections").put(textless);
+        }
         try (var zip = new ZipOutputStream(Files.newOutputStream(archive))) {
             zip.putNextEntry(new ZipEntry("assets/" + schemaPath));
             zip.write(schema.toString().getBytes(StandardCharsets.UTF_8));
@@ -234,6 +241,20 @@ public class SettingsPageSearchTest {
         assertTrue(rowsIn(results).get(0).performLongClick());
         assertNull(search.opened);
         assertEquals("", field.getText().toString());
+    }
+
+    @Test
+    public void rowsWithoutTitleOrSummaryAreIndexedWithoutCrashingAndMatchByOptionName() throws Exception {
+        open("");
+        show("settings name entry 2");
+        var found = rowsIn(results);
+        assertEquals(1, found.size());
+
+        show("null text");
+        assertEquals(empty, results.getChildAt(0));
+        for (var placement : SettingsSearchIndex.of(bundle).catalog()) {
+            assertFalse(placement.getKey().startsWith("null_text_") && !placement.getKey().equals("null_text_choice"));
+        }
     }
 
     @Test

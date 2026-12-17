@@ -103,7 +103,7 @@ class SettingsSearchIndex(pages: List<Page>, val placements: List<Placement>) {
         placements.filter { it.page == page && it.key == key }.let { it.getOrNull(ordinal) ?: it.lastOrNull() }
 
     /** The text a cloud or on-device matcher may read for each distinct key: visible texts and the page path. */
-    fun catalog(): List<Placement> = placements.distinctBy(Placement::key)
+    fun catalog(): List<Placement> = placements.filter { it.text.isNotBlank() }.distinctBy(Placement::key)
 
     fun describe(placement: Placement): String = listOf(placement.text, fold(path(placement.page)))
         .filter(String::isNotEmpty).joinToString(" ")
@@ -159,7 +159,7 @@ class SettingsSearchIndex(pages: List<Page>, val placements: List<Placement>) {
                         section.page.orEmpty(),
                         index,
                         sectionTitle,
-                        setting.title.resolve(name).toString(),
+                        setting.title?.resolve(name)?.toString().orEmpty(),
                         visibleTexts(setting, name),
                         setting.shownBy ?: setting.enabledBy,
                     )

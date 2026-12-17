@@ -15,6 +15,7 @@ import app.morphe.extension.youtube.holdgesture.bindings.HoldGestureController
 import app.morphe.patches.shared.addInMorpheOrder
 import app.morphe.patches.shared.morpheOrderPatch
 import app.morphe.patches.youtube.player.components.tapAndHoldRunnable
+import app.morphe.patches.youtube.player.components.tapAndHoldRunnablePatch
 import app.morphe.patches.youtube.utils.bottomsheet.bottomSheetHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.engagement.engagementPanelHookPatch
@@ -60,18 +61,24 @@ val holdGesturePatch = patch(HOLD_GESTURE.title) {
         bottomSheetHookPatch,
         engagementPanelHookPatch,
         lockModeStateHookPatch,
+        // Finds the tap and hold before the speed overlay patch changes it.
+        tapAndHoldRunnablePatch,
     )
 
     settings(youtubeSettings) { rows.sections() }
 
     execute {
         // Both places are found before either is changed, so the gesture is never half installed.
-        val alreadyFasterCheck = runCatching { alreadyFasterCheck() }.getOrNull()
-        val hasOverlay = runCatching {
-            youtubeControlsOverlayFingerprint.points { literal(insetOverlayViewLayout) }.all.isNotEmpty()
-        }.getOrDefault(false)
-        if (alreadyFasterCheck == null || !hasOverlay) {
-            log.warn("Hold gesture is unavailable: the tap and hold of the player was not found.")
+        val tapAndHold = runCatching { alreadyFasterCheck() }
+        val overlay = runCatching {
+            check(youtubeControlsOverlayFingerprint.points { literal(insetOverlayViewLayout) }.all.isNotEmpty()) {
+                "The overlay of the player controls was not found"
+            }
+        }
+        val alreadyFasterCheck = tapAndHold.getOrNull()
+        val missing = tapAndHold.exceptionOrNull() ?: overlay.exceptionOrNull()
+        if (alreadyFasterCheck == null || missing != null) {
+            log.warn("Hold gesture is unavailable: the tap and hold of the player was not found ($missing).")
             return@execute
         }
 
@@ -101,7 +108,7 @@ private fun alreadyFasterCheck(): PointTarget {
         .last { it.index < speedValue.index }
     val flag = removeCallbacks.next { opcode(Opcode.IGET_BOOLEAN) }
     val ifNez = flag.next { opcode(Opcode.IF_NEZ) }
-    check(ifNez.index == flag.index + 1 && ifNez.index < speedValue.index) {
+    check(flag.next { }.index == ifNez.index && ifNez.index < speedValue.index) {
         "The flag of the tap and hold is not checked before the speed is read"
     }
 

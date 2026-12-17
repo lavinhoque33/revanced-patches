@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -35,6 +36,7 @@ private data class CommitSlots(
     val decorator: String, val delegateOwner: String, val delegate: String,
     val retainedHandler: String, val retainedResult: String, val event: String, val playbackBuilder: String,
     val dispatcher: String, val dispatch: String, val requestDecorator: String,
+    val cursorWrite: String = "M", val publishModel: String = "x",
 )
 
 internal fun PatchRuntime.prepareModernWatchCommit(
@@ -43,6 +45,8 @@ internal fun PatchRuntime.prepareModernWatchCommit(
     resolve: PointTarget, request: String,
 ): (MethodLocal, PointTarget) -> Unit {
     val slots = when (manifest.versionName) {
+        "9.50.51" -> CommitSlots("Lacef;", "Lacfx;", "Labsp;", "Labto;", "Liaz;", "Labsk;", "Labsw;",
+            "Lifd;", "Lifj;", "Lacdu;", "Lacel;", "Lacfz;", "j", "Lacds;", cursorWrite = "hB", publishModel = "w")
         "9.45.51" -> CommitSlots("Labwt;", "Labyj;", "Lablf;", "Labmf;", "Lhzm;", "Labla;", "Lablm;",
             "Lidm;", "Lidr;", "Labwh;", "Labwz;", "Labyo;", "j", "Labwf;")
         "9.40.51" -> CommitSlots("Labqp;", "Labsd;", "Labff;", "Labgf;", "Liag;", "Labfa;", "Labfm;",
@@ -57,10 +61,14 @@ internal fun PatchRuntime.prepareModernWatchCommit(
     check(model.definingClass == storageType && model.fieldType == slots.delegate)
     val delegate = klass(slots.delegateOwner).watchField("k", slots.delegate)
     val publish = storage.classDef.methods.single {
-        it.name == "x" && it.parameterTypes.firstOrNull() == model.fieldType && it.returnType == "V"
+        it.name == slots.publishModel && it.parameterTypes.firstOrNull() == model.fieldType && it.returnType == "V"
     }.downloadTarget()
     val publishSite = publish.points { opcode(Opcode.IPUT_OBJECT); where { fieldRef == model } }.all.single()
-    val consume = continuation.classDef.methods.single { it.name == "invokeSuspend" }.downloadTarget()
+    // R8 renamed the Kotlin coroutine body `invokeSuspend` of every lambda to `gX` in 9.50.
+    val coroutineBody = if (manifest.versionName == "9.50.51") "gX" else "invokeSuspend"
+    val consume = continuation.classDef.methods.single {
+        it.name == coroutineBody && it.parameterTypes == listOf(DOWNLOAD_OBJECT)
+    }.downloadTarget()
     val commit = consume.points { where { methodRef == stock.method.ref() } }.all.single()
         .captureArgumentAs("watchCommitHost", 0, ownerType).captureArgumentAs("watchCommitIndex", 1, "I")
         .captureArgumentAs("watchCommitResult", 2, slots.result)
@@ -69,7 +77,7 @@ internal fun PatchRuntime.prepareModernWatchCommit(
             it.parameterTypes.first() == request
     }.downloadTarget()
     val requestGetter = MethodRef(slots.success, "a", "()$request")
-    val writeRef = MethodRef(slots.queue, "M", "(${slots.row})I")
+    val writeRef = MethodRef(slots.queue, slots.cursorWrite, "(${slots.row})I")
     val tokenField = FieldRef(continuationType, "rvxWatchSelection", DOWNLOAD_OBJECT)
     val sourceField = FieldRef(request, "rvxWatchRequestSource", DOWNLOAD_OBJECT)
     val retained = klass(slots.retainedHandler).watchMethod("b", "(${slots.result}${slots.event})V")

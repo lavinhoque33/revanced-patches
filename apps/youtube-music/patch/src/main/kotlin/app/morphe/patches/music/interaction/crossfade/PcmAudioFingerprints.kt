@@ -4,6 +4,7 @@
  * Written by lavinhoque33, 2026-11-12.
  * Modified by lavinhoque33, 2026-11-14.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.patches.music.interaction.crossfade
@@ -197,11 +198,20 @@ private fun PatchRuntime.discoverPcmChain(abi: PcmNativeAbi): Chain {
 private fun PatchRuntime.discoverRendererFactory(chain: Method): Pair<Method, Int> {
     val constructor = chain.pcmRef()
     // 9.45 routes three renderer branches through a static chain factory; 9.15 constructs it inline.
-    val wrappers = methods("PCM static renderer-chain factories") {
-        returns(chain.owner)
-        flags(AccessFlags.STATIC)
-        calls(constructor)
-    }.all.mapTo(mutableSetOf()) { it.method.pcmRef() }
+    // 9.50 builds the sink in a static helper instead, which creates either a chain subclass or the chain
+    // itself on its two mutually exclusive paths, so each call of the helper is one branch.
+    val subclassConstructors = bytecode.classes.filter { it.superclass == chain.owner }
+        .flatMap { owner -> owner.methods.filter { it.name == "<init>" } }
+        .filter { init -> init.instructions.any { it.methodRef == constructor } }
+        .mapTo(mutableSetOf()) { it.pcmRef() }
+    val wrappers = bytecode.classes.flatMap { it.methods }.filter { method ->
+        if (!method.isStatic) return@filter false
+        val returnsChain = method.returnType == chain.owner
+        method.instructions.any {
+            val ref = it.methodRef
+            ref == constructor || (!returnsChain && ref in subclassConstructors)
+        }
+    }.mapTo(mutableSetOf()) { it.pcmRef() }
     val renderers = (wrappers + constructor).flatMap { factory ->
         methods("PCM renderer factory calling $factory") {
             param(0, HANDLER)

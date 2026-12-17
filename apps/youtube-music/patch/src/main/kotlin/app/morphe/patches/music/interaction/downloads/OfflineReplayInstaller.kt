@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-08.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -25,7 +26,9 @@ import app.morphe.patches.music.utils.queue.ref
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.klass
+import app.reseam.patch.MethodTarget
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.points
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.types.FieldRef
@@ -36,6 +39,7 @@ private const val PAIR = "Landroid/util/Pair;"
 private const val EXECUTOR = "Ljava/util/concurrent/Executor;"
 private const val SCHEDULED_EXECUTOR = "Ljava/util/concurrent/ScheduledExecutorService;"
 private const val EXCEPTION = "Ljava/lang/Exception;"
+private const val UNPLAYABLE_VIDEO = "Unplayable Video"
 
 internal fun PatchRuntime.prepareOfflineReplay(command: String, factory: SavedPlayerFactory): () -> Unit {
     val gate = method("Music saved Watch endpoint gate") {
@@ -58,19 +62,18 @@ internal fun PatchRuntime.prepareOfflineReplay(command: String, factory: SavedPl
         it.returnType == "V" && it.parameterTypes == listOf(command, watch, DOWNLOAD_MAP) &&
             gate.method.instructions.any { instruction -> instruction.methodRef == it.ref() }
     }.downloadTarget()
-    val lookup = method("Music offline player lookup") {
-        returns("V")
-        strings("Unplayable Video")
-        custom { !isStatic && parameterTypes.size == 2 && parameterTypes.all { it.startsWith('L') } }
-    }
-    val (request, playerCallback) = lookup.parameterTypes
+    val lookup = findReplayLookup()
+    val request = lookup.request
+    val playerCallback = lookup.callback
     val requestClass = klass(request)
-    val requestCalls = lookup.method.instructions.mapNotNull { it.methodRef }.filter {
+    val requestCalls = lookup.target.method.instructions.mapNotNull { it.methodRef }.filter {
         it.definingClass == request && it.parameterTypes.isEmpty()
     }
     val id = requestCalls.first { it.returnType == DOWNLOAD_STRING }
     val offline = requestCalls.first { it.returnType == "Z" }
-    val callback = lookup.method.instructions.mapNotNull { it.methodRef }.filter { it.definingClass == playerCallback }
+    val callback = lookup.target.method.instructions.mapNotNull { it.methodRef }.filter {
+        it.definingClass == playerCallback
+    }
     val success = callback.distinct().single { it.proto == "($DOWNLOAD_OBJECT$DOWNLOAD_OBJECT)V" }
     val fail = callback.distinct().single { it.proto == "($DOWNLOAD_OBJECT$EXCEPTION)V" }
     val requestCommand = requestClass.classDef.instanceFields.single { it.fieldType == command }.ref
@@ -124,8 +127,10 @@ internal fun PatchRuntime.prepareOfflineReplay(command: String, factory: SavedPl
             param(0).cast(playerCallback).callInterface(playerCallback, fail.name, fail.proto, nullObject, cause)
             returnVoid()
         }
-        lookup.before {
-            val input = param(0)
+        lookup.target.before {
+            // A fused lookup holds its request and callback in fields of the task.
+            val input = lookup.requestField?.let { thisObject.field(it) } ?: param(0)
+            val sink = lookup.callbackField?.let { thisObject.field(it) } ?: param(1)
             val videoId = input.callVirtual(request, id.name, id.proto)
             val localLane = PlayerFallback.offlineLane(input, input.callVirtual(request, offline.name, offline.proto))
             val bytes = OfflineReplayHooks.storedForPlayer(videoId, localLane)
@@ -133,11 +138,11 @@ internal fun PatchRuntime.prepareOfflineReplay(command: String, factory: SavedPl
                 val saved = OfflineReplayHooks.finishPlayer(factory.create(this, bytes), videoId)
                 whenNotNull(saved) {
                     PlayerFallback.markLocalPlayer(saved, PlayerFallback.localPlayerOwner(input))
-                    param(1).callInterface(playerCallback, success.name, success.proto, nullObject, saved)
+                    sink.callInterface(playerCallback, success.name, success.proto, nullObject, saved)
                     returnVoid()
                 }
             }
-            whenTrue(PlayerFallback.rejectPlayer(input, param(1))) { returnVoid() }
+            whenTrue(PlayerFallback.rejectPlayer(input, sink)) { returnVoid() }
         }
         requestClass.classDef.addInterface("${DOWNLOADS_PACKAGE}OfflineReplay\$NextRequest;")
         requestClass.addMethod("rvxCommand", "()$DOWNLOAD_OBJECT") { returnValue(thisObject.field(requestCommand)) }
@@ -165,6 +170,51 @@ internal fun PatchRuntime.prepareOfflineReplay(command: String, factory: SavedPl
     }
 }
 
+/**
+ * The player lookup: a method of the request and its callback, or, where R8 fused it into the task its executor
+ * runs (9.50), the `run` of that task and the fields of it that hold the request and the callback.
+ */
+private class ReplayLookup(
+    val target: MethodTarget,
+    val request: String,
+    val callback: String,
+    val requestField: FieldRef? = null,
+    val callbackField: FieldRef? = null,
+)
+
+private fun PatchRuntime.findReplayLookup(): ReplayLookup {
+    val direct = methods("Music offline player lookup") {
+        returns("V")
+        strings(UNPLAYABLE_VIDEO)
+        custom { !isStatic && parameterTypes.size == 2 && parameterTypes.all { it.startsWith('L') } }
+    }.all.singleOrNull()
+    if (direct != null) return ReplayLookup(direct, direct.parameterTypes[0], direct.parameterTypes[1])
+
+    val task = method("Music fused offline player lookup") {
+        name("run")
+        returns("V")
+        params()
+        strings(UNPLAYABLE_VIDEO)
+    }
+    val code = task.method.instructions
+    val callbackType = code.filter { it.opcode == Opcode.INVOKE_INTERFACE }.mapNotNull { it.methodRef }
+        .filter { it.returnType == "V" && it.parameterTypes == listOf(DOWNLOAD_OBJECT, EXCEPTION) }
+        .map { it.definingClass }.distinct().single()
+    val fields = klass(task.owner).classDef.instanceFields
+    val callback = fields.single {
+        it.fieldType == callbackType || bytecode.findClass(it.fieldType)?.interfaces?.contains(callbackType) == true
+    }
+    fun answers(type: String, returnType: String) = code.any { step ->
+        step.methodRef?.let {
+            it.definingClass == type && it.parameterTypes.isEmpty() && it.returnType == returnType
+        } == true
+    }
+    val request = fields.single {
+        it != callback && answers(it.fieldType, "Z") && answers(it.fieldType, DOWNLOAD_STRING)
+    }
+    return ReplayLookup(task, request.fieldType, callbackType, request.ref, callback.ref)
+}
+
 /** Pin the changing packer and Watch-next envelope; follow their calls for the actual entry methods. */
 private data class Transport(
     val selector: String, val packed: String, val packer: String, val pack: String,
@@ -173,6 +223,7 @@ private data class Transport(
 
 private fun PatchRuntime.prepareReplayTransport(request: String, offline: String, reply: String): () -> Unit {
     val abi = when (manifest.versionName) {
+        "9.50.51" -> Transport("Labyr;", "Lacaz;", "Ladbc;", "i", "Laijk;", "m", "j")
         "9.45.51" -> Transport("Labri;", "Labtn;", "Lacst;", "i", "Lahzu;", "m", "j")
         "9.40.51" -> Transport("Labli;", "Labnk;", "Lacmb;", "g", "Lawzr;", "q", "n")
         "9.15.51" -> Transport("Lazpj;", "Lazvg;", "Lazqv;", "e", "Lazua;", "b", "c")
@@ -209,12 +260,16 @@ private fun PatchRuntime.prepareReplayTransport(request: String, offline: String
         it.returnType == DOWNLOAD_FUTURE && it.parameterTypes.size == 5 &&
             it.parameterTypes.take(3) == listOf(request, DOWNLOAD_STRING, "I")
     }
-    val producer = regular.instructions.mapNotNull { it.methodRef }.single {
-        it.returnType == DOWNLOAD_FUTURE && it.parameterTypes.size == 7 && it.parameterTypes.first() == request
+    // 9.50 appended an integer flag to the URL producer, and its normal path calls the producer twice.
+    val producerArity = if (manifest.versionName == "9.50.51") 8 else 7
+    val producer = regular.instructions.mapNotNull { it.methodRef }.distinct().single {
+        it.returnType == DOWNLOAD_FUTURE && it.parameterTypes.size == producerArity &&
+            it.parameterTypes.first() == request
     }
     val producerClass = klass(producer.definingClass).classDef
     val scalar = producerClass.methods.filter {
-        it.returnType == DOWNLOAD_FUTURE && it.parameterTypes.firstOrNull() == request && it.parameterTypes.size in setOf(5, 7)
+        it.returnType == DOWNLOAD_FUTURE && it.parameterTypes.firstOrNull() == request &&
+            it.parameterTypes.size in setOf(5, producerArity)
     }.map { it.downloadTarget() }
     val networkNext = klass(abi.nextOwner).classDef.methods.filter {
         it.name in setOf(abi.next, abi.onlyNext) && it.returnType == DOWNLOAD_FUTURE &&

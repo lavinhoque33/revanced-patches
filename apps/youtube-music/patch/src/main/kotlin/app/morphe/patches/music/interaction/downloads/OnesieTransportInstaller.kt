@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-14.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 @file:OptIn(ExperimentalUnsignedTypes::class)
 
@@ -61,10 +62,15 @@ private data class OnesieTransportAbi(
     val converter: String, val errorType: String, val requestBase: String, val forward: String,
     val reader: Reader, val netFetch: NetFetch? = null,
     val future: String = "n", val completion: String = "m", val atomicGate: Boolean = true,
+    val fallbackMethod: String = "c",
 )
 
 internal fun PatchRuntime.prepareOnesieTransport(): () -> Unit {
     val abi = when (val version = manifest.versionName) {
+        "9.50.51" -> OnesieTransportAbi("Lytc;", "Lytm;", "Lolu;", "Lyta;", "a", "p", "g", "n",
+            "L", "O", "k", "P", "Lyuh;", "Ltgd;", "Lwon;", "Lszn;", "Lton;", "Ltmw;", "A",
+            Reader("Lyvd;", "Lyve;", 1), NetFetch("Lyrx;", "Lyrw;", "Lyrv;", "i", "p"), "h", "G",
+            fallbackMethod = "d")
         "9.45.51" -> OnesieTransportAbi("Lyqo;", "Lyqy;", "Lonz;", "Lyqm;", "a", "l", "d", "j",
             "I", "K", "j", "L", "Lyrp;", "Lteq;", "Lwlz;", "Ltvq;", "Ltmw;", "Ltlf;", "y",
             Reader("Lysn;", "Lyso;", 1), NetFetch("Lyph;", "Lypg;", "Lypf;", "k", "s"), "h", "D")
@@ -91,7 +97,8 @@ internal fun PatchRuntime.prepareOnesieTransport(): () -> Unit {
     val installSource = prepareOnesieSource(abi)
     val installReader = prepareOnesieReader(start, abi.reader)
     val installFetch = abi.netFetch?.let { prepareOnesieNetFetch(start, it) }
-    val fallback = klass(abi.fallback).watchMethod("c", "(${abi.service}$DOWNLOAD_STRING${abi.request}$EXCEPTION)V")
+    val fallback = klass(abi.fallback)
+        .watchMethod(abi.fallbackMethod, "(${abi.service}$DOWNLOAD_STRING${abi.request}$EXCEPTION)V")
     val convert = klass(abi.converter).classDef.methods.single {
         it.isStatic && it.proto == "($THROWABLE)${abi.errorType}"
     }.downloadTarget()

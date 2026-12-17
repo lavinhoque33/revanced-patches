@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -32,12 +33,14 @@ private const val LOCAL_FORMAT = "$INSPECTOR\$LocalFormat;"
 internal const val FILE_READ_WITNESS = "$INSPECTOR\$Read;"
 private const val URI = "Landroid/net/Uri;"
 
+/** [setter] is the coordinator's active-clip setter; R8 renamed it from `e` to `f` in 9.50. */
 private data class Clip(val coordinator: String, val field: String, val playback: String, val event: String,
-                        val video: String, val audio: String)
+                        val video: String, val audio: String, val setter: String = "e")
 
 /** The stock active-clip coordinator and format event move independently of the response wrapper. */
 internal fun PatchRuntime.prepareDownloadedClip(streaming: String): () -> Unit {
     val abi = when (manifest.versionName) {
+        "9.50.51" -> Clip("Lzam;", "m", "Lzhp;", "y", "G", "r", setter = "f")
         "9.45.51" -> Clip("Lyxv;", "m", "Lzbx;", "x", "F", "q")
         "9.40.51" -> Clip("Lyun;", "m", "Lyyk;", "w", "E", "q")
         "9.15.51" -> Clip("Laugf;", "o", "Lauoc;", "w", "F", "r")
@@ -48,7 +51,7 @@ internal fun PatchRuntime.prepareDownloadedClip(streaming: String): () -> Unit {
     }
     val coordinator = klass(abi.coordinator)
     val playback = klass(abi.playback)
-    val setter = checkNotNull(coordinator.classDef.method("e", "(${abi.playback})V")).downloadTarget()
+    val setter = checkNotNull(coordinator.classDef.method(abi.setter, "(${abi.playback})V")).downloadTarget()
     val active = coordinator.classDef.instanceFields.single { it.name == abi.field && it.fieldType == abi.playback }.ref
     val select = setter.points { opcode(Opcode.IPUT_OBJECT); where { fieldRef == active } }.all.single()
     val streams = playback.classDef.instanceFields.single { it.fieldType == streaming }.ref

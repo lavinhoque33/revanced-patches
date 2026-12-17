@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.misc.androidauto
 
@@ -38,6 +39,7 @@ import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.points
 import app.reseam.patch.reserveLocal
+import app.reseam.patch.types.FieldRef
 import app.reseam.patch.types.Instruction
 import app.reseam.patch.types.NewMethod
 
@@ -106,10 +108,11 @@ internal fun PatchRuntime.prepareAutoQueue(): () -> Unit {
                     bytecode.findClass(type)?.methods?.any(Method::isCurrentItemCallback)
                 } == true
     }
-    val detach = storage.classDef.methods.single {
+    val detach = storage.classDef.methods.singleOrNull {
         it.parameterTypes == attach.parameterTypes && it.returnType == "V" && it.callsSet("remove")
     }
     val listener = attach.parameterTypes.single()
+    val inverseDetach = if (detach == null) resolveInverseDetach(attach) else null
     val changed = classOf(listener).methods.single(Method::isCurrentItemCallback)
     val callback = queue.callback
     val modes = callback.constructor.instructions
@@ -176,14 +179,50 @@ internal fun PatchRuntime.prepareAutoQueue(): () -> Unit {
                 returnVoid()
             }
         }
-        for ((name, method) in listOf("rvxAutoObserve" to attach, "rvxAutoStopObserving" to detach)) {
-            manager.addMethod(name, "($OBSERVER)V") {
-                thisObject.field(storageField).call(method.target(), param(0).cast(listener))
+        manager.addMethod("rvxAutoObserve", "($OBSERVER)V") {
+            thisObject.field(storageField).call(attach.target(), param(0).cast(listener))
+            returnVoid()
+        }
+        if (detach != null) {
+            manager.addMethod("rvxAutoStopObserving", "($OBSERVER)V") {
+                thisObject.field(storageField).call(detach.target(), param(0).cast(listener))
+                returnVoid()
+            }
+        } else {
+            val inverse = checkNotNull(inverseDetach)
+            expose(inverse.observers)
+            expose(inverse.delegate)
+            val delegateRemove = inverse.delegateRemove.target()
+            manager.addMethod("rvxAutoStopObserving", "($OBSERVER)V") {
+                val observer = param(0).cast(listener)
+                val store = thisObject.field(storageField)
+                store.field(inverse.observers).callInterface(SET, "remove", "($OBJECT)Z", observer)
+                store.field(inverse.delegate).call(delegateRemove, observer)
                 returnVoid()
             }
         }
         Queue.supported.target.alwaysReturn(true)
     }
+}
+
+/**
+ * Music 9.50's queue storage has no wrapper that removes a current-item observer. The observer is then removed
+ * from the [observers] set that the add wrapper fills, and from the [delegate] that it forwards the observer to,
+ * through [delegateRemove].
+ */
+private class InverseDetach(val observers: FieldRef, val delegate: FieldRef, val delegateRemove: Method)
+
+private fun PatchRuntime.resolveInverseDetach(attach: Method): InverseDetach {
+    val fields = attach.instructions.mapNotNull { it.fieldRef }.distinct()
+    val observers = fields.single { it.fieldType == SET }
+    val forward = attach.instructions.mapNotNull { it.methodRef }.distinct().single {
+        it.definingClass != SET && it.parameterTypes == attach.parameterTypes
+    }
+    val delegate = fields.single { it.fieldType == forward.definingClass }
+    val delegateRemove = classOf(forward.definingClass).methods.single {
+        it.name != forward.name && it.parameterTypes == attach.parameterTypes && it.returnType == "V"
+    }
+    return InverseDetach(observers, delegate, delegateRemove)
 }
 
 private fun Method.isCurrentItemCallback() =

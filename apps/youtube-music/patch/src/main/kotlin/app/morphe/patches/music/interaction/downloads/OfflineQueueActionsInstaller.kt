@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -64,6 +65,7 @@ private const val CAST_MOVE = "Move performed instead of add while casting."
 private data class QueueActionSlots(
     val manager: String, val enqueue: String, val lookup: String, val request: String,
     val callback: String, val success: String, val result: String, val wrapper: String,
+    val fastInsertion: String = "k",
 )
 
 private val queueActionSlots = mapOf(
@@ -73,6 +75,7 @@ private val queueActionSlots = mapOf(
     "9.15.51" to QueueActionSlots("Lnyo;", "c", "Lohq;", "a", "Lnyl;", "ht", "Loil;", "Lnxf;"),
     "9.40.51" to QueueActionSlots("Liaw;", "c", "Ljlm;", "e", "Liau;", "b", "Lidb;", "Liag;"),
     "9.45.51" to QueueActionSlots("Liac;", "c", "Ljli;", "e", "Liaa;", "b", "Licm;", "Lhzm;"),
+    "9.50.51" to QueueActionSlots("Libp;", "d", "Ljoq;", "m", "Libn;", "jx", "Lied;", "Liaz;", fastInsertion = "n"),
 )
 
 private data class QueueTapSlots(
@@ -87,6 +90,7 @@ private val queueTapSlots = mapOf(
     "9.15.51" to QueueTapSlots("Lbdlu;", "Lbacz;", "w", "Lbacc;", "Loji;", listOf("Lqtp;"), "Lnoq;", "k"),
     "9.40.51" to QueueTapSlots("Ladhh;", "Labro;", "n", "Labrd;", "Lidn;", listOf("Ljet;"), "Lhxj;"),
     "9.45.51" to QueueTapSlots("Ladov;", "Labxt;", "n", "Labxi;", "Licy;", listOf("Ljeo;"), "Lhwm;"),
+    "9.50.51" to QueueTapSlots("Ladyw;", "Lacfi;", "p", "Lacew;", "Lieq;", listOf("Ljhl;"), "Lhxz;"),
 )
 
 /** Install after Downloads replay and saved song menus, and after optional queue patches' execute blocks. */
@@ -124,7 +128,7 @@ internal fun PatchRuntime.installOfflineQueueActions(commandType: String) {
     }
     val rows = result?.classDef?.instanceFields?.single { it.fieldType == DOWNLOAD_LIST }?.ref
     val complete = prepareQueueCompletion(abi, rows)
-    val scope = prepareQueueResolverScope(enqueue, commandType)
+    val scope = prepareQueueResolverScope(enqueue, commandType, abi.fastInsertion)
     val owner = prepareQueueOwnership(manager, abi.wrapper, tap.navigatorImpl, tail.model)
     val occurrence = prepareNativeOccurrence(tail.base)
     val click = prepareQueueOccurrenceTap(tap, commandType)
@@ -167,14 +171,16 @@ internal fun PatchRuntime.installOfflineQueueActions(commandType: String) {
 }
 
 /** Only the populated non-Cast resolver arm admits local or isolated metadata substitution. */
-private fun PatchRuntime.prepareQueueResolverScope(enqueue: MethodTarget, commandType: String): () -> Unit {
+private fun PatchRuntime.prepareQueueResolverScope(
+    enqueue: MethodTarget, commandType: String, fastInsertion: String,
+): () -> Unit {
     val resolver = QueueAddEndpointCommandFingerprint.method.downloadTarget()
     val code = resolver.method.instructions
     check(resolver.parameterTypes == listOf(commandType, DOWNLOAD_MAP))
     val slow = code.indices.single { code[it].methodRef == enqueue.method.ref() }
     val manager = enqueue.owner
     val fast = code.indices.single { index -> code[index].methodRef?.let {
-        it.definingClass == manager && it.name == "k" && it.parameterTypes.size == 2 && it.returnType == "Z"
+        it.definingClass == manager && it.name == fastInsertion && it.parameterTypes.size == 2 && it.returnType == "Z"
     } == true }
     val (ownerRegister, rootRegister) = code[slow].queueRegisters()
     val metadata = code.indices.single { code[it].stringValue == TAG }

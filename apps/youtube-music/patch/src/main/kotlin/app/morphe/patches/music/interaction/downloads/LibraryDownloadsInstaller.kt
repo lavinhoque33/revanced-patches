@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -55,8 +56,9 @@ internal fun PatchRuntime.downloadSerializer(message: String): MethodRef =
 internal fun PatchRuntime.prepareDeviceLibraryChips(): () -> Unit {
     val files = method("Music sideloaded browse service") { name("<clinit>"); strings(SIDELOADED_SERVICE) }.owner
     val offline = method("Music offline browse service") { name("<clinit>"); strings(OFFLINE_SERVICE) }.owner
+    // The service's instance method: 9.50 also has a static token-to-string helper of the same shape.
     val factory = klass(files).classDef.methods.single { m ->
-        m.parameterTypes.size == 1 && m.returnType.startsWith('L') && m.instructions.any {
+        !m.isStatic && m.parameterTypes.size == 1 && m.returnType.startsWith('L') && m.instructions.any {
             it.opcode == Opcode.INVOKE_INTERFACE && it.methodRef?.let { getter ->
                 getter.definingClass == m.parameterTypes[0] && getter.proto == "()$DOWNLOAD_STRING"
             } == true

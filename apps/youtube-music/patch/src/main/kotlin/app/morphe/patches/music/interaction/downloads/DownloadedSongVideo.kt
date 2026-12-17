@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -76,10 +77,12 @@ internal fun PatchRuntime.prepareDownloadedSongVideo(commandType: String): () ->
     }
     val bright = look.instructions.filter { it.opcode == Opcode.IPUT_BOOLEAN }.mapNotNull { it.fieldRef }
         .distinct().single { it.definingClass == view }
-    val callers = pill.classDef.methods.filter { it.instructions.any { i -> i.methodRef == look.ref() } }.map { it.ref() }
+    val callerMethods = pill.classDef.methods.filter { it.instructions.any { i -> i.methodRef == look.ref() } }
+    val callers = callerMethods.map { it.ref() }
+    // 9.50 keeps one state method, which the app's observers call from outside the view: the caller itself.
     val states = pill.classDef.methods.filter { m ->
         !m.isStatic && m.proto == "()V" && m.instructions.any { it.methodRef in callers }
-    }.map { it.downloadTarget() }
+    }.ifEmpty { callerMethods.filter { !it.isStatic && it.proto == "()V" } }.map { it.downloadTarget() }
     check(states.isNotEmpty())
     val command = CommandResolverFingerprint
     check(command.parameterTypes.first() == commandType)

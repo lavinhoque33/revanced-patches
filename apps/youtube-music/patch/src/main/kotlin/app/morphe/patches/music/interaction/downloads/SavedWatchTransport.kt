@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -39,6 +40,8 @@ private data class WatchNativeTransport(
 /** Use authenticated stock request construction, but do not publish into the native Watch-next queue cache. */
 internal fun PatchRuntime.prepareSavedWatchTransport(watch: SavedWatchAbi, command: String): () -> Unit {
     val abi = when (manifest.versionName) {
+        "9.50.51" -> WatchNativeTransport("Laijk;", "l", "n", "i", "Laagc;", "c", DOWNLOAD_OBJECT, "e", DOWNLOAD_OBJECT,
+            "a", DOWNLOAD_OBJECT, "Lwxw;", "c", "Lwxu;", MethodRef("Lwqn;", "e", "(Lwot;Laagd;Lwos;)V"), "Lwnd;")
         "9.45.51" -> WatchNativeTransport("Lahzu;", "l", "n", "i", "Lzzy;", "c", DOWNLOAD_OBJECT, "e", DOWNLOAD_OBJECT,
             "a", DOWNLOAD_OBJECT, "Lwva;", "c", "Lwuy;", MethodRef("Lwns;", "e", "(Lwmf;Lzzz;Lwme;)V"), "Lwks;")
         "9.40.51" -> WatchNativeTransport("Lawzr;", "p", "r", "m", "Lzuz;", "b", DOWNLOAD_OBJECT, "a", DOWNLOAD_OBJECT,
@@ -84,9 +87,16 @@ internal fun PatchRuntime.prepareSavedWatchTransport(watch: SavedWatchAbi, comma
             it.parameterTypes == listOf(it.returnType)
         } == true
     }
-    check(schedules.size == 2 && schedules.all { !raw.instructions[it + 1].opcode!!.isMoveResult })
+    // 9.50 added a third branch that schedules before the callback is copied into its scratch register.
+    val scheduleCount = if (manifest.versionName == "9.50.51") 3 else 2
+    check(schedules.size == scheduleCount && schedules.all { !raw.instructions[it + 1].opcode!!.isMoveResult })
     val handle = schedules.map { raw.instructions[it].methodRef!!.returnType }.distinct().single()
-    val cancel = when (manifest.versionName) { "9.45.51", "9.40.51" -> "w"; "9.15.51" -> "x"; else -> "r" }
+    val cancel = when (manifest.versionName) {
+        "9.50.51" -> "y"
+        "9.45.51", "9.40.51" -> "w"
+        "9.15.51" -> "x"
+        else -> "r"
+    }
     klass(handle).watchMethod(cancel, "()V")
     val future = klass(abi.future)
     future.watchMethod("<init>", "()V")

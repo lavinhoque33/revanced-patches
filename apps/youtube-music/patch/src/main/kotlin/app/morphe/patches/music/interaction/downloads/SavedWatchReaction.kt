@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -34,6 +35,7 @@ private data class ReactionSlots(
 /** Publish the saved response's Like state only on the still-current playback and after no user write. */
 internal fun PatchRuntime.prepareSavedWatchReaction(abi: SavedWatchAbi): () -> Unit {
     val slots = when (manifest.versionName) {
+        "9.50.51" -> ReactionSlots("Lhft;", "Lhfu;", "Lhfq;", "Lhfr;", "Lancy;", "Lancx;")
         "9.45.51" -> ReactionSlots("Lhet;", "Lheu;", "Lheq;", "Lher;", "Lamsa;", "Lamrz;")
         "9.40.51" -> ReactionSlots("Lhfr;", "Lhfs;", "Lhfo;", "Lhfp;", "Lamgq;", "Lamgp;")
         "9.15.51" -> ReactionSlots("Llbu;", "Llbw;", "Llbl;", "Llbm;", "Lbtlj;", "Lbtlh;", "a", "h", "i")

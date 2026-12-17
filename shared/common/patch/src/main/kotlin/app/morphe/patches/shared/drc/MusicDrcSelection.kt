@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavinhoque33, 2026-11-23.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.shared.drc
 
@@ -55,6 +56,9 @@ private data class MusicDrcAbi(val model: Model, val selector: Filters, val chun
 
 // The format accessors below produce the same DRC variant bit the stock player uses for track selection.
 private val musicDrcAbis = mapOf(
+    "9.50.51" to MusicDrcAbi(Model("Lwjq;", "O", "Lalrr;", "L", "v"),
+        Filters("Lyrh;", "k", "Lzph;->fz()Z", "Lyqz;"), Chunk("Lzea;", "i", "ao"),
+        Media("Lzhd;", "Lzjr;", "Lyre;->c()Z")),
     "9.45.51" to MusicDrcAbi(Model("Lwhg;", "P", "Lalhj;", "L", "v"),
         Filters("Lyou;", "k", "Lzjm;->fn()Z", "Lyon;"), Chunk("Lzbe;", "i", "ap"),
         Media("Lzbo;", "Lzea;", "Lyos;->c()Z")),
@@ -144,7 +148,8 @@ private fun PatchRuntime.prepareSelector(abi: MusicDrcAbi): () -> Unit {
         return { filter.insertDrcCall(gate + 2, MusicDrcSelection.useStockFilter, list, stockEnabled) }
     }
 
-    // In 9.45 each branch arrives at the same continuation with its final eligible list.
+    // In 9.45+ each branch arrives at the same continuation with its final eligible list, sorted in place just
+    // before. The branches may hold that list in different registers (9.50).
     val caller = selector.methods.single { m -> m.instructions.any { it.methodRef?.descriptor == filter.descriptor } }
     val expanded = methodTarget("expanded audio selector") { caller }
     val calls = expanded.points { where { methodRef?.descriptor == filter.descriptor } }.all
@@ -152,13 +157,17 @@ private fun PatchRuntime.prepareSelector(abi: MusicDrcAbi): () -> Unit {
     val lastFilter = calls.last()
     val join = lastFilter.next { where { true } }
     val jump = join.jumpSource()
-    val firstFinalSort = expanded.points {
+    val finalSorts = expanded.points {
         where { methodRef?.descriptor == "Ljava/util/Collections;->sort(${LIST}Ljava/util/Comparator;)V" }
-    }.all.single { it.index == jump.index - 1 }
+    }.all
+    val firstFinalSort = finalSorts.single { it.index == jump.index - 1 }
+    val lastFinalSort = finalSorts.singleOrNull { it.index == lastFilter.index - 1 }
     check(firstFinalSort.index > calls.first().index && jump.index < lastFilter.index &&
         jump.instruction.opcode in setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32) &&
-        checkNotNull(firstFinalSort.instruction.invokeRegisters)[0] ==
-        checkNotNull(lastFilter.instruction.invokeRegisters)[1])
+        lastFinalSort != null && checkNotNull(lastFinalSort.instruction.invokeRegisters)[0] ==
+        checkNotNull(lastFilter.instruction.invokeRegisters)[1]) {
+        "expanded selector branches no longer join with the same audio list"
+    }
     return {
         filter.insertDrcCall(gate + 2, MusicDrcSelection.useStockDrcGate, stockEnabled)
         val eligible = expanded.reserveLocal("eligibleAudioFormats", LIST)

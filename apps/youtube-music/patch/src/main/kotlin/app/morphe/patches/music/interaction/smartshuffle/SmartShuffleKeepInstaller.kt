@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0 or later.
  * Modified by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  * Written by lavinhoque33, 2026-11-26.
  */
 package app.morphe.patches.music.interaction.smartshuffle
@@ -283,9 +284,11 @@ private fun PatchRuntime.resolveKeepCreate(): KeepCreate {
     }
     val callback = submit.parameterTypes[1]
     check(classOf(callback).isInterface) { "Playlist create callback is not an interface" }
+    // 9.50 passes one more (null) argument after the request and the callback.
     check(submit.instructions.any { instruction ->
         instruction.methodRef?.let { call ->
-            call.returnType == "V" && call.parameterTypes == listOf(requestBase, callback)
+            call.returnType == "V" && call.parameterTypes.size in 2..3 &&
+                call.parameterTypes.take(2) == listOf(requestBase, callback)
         } == true
     }) { "Playlist create submission does not hand its request and callback to a network dispatcher" }
 

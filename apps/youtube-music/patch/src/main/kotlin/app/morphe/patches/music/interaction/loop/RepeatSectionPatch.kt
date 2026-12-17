@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.loop
 
@@ -39,6 +40,7 @@ private val clockAbis = mapOf(
     "9.15.51" to ClockAbi("v", "w", "k"),
     "9.40.51" to ClockAbi("r", "s", "g"),
     "9.45.51" to ClockAbi("r", "s", "g"),
+    "9.50.51" to ClockAbi("r", "s", "g"),
 )
 private val next = method("A–B repeat gapless advance") { returns("V"); params(); strings("gapless.seek.next") }
 private val load = method("A–B repeat load") { returns("V"); stringsStartingWith("MedialibPlayer.loadVideo(") }

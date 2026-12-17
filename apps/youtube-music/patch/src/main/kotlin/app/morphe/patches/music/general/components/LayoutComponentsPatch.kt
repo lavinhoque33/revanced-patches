@@ -10,6 +10,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -138,11 +139,13 @@ val layoutComponentsPatch = patch(HIDE_LAYOUT_COMPONENTS.title) {
             .method("setVisibility")
             .before { param(0).assign(GeneralPatch.hideCastButton(param(0))) }
 
-        // hide floating cast banner
-        playerOverlayChipFingerprint.point { literal(playerOverlayChip) }
-            .next { opcode(Opcode.MOVE_RESULT_OBJECT) }
-            .captureAs("view")
-            .after { GeneralPatch.hideCastButtonView(capture("view")) }
+        // hide floating cast banner, which was removed together with its resource in 9.50
+        if (playerOverlayChip != -1L) {
+            playerOverlayChipFingerprint.point { literal(playerOverlayChip) }
+                .next { opcode(Opcode.MOVE_RESULT_OBJECT) }
+                .captureAs("view")
+                .after { GeneralPatch.hideCastButtonView(capture("view")) }
+        }
 
         // endregion
 

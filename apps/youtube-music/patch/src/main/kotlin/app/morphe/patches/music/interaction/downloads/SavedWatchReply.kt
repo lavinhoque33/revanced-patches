@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -39,6 +40,7 @@ internal data class SavedWatchAbi(
 )
 
 internal fun savedWatchAbi(version: String) = when (version) {
+    "9.50.51" -> SavedWatchAbi("Libj;", "u", "G", "Labwv;", "Labwu;", "Lwjg;", "Lamrm;", "Lhdg;", "U", "J", "Lancj;")
     "9.45.51" -> SavedWatchAbi("Lhzx;", "v", "D", "Labpl;", "Labpk;", "Lwgw;", "Lamgw;", "Lhko;", "bq", "bf", "Lamrl;")
     "9.40.51" -> SavedWatchAbi("Liar;", "u", "D", "Labjm;", "Labjl;", "Lwbk;", "Lalvp;", "Lfgk;", "af", "U", "Lamgb;")
     "9.15.51" -> SavedWatchAbi("Lnyb;", "u", "D", "Lazmi;", "Lazmh;", "Laoyp;", "Lbspe;", "Lkrz;", "n", "d", "Lbtkp;")
@@ -92,6 +94,7 @@ private data class Delivery(val runner: String, val posted: String, val callback
 /** Retain the exact accepted reply and player after stock delivery, not just a same-video observation. */
 private fun PatchRuntime.prepareStockWatchDelivery(abi: SavedWatchAbi): (() -> Unit)? {
     val delivery = when (manifest.versionName) {
+        "9.50.51" -> Delivery("Labzp;", "Labmb;", "Labzo;", "Lwmd;")
         "9.45.51" -> Delivery("Labsf;", "Labcg;", "Labse;", "Lwjt;")
         "9.40.51" -> Delivery("Labmf;", "Laazj;", "Labme;", "Lwei;")
         else -> return null

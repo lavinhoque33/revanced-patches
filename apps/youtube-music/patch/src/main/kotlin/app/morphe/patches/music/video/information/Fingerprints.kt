@@ -11,6 +11,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -56,6 +57,7 @@ import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.point
 
 internal val playerControllerSetTimeReferenceFingerprint = method("playerControllerSetTimeReferenceFingerprint") {
@@ -118,7 +120,7 @@ internal val ModernPlayerControllerSetTimeReferenceFingerprint = method("ModernP
  */
 // YouTube Music 9.40 hoisted `const/high16 1.0f` to the top of `huy.t()V`, so it no longer sits
 // between the check-cast and the `Labrl;->I(F)V` call. Match on the call instead.
-internal val ModernPlaybackSpeedFingerprint = method("ModernPlaybackSpeedFingerprint") {
+internal val ModernPlaybackSpeedFingerprint = methods("ModernPlaybackSpeedFingerprint") {
     inClass(classTarget("playbackSpeedParentFingerprint class") { playbackSpeedParentFingerprint.method.classDef })
     exactFlags(AccessFlags.PRIVATE or AccessFlags.FINAL)
     returns("V")
@@ -127,6 +129,27 @@ internal val ModernPlaybackSpeedFingerprint = method("ModernPlaybackSpeedFingerp
         Opcode.CHECK_CAST,
         Opcode.INVOKE_VIRTUAL
     )
+    opcode(Opcode.CONST_HIGH16)
+    custom {
+        instructions.any {
+            it.opcode == Opcode.INVOKE_VIRTUAL &&
+                    it.methodRef?.let { reference ->
+                        reference.returnType == "V" && reference.parameterTypes == listOf("F")
+                    } == true
+        }
+    }
+}
+
+/**
+ * YouTube Music 9.50 moved the playback speed reset out of the class of [playbackSpeedParentFingerprint] into
+ * its own handler. The handler keeps the `const/high16 1.0f` and the `invoke-virtual (F)V` of the speed setter,
+ * behind the same experiment flag.
+ */
+internal val PlaybackSpeedResetFingerprint = method("PlaybackSpeedResetFingerprint") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("V")
+    params()
+    literals(0x2ba6743L)
     opcode(Opcode.CONST_HIGH16)
     custom {
         instructions.any {

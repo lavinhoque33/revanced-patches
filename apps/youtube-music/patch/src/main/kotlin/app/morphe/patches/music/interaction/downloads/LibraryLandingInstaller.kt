@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -54,6 +55,7 @@ private data class LegacySlots(
 )
 
 private fun landingSlots(version: String) = when (version) {
+    "9.50.51" -> LandingSlots("t", "x", "aq", "q", "Lwix;", "Lamxu;", "Laqhs;", "ba", "ah", "V")
     "9.45.51" -> LandingSlots("s", "w", "an", "p", "Lwgo;", "Lammy;", "Lapwf;", "aT", "ad", "S")
     "9.40.51" -> LandingSlots("s", "w", "ak", "o", "Lwbb;", "Lambp;", "Lapjy;", "aR", "ae", "T")
     "9.15.51" -> LandingSlots("B", "I", "at", "j", "Laoxy;", "Lbtbf;", "Lbzmc;", "aM", "R", "R", "Z")
@@ -75,6 +77,21 @@ private fun ClassTarget.nativeMethod(name: String, descriptor: String) =
 
 private fun ValueRef.serialize(ref: MethodRef) = callVirtual(ref.definingClass, ref.name, ref.proto)
 
+/** An extension lookup: `checkIsLite` on an extension field, or (direct) `Object get(Key)` with that field as key. */
+private fun PatchRuntime.readsBrowseEndpoint(
+    steps: List<app.reseam.patch.types.Instruction>, direct: Boolean,
+): Boolean {
+    val extensions = steps.filter { it.opcode == Opcode.SGET_OBJECT }.mapNotNull { it.fieldRef?.fieldType }
+    return extensions.isNotEmpty() && steps.any { step ->
+        val ref = step.methodRef ?: return@any false
+        if (!direct) return@any ref.name.endsWith("checkIsLite")
+        val key = ref.parameterTypes.singleOrNull()
+        ref.returnType == DOWNLOAD_OBJECT && key != null && extensions.any { extension ->
+            generateSequence(extension) { bytecode.findClass(it)?.superclass }.any { it == key }
+        }
+    }
+}
+
 internal fun PatchRuntime.prepareLibraryRestore(commandType: String): () -> Unit {
     val slots = landingSlots(checkNotNull(manifest.versionName))
     val binder = method("Music Library native tab binder") {
@@ -91,11 +108,16 @@ internal fun PatchRuntime.prepareLibraryRestore(commandType: String): () -> Unit
     val code = binder.method.instructions
     val hostFields = code.mapNotNull { it.fieldRef }.distinct().filter { it.definingClass == host.descriptor }
     val modelField = hostFields.single { it.name == slots.model && it.fieldType == modelType }
-    val command = generateSequence(model.classDef) { it.superclass?.let { superType -> bytecode.findClass(superType) } }
-        .flatMap { cls -> cls.methods.asSequence() }.filter {
-            !it.isStatic && it.name != "toString" && it.proto == "()$DOWNLOAD_STRING" &&
-                it.instructions.any { insn -> insn.methodRef?.name?.endsWith("checkIsLite") == true }
-        }.map { checkNotNull(it.instructions.first().fieldRef) }.single()
+    // The browse id getter reads the endpoint extension through `checkIsLite` up to 9.45 and through a plain
+    // `get(extension)` of the message since 9.50.
+    fun browseIdGetters(direct: Boolean) =
+        generateSequence(model.classDef) { it.superclass?.let { superType -> bytecode.findClass(superType) } }
+            .flatMap { cls -> cls.methods.asSequence() }.filter {
+                !it.isStatic && it.name != "toString" && it.proto == "()$DOWNLOAD_STRING" &&
+                    readsBrowseEndpoint(it.instructions, direct)
+            }.toList()
+    val command = browseIdGetters(direct = false).ifEmpty { browseIdGetters(direct = true) }
+        .map { checkNotNull(it.instructions.first().fieldRef) }.single()
     check(command.fieldType == commandType)
     val commandSerializer = downloadSerializer(commandType)
     val published = hostFields.single { it.name == slots.adapter && it.fieldType == OPTIONAL }
@@ -438,9 +460,12 @@ private fun PatchRuntime.prepareLibraryTabRestore(
     return {
         create.before { LibraryRestore.activityCreated(thisObject) }
         destroy.before { LibraryRestore.activityDestroyed(thisObject) }
+        // 9.50 reuses the fallback's register before the cast, so the fallback is kept in a local of its own.
+        val fallback = consumer.reserveLocal("rvxLibraryStartFallback", DOWNLOAD_OBJECT)
+        savedRead.before { local(fallback).assign(capture("startFallback")) }
         savedCast.after {
             val saved = capture("savedStartCommand")
-            saved.assign(LibraryRestore.restoreLibraryStart(saved, capture("startFallback")).cast(commandType))
+            saved.assign(LibraryRestore.restoreLibraryStart(saved, local(fallback)).cast(commandType))
         }
         navigator.classDef.addInterface("${DOWNLOADS_PACKAGE}LibraryRestore\$Navigator;")
         navigator.addMethod("rvxOpenLibrary", "($DOWNLOAD_STRING$DOWNLOAD_OBJECT)V") {

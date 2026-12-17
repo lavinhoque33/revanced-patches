@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  * Written by lavinhoque33, 2026-11-15.
  */
 package app.morphe.patches.music.interaction.smartshuffle
@@ -20,7 +21,7 @@ import app.morphe.patches.music.video.information.videoInformationPatch
 import app.morphe.patches.shared.misc.request.authHeadersPatch
 import app.reseam.patch.patch
 
-private val SUPPORTED_VERSIONS = setOf("9.15.51", "9.40.51", "9.45.51")
+private val SUPPORTED_VERSIONS = setOf("9.15.51", "9.40.51", "9.45.51", "9.50.51")
 private const val SKIPPED = "Skipping the entire feature: no toggle or Smart Shuffle hooks were installed."
 private val rows = SettingsRows()
 
@@ -49,7 +50,7 @@ val smartShufflePatch = patch(MusicPatchStrings.smartShuffle) {
     execute {
         val version = manifest.versionName
         if (!supportsSmartShuffle(version)) {
-            return@execute log.warn("Smart Shuffle requires Music 9.15.51, 9.40.51 or 9.45.51. $SKIPPED")
+            return@execute log.warn("Smart Shuffle requires Music 9.15.51, 9.40.51, 9.45.51 or 9.50.51. $SKIPPED")
         }
         val queue = nativeQueue ?: return@execute log.warn(
             "Smart Shuffle needs the native queue bridge, which is unavailable on Music $version. $SKIPPED"

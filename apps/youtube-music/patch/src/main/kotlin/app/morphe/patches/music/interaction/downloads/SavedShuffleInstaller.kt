@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -46,6 +47,7 @@ internal class SavedShuffle(val marker: FieldRef, val token: FieldRef, val insta
 /** Only a marked saved reply may start the stock local shuffle or retain an existing shuffled cursor. */
 internal fun PatchRuntime.prepareSavedShuffle(watch: SavedWatchAbi, id: MethodRef): SavedShuffle {
     val slots = when (manifest.versionName) {
+        "9.50.51" -> ShuffleSlots("L", "x", "n", "u")
         "9.45.51", "9.40.51" -> ShuffleSlots("K", "y", "n", "u")
         "9.15.51" -> ShuffleSlots("z", "B", "n", "t")
         "8.30.54" -> ShuffleSlots("p", "z", "l", "t")

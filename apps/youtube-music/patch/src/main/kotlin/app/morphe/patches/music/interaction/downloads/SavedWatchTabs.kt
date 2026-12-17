@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -44,6 +45,8 @@ private data class WatchTabSlots(
 /** Only append the corresponding stock tab renderer. The selected tab, cursor, and queue remain stock-owned. */
 internal fun PatchRuntime.prepareSavedWatchTabs(abi: SavedWatchAbi, command: String): () -> Unit {
     val slots = when (manifest.versionName) {
+        "9.50.51" -> WatchTabSlots("Ljqi;", "Ljqa;", 3, 2, "Ljpw;", "h", "Ladyy;", "A", "l",
+            "Lxtk;", "a", DOWNLOAD_OBJECT, "Larck;", "Lhlp;", "Q", "I", 0x0230, 0x02bd, "c")
         "9.45.51" -> WatchTabSlots("Ljmv;", "Ljml;", 4, 2, "Ljmh;", "k", "Ladox;", "F", "l",
             "Lafzz;", "b", DOWNLOAD_OBJECT, "Laqqu;", "Lhko;", "aw", "I", 0x027b, 0x0308, "c")
         "9.40.51" -> WatchTabSlots("Ljna;", "Ljmr;", 4, 2, "Ljmm;", "k", "Ladhj;", "F", "l",

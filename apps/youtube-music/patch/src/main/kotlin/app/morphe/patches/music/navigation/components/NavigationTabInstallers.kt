@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.patches.music.navigation.components
@@ -55,7 +56,8 @@ private const val TOP_BAR_BUTTON_IMAGE_VIEW = "top_bar_menu_item_image_view"
  * the reel command and the tab handling of 9.15 apart from their obfuscated names. Music 6.20 has no Samples feed
  * at all, so it never gets a restored Samples tab.
  */
-private val SAMPLES_TAB_VERSIONS = setOf("8.12.54", "8.28.54", "8.30.54", "9.15.51", "9.40.51", "9.45.51")
+private val SAMPLES_TAB_VERSIONS =
+    setOf("8.12.54", "8.28.54", "8.30.54", "9.15.51", "9.40.51", "9.45.51", "9.50.51")
 
 /** Whether the app of this version has the Samples feed the restored Samples tab opens. */
 internal fun PatchRuntime.supportsSamplesTab(): Boolean {
@@ -88,7 +90,7 @@ internal fun PatchRuntime.installSearchTabFilter(renderer: ReseamMethod): DexCla
     // stock pivot controller recognizes for this target may be removed.
     val legacy = when (manifest.versionName) {
         "6.20.51", "8.12.54", "8.28.54", "8.30.54" -> true
-        "9.15.51", "9.40.51", "9.45.51" -> false
+        "9.15.51", "9.40.51", "9.45.51", "9.50.51" -> false
         else -> return null
     }
     val searchId = if (legacy) "FEmusic_search" else "FEsearch"

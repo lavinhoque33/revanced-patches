@@ -11,6 +11,10 @@
   or keep only the app languages you use. The **Translations** settings row opens the translation site.
 * **YouTube and YouTube Music – Patches update notice:** Check for patches updates from RVX settings. Update in your
   Reseam-compatible manager and repatch; preview bundles default to the Development channel.
+* **YouTube Music 9.50.51:** Reseam now supports YouTube Music 9.50.51 and recommends it, including downloads,
+  Android Auto, Jam queue sharing, Smart Shuffle, crossfade and the FIFO queue.
+* **YouTube Music – Seekbar position:** On 9.50.51, **Change seekbar position** moves the seekbar below the playback
+  controls. **Enable thick seekbar** is not offered there, because the app no longer has the native style switch.
 * **Experimental compatibility:** Reseam lists YouTube 21.45.90 and YouTube Music 9.45.51 without a force flag.
   Reseam 1.6 cannot label individual versions as experimental in Manager.
 * **YouTube – 21.49.128:** Adds support for YouTube 21.49.128.

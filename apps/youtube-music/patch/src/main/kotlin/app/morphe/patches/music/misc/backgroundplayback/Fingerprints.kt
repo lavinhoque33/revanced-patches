@@ -10,6 +10,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -98,12 +99,37 @@ internal val KidsBackgroundPlaybackPolicyControllerLegacyFingerprint = method("K
  * The 9.15 policy method keeps the same `(I, L, Z) -> V` contract but no longer matches the old
  * policy-state opcode sequence.
  */
-internal val KidsBackgroundPlaybackPolicyControllerFingerprint = method("KidsBackgroundPlaybackPolicyControllerFingerprint") {
-    returns("V")
-    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
-    paramsLike("I", "L", "Z")
-    literals(45638079L)
-}
+internal val KidsBackgroundPlaybackPolicyControllerFingerprint =
+    methods("KidsBackgroundPlaybackPolicyControllerFingerprint") {
+        returns("V")
+        exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+        paramsLike("I", "L", "Z")
+        literals(45638079L)
+    }
+
+/**
+ * Matches the YouTube Music 9.50+ kids playback policy.
+ *
+ * The feature flag is gone and the existing-policy lookup moved into a helper method, so the method is
+ * identified by the state reset at its start followed by the call of that helper.
+ */
+internal val KidsBackgroundPlaybackPolicyController950Fingerprint =
+    method("KidsBackgroundPlaybackPolicyController950Fingerprint") {
+        returns("V")
+        exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+        paramsLike("I", "L", "Z")
+        opcodeSequence(
+            Opcode.SGET_OBJECT,
+            Opcode.CONST_4,
+            Opcode.IF_NE,
+            Opcode.IPUT_BOOLEAN,
+            Opcode.INVOKE_DIRECT,
+            Opcode.MOVE_RESULT,
+            Opcode.IF_EQZ,
+            Opcode.CONST_4,
+            Opcode.IF_NE
+        )
+    }
 
 // 9.40: getRoot() is now (String, int, Bundle) instead of (String, Bundle); both shapes are accepted.
 internal val MusicBrowserServiceFingerprint = method("MusicBrowserServiceFingerprint") {

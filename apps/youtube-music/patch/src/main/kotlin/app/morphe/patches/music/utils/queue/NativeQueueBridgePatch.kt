@@ -2,10 +2,12 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.utils.queue
 
 import app.morphe.extension.music.patches.jam.bindings.NativeQueueHooks
+import app.morphe.patches.music.misc.androidauto.expose
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
 import app.morphe.patches.music.utils.playservice.is_9_00_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
@@ -121,6 +123,8 @@ private fun PatchRuntime.installNativeQueueBridge(queue: NativeQueueAbi) {
         thisObject.field(queue.autoplay.managerField).call(queue.autoplay.refresh.target())
         returnVoid()
     }
+    // 9.49+ declares the handler private, and the manager reads it from another class.
+    expose(queue.primary.handler)
     manager.addMethod("patch_jamViewThread", "(Ljava/lang/Runnable;)V") {
         val handler = thisObject.field(queue.primary.managerField).field(queue.primary.handler)
         handler.callVirtual("Landroid/os/Handler;", "post", "(Ljava/lang/Runnable;)Z", param(0))

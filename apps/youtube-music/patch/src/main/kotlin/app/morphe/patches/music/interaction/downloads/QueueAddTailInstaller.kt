@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -44,6 +45,7 @@ private val tailSlots = mapOf(
     "9.15.51" to TailSlots("Lnyb;", "Lazav;", "Lnyd;", "A", "Lnxz;", "Lnya;"),
     "9.40.51" to TailSlots("Liar;", "Labfd;", "Lgri;", "x", "Liap;", "Liaq;"),
     "9.45.51" to TailSlots("Lhzx;", "Labld;", "Lgpo;", "x", "Lhzv;", "Lhzw;"),
+    "9.50.51" to TailSlots("Libj;", "Labsn;", "Lgnw;", "w", "Libh;", "Libi;"),
 )
 
 internal class QueueAddTailPlan(val model: ClassTarget, val base: ClassTarget, val install: () -> Unit)
@@ -83,8 +85,13 @@ internal fun PatchRuntime.prepareQueueAddTail(): QueueAddTailPlan {
         it.name == abi.shuffle && !it.isStatic && it.parameterTypes.size == 1 && it.returnType == "V"
     }
     val shuffleCode = shuffle.instructions
+    // 9.50 guards an optional listener call with a forward branch; the only exit is still the final return.
     check(shuffleCode.size <= 12 && shuffleCode.last().opcode == Opcode.RETURN_VOID &&
-        shuffleCode.none { it is Instruction.Branch || it is Instruction.Branch2 || it is Instruction.Branch0 } &&
+        shuffleCode.dropLast(1).none { it.opcode == Opcode.RETURN_VOID } &&
+        shuffleCode.none { it is Instruction.Branch2 || it is Instruction.Branch0 } &&
+        shuffleCode.filterIsInstance<Instruction.Branch>().all {
+            it.opcode == Opcode.IF_EQZ && it.field0.offset > 0
+        } &&
         shuffleCode.count { it.methodRef?.proto == remove.proto } == 1 &&
         shuffleCode.count { it.methodRef?.let { ref -> ref.name == size.name && ref.proto == size.proto } == true } == 1
     ) { "Music: expected the stock server Shuffle lane reset" }

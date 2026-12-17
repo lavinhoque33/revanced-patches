@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -59,16 +60,26 @@ internal fun PatchRuntime.prepareSavedModel(
             AccessFlags.FINAL.isSet(it.info.accessFlags)
     }.mapNotNull { factory ->
         val code = factory.instructions
-        (5 until code.size).firstNotNullOfOrNull { index ->
+        (6 until code.size).firstNotNullOfOrNull { index ->
             val ctor = code[index].methodRef ?: return@firstNotNullOfOrNull null
             if (code[index].opcode != Opcode.INVOKE_DIRECT_RANGE || ctor.name != "<init>" ||
                 ctor.parameterTypes.size != 5 || ctor.parameterTypes.take(2) != listOf(CONTEXT, identity) ||
-                ctor.parameterTypes.drop(3) != listOf(EXECUTOR, parser.owner) ||
-                code[index - 1].typeRef != parser.owner || code[index - 4].opcode != Opcode.INVOKE_INTERFACE) {
+                ctor.parameterTypes.drop(3) != listOf(EXECUTOR, parser.owner)) {
                 return@firstNotNullOfOrNull null
             }
-            val provider = code[index - 5].fieldRef ?: return@firstNotNullOfOrNull null
-            val get = code[index - 4].methodRef ?: return@firstNotNullOfOrNull null
+            // 9.45 moves the provided parser before the cast; 9.50 casts it in place and allocates the cache
+            // instance between the cast and the constructor call.
+            var step = index - 1
+            if (code[step].opcode == Opcode.NEW_INSTANCE) step--
+            if (code[step].opcode != Opcode.CHECK_CAST || code[step].typeRef != parser.owner) {
+                return@firstNotNullOfOrNull null
+            }
+            step--
+            if (code[step].opcode == Opcode.MOVE_OBJECT) step--
+            if (step < 2 || code[step].opcode != Opcode.MOVE_RESULT_OBJECT ||
+                code[step - 1].opcode != Opcode.INVOKE_INTERFACE) return@firstNotNullOfOrNull null
+            val provider = code[step - 2].fieldRef ?: return@firstNotNullOfOrNull null
+            val get = code[step - 1].methodRef ?: return@firstNotNullOfOrNull null
             if (provider.fieldType != get.definingClass || get.proto != "()$DOWNLOAD_OBJECT") return@firstNotNullOfOrNull null
             provider to get
         }

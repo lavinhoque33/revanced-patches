@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.youtube.patches;
 
@@ -80,5 +81,17 @@ public class TimeBarEntryPointPatchTest {
                 assertFalse(TimeBarEntryPointPatch.showEntryPoint(false, false, hideChapters, hideInThisVideo));
             }
         }
+    }
+
+    @Test
+    public void aSeparateTextIsHiddenOnlyByItsOwnSwitch() {
+        assertTrue(TimeBarEntryPointPatch.showText(true, false));
+        assertFalse(TimeBarEntryPointPatch.showText(true, true));
+    }
+
+    @Test
+    public void aSeparateTextTheAppHidesStaysHiddenWhateverItsSwitch() {
+        assertFalse(TimeBarEntryPointPatch.showText(false, false));
+        assertFalse(TimeBarEntryPointPatch.showText(false, true));
     }
 }

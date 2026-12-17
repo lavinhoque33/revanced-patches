@@ -54,11 +54,16 @@
   round button and needs a restart.
 * **YouTube – Seekbar:** **Hide Chapters button** and **Hide 'In this video' button** hide each of the two buttons
   next to the timestamp on its own, without touching the chapter labels, the markers or the description sections.
-  They are available on the versions that have that button (21.39 and newer) and need a restart.
+  They need a restart. On YouTube 20.05.46 and 21.13.164 the chapter title and "In this video" next to the
+  timestamp are two separate texts; each switch hides only its own text there, and the other one stays.
 * **YouTube – Seekbar:** **Smooth seekbar** makes the played part and the thumb of the player seekbar move
   continuously while the video plays, instead of once per second, and moves them to the new time with a short
-  transition after a double tap or a chapter selected from a list. Dragging, live streams and Shorts are drawn as
-  before. It is off by default, takes effect at once and is available on YouTube 20.05, 21.13, 21.39 and 21.45.
+  transition after a double tap or a chapter selected from a list. Dragging and live streams are drawn as before.
+  It is off by default, takes effect at once and is available on YouTube 20.05, 21.13, 21.39, 21.45 and 21.49.
+  It also moves the Shorts progress bar between its once-a-second updates once the Short really plays, stops
+  with the Short when you pause, and follows a drag, a seek and the loop. After you release the Shorts scrubber,
+  the bar stays at the new position until playback continues from there. On YouTube 20.05 the Shorts progress
+  bar stays as the app draws it, because the pause of the player cannot be found there.
 * **YouTube – Return YouTube Dislike:** Counts update without reopening the video. An optional pill puts the count
   beside the dislike icon.
 * **YouTube – Channel search:** Search a channel's videos without leaving its page.

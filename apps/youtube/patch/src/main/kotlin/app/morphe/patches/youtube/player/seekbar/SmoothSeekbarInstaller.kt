@@ -15,6 +15,8 @@ package app.morphe.patches.youtube.player.seekbar
 import app.morphe.patches.shared.exactFlags
 import app.morphe.extension.youtube.patches.player.bindings.SmoothSeekbarPatch
 import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
+import app.morphe.patches.youtube.utils.seekbar.hookShortsSeekCommit
+import app.morphe.patches.youtube.utils.seekbar.shortsSeekbarHooked
 import app.morphe.patches.youtube.utils.videoEndFingerprint
 import app.morphe.patches.youtube.video.information.SeekFingerprint
 import app.morphe.patches.youtube.video.information.onCreateHookWithPlayer
@@ -23,6 +25,7 @@ import app.reseam.patch.PatchRuntime
 import app.reseam.patch.PointTarget
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
@@ -231,6 +234,48 @@ private fun MethodTarget.pointAt(index: Int): PointTarget {
     return points { where { this == instruction } }.all.single { it.index == index }
 }
 
+/**
+ * The callback of the media player that logs [logName], or null if no method or several do. These stop and
+ * resume the clock of the Shorts seekbar after its native progress updates confirm playback. The names are
+ * logged by YouTube 21.13 and newer, each in one method. 20.05 does not log them, so Shorts keep native drawing.
+ */
+private fun mediaPlayerEvent(logName: String): MethodTarget? =
+    methods("media player $logName") {
+        exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+        returns("V")
+        strings(logName)
+    }.all.singleOrNull()
+
+/** The callbacks that tell the Short that plays is paused or plays. */
+private class MediaPlayerPlaybackCallbacks(val pausing: List<MethodTarget>, val playing: MethodTarget)
+
+/** @return The callbacks, or null if the pause or the play is not found. The stop is optional. */
+private fun findMediaPlayerPlaybackCallbacks(): MediaPlayerPlaybackCallbacks? {
+    val paused = mediaPlayerEvent("onPaused()") ?: return null
+    // The role of the player is logged in 21.45 and newer.
+    val playing = mediaPlayerEvent("onPlaying()") ?: mediaPlayerEvent("onPlaying(role=%s)") ?: return null
+    val stopped = mediaPlayerEvent("onStopped()")
+
+    return MediaPlayerPlaybackCallbacks(listOfNotNull(paused, stopped), playing)
+}
+
+/**
+ * Lets the Shorts seekbar keep its own clock: the scrub commit is observed before the app dispatches it, and the
+ * pause and play of the media player stop and resume the clock. Without both, Shorts keep native drawing.
+ */
+private fun PatchRuntime.installShortsSmoothSeekbar(callbacks: MediaPlayerPlaybackCallbacks?) {
+    if (callbacks == null || !shortsSeekbarHooked) {
+        val missingHook = if (callbacks == null) "media-player pause or play callback" else "scrub completion"
+        log.warn("\"Smooth seekbar\" keeps native Shorts drawing: $missingHook could not be resolved.")
+        return
+    }
+
+    hookShortsSeekCommit(SmoothSeekbarPatch.onShortsSeekCommitted)
+    callbacks.pausing.forEach { it.before { SmoothSeekbarPatch.onShortsPlayerPaused(thisObject) } }
+    callbacks.playing.before { SmoothSeekbarPatch.onShortsPlayerPlaying(thisObject) }
+    SmoothSeekbarPatch.isShortsPauseHookInstalled.target.alwaysReturn(true)
+}
+
 private class SmoothSeekbarSeams(
     val progress: MethodTarget,
     val progressSeam: ProgressSeam,
@@ -254,8 +299,10 @@ internal fun PatchRuntime.installSmoothSeekbar(): Boolean {
     }
 
     val seams = findSmoothSeekbarSeams() ?: return false
+    val playbackCallbacks = findMediaPlayerPlaybackCallbacks()
 
     installSmoothSeekbarHooks(seams)
+    installShortsSmoothSeekbar(playbackCallbacks)
     return true
 }
 

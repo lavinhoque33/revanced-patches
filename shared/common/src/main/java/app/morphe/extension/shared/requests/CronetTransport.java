@@ -5,6 +5,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.requests;
@@ -363,7 +364,7 @@ public final class CronetTransport {
         }
 
         return new PlaintextHttpURLConnection(
-                Requester.openUnproxiedConnection(url)
+                Requester.openDefaultConnection(url)
         );
     }
 

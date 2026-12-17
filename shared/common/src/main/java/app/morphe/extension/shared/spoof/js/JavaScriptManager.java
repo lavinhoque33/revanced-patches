@@ -3,6 +3,7 @@
 /*
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.spoof.js;
@@ -332,7 +333,7 @@ public final class JavaScriptManager {
             Requester.ConnectionProvider route = Requester.scopedConnection();
             content = Utils.submitOnBackgroundThread(() -> Requester.withConnection(route, () -> {
                 final int connectionTimeoutMillis = 5000;
-                HttpURLConnection connection = Requester.openHttpConnection(url);
+                HttpURLConnection connection = Requester.openConnection(new URL(url));
                 connection.setFixedLengthStreamingMode(0);
                 connection.setRequestMethod("GET");
                 connection.setRequestProperty("User-Agent", USER_AGENT);

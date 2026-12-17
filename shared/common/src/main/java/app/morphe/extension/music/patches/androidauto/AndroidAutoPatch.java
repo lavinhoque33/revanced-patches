@@ -14,6 +14,7 @@
  * packages; skipped with a warning before YouTube Music 9.15, where the Android Auto classes differ).
  * Modified by lavinhoque33, 2026-11-10: resolve local playback off-main before the native session callback.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.androidauto;
@@ -75,6 +76,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import app.morphe.extension.music.patches.androidauto.AndroidAutoSearchResponseParser.ResultCategory;
 import app.morphe.extension.music.patches.androidauto.AndroidAutoSearchResponseParser.SearchResult;
@@ -1034,7 +1036,7 @@ public final class AndroidAutoPatch {
 
         Map<String, String> aliases = local.aliases();
         List<String> full = local.tracks().stream().map(OfflineStreamBrowse.Track::videoId)
-                .map(id -> aliases.getOrDefault(id, id)).toList();
+                .map(id -> aliases.getOrDefault(id, id)).collect(Collectors.toList());
         String songId = aliases.getOrDefault(videoId, videoId);
         return AndroidAutoPlaylistChildren.readyIndex(full, local.ready(), songId, index);
     }

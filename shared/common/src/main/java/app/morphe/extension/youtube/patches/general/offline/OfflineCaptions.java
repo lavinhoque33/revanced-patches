@@ -9,6 +9,7 @@
  * Modified by lavinhoque33, 2026-11-30.
  * Written by lavinhoque33, 2026-10-31.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -152,7 +153,9 @@ final class OfflineCaptions {
             try {
                 json.put("cueFile", data.store(cueDirectory(Utils.getContext())));
             } catch (IOException ex) {
-                throw new JSONException(ex);
+                JSONException error = new JSONException(ex.toString());
+                error.initCause(ex);
+                throw error;
             }
             return json;
         }

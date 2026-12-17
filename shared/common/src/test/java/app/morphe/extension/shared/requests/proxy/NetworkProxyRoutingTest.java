@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-03.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.extension.shared.requests.proxy;
 
@@ -24,16 +25,16 @@ public class NetworkProxyRoutingTest {
         Requester.setConnectionProvider(ignored -> global);
         try {
             Requester.withConnection(ignored -> scoped, () -> {
-                assertSame(scoped, Requester.openHttpConnection(url));
+                assertSame(scoped, Requester.openConnection(url));
                 assertSame(scoped, Requester.openDirectConnection(url));
                 assertThrows(IOException.class, () -> Requester.withConnection(ignored -> nested, () -> {
-                    assertSame(nested, Requester.openHttpConnection(url));
+                    assertSame(nested, Requester.openConnection(url));
                     throw new IOException("request failed");
                 }));
-                assertSame(scoped, Requester.openHttpConnection(url));
+                assertSame(scoped, Requester.openConnection(url));
                 return null;
             });
-            assertSame(global, Requester.openHttpConnection(url));
+            assertSame(global, Requester.openConnection(url));
         } finally {
             Requester.setConnectionProvider(null);
         }

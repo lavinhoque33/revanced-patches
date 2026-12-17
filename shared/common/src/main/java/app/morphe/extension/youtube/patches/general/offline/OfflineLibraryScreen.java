@@ -11,6 +11,7 @@
  * Written by lavinhoque33, 2026-10-10.
  * Modified by lavinhoque33, 2026-10-26.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -140,7 +141,9 @@ final class OfflineLibraryScreen implements OfflineScreens.Screen {
         Toolbar toolbar = new Toolbar(activity);
         toolbar.setBackgroundColor(ThemeUtils.getToolbarBackgroundColor());
         toolbar.setNavigationIcon(ThemeUtils.getBackButtonDrawable());
-        toolbar.setCollapseIcon(ThemeUtils.getBackButtonDrawable());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            toolbar.setCollapseIcon(ThemeUtils.getBackButtonDrawable());
+        }
         tintToolbarOverflowIcon(toolbar);
         toolbar.setNavigationContentDescription(getString("revanced_settings_navigate_up"));
         toolbar.setNavigationOnClickListener(v -> OfflineScreens.navigateBack(activity));

@@ -9,6 +9,7 @@
  * Modified by lavinhoque33, 2026-10-24.
  * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -337,7 +338,8 @@ final class OfflineMediaStore {
                 PendingIntent request = null;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     request = MediaStore.createDeleteRequest(resolver, Collections.singletonList(uri));
-                } else if (ex instanceof RecoverableSecurityException recoverable) {
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                        && ex instanceof RecoverableSecurityException recoverable) {
                     request = recoverable.getUserAction().getActionIntent();
                 }
                 if (request != null) {

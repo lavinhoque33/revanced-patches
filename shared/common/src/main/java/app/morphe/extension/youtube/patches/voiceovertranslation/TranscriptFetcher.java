@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.voiceovertranslation;
@@ -117,7 +118,7 @@ final class TranscriptFetcher {
                 + "\"videoId\":\"" + videoId + "\"}";
 
         //noinspection ExtractMethodRecommender
-        HttpURLConnection conn = Requester.openHttpConnection(INNERTUBE_PLAYER_URL);
+        HttpURLConnection conn = Requester.openConnection(new URL(INNERTUBE_PLAYER_URL));
         conn.setRequestMethod("POST");
         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
         conn.setReadTimeout(READ_TIMEOUT_MS);
@@ -450,7 +451,7 @@ final class TranscriptFetcher {
 
     private static String fetchUrl(String urlStr) throws Exception {
         URL url = new URL(urlStr);
-        HttpURLConnection conn = Requester.openHttpConnection(url);
+        HttpURLConnection conn = Requester.openConnection(url);
         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
         conn.setReadTimeout(READ_TIMEOUT_MS);
         conn.setRequestProperty("User-Agent", USER_AGENT);

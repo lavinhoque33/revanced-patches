@@ -1,3 +1,9 @@
+/*
+ * Copyright 2026 anddea contributors.
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
+ */
+
 package app.morphe.extension.shared.requests;
 
 import static org.junit.Assert.assertArrayEquals;
@@ -25,6 +31,7 @@ import java.net.HttpURLConnection;
 import java.net.ProtocolException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.Proxy;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketAddress;
@@ -434,9 +441,10 @@ public class OkHttpURLConnectionTest {
         unread.disconnect();
         unread.disconnect();
 
+        // A disconnected request is cancelled, also before it is sent.
         HttpURLConnection notSent = open("/ok");
         notSent.disconnect();
-        assertEquals(200, notSent.getResponseCode());
+        assertThrows(IOException.class, notSent::getResponseCode);
     }
 
     /**
@@ -447,7 +455,8 @@ public class OkHttpURLConnectionTest {
     public void addressThatNeverAnswersDoesNotHoldUpTheRequest() throws Exception {
         final int connectTimeoutMillis = 5000;
         InetAddress unanswered = InetAddress.getByName(UNANSWERED_ADDRESS);
-        OkHttpClient client = new OkHttpClient.Builder()
+        OkHttpClient client = OkHttpURLConnection.newClientBuilder()
+                .proxy(Proxy.NO_PROXY)
                 .dns(hostname -> Arrays.asList(unanswered, InetAddress.getLoopbackAddress()))
                 .socketFactory(new StallingSocketFactory(unanswered))
                 .build();
@@ -467,7 +476,7 @@ public class OkHttpURLConnectionTest {
     private HttpURLConnection open(String path) throws IOException {
         return new OkHttpURLConnection(
                 new URL("http://127.0.0.1:" + server.getLocalPort() + path),
-                new OkHttpClient());
+                OkHttpURLConnection.newClientBuilder().proxy(Proxy.NO_PROXY).build());
     }
 
     private String header(String name) {

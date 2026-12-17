@@ -5,6 +5,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.patches;
@@ -155,7 +156,7 @@ public final class NetworkProxyPatch {
     private static HttpURLConnection openConnection(URL url) throws IOException {
         // With the proxy turned off, keep the regular IPv4/IPv6 fallback.
         if (!ProxySettings.proxyEnabled.getValue()) {
-            return Requester.openUnproxiedConnection(url);
+            return Requester.openDefaultConnection(url);
         }
 
         String protocol = url.getProtocol();
@@ -215,7 +216,7 @@ public final class NetworkProxyPatch {
         }
 
         return new PlaintextHttpURLConnection(
-                Requester.openUnproxiedConnection(url)
+                Requester.openDefaultConnection(url)
         );
     }
 

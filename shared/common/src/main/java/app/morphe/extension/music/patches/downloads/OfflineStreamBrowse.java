@@ -8,6 +8,7 @@
  * Written by lavinhoque33, 2026-11-08.
  * Modified by lavinhoque33, 2026-11-10
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.downloads;
 
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * What Android Auto may see of the stream copies: the albums and playlists that have songs with stored data, those
@@ -67,7 +69,7 @@ public final class OfflineStreamBrowse {
         List<Source> sources = new ArrayList<>();
         List<OfflineSourceStore.Source> stored = OfflineCopyStore.sources().stream()
                 .filter(OfflineCopyStore::ownsStreamSource)
-                .toList();
+                .collect(Collectors.toList());
         Map<String, OfflineSourceStore.Source> byId = new HashMap<>();
         for (OfflineSourceStore.Source source : stored) byId.put(source.id(), source);
         OfflineBrowsePages.load();

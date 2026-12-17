@@ -5,6 +5,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.patches;
@@ -24,6 +25,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.settings.PatchesUpdateSettings;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.utils.Logger;
@@ -113,7 +115,7 @@ public final class PatchesUpdateNoticePatch {
     }
 
     private static PatchesUpdateData.Release fetch(String installed, String channel) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(FEED).openConnection();
+        HttpURLConnection connection = Requester.openDirectConnection(new URL(FEED));
         try {
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(10000);

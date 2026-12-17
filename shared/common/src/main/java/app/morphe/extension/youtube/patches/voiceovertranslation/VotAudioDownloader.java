@@ -9,6 +9,7 @@
  * - COOLak (https://github.com/COOLak)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -84,6 +85,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.net.HttpURLConnection;
+import java.net.URL;
 import java.security.SecureRandom;
 import java.util.Locale;
 import java.util.Collections;
@@ -334,7 +336,7 @@ public final class VotAudioDownloader {
     }
 
     private static HttpURLConnection openAudioConnection(String audioUrl, long start, long end, String userAgent) throws IOException {
-        HttpURLConnection connection = Requester.openHttpConnection(audioUrl);
+        HttpURLConnection connection = Requester.openConnection(new URL(audioUrl));
         connection.setRequestMethod("GET");
         connection.setRequestProperty("Range", "bytes=" + start + "-" + end);
         connection.setRequestProperty("Accept", "*/*");

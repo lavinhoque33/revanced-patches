@@ -12,6 +12,7 @@
  * - kondratjev (https://github.com/kondratjev)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -779,7 +780,7 @@ public class VoiceOverTranslationPatch {
             FileOutputStream fos = null;
             try {
                 URL url = new URL(urlToFetch);
-                conn = Requester.openHttpConnection(url);
+                conn = Requester.openConnection(url);
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Range", "bytes=0-");
                 conn.setRequestProperty("User-Agent", PROXY_USER_AGENT);

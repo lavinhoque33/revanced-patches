@@ -7,6 +7,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -33,6 +34,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CancellationException;
 
+import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.utils.PatchStatus;
@@ -203,7 +205,7 @@ final class OfflineVoiceOver {
     private static File download(Context context, OfflineDownloader.Task task, String audioUrl) throws IOException {
         String location = audioUrl;
         for (int redirect = 0; redirect <= MAX_REDIRECTS; redirect++) {
-            HttpURLConnection connection = (HttpURLConnection) new URL(location).openConnection();
+            HttpURLConnection connection = Requester.openDirectConnection(new URL(location));
             try {
                 connection.setConnectTimeout(15_000);
                 connection.setReadTimeout(60_000);

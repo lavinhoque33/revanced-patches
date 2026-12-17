@@ -10,6 +10,7 @@
  * Modified by lavinhoque33, 2026-10-24.
  * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -590,7 +591,7 @@ final class OfflineFormats {
         decoders = new ArrayList<>();
         try {
             for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
-                if (info.isEncoder() || !info.isHardwareAccelerated() || info.isSoftwareOnly()) continue;
+                if (info.isEncoder() || !isHardwareDecoder(info)) continue;
                 for (String type : info.getSupportedTypes()) {
                     if (!"video/av01".equalsIgnoreCase(type)) continue;
                     MediaCodecInfo.CodecCapabilities capabilities = info.getCapabilitiesForType(type);
@@ -682,7 +683,8 @@ final class OfflineFormats {
         String name = info.getName().toLowerCase(Locale.ROOT);
         return (name.startsWith("omx.") || name.startsWith("c2.") || name.startsWith("arc."))
                 && !name.startsWith("omx.google.") && !name.startsWith("omx.ffmpeg.")
-                && !name.startsWith("c2.android.") && !name.startsWith("c2.google.") && !name.contains(".sw.");
+                && !name.startsWith("c2.android.") && !name.startsWith("c2.google.")
+                && !name.contains(".sw.") && !name.endsWith(".sw") && !name.endsWith(".vp9sw");
     }
 
     private static String addCpn(String url) {

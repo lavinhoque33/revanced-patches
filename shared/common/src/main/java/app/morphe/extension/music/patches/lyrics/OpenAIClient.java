@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.lyrics;
@@ -115,7 +116,7 @@ public final class OpenAIClient {
             // refuse max_tokens, and the feature never sends it.
             JSONObject body = chatBody(model, "hi", extraBody);
 
-            conn = Requester.openHttpConnection(chatUrl(baseUrl));
+            conn = Requester.openDirectConnection(new URL(chatUrl(baseUrl)));
             conn.setRequestMethod("POST");
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
@@ -195,7 +196,7 @@ public final class OpenAIClient {
             return null;
         }
         try {
-            HttpURLConnection conn = Requester.openHttpConnection(url);
+            HttpURLConnection conn = Requester.openDirectConnection(new URL(url));
             try {
                 conn.setRequestMethod("GET");
                 conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
@@ -466,7 +467,7 @@ public final class OpenAIClient {
             byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
 
             URL url = new URL(chatUrl(baseUrl));
-            HttpURLConnection conn = Requester.openHttpConnection(url);
+            HttpURLConnection conn = Requester.openDirectConnection(url);
             try {
                 conn.setRequestMethod("POST");
                 conn.setConnectTimeout(CONNECT_TIMEOUT_MS);

@@ -44,6 +44,7 @@ internal fun PatchRuntime.addLegacyGridPrefetch(): Boolean {
     val sourcesCast = list.method.instructions.firstOrNull { it.opcode == Opcode.CHECK_CAST } ?: return false
     val sourcesType = sourcesCast.typeRef ?: return false
     val itemToMessage = converter.method.instructions.first().methodRef ?: return false
+    val sourcesRead = list.points { opcode(Opcode.CHECK_CAST) }.all.firstOrNull() ?: return false
 
     // Everything was found, the changes start.
     klass(converter.owner).apply {
@@ -60,7 +61,7 @@ internal fun PatchRuntime.addLegacyGridPrefetch(): Boolean {
         }
     }
 
-    list.points { opcode(Opcode.CHECK_CAST) }.all.first().captureAs("sources", sourcesType).after {
+    sourcesRead.captureAs("sources", sourcesType).after {
         LegacyGridReflow.prefetch(param(0), capture("sources").cast("Ljava/util/List;"))
     }
 

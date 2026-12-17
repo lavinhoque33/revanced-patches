@@ -19,11 +19,13 @@ import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.field
 import app.reseam.patch.patch
-import app.reseam.patch.point
 import app.reseam.patch.points
+import app.reseam.patch.types.Instruction
 
 /**
  * If the controllers of the section lists are hooked, which the features that reload and refresh
@@ -56,30 +58,36 @@ private fun PatchRuntime.hookSectionLists(): Boolean {
     else sectionListLegacyConstructor(sectionListClass)) ?: return false
     val legacyListView = if (is_20_05_or_greater) null else sectionListView(sectionListClass) ?: return false
 
-    if (legacyListView == null) {
-        val listViewField = constructor.point {
+    // Everything is found before the first change, so a list that is not found leaves the app as it is.
+    val listViewField = if (legacyListView == null) {
+        constructor.points {
             opcode(Opcode.IPUT_OBJECT)
             field { type("Landroid/view/View;") }
-        }.field()
-        SectionListAccess.listView.implement {
-            returnValue(param(0).cast(sectionListClass).field(listViewField))
-        }
+        }.all.firstOrNull()?.field() ?: return false
     } else {
-        SectionListAccess.listView.implement {
-            returnValue(param(0).cast(sectionListClass).call(legacyListView))
-        }
+        null
     }
 
     // The comments are reloaded after a search, as when the sort order is changed.
-    val continuationRead = refresh.point { opcode(Opcode.SGET_OBJECT) }
-    val reloadContinuationType = continuationRead.field()
-    val continuationCheck = continuationRead.next { where { checksContinuation() } }
-    val hasContinuation = continuationCheck.instruction.methodRef!!
-    val reload = continuationCheck.next {
-        opcode(Opcode.MOVE_RESULT)
-        then { opcode(Opcode.IF_EQZ) }
-        then { where { reloads() } }
-    }.instruction.methodRef!!
+    val refreshCode = refresh.method.instructions
+    val readIndex = refreshCode.indexOfFirst { it.opcode == Opcode.SGET_OBJECT }
+    val reloadContinuationType = refreshCode.getOrNull(readIndex)?.fieldRef ?: return false
+    val checkIndex = refreshCode.indexAfter(readIndex) { it.checksContinuation() } ?: return false
+    val hasContinuation = refreshCode[checkIndex].methodRef ?: return false
+    val resultIndex = refreshCode.indexAfter(checkIndex) { it.opcode == Opcode.MOVE_RESULT } ?: return false
+    val branchIndex = refreshCode.indexAfter(resultIndex) { it.opcode == Opcode.IF_EQZ } ?: return false
+    val reloadIndex = refreshCode.indexAfter(branchIndex) { it.reloads() } ?: return false
+    val reload = refreshCode[reloadIndex].methodRef ?: return false
+    val constructorReturn = constructor.points { opcode(Opcode.RETURN_VOID) }.all.lastOrNull() ?: return false
+
+    when {
+        legacyListView != null -> SectionListAccess.listView.implement {
+            returnValue(param(0).cast(sectionListClass).call(legacyListView))
+        }
+        listViewField != null -> SectionListAccess.listView.implement {
+            returnValue(param(0).cast(sectionListClass).field(listViewField))
+        }
+    }
 
     SectionListAccess.reload.implement {
         val sectionList = param(0).cast(sectionListClass)
@@ -103,9 +111,15 @@ private fun PatchRuntime.hookSectionLists(): Boolean {
     }
 
     // Morphe hooks the last return of the constructor.
-    constructor.points { opcode(Opcode.RETURN_VOID) }.all.last().before {
+    constructorReturn.before {
         SectionList.onCreated(thisObject)
     }
 
     return true
+}
+
+/** The index of the first instruction after [index] that matches [predicate], or null if there is none. */
+private fun List<Instruction>.indexAfter(index: Int, predicate: (Instruction) -> Boolean): Int? {
+    if (index < 0) return null
+    return (index + 1 until size).firstOrNull { predicate(this[it]) }
 }

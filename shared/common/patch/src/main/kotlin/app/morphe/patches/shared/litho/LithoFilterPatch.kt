@@ -99,7 +99,7 @@ private val elementDecodeHooks = RunList<ExtMethod>()
  * @return If the hook is added.
  */
 fun PatchRuntime.hookElementDecode(hook: ExtMethod): Boolean {
-    if (isYouTubeMusic() || !is_20_22_or_greater) {
+    if (isYouTubeMusic() || !is_20_22_or_greater || protobufBufferReference() == null) {
         return false
     }
     elementDecodeHooks.add(hook)
@@ -145,8 +145,10 @@ fun lithoFilterPatch(vararg dependencies: ReseamPatch) = patch {
         LithoBridge.addFilters.implement { addFilters(if (isNewLitho) filters else emptyList()) }
         LithoBridge.addLegacyFilters.implement { addFilters(if (isNewLitho) emptyList() else filters) }
 
+        // Hooks are only added when the decode method was found.
+        val decode = protobufBufferReference()
         elementDecodeHooks.values.forEach { hook ->
-            ProtobufBufferReferenceFingerprint.before { param(0).assign(call(hook, param(0))) }
+            decode?.before { param(0).assign(call(hook, param(0))) }
         }
     }
 }

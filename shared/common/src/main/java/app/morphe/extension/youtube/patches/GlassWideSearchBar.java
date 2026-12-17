@@ -18,6 +18,7 @@ import android.widget.TextView;
 
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.settings.PlayerAmbientModeSettings;
 import app.morphe.extension.youtube.utils.ThemeUtils;
 
 /** A tint over the existing toolbar, including on devices without blur support. */
@@ -37,12 +38,9 @@ final class GlassWideSearchBar {
         style(searchBox, ThemeUtils.getAppBackgroundColor(), interfaceAmbientColors());
     }
 
-    /**
-     * Whether Interface ambient colors tint the header behind the pill. Until that setting is available
-     * this keeps the plain glass tint.
-     */
+    /** Whether Interface ambient colors tint the header behind the pill. */
     private static boolean interfaceAmbientColors() {
-        return false;
+        return PlayerAmbientModeSettings.interfaceAmbientColors.getValue();
     }
 
     static void style(TextView searchBox, int themeColor, boolean ambientColors) {

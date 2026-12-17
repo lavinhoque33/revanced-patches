@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.patches.music.navigation.components
 
@@ -22,12 +23,17 @@ import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.shared.insertLiteralOverride
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.before
+import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.buildInstructions
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.settings.onAction
 import app.reseam.patch.settings.onEnabled
 import app.reseam.patch.settings.valueOf
+
+private const val MAX_4BIT_REGISTER = 15
 
 private val rows = SettingsRows()
 
@@ -53,6 +59,7 @@ val glassMusicPatch = patch(MusicPatchStrings.glassMusic) {
         TabLayoutTextFingerprintMatch8.captureArgumentAs("tab", 0).before {
             MusicGlassNavigationBar.navigationTabCreated(capture("tab"))
         }
+        hookNavigationButtonIcons()
         WatchWhileLayoutOnMeasureFingerprintMatch1
             .captureArgumentAs("content", 0)
             .captureArgumentAs("height", 2)
@@ -111,6 +118,8 @@ val glassMusicPatch = patch(MusicPatchStrings.glassMusic) {
         rows.addSwitchPreference(CategoryType.NAVIGATION, "morphe_music_navigation_bar_glass_album_tint")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "morphe_music_navigation_bar_glass_hide_indicator")
         rows.show(CategoryType.NAVIGATION, NavigationBarSettings.navigationBarGlassSize)
+        rows.addSwitchPreference(CategoryType.NAVIGATION, "morphe_music_navigation_bar_glass_full_width")
+        rows.addSwitchPreference(CategoryType.NAVIGATION, "morphe_music_navigation_bar_glass_round")
         rows.store(
             NavigationBarSettings.navigationBarGlassHeight,
             NavigationBarSettings.navigationBarGlassWidth,
@@ -120,4 +129,35 @@ val glassMusicPatch = patch(MusicPatchStrings.glassMusic) {
             NavigationBarSettings.navigationBarGlassRim,
         )
     }
+}
+
+/**
+ * The glass bar shows its indicator behind the button the app shows as selected. It is optional: without the hook,
+ * or on a version it does not fit, the indicator follows the selected tab of the tab layout.
+ */
+private fun PatchRuntime.hookNavigationButtonIcons() {
+    val method = NavigationButtonIconsFingerprint.all.singleOrNull()?.method
+    val site = method?.let { navigationButtonIconSite(it.instructions) }
+    if (method == null || site == null) {
+        log.warn(
+            "Music glass UI: the navigation button icon method is unavailable. " +
+                "The glass indicator follows the selected tab of the tab layout instead."
+        )
+        return
+    }
+    if (site.selectedRegister > MAX_4BIT_REGISTER || site.iconRegister > MAX_4BIT_REGISTER) {
+        log.warn(
+            "Music glass UI: the navigation button icon registers are out of range. " +
+                "The glass indicator follows the selected tab of the tab layout instead."
+        )
+        return
+    }
+
+    method.ensureOutsSize(2)
+    method.insertInstructions(site.castIndex + 1, buildInstructions {
+        invoke(
+            Opcode.INVOKE_STATIC, MusicGlassNavigationBar.navigationButtonIconSet.ref,
+            listOf(site.iconRegister, site.selectedRegister),
+        )
+    })
 }

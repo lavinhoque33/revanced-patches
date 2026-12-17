@@ -4,7 +4,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3033
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.music.layout.lyrics
@@ -41,22 +41,28 @@ import app.morphe.patches.shared.descendants
 import app.morphe.patches.shared.litho.addLithoFilter
 import app.morphe.patches.shared.mapping.resourceMappingPatch
 import app.morphe.patches.shared.misc.fix.proto.ProtobufClassParseByteArrayFingerprint
+import app.morphe.patches.shared.misc.fix.proto.ProtobufClassParseByteArrayWithRegistryFingerprint
 import app.morphe.patches.shared.misc.media.MediaSessionSetMetadataFingerprintMatch0
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
+import app.morphe.patches.shared.exactFlags
 import app.morphe.patches.shared.morpheOrderPatch
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.XmlDocument
 import app.reseam.patch.XmlElement
+import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.isSet
+import app.reseam.patch.dex.ref
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.typeRef
+import app.reseam.patch.klass
 import app.reseam.patch.methodTarget
+import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
@@ -133,6 +139,10 @@ val lyricsPatch = patch(THIRD_PARTY_LYRICS.title) {
         // without the hook keeps the disabled button; the lyrics tab is enabled in either case.
         if (hasElementProtoParser()) {
             hookElement(LyricsButtonPatch.enableLyricsButton)
+
+            if (!hookLyricsCommandResolver()) {
+                log.warn("Live lyrics strip: off-screen Lyrics action unavailable; using the player tab or button.")
+            }
         } else {
             log.warn("The Lyrics button of tracks without official lyrics cannot be enabled in this version.")
         }
@@ -272,6 +282,43 @@ val lyricsPatch = patch(THIRD_PARTY_LYRICS.title) {
  * Adds the live lyrics strip to the player layout. A server flag on 9.39+ can inflate the deferred
  * watch_while_layout_player instead of watch_while_layout, so both get the strip.
  */
+private const val LYRICS_COMMAND_RESOLVER =
+    "Lapp/morphe/extension/music/patches/lyrics/LyricsButtonPatch\$CommandResolver;"
+private const val EXTENSION_REGISTRY = "Lcom/google/protobuf/ExtensionRegistryLite;"
+
+/** The Music tap dispatcher (also used by Playlist Track Tap). Optional: without it only the strip action is lost. */
+private val lyricsCommandResolverFingerprint = methods("lyricsCommandResolverFingerprint") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("V")
+    paramCount(2)
+    param(1, "Ljava/util/Map;")
+    calls { owner("Ljava/util/concurrent/Executor;"); name("execute") }
+    stringsContaining("Unknown command not resolved")
+    custom { parameterTypes.first().startsWith("L") }
+}
+
+/** Reuses the Music tap dispatcher; the tab and mounted action remain usable without this hook. */
+private fun PatchRuntime.hookLyricsCommandResolver(): Boolean {
+    val resolver = lyricsCommandResolverFingerprint.all.singleOrNull() ?: return false
+    val commandType = resolver.parameterTypes.first()
+    val defaultInstance = bytecode.findClass(commandType)?.staticFields
+        ?.singleOrNull { it.fieldType == commandType && AccessFlags.PUBLIC.isSet(it.accessFlags) }?.ref
+        ?: return false
+    val owner = klass(resolver.owner)
+
+    owner.classDef.addInterface(LYRICS_COMMAND_RESOLVER)
+    owner.addMethod("patch_resolveLyricsCommand", "([B)V", AccessFlags.PUBLIC) {
+        val registry = callStatic(EXTENSION_REGISTRY, "getGeneratedRegistry", "()$EXTENSION_REGISTRY")
+        val command = call(ProtobufClassParseByteArrayWithRegistryFingerprint, staticField(defaultInstance),
+            param(0), registry).cast(commandType)
+
+        thisObject.call(resolver, command, newInstance("Ljava/util/HashMap;"))
+        returnVoid()
+    }
+    resolver.before { LyricsButtonPatch.setCommandResolver(thisObject.cast(LYRICS_COMMAND_RESOLVER)) }
+    return true
+}
+
 private fun PatchRuntime.addPlayerLiveLyricsStrip() {
     val hostIds = listOf("title_and_artist_container", "current_song_view").map { resources.id("id", it) }
 

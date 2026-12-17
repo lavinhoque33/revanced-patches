@@ -114,12 +114,8 @@ Use dark colors if possible, as the app does not support light themes"</string>
     <string name="disable_music_video_in_album_redirect_type_on_click">Tap Song / Video toggle</string>
     <string name="disable_music_video_in_album_redirect_type_on_long_click">Tap and hold Song / Video toggle</string>
     <string name="disable_music_video_in_album_redirect_type_redirect">Redirect</string>
-    <string name="disable_music_video_in_album_redirect_type_summary">Specifies how to redirect to official song</string>
-    <string name="disable_music_video_in_album_summary">"When a non-premium user plays a song included in an album, the music video is sometimes played instead of the official song
-
-Find the official song if a music video is detected playing from an album
-
-Limitations: Kids videos may not redirect"</string>
+    <string name="disable_music_video_in_album_redirect_type_summary">Choose when to switch to songs.</string>
+    <string name="disable_music_video_in_album_summary">Prefer songs; kids videos may not redirect.</string>
     <string name="disable_notification_media_seekbar">Disable seekbar</string>
     <string name="disable_notification_media_seekbar_summary">Prevents dragging the seekbar on the lock screen and notification panel</string>
     <string name="disable_player_gesture">Disable player gesture</string>
@@ -851,11 +847,15 @@ crossfade for the current session, press and hold Shuffle in the player or queue
     <string name="navigation_bar_glass_blur_summary">How much the page behind the glass navigation bar is blurred (Android 14 and later). At 0 the page shows through sharp, and before Android 14 the page is covered</string>
     <string name="navigation_bar_glass_bottom_spacing">Bottom spacing</string>
     <string name="navigation_bar_glass_button_spacing">Button spacing</string>
+    <string name="navigation_bar_glass_full_width">Full width glass navigation bar</string>
+    <string name="navigation_bar_glass_full_width_summary">Stretches the glass navigation bar to the width set in its size, as wide as the miniplayer at 100%, also with few buttons</string>
     <string name="navigation_bar_glass_height">Glass height</string>
     <string name="navigation_bar_glass_hide_indicator">Hide selected button indicator</string>
     <string name="navigation_bar_glass_hide_indicator_summary">Hides the rounded highlight behind the selected button of the glass navigation bar</string>
     <string name="navigation_bar_glass_light">Light glass</string>
     <string name="navigation_bar_glass_light_summary">Tints the glass navigation bar white instead of dark, for a lighter and clearer glass</string>
+    <string name="navigation_bar_glass_round">Round glass navigation bar</string>
+    <string name="navigation_bar_glass_round_summary">Gives the glass navigation bar round ends, instead of corners like the glass miniplayer</string>
     <string name="navigation_bar_glass_opacity">Navigation bar glass opacity</string>
     <string name="navigation_bar_glass_opacity_summary">Adjust the transparency level of the glass navigation bar (0 is transparent, 100 is opaque)</string>
     <string name="navigation_bar_glass_rim">Glass rim</string>

@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -108,6 +109,8 @@ val visualPreferencesIconsPatch = patch(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUS
         required = true,
     )
 
+    var headerIconRow = false
+
     execute {
         val type = options[menuIcon].lowercase().replace(" ", "_")
         val style = options[iconStyle]
@@ -136,7 +139,8 @@ val visualPreferencesIconsPatch = patch(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUS
 
         musicSettings.showIconsOf(paths.keys)
         if (allRows) registerPreferenceIcons(paths, emptySet())
-        if (bold) installMusicPreferenceIconRows()
+        if (bold) installMusicPreferenceIconRows(rvxListIconMarginEndDp(stock))
+        headerIconRow = installHeaderIconRow(stock)
         installBackupPreferenceIcons()
         VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUSIC.markIncluded()
     }
@@ -150,6 +154,8 @@ val visualPreferencesIconsPatch = patch(VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUS
                 val icon = icons[key]?.let { "${it}_icon" } ?: continue
                 if (resources.exists("drawable", icon)) element["android:icon"] = "@drawable/$icon"
             }
+            // The native rows and the RVX entry: the label follows the icon like in YouTube's settings.
+            if (headerIconRow) root.descendants().forEach(::setHeaderIconLayout)
         }
     }
 }

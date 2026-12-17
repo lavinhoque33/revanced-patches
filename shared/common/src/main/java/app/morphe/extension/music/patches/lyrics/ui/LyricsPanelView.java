@@ -3,7 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2269
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
- * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.lyrics.ui;
@@ -15,6 +15,8 @@ import app.morphe.extension.shared.settings.BaseAppSettings;
 import app.morphe.extension.music.settings.LyricsSettings;
 import app.morphe.extension.music.patches.lyrics.LyricsPanelInstaller;
 
+import static app.morphe.extension.music.patches.lyrics.ui.OnlyModeState.Side.ROMANIZE;
+import static app.morphe.extension.music.patches.lyrics.ui.OnlyModeState.Side.TRANSLATE;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -265,6 +267,7 @@ public final class LyricsPanelView extends FrameLayout
 
     enum OnlyMode {NONE, TRANS, ROMA, BOTH}
 
+    private final OnlyModeState onlyModeState = new OnlyModeState();
     private OnlyMode onlyMode = OnlyMode.NONE;
 
     private final List<TextView> lineViews = new ArrayList<>();
@@ -492,6 +495,8 @@ public final class LyricsPanelView extends FrameLayout
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
+            if (getWindowVisibility() != VISIBLE || !isAttachedToWindow()) return;
+
             try {
                 updateHighlight();
                 // The position the highlight just used, which holds a tapped line's time
@@ -507,6 +512,8 @@ public final class LyricsPanelView extends FrameLayout
             } catch (Exception ex) {
                 Logger.printDebug(() -> "Could not update lyrics panel view", ex);
             }
+            if (getWindowVisibility() != VISIBLE || !isAttachedToWindow()) return;
+
             long interval = computeTickInterval();
             if (lyrics == null || lyrics.isEmpty()) {
                 interval = Math.max(interval, IDLE_TICK_INTERVAL_MS);
@@ -1018,16 +1025,30 @@ public final class LyricsPanelView extends FrameLayout
         try {
             LyricsManager.getInstance().addListener(this);
             scrollEngine.attach();
-            handler.removeCallbacks(ticker);
-            handler.post(ticker);
+            restartTicker();
         } catch (Exception ex) {
             Logger.printException(() -> "onAttachedToWindow failure", ex);
         }
     }
 
     @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        // The panel stays attached after it closes; window visibility follows the app instead.
+        restartTicker();
+    }
+
+    private void restartTicker() {
+        handler.removeCallbacks(ticker);
+        if (getWindowVisibility() == VISIBLE && isAttachedToWindow()) {
+            handler.post(ticker);
+        }
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        handler.removeCallbacks(ticker);
         restoreLightSheetHeader();
         try {
             if (pendingAnchorScroll != null) {
@@ -1136,8 +1157,12 @@ public final class LyricsPanelView extends FrameLayout
             pendingAlignment = null;
             pendingAlignmentTrack = null;
             updateTranscribeAffordances();
-            // Dual mode keeps the original underneath, so onlyMode resets while the flags stand.
+            // Only the track-local display resets; saved modes are retried on the new lyrics.
+            onlyModeState.reset();
             onlyMode = OnlyMode.NONE;
+            updateDualPill();
+            updateTranslateLabel();
+            updateRomanizeLabel();
             updateFooter();
             updateSessionMainLine();
 
@@ -1175,7 +1200,10 @@ public final class LyricsPanelView extends FrameLayout
                             onTranslateClicked();
                         }
                         if (LyricsSettings.lyricsRomanizeOnly.getValue()) {
-                            requestRomanizeOnly(newLyrics);
+                            // Translation may have already started a synchronous romanization.
+                            if (!onlyModeState.wasSkipped(ROMANIZE)) {
+                                requestRomanizeOnly(lyrics);
+                            }
                         } else if (LyricsSettings.lyricsRomanize.getValue()
                                 && !LyricsRequests.isRomanizationOff()) {
                             onRomanizeClicked();
@@ -1209,8 +1237,7 @@ public final class LyricsPanelView extends FrameLayout
                     break;
             }
             if (newLyrics != null && !newLyrics.isEmpty()) {
-                handler.removeCallbacks(ticker);
-                handler.post(ticker);
+                restartTicker();
             }
         } catch (Exception ex) {
             Logger.printException(() -> "onLyricsChanged failure", ex);
@@ -3082,6 +3109,7 @@ public final class LyricsPanelView extends FrameLayout
         if (track == null || current == null || translateInProgress) {
             return;
         }
+        onlyModeState.begin(TRANSLATE);
         LyricsSettings.lyricsTranslateOnly.setValue(true);
         LyricsSettings.lyricsTranslate.setValue(false);
         // The other side is mid-build for the dual mode, so its data is what this runs alongside.
@@ -3090,7 +3118,7 @@ public final class LyricsPanelView extends FrameLayout
             updateRomanizeLabel();
         }
         if (translatedLines != null) {
-            onlyMode = LyricsSettings.lyricsRomanizeOnly.getValue() ? OnlyMode.BOTH : OnlyMode.TRANS;
+            onlyMode = onlyModeState.afterSuccess(TRANSLATE, LyricsSettings.lyricsRomanizeOnly.getValue());
             applyOnlyModeState();
             updateDualPill();
             showLyrics(current);
@@ -3112,9 +3140,8 @@ public final class LyricsPanelView extends FrameLayout
                     if (requestId != translateRequestId || !asOnly && !translateInProgress) {
                         return;
                     }
-                    if (lyrics != current) {
-                        return;
-                    }
+                    // Track changes invalidate the request; ruby can replace the view's lyrics in the meantime.
+                    final Lyrics displayLyrics = lyrics;
                     translateInProgress = false;
                     translatedLines = LyricsViewSupport.hasTranslation(lines, current.lines()) ? lines : null;
                     translatedFromGoogle = translatedLines != null && fromGoogle;
@@ -3123,7 +3150,10 @@ public final class LyricsPanelView extends FrameLayout
                         translatedAiModel = model;
                     }
                     if (translatedLines == null) {
-                        // Nothing to translate is not a failure.
+                        if (skipped && asOnly) {
+                            onOnlyConversionSkipped(TRANSLATE);
+                            return;
+                        }
                         if (!skipped) {
                             toastError(MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsTranslateFailed());
                         }
@@ -3131,20 +3161,20 @@ public final class LyricsPanelView extends FrameLayout
                         return;
                     }
                     if (!asOnly) {
-                        showLyrics(current);
+                        showLyrics(displayLyrics);
                         flashButtonLabel(translateView,
                                 MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsTranslateHide(),
                                 updateTranslateLabelRunnable, 3000);
                         return;
                     }
-                    onlyMode = LyricsSettings.lyricsRomanizeOnly.getValue() ? OnlyMode.BOTH : OnlyMode.TRANS;
+                    onlyMode = onlyModeState.afterSuccess(TRANSLATE, LyricsSettings.lyricsRomanizeOnly.getValue());
                     applyOnlyModeState();
                     updateDualPill();
-                    showLyrics(current);
+                    showLyrics(displayLyrics);
                     if (onlyMode == OnlyMode.BOTH) {
                         // The other side already flagged itself, so only this one was missing.
                         if (romanizedLines == null && !perWordRomaji) {
-                            requestRomanizeOnly(current);
+                            requestRomanizeOnly(displayLyrics);
                         }
                         return;
                     }
@@ -3216,7 +3246,7 @@ public final class LyricsPanelView extends FrameLayout
         LyricsSettings.lyricsTranslateOnly.setValue(false);
         cancelNormalTranslate();
         if (onlyMode == OnlyMode.TRANS || onlyMode == OnlyMode.BOTH) {
-            onlyMode = LyricsSettings.lyricsRomanizeOnly.getValue() ? OnlyMode.ROMA : OnlyMode.NONE;
+            onlyMode = onlyModeState.afterClear(TRANSLATE, LyricsSettings.lyricsRomanizeOnly.getValue());
             applyOnlyModeState();
         }
         updateDualPill();
@@ -3227,7 +3257,7 @@ public final class LyricsPanelView extends FrameLayout
         LyricsSettings.lyricsRomanizeOnly.setValue(false);
         cancelNormalRomanize();
         if (onlyMode == OnlyMode.ROMA || onlyMode == OnlyMode.BOTH) {
-            onlyMode = LyricsSettings.lyricsTranslateOnly.getValue() ? OnlyMode.TRANS : OnlyMode.NONE;
+            onlyMode = onlyModeState.afterClear(ROMANIZE, LyricsSettings.lyricsTranslateOnly.getValue());
             applyOnlyModeState();
         }
         updateDualPill();
@@ -3236,10 +3266,10 @@ public final class LyricsPanelView extends FrameLayout
 
     /** Leaves the modes held by a button that is being hidden, so a mode goes with its button. */
     public void releaseOnlyModesForHiddenButtons(boolean translateOff, boolean romanizeOff) {
-        final boolean releaseTranslate = translateOff && (onlyMode == OnlyMode.TRANS
-                || onlyMode == OnlyMode.BOTH || dualPillActive);
-        final boolean releaseRomanize = romanizeOff && (onlyMode == OnlyMode.ROMA
-                || onlyMode == OnlyMode.BOTH || dualPillActive);
+        final boolean releaseTranslate = translateOff && (LyricsSettings.lyricsTranslateOnly.getValue()
+                || onlyMode == OnlyMode.TRANS || onlyMode == OnlyMode.BOTH || dualPillActive);
+        final boolean releaseRomanize = romanizeOff && (LyricsSettings.lyricsRomanizeOnly.getValue()
+                || onlyMode == OnlyMode.ROMA || onlyMode == OnlyMode.BOTH || dualPillActive);
         if (releaseTranslate) {
             if (onlyMode == OnlyMode.NONE) {
                 LyricsSettings.lyricsTranslateOnly.setValue(false);
@@ -3260,6 +3290,32 @@ public final class LyricsPanelView extends FrameLayout
         }
     }
 
+    private void onOnlyConversionSkipped(OnlyModeState.Side side) {
+        final boolean translate = side == TRANSLATE;
+        final boolean otherHeld = translate
+                ? LyricsSettings.lyricsRomanizeOnly.getValue() : LyricsSettings.lyricsTranslateOnly.getValue();
+        final boolean otherHasConversion = translate
+                ? romanizedLines != null || perWordRomaji : translatedLines != null;
+        final OnlyMode next = onlyModeState.skip(side, otherHeld, otherHasConversion);
+        final boolean modeChanged = next != onlyMode;
+
+        if (modeChanged) {
+            onlyMode = next;
+            applyOnlyModeState();
+        }
+        updateDualPill();
+        updateFooter();
+        if (modeChanged) {
+            final Lyrics current = lyrics;
+            showLyrics(rubyDrawn() ? current : hideRuby(current));
+        }
+        if (translate) {
+            updateTranslateLabel();
+        } else {
+            updateRomanizeLabel();
+        }
+    }
+
     /**
      * Leaves the dual mode, the original coming back with whichever side survived as its small
      * run. Entering claims both flags before either side is known to have arrived, so both are
@@ -3267,15 +3323,16 @@ public final class LyricsPanelView extends FrameLayout
      * already been cleared, costing the row the surviving side was holding.
      */
     private void fallBackFromDualMode(boolean romanizeFailed) {
-        // A track change resets onlyMode but not the flags, so only they say what was claimed.
-        final boolean dualClaimed = onlyMode == OnlyMode.BOTH
-                || LyricsSettings.lyricsTranslateOnly.getValue() && LyricsSettings.lyricsRomanizeOnly.getValue();
+        // A skipped side is saved for the next track and must not be cleared by the other side's failure.
+        final boolean dualClaimed = onlyModeState.dualClaimed(
+                LyricsSettings.lyricsTranslateOnly.getValue(), LyricsSettings.lyricsRomanizeOnly.getValue());
         if (!dualClaimed) {
-            // Only this one was ever claimed, so it clears the way it always did.
             if (romanizeFailed) {
                 clearRomanizeOnlyState();
+                updateRomanizeLabel();
             } else {
                 clearTranslateOnlyState();
+                updateTranslateLabel();
             }
             return;
         }
@@ -3309,13 +3366,6 @@ public final class LyricsPanelView extends FrameLayout
         }
         updateTranslateLabel();
         updateRomanizeLabel();
-        // A survivor still fetching puts its loading text back.
-        if (translateInProgress) {
-            setButtonLabel(translateView, MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsTranslating(), true);
-        }
-        if (romanizeInProgress) {
-            setButtonLabel(romanizeView, MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsRomanizing(), true);
-        }
     }
 
     /**
@@ -3326,7 +3376,7 @@ public final class LyricsPanelView extends FrameLayout
         LyricsSettings.lyricsTranslate.setValue(false);
         LyricsSettings.lyricsRomanizeOnly.setValue(true);
         LyricsSettings.lyricsRomanize.setValue(false);
-        onlyMode = OnlyMode.BOTH;
+        onlyMode = onlyModeState.enterDual(translatedLines != null, romanizedLines != null || perWordRomaji);
         applyOnlyModeState();
         updateDualPill();
     }
@@ -3710,10 +3760,13 @@ public final class LyricsPanelView extends FrameLayout
     }
 
     private void updateTranslateLabel() {
-        if (translateView != null) {
+        if (translateInProgress) {
+            setButtonLabel(translateView, MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsTranslating(), true);
+        } else if (translateView != null) {
             final boolean on = onlyMode == OnlyMode.TRANS || onlyMode == OnlyMode.BOTH
                     || (onlyMode == OnlyMode.NONE && translatedLines != null)
-                    || (onlyMode == OnlyMode.ROMA && LyricsSettings.lyricsTranslate.getValue());
+                    || (onlyMode == OnlyMode.ROMA && LyricsSettings.lyricsTranslate.getValue())
+                    || LyricsSettings.lyricsTranslateOnly.getValue();
             setButtonLabel(translateView, null, on);
         }
     }
@@ -3891,6 +3944,7 @@ public final class LyricsPanelView extends FrameLayout
         if (track == null || current == null || romanizeInProgress) {
             return;
         }
+        onlyModeState.begin(ROMANIZE);
         LyricsSettings.lyricsRomanizeOnly.setValue(true);
         LyricsSettings.lyricsRomanize.setValue(false);
         // The other side is mid-build for the dual mode, so its data is what this runs alongside.
@@ -3899,7 +3953,7 @@ public final class LyricsPanelView extends FrameLayout
             updateTranslateLabel();
         }
         if (romanizedLines != null || perWordRomaji) {
-            onlyMode = LyricsSettings.lyricsTranslateOnly.getValue() ? OnlyMode.BOTH : OnlyMode.ROMA;
+            onlyMode = onlyModeState.afterSuccess(ROMANIZE, LyricsSettings.lyricsTranslateOnly.getValue());
             applyOnlyModeState();
             updateDualPill();
             showLyrics(current);
@@ -3920,9 +3974,7 @@ public final class LyricsPanelView extends FrameLayout
                     if (requestId != romanizeRequestId || !asOnly && !romanizeInProgress) {
                         return;
                     }
-                    if (lyrics != current) {
-                        return;
-                    }
+                    final Lyrics displayLyrics = lyrics;
                     romanizeInProgress = false;
                     final boolean romaOk = LyricsMerge.hasText(lines);
                     romanizedLines = romaOk ? lines : null;
@@ -3935,7 +3987,11 @@ public final class LyricsPanelView extends FrameLayout
                     romanizedLocalDictionary = romaOk ? localDictionary : null;
                     perWordRomaji = perWord;
                     if (!romaOk && !perWord) {
-                        // Nothing to romanize is not a failure.
+                        // Explicitly turning romanization off ends the mode, rather than deferring it.
+                        if (skipped && asOnly && !LyricsRequests.isRomanizationOff()) {
+                            onOnlyConversionSkipped(ROMANIZE);
+                            return;
+                        }
                         if (!skipped) {
                             toastError(MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsRomanizeFailed());
                         }
@@ -3947,7 +4003,7 @@ public final class LyricsPanelView extends FrameLayout
                             // Ruby follows the romanization, so make sure it is on for this reading.
                             applyRuby();
                         } else {
-                            showLyrics(current);
+                            showLyrics(displayLyrics);
                         }
                         if (romaOk) {
                             flashButtonLabel(romanizeView,
@@ -3956,19 +4012,19 @@ public final class LyricsPanelView extends FrameLayout
                         }
                         return;
                     }
-                    onlyMode = LyricsSettings.lyricsTranslateOnly.getValue() ? OnlyMode.BOTH : OnlyMode.ROMA;
+                    onlyMode = onlyModeState.afterSuccess(ROMANIZE, LyricsSettings.lyricsTranslateOnly.getValue());
                     applyOnlyModeState();
                     updateDualPill();
                     if (appliedRubyLanguage == null) {
                         // Ruby follows the romanization, so make sure it is on for this reading.
                         applyRuby();
                     } else {
-                        showLyrics(current);
+                        showLyrics(displayLyrics);
                     }
                     if (onlyMode == OnlyMode.BOTH) {
                         // The other side already flagged itself, so only this one was missing.
                         if (translatedLines == null) {
-                            requestTranslateOnly(current);
+                            requestTranslateOnly(lyrics);
                         }
                         return;
                     }
@@ -4027,10 +4083,13 @@ public final class LyricsPanelView extends FrameLayout
     }
 
     private void updateRomanizeLabel() {
-        if (romanizeView != null) {
+        if (romanizeInProgress) {
+            setButtonLabel(romanizeView, MusicSettingsStrings.INSTANCE.getMorpheMusicLyricsRomanizing(), true);
+        } else if (romanizeView != null) {
             final boolean on = onlyMode == OnlyMode.ROMA || onlyMode == OnlyMode.BOTH
                     || (onlyMode == OnlyMode.NONE && (romanizedLines != null || perWordRomaji))
-                    || (onlyMode == OnlyMode.TRANS && LyricsSettings.lyricsRomanize.getValue());
+                    || (onlyMode == OnlyMode.TRANS && LyricsSettings.lyricsRomanize.getValue())
+                    || LyricsSettings.lyricsRomanizeOnly.getValue();
             setButtonLabel(romanizeView, null, on);
         }
     }
@@ -6157,7 +6216,7 @@ public final class LyricsPanelView extends FrameLayout
         LyricsViewSupport.fadeDualButtonOut(translate);
         LyricsViewSupport.fadeDualButtonOut(romanize);
         handler.postDelayed(() -> {
-            if (!dualPillActive) {
+            if (dualPillView != pill) {
                 return;
             }
             translate.setVisibility(GONE);
@@ -6264,6 +6323,8 @@ public final class LyricsPanelView extends FrameLayout
             // Left before it was ever added, so the buttons are still on screen and mid-fade.
             LyricsViewSupport.resetDualButton(translate);
             LyricsViewSupport.resetDualButton(romanize);
+            updateTranslateLabel();
+            updateRomanizeLabel();
             return;
         }
         pill.animate().alpha(0f).scaleX(0.8f)
@@ -6271,10 +6332,12 @@ public final class LyricsPanelView extends FrameLayout
                 .withEndAction(() -> {
                     pill.animate().cancel();
                     buttonRow.removeView(pill);
+                    if (dualPillActive) return;
+
                     translate.setVisibility(VISIBLE);
                     romanize.setVisibility(VISIBLE);
-                    setButtonLabel(translate, null, false);
-                    setButtonLabel(romanize, null, false);
+                    updateTranslateLabel();
+                    updateRomanizeLabel();
                     LyricsViewSupport.fadeDualButtonIn(translate);
                     LyricsViewSupport.fadeDualButtonIn(romanize);
                 }).start();

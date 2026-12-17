@@ -279,6 +279,8 @@ internal object MusicSettingsLayout {
         "morphe_music_navigation_bar_glass_rim" to NavigationBarSettings.navigationBarGlassRim,
         "morphe_music_navigation_bar_glass_album_tint" to NavigationBarSettings.navigationBarGlassAlbumTint,
         "morphe_music_navigation_bar_glass_hide_indicator" to NavigationBarSettings.navigationBarGlassHideIndicator,
+        "morphe_music_navigation_bar_glass_full_width" to NavigationBarSettings.navigationBarGlassFullWidth,
+        "morphe_music_navigation_bar_glass_round" to NavigationBarSettings.navigationBarGlassRound,
         "revanced_replace_navigation_samples_button" to NavigationBarSettings.replaceNavigationSamplesButton,
         "revanced_replace_navigation_upgrade_button" to NavigationBarSettings.replaceNavigationUpgradeButton,
         "revanced_replace_navigation_button_about" to NavigationBarSettings.replaceNavigationButtonAbout,

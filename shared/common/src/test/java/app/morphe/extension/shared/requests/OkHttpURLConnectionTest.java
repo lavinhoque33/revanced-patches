@@ -331,6 +331,36 @@ public class OkHttpURLConnectionTest {
         assertArrayEquals(body, lastBody);
     }
 
+    /** Most InnerTube callers set POST and write the body without asking for output, as Android allows. */
+    @Test
+    public void postWithoutOutputAcceptsABody() throws Exception {
+        byte[] body = "{\"context\":{}}".getBytes(StandardCharsets.UTF_8);
+        HttpURLConnection connection = open("/ok");
+        connection.setRequestMethod("POST");
+        connection.setRequestProperty("Content-Type", "application/json");
+        connection.setFixedLengthStreamingMode(body.length);
+        connection.getOutputStream().write(body);
+
+        assertEquals(200, connection.getResponseCode());
+        assertEquals("POST", lastMethod);
+        assertEquals("application/json", header("Content-Type"));
+        assertArrayEquals(body, lastBody);
+    }
+
+    @Test
+    public void postWithoutOutputCanBeWrittenAfterConnect() throws Exception {
+        byte[] body = "payload".getBytes(StandardCharsets.UTF_8);
+        HttpURLConnection connection = open("/ok");
+        connection.setRequestMethod("POST");
+        connection.connect();
+        try (OutputStream stream = connection.getOutputStream()) {
+            stream.write(body);
+        }
+
+        assertEquals(200, connection.getResponseCode());
+        assertArrayEquals(body, lastBody);
+    }
+
     @Test
     public void getDoesNotAcceptABody() throws Exception {
         HttpURLConnection connection = open("/ok");

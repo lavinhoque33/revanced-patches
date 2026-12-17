@@ -111,8 +111,8 @@ public final class OkHttpURLConnection extends HttpURLConnection {
 
     @Override
     public void connect() throws IOException {
-        // Callers with output can still write after connect(); do not send a partial body.
-        if (doOutput) connected = true;
+        // A request that can carry a body may still be written after connect(), as on Android: do not send it yet.
+        if (doOutput || BODY_METHODS.contains(method)) connected = true;
         else execute();
     }
 
@@ -180,11 +180,14 @@ public final class OkHttpURLConnection extends HttpURLConnection {
 
     @Override
     public OutputStream getOutputStream() throws IOException {
-        if (!doOutput || call != null || failure != null) {
-            throw new ProtocolException("Cannot write a body for this request");
+        if (call != null || failure != null) {
+            throw new ProtocolException("cannot write request body after response has been read");
         }
-        if ("GET".equals(method)) method = "POST";
-        if (!BODY_METHODS.contains(method)) throw new ProtocolException(method + " does not support output");
+        // As on Android, output switches a GET to POST, and a method with a body accepts one without output.
+        if (doOutput && "GET".equals(method)) method = "POST";
+        if (!BODY_METHODS.contains(method)) {
+            throw new ProtocolException("method does not support a request body: " + method);
+        }
         connected = true;
         if (requestBody == null) requestBody = new BufferedBody();
         return requestBody;

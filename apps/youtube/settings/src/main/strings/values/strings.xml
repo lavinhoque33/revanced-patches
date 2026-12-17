@@ -4079,4 +4079,24 @@ Limitations:
     <string name="mark_downloads_as_watched">Mark downloads as watched</string>
     <string name="mark_downloads_as_watched_summary_on">"A video is added to your YouTube watch history when its download is saved. Not done when signed out, in incognito mode, in Ghost mode or while watch history is blocked"</string>
     <string name="mark_downloads_as_watched_summary_off">Downloaded videos are not added to your watch history</string>
+    <string name="section_morphe_unwatched_videos_category_title">Watched videos filter</string>
+    <string name="hide_watched_videos">Hide watched videos</string>
+    <string name="hide_watched_videos_summary">Hide videos whose watch progress reaches the selected percentage</string>
+    <string name="watched_video_percentage">Watched percentage</string>
+    <string name="watched_video_percentage_summary">Minimum watch progress for a video to count as watched</string>
+    <string name="unwatched_videos_button">Show toolbar toggle</string>
+    <string name="unwatched_videos_button_summary">Switch between all videos and unwatched videos from the toolbar</string>
+    <string name="unwatched_videos_home">Home</string>
+    <string name="unwatched_videos_subscriptions">Subscriptions</string>
+    <string name="unwatched_videos_search">Search results</string>
+    <string name="unwatched_videos_channels">Channel pages</string>
+    <string name="unwatched_videos_about">About watched videos filtering</string>
+    <string name="unwatched_videos_about_summary">"Videos are hidden by the watch progress bar of their thumbnail
+Videos without a progress bar are always shown. Shorts, playlists, mixes and live streams are never hidden
+The selected screens are filtered and show the toolbar toggle
+The toolbar toggle reloads the page. After changing the filter here, refresh or reopen a page to filter it again"</string>
+    <string name="morphe_unwatched_videos_chip">Unwatched</string>
+    <string name="morphe_unwatched_videos_refresh">Refresh or reopen this page to apply the video filter</string>
+    <string name="morphe_unwatched_videos_show_all">Show all videos</string>
+    <string name="morphe_unwatched_videos_show_unwatched">Show unwatched videos</string>
 </resources>

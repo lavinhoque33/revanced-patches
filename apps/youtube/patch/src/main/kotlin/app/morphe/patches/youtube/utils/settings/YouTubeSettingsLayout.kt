@@ -1,5 +1,6 @@
 // Modified by lavinhoque33, 2026-12-05.
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.patches.youtube.utils.settings
 
@@ -455,6 +456,23 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
             FeedSettings.hidePremiumExclusiveVideos),
         section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, FeedSettings.hideAlbumCards, FeedSettings.hideFeedCaptionsButton, FeedSettings.hideFloatingButton, FeedSettings.hideImageShelf, FeedSettings.hideAutoDubbedLabel, FeedSettings.hideChannelButtons, FeedSettings.hideHypedLabel, FeedSettings.hideInviteToMessageCard, FeedSettings.hideChipsShelf, FeedSettings.hideExpandableShelf, FeedSettings.hideLatestPosts, FeedSettings.hideLatestVideosButton, FeedSettings.hideLiveStreams, FeedSettings.hideMembersOnlyVideos, FeedSettings.hideMixPlaylists, FeedSettings.hideMovieShelf, FeedSettings.hideNotifyMeButton, FeedSettings.hidePlayables, FeedSettings.hideFeedSearchBar, FeedSettings.hideShowMoreButton, FeedSettings.hideSubscribedChannelsBar, FeedSettings.hideSectionHeaderInFeed, FeedSettings.hideSurveys, FeedSettings.hideTicketShelf, FeedSettings.hideVideoRecommendationLabels),
+    )
+
+    val UNWATCHED_VIDEOS_FILTER: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionMorpheUnwatchedVideosCategoryTitle,
+            FeedSettings.hideWatchedVideos, FeedSettings.watchedVideoPercentage,
+            FeedSettings.unwatchedVideosHome, FeedSettings.unwatchedVideosSubscriptions,
+            FeedSettings.unwatchedVideosSearch, FeedSettings.unwatchedVideosChannels,
+            FeedSettings.unwatchedVideosAbout,
+        ),
+    )
+
+    val UNWATCHED_VIDEOS_TOGGLE: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionMorpheUnwatchedVideosCategoryTitle,
+            FeedSettings.unwatchedVideosButton,
+        ),
     )
     val HIDE_FEED_FLYOUT_MENU: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.feedFlyoutMenu, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedFlyoutMenuTitle, FeedFlyoutMenuSettings.hideFeedFlyoutMenu, FeedFlyoutMenuSettings.hideFeedFlyoutMenuFilterType, FeedFlyoutMenuSettings.hideFeedFlyoutMenuFilterStrings),
@@ -1023,6 +1041,8 @@ object YouTubeSettingsLayout {
         "SETTINGS: DEARROW" to DEARROW,
         "SETTINGS: BYPASS_IMAGE_REGION_RESTRICTIONS" to BYPASS_IMAGE_REGION_RESTRICTIONS,
         "SETTINGS: HIDE_FEED_COMPONENTS" to HIDE_FEED_COMPONENTS,
+        "SETTINGS: UNWATCHED_VIDEOS_FILTER" to UNWATCHED_VIDEOS_FILTER,
+        "SETTINGS: UNWATCHED_VIDEOS_TOGGLE" to UNWATCHED_VIDEOS_TOGGLE,
         "SETTINGS: HIDE_FEED_FLYOUT_MENU" to HIDE_FEED_FLYOUT_MENU,
         "SETTINGS: PLAYBACK_IN_FEEDS" to PLAYBACK_IN_FEEDS,
         "SETTINGS: UNGROUP_NOTIFICATIONS" to UNGROUP_NOTIFICATIONS,

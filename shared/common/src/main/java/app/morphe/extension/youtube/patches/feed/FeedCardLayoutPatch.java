@@ -7,6 +7,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.feed;
@@ -158,6 +159,7 @@ import app.morphe.extension.youtube.patches.components.FeedComponentsFilter;
 import app.morphe.extension.youtube.patches.components.PremiumExclusiveVideoFilter;
 import app.morphe.extension.youtube.patches.components.ShortsShelfFilter;
 import app.morphe.extension.youtube.patches.components.VideoDurationFilter;
+import app.morphe.extension.youtube.patches.components.WatchedVideoFilter;
 import app.morphe.extension.youtube.patches.player.SeekbarColorPatch;
 import app.morphe.extension.youtube.patches.queue.ThumbnailQueuePatch;
 import app.morphe.extension.youtube.patches.utils.ProtoNode;
@@ -807,6 +809,10 @@ public class FeedCardLayoutPatch {
                         if (PremiumExclusiveVideoFilter.isHiddenPremiumVideo(bytes)) {
                             break toCard;
                         }
+                        // The conversion can drop the progress bar, which the filter of watched videos reads.
+                        if (WatchedVideoFilter.isHiddenWatchedVideo(bytes)) {
+                            break toCard;
+                        }
 
                         String templateUri = CARD.getUri();
                         if (templateUri == null ||!videoData.getLockupMetadata().hasLockupMetadataViewModel()) {
@@ -1214,6 +1220,10 @@ public class FeedCardLayoutPatch {
 
                     // The classic layout has no row of badges, and the filter finds the Premium videos by their badge.
                     if (PremiumExclusiveVideoFilter.isHiddenPremiumVideo(bytes)) {
+                        break toClassic;
+                    }
+                    // The conversion drops the progress bar, which the filter of watched videos reads.
+                    if (WatchedVideoFilter.isHiddenWatchedVideo(bytes)) {
                         break toClassic;
                     }
 

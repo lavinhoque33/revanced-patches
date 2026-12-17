@@ -5,6 +5,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3942
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04: the section lists are tracked by SectionList.
  */
 
 package app.morphe.extension.youtube.patches.components;
@@ -24,7 +25,6 @@ import android.util.Pair;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewParent;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
@@ -37,14 +37,12 @@ import androidx.annotation.Nullable;
 
 import org.apache.commons.lang3.StringUtils;
 
-import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -57,6 +55,7 @@ import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.ui.CustomDialog;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.youtube.shared.VideoInformation;
+import app.morphe.extension.youtube.shared.SectionList;
 import app.morphe.extension.youtube.utils.ThemeUtils;
 import app.morphe.extension.youtube.shared.EngagementPanel;
 
@@ -131,12 +130,6 @@ public final class CommentsSearchFilter extends LazyBufferFilter {
      */
     private static final Map<String, CommentDecision> commentIds = Collections.synchronizedMap(
             Utils.createSizeRestrictedMap(MAX_IDS));
-
-    /**
-     * Section lists by their list view, to reload the comments of the panel that is searched.
-     */
-    private static final Map<View, WeakReference<Object>> sectionLists =
-            Collections.synchronizedMap(new WeakHashMap<>());
 
     /**
      * Marks an id found in comments that are shown and in comments that are hidden,
@@ -242,7 +235,7 @@ public final class CommentsSearchFilter extends LazyBufferFilter {
     }
 
     /** A root path ends after the component name, template hash, and its first layout type. */
-    private static boolean isCommentRoot(String path, int contentIndex) {
+    static boolean isCommentRoot(String path, int contentIndex) {
         int end = contentIndex;
         for (int i = 0; i < 3; i++) {
             end = path.indexOf('|', end);
@@ -399,79 +392,6 @@ public final class CommentsSearchFilter extends LazyBufferFilter {
 
     /**
      * Injection point.
-     * Called when the controller of a section list is created.
-     */
-    @Export
-    public static void onSectionListCreated(Object sectionList) {
-        if (!PlayerButtonsSettings.searchComments.getValue()) {
-            return;
-        }
-
-        // Older controllers initialize their view in a subclass, after this constructor hook.
-        Utils.runOnMainThread(() -> {
-            try {
-                View listView = SectionListAccess.listView(sectionList);
-                if (listView != null) {
-                    sectionLists.put(listView, new WeakReference<>(sectionList));
-                }
-            } catch (Exception ex) {
-                Logger.printException(() -> "onSectionListCreated failure", ex);
-            }
-        });
-    }
-
-    /**
-     * Reloads the list of the panel of the search button, as when its sort order is changed,
-     * so the search applies to all of its comments.
-     *
-     * @return If the list is reloaded.
-     */
-    private static boolean reloadPanelList(View searchButton) {
-        Object sectionList = findPanelList(searchButton);
-        if (sectionList == null) {
-            Logger.printDebug(() -> "Panel list not found");
-            return false;
-        }
-        return SectionListAccess.reload(sectionList);
-    }
-
-    /**
-     * @return The shown section list closest to the view, which is the list of the panel of the view.
-     */
-    @Nullable
-    private static Object findPanelList(View view) {
-        List<ViewParent> ancestors = new ArrayList<>();
-        for (ViewParent parent = view.getParent(); parent != null; parent = parent.getParent()) {
-            ancestors.add(parent);
-        }
-
-        Object closestList = null;
-        int closestDistance = Integer.MAX_VALUE;
-        synchronized (sectionLists) {
-            for (Map.Entry<View, WeakReference<Object>> entry : sectionLists.entrySet()) {
-                View listView = entry.getKey();
-                Object sectionList = entry.getValue().get();
-                if (sectionList == null || !listView.isShown()) {
-                    continue;
-                }
-                // The distance to the first ancestor of the view that is also an ancestor of the list.
-                for (ViewParent parent = listView.getParent(); parent != null; parent = parent.getParent()) {
-                    final int distance = ancestors.indexOf(parent);
-                    if (distance >= 0) {
-                        if (distance < closestDistance) {
-                            closestDistance = distance;
-                            closestList = sectionList;
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-        return closestList;
-    }
-
-    /**
-     * Injection point.
      * Called on the main thread for every engagement-panel header, including panels without a subheader.
      */
     @Export
@@ -615,7 +535,7 @@ public final class CommentsSearchFilter extends LazyBufferFilter {
                         String newText = editText.getText().toString();
                         setSearch(newText);
                         updateSearchButtonIcon(searchButton);
-                        if (!reloadPanelList(searchButton)) {
+                        if (!SectionList.reloadClosest(searchButton)) {
                             // Such as only quotes, which are not a search.
                             Utils.showToastLong((!isSearching() ? YouTubeSettingsStrings.INSTANCE.getMorpheSearchCommentsCleared() : YouTubeSettingsStrings.INSTANCE.getMorpheSearchCommentsApplied()));
                         }
@@ -625,7 +545,7 @@ public final class CommentsSearchFilter extends LazyBufferFilter {
                     () -> {
                         setSearch("");
                         updateSearchButtonIcon(searchButton);
-                        if (!reloadPanelList(searchButton)) {
+                        if (!SectionList.reloadClosest(searchButton)) {
                             Utils.showToastLong(YouTubeSettingsStrings.INSTANCE.getMorpheSearchCommentsCleared());
                         }
                     },

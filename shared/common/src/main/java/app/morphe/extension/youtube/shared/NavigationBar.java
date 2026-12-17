@@ -12,11 +12,14 @@
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.shared;
 
 import app.reseam.runtime.Export;
+
+import app.morphe.extension.youtube.patches.UnwatchedVideosButton;
 
 import app.morphe.extension.shared.settings.BaseAppSettings;
 import static app.morphe.extension.youtube.utils.ExtendedUtils.IS_20_31_OR_GREATER;
@@ -96,7 +99,24 @@ public final class NavigationBar {
      */
     @Export
     public static void searchBarResultsViewLoaded(View searchbarResults) {
+        final boolean isNewView = searchBarResultsRef.get() != searchbarResults;
         searchBarResultsRef = new WeakReference<>(searchbarResults);
+        UnwatchedVideosButton.refresh();
+
+        if (isNewView) {
+            // The button of the search toolbar is shown while the search results are shown.
+            searchbarResults.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View view) {
+                    UnwatchedVideosButton.refresh();
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(View view) {
+                    UnwatchedVideosButton.refresh();
+                }
+            });
+        }
     }
 
     /**

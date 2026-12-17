@@ -1,6 +1,7 @@
 // Modified by lavinhoque33, 2026-12-04.
 
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavin33, 2026-12-04.
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Vector
@@ -4255,6 +4256,13 @@ object PreferenceIcons {
     "morphe_hide_videos_by_duration_minimum" to "revanced_hide_video_view_counts_less_than",
     "morphe_hide_videos_by_duration_search" to "revanced_hide_video_by_view_counts_search",
     "morphe_hide_videos_by_duration_subscriptions" to "revanced_hide_video_by_view_counts_subscriptions",
+    "morphe_hide_watched_videos" to "history_key",
+    "morphe_unwatched_videos_button" to "revanced_hide_latest_videos_button",
+    "morphe_unwatched_videos_channels" to "account_switcher_key",
+    "morphe_unwatched_videos_home" to "revanced_hide_video_by_view_counts_home",
+    "morphe_unwatched_videos_search" to "revanced_hide_video_by_view_counts_search",
+    "morphe_unwatched_videos_subscriptions" to "revanced_hide_video_by_view_counts_subscriptions",
+    "morphe_watched_video_percentage" to "revanced_hide_video_view_counts_less_than",
     "morphe_ryd_feed_counts_position" to "morphe_ryd_feed_like_count",
     "morphe_ghost_play_external_links" to "revanced_open_links_externally",
     "morphe_ghost_play_external_links_share" to "revanced_hide_shorts_share_button",

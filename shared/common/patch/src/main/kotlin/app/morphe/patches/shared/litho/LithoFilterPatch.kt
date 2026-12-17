@@ -55,6 +55,7 @@ import app.morphe.patches.youtube.utils.playservice.is_20_21_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_22_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch as youtubeVersionCheckPatch
 import app.reseam.patch.CodeScope
+import app.reseam.patch.ExtMethod
 import app.reseam.patch.MethodLocal
 import app.reseam.patch.MethodTarget
 import app.reseam.patch.MethodsTarget
@@ -88,6 +89,22 @@ private val lithoFilters = RunList<String>()
 
 /** Adds the filter class [classDescriptor] to the Litho filters. Call from `execute` of a dependent. */
 fun addLithoFilter(classDescriptor: String) = lithoFilters.add(classDescriptor)
+
+private val elementDecodeHooks = RunList<ExtMethod>()
+
+/**
+ * Passes the bytes of every element that is decoded into a message through [hook] (`static byte[] hook(byte[])`),
+ * before they are decoded. Only YouTube 20.22+ has the decode method. Call from `execute` of a dependent.
+ *
+ * @return If the hook is added.
+ */
+fun PatchRuntime.hookElementDecode(hook: ExtMethod): Boolean {
+    if (isYouTubeMusic() || !is_20_22_or_greater) {
+        return false
+    }
+    elementDecodeHooks.add(hook)
+    return true
+}
 
 private data class FlatBufferElementReferences(
     val elementClass: String,
@@ -127,6 +144,10 @@ fun lithoFilterPatch(vararg dependencies: ReseamPatch) = patch {
         val isNewLitho = newLitho
         LithoBridge.addFilters.implement { addFilters(if (isNewLitho) filters else emptyList()) }
         LithoBridge.addLegacyFilters.implement { addFilters(if (isNewLitho) emptyList() else filters) }
+
+        elementDecodeHooks.values.forEach { hook ->
+            ProtobufBufferReferenceFingerprint.before { param(0).assign(call(hook, param(0))) }
+        }
     }
 }
 

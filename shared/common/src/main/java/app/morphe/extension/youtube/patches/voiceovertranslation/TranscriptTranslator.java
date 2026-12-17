@@ -588,21 +588,6 @@ public final class TranscriptTranslator {
         return false;
     }
 
-    /**
-     * The base subtag of a caption language, with the codes YouTube and Android still disagree on mapped to one,
-     * so MyMemory gets the language pair it knows.
-     */
-    static String baseLanguage(String language) {
-        String base = VoiceCatalog.getIso639(language).toLowerCase(Locale.ROOT);
-        return switch (base) {
-            case "iw" -> "he";
-            case "in" -> "id";
-            case "ji" -> "yi";
-            case "nb", "nn" -> "no";
-            default -> base;
-        };
-    }
-
     private static List<String> translateBatchGoogle(String videoId,
                                                      List<TranscriptSegment> segments,
                                                      String targetLang) throws Exception {
@@ -668,7 +653,7 @@ public final class TranscriptTranslator {
         }
 
         // Every segment of a batch still has the language of the caption track it came from.
-        String source = baseLanguage(segments.get(0).lang);
+        String source = TranscriptSourceSelector.baseLanguage(segments.get(0).lang);
         //noinspection CharsetObjectCanBeUsed
         String encoded = URLEncoder.encode(joined.toString(), StandardCharsets.UTF_8.name());
 

@@ -49,6 +49,7 @@ import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
 import app.reseam.runtime.Export;
 
 import app.morphe.extension.youtube.settings.VoiceOverTranslationYandexSettings;
+import app.morphe.extension.shared.innertube.utils.PlayerResponseOuterClass;
 import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.settings.SettingValues;
 import static app.morphe.extension.shared.utils.Utils.showToastShort;
@@ -71,6 +72,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
+import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.shared.RootView;
@@ -79,8 +81,6 @@ import app.morphe.extension.youtube.shared.VideoState;
 
 @SuppressWarnings("unused")
 public class VoiceOverTranslationPatch {
-
-    private static final String TAG = "VOT";
 
     private static final long PAUSE_DETECTION_TIMEOUT_MS = 1500;
     private static final long PROXY_PREPARE_TIMEOUT_MS = 15000;
@@ -93,10 +93,11 @@ public class VoiceOverTranslationPatch {
     private static final AtomicBoolean isTranslating = new AtomicBoolean(false);
     private static final AtomicLong translationRequestGeneration = new AtomicLong();
     private static final AtomicReference<String> currentTranslatedVideoId = new AtomicReference<>("");
-    /** Request generation of the sole automatic recovery attempt for this translation session. */
     private static long playbackRecoveryRequestId = -1L;
-    /** Player whose delayed seek is allowed to start speech, guarded by request generation. */
-    private static MediaPlayer pendingSeekStartPlayer;
+    // Only the main thread submits seeks. Android's callbacks identify the player, not the seek.
+    private static int pendingAudioSeekPosition = -1;
+    private static int queuedAudioSeekPosition = -1;
+    private static boolean startAudioAfterSeek;
     private static volatile long translationWaitStartedAtMs = 0L;
     private static volatile long translationWaitDurationMs = 0L;
     private static volatile boolean isPaused = false;
@@ -110,9 +111,7 @@ public class VoiceOverTranslationPatch {
         if (RootView.isShortsActive()) {
             shortsPlaybackPaused = true;
         }
-        if (!isPaused) {
-            pauseAudio();
-        }
+        pauseAudio();
     };
 
     private static Runnable proxyPrepareTimeoutRunnable = () -> {};
@@ -187,7 +186,8 @@ public class VoiceOverTranslationPatch {
     static boolean startAutomaticTranslation(String videoId) {
         // The visible ID hook can precede the metadata needed to build a Yandex request.
         if (!videoId.equals(pendingVideoId)) return false;
-        if (VoiceOverTranslationYandexSettings.votEnabled.getValue() && !isTranslationActive() && !isTranslationRequestInProgress()) {
+        if (VoiceOverTranslationYandexSettings.votEnabled.getValue() && !isTranslationActive()
+                && !isTranslationRequestInProgress()) {
             startTranslation();
         }
         return true;
@@ -244,7 +244,6 @@ public class VoiceOverTranslationPatch {
         final String videoId = pendingVideoId;
         final String videoTitle = pendingVideoTitle;
         final double durationSeconds = pendingVideoLength / 1000.0;
-        playbackRecoveryRequestId = -1L;
         if (!startTranslationRequest(videoId, videoTitle, sourceLang, targetLang, durationSeconds, true)) return;
         showToastShort(YouTubeSettingsStrings.INSTANCE.getRevancedVotStarted());
     }
@@ -345,9 +344,11 @@ public class VoiceOverTranslationPatch {
     }
 
     private static void invalidateTranslationRequest(boolean resume) {
-        translationRequestGeneration.incrementAndGet();
-        isTranslating.set(false);
-        clearTranslationRequestProgress();
+        synchronized (VoiceOverTranslationPatch.class) {
+            translationRequestGeneration.incrementAndGet();
+            isTranslating.set(false);
+            clearTranslationRequestProgress();
+        }
         stopAudioPlayback();
         if (resume) TranslationPlaybackController.cancelAndResume(TranslationPlaybackState.YANDEX, pendingVideoId);
         else clearPausedVideoState();
@@ -387,9 +388,13 @@ public class VoiceOverTranslationPatch {
             String sourceLang, String targetLang,
             double durationSeconds, boolean pauseVideo
     ) {
-        if (!isTranslating.compareAndSet(false, true)) return false;
-        long requestId = translationRequestGeneration.incrementAndGet();
-        clearTranslationRequestProgress();
+        long requestId;
+        synchronized (VoiceOverTranslationPatch.class) {
+            if (!isTranslating.compareAndSet(false, true)) return false;
+            requestId = translationRequestGeneration.incrementAndGet();
+            playbackRecoveryRequestId = pauseVideo ? -1L : requestId;
+            clearTranslationRequestProgress();
+        }
         notifyTranslationStateChanged();
         if (pauseVideo) pauseVideoForTranslation(videoId, requestId);
         Utils.runOnBackgroundThread(() -> requestTranslation(
@@ -444,7 +449,6 @@ public class VoiceOverTranslationPatch {
         if (!sourceLang.isEmpty() && !"auto".equalsIgnoreCase(sourceLang) && sourceLang.equals(targetLang)) return;
 
         invalidateTranslationRequest(false);
-        playbackRecoveryRequestId = -1L;
         double durationSeconds = pendingVideoLength / 1000.0;
         startTranslationRequest(videoId, pendingVideoTitle, sourceLang, targetLang, durationSeconds, true);
     }
@@ -478,9 +482,8 @@ public class VoiceOverTranslationPatch {
                 long drift = Math.abs(audioPos - time);
                 long prev = lastVideoTimeMs;
                 lastVideoTimeMs = time;
-                boolean userSeeked = prev >= 0 && (time < prev - 500 || time > prev + USER_SEEK_JUMP_MS);
-                if (userSeeked || drift > SEEK_DRIFT_THRESHOLD_MS) {
-                    p.seekTo((int) time);
+                if (isVideoSeekJump(prev, time) || drift > SEEK_DRIFT_THRESHOLD_MS) {
+                    seekAudio(p, time, false);
                 }
             } catch (IllegalStateException ignored) { }
         });
@@ -494,6 +497,10 @@ public class VoiceOverTranslationPatch {
         return YouTubeSettingsStrings.INSTANCE.revancedVotTimeSec(Math.max(1, seconds));
     }
 
+    private static boolean isVideoSeekJump(long previous, long position) {
+        return previous >= 0 && (position < previous - 500 || position > previous + USER_SEEK_JUMP_MS);
+    }
+
     private static void translationFailed(long requestId, String videoId, String message) {
         // A queued failure must not cancel a later retry of the same video.
         if (!isCurrentTranslationRequestGeneration(requestId, videoId)) return;
@@ -501,32 +508,35 @@ public class VoiceOverTranslationPatch {
         showToastShort(message);
     }
 
-    /**
-     * Recreates a failed audio session once through the same request path as a manual restart.
-     * Native playback is intentionally left alone and the existing request spinner remains visible.
-     */
     private static void handleAudioPlaybackError(long requestId, String videoId, String fallbackUrl) {
         if (!isCurrentTranslationRequest(requestId, videoId)) return;
-        stopAudioPlayback();
+
         if (fallbackUrl != null && !fallbackUrl.isEmpty()) {
             startAudioPlayback(requestId, videoId, fallbackUrl, null);
-            return;
-        }
-        if (playbackRecoveryRequestId == requestId) {
-            translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError());
             return;
         }
 
         String sourceLang = VoiceOverTranslationYandexSettings.votSourceLanguage.getValue();
         String targetLang = VoiceOverTranslationYandexSettings.votTargetLanguage.getValue();
-        double durationSeconds = pendingVideoLength / 1000.0;
         VotApiClient.invalidateTranslationCacheEntry("https://youtu.be/" + videoId, sourceLang, targetLang);
-        if (startTranslationRequest(
-                videoId, pendingVideoTitle, sourceLang, targetLang, durationSeconds, false)) {
-            playbackRecoveryRequestId = translationRequestGeneration.get();
-            Logger.printDebug(() -> "VOT audio playback failed; retrying once");
-        } else {
-            translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError());
+        if (playbackRecoveryRequestId != requestId) {
+            // A synchronous setup error can arrive before the worker has finished dispatching audio.
+            finishTranslationRequest(requestId);
+            stopAudioPlayback();
+            if (startTranslationRequest(
+                    videoId, pendingVideoTitle, sourceLang, targetLang, pendingVideoLength / 1000.0, false)) {
+                Logger.printDebug(() -> "VOT audio playback failed; requesting a fresh audio URL once");
+                return;
+            }
+        }
+
+        translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError());
+    }
+
+    private static void finishTranslationRequest(long requestId) {
+        synchronized (VoiceOverTranslationPatch.class) {
+            if (requestId != translationRequestGeneration.get() || !isTranslating.getAndSet(false)) return;
+            clearTranslationRequestProgress();
         }
     }
 
@@ -542,7 +552,8 @@ public class VoiceOverTranslationPatch {
                     youtubeUrl, durationSeconds, sourceLang, targetLang, videoTitle);
             if (!isCurrentTranslationRequest(requestId, videoId)) return;
             if (result == null) {
-                Utils.runOnMainThread(() -> translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
+                Utils.runOnMainThread(() -> translationFailed(requestId, videoId,
+                        YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
                 return;
             }
             switch (result.status()) {
@@ -560,7 +571,8 @@ public class VoiceOverTranslationPatch {
                         final String fallbackFinal = fallback;
                         Utils.runOnMainThread(() -> startAudioPlayback(requestId, videoId, urlFinal, fallbackFinal));
                     } else {
-                        Utils.runOnMainThread(() -> translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
+                        Utils.runOnMainThread(() -> translationFailed(requestId, videoId,
+                                YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
                     }
                     break;
                 case VotApiClient.STATUS_WAITING:
@@ -568,9 +580,12 @@ public class VoiceOverTranslationPatch {
                     int waitTime = result.remainingTime();
                     setTranslationRequestWaiting(requestId, videoId, waitTime);
                     if (waitTime > 0) {
-                        Utils.runOnMainThread(() -> showToastShort(YouTubeSettingsStrings.INSTANCE.revancedVotStreamWaiting(formatRemainingSeconds(waitTime))));
+                        Utils.runOnMainThread(() -> showToastShort(
+                                YouTubeSettingsStrings.INSTANCE.revancedVotStreamWaiting(
+                                        formatRemainingSeconds(waitTime))));
                     } else {
-                        Utils.runOnMainThread(() -> showToastShort(YouTubeSettingsStrings.INSTANCE.getRevancedVotStreamWaitingStatus()));
+                        Utils.runOnMainThread(() -> showToastShort(
+                                YouTubeSettingsStrings.INSTANCE.getRevancedVotStreamWaitingStatus()));
                     }
                     pollTranslation(requestId, videoId, videoTitle, youtubeUrl, durationSeconds,
                             sourceLang, targetLang, waitTime > 0 ? waitTime : 5, audioUploadState);
@@ -579,36 +594,42 @@ public class VoiceOverTranslationPatch {
                     int audioWaitTime = result.remainingTime();
                     setTranslationRequestWaiting(requestId, videoId, audioWaitTime);
                     if (audioWaitTime > 0) {
-                        Utils.runOnMainThread(() -> showToastShort(YouTubeSettingsStrings.INSTANCE.revancedVotStreamWaiting(formatRemainingSeconds(audioWaitTime))));
+                        Utils.runOnMainThread(() -> showToastShort(
+                                YouTubeSettingsStrings.INSTANCE.revancedVotStreamWaiting(
+                                        formatRemainingSeconds(audioWaitTime))));
                     } else {
-                        Utils.runOnMainThread(() -> showToastShort(YouTubeSettingsStrings.INSTANCE.getRevancedVotStreamWaitingStatus()));
+                        Utils.runOnMainThread(() -> showToastShort(
+                                YouTubeSettingsStrings.INSTANCE.getRevancedVotStreamWaitingStatus()));
                     }
                     handleAudioRequested(requestId, videoId, youtubeUrl, result.translationId(),
                             durationSeconds, sourceLang, targetLang, videoTitle,
                             audioWaitTime > 0 ? audioWaitTime : 10, audioUploadState);
                     break;
                 case VotApiClient.STATUS_SESSION_REQUIRED:
-                    Utils.runOnMainThread(() -> translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotAuthRequired()));
+                    Utils.runOnMainThread(() -> translationFailed(requestId, videoId,
+                            YouTubeSettingsStrings.INSTANCE.getRevancedVotAuthRequired()));
                     break;
                 case VotApiClient.STATUS_FAILED:
                 default:
-                    if (VoiceOverTranslationYandexSettings.votUseLiveVoices.getValue() && VotApiClient.isLivelyVoiceUnavailableError(result.message())) {
+                    if (VoiceOverTranslationYandexSettings.votUseLiveVoices.getValue()
+                            && VotApiClient.isLivelyVoiceUnavailableError(result.message())) {
                         VoiceOverTranslationYandexSettings.votUseLiveVoices.setValue(false);
-                        Utils.runOnMainThread(() -> showToastShort(YouTubeSettingsStrings.INSTANCE.getRevancedVotLiveVoicesUnavailable()));
-                        requestTranslation(videoId, videoTitle, sourceLang, targetLang, durationSeconds, requestId, audioUploadState);
+                        Utils.runOnMainThread(() -> showToastShort(
+                                YouTubeSettingsStrings.INSTANCE.getRevancedVotLiveVoicesUnavailable()));
+                        requestTranslation(videoId, videoTitle, sourceLang, targetLang, durationSeconds, requestId,
+                                audioUploadState);
                         return;
                     }
-                    Utils.runOnMainThread(() -> translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
+                    Utils.runOnMainThread(() -> translationFailed(requestId, videoId,
+                            YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
                     break;
             }
         } catch (Exception e) {
             Logger.printException(() -> "requestTranslation failed", e);
-            Utils.runOnMainThread(() -> translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
+            Utils.runOnMainThread(() -> translationFailed(requestId, videoId,
+                    YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
         } finally {
-            if (requestId == translationRequestGeneration.get()) {
-                clearTranslationRequestProgress();
-                isTranslating.set(false);
-            }
+            finishTranslationRequest(requestId);
         }
     }
 
@@ -639,7 +660,8 @@ public class VoiceOverTranslationPatch {
                         }
                         final String audioUrlFinal = audioUrl;
                         final String fallbackFinal = fallback;
-                        Utils.runOnMainThread(() -> startAudioPlayback(requestId, videoId, audioUrlFinal, fallbackFinal));
+                        Utils.runOnMainThread(() -> startAudioPlayback(requestId, videoId, audioUrlFinal,
+                                fallbackFinal));
                     }
 
                     @Override
@@ -655,17 +677,20 @@ public class VoiceOverTranslationPatch {
                         if (VoiceOverTranslationYandexSettings.votUseLiveVoices.getValue()
                                 && VotApiClient.isLivelyVoiceUnavailableError(failedResult.message())) {
                             VoiceOverTranslationYandexSettings.votUseLiveVoices.setValue(false);
-                            Utils.runOnMainThread(() -> showToastShort(YouTubeSettingsStrings.INSTANCE.getRevancedVotLiveVoicesUnavailable()));
+                            Utils.runOnMainThread(() -> showToastShort(
+                                    YouTubeSettingsStrings.INSTANCE.getRevancedVotLiveVoicesUnavailable()));
                             return true;
                         }
-                        Utils.runOnMainThread(() -> translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
+                        Utils.runOnMainThread(() -> translationFailed(requestId, videoId,
+                                YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
                         return false;
                     }
 
                     @Override
                     public void onSessionRequired() {
                         if (isCurrentTranslationRequest(requestId, videoId)) {
-                            Utils.runOnMainThread(() -> translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotAuthRequired()));
+                            Utils.runOnMainThread(() -> translationFailed(requestId, videoId,
+                                    YouTubeSettingsStrings.INSTANCE.getRevancedVotAuthRequired()));
                         }
                     }
 
@@ -682,7 +707,8 @@ public class VoiceOverTranslationPatch {
                 }
         );
         if (result == null && isCurrentTranslationRequest(requestId, videoId)) {
-            Utils.runOnMainThread(() -> translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotStreamNotReady()));
+            Utils.runOnMainThread(() -> translationFailed(requestId, videoId,
+                    YouTubeSettingsStrings.INSTANCE.getRevancedVotStreamNotReady()));
         }
     }
 
@@ -695,12 +721,14 @@ public class VoiceOverTranslationPatch {
             if (!isCurrentTranslationRequest(requestId, videoId)) return;
             sendAudioRequestedAudio(audioUploadState, videoId, url, translationId);
             if (isCurrentTranslationRequest(requestId, videoId)) {
-                pollTranslation(requestId, videoId, videoTitle, url, duration, sourceLang, targetLang, waitSeconds, audioUploadState);
+                pollTranslation(requestId, videoId, videoTitle, url, duration, sourceLang, targetLang, waitSeconds,
+                        audioUploadState);
             }
         } catch (Exception e) {
             Logger.printException(() -> "handleAudioRequested failed", e);
             if (isCurrentTranslationRequest(requestId, videoId)) {
-                Utils.runOnMainThread(() -> translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
+                Utils.runOnMainThread(() -> translationFailed(requestId, videoId,
+                        YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError()));
             }
         }
     }
@@ -712,7 +740,8 @@ public class VoiceOverTranslationPatch {
                 () -> VotAudioDownloader.downloadAndSend(videoId, url, translationId),
                 () -> VotApiClient.sendFailedAudio(url),
                 () -> VotApiClient.sendEmptyAudio(url, translationId,
-                        VoiceOverTranslationYandexSettings.votUseLiveVoices.getValue() ? VoiceOverTranslationYandexSettings.votOauthToken.getValue() : null));
+                        VoiceOverTranslationYandexSettings.votUseLiveVoices.getValue()
+                                ? VoiceOverTranslationYandexSettings.votOauthToken.getValue() : null));
     }
 
     /** Injection point: retain source audio from this exact video's native player response. */
@@ -723,10 +752,11 @@ public class VoiceOverTranslationPatch {
             if (streamingData instanceof com.google.protobuf.MessageLite stream
                     && videoDetails instanceof com.google.protobuf.MessageLite details) {
                 VotAudioSourceCache.put(stream.toByteArray(), details.toByteArray());
-                var data = app.morphe.extension.shared.innertube.utils.PlayerResponseOuterClass.StreamingData.parseFrom(stream.toByteArray());
-                var id = app.morphe.extension.shared.innertube.utils.PlayerResponseOuterClass.VideoDetails.parseFrom(details.toByteArray()).getVideoId();
+                var data = PlayerResponseOuterClass.StreamingData.parseFrom(stream.toByteArray());
+                var id = PlayerResponseOuterClass.VideoDetails.parseFrom(details.toByteArray()).getVideoId();
                 Logger.printDebug(() -> "VOT native source: video=" + id + ", formats=" + data.getAdaptiveFormatsCount()
-                        + ", cached=" + VotAudioSourceCache.get(id).size() + ", sabr=" + !data.getServerAbrStreamingUrl().isEmpty());
+                        + ", cached=" + VotAudioSourceCache.get(id).size() + ", sabr="
+                                + !data.getServerAbrStreamingUrl().isEmpty());
             } else {
                 Logger.printDebug(() -> "VOT native source: unavailable protobuf objects");
             }
@@ -743,11 +773,7 @@ public class VoiceOverTranslationPatch {
         if (audioUrl.contains("/audio-proxy/")) {
             Context ctx = RootView.getContext();
             if (ctx == null) {
-                if (fallbackUrl != null && !fallbackUrl.isEmpty()) {
-                    startAudioPlayback(requestId, videoId, fallbackUrl, null);
-                } else {
-                    translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError());
-                }
+                handleAudioPlaybackError(requestId, videoId, fallbackUrl);
                 return;
             }
             final Context ctxFinal = ctx;
@@ -759,11 +785,9 @@ public class VoiceOverTranslationPatch {
                         return;
                     }
                     if (localPath != null) {
-                        startAudioPlaybackFromFile(requestId, videoId, localPath);
-                    } else if (fallbackUrl != null && !fallbackUrl.isEmpty()) {
-                        startAudioPlayback(requestId, videoId, fallbackUrl, null);
+                        startAudioPlaybackFromFile(requestId, videoId, localPath, fallbackUrl);
                     } else {
-                        translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError());
+                        handleAudioPlaybackError(requestId, videoId, fallbackUrl);
                     }
                 });
             });
@@ -794,7 +818,8 @@ public class VoiceOverTranslationPatch {
                     String location = conn.getHeaderField("Location");
                     conn.disconnect();
                     if (location != null && !location.isEmpty()) {
-                        urlToFetch = location.startsWith("http") ? location : url.getProtocol() + "://" + url.getHost() + location;
+                        urlToFetch = location.startsWith("http") ? location : url.getProtocol() + "://" + url.getHost()
+                                + location;
                         continue;
                     }
                     return null;
@@ -819,7 +844,8 @@ public class VoiceOverTranslationPatch {
                 if (bytes < 1000) {
                     boolean deleted = tempFile.delete();
                     if (!deleted) {
-                        Logger.printDebug(() -> "VOT temp proxy file could not be deleted: " + tempFile.getAbsolutePath());
+                        Logger.printDebug(() -> "VOT temp proxy file could not be deleted: "
+                                + tempFile.getAbsolutePath());
                     }
                     return null;
                 }
@@ -837,12 +863,14 @@ public class VoiceOverTranslationPatch {
         return null;
     }
 
-    private static void startAudioPlaybackFromFile(long requestId, String videoId, String filePath) {
+    private static void startAudioPlaybackFromFile(
+            long requestId, String videoId, String filePath, String fallbackUrl
+    ) {
         if (!isCurrentTranslationRequest(requestId, videoId)) return;
         stopAudioPlayback();
         tempProxyFile = filePath;
+        MediaPlayer mp = new MediaPlayer();
         try {
-            MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(
                     new AudioAttributes.Builder()
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -854,28 +882,12 @@ public class VoiceOverTranslationPatch {
                     if (mediaPlayer.get() == mp) stopAudioPlayback();
                     return;
                 }
-                float vol = SettingValues.intValue(VoiceOverTranslationYandexSettings.votTranslationVolume) / 100.0f;
-                player.setVolume(vol, vol);
-                long videoTime = VideoInformation.getVideoTime();
-                resumeVideoAfterTranslationReady(videoId, requestId);
-                if (shouldPlayTranslationAudio()) {
-                    if (videoTime > 0) {
-                        startPlaybackAfterSeek(player, videoTime, requestId, videoId);
-                    } else {
-                        applyPlaybackSpeedToPlayer(player);
-                        player.start();
-                        isPaused = false;
-                    }
-                } else {
-                    if (videoTime > 0) player.seekTo((int) videoTime);
-                    isPaused = true;
-                }
+                onAudioPrepared(player, requestId, videoId);
             }));
             mp.setOnErrorListener((p, what, extra) -> {
                 Logger.printDebug(() -> "VOT MediaPlayer error: what=" + what + " extra=" + extra);
                 Utils.runOnMainThread(() -> {
-                    if (mediaPlayer.get() != p) return;
-                    handleAudioPlaybackError(requestId, videoId, null);
+                    if (mediaPlayer.get() == p) handleAudioPlaybackError(requestId, videoId, fallbackUrl);
                 });
                 return true;
             });
@@ -885,12 +897,10 @@ public class VoiceOverTranslationPatch {
             refreshOriginalAudioVolume();
             notifyTranslationStateChanged();
             mp.prepareAsync();
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
             Logger.printException(() -> "startAudioPlaybackFromFile failed", e);
-            deleteTempProxyFile();
-            if (isCurrentTranslationRequest(requestId, videoId)) {
-                translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError());
-            }
+            if (mediaPlayer.get() != mp) mp.release();
+            handleAudioPlaybackError(requestId, videoId, fallbackUrl);
         }
     }
 
@@ -918,8 +928,8 @@ public class VoiceOverTranslationPatch {
 
     private static void startAudioPlaybackDirect(long requestId, String videoId, String audioUrl, String fallbackUrl) {
         if (!isCurrentTranslationRequest(requestId, videoId)) return;
+        MediaPlayer mp = new MediaPlayer();
         try {
-            MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(
                     new AudioAttributes.Builder()
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -927,35 +937,18 @@ public class VoiceOverTranslationPatch {
                             .build());
             mp.setDataSource(audioUrl);
             mp.setOnCompletionListener(VoiceOverTranslationPatch::onAudioCompleted);
-            final String fallback = fallbackUrl;
             mp.setOnPreparedListener(player -> Utils.runOnMainThread(() -> {
                 if (!isCurrentTranslationRequest(requestId, videoId) || mediaPlayer.get() != mp) {
                     if (mediaPlayer.get() == mp) stopAudioPlayback();
                     return;
                 }
                 mainHandler.removeCallbacks(proxyPrepareTimeoutRunnable);
-                float vol = SettingValues.intValue(VoiceOverTranslationYandexSettings.votTranslationVolume) / 100.0f;
-                player.setVolume(vol, vol);
-                long videoTime = VideoInformation.getVideoTime();
-                resumeVideoAfterTranslationReady(videoId, requestId);
-                if (shouldPlayTranslationAudio()) {
-                    if (videoTime > 0) {
-                        startPlaybackAfterSeek(player, videoTime, requestId, videoId);
-                    } else {
-                        applyPlaybackSpeedToPlayer(player);
-                        player.start();
-                        isPaused = false;
-                    }
-                } else {
-                    if (videoTime > 0) player.seekTo((int) videoTime);
-                    isPaused = true;
-                }
+                onAudioPrepared(player, requestId, videoId);
             }));
             mp.setOnErrorListener((p, what, extra) -> {
                 Logger.printDebug(() -> "VOT MediaPlayer error: what=" + what + " extra=" + extra);
                 Utils.runOnMainThread(() -> {
-                    if (mediaPlayer.get() != p) return;
-                    handleAudioPlaybackError(requestId, videoId, fallback);
+                    if (mediaPlayer.get() == p) handleAudioPlaybackError(requestId, videoId, fallbackUrl);
                 });
                 return true;
             });
@@ -963,77 +956,113 @@ public class VoiceOverTranslationPatch {
             currentTranslatedVideoId.set(videoId != null ? videoId : "");
             refreshOriginalAudioVolume();
             notifyTranslationStateChanged();
-            if (fallback != null && !fallback.isEmpty()) {
+            if (fallbackUrl != null && !fallbackUrl.isEmpty()) {
                 proxyPrepareTimeoutRunnable = () -> {
-                    MediaPlayer p = mediaPlayer.get();
-                    if (isCurrentTranslationRequest(requestId, videoId)
-                            && p != null && p == mp && !p.isPlaying()) {
-                        Logger.printDebug(() -> "VOT proxy prepare timeout, retrying direct");
-                        Utils.runOnMainThread(() -> {
-                            if (!isCurrentTranslationRequest(requestId, videoId) || mediaPlayer.get() != mp) return;
-                            stopAudioPlayback();
-                            startAudioPlayback(requestId, videoId, fallback, null);
-                        });
-                    }
+                    if (mediaPlayer.get() != mp) return;
+                    Logger.printDebug(() -> "VOT proxy prepare timeout, retrying direct");
+                    handleAudioPlaybackError(requestId, videoId, fallbackUrl);
                 };
                 mainHandler.postDelayed(proxyPrepareTimeoutRunnable, PROXY_PREPARE_TIMEOUT_MS);
             }
             mp.prepareAsync();
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
             Logger.printException(() -> "startAudioPlayback failed for videoId: " + videoId, e);
-            Utils.runOnMainThread(() -> {
-                if (!isCurrentTranslationRequest(requestId, videoId)) return;
-                if (fallbackUrl != null && !fallbackUrl.isEmpty()) {
-                    startAudioPlayback(requestId, videoId, fallbackUrl, null);
-                } else {
-                    translationFailed(requestId, videoId, YouTubeSettingsStrings.INSTANCE.getRevancedVotPlaybackError());
-                }
-            });
+            if (mediaPlayer.get() != mp) mp.release();
+            handleAudioPlaybackError(requestId, videoId, fallbackUrl);
         }
     }
 
-    /** Starts speech only after the requested seek has completed on this same player. */
-    private static void startPlaybackAfterSeek(
-            MediaPlayer mp, long position, long requestId, String videoId) {
-        if (mp == null || pendingSeekStartPlayer == mp) return;
-        pendingSeekStartPlayer = mp;
-        isPaused = true;
-        // These players are created on the main thread, so their seek callbacks arrive there too.
-        mp.setOnSeekCompleteListener(player -> {
-            if (pendingSeekStartPlayer != player || mediaPlayer.get() != player) return;
-            pendingSeekStartPlayer = null;
-            if (!isCurrentTranslationRequest(requestId, videoId) || !shouldPlayTranslationAudio()) {
-                isPaused = true;
-                return;
+    private static void onAudioPrepared(MediaPlayer player, long requestId, String videoId) {
+        float volume = SettingValues.intValue(VoiceOverTranslationYandexSettings.votTranslationVolume) / 100.0f;
+        player.setVolume(volume, volume);
+        long position = VideoInformation.getVideoTime();
+        resumeVideoAfterTranslationReady(videoId, requestId);
+
+        boolean play = shouldPlayTranslationAudio();
+        isPaused = !play || position > 0;
+        if (position > 0) {
+            if (canSeekAudio(player, position)) seekAudio(player, position, play);
+        } else if (play) {
+            startPreparedAudio(player);
+        }
+    }
+
+    private static void startPreparedAudio(MediaPlayer player) {
+        applyPlaybackSpeedToPlayer(player);
+        player.start();
+        isPaused = false;
+    }
+
+    private static void seekAudio(MediaPlayer player, long position, boolean startAfterSeek) {
+        if (position < 0) return;
+        if (pendingAudioSeekPosition >= 0) {
+            int target = queuedAudioSeekPosition >= 0 ? queuedAudioSeekPosition : pendingAudioSeekPosition;
+            // Repeated time ticks must not add work while a seek can still reach the intended position.
+            if ((startAfterSeek && !startAudioAfterSeek) || isVideoSeekJump(target, position)) {
+                queuedAudioSeekPosition = (int) position;
             }
-            applyPlaybackSpeedToPlayer(player);
-            player.start();
-            isPaused = false;
-        });
+            startAudioAfterSeek = startAfterSeek;
+            return;
+        }
+
+        pendingAudioSeekPosition = (int) position;
+        startAudioAfterSeek = startAfterSeek;
+        long requestId = translationRequestGeneration.get();
+        String videoId = currentTranslatedVideoId.get();
+        long videoTimeAtSeek = VideoInformation.getVideoTime();
+        player.setOnSeekCompleteListener(completed -> onAudioSeekCompleted(
+                completed, requestId, videoId, videoTimeAtSeek));
         try {
-            mp.seekTo((int) position);
-        } catch (Exception ignored) {
-            if (pendingSeekStartPlayer == mp) pendingSeekStartPlayer = null;
+            player.seekTo((int) position);
+        } catch (IllegalStateException ignored) {
+            clearAudioSeek();
         }
     }
 
-    private static void cancelPendingSeekStart() {
-        pendingSeekStartPlayer = null;
+    private static void onAudioSeekCompleted(
+            MediaPlayer player, long requestId, String videoId, long videoTimeAtSeek
+    ) {
+        if (mediaPlayer.get() != player || pendingAudioSeekPosition < 0) return;
+        int completedPosition = pendingAudioSeekPosition;
+        long nextPosition = queuedAudioSeekPosition;
+        boolean start = startAudioAfterSeek;
+        clearAudioSeek();
+
+        if (!isCurrentTranslationRequest(requestId, videoId)) return;
+        if (start) {
+            if (!shouldPlayTranslationAudio()) return;
+
+            // The native clock can report a scrub before the delayed resume tick has run.
+            long currentPosition = VideoInformation.getVideoTime();
+            if (isVideoSeekJump(videoTimeAtSeek, currentPosition)) nextPosition = currentPosition;
+        }
+        if (nextPosition >= 0 && nextPosition != completedPosition) {
+            if (canSeekAudio(player, nextPosition)) seekAudio(player, nextPosition, start);
+        } else if (start) {
+            startPreparedAudio(player);
+        }
+    }
+
+    private static boolean canSeekAudio(MediaPlayer player, long position) {
+        if (position < 0) return false;
+        int duration = player.getDuration();
+        return duration <= 0 || position < duration;
+    }
+
+    private static void clearAudioSeek() {
+        pendingAudioSeekPosition = -1;
+        queuedAudioSeekPosition = -1;
+        startAudioAfterSeek = false;
     }
 
     public static void stopAudioPlayback() {
-        cancelPendingSeekStart();
+        clearAudioSeek();
         mainHandler.removeCallbacks(pauseCheckRunnable);
         mainHandler.removeCallbacks(proxyPrepareTimeoutRunnable);
         boolean wasActive = isTranslationActive();
         deleteTempProxyFile();
         MediaPlayer mp = mediaPlayer.getAndSet(null);
-        if (mp != null) {
-            try {
-                if (mp.isPlaying()) mp.stop();
-                mp.release();
-            } catch (Exception ignored) { }
-        }
+        if (mp != null) mp.release();
         currentTranslatedVideoId.set("");
         notifyTranslationStateChanged();
         isPaused = false;
@@ -1043,7 +1072,8 @@ public class VoiceOverTranslationPatch {
     }
 
     public static void pauseAudio() {
-        cancelPendingSeekStart();
+        startAudioAfterSeek = false;
+        queuedAudioSeekPosition = -1;
         MediaPlayer mp = mediaPlayer.get();
         if (mp != null) {
             try {
@@ -1061,10 +1091,11 @@ public class VoiceOverTranslationPatch {
         if (mp == null || !isPaused) return;
         try {
             long position = videoTimeMillis >= 0 ? videoTimeMillis : VideoInformation.getVideoTime();
-            if (position < 0 || position >= mp.getDuration()) return;
-            long requestId = translationRequestGeneration.get();
-            String videoId = currentTranslatedVideoId.get();
-            startPlaybackAfterSeek(mp, position, requestId, videoId);
+            if (!canSeekAudio(mp, position)) {
+                pauseAudio();
+                return;
+            }
+            seekAudio(mp, position, true);
         } catch (Exception ignored) { }
     }
 

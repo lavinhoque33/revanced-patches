@@ -240,6 +240,15 @@
 * **YouTube – Feed card layout:** On music videos and Mix cards with a two-line title, the darker band behind the
   channel row no longer overlaps the last line of the title. The band now takes the color of the card with a dark
   theme such as **Amoled Black**, a custom theme color, or **Dynamic card colors**.
+* **YouTube – Voice over translation:** Uses the video's original captions when YouTube also offers an
+  automatically dubbed or creator-language track, so it no longer skips translation for a dubbed video. Started by
+  hand, it says when a video has no captions or the captions are already in the translation language.
+* **YouTube – Voice over translation:** System and Edge voices resume where they paused, follow seeks, pauses and
+  speed changes (also for speech that arrives late), skip sentences whose time has passed, and stop at a seek.
+  Edge speech no longer fails with an outdated-token error. Clips left behind by a closed app are removed the next
+  time the System voice speaks.
+* **YouTube – Voice over translation (Yandex):** Recovers once after a failed audio request and ignores outdated
+  seek callbacks, so they cannot move the translation back to an earlier position.
 * **YouTube – Miniplayer:** With **Hide overlay buttons** on, a short downward drag no longer closes a
   miniplayer that can be dragged around. Drag it down off the screen to close it.
 * **YouTube – Minimal miniplayer:** Keep the title, **Play/Pause** and **Close** shown after switching

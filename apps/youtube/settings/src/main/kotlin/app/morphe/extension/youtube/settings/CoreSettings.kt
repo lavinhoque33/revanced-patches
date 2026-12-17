@@ -24,4 +24,11 @@ object CoreSettings : SettingsGroup(YouTubeSettingsStrings) {
             key = "morphe_caption_scale",
             slider = Slider(30.0, 150.0, 5.0, "%", dialog = true),
         )
+    val captionTimingOffset by
+        number(
+            default = 0.0,
+            key = "morphe_caption_timing_offset",
+            slider = Slider(-5000.0, 2000.0, 100.0, "ms"),
+        )
+    val captionTimingApplyAll by toggle(default = false, key = "morphe_caption_timing_apply_all")
 }

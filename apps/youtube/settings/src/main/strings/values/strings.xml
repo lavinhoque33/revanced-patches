@@ -87,6 +87,10 @@ Tap and hold to toggle the appended information type"</string>
     <string name="caption_custom_provider_summary">Translate stable and bilingual captions with the custom provider above, instead of Google Translate. Takes effect for the next video. Needs a base URL and a model name</string>
     <string name="caption_scale">Caption size</string>
     <string name="caption_scale_summary">Applies to single-language and bilingual captions</string>
+    <string name="caption_timing_apply_all">Apply timing offset to all captions</string>
+    <string name="caption_timing_apply_all_summary">Also move the captions that the creator uploaded. Off: only automatic captions and their translations move, uploaded captions keep their own timing. Restart the app after changing it</string>
+    <string name="caption_timing_offset">Caption timing offset</string>
+    <string name="caption_timing_offset_summary">Shows automatic captions earlier or later, in milliseconds. A negative value shows captions earlier, a positive value later. Applies to stable caption blocks and bilingual captions too. 0 keeps the original timing. Captions that the creator uploaded keep their timing unless you turn on the option below. YouTube versions before 20.21 cannot tell uploaded and automatic captions apart, so the offset moves all captions there and the option below is hidden</string>
     <string name="change_form_factor">Layout form factor</string>
     <string name="change_form_factor_automotive">Automotive</string>
     <string name="change_form_factor_default">Default</string>

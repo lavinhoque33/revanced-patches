@@ -48,6 +48,7 @@ package app.morphe.patches.youtube.video.information
 
 import app.morphe.extension.shared.patches.bindings.AutoCaptionsPatch
 import app.morphe.extension.youtube.ambientlight.bindings.AmbientLightController
+import app.morphe.extension.youtube.patches.bindings.CaptionTracks
 import app.morphe.extension.youtube.patches.bindings.PreferredCaptionLanguagePatch
 import app.morphe.extension.youtube.patches.components.bindings.ShortsCustomActionsFilter
 import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineStreamSource
@@ -867,6 +868,7 @@ private val videoTimeHookOrder = listOf(
     SegmentPlaybackController.setVideoTime,
     VoiceOverTranslationPatch.setVideoTime,
     GoogleVoiceOverTranslationPatch.videoTimeChanged,
+    CaptionTracks.refreshCaptionBoundary,
     PlaybackSessionPatch.videoTimeChanged,
 )
 

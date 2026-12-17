@@ -113,6 +113,20 @@ public class CaptionCustomTranslatorTest {
     }
 
     @Test
+    public void numberedLeadingPeriodIsReassignedOnlyForDisplay() {
+        answerOverride = "1: … 끝났습니다\n2: . 하지만";
+        var rows = CaptionSessionTest.generatedRows(0, 2000, 2000, 4300);
+        var session = new CaptionSession(rows, "en", "ko", null, translator, Runnable::run, () -> {}, () -> {});
+        session.demand(0);
+
+        var fit = (CaptionDisplayPlan.Fit) (text, compact) -> false;
+        assertEquals("… 끝났습니다.", session.generatedSnapshot(100, 6000, fit).primary);
+        assertEquals("하지만", session.generatedSnapshot(2000, 6000, fit).primary);
+        assertEquals(". 하지만", translator.cached("en", "ko", rows.get(1).text));
+        assertEquals(1, requestBodies().size());
+    }
+
+    @Test
     public void onlyTheTextsMissingFromTheCacheAreRequested() throws Exception {
         translator.translate("en", "de", List.of("Hello"));
 

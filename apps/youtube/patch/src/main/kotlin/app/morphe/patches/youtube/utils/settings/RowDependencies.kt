@@ -454,6 +454,9 @@ internal fun enableRowsLikeRvx() {
     onEnabled(CoreSettings.stableCaptionBlocks) {
         returnValue(RowAvailability.isEnabled(string("morphe_stable_caption_blocks")))
     }
+    onEnabled(CoreSettings.captionTimingApplyAll) {
+        returnValue(RowAvailability.isEnabled(string("morphe_caption_timing_apply_all")))
+    }
     onEnabled(GeneralSettings.themeColorChangeForeground) {
         returnValue(RowAvailability.isEnabled(string("morphe_theme_color_change_foreground")))
     }

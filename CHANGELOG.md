@@ -21,6 +21,19 @@
   model name and an optional API key (local servers need none), then tap **Test connection** to see the model,
   HTTP status, time and answer. Captions can be translated with the same provider. Exporting settings that hold an
   OpenRouter or custom API key first shows a warning, with **Do not show again**.
+* **YouTube – Captions:** The caption translation toggle **Translate captions with the custom provider** now
+  translates stable and bilingual captions with that provider, also when voice over translation is off. A failed
+  translation shows one message with the reason.
+* **YouTube – Caption timing offset:** **RVX → Player → Captions → Caption timing offset** shows automatic captions
+  up to 5 seconds earlier or 2 seconds later, without changing the video. Captions the creator uploaded keep their
+  own timing unless **Apply timing offset to all captions** is on (YouTube 20.21 and newer; older versions move all
+  captions). The first captions of a video stay readable with an early offset, and a seek while paused shows the
+  same shifted caption as playback.
+* **YouTube – Generated captions:** Stable and bilingual captions break lines at sentence and clause boundaries,
+  keep whole words and punctuation, merge short fragments that fit, and hold each caption until the next one
+  instead of flashing blank in brief gaps. The translation no longer overlaps the original line, and the right
+  caption shows at once after every seek, also while paused, in a blank stretch or when a video loops. Captions
+  that the creator uploaded keep their own line breaks and timing (YouTube 21.15 and newer, Android 10 and newer).
 * **YouTube Music 9.50.51:** Reseam now supports YouTube Music 9.50.51 and recommends it, including downloads,
   Android Auto, Jam queue sharing, Smart Shuffle, crossfade and the FIFO queue.
 * **YouTube Music – Seekbar position:** On 9.50.51, **Change seekbar position** moves the seekbar below the playback

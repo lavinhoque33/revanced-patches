@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.autocaptions
@@ -1328,4 +1329,32 @@ internal val StartVideoInformerFingerprint = method("StartVideoInformerFingerpri
     returns("V")
     opcodeSequence(Opcode.INVOKE_INTERFACE, Opcode.RETURN_VOID)
     strings("pc")
+}
+
+/**
+ * Scheduled caption cue of the native player. The player shows it from its start to its end time, and the
+ * constructor calls the timed event constructor with the start and end time in milliseconds.
+ */
+internal val CaptionScheduledCueConstructorFingerprint = methods("CaptionScheduledCueConstructorFingerprint") {
+    name("<init>")
+    returns("V")
+    paramsLike("J", "J", "Ljava/util/List;", "L")
+    calls { name("<init>"); params("J", "J", "I", "I", "Ljava/lang/String;"); returns("V") }
+    custom { accessesOwnField(Opcode.IPUT_OBJECT, "Ljava/util/List;") }
+}
+
+/**
+ * Loads the cues around a playback clock into the cache of the native caption cues of a video, at a seek and at
+ * clock updates. The cache is indexed by the time of the caption source in a sorted map and hands its work to
+ * executors. It is the only class with such fields and a method named c that takes a clock, in every supported
+ * version.
+ */
+internal val CaptionCueCacheLoadFingerprint = methods("CaptionCueCacheLoadFingerprint") {
+    name("c")
+    returns("V")
+    params("J")
+    custom {
+        classDef.fields.any { it.fieldType == "Ljava/util/TreeMap;" } &&
+            classDef.fields.any { it.fieldType == "Ljava/util/concurrent/Executor;" }
+    }
 }

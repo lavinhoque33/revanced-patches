@@ -1,5 +1,11 @@
 ## Unreleased
 
+### Bug Fixes
+
+* **YouTube Music – Stream downloads:** Pick a song in a downloaded playlist, then turn on Shuffle.
+  On your phone and in Android Auto, ordinary Shuffle keeps the other songs in the playlist, including
+  those before your starting song, instead of switching to recommendations.
+
 ## [1.70.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.2...v1.70.0) (2026-12-16)
 
 ### Features

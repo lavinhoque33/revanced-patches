@@ -150,6 +150,11 @@
 
 ### Bug Fixes
 
+* **YouTube and YouTube Music – Network:** Requests no longer stall on networks that advertise IPv6 but drop it.
+  A cancelled request is never sent.
+* **YouTube – Background playback:** Playback keeps going on Android 17 when you leave the app.
+* **YouTube and YouTube Music – Older Android:** Fixes crashes in Music playlist sync, Android Auto, lyrics and
+  downloads on older Android versions.
 * **YouTube Music – Lyrics:** Lyrics providers, translation and romanization languages, local dictionaries and
   the translate, romanize and embedded lyrics switches now carry over when you import settings or update from the
   preview.

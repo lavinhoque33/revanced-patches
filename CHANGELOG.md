@@ -85,6 +85,7 @@
   the device is held.
 * **YouTube – Overlay button order:** **Button order** in **RVX → Player buttons** lets you drag the buttons below
   the player into the order you want. Buttons that are turned off keep their place for when you turn them on.
+  The new order shows the next time the player controls appear, without restarting the app.
 * **YouTube – Legacy speed menu:** When YouTube cannot open its own old speed menu from a shortcut (overlay button,
   timestamp or Shorts action), RVX shows a list of your speeds with the current one selected instead of an empty sheet.
 * **Reseam engine 1.6.0:** The bundle needs Reseam 1.6.0 or newer (Reseam Manager 1.10.0 and later). RVX settings

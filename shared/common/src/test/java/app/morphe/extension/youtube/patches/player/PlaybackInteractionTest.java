@@ -611,6 +611,57 @@ public class PlaybackInteractionTest {
     }
 
     @Test
+    public void liveStateThatComesAfterTheVideoStartedStillKeepsTheSpeed() {
+        VideoPlaybackSpeedSettings.keepPlaybackSpeedOnLiveStreams.setValue(true);
+        VideoPlaybackSpeedSettings.defaultPlaybackSpeed.setValue("1.5");
+        NativePlayer player = new NativePlayer();
+
+        // From YouTube 21.04 the first call for a video can carry the live state of the video before it.
+        VideoInformation.setPlaybackSpeedMenu(player);
+        PlaybackSpeedPatch.newPlayerStarted();
+        PlaybackSpeedPatch.newVideoStarted("", "", "live-late-before-default", "", 1000, false);
+        PlaybackSpeedPatch.newVideoStarted("", "", "live-late-before-default", "", 1000, true);
+        PlaybackSpeedPatch.setDefaultPlaybackSpeed(player);
+        assertEquals(List.of(1.5f), player.requests);
+
+        player.ready = true;
+        playerTimeIs(1000);
+        playerTimeIs(1100);
+        assertEquals(1.5f, player.speed, 0);
+        assertEquals(List.of(1.5f, 1.5f), player.requests);
+    }
+
+    @Test
+    public void liveStateThatComesAfterTheDefaultSpeedArmsTheKeptSpeed() {
+        VideoPlaybackSpeedSettings.keepPlaybackSpeedOnLiveStreams.setValue(true);
+        VideoPlaybackSpeedSettings.defaultPlaybackSpeed.setValue("1.5");
+        NativePlayer player = new NativePlayer();
+        openVideo("live-late-after-default", false, player);
+
+        PlaybackSpeedPatch.newVideoStarted("", "", "live-late-after-default", "", 1000, true);
+        player.ready = true;
+        playerTimeIs(1000);
+        playerTimeIs(1100);
+
+        assertEquals(1.5f, player.speed, 0);
+        assertEquals(List.of(1.5f, 1.5f, 1.5f), player.requests);
+    }
+
+    @Test
+    public void liveStateThatComesLateResetsTheStreamWhenItsSpeedIsNotKept() {
+        VideoPlaybackSpeedSettings.defaultPlaybackSpeed.setValue("2.0");
+        openVideo("live-late-reset", false);
+        assertEquals(2.0f, lastAppliedSpeed(), 0);
+
+        PlaybackSpeedPatch.newVideoStarted("", "", "live-late-reset", "", 1000, true);
+        assertEquals(1.0f, lastAppliedSpeed(), 0);
+
+        appliedSpeeds.clear();
+        openVideo("live-late-reset", true);
+        assertEquals(List.of(1.0f), appliedSpeeds);
+    }
+
+    @Test
     public void newPlayerStillRearmsTheIndependentPitchDefault() {
         assertEquals(1.25f, PlaybackSpeedPatch.getPlaybackAudioPitchOverride(), 0);
         assertEquals(-2.0f, PlaybackSpeedPatch.getPlaybackAudioPitchOverride(), 0);

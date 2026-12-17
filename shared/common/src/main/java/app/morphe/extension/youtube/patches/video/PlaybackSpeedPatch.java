@@ -113,6 +113,11 @@ public class PlaybackSpeedPatch {
     private static boolean keepSpeedOnLiveStream = false;
 
     /**
+     * If the regular video that is playing was reported as a live stream.
+     */
+    private static boolean videoIsLiveStream = false;
+
+    /**
      * The speed the user picked on the live stream that keeps its speed, or 0 if the user did not pick one.
      * Unlike the last selected speed, it is not lost when the player is created again for the same live stream
      * (reconnect or reload) with remembering speed changes disabled. A manual speed overrides
@@ -398,11 +403,15 @@ public class PlaybackSpeedPatch {
             return;
         }
         if (newlyLoadedVideoId.equals(videoId)) {
+            if (newlyLoadedLiveStreamValue && !videoIsLiveStream) {
+                liveStreamDetectedLate(newlyLoadedVideoId);
+            }
             Logger.printDebug(() -> "newVideoStarted: same video, isLiveStream: " + newlyLoadedLiveStreamValue
                     + ", keeping live stream speed: " + keepSpeedOnLiveStream);
             return;
         }
         videoId = newlyLoadedVideoId;
+        videoIsLiveStream = newlyLoadedLiveStreamValue;
         keepSpeedOnLiveStream = newlyLoadedLiveStreamValue
                 && VideoPlaybackSpeedSettings.keepPlaybackSpeedOnLiveStreams.getValue();
         liveStreamUserSpeed = 0;
@@ -410,6 +419,31 @@ public class PlaybackSpeedPatch {
 
         boolean isMusic = isMusic(newlyLoadedVideoId);
         boolean isWhitelisted = !newlyLoadedChannelId.isEmpty() && Whitelist.isChannelWhitelistedPlaybackSpeed(newlyLoadedChannelId);
+        applyLiveStreamRule(newlyLoadedVideoId, newlyLoadedLiveStreamValue, isMusic, isWhitelisted);
+    }
+
+    /**
+     * From YouTube 21.04, the first video information of a video can still carry the live state of the video
+     * before it, and the live state of the video comes with a later call for the same video.
+     * The live stream rule is applied then, and a default speed that was applied already is applied again,
+     * so that a kept speed waits for the player as when the live state came first.
+     */
+    private static void liveStreamDetectedLate(String liveStreamVideoId) {
+        videoIsLiveStream = true;
+        keepSpeedOnLiveStream = VideoPlaybackSpeedSettings.keepPlaybackSpeedOnLiveStreams.getValue();
+        Logger.printDebug(() -> "Live stream detected after the video started: " + liveStreamVideoId);
+
+        String channelId = VideoInformation.getChannelId();
+        boolean isWhitelisted = !channelId.isEmpty() && Whitelist.isChannelWhitelistedPlaybackSpeed(channelId);
+        applyLiveStreamRule(liveStreamVideoId, true, isMusic(liveStreamVideoId), isWhitelisted);
+
+        if (keepSpeedOnLiveStream && !newVideoStarted) {
+            applyDefaultPlaybackSpeed();
+        }
+    }
+
+    private static void applyLiveStreamRule(String newlyLoadedVideoId, boolean newlyLoadedLiveStreamValue,
+                                            boolean isMusic, boolean isWhitelisted) {
         boolean resetLiveStream = newlyLoadedLiveStreamValue && !keepSpeedOnLiveStream;
 
         if (resetLiveStream || isMusic) {

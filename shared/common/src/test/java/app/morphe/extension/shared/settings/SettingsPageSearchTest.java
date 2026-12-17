@@ -11,6 +11,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
 import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
 import static org.robolectric.util.ReflectionHelpers.callConstructor;
 import static org.robolectric.util.ReflectionHelpers.callInstanceMethod;
@@ -19,10 +20,15 @@ import static org.robolectric.util.ReflectionHelpers.getStaticField;
 import static org.robolectric.util.ReflectionHelpers.setField;
 import static org.robolectric.util.ReflectionHelpers.setStaticField;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.res.AssetManager;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -32,6 +38,7 @@ import android.widget.TextView;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -44,6 +51,7 @@ import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -221,6 +229,41 @@ public class SettingsPageSearchTest {
         assertEquals(2, found.size());
         assertTrue(found.get(0).isEnabled());
         assertFalse(found.get(1).isEnabled());
+    }
+
+    @Test
+    public void longPressOnAGreyedMatchOpensItsPageButAShortTouchDoesNot() throws Exception {
+        open("");
+        show("sync");
+        var greyed = rowsIn(results).get(1);
+        assertFalse(greyed.isEnabled());
+        // A touch never starts Android's own long press on a disabled view, so the group has to notice it.
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        activity.setContentView((View) results.getParent().getParent());
+        shadowOf(Looper.getMainLooper()).idle();
+
+        var holder = (ViewGroup) results.getChildAt(0);
+        float x = greyed.getLeft() + greyed.getWidth() / 2f;
+        float y = ((View) greyed.getParent()).getTop() + greyed.getTop() + greyed.getHeight() / 2f;
+        assertTrue(greyed.getHeight() > 0);
+
+        touch(holder, MotionEvent.ACTION_DOWN, x, y);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ViewConfiguration.getTapTimeout()));
+        touch(holder, MotionEvent.ACTION_UP, x, y);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ViewConfiguration.getLongPressTimeout() * 2L));
+        assertNull(search.opened);
+
+        touch(holder, MotionEvent.ACTION_DOWN, x, y);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ViewConfiguration.getLongPressTimeout() + 50L));
+        assertEquals("advanced", search.opened);
+        touch(holder, MotionEvent.ACTION_UP, x, y);
+    }
+
+    private static void touch(View target, int action, float x, float y) {
+        long now = SystemClock.uptimeMillis();
+        MotionEvent event = MotionEvent.obtain(now, now, action, x, y, 0);
+        target.dispatchTouchEvent(event);
+        event.recycle();
     }
 
     @Test

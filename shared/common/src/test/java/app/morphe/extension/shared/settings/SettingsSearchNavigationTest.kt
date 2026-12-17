@@ -18,6 +18,8 @@ import android.widget.ScrollView
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,6 +71,20 @@ class SettingsSearchNavigationTest {
         assertTrue(SettingsSearchNavigation.open("rvx-lavin", listOf("", "player"), null))
         assertEquals(2 to emptyList<String>(), stack.shown.last())
         assertFalse(SettingsSearchNavigation.open("other", listOf("", "player"), null))
+    }
+
+    @Test
+    fun aGreyedOrMissingRowIsRevealedThroughTheRowThatTurnsItOn() {
+        val context = RuntimeEnvironment.getApplication()
+        val enabled = View(context)
+        val greyed = View(context).apply { isEnabled = false }
+        val controller = View(context)
+
+        assertSame(enabled, SettingsSearchNavigation.rowToReveal(enabled, controller))
+        assertSame(controller, SettingsSearchNavigation.rowToReveal(greyed, controller))
+        assertSame(controller, SettingsSearchNavigation.rowToReveal(null, controller))
+        assertSame(greyed, SettingsSearchNavigation.rowToReveal(greyed, null))
+        assertNull(SettingsSearchNavigation.rowToReveal(null, null))
     }
 
     @Test

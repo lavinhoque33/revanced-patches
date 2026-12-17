@@ -370,15 +370,22 @@ object SettingsSearchUi {
         val pages = index.searchPages(state.query)
         if (pages.isNotEmpty()) view.addView(pageGroup(state, pages))
 
-        if (view.children().none { it.visibility == View.VISIBLE }) {
+        if (view.children().none(::isShown)) {
             val message = if (state.fallbackWaiting) fallback?.searchingLabel() else null
             view.addView(message?.let { settingsMessage(state.ui, it.toString()) } ?: results.empty)
         }
     }
 
+    /** A group hides itself when none of its rows is shown; a long-press holder stands in for its group. */
+    private fun isShown(child: View) = ((child as? DisabledRowLongPress)?.group ?: child).visibility == View.VISIBLE
+
     /** A labelled group of live rows; [opens] is the row its Open button reveals, as in Reseam's own results. */
-    private fun placementGroup(state: Search, title: CharSequence, placements: List<Placement>, opens: Placement?) =
-        state.ui.itemGroup().apply {
+    private fun placementGroup(
+        state: Search, title: CharSequence, placements: List<Placement>, opens: Placement?,
+    ): View {
+        // Android skips the long press of a greyed row, so the group maps every row back to its placement.
+        val placed = HashMap<ListItem, Placement>()
+        val group = state.ui.itemGroup().apply {
             if (opens != null) label(title, openButton(state.ui, title.toString()) { open(state, opens) })
             else label(title)
             for (placement in placements) {
@@ -386,17 +393,23 @@ object SettingsSearchUi {
                 // Like Morphe's enablers: a greyed or hidden match follows the row that turns it on.
                 val controller = placement.controller?.takeUnless { key -> placements.any { it.key == key } }
                 if (controller != null && (!row.isEnabled || row.visibility != View.VISIBLE)) {
-                    controller(state, placement, controller)?.let(::add)
+                    controller(state, placement, controller)?.let { (origin, controllerRow) ->
+                        placed[controllerRow] = origin
+                        add(controllerRow)
+                    }
                 }
+                placed[row] = placement
                 add(row)
             }
         }
+        return DisabledRowLongPress(state.ui.context, group) { row -> placed[row]?.let { open(state, it) } }
+    }
 
-    private fun controller(state: Search, placement: Placement, key: String): ListItem? {
+    private fun controller(state: Search, placement: Placement, key: String): Pair<Placement, ListItem>? {
         val origin = state.index.placements.firstOrNull { it.key == key && it.page == placement.page }
             ?: state.index.placements.firstOrNull { it.key == key }
             ?: return null
-        return resultRow(state, origin, state.controllers, cacheAs = placement)
+        return resultRow(state, origin, state.controllers, cacheAs = placement)?.let { origin to it }
     }
 
     private fun resultRow(

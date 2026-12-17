@@ -96,6 +96,10 @@ object SettingsSearchNavigation {
         return true
     }
 
+    /** A greyed or missing row is revealed through the row that turns it on, when that row is on the page. */
+    internal fun rowToReveal(own: View?, controller: View?): View? =
+        if (own != null && own.isEnabled) own else controller ?: own
+
     /** Runs after the settings panel built [page]; reveals the pending destination if it is on that page. */
     @JvmStatic
     @Export
@@ -207,14 +211,15 @@ object SettingsSearchNavigation {
             observer = null
         }
 
-        /** The placement's own row; the row that shows or enables it when the row itself is hidden. */
+        /** The placement's own row, or the row that shows or enables it when the row is hidden or greyed. */
         private fun findRow(): View? {
             val placed = rowsWithKey(target.key)
             val row = placed.getOrNull(target.ordinal) ?: placed.lastOrNull()
-            if (row != null && row.visibility == View.VISIBLE) return row
-            val controller = target.controller ?: return null
-            return rowsWithKey(controller).firstOrNull { it.visibility == View.VISIBLE }
+            val controller = target.controller?.let { key -> rowsWithKey(key).firstOrNull(::isShown) }
+            return rowToReveal(row?.takeIf(::isShown), controller)
         }
+
+        private fun isShown(row: View) = row.visibility == View.VISIBLE
 
         private fun rowsWithKey(key: String): List<View> {
             val content = scroll.getChildAt(0) as? ViewGroup ?: return emptyList()

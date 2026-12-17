@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05
+// Modified by lavin33, 2026-12-04
 
 package app.morphe.extension.shared.settings
 
@@ -13,6 +14,12 @@ private val SCROBBLING_LOGIN_KEYS = listOf(
     "morphe_music_lastfm_session_key",
     "morphe_music_lastfm_username",
     "morphe_music_listenbrainz_token",
+)
+
+/** The API keys of the YouTube voice over and caption translation providers. */
+private val TRANSLATION_API_KEYS = listOf(
+    "morphe_vot_openrouter_api_key",
+    "morphe_vot_custom_api_key",
 )
 
 @Suppress("unused")
@@ -50,6 +57,7 @@ object LegacySettingsImport {
             values.remove(BaseAppSettings.settingsColorHistory.key)
             values.remove(SpoofWarningSettings.spoofVideoStreamsClientFailingDialogLastShown.key)
             SCROBBLING_LOGIN_KEYS.forEach { values.remove(it) }
+            TRANSLATION_API_KEYS.forEach { values.remove(it) }
         }
     }
 }

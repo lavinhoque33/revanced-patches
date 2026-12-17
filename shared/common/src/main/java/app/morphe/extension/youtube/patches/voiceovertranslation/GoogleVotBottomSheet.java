@@ -6,6 +6,8 @@
  * - Morphe (https://github.com/MorpheApp)
  * - COOLak (https://github.com/COOLak)
  *
+ * Modified by lavin33, 2026-12-04
+ *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  */
 
@@ -28,6 +30,7 @@ import static app.morphe.extension.youtube.patches.voiceovertranslation.GoogleVo
 import static app.morphe.extension.youtube.patches.voiceovertranslation.TranscriptTranslator.TRANSLATION_SERVICE_GOOGLE;
 import static app.morphe.extension.youtube.patches.voiceovertranslation.TranscriptTranslator.TRANSLATION_SERVICE_MY_MEMORY;
 import static app.morphe.extension.youtube.patches.voiceovertranslation.TranscriptTranslator.TRANSLATION_SERVICE_OPENROUTER;
+import static app.morphe.extension.youtube.patches.voiceovertranslation.TranscriptTranslator.TRANSLATION_SERVICE_CUSTOM;
 import static app.morphe.extension.youtube.settings.YouTubeActivityHook.USE_BOLD_ICONS;
 
 import android.content.Context;
@@ -222,11 +225,12 @@ public final class GoogleVotBottomSheet {
 
     }
 
-    private static String translationServiceName(String service) {
+    static String translationServiceName(String service) {
         return switch (service) {
-            case "google" -> YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceGoogle();
-            case "openrouter" -> YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceOpenrouter();
-            case "mymemory" -> YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceMymemory();
+            case TRANSLATION_SERVICE_GOOGLE -> YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceGoogle();
+            case TRANSLATION_SERVICE_OPENROUTER -> YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceOpenrouter();
+            case TRANSLATION_SERVICE_MY_MEMORY -> YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceMymemory();
+            case TRANSLATION_SERVICE_CUSTOM -> YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceCustom();
             default -> "morphe_vot_service_" + service;
         };
     }
@@ -235,9 +239,15 @@ public final class GoogleVotBottomSheet {
         String[] entries = {
                 YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceGoogle(),
                 YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceMymemory(),
-                YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceOpenrouter()
+                YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceOpenrouter(),
+                YouTubeSettingsStrings.INSTANCE.getMorpheVotServiceCustom()
         };
-        String[] values = { TRANSLATION_SERVICE_GOOGLE, TRANSLATION_SERVICE_MY_MEMORY, TRANSLATION_SERVICE_OPENROUTER };
+        String[] values = {
+                TRANSLATION_SERVICE_GOOGLE,
+                TRANSLATION_SERVICE_MY_MEMORY,
+                TRANSLATION_SERVICE_OPENROUTER,
+                TRANSLATION_SERVICE_CUSTOM
+        };
 
         SheetBottomDialog.DraggableLinearLayout pickerRoot =
                 SheetBottomDialog.createMainLayout(context, getDialogBackgroundColor());
@@ -258,6 +268,7 @@ public final class GoogleVotBottomSheet {
         for (int i = 0; i < entries.length; i++) {
             final String value = values[i];
             final boolean isOpenRouter = TRANSLATION_SERVICE_OPENROUTER.equals(value);
+            final boolean isCustom = TRANSLATION_SERVICE_CUSTOM.equals(value);
 
             View row = inflater.inflate(LAYOUT_MORPHE_CUSTOM_LIST_ITEM_CHECKED, listLayout, false);
 
@@ -303,12 +314,15 @@ public final class GoogleVotBottomSheet {
 
             row.setOnClickListener(v -> {
                 if (isOpenRouter && VoiceOverTranslationGoogleSettings.googleVotOpenrouterApiKey.getValue().trim().isEmpty()) {
-                    CustomDialog.create(context,
-                                    YouTubeSettingsStrings.INSTANCE.getMorpheVotOpenrouterNotConfiguredTitle(),
-                                    YouTubeSettingsStrings.INSTANCE.getMorpheVotOpenrouterNotConfiguredMessage(),
-                                    null, null, () -> {}, null,
-                                    null, null, false)
-                            .first.show();
+                    showNotConfiguredDialog(context,
+                            YouTubeSettingsStrings.INSTANCE.getMorpheVotOpenrouterNotConfiguredTitle(),
+                            YouTubeSettingsStrings.INSTANCE.getMorpheVotOpenrouterNotConfiguredMessage());
+                    return;
+                }
+                if (isCustom && OpenAiChatClient.customConfigProblem() != null) {
+                    showNotConfiguredDialog(context,
+                            YouTubeSettingsStrings.INSTANCE.getMorpheVotCustomNotConfiguredTitle(),
+                            YouTubeSettingsStrings.INSTANCE.getMorpheVotCustomNotConfiguredMessage());
                     return;
                 }
                 VoiceOverTranslationGoogleSettings.googleVotTranslationService.setValue(value);
@@ -325,6 +339,11 @@ public final class GoogleVotBottomSheet {
         pickerDialog.setOnCancelListener(d -> GoogleVotBottomSheet.show(context));
         PipDismissHelper.dismissOnPip(pickerDialog);
         pickerDialog.show();
+    }
+
+    private static void showNotConfiguredDialog(Context context, String title, String message) {
+        CustomDialog.create(context, title, message, null, null, () -> {}, null, null, null, false)
+                .first.show();
     }
 
     private static void showEnginePicker(Context context, SheetBottomDialog.SlideDialog mainDialog) {

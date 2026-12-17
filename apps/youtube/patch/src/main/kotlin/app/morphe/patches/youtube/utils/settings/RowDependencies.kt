@@ -461,6 +461,18 @@ internal fun enableRowsLikeRvx() {
     onEnabled(VoiceOverTranslationGoogleSettings.googleVotOpenrouterModelDialog) {
         returnValue(RowAvailability.isEnabled(string("morphe_vot_openrouter_model")))
     }
+    onEnabled(VoiceOverTranslationGoogleSettings.googleVotCustomBaseUrl) {
+        returnValue(RowAvailability.isEnabled(string("morphe_vot_custom_base_url")))
+    }
+    onEnabled(VoiceOverTranslationGoogleSettings.googleVotCustomApiKey) {
+        returnValue(RowAvailability.isEnabled(string("morphe_vot_custom_api_key")))
+    }
+    onEnabled(VoiceOverTranslationGoogleSettings.googleVotCustomModel) {
+        returnValue(RowAvailability.isEnabled(string("morphe_vot_custom_model")))
+    }
+    onEnabled(VoiceOverTranslationGoogleSettings.googleVotCustomTest) {
+        returnValue(RowAvailability.isEnabled(string("morphe_vot_custom_test")))
+    }
     onEnabled(AlternativeThumbnailsSettings.dearrowApiUrl) {
         returnValue(RowAvailability.isEnabled(string("revanced_alt_thumbnail_dearrow_api_url")))
     }

@@ -10,6 +10,7 @@
  * - Jav1x (https://github.com/Jav1x)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -44,6 +45,7 @@ package app.morphe.patches.youtube.video.voiceovertranslation
 
 import app.morphe.extension.shared.settings.preference.bindings.UrlLink
 import app.morphe.extension.youtube.patches.utils.bindings.PatchStatus
+import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.CustomProviderConnectionTest
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.GoogleVoiceOverTranslationPatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.TranslationPlaybackController
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.VoiceOverTranslationPatch
@@ -94,6 +96,7 @@ import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.settings.onAction
+import app.reseam.patch.settings.onSummary
 
 val voiceOverTranslationBytecodePatch = patch {
     dependsOn(
@@ -237,6 +240,10 @@ val voiceOverTranslationPatch = patch(VOICE_OVER_TRANSLATION.title) {
         }
         onAction(VoiceOverTranslationGoogleSettings.votMymemoryInfo) {
             UrlLink.open(activity, string("https://mymemory.translated.net"))
+        }
+        onAction(VoiceOverTranslationGoogleSettings.googleVotCustomTest) { CustomProviderConnectionTest.run(activity) }
+        onSummary(VoiceOverTranslationGoogleSettings.googleVotCustomTest) {
+            returnValue(CustomProviderConnectionTest.summary())
         }
         onAction(VoiceOverTranslationYandexSettings.votProxyUrlFetch) { VotProxyHostRefresh.run() }
         onAction(VoiceOverTranslationYandexSettings.votOauthSignIn) { VotOAuthDialog.show(activity) }

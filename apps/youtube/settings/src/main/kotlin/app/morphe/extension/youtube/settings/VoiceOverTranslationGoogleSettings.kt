@@ -1,3 +1,9 @@
+/*
+ * Copyright (C) 2026 lavinhoque33
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04
+ */
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -152,6 +158,7 @@ object VoiceOverTranslationGoogleSettings : SettingsGroup(YouTubeSettingsStrings
                     Choice("google", YouTubeSettingsStrings.votServiceGoogle),
                     Choice("openrouter", YouTubeSettingsStrings.votServiceOpenrouter),
                     Choice("mymemory", YouTubeSettingsStrings.votServiceMymemory),
+                    Choice("custom", YouTubeSettingsStrings.votServiceCustom),
                 ),
             key = "morphe_vot_translation_service",
             takesEffect = TakesEffect.IMMEDIATELY,
@@ -170,6 +177,34 @@ object VoiceOverTranslationGoogleSettings : SettingsGroup(YouTubeSettingsStrings
             takesEffect = TakesEffect.IMMEDIATELY,
         )
     val googleVotOpenrouterModelDialog by action(key = "morphe_vot_openrouter_model_dialog")
+
+    // The custom OpenAI-compatible provider, used by the voice over translation and by the captions.
+    val googleVotCustomBaseUrl by
+        text(
+            default = "",
+            key = "morphe_vot_custom_base_url",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
+    val googleVotCustomApiKey by
+        text(
+            default = "",
+            key = "morphe_vot_custom_api_key",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            showValue = false,
+        )
+    val googleVotCustomModel by
+        text(
+            default = "",
+            key = "morphe_vot_custom_model",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
+    val googleVotCustomTest by action(key = "morphe_vot_custom_test")
+    val captionCustomProvider by
+        toggle(
+            default = false,
+            key = "morphe_caption_custom_provider",
+            takesEffect = TakesEffect.IMMEDIATELY,
+        )
     val googleVotMymemoryEmail by
         text(
             default = "",

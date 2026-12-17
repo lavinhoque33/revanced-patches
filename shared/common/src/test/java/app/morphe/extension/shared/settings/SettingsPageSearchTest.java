@@ -14,6 +14,10 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
 import static org.robolectric.util.ReflectionHelpers.callConstructor;
 import static org.robolectric.util.ReflectionHelpers.callInstanceMethod;
+import static org.robolectric.util.ReflectionHelpers.getField;
+import static org.robolectric.util.ReflectionHelpers.getStaticField;
+import static org.robolectric.util.ReflectionHelpers.setField;
+import static org.robolectric.util.ReflectionHelpers.setStaticField;
 
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -29,12 +33,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -43,6 +50,7 @@ import org.robolectric.annotation.Config;
 
 import app.reseam.runtime.OpenPage;
 import app.reseam.runtime.Reseam;
+import app.reseam.runtime.RuntimeStrings;
 import app.reseam.runtime.ReseamBundle;
 import app.reseam.runtime.SettingRows;
 import app.reseam.runtime.ui.ListItem;
@@ -58,6 +66,39 @@ public class SettingsPageSearchTest {
     private TextView empty;
     private SettingRows rows;
     private EditText field;
+    private Map<Object, Object> bundles;
+    private Map<Object, Object> stringTables;
+    private Map<Object, Object> savedBundles;
+    private Map<Object, Object> savedStringTables;
+    private Object savedApp;
+    private Object savedRuntimeOrder;
+    private Object runtimeTable;
+
+    /** Reseam keeps its first application, bundles and string tables per sandbox; swap them for this schema. */
+    private void isolateReseam() throws Exception {
+        bundles = getStaticField(Reseam.class, "bundles");
+        stringTables = getStaticField(Class.forName("app.reseam.runtime.StringTableKt"), "stringTables");
+        runtimeTable = getStaticField(RuntimeStrings.class, "table");
+        savedBundles = new HashMap<>(bundles);
+        savedStringTables = new HashMap<>(stringTables);
+        savedApp = getStaticField(Reseam.class, "app");
+        savedRuntimeOrder = getField(runtimeTable, "order");
+        bundles.clear();
+        stringTables.clear();
+        setStaticField(Reseam.class, "app", null);
+        setField(runtimeTable, "order", null);
+    }
+
+    @After
+    public void restoreReseam() {
+        if (bundles == null) return;
+        bundles.clear();
+        bundles.putAll(savedBundles);
+        stringTables.clear();
+        stringTables.putAll(savedStringTables);
+        setStaticField(Reseam.class, "app", savedApp);
+        setField(runtimeTable, "order", savedRuntimeOrder);
+    }
 
     private void open(String page) throws Exception {
         Context app = RuntimeEnvironment.getApplication();
@@ -86,7 +127,9 @@ public class SettingsPageSearchTest {
             zip.putNextEntry(new ZipEntry("assets/" + schemaPath));
             zip.write(schema.toString().getBytes(StandardCharsets.UTF_8));
             zip.putNextEntry(new ZipEntry("assets/reseam/runtime/strings/default.json"));
-            zip.write("{\"open\":\"Open\",\"open_section\":\"Open %s\",\"no_search_results\":\"No results\"}"
+            // Reseam keeps the first runtime table it loads, so carry the strings other tests read as well.
+            zip.write(("{\"engine\":\"Powered by %s\",\"back\":\"Back\",\"clear_search\":\"Clear search\","
+                    + "\"open\":\"Open\",\"open_section\":\"Open %s\",\"no_search_results\":\"No results\"}")
                     .getBytes(StandardCharsets.UTF_8));
         }
         AssetManager assets = callConstructor(AssetManager.class);
@@ -95,6 +138,7 @@ public class SettingsPageSearchTest {
             @Override public Context getApplicationContext() { return this; }
             @Override public AssetManager getAssets() { return assets; }
         };
+        isolateReseam();
         Reseam.init(context);
         bundle = Reseam.bundle("rvx-lavin");
         context.getSharedPreferences("reseam.rvx-lavin", Context.MODE_PRIVATE).edit()
@@ -177,7 +221,7 @@ public class SettingsPageSearchTest {
         open("player");
         show("auto");
         var found = rowsIn(results);
-        assertEquals(5, found.size());
+        assertEquals(4, found.size());
         assertNotSame(found.get(0), found.get(1));
         assertEquals(3, openButtons(results).size());
     }

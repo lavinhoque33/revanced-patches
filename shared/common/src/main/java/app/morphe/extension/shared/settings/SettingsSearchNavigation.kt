@@ -16,6 +16,8 @@ import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -114,7 +116,7 @@ object SettingsSearchNavigation {
             ?.takeIf { it.numberOfLayers > 0 }?.getDrawable(0) as? GradientDrawable
         if (fill != null) {
             fill.setColor(tinted)
-            fade(row, tinted, rest, fill::setColor) {}
+            fade(tinted, rest, fill::setColor) {}
             return
         }
 
@@ -125,13 +127,13 @@ object SettingsSearchNavigation {
             setBounds(0, 0, row.width, row.height)
         }
         row.overlay.add(overlay)
-        fade(row, tinted, tinted and 0x00ffffff, overlay::setColor) { row.overlay.remove(overlay) }
+        fade(tinted, tinted and 0x00ffffff, overlay::setColor) { row.overlay.remove(overlay) }
     }
 
-    private fun fade(row: View, from: Int, to: Int, apply: (Int) -> Unit, done: () -> Unit) {
+    private fun fade(from: Int, to: Int, apply: (Int) -> Unit, done: () -> Unit) {
         if (!animatorsEnabled()) {
             // Reduced motion: keep the tint for the same time by the clock, then drop it without a fade.
-            row.postDelayed({
+            Handler(Looper.getMainLooper()).postDelayed({
                 apply(to)
                 done()
             }, HOLD_MS + FADE_MS)

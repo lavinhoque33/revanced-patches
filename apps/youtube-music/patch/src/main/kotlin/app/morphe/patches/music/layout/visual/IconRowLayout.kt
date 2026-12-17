@@ -10,13 +10,13 @@
 package app.morphe.patches.music.layout.visual
 
 import app.morphe.patches.shared.copyResourceFile
-import app.morphe.patches.shared.descendants
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.XmlDocument
 import app.reseam.patch.XmlElement
 
 /** The row of the native settings list and of the RVX entry, which starts the icon box at the row padding. */
 internal const val HEADER_ICON_LAYOUT = "revanced_preference_header_icon"
+private const val HEADER_ICON_FRAME_LAYOUT = "revanced_preference_header_icon_frame"
 
 private const val PREFERENCE_ROW_LAYOUT = "preference_material"
 private const val PREFERENCE_ICON_FRAME_LAYOUT = "image_frame"
@@ -94,50 +94,47 @@ internal fun PatchRuntime.installHeaderIconRow(stockIconSize: Boolean): Boolean 
     }
 
     val geometry = iconRowGeometry(stockIconSize, rvxRow = false)
-    copyResourceFile("layout", PREFERENCE_ROW_LAYOUT, HEADER_ICON_LAYOUT)
-    resources.editXml("layout", HEADER_ICON_LAYOUT) {
-        resources.xml("layout", PREFERENCE_ICON_FRAME_LAYOUT).use { frameTemplate ->
-            buildPreferenceIconRow(frameTemplate, geometry, keepAppIconView = !stockIconSize)
-        }
+    // The frame stays a layout of its own, included by the row. Moving it into the row would need the res-auto
+    // namespace there, and Reseam 1.6 writes a namespace declared on a compiled layout before its string pool,
+    // which Android rejects as a corrupt XML file.
+    copyResourceFile("layout", PREFERENCE_ICON_FRAME_LAYOUT, HEADER_ICON_FRAME_LAYOUT)
+    resources.editXml("layout", HEADER_ICON_FRAME_LAYOUT) {
+        buildPreferenceIconFrame(geometry, keepAppIconView = !stockIconSize)
     }
+    copyResourceFile("layout", PREFERENCE_ROW_LAYOUT, HEADER_ICON_LAYOUT)
+    resources.editXml("layout", HEADER_ICON_LAYOUT) { buildPreferenceIconRow(geometry) }
     return true
 }
 
 /**
- * The row padding places the icon box, and the icon frame, which replaces the row's include, is exactly wide
+ * The row padding places the icon box, and the icon frame, which the row's include now names, is exactly wide
  * enough to start the label at the title inset. Start and end padding stay relative, so right-to-left mirrors.
  */
-private fun XmlDocument.buildPreferenceIconRow(
-    frameTemplate: XmlDocument,
-    geometry: IconRowGeometry,
-    keepAppIconView: Boolean,
-) {
-    val frameWidthDp = geometry.titleInsetDp - geometry.paddingStartDp
+private fun XmlDocument.buildPreferenceIconRow(geometry: IconRowGeometry) {
     root["android:paddingLeft"] = "${geometry.paddingStartDp}dp"
     root["android:paddingStart"] = "${geometry.paddingStartDp}dp"
     root["android:minHeight"] = "54dp"
 
-    val include = findByTag("include").single()
-    // The icon view of the frame has the app's own maxWidth and maxHeight attributes.
-    declareNamespace("app", "http://schemas.android.com/apk/res-auto")
-    val frame = adopt(frameTemplate.root)
-    frame["android:id"] = "@android:id/icon_frame"
-    frame["android:layout_width"] = "${frameWidthDp}dp"
-    frame["android:minWidth"] = "${frameWidthDp}dp"
-    frame["android:paddingRight"] = "0dp"
-    frame["android:paddingEnd"] = "0dp"
+    findByTag("include").single()["layout"] = "@layout/$HEADER_ICON_FRAME_LAYOUT"
+}
 
-    if (!keepAppIconView) {
-        val oldImage = frame.descendants().single { it.tag == PREFERENCE_IMAGE_TAG }
-        val image = createElement("ImageView")
-        image["android:id"] = "@android:id/icon"
-        image["android:layout_width"] = "${geometry.iconSizeDp}dp"
-        image["android:layout_height"] = "${geometry.iconSizeDp}dp"
-        oldImage.parent!!.insertBefore(image, oldImage)
-        oldImage.remove()
-    }
-    include.parent!!.insertBefore(frame, include)
-    include.remove()
+/** The icon frame of the row: its width ends where the label starts, and stock-size icons get a fixed view. */
+private fun XmlDocument.buildPreferenceIconFrame(geometry: IconRowGeometry, keepAppIconView: Boolean) {
+    val frameWidthDp = geometry.titleInsetDp - geometry.paddingStartDp
+    root["android:id"] = "@android:id/icon_frame"
+    root["android:layout_width"] = "${frameWidthDp}dp"
+    root["android:minWidth"] = "${frameWidthDp}dp"
+    root["android:paddingRight"] = "0dp"
+    root["android:paddingEnd"] = "0dp"
+    if (keepAppIconView) return
+
+    val oldImage = findByTag(PREFERENCE_IMAGE_TAG).single()
+    val image = createElement("ImageView")
+    image["android:id"] = "@android:id/icon"
+    image["android:layout_width"] = "${geometry.iconSizeDp}dp"
+    image["android:layout_height"] = "${geometry.iconSizeDp}dp"
+    oldImage.parent!!.insertBefore(image, oldImage)
+    oldImage.remove()
 }
 
 /** Apply only to icon-bearing rows; preserve categories and purpose-built preference layouts. */

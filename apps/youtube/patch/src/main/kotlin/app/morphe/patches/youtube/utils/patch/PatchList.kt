@@ -74,6 +74,7 @@ internal enum class PatchList(
     REMOVE_BACKGROUND_PLAYBACK_RESTRICTIONS(YouTubePatchStrings.removeBackgroundPlaybackRestrictions, YouTubePatchStrings.removeBackgroundPlaybackRestrictionsDescription),
     REMEMBER_LIVESTREAM_POSITION(YouTubePatchStrings.rememberLivestreamPosition, YouTubePatchStrings.rememberLivestreamPositionDescription),
     REMOVE_VIEWER_DISCRETION_DIALOG(YouTubePatchStrings.removeViewerDiscretionDialog, YouTubePatchStrings.removeViewerDiscretionDialogDescription),
+    RESTORE_PLAYBACK_SESSION(YouTubePatchStrings.restorePlaybackSession, YouTubePatchStrings.restorePlaybackSessionDescription),
     RESTORE_ORIGINAL_TITLES(YouTubePatchStrings.restoreOriginalTitles, YouTubePatchStrings.restoreOriginalTitlesDescription),
     RETURN_YOUTUBE_DISLIKE(YouTubePatchStrings.returnYoutubeDislike, YouTubePatchStrings.returnYoutubeDislikeDescription),
     RETURN_YOUTUBE_USERNAME(YouTubePatchStrings.returnYoutubeUsername, YouTubePatchStrings.returnYoutubeUsernameDescription),

@@ -53,6 +53,7 @@ private val patchInformation: List<Pair<StringRef, List<PatchList>>> = listOf(
         PatchList.DESCRIPTION_COMPONENTS,
         PatchList.DISABLE_HAPTIC_FEEDBACK,
         PatchList.DISABLE_RESUMING_MINIPLAYER_ON_STARTUP,
+        PatchList.RESTORE_PLAYBACK_SESSION,
         PatchList.FULLSCREEN_COMPONENTS,
         PatchList.HIDE_ACTION_BUTTONS,
         PatchList.HIDE_COMMENTS_COMPONENTS,

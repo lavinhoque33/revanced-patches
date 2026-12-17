@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 /*
  * Copyright 2026 Morphe.
@@ -16,9 +17,15 @@ import app.morphe.patches.shared.misc.request.hookBuildRequest
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.playservice.is_21_02_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.reseam.patch.RunList
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.patch
+
+private val watchedAccountHooked = RunList<Boolean>()
+
+/** Whether the selected account is tracked, which the extension reads with AuthUtils.getStableAccountId. */
+internal val watchedAccountHookInstalled get() = watchedAccountHooked.values.isNotEmpty()
 
 val authHookPatch = patch {
     dependsOn(
@@ -31,7 +38,9 @@ val authHookPatch = patch {
         val pageIdField = AccountIdentityToStringFingerprint.fieldFromToString(GET_PAGE_ID_STRING).ref
         val incognitoField = AccountIdentityToStringFingerprint.fieldFromToString(IS_INCOGNITO_STRING).ref
 
-        if (!hookWatchedAccount(pageIdField, incognitoField)) {
+        if (hookWatchedAccount(pageIdField, incognitoField)) {
+            watchedAccountHooked.add(true)
+        } else {
             log.warn("Mark as watched is unavailable: could not track the selected YouTube account.")
         }
 

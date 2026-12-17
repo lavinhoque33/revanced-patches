@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches;
@@ -76,6 +77,16 @@ public final class CommandRouterPatch {
         }
 
         return false;
+    }
+
+    /**
+     * @return The command router of the activity, or null if it has none yet. Must be called from the main thread.
+     */
+    @Nullable
+    public static CommandRouter getCommandRouter(Activity activity) {
+        WeakReference<CommandRouter> router = routers.get(activity);
+
+        return router == null ? null : router.get();
     }
 
     /**

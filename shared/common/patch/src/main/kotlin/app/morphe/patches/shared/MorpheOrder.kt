@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.patches.shared
 
@@ -30,6 +31,7 @@ import app.morphe.extension.shared.patches.bindings.GmsCoreSupport
 import app.morphe.extension.shared.patches.bindings.PatchesUpdateNoticePatch
 import app.morphe.extension.youtube.ambientlight.bindings.AmbientLightController
 import app.morphe.extension.youtube.patches.bindings.AppRefreshRatePatch
+import app.morphe.extension.youtube.patches.player.session.bindings.PlaybackSessionPatch
 import app.morphe.extension.youtube.patches.bindings.CaptionMenu
 import app.morphe.extension.youtube.patches.bindings.CopyTextPatch
 import app.morphe.extension.youtube.patches.bindings.FeedVideoActionsPatch
@@ -82,6 +84,7 @@ private class PlacedHook(val method: String, val hook: ExtMethod, val prepends: 
 private val placedHooks = RunList<PlacedHook>()
 
 private val placedOrder = listOf(
+    PlaybackSessionPatch.initialize,
     EnableDebuggingPatch.onMainActivityCreated,
     ThemePatch.setActivityTheme,
     ReloadVideoPatch.setMainActivity,

@@ -1,5 +1,6 @@
 // Modified by lavinhoque33, 2026-12-04.
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavin33, 2026-12-04.
 
 /*
  * Copyright (C) 2026 anddea
@@ -131,6 +132,16 @@ public final class VideoInformation {
     private static boolean videoIdSet;
     @NonNull
     private static String videoTitle = "";
+    /**
+     * The title and the channel of the videos that were loaded, as {@link #videoTitle} and {@link #channelName}
+     * are the ones of the last video that was loaded, which is not always the video that plays.
+     */
+    private static final LoadedVideoMetadata loadedMetadata = new LoadedVideoMetadata(32);
+    /**
+     * The video id of the player response that is being loaded, until its title is set.
+     */
+    @NonNull
+    private static volatile String loadedVideoId = "";
     private static long videoLength = 0;
     private static boolean videoIsLiveStream;
     private static long videoTime = -1;
@@ -418,13 +429,42 @@ public final class VideoInformation {
     }
 
     /**
+     * Injection point used by the YouTube 21.29 player-response path, before the title of the same response.
+     */
+    @Export
+    public static void setLoadedVideoId(@Nullable String newlyLoadedVideoId) {
+        loadedVideoId = newlyLoadedVideoId != null ? newlyLoadedVideoId : "";
+    }
+
+    /**
+     * @return The title and the channel of the videos that were loaded.
+     */
+    public static LoadedVideoMetadata getLoadedMetadata() {
+        return loadedMetadata;
+    }
+
+    /**
      * Injection point.
      */
     @Export
     public static void setVideoTitle(@Nullable String newlyLoadedVideoTitle) {
         videoTitle = newlyLoadedVideoTitle != null ? newlyLoadedVideoTitle : "";
+        rememberLoadedMetadata();
         notifyDisplayMetadataChanged();
         Logger.printDebug(() -> "Extracted Video Title: " + videoTitle);
+    }
+
+    /**
+     * The title is set after the channel name of the same player response. Where the video id of the response is
+     * not passed, the last video that was requested is taken as its video.
+     */
+    private static void rememberLoadedMetadata() {
+        String id = loadedVideoId;
+        loadedVideoId = "";
+
+        final String loadedFor = id.isEmpty() ? playerResponseVideoId : id;
+        loadedMetadata.remember(loadedFor, videoTitle, channelName);
+        Logger.printDebug(() -> "Loaded metadata of " + loadedFor + ": " + videoTitle + " / " + channelName);
     }
 
     public static boolean isPlayerInitialized() {
@@ -513,6 +553,7 @@ public final class VideoInformation {
         isOriginalLikeCountPrecise = false;
 
         videoId = newlyLoadedVideoId;
+        notifyDisplayMetadataChanged();
     }
 
     /**
@@ -652,6 +693,7 @@ public final class VideoInformation {
                                                     @Nullable String playlistId, boolean isShortAndOpeningOrPlaying) {
         final boolean isShort = playerParametersAreShort(playerParameter);
         playerResponseVideoIdIsShort = isShort;
+        if (isShort) loadedMetadata.markShort(videoId);
         if (!isShort || isShortAndOpeningOrPlaying) {
             if (videoIdIsShort != isShort) {
                 videoIdIsShort = isShort;

@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-03.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -52,6 +53,7 @@ import app.morphe.extension.shared.settings.SeekBarRanges;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
+import app.morphe.extension.youtube.patches.player.session.PlaybackSessionPatch;
 import app.reseam.runtime.Export;
 
 @SuppressWarnings({"SpellCheckingInspection", "unused"})
@@ -331,7 +333,9 @@ public final class MiniplayerPatch {
      */
     @Export
     public static boolean disableResumingStartupMiniPlayer() {
-        return PlayerMiniplayerSettings.disableResumingMiniplayer.getValue();
+        // The saved session replaces the resume of the app only while it is about to be restored.
+        return PlayerMiniplayerSettings.disableResumingMiniplayer.getValue()
+                || PlaybackSessionPatch.suppressNativeResume();
     }
 
     /**
@@ -633,6 +637,12 @@ public final class MiniplayerPatch {
     @Export
     public static void hideMiniplayerActionButton(View view) {
         hideModernOverlayButton(view, CURRENT_TYPE == MODERN_4, false);
+
+        // The bars have their own play button, and a hidden button cannot show the restored session's.
+        if (view != null && view.getParent() != null
+                && CURRENT_TYPE != MINIMAL_BAR && CURRENT_TYPE != MINIMAL_BAR_2) {
+            PlaybackSessionPatch.bindMiniplayerActionButton(view);
+        }
     }
 
     private static void hideModernOverlayButton(View view, boolean hideInExplicitMode, boolean closeButton) {
@@ -661,10 +671,13 @@ public final class MiniplayerPatch {
 
     /**
      * Observes the native watch layout's touch dispatch without intercepting it.
+     * <p>
+     * Only a docked miniplayer needs the swipe that stands in for the hidden Close button. One that is dragged
+     * around is closed by YouTube once it is dragged down off the screen, and a short drag down only moves it.
      */
     @Export
     public static void onDefaultMiniplayerTouch(View watchLayout, MotionEvent event) {
-        if (HIDE_OVERLAY_BUTTONS_ENABLED && isDefaultMiniplayerType(CURRENT_TYPE)) {
+        if (HIDE_OVERLAY_BUTTONS_ENABLED && !DRAG_AND_DROP_ENABLED && isDefaultMiniplayerType(CURRENT_TYPE)) {
             DefaultMiniplayerDismissGesture.observe(watchLayout, event);
         }
     }

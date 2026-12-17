@@ -6,6 +6,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -254,6 +255,50 @@ final class MinimalSlideContent {
             controls.setAlpha(1f);
         }
         restoreNativeAlpha(container);
+    }
+
+    /**
+     * The player rests as the bar. Whatever a slide, a cancelled morph or YouTube's own state left behind must not
+     * keep the contents from showing, so the controls and their container are shown, opaque, and where the bar
+     * lays them out. YouTube hides the container whenever the state it follows fades it out, and a drag that was
+     * released can leave that state, the alpha of the fade or the place of the controls as they were. Not for a
+     * drag that is still shown, which hands over to the bar by itself.
+     *
+     * @return Whether anything had to be put right.
+     */
+    boolean settleAsBar(@Nullable ViewGroup controls, @Nullable View container) {
+        if (controls == null || container == null) return false;
+
+        boolean restored = controlsResized || controls.getTranslationX() != 0f || controls.getTranslationY() != 0f;
+        resetPlacement(controls);
+
+        restored |= show(controls);
+        restored |= show(container);
+
+        return restored;
+    }
+
+    /**
+     * Whether the bar comes before the player in their parent, and so is drawn behind it. Kept apart from the
+     * miniplayer patch, which reads the settings as it loads, so it can be checked without the app.
+     */
+    static boolean isBarBehindPlayer(int barIndex, int playerIndex) {
+        return barIndex >= 0 && playerIndex >= 0 && barIndex < playerIndex;
+    }
+
+    private static boolean show(View view) {
+        boolean changed = false;
+
+        if (view.getVisibility() != View.VISIBLE) {
+            view.setVisibility(View.VISIBLE);
+            changed = true;
+        }
+        if (view.getAlpha() != 1f) {
+            view.setAlpha(1f);
+            changed = true;
+        }
+
+        return changed;
     }
 
     /**

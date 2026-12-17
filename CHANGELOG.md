@@ -4,6 +4,12 @@
 
 ### Features
 
+* **YouTube – Miniplayer:** Turn on **Continue watching on startup** in **RVX → Player → Miniplayer** to reopen
+  the last regular video you watched, paused at the position you left it, in the miniplayer when YouTube starts.
+  It shows a play button and YouTube's "Continue watching" label until you play it; nothing starts playing by
+  itself. The video, position and playlist are kept only on your device, for the account that watched them.
+  Shorts, live streams, downloaded files, Ghost Play and Incognito are never saved, opening a link or a
+  notification takes priority, and closing the miniplayer forgets the session. Requires YouTube 21.39 or newer.
 * **YouTube and YouTube Music – Package names (Reseam only):** New installs default to `com.lavin33.rvx.youtube` and
   `com.lavin33.rvx.youtube.music`. To keep updating an existing `anddea.youtube` / `anddea.youtube.music` app, pick
   the **Legacy** preset. An update from Morphe keeps opening the Music app it used before.
@@ -157,6 +163,13 @@
 
 ### Bug Fixes
 
+* **YouTube – Miniplayer:** With **Hide overlay buttons** on, a short downward drag no longer closes a
+  miniplayer that can be dragged around. Drag it down off the screen to close it.
+* **YouTube – Minimal miniplayer:** Keep the title, **Play/Pause** and **Close** shown after switching
+  videos, including when the next video starts on its own while the bar is minimized and its title stayed
+  empty. The title and channel stay those of the video that plays after a Short is closed, also when
+  YouTube loads another video in advance, and the title of the next video is shown with **Restore original
+  titles** on.
 * **YouTube and YouTube Music – Network:** Requests no longer stall on networks that advertise IPv6 but drop it.
   A cancelled request is never sent.
 * **YouTube – Background playback:** Playback keeps going on Android 17 when you leave the app.

@@ -1,3 +1,5 @@
+// Modified by lavin33, 2026-12-04
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -13,6 +15,12 @@ object PlayerMiniplayerSettings : SettingsGroup(YouTubeSettingsStrings) {
         toggle(
             default = false,
             key = "revanced_disable_resuming_miniplayer",
+            icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
+        )
+    val miniplayerRestoreSession by
+        toggle(
+            default = false,
+            key = "revanced_miniplayer_restore_session",
             icon = PreferenceIcons.icon("revanced_disable_resuming_miniplayer"),
         )
     val miniplayerType by

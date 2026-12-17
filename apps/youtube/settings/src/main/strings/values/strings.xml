@@ -83,6 +83,8 @@ Tap and hold to toggle the appended information type"</string>
     <string name="bypass_url_redirects_summary">URL redirects are bypassed</string>
     <string name="bypass_url_redirects_summary_off">"URL redirects are not bypassed"</string>
     <string name="bypass_url_redirects_summary_on">"URL redirects are bypassed"</string>
+    <string name="caption_custom_provider">Translate captions with the custom provider</string>
+    <string name="caption_custom_provider_summary">Translate stable and bilingual captions with the custom provider above, instead of Google Translate. Takes effect for the next video. Needs a base URL and a model name</string>
     <string name="caption_scale">Caption size</string>
     <string name="caption_scale_summary">Applies to single-language and bilingual captions</string>
     <string name="change_form_factor">Layout form factor</string>
@@ -634,6 +636,14 @@ Known issue: Sometimes the swipe overlay appears before switching to fullscreen 
     <string name="google_vot_auto_translate_summary_off">"Tap the translation button to start Google translation"</string>
     <string name="google_vot_auto_translate_summary_on">"Google translation starts automatically for each video"</string>
     <string name="google_vot_caption_language">Language</string>
+    <string name="google_vot_custom_api_key">Custom API key</string>
+    <string name="google_vot_custom_api_key_summary">API key sent as a Bearer token. Leave empty for servers that need no key, such as a local server</string>
+    <string name="google_vot_custom_base_url">Custom base URL</string>
+    <string name="google_vot_custom_base_url_summary">Base URL of an OpenAI-compatible server, for example https://api.openai.com/v1 or http://192.168.1.10:11434/v1. Requests go to the chat/completions path below it</string>
+    <string name="google_vot_custom_model">Custom model name</string>
+    <string name="google_vot_custom_model_summary">Model name the server expects, for example gpt-4o-mini</string>
+    <string name="google_vot_custom_test">Test connection</string>
+    <string name="google_vot_custom_test_summary">Sends one small request with the base URL, API key and model above, and shows the model, HTTP status, time and the answer</string>
     <string name="google_vot_enabled">Voice over translation</string>
     <string name="google_vot_hide_export_warning">Google vot hide export warning</string>
     <string name="google_vot_max_speech_rate">Max speech rate</string>
@@ -1948,6 +1958,7 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="morphe_app_refresh_rate_default">"Default"</string>
     <string name="morphe_caption_block_translation_failed">"Some caption translations are unavailable. Showing available captions"</string>
     <string name="morphe_caption_blocks_too_large">"Both caption languages do not fit in this player. Showing the primary language"</string>
+    <string name="morphe_caption_custom_provider_not_configured">"Custom caption translation is on, but the custom provider needs a valid base URL and a model name. Using Google Translate"</string>
     <string name="morphe_copy_comments_success">"Comment copied to clipboard"</string>
     <string name="morphe_copy_select_text_copy_all">"Copy all"</string>
     <string name="morphe_copy_select_text_dialog_title">"Select text"</string>
@@ -2109,8 +2120,26 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="morphe_vot_caption_language_title">"Language"</string>
     <string name="morphe_vot_cost_free">"Free"</string>
     <string name="morphe_vot_cost_per_hour">"<xliff:g id="arg1">%1$s</xliff:g> per 100 video hours"</string>
+    <string name="morphe_vot_custom_base_url_invalid">"The custom base URL is not valid. It must start with https:// or http://"</string>
+    <string name="morphe_vot_custom_error">"Custom provider translation failed (HTTP <xliff:g id="arg1">%1$s</xliff:g>)"</string>
+    <string name="morphe_vot_custom_model_missing">"The custom model name is not set"</string>
+    <string name="morphe_vot_custom_not_configured_message">"Select Custom as the translation provider in the voice over translation settings, then enter a valid base URL and a model name there"</string>
+    <string name="morphe_vot_custom_not_configured_title">"Custom provider not configured"</string>
+    <string name="morphe_vot_custom_test_dialog_title">"Connection test"</string>
+    <string name="morphe_vot_custom_test_empty">"(empty)"</string>
+    <string name="morphe_vot_custom_test_error">"Error:"</string>
+    <string name="morphe_vot_custom_test_host">"Host: <xliff:g id="arg1">%1$s</xliff:g>"</string>
+    <string name="morphe_vot_custom_test_model">"Model: <xliff:g id="arg1">%1$s</xliff:g>"</string>
+    <string name="morphe_vot_custom_test_not_chat_completion">"The server answered, but not with a chat completion"</string>
+    <string name="morphe_vot_custom_test_provider_note">"Voice over translation uses <xliff:g id="arg1">%1$s</xliff:g>, not the custom provider. Select Custom (OpenAI-compatible) as the translation provider to use these settings for it"</string>
+    <string name="morphe_vot_custom_test_response">"Response:"</string>
+    <string name="morphe_vot_custom_test_running">"Testing…"</string>
+    <string name="morphe_vot_custom_test_status">"HTTP status: <xliff:g id="arg1">%1$s</xliff:g>"</string>
+    <string name="morphe_vot_custom_test_status_none">"HTTP status: none"</string>
+    <string name="morphe_vot_custom_test_time">"Time: <xliff:g id="arg1">%1$s</xliff:g> ms"</string>
+    <string name="morphe_vot_custom_test_unexpected">"The test failed unexpectedly. See the debug log"</string>
     <string name="morphe_vot_enabled_title">"Voice over translation"</string>
-    <string name="morphe_vot_export_api_key_warning">"Your settings contain an OpenRouter API key\n\nYour API key should never be shared. Anyone with access to it can use your OpenRouter credits"</string>
+    <string name="morphe_vot_export_api_key_warning">"Your settings contain a translation provider API key\n\nYour API key should never be shared. Anyone with access to it can use your OpenRouter or custom provider credits"</string>
     <string name="morphe_vot_http_error_message">"The translation service returned HTTP error <xliff:g id="arg1">%1$s</xliff:g>. Your IP address has likely been rate-limited for up to 24 hours\n\nTo continue using translations, switch to a different translation provider in settings or use a VPN"</string>
     <string name="morphe_vot_http_error_title">"Translation unavailable"</string>
     <string name="morphe_vot_max_speech_rate_title">"Max speech rate"</string>
@@ -2130,6 +2159,8 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="morphe_vot_openrouter_not_configured_message">"Enter your OpenRouter API key in settings before selecting this provider"</string>
     <string name="morphe_vot_openrouter_not_configured_title">"OpenRouter not configured"</string>
     <string name="morphe_vot_openrouter_open_website">"Open OpenRouter.ai"</string>
+    <string name="morphe_vot_provider_failure">"<xliff:g id="arg1">%1$s</xliff:g> translation failed: <xliff:g id="arg2">%2$s</xliff:g>"</string>
+    <string name="morphe_vot_service_custom" translatable="false">"Custom (OpenAI-compatible)"</string>
     <string name="morphe_vot_service_google" translatable="false">"Google Translate"</string>
     <string name="morphe_vot_service_mymemory" translatable="false">"MyMemory"</string>
     <string name="morphe_vot_service_openrouter" translatable="false">"OpenRouter"</string>
@@ -3573,6 +3604,7 @@ Authorization is required to request translation with live voices for videos tha
     <string name="vot_proxy_url_fetch">Fetch latest proxy server</string>
     <string name="vot_proxy_url_fetch_summary">Fetch the current proxy worker host manually. It is never updated automatically</string>
     <string name="vot_proxy_url_summary">VOT worker proxy host. Default: vot-worker.eu.cc</string>
+    <string name="vot_service_custom" translatable="false">Custom (OpenAI-compatible)</string>
     <string name="vot_service_google" translatable="false">Google Translate</string>
     <string name="vot_service_mymemory" translatable="false">MyMemory</string>
     <string name="vot_service_openrouter" translatable="false">OpenRouter</string>

@@ -21,9 +21,11 @@ import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.ConnectException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,10 +37,13 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import javax.net.ssl.SSLException;
 
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
@@ -58,15 +63,22 @@ public final class TranscriptTranslator {
     // Batches are built by character budget rather than segment count, so request
     // sizes stay uniform regardless of how long the merged sentences are.
     private static final int GOOGLE_MAX_BATCH_CHARS = 4_000;
-    // Smaller batches for OpenRouter so the first batch completes faster and TTS starts sooner.
-    private static final int OPENROUTER_MAX_BATCH_CHARS = 1_500;
+    // Smaller batches for LLM providers (OpenRouter, custom) so the first batch completes faster
+    // and TTS starts sooner.
+    private static final int LLM_MAX_BATCH_CHARS = 1_500;
     // Character budget for the first batch dispatched after a start or seek.
-    private static final int OPENROUTER_FIRST_BATCH_CHARS = 350;
+    private static final int LLM_FIRST_BATCH_CHARS = 350;
     // Delay between consecutive background batches to reduce IP rate-limit pressure.
     private static final int GOOGLE_INTER_BATCH_DELAY_MS = 500;
-    private static final int OPENROUTER_INTER_BATCH_DELAY_MS = 0;
+    private static final int LLM_INTER_BATCH_DELAY_MS = 0;
     // OpenRouter LLM inference can take longer than the shared read timeout.
     private static final int OPENROUTER_READ_TIMEOUT_MS = 30_000;
+    // The custom provider is not streamed, so the read timeout covers the whole generation, and
+    // self-hosted models can be slow.
+    private static final int CUSTOM_READ_TIMEOUT_MS = 60_000;
+    // Long exception text would fill the screen as a toast.
+    private static final int CHAT_FAILURE_REASON_MAX_CHARS = 150;
+    private static final String OPENROUTER_CHAT_COMPLETIONS_URL = "https://openrouter.ai/api/v1/chat/completions";
     private static final String OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models";
     // MyMemory enforces a per-minute request rate; a longer pause keeps us well under it.
     private static final int MYMEMORY_INTER_BATCH_DELAY_MS = 2_000;
@@ -76,6 +88,8 @@ public final class TranscriptTranslator {
     public static final String TRANSLATION_SERVICE_MY_MEMORY = "mymemory";
     // Same as arrays.xml value
     public static final String TRANSLATION_SERVICE_OPENROUTER = "openrouter";
+    // Same as arrays.xml value
+    public static final String TRANSLATION_SERVICE_CUSTOM = "custom";
 
     // Set to true at the start of each translate() call so the first batch failure per
     // video is reported via printException (visible to the user), while subsequent batch
@@ -199,9 +213,10 @@ public final class TranscriptTranslator {
 
         String service = VoiceOverTranslationGoogleSettings.googleVotTranslationService.getValue();
         final boolean isMyMemory = service.equals(TRANSLATION_SERVICE_MY_MEMORY);
-        final boolean isOpenRouter = service.equals(TRANSLATION_SERVICE_OPENROUTER);
+        final boolean isLlm = service.equals(TRANSLATION_SERVICE_OPENROUTER)
+                || service.equals(TRANSLATION_SERVICE_CUSTOM);
         final int maxBatchChars = isMyMemory ? MYMEMORY_MAX_CHARS
-                : isOpenRouter ? OPENROUTER_MAX_BATCH_CHARS
+                : isLlm ? LLM_MAX_BATCH_CHARS
                   : GOOGLE_MAX_BATCH_CHARS;
         // Mutable list so the picked batch can be split at the play head on every dispatch,
         // ensuring the streaming model translates the play-head segment first instead of
@@ -222,7 +237,7 @@ public final class TranscriptTranslator {
         for (int i = 0, batchesSize = batches.size(); i < batchesSize; i++) batchDone.add(false);
 
         final int batchDelay = isMyMemory ? MYMEMORY_INTER_BATCH_DELAY_MS
-                : isOpenRouter ? OPENROUTER_INTER_BATCH_DELAY_MS
+                : isLlm ? LLM_INTER_BATCH_DELAY_MS
                   : GOOGLE_INTER_BATCH_DELAY_MS;
 
         // Publish session state so onSeek()/isAwaitingTranslationAt() can see it. Snapshots
@@ -255,8 +270,8 @@ public final class TranscriptTranslator {
                 index = splitBatchAtPlayhead(batches, batchDone, index, timeMs);
                 if (index < 0) break;
 
-                // Cap the first OpenRouter batch to a small budget; other services run unchanged.
-                if (isOpenRouter && firstBatchAfterReposition) {
+                // Cap the first LLM batch to a small budget; other services run unchanged.
+                if (isLlm && firstBatchAfterReposition) {
                     capFirstBatch(batches, batchDone, index);
                 }
                 firstBatchAfterReposition = false;
@@ -391,7 +406,7 @@ public final class TranscriptTranslator {
     }
 
     /**
-     * Splits the batch at {@code index} so it stays within {@link #OPENROUTER_FIRST_BATCH_CHARS},
+     * Splits the batch at {@code index} so it stays within {@link #LLM_FIRST_BATCH_CHARS},
      * moving the overflow into a follow-up batch. Always keeps at least the first segment. No-op
      * when the batch already fits or has a single segment.
      */
@@ -405,7 +420,7 @@ public final class TranscriptTranslator {
         for (int i = 0; i < batchSize; i++) {
             chars += batch.get(i).text.length() + 1;
             splitAt = i + 1;
-            if (chars >= OPENROUTER_FIRST_BATCH_CHARS) break;
+            if (chars >= LLM_FIRST_BATCH_CHARS) break;
         }
         if (splitAt >= batchSize) return; // Whole batch already within budget.
         List<TranscriptSegment> head = new ArrayList<>(batch.subList(0, splitAt));
@@ -486,7 +501,9 @@ public final class TranscriptTranslator {
             // FileNotFoundException from getInputStream() is Android's HttpURLConnection reporting
             // a 4xx/5xx error when getResponseCode() incorrectly returned 200 in streaming mode.
             if (ex instanceof FileNotFoundException
-                    || (msg != null && (msg.contains("402") || msg.contains("429") || msg.contains("401") || msg.contains("403")))) {
+                    || (msg != null && (msg.contains("402") || msg.contains("429") || msg.contains("401")
+                            || msg.contains("403")))
+                    || isMisconfiguredServer(ex)) {
                 abortTranslation = true;
             }
             if (reportNextTranslationError) {
@@ -497,6 +514,16 @@ public final class TranscriptTranslator {
             }
             return null;
         }
+    }
+
+    /**
+     * A wrong host, a TLS failure or a redirect (a base URL that needs another scheme or path) fails
+     * every following batch too, each after the full timeout.
+     */
+    private static boolean isMisconfiguredServer(Exception ex) {
+        String message = ex.getMessage();
+        return ex instanceof UnknownHostException || ex instanceof ConnectException || ex instanceof SSLException
+                || (message != null && message.contains(" HTTP status: 30"));
     }
 
     private static int findBatchAtTime(List<List<TranscriptSegment>> batches, long timeMs) {
@@ -540,26 +567,10 @@ public final class TranscriptTranslator {
         if (service.equals(TRANSLATION_SERVICE_OPENROUTER)) {
             return translateBatchOpenRouter(videoId, segments, targetLang, onLineStreamed);
         }
-        return translateBatchGoogle(videoId, segments, targetLang);
-    }
-
-    private static boolean parseLine(String line, List<String> result, int segmentCount) {
-        int i = 0;
-        while (i < line.length() && Character.isDigit(line.charAt(i))) i++;
-        if (i == 0 || i >= line.length()) return false;
-        final char sep = line.charAt(i);
-        if (sep != ':' && sep != '.' && sep != ')') return false;
-        try {
-            final int num = Integer.parseInt(line.substring(0, i));
-            String text = line.substring(i + 1).trim();
-            if (num >= 1 && num <= segmentCount && !text.isEmpty()) {
-                result.set(num - 1, text);
-                return true;
-            }
-        } catch (NumberFormatException ex) {
-            Logger.printDebug(() -> "Invalid line number: " + line, ex);
+        if (service.equals(TRANSLATION_SERVICE_CUSTOM)) {
+            return translateBatchCustom(videoId, segments, targetLang, onLineStreamed);
         }
-        return false;
+        return translateBatchGoogle(videoId, segments, targetLang);
     }
 
     /**
@@ -570,7 +581,7 @@ public final class TranscriptTranslator {
      * @return true if the line was assigned to a segment slot.
      */
     private static boolean applyStreamedLine(String line, List<String> result, int segmentCount, int[] matched) {
-        if (parseLine(line, result, segmentCount)) {
+        if (OpenAiChatProtocol.parseNumberedLine(line, result, segmentCount)) {
             matched[0]++;
             return true;
         }
@@ -578,35 +589,18 @@ public final class TranscriptTranslator {
     }
 
     /**
-     * Strips a leading line number ("3: ", "3. ", "3) ") if present, returning the remaining text.
+     * The base subtag of a caption language, with the codes YouTube and Android still disagree on mapped to one,
+     * so MyMemory gets the language pair it knows.
      */
-    private static String stripNumberPrefix(String line) {
-        int i = 0;
-        final int lineLength = line.length();
-        while (i < lineLength && Character.isDigit(line.charAt(i))) i++;
-        if (i > 0 && i < lineLength) {
-            final char sep = line.charAt(i);
-            if (sep == ':' || sep == '.' || sep == ')') {
-                return line.substring(i + 1).trim();
-            }
-        }
-        return line;
-    }
-
-    /**
-     * Maps unnumbered or mis-numbered model output to segments by position. Succeeds only when the
-     * stripped, non-empty line count matches the segment count exactly, so a merged or padded
-     * response (which cannot be mapped safely) is rejected rather than scrambled across segments.
-     */
-    @Nullable
-    private static List<String> positionalFallback(String raw, int segmentCount) {
-        List<String> lines = new ArrayList<>(segmentCount);
-        for (String line : raw.split("\n")) {
-            String trimmed = line.trim();
-            if (trimmed.isEmpty()) continue;
-            lines.add(stripNumberPrefix(trimmed));
-        }
-        return lines.size() == segmentCount ? lines : null;
+    static String baseLanguage(String language) {
+        String base = VoiceCatalog.getIso639(language).toLowerCase(Locale.ROOT);
+        return switch (base) {
+            case "iw" -> "he";
+            case "in" -> "id";
+            case "ji" -> "yi";
+            case "nb", "nn" -> "no";
+            default -> base;
+        };
     }
 
     private static List<String> translateBatchGoogle(String videoId,
@@ -673,16 +667,17 @@ public final class TranscriptTranslator {
             joined.append(seg.text);
         }
 
-        String source = TranscriptFetcher.lastSourceLang;
+        // Every segment of a batch still has the language of the caption track it came from.
+        String source = baseLanguage(segments.get(0).lang);
         //noinspection CharsetObjectCanBeUsed
         String encoded = URLEncoder.encode(joined.toString(), StandardCharsets.UTF_8.name());
 
         String email = VoiceOverTranslationGoogleSettings.googleVotMymemoryEmail.getValue();
         //noinspection CharsetObjectCanBeUsed
         String emailParam = email.isEmpty() ? "" : "&de=" + URLEncoder.encode(email, StandardCharsets.UTF_8.name());
-        HttpURLConnection conn = Requester.openConnection(
-                new URL("https://api.mymemory.translated.net/get?q=" + encoded + "&langpair=" + source + "|"
-                        + targetLang + emailParam));
+        String url = "https://api.mymemory.translated.net/get?q=" + encoded
+                + "&langpair=" + source + "|" + targetLang + emailParam;
+        HttpURLConnection conn = Requester.openConnection(new URL(url));
         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
         conn.setReadTimeout(READ_TIMEOUT_MS);
         conn.setRequestProperty("User-Agent", "Mozilla/5.0");
@@ -691,7 +686,7 @@ public final class TranscriptTranslator {
         if (httpCode != 200) {
             // Must use the error stream for non-200; getInputStream() throws FileNotFoundException
             // on Android's HttpURLConnection for 4xx/5xx responses.
-            final String body = readErrorBody(conn);
+            final String body = OpenAiChatClient.readErrorBody(conn);
             GoogleVoiceOverTranslationPatch.notifyMyMemoryError(httpCode, body);
             throw new Exception("MyMemory HTTP status: " + httpCode + " language: " + targetLang
                     + " response: " + body);
@@ -713,20 +708,6 @@ public final class TranscriptTranslator {
         Logger.printDebug(() -> "MyMemory translation complete: " + targetLang
                 + " fetchTime: " + (System.currentTimeMillis() - start) + "ms");
         return result;
-    }
-
-    private static String readErrorBody(HttpURLConnection conn) {
-        try (java.io.InputStream es = conn.getErrorStream()) {
-            if (es == null) return "";
-            StringBuilder sb = new StringBuilder();
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(es, StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) sb.append(line);
-            }
-            return sb.toString();
-        } catch (Exception ignored) {
-            return "";
-        }
     }
 
     /**
@@ -788,145 +769,237 @@ public final class TranscriptTranslator {
         Utils.verifyOffMainThread();
 
         String model = VoiceOverTranslationGoogleSettings.googleVotOpenrouterModel.getValue();
-        final long start = System.currentTimeMillis();
-        Logger.printDebug(() -> "OpenRouter translation starting: " + videoId + " lang: " + targetLang + " model: " + model);
-
         String apiKey = VoiceOverTranslationGoogleSettings.googleVotOpenrouterApiKey.getValue().trim();
         if (apiKey.isEmpty()) throw new Exception("OpenRouter API key is not set");
 
-        // Number each line so the model cannot silently merge or skip lines.
-        StringBuilder joined = new StringBuilder();
-        for (int i = 0, size = segments.size(); i < size; i++) {
-            if (i > 0) joined.append('\n');
-            joined.append(i + 1).append(": ").append(segments.get(i).text);
+        JSONObject body = OpenAiChatProtocol.buildOpenRouterBody(model, segmentTexts(segments), targetLang);
+        ChatRequest request = new ChatRequest("OpenRouter", OPENROUTER_CHAT_COMPLETIONS_URL, "openrouter.ai",
+                apiKey, model, body, true, OPENROUTER_READ_TIMEOUT_MS,
+                GoogleVoiceOverTranslationPatch::notifyOpenRouterError,
+                GoogleVoiceOverTranslationPatch::notifyOpenRouterFailure);
+        return translateBatchChat(request, videoId, segments, targetLang, onLineStreamed);
+    }
+
+    private static List<String> translateBatchCustom(
+            String videoId,
+            List<TranscriptSegment> segments, String targetLang,
+            @Nullable Consumer<List<String>> onLineStreamed) throws Exception {
+        Utils.verifyOffMainThread();
+
+        String problem = OpenAiChatClient.customConfigProblem();
+        if (problem != null) {
+            // Nothing to retry until the settings change, which reloads the transcript.
+            abortTranslation = true;
+            GoogleVoiceOverTranslationPatch.notifyCustomProviderNotConfigured(problem);
+            throw new Exception("Custom provider is not configured: " + problem);
         }
 
-        String targetLangName = Locale.forLanguageTag(targetLang).getDisplayLanguage(Locale.ENGLISH);
-        JSONObject systemMessage = new JSONObject()
-                .put("role", "system")
-                .put("content", "Translate numbered YouTube caption lines to " + targetLangName + " (" + targetLang + "). "
-                        + "The text may have misspellings or noise - translate the intent. "
-                        + "Prefix each translation with its original line number and a colon. One line per number. Do not merge or skip.");
-        JSONObject userMessage = new JSONObject()
-                .put("role", "user")
-                .put("content", joined.toString());
+        OpenAiChatClient.CustomConfig config = OpenAiChatClient.readCustomConfig();
+        JSONObject body = OpenAiChatProtocol.buildCustomBody(config.model, segmentTexts(segments), targetLang);
+        ChatRequest request = new ChatRequest("Custom", config.endpointUrl, config.hostForLog(),
+                config.apiKey, config.model, body, false, CUSTOM_READ_TIMEOUT_MS,
+                GoogleVoiceOverTranslationPatch::notifyCustomProviderError,
+                GoogleVoiceOverTranslationPatch::notifyCustomProviderFailure);
+        return translateBatchChat(request, videoId, segments, targetLang, onLineStreamed);
+    }
 
-        // Route to the provider with the lowest time to first token.
-        JSONObject provider = new JSONObject()
-                .put("sort", "latency");
-        JSONObject body = new JSONObject()
-                .put("model", model)
-                .put("temperature", 0)
-                .put("stream", true)
-                .put("max_tokens", segments.size() * 30)
-                .put("provider", provider)
-                .put("messages", new JSONArray().put(systemMessage).put(userMessage));
+    private static List<String> segmentTexts(List<TranscriptSegment> segments) {
+        List<String> texts = new ArrayList<>(segments.size());
+        for (TranscriptSegment segment : segments) texts.add(segment.text);
+        return texts;
+    }
 
-        byte[] bodyBytes = body.toString().getBytes(StandardCharsets.UTF_8);
+    /** One chat completions call; only the endpoint, key, body and error reporting differ per provider. */
+    private static final class ChatRequest {
+        final String label;
+        final String url;
+        final String hostForLog;
+        final String apiKey;
+        final String model;
+        final JSONObject body;
+        /** True when the server answers with an SSE stream, false for a single JSON response. */
+        final boolean streamed;
+        final int readTimeoutMs;
+        /** Told of an HTTP status other than 200 and the server's error body. */
+        final BiConsumer<Integer, String> errorNotifier;
+        /** Told of every other failure (no connection, TLS error, timeout, unreadable answer). */
+        final Consumer<String> failureNotifier;
 
-        //noinspection ExtractMethodRecommender
-        HttpURLConnection conn = Requester.openConnection(
-                new URL("https://openrouter.ai/api/v1/chat/completions"));
-        conn.setRequestMethod("POST");
-        conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-        conn.setReadTimeout(OPENROUTER_READ_TIMEOUT_MS);
-        conn.setRequestProperty("Content-Type", "application/json");
-        conn.setRequestProperty("Authorization", "Bearer " + apiKey);
-        conn.setRequestProperty("Accept-Encoding", "identity");
-        conn.setDoOutput(true);
-        conn.setFixedLengthStreamingMode(bodyBytes.length);
-        try (OutputStream os = conn.getOutputStream()) {
-            os.write(bodyBytes);
+        ChatRequest(String label, String url, String hostForLog, String apiKey, String model, JSONObject body,
+                    boolean streamed, int readTimeoutMs, BiConsumer<Integer, String> errorNotifier,
+                    Consumer<String> failureNotifier) {
+            this.label = label;
+            this.url = url;
+            this.hostForLog = hostForLog;
+            this.apiKey = apiKey;
+            this.model = model;
+            this.body = body;
+            this.streamed = streamed;
+            this.readTimeoutMs = readTimeoutMs;
+            this.errorNotifier = errorNotifier;
+            this.failureNotifier = failureNotifier;
         }
+    }
 
-        List<String> result = new ArrayList<>(segments.size());
-        for (TranscriptSegment seg : segments) result.add(seg.text);
-        int[] matched = {0};
+    /** A failure the user has been told about already. */
+    private static final class ReportedFailure extends Exception {
+        ReportedFailure(String message) {
+            super(message);
+        }
+    }
+
+    /**
+     * Receives the model output in chunks (stream deltas, or the whole message at once), assigns each
+     * completed numbered line to its segment slot and keeps the raw output for the positional fallback.
+     */
+    private static final class TranslatedLineSink {
+        final List<String> result;
+        final int segmentCount;
+        final int[] matched = {0};
         // Full raw model output, kept so a positional fallback can run if numbered parsing fails.
         final StringBuilder rawOutput = new StringBuilder();
+        private final StringBuilder lineBuffer = new StringBuilder();
+        @Nullable
+        private final Consumer<List<String>> onLineStreamed;
 
-        activeConnection = conn;
+        TranslatedLineSink(List<TranscriptSegment> segments, @Nullable Consumer<List<String>> onLineStreamed) {
+            this.result = new ArrayList<>(segmentTexts(segments));
+            this.segmentCount = segments.size();
+            this.onLineStreamed = onLineStreamed;
+        }
+
+        void accept(String content) {
+            rawOutput.append(content);
+            for (int i = 0, length = content.length(); i < length; i++) {
+                final char c = content.charAt(i);
+                if (c == '\n') {
+                    applyBufferedLine();
+                } else {
+                    lineBuffer.append(c);
+                }
+            }
+        }
+
+        /** Applies any remaining content that arrived without a trailing newline. */
+        void finish() {
+            if (lineBuffer.length() > 0) applyBufferedLine();
+        }
+
+        void publish() {
+            if (onLineStreamed != null) onLineStreamed.accept(new ArrayList<>(result));
+        }
+
+        private void applyBufferedLine() {
+            String line = lineBuffer.toString().trim();
+            lineBuffer.setLength(0);
+            if (applyStreamedLine(line, result, segmentCount, matched)) publish();
+        }
+    }
+
+    /** Reads an SSE chat completions stream, feeding each content delta to the sink. */
+    private static void readStreamedContent(HttpURLConnection conn, TranslatedLineSink sink) throws Exception {
+        // Each "data: {...}" event carries a content delta; the sink mirrors it for the positional
+        // fallback in case numbered parsing yields no matches.
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+            String sseLine;
+            while ((sseLine = reader.readLine()) != null) {
+                if (!sseLine.startsWith("data: ")) continue;
+                final String data = sseLine.substring(6).trim();
+                if (data.equals("[DONE]")) break;
+
+                final JSONObject chunk;
+                try {
+                    chunk = new JSONObject(data);
+                } catch (Exception ignored) {
+                    continue;
+                }
+                JSONArray choices = chunk.optJSONArray("choices");
+                if (choices == null || choices.length() == 0) continue;
+                JSONObject delta = choices.getJSONObject(0).optJSONObject("delta");
+                if (delta == null) continue;
+
+                sink.accept(delta.optString("content", ""));
+            }
+        }
+    }
+
+    /**
+     * Tells the user why a chat request failed, unless the failure comes from the request being cut on
+     * purpose (a seek or a new video). Without this a wrong host, a TLS error or an unreadable answer
+     * only reached the log, and the provider seemed never to be called.
+     */
+    private static void reportChatFailure(ChatRequest request, Exception failure) {
+        if (abortTranslation || reprioritize) return;
+
+        reportNextTranslationError = false; // The notifier shows the reason.
+        request.failureNotifier.accept(OpenAiChatProtocol.describeFailure(failure, request.apiKey,
+                CHAT_FAILURE_REASON_MAX_CHARS));
+    }
+
+    private static List<String> translateBatchChat(
+            ChatRequest request,
+            String videoId,
+            List<TranscriptSegment> segments, String targetLang,
+            @Nullable Consumer<List<String>> onLineStreamed) throws Exception {
+        final long start = System.currentTimeMillis();
+        Logger.printDebug(() -> request.label + " translation starting: " + videoId + " lang: " + targetLang
+                + " model: " + request.model + " host: " + request.hostForLog);
+
+        byte[] bodyBytes = request.body.toString().getBytes(StandardCharsets.UTF_8);
+        TranslatedLineSink sink = new TranslatedLineSink(segments, onLineStreamed);
+
+        HttpURLConnection conn = null;
         try {
+            conn = OpenAiChatClient.openConnection(request.url, request.apiKey, bodyBytes, request.readTimeoutMs);
+            activeConnection = conn;
+
             final int code = conn.getResponseCode();
             if (code != 200) {
-                String errorBody = readErrorBody(conn);
-                reportNextTranslationError = false; // notifyOpenRouterError shows a specific message
-                GoogleVoiceOverTranslationPatch.notifyOpenRouterError(code, errorBody);
-                throw new Exception("OpenRouter HTTP status: " + code + " language: " + targetLang
+                String errorBody = OpenAiChatProtocol.redactKey(OpenAiChatClient.readErrorBody(conn), request.apiKey);
+                reportNextTranslationError = false; // The notifier shows a specific message.
+                request.errorNotifier.accept(code, errorBody);
+                throw new ReportedFailure(request.label + " HTTP status: " + code + " language: " + targetLang
                         + " response: " + errorBody);
             }
 
-            // SSE: each "data: {...}" event carries a content delta; rawOutput mirrors it for
-            // the positional fallback in case numbered parsing yields no matches.
-            StringBuilder lineBuffer = new StringBuilder();
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
-                String sseLine;
-                while ((sseLine = reader.readLine()) != null) {
-                    if (!sseLine.startsWith("data: ")) continue;
-                    final String data = sseLine.substring(6).trim();
-                    if (data.equals("[DONE]")) break;
-
-                    final JSONObject chunk;
-                    try {
-                        chunk = new JSONObject(data);
-                    } catch (Exception ignored) {
-                        continue;
-                    }
-                    JSONArray choices = chunk.optJSONArray("choices");
-                    if (choices == null || choices.length() == 0) continue;
-                    JSONObject delta = choices.getJSONObject(0).optJSONObject("delta");
-                    if (delta == null) continue;
-
-                    String content = delta.optString("content", "");
-                    rawOutput.append(content);
-                    for (int ci = 0, contentLength = content.length(); ci < contentLength; ci++) {
-                        final char c = content.charAt(ci);
-                        if (c == '\n') {
-                            String line = lineBuffer.toString().trim();
-                            lineBuffer.setLength(0);
-                            if (applyStreamedLine(line, result, segments.size(), matched)
-                                    && onLineStreamed != null) {
-                                onLineStreamed.accept(new ArrayList<>(result));
-                            }
-                        } else {
-                            lineBuffer.append(c);
-                        }
-                    }
-                }
-                // Flush any remaining content that arrived without a trailing newline.
-                if (lineBuffer.length() > 0) {
-                    String line = lineBuffer.toString().trim();
-                    if (applyStreamedLine(line, result, segments.size(), matched)
-                            && onLineStreamed != null) {
-                        onLineStreamed.accept(new ArrayList<>(result));
-                    }
-                }
+            if (request.streamed) {
+                readStreamedContent(conn, sink);
+            } else {
+                sink.accept(OpenAiChatProtocol.parseMessageContent(Requester.parseString(conn)));
             }
+            sink.finish();
+        } catch (ReportedFailure ex) {
+            throw ex;
+        } catch (Exception ex) {
+            reportChatFailure(request, ex);
+            throw ex;
         } finally {
             if (activeConnection == conn) activeConnection = null;
+            if (conn != null && !request.streamed) conn.disconnect();
         }
 
         final int segmentSize = segments.size();
+        List<String> result = sink.result;
         // Some models translate correctly but omit or mangle the line numbers, leaving most
         // segments on their original text. When the stripped output lines up one-to-one with the
         // inputs, recover it by mapping positionally instead of dropping the translation.
-        if (matched[0] != segmentSize) {
-            List<String> positional = positionalFallback(rawOutput.toString(), segmentSize);
+        if (sink.matched[0] != segmentSize) {
+            List<String> positional = OpenAiChatProtocol.positionalFallback(sink.rawOutput.toString(), segmentSize);
             if (positional != null) {
                 for (int i = 0; i < segmentSize; i++) result.set(i, positional.get(i));
-                matched[0] = segmentSize;
-                if (onLineStreamed != null) onLineStreamed.accept(new ArrayList<>(result));
-                Logger.printDebug(() -> "OpenRouter positional fallback applied: " + segmentSize + " lines");
+                sink.matched[0] = segmentSize;
+                sink.publish();
+                Logger.printDebug(() -> request.label + " positional fallback applied: " + segmentSize + " lines");
             }
         }
 
-        final int matchedFirst = matched[0];
-        Logger.printDebug(() -> "OpenRouter translation complete: " + targetLang
+        final int matchedFirst = sink.matched[0];
+        Logger.printDebug(() -> request.label + " translation complete: " + targetLang
                 + " fetchTime: " + (System.currentTimeMillis() - start) + "ms");
 
         if (matchedFirst != segmentSize) {
-            Logger.printDebug(() -> "OpenRouter line mismatch - expected: " + segmentSize
+            Logger.printDebug(() -> request.label + " line mismatch - expected: " + segmentSize
                     + ", got: " + matchedFirst + "; last: " + (segmentSize - matchedFirst)
                     + " segment(s) queued for retry");
             if (matchedFirst > 0) {

@@ -8,6 +8,8 @@
  * - COOLak (https://github.com/COOLak)
  * - kondratjev (https://github.com/kondratjev)
  *
+ * Modified by lavin33, 2026-12-04
+ *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
  */
 
@@ -71,25 +73,8 @@ import app.morphe.extension.youtube.utils.GeminiManager;
 @SuppressWarnings({"unused", "deprecation", "RedundantSuppression", "ResultOfMethodCallIgnored"})
 public class GoogleVoiceOverTranslationPatch {
 
-    private static void showExportWarningIfNeeded(@Nullable Activity activity) {
-        Utils.verifyOnMainThread();
-        if (activity == null) return;
-        if (VoiceOverTranslationGoogleSettings.googleVotOpenrouterApiKey.getValue().trim().isEmpty()) return;
-        if (VoiceOverTranslationGoogleSettings.googleVotHideExportWarning.getValue()) return;
-        Pair<Dialog, LinearLayout> dialogPair = CustomDialog.create(
-                activity,
-                null,
-                YouTubeSettingsStrings.INSTANCE.getMorpheVotExportApiKeyWarning(),
-                null,
-                null,
-                () -> {},
-                null,
-                YouTubeSettingsStrings.INSTANCE.getRevancedSbSettingsRevancedExportUserIdWarningDismiss(),
-                () -> VoiceOverTranslationGoogleSettings.googleVotHideExportWarning.setValue(true),
-                true
-        );
-        Utils.showDialog(activity, dialogPair.first, false, null);
-    }
+    // Long server error messages would fill the screen as a toast.
+    private static final int CUSTOM_ERROR_DETAIL_MAX_CHARS = 150;
 
     // Tick-over-tick time jump above this triggers seek handling.
     private static final long SEEK_JUMP_THRESHOLD_MS = 2_900;
@@ -1099,6 +1084,43 @@ public class GoogleVoiceOverTranslationPatch {
         } else {
             Utils.showToastLong(YouTubeSettingsStrings.INSTANCE.morpheVotOpenrouterError(String.valueOf(httpCode)));
         }
+    }
+
+    static void notifyCustomProviderError(int httpCode, String errorBody) {
+        if (httpErrorDialogShownThisVideo) return;
+        httpErrorDialogShownThisVideo = true;
+
+        String detail = OpenAiChatProtocol.truncate(
+                OpenAiChatProtocol.parseErrorMessage(errorBody), CUSTOM_ERROR_DETAIL_MAX_CHARS);
+        String message = YouTubeSettingsStrings.INSTANCE.morpheVotCustomError(String.valueOf(httpCode));
+        Utils.showToastLong(detail.isEmpty() ? message : message + ": " + detail);
+    }
+
+    /** A custom provider request that got no HTTP answer, or an answer that holds no translation. */
+    static void notifyCustomProviderFailure(String reason) {
+        notifyProviderFailure("Custom", reason);
+    }
+
+    static void notifyOpenRouterFailure(String reason) {
+        notifyProviderFailure("OpenRouter", reason);
+    }
+
+    private static void notifyProviderFailure(String provider, String reason) {
+        if (httpErrorDialogShownThisVideo) return;
+        httpErrorDialogShownThisVideo = true;
+        Utils.showToastLong(YouTubeSettingsStrings.INSTANCE.morpheVotProviderFailure(provider, reason));
+    }
+
+    /**
+     * The custom provider is selected but its base URL or model is missing. No request is sent in
+     * that case, so say why.
+     *
+     * @param problem message from {@link OpenAiChatClient#customConfigProblem()}
+     */
+    static void notifyCustomProviderNotConfigured(String problem) {
+        if (httpErrorDialogShownThisVideo) return;
+        httpErrorDialogShownThisVideo = true;
+        Utils.showToastLong(problem);
     }
 
     private static void showOpenRouterCreditsDialog(Activity activity) {

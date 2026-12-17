@@ -21,6 +21,7 @@ import app.morphe.extension.youtube.patches.player.MiniplayerPatch.MiniplayerTyp
 import app.morphe.extension.youtube.patches.player.MiniplayerPatch;
 import app.morphe.extension.youtube.patches.utils.PatchStatus;
 import app.morphe.extension.youtube.patches.utils.PlayerControlsPatch;
+import app.morphe.extension.youtube.patches.voiceovertranslation.OpenAiChatClient;
 import app.morphe.extension.youtube.patches.voiceovertranslation.TranscriptTranslator;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeOverlayStyle;
 import app.morphe.extension.youtube.swipecontrols.SwipeControlsConfigurationProvider.SwipeZoneAction;
@@ -102,6 +103,8 @@ public final class RowAvailability {
             case "morphe_vot_mymemory_email" -> TranscriptTranslator.TRANSLATION_SERVICE_MY_MEMORY.equals(VoiceOverTranslationGoogleSettings.googleVotTranslationService.getValue());
             case "morphe_vot_openrouter_api_key" -> TranscriptTranslator.TRANSLATION_SERVICE_OPENROUTER.equals(VoiceOverTranslationGoogleSettings.googleVotTranslationService.getValue());
             case "morphe_vot_openrouter_model" -> TranscriptTranslator.TRANSLATION_SERVICE_OPENROUTER.equals(VoiceOverTranslationGoogleSettings.googleVotTranslationService.getValue());
+            case "morphe_vot_custom_base_url", "morphe_vot_custom_api_key", "morphe_vot_custom_model",
+                 "morphe_vot_custom_test" -> OpenAiChatClient.customSettingsInUse();
             case "revanced_alt_thumbnail_dearrow_api_url" -> DeArrowPatch.usingDeArrowThumbnailsAnywhere();
             case "revanced_alt_thumbnail_dearrow_connection_toast" -> AlternativeThumbnailsSettings.dearrowTitles.getValue() || DeArrowPatch.usingDeArrowThumbnailsAnywhere();
             case "revanced_alt_thumbnail_stills_time" -> DeArrowPatch.usingStillImagesAnywhere();

@@ -47,9 +47,11 @@ import android.view.ViewGroup;
 
 import androidx.annotation.Nullable;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Function;
 
 import app.morphe.extension.shared.settings.SettingValues;
@@ -100,9 +102,14 @@ public final class OverlayButtonsLayout {
     private static final String FULLSCREEN_BUTTON_ID = "fullscreen_button";
     private static final String FULLSCREEN_BUTTON_STUB_ID = "youtube_controls_fullscreen_button_stub";
 
-    // The bottom controls the buttons were last arranged in, to arrange them again when the order is saved.
-    @Nullable
-    private static WeakReference<View> lastControls;
+    /**
+     * Every bottom controls view that was inflated. YouTube can inflate more than one, and the one that shows
+     * a video need not be the last one, so all of them are arranged again when the order changes.
+     */
+    private static final Set<View> inflatedControls = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** If the order was changed while the app runs, so the controls that show are checked against it. */
+    private static boolean orderChangedWhileRunning = false;
 
     private OverlayButtonsLayout() {
     }
@@ -131,6 +138,7 @@ public final class OverlayButtonsLayout {
      */
     @Export
     public static void setVisibilityImmediate(boolean visible) {
+        if (visible && orderChangedWhileRunning) arrangeInflatedControls();
     }
 
     /**
@@ -138,20 +146,26 @@ public final class OverlayButtonsLayout {
      */
     @Export
     public static void setVisibility(boolean visible, boolean animated) {
+        if (visible && orderChangedWhileRunning) arrangeInflatedControls();
     }
 
     /**
-     * Arranges the buttons of the bottom controls that are showing, after the saved order changed.
-     * The controls that are inflated later are arranged when they are inflated.
+     * Arranges the buttons of every bottom controls view after the saved order changed, and again each time
+     * the controls show, which leaves a row that is in order alone. Controls inflated later are arranged then.
      */
     public static void refreshButtonOrder() {
-        try {
-            View controlsView = lastControls == null ? null : lastControls.get();
-            if (controlsView == null) return;
+        orderChangedWhileRunning = true;
+        arrangeInflatedControls();
+        Logger.printDebug(() -> "Overlay button order changed, arranged controls: " + inflatedControls.size());
+    }
 
-            arrangeButtons(findView(controlsView, ROW_ID), true);
+    private static void arrangeInflatedControls() {
+        try {
+            for (View controlsView : inflatedControls) {
+                arrangeButtons(findView(controlsView, ROW_ID), true);
+            }
         } catch (Exception ex) {
-            Logger.printException(() -> "refreshButtonOrder failure", ex);
+            Logger.printException(() -> "arrangeInflatedControls failure", ex);
         }
     }
 
@@ -159,7 +173,7 @@ public final class OverlayButtonsLayout {
         boolean widerSpace = FeedVideoActionsSettings.overlayButtonsWiderSpace.getValue();
 
         View row = findView(controlsView, ROW_ID);
-        lastControls = new WeakReference<>(controlsView);
+        inflatedControls.add(controlsView);
         arrangeButtons(row, false);
 
         boolean legacyControls = row != null && LEGACY_ROW_TAG.equals(row.getTag());
@@ -185,7 +199,9 @@ public final class OverlayButtonsLayout {
         if (savedOrder.isEmpty() && !restoreLayout) return;
 
         Resources resources = row.getResources();
-        arrangeButtons(buttons, view -> getIdName(resources, view), savedOrder);
+        if (arrangeButtons(buttons, view -> getIdName(resources, view), savedOrder)) {
+            Logger.printDebug(() -> "Arranged the overlay buttons in the order: " + savedOrder);
+        }
     }
 
     /**

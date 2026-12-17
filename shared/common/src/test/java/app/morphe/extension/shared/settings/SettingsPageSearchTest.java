@@ -1,8 +1,15 @@
-// Modified by lavinhoque33, 2026-12-04.
+/*
+ * Copyright (C) 2026 lavinhoque33
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04
+ */
 
 package app.morphe.extension.shared.settings;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.util.ReflectionHelpers.ClassParameter.from;
 import static org.robolectric.util.ReflectionHelpers.callConstructor;
@@ -15,6 +22,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -26,27 +35,31 @@ import java.util.zip.ZipOutputStream;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import app.reseam.runtime.OpenPage;
 import app.reseam.runtime.Reseam;
 import app.reseam.runtime.ReseamBundle;
+import app.reseam.runtime.SettingRows;
 import app.reseam.runtime.ui.ListItem;
 
+/** Search results of an RVX page: ranked rows per section, page results, and where opening a result goes. */
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 28)
 public class SettingsPageSearchTest {
     private ReseamBundle bundle;
     private NavigableSearch search;
     private LinearLayout results;
+    private View content;
+    private TextView empty;
+    private SettingRows rows;
     private EditText field;
 
-    @Before
-    public void setUp() throws Exception {
+    private void open(String page) throws Exception {
         Context app = RuntimeEnvironment.getApplication();
         Path archive = Files.createTempFile(app.getCacheDir().toPath(), "page-search", ".zip");
         String schemaPath = "reseam/rvx-lavin/settings.json";
@@ -61,14 +74,20 @@ public class SettingsPageSearchTest {
         schema.put("sections", new JSONArray("""
                 [{"page":"translations", "title":{"text":"Translation options"}, "settings":[]},
                  {"page":"information", "title":{"text":"App info"}, "settings":[]},
-                 {"page":"advanced", "settings":[{
-                   "key":"auto_downloads","type":"toggle","default":true,"restart":false,"code":[],
-                   "title":{"text":"Android Auto downloaded playlists"},"summary":null,"icon":null,
-                   "enabledBy":null,"summaryOn":null,"summaryOff":null,"covers":[]}]}]
-                """));
+                 {"page":"advanced", "title":{"text":"Downloads"}, "settings":[%s, %s]},
+                 {"page":"player", "title":{"text":"Repeated"}, "settings":[%s]},
+                 {"page":"player", "title":{"text":"Repeated again"}, "settings":[%s]}]
+                """.formatted(
+                toggle("auto_downloads", "Android Auto downloaded playlists", null),
+                toggle("auto_sync", "Auto sync", "auto_downloads"),
+                toggle("auto_resume", "Auto resume", null),
+                toggle("auto_resume", "Auto resume", null))));
         try (var zip = new ZipOutputStream(Files.newOutputStream(archive))) {
             zip.putNextEntry(new ZipEntry("assets/" + schemaPath));
             zip.write(schema.toString().getBytes(StandardCharsets.UTF_8));
+            zip.putNextEntry(new ZipEntry("assets/reseam/runtime/strings/default.json"));
+            zip.write("{\"open\":\"Open\",\"open_section\":\"Open %s\",\"no_search_results\":\"No results\"}"
+                    .getBytes(StandardCharsets.UTF_8));
         }
         AssetManager assets = callConstructor(AssetManager.class);
         assertTrue((int) callInstanceMethod(assets, "addAssetPath", from(String.class, archive.toString())) > 0);
@@ -78,87 +97,136 @@ public class SettingsPageSearchTest {
         };
         Reseam.init(context);
         bundle = Reseam.bundle("rvx-lavin");
-        var parent = new LinearLayout(context);
+        context.getSharedPreferences("reseam.rvx-lavin", Context.MODE_PRIVATE).edit()
+                .putBoolean("auto_downloads", false).commit();
+
+        var ui = bundle.ui(context);
+        var scroll = new ScrollView(context);
+        var body = new LinearLayout(context);
+        scroll.addView(body);
         search = new NavigableSearch(context);
         field = new EditText(context);
         search.addView(field);
+        content = new LinearLayout(context);
+        empty = new TextView(context);
+        rows = new SettingRows(bundle, ui);
         results = new LinearLayout(context);
-        parent.addView(search);
-        parent.addView(results);
-        parent.addView(new LinearLayout(context));
-        SettingsSearchUi.install(search, bundle, bundle.ui(context));
+        SettingsSearchUi.prepareResults(results);
+        SettingsSearchUi.install(search, bundle, ui, new OpenPage(page, 0, "", null));
+        body.addView(search);
+        body.addView(results);
+        body.addView(content);
+    }
+
+    private static String toggle(String key, String title, String enabledBy) {
+        return """
+                {"key":"%s","type":"toggle","default":true,"restart":false,"code":[],
+                 "title":{"text":"%s"},"summary":null,"icon":null,"enabledBy":%s,
+                 "summaryOn":null,"summaryOff":null,"covers":[]}
+                """.formatted(key, title, enabledBy == null ? "null" : "\"" + enabledBy + "\"");
     }
 
     @Test
-    public void liveChatMatchesPageTitleAndTranslateMatchesItsSummary() {
+    public void pageTitleAndSummaryMatchesOpenTheirPage() throws Exception {
+        open("");
         for (String query : List.of("live chat", "translate")) {
-            results.removeAllViews();
             show(query);
-            var rows = rowsIn(results);
-            assertEquals(1, rows.size());
-            assertTrue(rows.get(0).performClick());
+            var found = rowsIn(results);
+            assertEquals(1, found.size());
+            assertTrue(found.get(0).performClick());
             assertEquals("translations", search.opened);
         }
     }
 
     @Test
-    public void directRowsStayFirstAndParentQueriesDoNotFloodWithDescendants() {
-        var direct = bundle.ui(search.getContext()).listItem("Always show player controls");
-        SettingsSearchUi.tagRow(direct, "controls");
-        results.addView(direct);
-        show("player");
-        var rows = rowsIn(results);
-        assertEquals(2, rows.size());
-        assertEquals(direct, rows.get(0));
-        assertTrue(rows.get(1).performClick());
-        assertEquals("player", search.opened);
+    public void sectionTitleMatchesOpenTheContainingPage() throws Exception {
+        open("");
+        show("App info");
+        var found = rowsIn(results);
+        assertEquals(1, found.size());
+        assertTrue(found.get(0).performClick());
+        assertEquals("information", search.opened);
     }
 
     @Test
-    public void sectionMatchesOpenTheContainingPage() {
-        for (String query : List.of("App info", "patch information")) {
-            results.removeAllViews();
-            show(query);
-            var rows = rowsIn(results);
-            assertEquals(1, rows.size());
-            assertTrue(rows.get(0).performClick());
-            assertEquals("information", search.opened);
-        }
-    }
+    public void openButtonAndLongPressRevealTheRowOnItsPage() throws Exception {
+        open("");
+        show("android auto");
+        var found = rowsIn(results);
+        assertEquals(1, found.size());
+        assertTrue(found.get(0).performLongClick());
+        assertEquals("advanced", search.opened);
 
-    @Test
-    public void settingTitleCanOpenItsFinalPageEvenWithoutANativeHit() {
-        show("auto");
-        var rows = rowsIn(results);
-        assertEquals(1, rows.size());
-        assertTrue(rows.get(0).performClick());
+        search.opened = null;
+        assertTrue(openButtons(results).get(0).performClick());
         assertEquals("advanced", search.opened);
     }
 
     @Test
-    public void settingTitleDoesNotDuplicateANativeEditableResult() {
-        var direct = bundle.ui(search.getContext()).listItem("Android Auto downloaded playlists");
-        SettingsSearchUi.tagRow(direct, "auto_downloads");
-        results.addView(direct);
+    public void greyedMatchFollowsTheRowThatEnablesIt() throws Exception {
+        open("");
+        show("sync");
+        var found = rowsIn(results);
+        assertEquals(2, found.size());
+        assertTrue(found.get(0).isEnabled());
+        assertFalse(found.get(1).isEnabled());
+    }
+
+    @Test
+    public void repeatedKeyKeepsOneRowPerPlacementAndCurrentPageComesFirst() throws Exception {
+        open("player");
         show("auto");
-        assertEquals(List.of(direct), rowsIn(results));
-        assertTrue(direct.performLongClick());
-        assertEquals("advanced", search.opened);
+        var found = rowsIn(results);
+        assertEquals(5, found.size());
+        assertNotSame(found.get(0), found.get(1));
+        assertEquals(3, openButtons(results).size());
+    }
+
+    @Test
+    public void resultOnTheCurrentPageLeavesSearchWithoutOpeningAPage() throws Exception {
+        open("player");
+        field.setText("auto resume");
+        show("auto resume");
+        assertTrue(rowsIn(results).get(0).performLongClick());
+        assertNull(search.opened);
+        assertEquals("", field.getText().toString());
+    }
+
+    @Test
+    public void noMatchShowsTheEmptyMessageAndBlankQueryShowsThePage() throws Exception {
+        open("");
+        show("zzzz");
+        assertEquals(View.VISIBLE, results.getVisibility());
+        assertEquals(empty, results.getChildAt(0));
+        assertEquals(View.GONE, content.getVisibility());
+
+        show(" ");
+        assertEquals(View.GONE, results.getVisibility());
+        assertEquals(View.VISIBLE, content.getVisibility());
     }
 
     private void show(String query) {
-        field.setText(query);
-        SettingsSearchUi.bindResults(results, bundle);
+        assertTrue(SettingsSearchUi.showResults(results, content, rows, empty, bundle, query));
     }
 
     private static List<ListItem> rowsIn(View view) {
-        List<ListItem> rows = new ArrayList<>();
+        List<ListItem> found = new ArrayList<>();
         if (view instanceof ListItem row) {
-            rows.add(row);
+            found.add(row);
         } else if (view instanceof ViewGroup group) {
-            for (int i = 0; i < group.getChildCount(); i++) rows.addAll(rowsIn(group.getChildAt(i)));
+            for (int i = 0; i < group.getChildCount(); i++) found.addAll(rowsIn(group.getChildAt(i)));
         }
-        return rows;
+        return found;
+    }
+
+    private static List<TextView> openButtons(View view) {
+        List<TextView> found = new ArrayList<>();
+        if (view instanceof TextView text && "Open".contentEquals(text.getText())) {
+            found.add(text);
+        } else if (view instanceof ViewGroup group && !(view instanceof ListItem)) {
+            for (int i = 0; i < group.getChildCount(); i++) found.addAll(openButtons(group.getChildAt(i)));
+        }
+        return found;
     }
 
     private static final class NavigableSearch extends LinearLayout implements SettingsSearchUi.Navigator {

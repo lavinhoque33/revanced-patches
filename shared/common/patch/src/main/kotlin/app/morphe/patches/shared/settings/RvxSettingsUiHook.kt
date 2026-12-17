@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04
+// Modified by lavin33, 2026-12-04
 
 package app.morphe.patches.shared.settings
 
@@ -46,7 +47,7 @@ private object SliderPicker : ExtClass("app.reseam.runtime.SliderPicker") {
 /** The settings host links these controls before installing the RVX hooks. */
 fun PatchRuntime.installRvxSettingsUi(music: Boolean) {
     installAppearancePreviews(music)
-    installSettingsSearch()
+    installSettingsSearch(music)
     installRvxSettingsAccent()
     val winterLogo = addWinterLogo()
     AboutCard.aboutCard.target.after {

@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-03
+// Modified by lavin33, 2026-12-04
 
 package app.morphe.extension.shared.settings;
 
@@ -19,6 +20,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import app.reseam.runtime.OpenPage;
 import app.reseam.runtime.Reseam;
 
 /** Port of the fork's search-listener regression for the Reseam host. */
@@ -38,7 +40,7 @@ public class SettingsSearchUiTest {
         var bar = new LinearLayout(context);
         var field = new EditText(context);
         bar.addView(field);
-        SettingsSearchUi.install(bar, bundle, bundle.ui(context));
+        SettingsSearchUi.install(bar, bundle, bundle.ui(context), new OpenPage("", 0, "", null));
         field.setText("shorts dimming");
         var calls = new AtomicInteger();
         var chained = SettingsSearchUi.chainEditorAction((view, action, event) -> {
@@ -50,6 +52,26 @@ public class SettingsSearchUiTest {
         assertTrue(chained.onEditorAction(field, EditorInfo.IME_ACTION_SEARCH, null));
         assertEquals(1, calls.get());
         assertEquals("shorts dimming\naudio ducking", settings.getString(HISTORY, ""));
+    }
+
+    @Test
+    public void queryRestoredByARebuiltPageStaysOutOfHistory() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        SettingsMigrationTest.installSettingsAssets(context);
+        Reseam.init(context);
+        var bundle = Reseam.bundle("rvx-lavin");
+        var settings = bundle.getSettings();
+        settings.setString(HISTORY, "audio ducking");
+        var bar = new LinearLayout(context);
+        var field = new EditText(context);
+        bar.addView(field);
+        // After rotation the query may have been typed for an on-device model, so it must stay local.
+        SettingsSearchUi.install(bar, bundle, bundle.ui(context), new OpenPage("", 0, "private question", null));
+        field.setText("private question");
+        var chained = SettingsSearchUi.chainEditorAction((view, action, event) -> true);
+
+        assertTrue(chained.onEditorAction(field, EditorInfo.IME_ACTION_SEARCH, null));
+        assertEquals("audio ducking", settings.getString(HISTORY, ""));
     }
 
     @Test

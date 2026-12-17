@@ -1,11 +1,14 @@
-// Modified by lavin33, 2026-12-04
+/*
+ * Copyright (C) 2026 lavinhoque33
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04
+ */
+
+@file:Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER", "EXPOSED_PARAMETER_TYPE")
 
 package app.morphe.extension.shared.settings
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
-import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.text.Editable
@@ -19,18 +22,30 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.morphe.extension.shared.settings.SettingsSearchIndex.Placement
 import app.reseam.runtime.Export
+import app.reseam.runtime.OpenPage
 import app.reseam.runtime.ReseamBundle
-import app.reseam.runtime.StringTable
+import app.reseam.runtime.RuntimeStrings
+import app.reseam.runtime.SchemaSetting
+import app.reseam.runtime.SettingRows
+import app.reseam.runtime.settingsMessage
 import app.reseam.runtime.ui.Icons
+import app.reseam.runtime.ui.ItemGroup
 import app.reseam.runtime.ui.ListItem
 import app.reseam.runtime.ui.Tokens
 import app.reseam.runtime.ui.TopBar
 import app.reseam.runtime.ui.Ui
-import org.json.JSONArray
-import org.json.JSONObject
-import java.util.Locale
+import app.reseam.runtime.ui.VectorIcon
+import java.util.WeakHashMap
+import java.util.concurrent.Future
+import java.util.function.BooleanSupplier
 
+/**
+ * RVX settings search on every page: results from the typed settings schema, ranked around the current page, each
+ * opening its exact row. Typing only filters; history is written on Enter, on a history tap or when a result opens,
+ * and never for a query that has to stay on the device.
+ */
 @Suppress("unused", "FunctionName")
 object SettingsSearchUi {
     @Export
@@ -38,22 +53,80 @@ object SettingsSearchUi {
         fun patch_openPage(page: String)
     }
 
-    private const val MAX_HISTORY_SIZE = 50
-    private val queryWhitespace = Regex("\\s+")
+    /** A remote matcher for queries without a local hit. Only YouTube installs one (Gemini). */
+    interface Fallback {
+        /** The cloud search is patched in, turned on and configured for this bundle. */
+        fun isConfigured(bundle: ReseamBundle): Boolean
 
-    private class Search(val field: EditText, val ui: Ui, bundle: String) {
-        val index by lazy { SettingsIndex(field, bundle) }
+        fun searchingLabel(): CharSequence
+
+        fun resultsLabel(): CharSequence
+
+        /**
+         * Sends [query] with the numbered [catalog]; [maySend] is checked again right before the request is written.
+         * [reply] gets catalog positions, or null on failure, on any thread.
+         */
+        fun start(
+            query: String, catalog: List<String>, maySend: BooleanSupplier, reply: (List<Int>?) -> Unit,
+        ): Future<*>?
+    }
+
+    private const val MAX_HISTORY_SIZE = 50
+    private const val FALLBACK_DELAY_MS = 700L
+
+    @Volatile
+    @JvmStatic
+    var fallback: Fallback? = null
+
+    private class Results(val view: LinearLayout, val content: View, val rows: SettingRows, val empty: TextView)
+
+    private class Suggestions(val query: String, val label: CharSequence, val placements: List<Placement>)
+
+    private class Search(
+        val bar: View,
+        val field: EditText,
+        val ui: Ui,
+        val bundle: ReseamBundle,
+        val page: String,
+        val privacy: SearchQueryPrivacy,
+    ) {
+        val index get() = SettingsSearchIndex.of(bundle)
         var active = false
         var history: View? = null
         var content: View? = null
         var toolbar: RvxSettingsSearchToolbar? = null
+        var results: Results? = null
+        var query = ""
+        val rows = HashMap<Placement, ListItem>()
+        val controllers = HashMap<Placement, ListItem>()
+        var suggestions: Suggestions? = null
+        val assistant = AssistantQuerySession()
+        var fallbackGeneration = 0L
+        var fallbackWaiting = false
+        var pendingFallback: Runnable? = null
+        var fallbackTask: Future<*>? = null
     }
-    private data class Destination(val bundle: String, val page: String, val key: String, val color: Int)
-    private var destination: Destination? = null
+
+    private var pendingResults: LinearLayout? = null
+    private val owners = WeakHashMap<View, Search>()
+    private val privacyByPage = WeakHashMap<OpenPage, SearchQueryPrivacy>()
+
+    /** RVX pages all get a search bar; other bundles keep Reseam's root-only search. */
+    @JvmStatic
+    @Export
+    fun showsSearch(bundle: ReseamBundle, page: String): Boolean = page.isEmpty() || RvxSettingsUi.owns(bundle.name)
+
+    /** Reseam creates the results of a page just before its search bar listener; pair them in [install]. */
+    @JvmStatic
+    @Export
+    fun prepareResults(view: LinearLayout) {
+        pendingResults = view
+    }
 
     @JvmStatic
     @Export
-    fun install(search: LinearLayout, bundle: ReseamBundle, ui: Ui) {
+    fun install(search: LinearLayout, bundle: ReseamBundle, ui: Ui, page: OpenPage) {
+        val results = pendingResults.also { pendingResults = null }
         if (!RvxSettingsUi.owns(bundle.name)) return
         val field = search.children().filterIsInstance<EditText>().firstOrNull() ?: return
 
@@ -66,72 +139,14 @@ object SettingsSearchUi {
         }
 
         field.isCursorVisible = field.hasFocus()
-        val state = Search(field, ui, bundle.name)
-        search.tag = state
-        if (!BaseAppSettings.settingsSearchHistory.value) BaseAppSettings.settingsSearchEntries.value = ""
-
-        fun showHistory() {
-            val parent = search.parent as? LinearLayout ?: return
-
-            // Reseam appends the regular settings content after the search bar and results.
-            val content = state.content ?: parent.getChildAt(parent.childCount - 1).also { state.content = it }
-            val blank = field.text.isBlank()
-            content.visibility = if (!state.active && blank) View.VISIBLE else View.GONE
-            state.history?.let(parent::removeView)
-            state.history = null
-            if (!state.active || !blank || !BaseAppSettings.settingsSearchHistory.value) return
-            val entries = historyEntries()
-
-            state.history = LinearLayout(ui.context).apply {
-                orientation = LinearLayout.VERTICAL
-                if (entries.isEmpty()) {
-                    addView(ui.itemGroup().apply {
-                        add(ui.listItem(SharedSettingsStrings.settingsSearchHistoryEmptyTitle)
-                            .icon(Icons.SEARCH)
-                            .supporting(SharedSettingsStrings.settingsSearchHistoryEmptySummary))
-                    })
-                    return@apply
-                }
-                addView(ui.sectionLabel(SharedSettingsStrings.settingsSearchHistoryRecent))
-                addView(ui.itemGroup().apply {
-                    entries.forEach { query ->
-                        val remove = ui.iconButton(
-                            Icons.CLOSE,
-                            ui.colors.onSurfaceVariant,
-                            SharedSettingsStrings.settingsSearchHistoryRemove,
-                        ) {
-                            BaseAppSettings.settingsSearchEntries.value = historyEntries()
-                                .filterNot { it == query }.joinToString("\n")
-                            showHistory()
-                        }
-                        val row = ui.listItem(query).trailing(remove).apply {
-                            // Count the inset inside the touch target toward the row's end padding.
-                            val iconInset = ui.px((Tokens.TOUCH_TARGET - Tokens.ICON_MD) / 2f)
-                            setPaddingRelative(
-                                paddingStart, paddingTop, (paddingStart - iconInset).coerceAtLeast(0), paddingBottom,
-                            )
-                        }
-                        add(row.onClick {
-                            recordSearch(query)
-                            field.setText(query)
-                            field.setSelection(field.length())
-                            field.dismiss()
-                        })
-                    }
-                })
-                addView(ui.button(SharedSettingsStrings.settingsSearchHistoryClearAll) {
-                    ui.dialog()
-                        .title(SharedSettingsStrings.settingsSearchHistoryClearAll)
-                        .message(SharedSettingsStrings.settingsSearchHistoryClearConfirm)
-                        .dismissAction(SharedSettingsStrings.settingsSearchHistoryCancel)
-                        .action(SharedSettingsStrings.settingsSearchHistoryClearAll) {
-                            BaseAppSettings.settingsSearchEntries.value = ""
-                            showHistory()
-                        }
-                        .show()
-                })
-            }.also { parent.addView(it, parent.indexOfChild(search) + 1) }
+        // A query restored after rotation may have been typed for an on-device model: keep it local.
+        val privacy = privacyByPage.getOrPut(page) {
+            SearchQueryPrivacy().apply { if (page.query.isNotEmpty()) protect() }
         }
+        val state = Search(search, field, ui, bundle, page.id, privacy)
+        search.tag = state
+        results?.let { owners[it] = state }
+        if (!BaseAppSettings.settingsSearchHistory.value) BaseAppSettings.settingsSearchEntries.value = ""
 
         // Reseam clears focus on touch-down outside the box, including taps on history.
         field.setOnFocusChangeListener { _, focused ->
@@ -139,32 +154,112 @@ object SettingsSearchUi {
             if (focused && !state.active) {
                 state.active = true
                 state.toolbar?.setSearching(true)
-                showHistory()
+                showHistory(state)
                 (search.parent?.parent as? ScrollView)?.scrollTo(0, 0)
             }
         }
         field.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) = Unit
-            override fun afterTextChanged(s: Editable) = showHistory()
+            override fun afterTextChanged(s: Editable) = showHistory(state)
+        })
+        search.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) = Unit
+            override fun onViewDetachedFromWindow(view: View) = stopPendingWork(state)
         })
     }
 
+    private fun showHistory(state: Search) {
+        val search = state.bar
+        val field = state.field
+        val ui = state.ui
+        val parent = search.parent as? LinearLayout ?: return
+
+        // Reseam appends the regular settings content after the search bar and results.
+        val content = state.content ?: parent.getChildAt(parent.childCount - 1).also { state.content = it }
+        val blank = field.text.isBlank()
+        content.visibility = if (!state.active && blank) View.VISIBLE else View.GONE
+        state.history?.let(parent::removeView)
+        state.history = null
+        if (!state.active || !blank || !BaseAppSettings.settingsSearchHistory.value) return
+        val entries = historyEntries()
+
+        state.history = LinearLayout(ui.context).apply {
+            orientation = LinearLayout.VERTICAL
+            if (entries.isEmpty()) {
+                addView(ui.itemGroup().apply {
+                    add(ui.listItem(SharedSettingsStrings.settingsSearchHistoryEmptyTitle)
+                        .icon(Icons.SEARCH)
+                        .supporting(SharedSettingsStrings.settingsSearchHistoryEmptySummary))
+                })
+                return@apply
+            }
+            addView(ui.sectionLabel(SharedSettingsStrings.settingsSearchHistoryRecent))
+            addView(ui.itemGroup().apply { entries.forEach { add(historyRow(state, it)) } })
+            addView(ui.button(SharedSettingsStrings.settingsSearchHistoryClearAll) {
+                ui.dialog()
+                    .title(SharedSettingsStrings.settingsSearchHistoryClearAll)
+                    .message(SharedSettingsStrings.settingsSearchHistoryClearConfirm)
+                    .dismissAction(SharedSettingsStrings.settingsSearchHistoryCancel)
+                    .action(SharedSettingsStrings.settingsSearchHistoryClearAll) {
+                        BaseAppSettings.settingsSearchEntries.value = ""
+                        showHistory(state)
+                    }
+                    .show()
+            })
+        }.also { parent.addView(it, parent.indexOfChild(search) + 1) }
+    }
+
+    private fun historyRow(state: Search, query: String): ListItem {
+        val ui = state.ui
+        val removeLabel = SharedSettingsStrings.settingsSearchHistoryRemove
+        val remove = ui.iconButton(Icons.CLOSE, ui.colors.onSurfaceVariant, removeLabel) {
+            BaseAppSettings.settingsSearchEntries.value = historyEntries().filterNot { it == query }.joinToString("\n")
+            showHistory(state)
+        }
+        val row = ui.listItem(query).trailing(remove).apply {
+            // Count the inset inside the touch target toward the row's end padding.
+            val iconInset = ui.px((Tokens.TOUCH_TARGET - Tokens.ICON_MD) / 2f)
+            setPaddingRelative(paddingStart, paddingTop, (paddingStart - iconInset).coerceAtLeast(0), paddingBottom)
+        }
+        return row.onClick {
+            state.field.setText(query)
+            state.field.setSelection(state.field.length())
+            recordSearch(state, query)
+            state.field.dismiss()
+        }
+    }
+
+    /** The idle pill of the root page in the Sections layout. */
     internal fun installToolbar(bar: TopBar, scroll: ScrollView, ui: Ui, label: CharSequence) {
         val state = findSearch(scroll) ?: return
-        state.toolbar = RvxSettingsSearchToolbar(
-            bar, state.field.parent as View, ui, label, SharedSettingsStrings.rvxSettingsSearchNamed.format(label),
-        ) {
-            state.toolbar?.setSearching(true)
-            state.field.requestFocus()
-            state.field.context.getSystemService(InputMethodManager::class.java)
-                ?.showSoftInput(state.field, InputMethodManager.SHOW_IMPLICIT)
-        }
-        // Reseam restores the last query when it rebuilds the page, such as on the way back from a result.
+        attachToolbar(state, RvxSettingsSearchToolbar(
+            bar, state.bar, ui, label, SharedSettingsStrings.rvxSettingsSearchNamed.format(label),
+        ) { openSearch(state) })
+    }
+
+    /** A search button for a sub-page in the Sections layout; the page keeps its title. */
+    internal fun installPageToolbar(bar: TopBar, scroll: ScrollView, ui: Ui) {
+        val state = findSearch(scroll) ?: return
+        attachToolbar(state, RvxSettingsSearchToolbar(
+            bar, state.bar, ui, null, SharedSettingsStrings.rvxSettingsSearch,
+        ) { openSearch(state) })
+    }
+
+    private fun attachToolbar(state: Search, toolbar: RvxSettingsSearchToolbar) {
+        state.toolbar = toolbar
+        // Reseam restores the page's query when it rebuilds the page, such as after rotation or Back.
         if (state.field.text.isNotEmpty()) {
             state.active = true
-            state.toolbar?.setSearching(true)
+            toolbar.setSearching(true)
         }
+    }
+
+    private fun openSearch(state: Search) {
+        state.toolbar?.setSearching(true)
+        state.field.requestFocus()
+        state.field.context.getSystemService(InputMethodManager::class.java)
+            ?.showSoftInput(state.field, InputMethodManager.SHOW_IMPLICIT)
     }
 
     internal fun openPage(scroll: ScrollView, id: String) {
@@ -174,10 +269,7 @@ object SettingsSearchUi {
 
     private fun findSearch(scroll: ScrollView): Search? {
         val body = scroll.getChildAt(0) as? LinearLayout ?: return null
-        for (index in 0 until body.childCount) {
-            (body.getChildAt(index).tag as? Search)?.let { return it }
-        }
-        return null
+        return body.children().firstNotNullOfOrNull { it.tag as? Search }
     }
 
     /** Chain the runtime's keyboard action instead of replacing its dismissal or its handled result. */
@@ -193,7 +285,9 @@ object SettingsSearchUi {
             val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER || event?.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
             if (action != EditorInfo.IME_ACTION_SEARCH && !enter) return@OnEditorActionListener handled
             if (event == null || event.action == KeyEvent.ACTION_UP) {
-                recordSearch(view.text.toString().lineSequence().joinToString(" ").trim())
+                val query = view.text.toString().lineSequence().joinToString(" ").trim()
+                recordSearch(search, query)
+                submitToAssistant(search, query)
                 if (!handled) search.field.dismiss()
             }
             true
@@ -205,12 +299,16 @@ object SettingsSearchUi {
     fun leaveSearch(scroll: ScrollView): Boolean {
         val state = findSearch(scroll) ?: return false
         if (!state.active) return false
+        leaveSearch(state)
+        scroll.scrollTo(0, 0)
+        return true
+    }
+
+    private fun leaveSearch(state: Search) {
         state.active = false
         state.field.dismiss()
         state.field.setText("")
         state.toolbar?.setSearching(false)
-        scroll.scrollTo(0, 0)
-        return true
     }
 
     @JvmStatic
@@ -219,86 +317,237 @@ object SettingsSearchUi {
         row.tag = key
     }
 
+    /** Replaces Reseam's result list for RVX pages; returns false to let Reseam render other bundles. */
     @JvmStatic
     @Export
-    fun bindResults(results: LinearLayout, bundle: ReseamBundle) {
-        if (!RvxSettingsUi.owns(bundle.name)) return
-        val parent = results.parent as? LinearLayout ?: return
-        val search = parent.children().firstOrNull { it.tag is Search } ?: return
-        val state = search.tag as Search
-        val navigator = search as? Navigator ?: return
-        val query = state.field.text.toString().trim()
-        val words = query.lowercase(Locale.ROOT)
-        if (words.isEmpty()) return
+    fun showResults(
+        view: LinearLayout, content: View, rows: SettingRows, empty: TextView, bundle: ReseamBundle, query: String,
+    ): Boolean {
+        if (!RvxSettingsUi.owns(bundle.name)) return false
+        val state = owners[view] ?: return false
+        state.results = Results(view, content, rows, empty)
+        if (query != state.query) onQueryEdited(state, query)
+        render(state)
+        return true
+    }
 
-        val directRows = results.rows().toList()
-        directRows.forEach { row ->
-            val key = row.tag as? String ?: return@forEach
-            val page = state.index.pageByKey[key] ?: return@forEach
-            row.setOnLongClickListener {
-                openResult(state, navigator, bundle.name, page, key)
-                true
+    private fun onQueryEdited(state: Search, query: String) {
+        state.query = query
+        val assistant = SettingsAssistantBridge.installed
+        state.privacy.onQueryChanged(query.trim(), assistant?.isOnDeviceSearchSelected() == true)
+        stopPendingWork(state)
+        state.suggestions = null
+        if (state.index.search(query, state.page).isEmpty() && state.index.searchPages(query).isEmpty()) {
+            scheduleFallback(state, query.trim())
+        }
+    }
+
+    private fun render(state: Search) {
+        val results = state.results ?: return
+        val view = results.view
+        val searching = SettingsSearchIndex.words(state.query).isNotEmpty()
+        results.content.visibility = if (searching) View.GONE else View.VISIBLE
+        view.visibility = if (searching) View.VISIBLE else View.GONE
+        view.removeAllViews()
+        if (!searching) return
+
+        val index = state.index
+        state.suggestions?.takeIf { it.query == state.query }?.let { suggestions ->
+            view.addView(placementGroup(state, suggestions.label, suggestions.placements, null))
+        }
+        val matches = index.search(state.query, state.page)
+        var start = 0
+        while (start < matches.size) {
+            var end = start + 1
+            while (end < matches.size && matches[end].section == matches[start].section) end++
+            val section = matches.subList(start, end)
+            val first = section.first()
+            val label = listOf(index.path(first.page), first.sectionTitle).filter(String::isNotEmpty)
+                .joinToString(" › ")
+            view.addView(placementGroup(state, label, section, first))
+            start = end
+        }
+        val pages = index.searchPages(state.query)
+        if (pages.isNotEmpty()) view.addView(pageGroup(state, pages))
+
+        if (view.children().none { it.visibility == View.VISIBLE }) {
+            val message = if (state.fallbackWaiting) fallback?.searchingLabel() else null
+            view.addView(message?.let { settingsMessage(state.ui, it.toString()) } ?: results.empty)
+        }
+    }
+
+    /** A labelled group of live rows; [opens] is the row its Open button reveals, as in Reseam's own results. */
+    private fun placementGroup(state: Search, title: CharSequence, placements: List<Placement>, opens: Placement?) =
+        state.ui.itemGroup().apply {
+            if (opens != null) label(title, openButton(state.ui, title.toString()) { open(state, opens) })
+            else label(title)
+            for (placement in placements) {
+                val row = resultRow(state, placement, state.rows) ?: continue
+                // Like Morphe's enablers: a greyed or hidden match follows the row that turns it on.
+                val controller = placement.controller?.takeUnless { key -> placements.any { it.key == key } }
+                if (controller != null && (!row.isEnabled || row.visibility != View.VISIBLE)) {
+                    controller(state, placement, controller)?.let(::add)
+                }
+                add(row)
             }
         }
 
-        val terms = words.split(queryWhitespace)
-        val nativeKeys = directRows.mapNotNull { it.tag as? String }.toSet()
-        val settings = state.index.matchSettings(terms, nativeKeys)
-        val pages = state.index.matchPages(terms)
-        if (settings.isEmpty() && pages.isEmpty()) return
-        // Native rows stay first; additional hits come from the final settings layout.
-        if (directRows.isEmpty()) results.removeAllViews()
-        val group = state.ui.itemGroup()
-        for (setting in settings) {
-            val row = state.ui.listItem(setting.title)
-            row.supporting(setting.path)
-            group.add(row.onClick {
-                recordSearch(query)
-                openResult(state, navigator, bundle.name, setting.page, setting.key)
-            })
+    private fun controller(state: Search, placement: Placement, key: String): ListItem? {
+        val origin = state.index.placements.firstOrNull { it.key == key && it.page == placement.page }
+            ?: state.index.placements.firstOrNull { it.key == key }
+            ?: return null
+        return resultRow(state, origin, state.controllers, cacheAs = placement)
+    }
+
+    private fun resultRow(
+        state: Search, placement: Placement, cache: HashMap<Placement, ListItem>, cacheAs: Placement = placement,
+    ): ListItem? {
+        val row = cache[cacheAs] ?: run {
+            val results = state.results ?: return null
+            val setting = state.bundle.schema.settingOrNull(placement.key) ?: return null
+            results.rows.create(setting).also { row ->
+                row.setOnLongClickListener {
+                    open(state, placement)
+                    true
+                }
+                // Revealing a result never runs an action, and a note has nothing to edit.
+                if (setting is SchemaSetting.Action || setting is SchemaSetting.Note) {
+                    row.setOnClickListener { open(state, placement) }
+                }
+                cache[cacheAs] = row
+            }
         }
+        (row.parent as? ViewGroup)?.removeView(row)
+        return row
+    }
+
+    private fun pageGroup(state: Search, pages: List<SettingsSearchIndex.Page>) = state.ui.itemGroup().apply {
         for (page in pages) {
-            val row = state.ui.listItem(page.title)
-            page.path.takeIf(String::isNotEmpty)?.let { row.supporting(it) }
-            group.add(row.onClick {
-                recordSearch(query)
-                state.field.dismiss()
-                navigator.patch_openPage(page.id)
-            })
+            val row = state.ui.listItem(page.title).chevron()
+            state.index.path(page.parent).takeIf(String::isNotEmpty)?.let { row.supporting(it) }
+            add(row.onClick { openPageResult(state, page.id) })
         }
-        results.addView(group)
     }
 
-    private fun openResult(state: Search, navigator: Navigator, bundle: String, page: String, key: String) {
+    private fun openButton(ui: Ui, label: String, onClick: View.OnClickListener) =
+        ui.button(RuntimeStrings.open, onClick).apply {
+            contentDescription = RuntimeStrings.openSection(label)
+            val chevron: Drawable = VectorIcon(Icons.CHEVRON_RIGHT, ui.px(18f), ui.colors.primary)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, chevron, null)
+            compoundDrawablePadding = ui.px(4f)
+            setPaddingRelative(ui.px(12f), 0, ui.px(8f), 0)
+        }
+
+    private fun open(state: Search, placement: Placement) {
+        recordSearch(state, state.query.trim())
+        val target = SettingsSearchNavigation.Destination(
+            state.bundle.name, placement.page, placement.key, placement.ordinal, placement.controller,
+            state.ui.colors.surfaceContainer, state.ui.colors.primary,
+        )
+        if (placement.page == state.page) {
+            // Same page: leave search on this scroll view, with no new back-stack entry.
+            val scroll = state.bar.parent?.parent as? ScrollView ?: return
+            leaveSearch(state)
+            SettingsSearchNavigation.reveal(scroll, target)
+            return
+        }
         state.field.dismiss()
-        // The native navigation callback constructs the destination synchronously.
-        destination = Destination(bundle, page, key, state.ui.colors.primary)
-        try {
-            navigator.patch_openPage(page)
-        } finally {
-            destination = null
+        if (!SettingsSearchNavigation.open(state.bundle.name, state.index.stackFor(placement.page), target)) {
+            (state.bar as? Navigator)?.patch_openPage(placement.page)
         }
     }
 
-    /** Scroll once the destination has been added and measured by the settings panel. */
-    @JvmStatic
-    @Export
-    fun reveal(scroll: ScrollView, bundle: ReseamBundle, page: String) {
-        val target = destination?.takeIf { it.bundle == bundle.name && it.page == page } ?: return
-        val row = scroll.rows().firstOrNull { it.tag == target.key } ?: return
-        scroll.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
-            override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
-                scroll.removeOnLayoutChangeListener(this)
-                val rect = Rect(0, 0, row.width, row.height)
-                scroll.offsetDescendantRectToMyCoords(row, rect)
-                scroll.scrollTo(0, (rect.centerY() - scroll.height / 2).coerceAtLeast(0))
-                row.highlight(target.color)
-            }
-        })
+    private fun openPageResult(state: Search, page: String) {
+        recordSearch(state, state.query.trim())
+        if (page == state.page) {
+            leaveSearch(state)
+            return
+        }
+        state.field.dismiss()
+        if (!SettingsSearchNavigation.open(state.bundle.name, state.index.stackFor(page), null)) {
+            (state.bar as? Navigator)?.patch_openPage(page)
+        }
     }
 
-    private fun recordSearch(query: String) {
-        if (query.isBlank() || !BaseAppSettings.settingsSearchHistory.value) return
+    private fun submitToAssistant(state: Search, query: String) {
+        val assistant = SettingsAssistantBridge.installed ?: return
+        if (query.isEmpty() || !assistant.isOnDeviceSearchSelected()) return
+        state.privacy.protect()
+        state.assistant.submit()
+        val token = state.assistant.token()
+        val index = state.index
+        val catalog = index.catalog().map {
+            SettingsAssistantBridge.Entry(
+                SettingsAssistantBridge.Reference(it.page, it.key, it.ordinal),
+                it.title, index.path(it.page), index.describe(it),
+            )
+        }
+        assistant.submit(query, catalog) { reply ->
+            state.field.post {
+                if (!state.assistant.accepts(token) || state.query.trim() != query) return@post
+                val current = state.index
+                val placements = reply.references.mapNotNull { current.placement(it.page, it.key, it.ordinal) }
+                state.suggestions = Suggestions(state.query, reply.label, placements.distinct())
+                render(state)
+            }
+        }
+    }
+
+    private fun mayUseCloud(state: Search, fallback: Fallback) = state.privacy.mayShare() &&
+        SettingsAssistantBridge.installed?.isOnDeviceSearchSelected() != true &&
+        fallback.isConfigured(state.bundle)
+
+    /** Morphe's Gemini fallback: only for a shareable query with no local match, after typing pauses. */
+    private fun scheduleFallback(state: Search, query: String) {
+        val fallback = fallback ?: return
+        if (query.isEmpty() || !mayUseCloud(state, fallback)) return
+        val generation = state.fallbackGeneration
+        state.fallbackWaiting = true
+        val pending = Runnable {
+            state.pendingFallback = null
+            if (!isCurrentFallback(state, fallback, generation, query)) return@Runnable
+            val catalog = state.index.catalog()
+            val maySend = BooleanSupplier {
+                state.fallbackGeneration == generation && mayUseCloud(state, fallback)
+            }
+            state.fallbackTask = fallback.start(query, catalog.map(state.index::describe), maySend) { positions ->
+                state.field.post {
+                    if (!isCurrentFallback(state, fallback, generation, query)) return@post
+                    state.fallbackTask = null
+                    state.fallbackWaiting = false
+                    val placements = positions.orEmpty().mapNotNull(catalog::getOrNull).distinct()
+                    if (placements.isNotEmpty()) {
+                        state.suggestions = Suggestions(state.query, fallback.resultsLabel(), placements)
+                    }
+                    render(state)
+                }
+            }
+            if (state.fallbackTask == null) {
+                state.fallbackWaiting = false
+                render(state)
+            }
+        }
+        state.pendingFallback = pending
+        state.field.postDelayed(pending, FALLBACK_DELAY_MS)
+    }
+
+    private fun isCurrentFallback(state: Search, fallback: Fallback, generation: Long, query: String) =
+        state.fallbackGeneration == generation && state.query.trim() == query && mayUseCloud(state, fallback)
+
+    /** Edits, closing search and leaving the page drop late replies, so they never replace newer results. */
+    private fun stopPendingWork(state: Search) {
+        state.fallbackGeneration++
+        state.fallbackWaiting = false
+        state.pendingFallback?.let(state.field::removeCallbacks)
+        state.pendingFallback = null
+        state.fallbackTask?.cancel(true)
+        state.fallbackTask = null
+        state.assistant.invalidate()
+        SettingsAssistantBridge.installed?.cancel()
+    }
+
+    private fun recordSearch(state: Search, query: String) {
+        if (query.isBlank() || !BaseAppSettings.settingsSearchHistory.value || !state.privacy.mayShare()) return
         val entries = historyEntries().filterNot { it.equals(query, ignoreCase = true) }
         BaseAppSettings.settingsSearchEntries.value =
             (listOf(query) + entries).take(MAX_HISTORY_SIZE).joinToString("\n")
@@ -309,114 +558,8 @@ object SettingsSearchUi {
 
     private fun ViewGroup.children() = (0 until childCount).asSequence().map(::getChildAt)
 
-    private fun ViewGroup.rows(): Sequence<ListItem> = children().flatMap {
-        when (it) {
-            is ListItem -> sequenceOf(it)
-            is ViewGroup -> it.rows()
-            else -> emptySequence()
-        }
-    }
-
     private fun EditText.dismiss() {
         clearFocus()
         context.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(windowToken, 0)
-    }
-
-    private data class PageResult(val id: String, val title: String, val path: String)
-    private data class SettingResult(val key: String, val page: String, val title: String, val path: String)
-
-    private class SettingsIndex(view: View, private val bundle: String) {
-        private val schema = view.context.assets.open("reseam/$bundle/settings.json")
-            .bufferedReader().use { JSONObject(it.readText()) }
-        private val pages = schema.getJSONArray("pages").objects().associateBy { it.getString("id") }
-        private val sections = schema.getJSONArray("sections").objects().groupBy { it.pageId() }
-        private val strings = mutableMapOf<String, StringTable>()
-
-        val pageByKey by lazy {
-            buildMap {
-                for (section in schema.getJSONArray("sections").objects()) {
-                    val page = section.pageId()
-                    for (setting in section.getJSONArray("settings").objects()) {
-                        // Native search puts duplicate results in their last matching section.
-                        put(setting.getString("key"), page)
-                    }
-                }
-            }
-        }
-
-        fun matchPages(words: List<String>): List<PageResult> = buildList {
-            for ((id, page) in pages) {
-                val title = resolve(page, "title")
-                val summary = resolve(page, "summary")
-                if (matches(words, title, summary) || sections[id].orEmpty().any {
-                        matches(words, resolve(it, "title"))
-                    }) {
-                    add(PageResult(id, title, parentPath(page)))
-                }
-            }
-        }
-
-        fun matchSettings(words: List<String>, nativeKeys: Set<String>): List<SettingResult> = buildList {
-            for ((id, page) in pages) {
-                for (section in sections[id].orEmpty()) {
-                    for (setting in section.getJSONArray("settings").objects()) {
-                        val key = setting.getString("key")
-                        if (key in nativeKeys || pageByKey[key] != id) continue
-                        val title = resolve(setting, "title")
-                        if (!matches(words, title)) continue
-                        val pageTitle = resolve(page, "title")
-                        val parent = parentPath(page)
-                        val path = if (parent.isEmpty()) pageTitle else "$parent › $pageTitle"
-                        add(SettingResult(key, id, title, path))
-                    }
-                }
-            }
-        }
-
-        private fun parentPath(page: JSONObject): String {
-            val parent = pages[page.optString("parent", "")] ?: return ""
-            val title = resolve(parent, "title")
-            val ancestorPath = parentPath(parent)
-            return if (ancestorPath.isEmpty()) title else "$ancestorPath › $title"
-        }
-
-        private fun resolve(owner: JSONObject, key: String): String {
-            val ref = owner.optJSONObject(key) ?: return ""
-            if (ref.has("text")) return ref.getString("text")
-            val table = ref.getString("table")
-            return strings.getOrPut(table) { StringTable("reseam/$bundle/strings/$table") }
-                .styled(ref.getString("name")).toString()
-        }
-
-        private fun matches(words: List<String>, title: String, summary: String = ""): Boolean {
-            val normalizedTitle = title.lowercase(Locale.ROOT)
-            val normalizedSummary = summary.lowercase(Locale.ROOT)
-            return words.all { it in normalizedTitle || it in normalizedSummary }
-        }
-
-        private fun JSONObject.pageId() = if (isNull("page")) "" else getString("page")
-
-        private fun JSONArray.objects() = (0 until length()).asSequence().map(::getJSONObject)
-    }
-
-    private fun View.highlight(color: Int) {
-        val highlight = GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = 12 * resources.displayMetrics.density
-            alpha = 95
-            setBounds(0, 0, width, height)
-        }
-        overlay.add(highlight)
-        ValueAnimator.ofInt(95, 0).apply {
-            startDelay = 300
-            duration = 1000
-            addUpdateListener { highlight.alpha = it.animatedValue as Int }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    overlay.remove(highlight)
-                }
-            })
-            start()
-        }
     }
 }

@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.patches.shared
@@ -10,7 +11,7 @@ import app.reseam.patch.PatchRuntime
 
 /**
  * Whether the engine can write [color] variants under [qualifiers]. The query parses the qualifiers
- * without changing the table. Reseam 1.4.0 has no MCC/MNC writer, which the synthetic theme
+ * without changing the table. Reseam 1.6.0 has no MCC/MNC writer, which the synthetic theme
  * configurations need.
  */
 fun PatchRuntime.supportsColorQualifiers(color: String, qualifiers: String): Boolean = try {

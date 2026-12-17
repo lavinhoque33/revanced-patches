@@ -1,4 +1,6 @@
-// Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04
+@file:Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
+
 package app.morphe.extension.shared.settings
 
 import android.content.ComponentName
@@ -18,6 +20,7 @@ import android.text.style.ImageSpan
 import app.morphe.extension.music.patches.utils.DrawableColorPatch
 import app.morphe.extension.youtube.patches.theme.ThemePatch
 import app.reseam.runtime.Export
+import app.reseam.runtime.ui.BrandDialog
 import app.reseam.runtime.ui.Ui
 
 @Suppress("unused")
@@ -36,23 +39,29 @@ object AppearancePreviews {
     /** Decorate the existing labels so the native dialog keeps its selection and save callbacks. */
     @JvmStatic
     @Export
-    fun labels(
-        titles: Array<CharSequence?>,
+    fun dialogOptions(dialogOptions: List<*>, options: List<*>, key: String, ui: Ui, music: Boolean): List<*> {
+        if (key != "morphe_custom_branding_icon" && key != "morphe_dark_theme" && key != "morphe_light_theme"
+            && key !in artworkPreviews
+        ) {
+            return dialogOptions
+        }
+        val choices = dialogOptions.map { it as BrandDialog.Option }
+        val titles = labels(choices.map { it.title }, options, key, ui, music)
+        return choices.mapIndexed { index, choice -> BrandDialog.Option(titles[index], choice.image) }
+    }
+
+    private fun labels(
+        titles: List<CharSequence?>,
         options: List<*>,
         key: String,
         ui: Ui,
         music: Boolean,
-    ): Array<CharSequence?> {
-        if (key != "morphe_custom_branding_icon" && key != "morphe_dark_theme" && key != "morphe_light_theme"
-            && key !in artworkPreviews
-        ) {
-            return titles
-        }
+    ): List<CharSequence?> {
         val context = ui.context
         val size = ui.px(if (key in artworkPreviews) 48f else 28f)
-        return Array(titles.size) { index ->
-            val title = titles[index] ?: return@Array null
-            val value = (options.getOrNull(index) as? Option)?.patch_previewValue() ?: return@Array title
+        return titles.mapIndexed { index, title ->
+            if (title == null) return@mapIndexed null
+            val value = (options.getOrNull(index) as? Option)?.patch_previewValue() ?: return@mapIndexed title
             val thumbnail = when (key) {
                 "morphe_custom_branding_icon" -> launcherIcon(context, value)
                 "morphe_custom_branding_splash_icon" -> SplashIconListPreference.preview(context, value)
@@ -61,7 +70,7 @@ object AppearancePreviews {
                 "revanced_settings_menu_icon" -> menuIconPreview.preview(context, value)
                 "revanced_settings_icon_style" -> iconStylePreview.preview(context, value)
                 else -> themeSwatch(context, key, value, music, ui.px(1f), ui.colors.outline)
-            } ?: return@Array title
+            } ?: return@mapIndexed title
             thumbnail.setBounds(0, 0, size, size)
             SpannableStringBuilder("   ").append(title).apply {
                 setSpan(ImageSpan(thumbnail, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

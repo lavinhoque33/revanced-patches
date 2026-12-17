@@ -12,7 +12,10 @@
 * **YouTube and YouTube Music – Patches update notice:** Check for patches updates from RVX settings. Update in your
   Reseam-compatible manager and repatch; preview bundles default to the Development channel.
 * **Experimental compatibility:** Reseam lists YouTube 21.45.90 and YouTube Music 9.45.51 without a force flag.
-  Reseam 1.4 cannot label individual versions as experimental in Manager.
+  Reseam 1.6 cannot label individual versions as experimental in Manager.
+* **Reseam engine 1.6.0:** The bundle needs Reseam 1.6.0 or newer (Reseam Manager 1.10.0 and later). RVX settings
+  keep their icons, previews, search, Sections layout and editors on it. Search results get Reseam's **Open** button,
+  a search is still there after you open a result and go back, and single-value sliders use Reseam's step buttons.
 
 * **YouTube:** Adds Ghost playback, a long-press account picker on the You tab, individual notification inbox entries,
   Cast Play/Queue, and controls for the status bar, font, animations, and playback notification.

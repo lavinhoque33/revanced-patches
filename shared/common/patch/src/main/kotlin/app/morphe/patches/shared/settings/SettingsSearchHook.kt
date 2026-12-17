@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavin33, 2026-12-04
 
 package app.morphe.patches.shared.settings
 
@@ -16,7 +16,7 @@ import app.reseam.patch.point
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.types.NewField
 
-private const val OPEN_PAGE = "Lapp/reseam/runtime/kotlin/jvm/functions/Function1;"
+private const val OPEN_PAGE_CALLBACK = "Lapp/reseam/runtime/kotlin/jvm/functions/Function1;"
 private const val SETTINGS_SESSION = "Lapp/reseam/runtime/SettingsSession;"
 private const val SHOWN_PAGE = $$"Lapp/reseam/runtime/SettingsSession$Shown;"
 private const val BUILT_PAGE = "Lapp/reseam/runtime/BuiltPage;"
@@ -33,7 +33,7 @@ private object SearchResults : ExtClass("app.reseam.runtime.SearchResults") {
 internal fun installSettingsSearch() {
     val navigation = klass(SEARCH_BAR)
     val opener = "patch_openSettingsPage"
-    navigation.classDef.addField(NewField(opener, OPEN_PAGE, AccessFlags.PUBLIC.toUInt()))
+    navigation.classDef.addField(NewField(opener, OPEN_PAGE_CALLBACK, AccessFlags.PUBLIC.toUInt()))
     val callback = navigation.field(opener)
 
     navigation.method("<init>").point {
@@ -42,15 +42,21 @@ internal fun installSettingsSearch() {
         capture("editorAction").assign(SettingsSearchUi.chainEditorAction(capture("editorAction")))
     }
 
-    // Adapt the runtime's relocated Kotlin callback to the extension's interface.
+    // Adapt the runtime's relocated Kotlin callback to the extension's interface. The extension reveals
+    // the row itself, so the page opens like a page link: unscrolled, with no query and nothing to reveal.
     navigation.classDef.addInterface(SettingsSearchUi.Navigator.descriptor)
     navigation.addMethod("patch_openPage", "(Ljava/lang/String;)V") {
-        thisObject.field(callback).callInterface(OPEN_PAGE, "invoke", "(Ljava/lang/Object;)Ljava/lang/Object;", param(0))
+        val page = newInstance(
+            OPEN_PAGE, "(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
+            param(0), int(0), string(""), nullObject,
+        )
+        val invoke = "(Ljava/lang/Object;)Ljava/lang/Object;"
+        thisObject.field(callback).callInterface(OPEN_PAGE_CALLBACK, "invoke", invoke, page)
         returnVoid()
     }
 
     val page = SettingsScreen.settingsPage.target
-    val open = page.reserveLocal("rvxSearchOpen", OPEN_PAGE)
+    val open = page.reserveLocal("rvxSearchOpen", OPEN_PAGE_CALLBACK)
     page.before { local(open).assign(param(4)) }
     page.point {
         invokeVirtual { owner(SEARCH_BAR); name("onQueryChange") }
@@ -61,8 +67,9 @@ internal fun installSettingsSearch() {
     }
     page.after {
         val scroll = result.callVirtual(BUILT_PAGE, "getScroll", "()$SCROLL_VIEW")
-        SettingsSearchUi.reveal(scroll, param(0), param(2))
-        RvxSettingsUi.enablePatchInfoSectionCopy(scroll, param(2))
+        val pageId = param(2).openPageId()
+        SettingsSearchUi.reveal(scroll, param(0), pageId)
+        RvxSettingsUi.enablePatchInfoSectionCopy(scroll, pageId)
     }
 
     val session = klass(SETTINGS_SESSION)

@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.patches.shared.settings
@@ -33,10 +34,11 @@ internal fun installSettingsSectionsUi() {
     page.moveRootControls(about)
     page.moveRootControls(backup)
     groups.after {
-        capture("groups").assign(RvxSettingsSectionsUi.groupRootLinks(capture("groups"), param(0), param(2)))
+        val pageId = param(2).openPageId()
+        capture("groups").assign(RvxSettingsSectionsUi.groupRootLinks(capture("groups"), param(0), pageId))
     }
     page.after {
-        whenTrue(param(2).callVirtual("Ljava/lang/String;", "isEmpty", "()Z")) {
+        whenTrue(param(2).openPageId().callVirtual("Ljava/lang/String;", "isEmpty", "()Z")) {
             val view = result.callVirtual("app.reseam.runtime.BuiltPage", "getView", "()Landroid/view/View;")
                 .cast("Landroid/view/ViewGroup;")
             val bar = view.callVirtual("Landroid/view/ViewGroup;", "getChildAt", "(I)Landroid/view/View;", int(0))
@@ -55,7 +57,7 @@ private fun MethodTarget.moveRootControls(firstCall: PointTarget) {
     val skip = points { where { true } }.all.single { it.index == skipIndex }
     val show = guard.next { where { true } }
     guard.before {
-        whenFalse(RvxSettingsSectionsUi.showBackupControls(param(0), param(2))) { jumpTo(skip) }
+        whenFalse(RvxSettingsSectionsUi.showBackupControls(param(0), param(2).openPageId())) { jumpTo(skip) }
         jumpTo(show)
     }
 }

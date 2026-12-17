@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-05.
+// Modified by lavin33, 2026-12-04
 
 package app.morphe.extension.shared.settings
 
@@ -159,6 +159,11 @@ object SettingsSearchUi {
             state.field.requestFocus()
             state.field.context.getSystemService(InputMethodManager::class.java)
                 ?.showSoftInput(state.field, InputMethodManager.SHOW_IMPLICIT)
+        }
+        // Reseam restores the last query when it rebuilds the page, such as on the way back from a result.
+        if (state.field.text.isNotEmpty()) {
+            state.active = true
+            state.toolbar?.setSearching(true)
         }
     }
 

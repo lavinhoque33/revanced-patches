@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavin33, 2026-12-04
 pluginManagement {
     repositories {
         mavenCentral()
@@ -13,7 +13,7 @@ pluginManagement {
 }
 
 plugins {
-    id("app.reseam.workspace") version "1.4.0"
+    id("app.reseam.workspace") version "1.6.0"
 }
 
 rootProject.name = "rvx"

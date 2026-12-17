@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavin33, 2026-12-04
 
 package app.morphe.extension.shared.settings;
 
@@ -79,8 +79,10 @@ public class RvxSettingsPresentationTest {
         var content = new LinearLayout(context);
         scroll.addView(body);
         body.addView(content);
-        content.addView(heading);
-        content.addView(ui.itemGroup().add(name).add(action).add(version));
+        // Reseam puts a section's label inside its group, above the rows.
+        var group = ui.itemGroup();
+        group.addView(heading);
+        content.addView(group.add(name).add(action).add(version));
         RvxSettingsUi.enablePatchInfoSectionCopy(scroll, "revanced_preference_screen_patch_information");
         assertTrue(heading.performLongClick());
         assertEquals("App info\nApp: YouTube\nRVX Patches: 1.59.0", clipboard());

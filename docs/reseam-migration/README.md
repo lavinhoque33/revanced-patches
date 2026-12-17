@@ -992,6 +992,21 @@ Bottom alignment on a 16:9 video; and Discord presence.
 Not proven on the device: Android Auto cached-file playback and the **Downloaded playlists** folder, which lists
 device-file downloads only (the test app uses Stream mode, as in production).
 
+## Engine 1.6.0
+
+From the v1.70 port on, the bundle builds with Gradle plugin 1.6.0 and needs Reseam engine 1.6.0 or newer (Reseam
+Manager 1.10.0 requires it). The app runtime comes from the engine that patches, so the RVX settings hooks into its
+private classes follow 1.6.0:
+- `settingsPage` takes the page as an `OpenPage`; the hooks read its id where they read the page id before, and the
+  search navigator wraps a page id in an `OpenPage`.
+- Theme, icon and artwork previews decorate the titles of the options `TextualRowsKt.dialogOptions` builds.
+- A section label is now the first child of its row group; the patch-information copy reads it there.
+- Single-value sliders get Reseam's own step buttons; the RVX "−"/"+" buttons stay on range sliders only.
+- Reseam keeps the root page's search query when it rebuilds the page, so RVX search mode comes back with it.
+
+Reseam 1.6.0 still can't write MCC/MNC qualifiers or label versions as experimental, so the Music Light theme gate and
+the experimental-version note above still apply. The bundle no longer patches completely on engine 1.4.x.
+
 ## How to resume
 
 1. **Refresh the inputs.** Fetch anddea (`origin`), and look at what changed on `origin/dev` after `3c2620137` and in

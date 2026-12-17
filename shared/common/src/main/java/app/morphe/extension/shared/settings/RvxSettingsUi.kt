@@ -1,4 +1,4 @@
-// Modified by lavinhoque33, 2026-12-03
+// Modified by lavin33, 2026-12-04
 
 package app.morphe.extension.shared.settings
 
@@ -104,10 +104,11 @@ object RvxSettingsUi {
         if (page != "revanced_preference_screen_patch_information") return
         val body = scroll.getChildAt(0) as LinearLayout
         val content = body.getChildAt(body.childCount - 1) as LinearLayout
-        for (i in 0 until content.childCount - 1) {
-            val heading = content.getChildAt(i) as? TextView ?: continue
-            val group = content.getChildAt(i + 1) as? ItemGroup ?: continue
-            val notes = (0 until group.childCount).mapNotNull { n ->
+        for (i in 0 until content.childCount) {
+            // A section label is the first child of its group, above the rows.
+            val group = content.getChildAt(i) as? ItemGroup ?: continue
+            val heading = group.getChildAt(0) as? TextView ?: continue
+            val notes = (1 until group.childCount).mapNotNull { n ->
                 val row = group.getChildAt(n) as ListItem
                 if (row.isLongClickable) noteText(row) else null
             }
@@ -152,7 +153,10 @@ object RvxSettingsUi {
         }
     }
 
-    /** Step the currently selected thumb through the slider's existing save and range logic. */
+    /**
+     * Step the currently selected thumb through the slider's existing save and range logic. Reseam puts its own
+     * step buttons around the value of a single slider, so only range sliders still end with the bare value.
+     */
     @JvmStatic
     @Export
     fun addSliderSteps(ui: Ui, bundle: String, content: LinearLayout, slider: SliderView) {

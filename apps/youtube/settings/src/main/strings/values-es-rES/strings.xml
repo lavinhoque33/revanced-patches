@@ -473,12 +473,8 @@ Limitaciones:
     <string name="enable_watch_next_processing_delay_summary_on">"La demora de procesamiento de \"ver siguiente\" está activada"</string>
     <string name="enable_wide_search_bar">Activar barra de búsqueda ancha</string>
     <string name="enable_wide_search_bar_in_you_tab">Activar barra de búsqueda ancha en pestaña \"Tú\"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"La barra de búsqueda ancha está activada en la pestaña Tú
-
-Para acceder a la configuración, utilice la siguiente ruta:
-Pestaña \"Tú\" → Ver canal → Menú → Configuración"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"La barra de búsqueda ancha está desactivada en la pestaña \"Tú\""</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"La barra de búsqueda ancha está activada en la pestaña Tú\n\nPara acceder a la configuración, utilice la siguiente ruta:\nPestaña \"Tú\" → Ver canal → Menú → Configuración"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"La barra de búsqueda ancha está activada en la pestaña Tú"</string>
     <string name="enable_wide_search_bar_summary">La barra de búsqueda ancha está activada</string>
     <string name="enable_wide_search_bar_summary_off">"La barra de búsqueda ancha está desactivada"</string>
     <string name="enable_wide_search_bar_summary_on">"La barra de búsqueda ancha está activada"</string>
@@ -2319,10 +2315,6 @@ Los cambios incluyen:
 • Es posible que el botón de cambio de cuenta no aparezca en la pestaña de la Biblioteca. Usa la configuración "Activar barra de búsqueda ancha en la pestaña Tú""</string>
     <string name="revanced_dismiss_player_not_available_toast">"El ID del vídeo no está disponible. Vuelve a cargar el vídeo manualmente"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Este ajuste fuerza una demora antes de que se cargue la interfaz de usuario del reproductor\n\nEsto se puede utilizar al probar algo en el MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Si activas esta opción, se desactivará el botón Configuración de la pestaña Tú
-
-En este caso, es posible que tengas que utilizar la siguiente ruta para acceder a la configuración:
-Pestaña \"Tú\" → Ver canal → Menú → Configuración"</string>
     <string name="revanced_external_downloader_empty_warning">"El nombre de paquete no puede estar vacío"</string>
     <string name="revanced_external_downloader_not_found_title">"Aplicación no instalada"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> no está instalado. Por favor, instálalo"</string>

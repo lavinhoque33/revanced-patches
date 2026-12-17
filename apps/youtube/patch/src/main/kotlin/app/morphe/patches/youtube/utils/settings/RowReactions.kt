@@ -107,7 +107,6 @@ internal fun reactLikeRvxRows() {
     onChange(PlayerSettings.disableAutoSwitchMixPlaylists) { ConfirmChanges.disableAutoSwitchMixPlaylists(activity, previous) }
     onChange(GeneralSettings.disableLayoutUpdates) { ConfirmChanges.disableLayoutUpdates(activity, previous) }
     onChange(MiscellaneousSettings.enableWatchNextProcessingDelay) { ConfirmChanges.enableWatchNextProcessingDelay(activity, previous) }
-    onChange(GeneralToolbarSettings.enableWideSearchBarInYouTab) { ConfirmChanges.enableWideSearchBarInYouTab(activity, previous) }
     onChange(GeneralSettings.fixHypeButtonIcon) { ConfirmChanges.fixHypeButtonIcon(activity, previous) }
     onChange(VideoCodecSettings.forceHdrVideo) { ConfirmChanges.forceHdrVideo(activity, previous) }
     onChange(PlayerCommentsSettings.hideCommentsCarousel) { ConfirmChanges.hideCommentsCarousel(activity, previous) }

@@ -123,6 +123,7 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(ShortsExperimentalFlagsSettings.enableShortsClearMode, ShortsExperimentalFlagsSettings.enableShortsTimeStamp)
     enabledWhile(GeneralToolbarSettings.enableWideSearchBarInYouTab, GeneralToolbarSettings.enableWideSearchBar)
     enabledWhile(GeneralToolbarSettings.enableWideSearchBarWithHeader, GeneralToolbarSettings.enableWideSearchBar)
+    enabledWhile(GeneralToolbarSettings.enableWideSearchBarGlass, GeneralToolbarSettings.enableWideSearchBar)
     enabledWhile(PlayerSeekbarSettings.gradientSeekbarPositions, PlayerSeekbarSettings.enableCustomSeekbarColor)
     enabledWhile(GeneralAccountMenuSettings.hideAccountMenuFilterStrings, GeneralAccountMenuSettings.hideAccountMenu)
     enabledWhile(GeneralAccountMenuSettings.hideAccountMenuFilterType, GeneralAccountMenuSettings.hideAccountMenu)

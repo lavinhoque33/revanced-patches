@@ -472,12 +472,8 @@
     <string name="enable_watch_next_processing_delay_summary_on">"Затримку при обробці перегляду наступного увімкнено"</string>
     <string name="enable_wide_search_bar">Увімкнути широку панель пошуку</string>
     <string name="enable_wide_search_bar_in_you_tab">Увімкнути широку панель пошуку у вкладці Ви</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"Широку панель пошуку увімкнено у вкладці Ви
-
-Для доступу до налаштувань, будь ласка, використовуйте такий шлях:
-Вкладка Ви → Перегляд каналу → Меню → Налаштування"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"Широку панель пошуку вимкнено у вкладці Ви"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Широку панель пошуку увімкнено у вкладці Ви\n\nДля доступу до налаштувань, будь ласка, використовуйте такий шлях:\nВкладка Ви → Перегляд каналу → Меню → Налаштування"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Широку панель пошуку увімкнено у вкладці Ви"</string>
     <string name="enable_wide_search_bar_summary">Широку панель пошуку увімкнено</string>
     <string name="enable_wide_search_bar_summary_off">"Широку панель пошуку вимкнено"</string>
     <string name="enable_wide_search_bar_summary_on">"Широку панель пошуку увімкнено"</string>
@@ -2278,7 +2274,6 @@
     <string name="revanced_disable_layout_updates_user_dialog_message">"Макет застосунку повертається до того, який використовувався під час першого встановлення\n\nДеякі макети на стороні сервера можуть не повернутися\n\nЗміни включають:\n• Повноекранні рекомендації відео можуть працювати некоректно\n• Компоненти в спливному меню плеєра (або пов\'язані налаштування) можуть не працювати\n• Музичний розділ в описі відео може не працювати\n• Пункти спливного меню плеєра не можна приховати\n• Цифри, що прокручуються, не анімуються\n• Кнопка перемикання облікового запису може не з\'являтися на вкладці \"Бібліотека\""</string>
     <string name="revanced_dismiss_player_not_available_toast">"Ідентифікатор відео недоступний. Будь ласка, вручну повторно відкрийте відео"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Це налаштування спричиняє затримку перед завантаженням інтерфейсу плеєра\n\nЦе може бути використано при тестуванні чогось на MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Увімкнення цього налаштування вимкне кнопку Налаштування у вкладці Ви\n\nУ цьому випадку, потрібно використовувати такий шлях для доступу до налаштувань:\nВкладка Ви → Перегляд каналу → Меню → Налаштування"</string>
     <string name="revanced_external_downloader_empty_warning">"Назва пакету не може бути порожньою"</string>
     <string name="revanced_external_downloader_not_found_title">"Застосунок не встановлено"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> не встановлено. Будь ласка, встановіть його"</string>

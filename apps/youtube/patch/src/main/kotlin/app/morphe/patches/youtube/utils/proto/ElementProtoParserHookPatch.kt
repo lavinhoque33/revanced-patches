@@ -22,6 +22,7 @@ import app.morphe.extension.youtube.patches.components.bindings.LayoutComponents
 import app.morphe.extension.youtube.patches.components.bindings.LegacyElementFilter
 import app.morphe.extension.youtube.patches.components.bindings.LegacyGridReflow
 import app.morphe.extension.youtube.patches.components.bindings.WatchedVideoFilter
+import app.morphe.extension.youtube.patches.feed.bindings.ChannelHeaderLayoutPatch
 import app.morphe.extension.youtube.patches.feed.bindings.FeedCardLayoutPatch
 import app.morphe.extension.youtube.patches.feed.bindings.HomeFeedChannelNamesPatch
 import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOriginalTitlesPatch
@@ -54,6 +55,7 @@ private val morpheOrder = listOf(
     PostImageDownloadPatch.onElementLoaded,
     AdsFilter.hidePremiumPromotionCard,
     CommentsFilter.onCommentsLoaded,
+    ChannelHeaderLayoutPatch.onElementLoaded,
     FeedComponentsFilter.hidePageHeaderButtons,
     FeedComponentsFilter.hideMembersOnlyChip,
     // The grid rows are recorded before the filters below change them.

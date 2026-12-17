@@ -37,6 +37,9 @@
  *    derived from this material must maintain a visible credit or
  *    acknowledgment to the original author(s) within the application's
  *    user interface (e.g., in an "About" or "Credits" section).
+ *
+ * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.layout.widesearchbar
@@ -47,7 +50,6 @@ import app.morphe.patches.youtube.general.toolbar.actionBarRingoBackgroundFinger
 import app.morphe.patches.youtube.general.toolbar.actionBarRingoBackgroundTabletCall
 import app.morphe.patches.youtube.general.toolbar.actionBarRingoConstructorFingerprint
 import app.morphe.patches.youtube.general.toolbar.actionBarRingoTextTabletCall
-import app.morphe.patches.youtube.general.toolbar.youActionBarFingerprintMatch3
 import app.morphe.patches.youtube.utils.resourceid.actionBarRingoBackground
 import app.reseam.patch.ExtMethod
 import app.reseam.patch.PatchRuntime
@@ -66,11 +68,6 @@ private fun PointTarget.hookResult(hook: ExtMethod) =
 /** Passes the boolean this branch tests through [hook]. */
 private fun PointTarget.hookCondition(hook: ExtMethod) =
     captureArgumentAs("enabled", 0).before { capture("enabled").assign(call(hook, capture("enabled"))) }
-
-
-internal fun applyYouTabWideSearchBar2031() =
-    YouActionBarViewFingerprint2031.points { opcode(Opcode.IF_NEZ) }.all.last()
-        .hookCondition(WideSearchBarLegacyPatch.enableWideSearchBarInYouTab)
 
 /**
  * Applies the previous wide-search implementation required by YouTube versions below 20.31.
@@ -100,8 +97,6 @@ internal fun PatchRuntime.applyLegacyWideSearchBar() {
             .captureArgumentAs("enabled", 0)
             .before { capture("enabled").assign(call(hook, capture("enabled"))) }
     }
-
-    youActionBarFingerprintMatch3.hookCondition(WideSearchBarLegacyPatch.enableWideSearchBarInYouTab)
 
     // This attribute cannot be changed in the extension.
     resources.editXml("layout", "action_bar_ringo_background") {

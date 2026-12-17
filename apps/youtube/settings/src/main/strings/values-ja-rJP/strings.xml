@@ -474,13 +474,8 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="enable_watch_next_processing_delay_summary_on">"自動再生する際の事前読み込み処理に遅延を追加します。"</string>
     <string name="enable_wide_search_bar">幅の広い検索バーを有効化</string>
     <string name="enable_wide_search_bar_in_you_tab">[マイページ] タブで幅の広い検索バーを有効化</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"[マイページ] タブで幅広い検索バーを有効にします。
-
-注意: この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。
-設定にアクセスするには、次の手順に従ってください:
-[マイページ] タブ → チャンネルを表示 → メニュー → 設定"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"[マイページ] タブで幅広い検索バーを有効にします。\n\n注意: この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。\n設定にアクセスするには、次の手順に従ってください:\n[マイページ] タブ → チャンネルを表示 → メニュー → 設定"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"[マイページ] タブで幅広い検索バーを有効にします。\n\n注意: この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。\n設定にアクセスするには、次の手順に従ってください:\n[マイページ] タブ → チャンネルを表示 → メニュー → 設定"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"[マイページ] タブで幅広い検索バーを有効にします。"</string>
     <string name="enable_wide_search_bar_summary">検索バーの幅を広くします。</string>
     <string name="enable_wide_search_bar_summary_off">"検索バーの幅を広くします。"</string>
     <string name="enable_wide_search_bar_summary_on">"検索バーの幅を広くします。"</string>
@@ -2436,10 +2431,6 @@ API キーを取得するには、ここをタップしてください。"</stri
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"この設定により、プレーヤーの UI が読み込まれる前に遅延が強制されます。
 
 これは、MainThread で何かをテストする際に使用できます。"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"この設定を有効にすると、[マイページ] タブ内の設定ボタンが無効になります。
-
-この場合、設定にアクセスするためには次の手順に従ってください:
-[マイページ] タブ → チャンネルを表示 → メニュー → 設定"</string>
     <string name="revanced_external_downloader_empty_warning">パッケージ名は空にできません</string>
     <string name="revanced_external_downloader_not_found_title">アプリはインストールされていません。</string>
     <string name="revanced_external_downloader_not_installed_warning"><xliff:g id="arg1">%1$s</xliff:g> はインストールされていません。インストールしてください。</string>

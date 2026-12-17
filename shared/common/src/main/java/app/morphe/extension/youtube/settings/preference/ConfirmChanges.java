@@ -89,11 +89,6 @@ public final class ConfirmChanges {
     }
 
     @Export
-    public static void enableWideSearchBarInYouTab(Activity activity, String previous) {
-        ConfirmChangeDialog.toggle(activity, GeneralToolbarSettings.enableWideSearchBarInYouTab, previous, YouTubeSettingsStrings.INSTANCE.getRevancedEnableWideSearchBarInYouTabUserDialogMessage());
-    }
-
-    @Export
     public static void fixHypeButtonIcon(Activity activity, String previous) {
         ConfirmChangeDialog.toggle(activity, GeneralSettings.fixHypeButtonIcon, previous, YouTubeSettingsStrings.INSTANCE.getRevancedFixHypeButtonIconUserDialogMessage());
     }

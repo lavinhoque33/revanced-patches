@@ -472,12 +472,8 @@ Limitações:
     <string name="enable_watch_next_processing_delay_summary_on">"Atraso de processamento do assistir ao próximo está ativado"</string>
     <string name="enable_wide_search_bar">Ativar barra de pesquisa ampla</string>
     <string name="enable_wide_search_bar_in_you_tab">Ativar a barra de pesquisa ampla na aba Você</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"A barra de pesquisa ampla está ativada na aba Você
-
-Para acessar as configurações, por favor, use o seguinte caminho:
-Aba Você → Ver canal → Menu → Configurações"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"A barra de pesquisa ampla está desativada na aba Você"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"A barra de pesquisa ampla está ativada na aba Você\n\nPara acessar as configurações, por favor, use o seguinte caminho:\nAba Você → Ver canal → Menu → Configurações"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"A barra de pesquisa ampla está ativada na aba Você"</string>
     <string name="enable_wide_search_bar_summary">A barra de pesquisa ampla está ativada</string>
     <string name="enable_wide_search_bar_summary_off">"A barra de pesquisa ampla está desativada"</string>
     <string name="enable_wide_search_bar_summary_on">"A barra de pesquisa ampla está ativada"</string>
@@ -2320,7 +2316,6 @@ As mudanças incluem:
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Esta configuração força um atraso antes do carregamento da interface do player
 
 Isso pode ser usado ao testar algo no MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Ativar esta configuração irá desativar o botão Configurações na aba Você\n\nNeste caso, você pode precisar usar o seguinte caminho para acessar as configurações:\nAba Você → Ver canal → Menu → Configurações"</string>
     <string name="revanced_external_downloader_empty_warning">"O nome do pacote não pode estar vazio"</string>
     <string name="revanced_external_downloader_not_found_title">"Aplicativo não instalado"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> não está instalado. Por favor, instale-o"</string>

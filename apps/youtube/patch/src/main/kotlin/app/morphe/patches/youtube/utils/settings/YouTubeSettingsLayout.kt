@@ -346,7 +346,11 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle, GeneralToolbarSettings.changeYoutubeHeader, GeneralToolbarSettings.hideToolbarCastButton, GeneralToolbarSettings.hideToolbarCreateButton, GeneralToolbarSettings.hideToolbarNotificationButton, GeneralToolbarSettings.hideToolbarSearchButton, GeneralToolbarSettings.searchInChannelDialog, GeneralToolbarSettings.searchInChannelUseWebview, GeneralToolbarSettings.hideSearchTermThumbnail, GeneralToolbarSettings.hideSearchBarBackButton, GeneralToolbarSettings.hideVoiceSearchButton, GeneralToolbarSettings.hideYoutubeDoodles),
     )
     val ENABLE_WIDE_SEARCH_BAR: Array<SettingsSection> = arrayOf(
-        section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle, GeneralToolbarSettings.enableWideSearchBar, GeneralToolbarSettings.enableWideSearchBarWithHeader, GeneralToolbarSettings.enableWideSearchBarInYouTab),
+        section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle, GeneralToolbarSettings.enableWideSearchBar, GeneralToolbarSettings.enableWideSearchBarWithHeader, GeneralToolbarSettings.enableWideSearchBarGlass),
+    )
+    val ENABLE_WIDE_SEARCH_BAR_IN_YOU_TAB: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle,
+            GeneralToolbarSettings.enableWideSearchBarInYouTab),
     )
     val HIDE_IMAGE_SEARCH_BUTTON: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.toolbar, YouTubeSettingsStrings.sectionRevancedPreferenceScreenToolbarTitle, GeneralToolbarSettings.hideImageSearchButton),
@@ -506,6 +510,9 @@ object YouTubeSettingsLayout {
     ))
     val HOME_FEED_CHANNEL_NAMES = arrayOf(section(YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle,
         FeedSettings.homeFeedChannelNames,
+    ))
+    val CLASSIC_CHANNEL_HEADER = arrayOf(section(YouTubeSettingsPages.feed,
+        YouTubeSettingsStrings.sectionRevancedPreferenceScreenFeedTitle, FeedSettings.classicChannelHeader,
     ))
     val FEED_VIEW_COUNT = arrayOf(
         stored(FeedSettings.feedViewCountPaths),
@@ -1030,6 +1037,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: SNACK_BAR_COMPONENTS" to SNACK_BAR_COMPONENTS,
         "SETTINGS: TOOLBAR_COMPONENTS" to TOOLBAR_COMPONENTS,
         "SETTINGS: ENABLE_WIDE_SEARCH_BAR" to ENABLE_WIDE_SEARCH_BAR,
+        "SETTINGS: ENABLE_WIDE_SEARCH_BAR_IN_YOU_TAB" to ENABLE_WIDE_SEARCH_BAR_IN_YOU_TAB,
         "SETTINGS: HIDE_IMAGE_SEARCH_BUTTON" to HIDE_IMAGE_SEARCH_BUTTON,
         "SETTINGS: TOOLBAR_BUTTON_ORDER" to TOOLBAR_BUTTON_ORDER,
         "SETTINGS: SHOW_TOOLBAR_SETTINGS_BUTTON" to SHOW_TOOLBAR_SETTINGS_BUTTON,
@@ -1069,6 +1077,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: RESTORE_ORIGINAL_TITLES" to RESTORE_ORIGINAL_TITLES,
         "SETTINGS: FEED_CARD_LAYOUT" to FEED_CARD_LAYOUT,
         "SETTINGS: HOME_FEED_CHANNEL_NAMES" to HOME_FEED_CHANNEL_NAMES,
+        "SETTINGS: CLASSIC_CHANNEL_HEADER" to CLASSIC_CHANNEL_HEADER,
         "SETTINGS: FEED_VIEW_COUNT" to FEED_VIEW_COUNT,
         "SETTINGS: FEED_ENGAGEMENT" to FEED_ENGAGEMENT,
         "SETTINGS: FEED_VIDEO_ACTIONS" to FEED_VIDEO_ACTIONS,

@@ -1,3 +1,5 @@
+// Modified by lavin33, 2026-12-04.
+
 package app.morphe.patches.youtube.general.toolbar
 
 import app.morphe.patches.shared.ANYWHERE
@@ -358,26 +360,6 @@ internal val yoodlesImageViewFingerprint = method("yoodlesImageViewFingerprint")
     paramsLike("L", "L")
     returns("Landroid/view/View;")
     literals(youTubeLogo)
-}
-
-internal val youActionBarFingerprint = method("youActionBarFingerprint") {
-    inClass(classTarget("setActionBarRingoFingerprint class") { setActionBarRingoFingerprint.method.classDef })
-    returns("V")
-    exactFlags(AccessFlags.PRIVATE or AccessFlags.FINAL)
-    paramsLike("L")
-    opcodeSequence(
-        Opcode.IGET_OBJECT,
-        Opcode.INVOKE_VIRTUAL,
-        Opcode.MOVE_RESULT,
-        Opcode.IF_EQZ,
-    )
-}
-
-internal val youActionBarFingerprintMatch3 = youActionBarFingerprint.point {
-    opcode(Opcode.IGET_OBJECT)
-    then { opcode(Opcode.INVOKE_VIRTUAL) }
-    then { opcode(Opcode.MOVE_RESULT) }
-    then { opcode(Opcode.IF_EQZ) }
 }
 
 internal val TopBarRendererSecondaryFilterFingerprint = method("TopBarRendererSecondaryFilterFingerprint") {

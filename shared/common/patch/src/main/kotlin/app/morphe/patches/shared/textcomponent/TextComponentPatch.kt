@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.textcomponent
@@ -14,6 +15,7 @@ import app.morphe.extension.shared.patches.bindings.ReturnYouTubeUsernamePatch
 import app.morphe.extension.shared.patches.spans.bindings.InclusiveSpanPatch
 import app.morphe.extension.youtube.patches.feed.bindings.FeedViewCountPatch
 import app.morphe.extension.youtube.patches.bindings.CopyTextPatch
+import app.morphe.extension.youtube.patches.bindings.ForceSystemFontPatch
 import app.morphe.extension.youtube.patches.bindings.LiveChatTranslatePatch
 import app.morphe.extension.youtube.patches.originaltitles.bindings.RestoreOriginalTitlesPatch
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
@@ -52,6 +54,8 @@ private val textComponentOrder = listOf(
     FeedViewCountPatch.onLithoTextLoaded,
     ReturnYouTubeUsernamePatch.onLithoTextLoaded,
     LiveChatTranslatePatch.onLithoTextLoaded,
+    // Restores heading weight after the style runs so inline spans keep their colors and click targets.
+    ForceSystemFontPatch.restoreElementsHeadingWeight,
 )
 
 private val spannableStringOrder = listOf(

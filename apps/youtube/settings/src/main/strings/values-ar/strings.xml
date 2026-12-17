@@ -472,12 +472,8 @@
     <string name="enable_watch_next_processing_delay_summary_on">"تم تمكين تأخير معالجة Watch Next"</string>
     <string name="enable_wide_search_bar">تمكين شريط البحث العريض</string>
     <string name="enable_wide_search_bar_in_you_tab">تمكين شريط البحث العريض في علامة التبويب أنت</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"تم تمكين شريط البحث العريض في علامة التبويب\'أنت\'
-
-للوصول إلى الإعدادات، يرجى استخدام المسار التالي:
-علامة التبويب \'أنت\' ← عرض القناة ← القائمة ← الإعدادات"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"تم تعطيل شريط البحث العريض في علامة التبويب \'أنت\'"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"تم تمكين شريط البحث العريض في علامة التبويب\'أنت\'\n\nللوصول إلى الإعدادات، يرجى استخدام المسار التالي:\nعلامة التبويب \'أنت\' ← عرض القناة ← القائمة ← الإعدادات"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"تم تمكين شريط البحث العريض في علامة التبويب\'أنت\'"</string>
     <string name="enable_wide_search_bar_summary">تم تمكين شريط البحث العريض</string>
     <string name="enable_wide_search_bar_summary_off">"تم تعطيل شريط البحث العريض"</string>
     <string name="enable_wide_search_bar_summary_on">"تم تمكين شريط البحث العريض"</string>
@@ -2217,7 +2213,6 @@
     <string name="revanced_disable_layout_updates_user_dialog_message">"يعود تخطيط التطبيق إلى التخطيط المستخدم عند التثبيت لأول مرة\n\nقد لا تعود بعض التخطيطات من جانب الخادم\n\nتتضمن التغييرات:\n• قد تتعطل اقتراحات الفيديو بملء الشاشة\n• قد لا تعمل المكونات في قائمة مشغل الفيديو المنبثقة (أو الإعدادات ذات الصلة)\n• قد لا يعمل قسم الموسيقى في وصف الفيديو\n• لا يمكن إخفاء عناصر قائمة مشغل الفيديو المنبثقة\n• الأرقام المتغيرة ليست متحركة\n• قد لا يظهر زر تبديل الحساب في علامة تبويب المكتبة"</string>
     <string name="revanced_dismiss_player_not_available_toast">"معرف الفيديو غير متاح. يرجى إعادة تحميل الفيديو يدويًا"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"يفرض هذا الإعداد تأخيرًا قبل تحميل واجهة المستخدم\n\nيمكن استخدامه عند اختبار شيء ما على MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"سيؤدي تمكين هذا الإعداد إلى تعطيل زر الإعدادات في علامة التبويب \'أنت\'\n\nفي هذه الحالة، قد تحتاج إلى استخدام المسار التالي للوصول إلى الإعدادات:\nعلامة التبويب \'أنت\' ← عرض القناة ← القائمة ← الإعدادات"</string>
     <string name="revanced_external_downloader_empty_warning">"لا يمكن أن يكون اسم الحزمة فارغًا"</string>
     <string name="revanced_external_downloader_not_found_title">"التطبيق غير مثبت"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> لم يتم تثبيته. قم بتثبيته"</string>

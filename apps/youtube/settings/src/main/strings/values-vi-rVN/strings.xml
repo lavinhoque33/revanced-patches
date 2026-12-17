@@ -472,12 +472,8 @@ Hạn chế:
     <string name="enable_watch_next_processing_delay_summary_on">"Độ trễ xử lý phát video tiếp theo đã được bật"</string>
     <string name="enable_wide_search_bar">Thanh tìm kiếm rộng</string>
     <string name="enable_wide_search_bar_in_you_tab">Thanh tìm kiếm rộng trong thẻ Bạn</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"Thanh tìm kiếm rộng được bật trong thẻ Bạn 
-
-Để vào cài đặt, vui lòng thao tác theo đường dẫn sau:
-Thẻ Bạn → Xem kênh → Trình đơn → Cài đặt"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"Thanh tìm kiếm rộng đã tắt trong thẻ Bạn"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Thanh tìm kiếm rộng được bật trong thẻ Bạn \n\nĐể vào cài đặt, vui lòng thao tác theo đường dẫn sau:\nThẻ Bạn → Xem kênh → Trình đơn → Cài đặt"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Thanh tìm kiếm rộng được bật trong thẻ Bạn"</string>
     <string name="enable_wide_search_bar_summary">Thanh tìm kiếm rộng đã bật</string>
     <string name="enable_wide_search_bar_summary_off">"Thanh tìm kiếm rộng đã tắt"</string>
     <string name="enable_wide_search_bar_summary_on">"Thanh tìm kiếm rộng đã bật"</string>
@@ -2283,7 +2279,6 @@ Không còn lề trên và dưới trong trình phát"</string>
     <string name="revanced_disable_layout_updates_user_dialog_message">"Giao diện ứng dụng sẽ trở về như lúc mới cài đặt\n\nMột số bố cục phía máy chủ có thể không được hoàn tác\n\nCác thay đổi bao gồm:\n• Gợi ý video toàn màn hình có thể bị lỗi\n• Các thành phần trong menu tùy chọn của trình phát (hoặc các cài đặt liên quan) có thể không hoạt động\n• Phần âm nhạc trong mô tả video có thể không hoạt động\n• Không thể ẩn các mục trong menu tùy chọn của trình phát\n• Không có hiệu ứng số cuộn\n• Nút chuyển đổi tài khoản có thể không xuất hiện trong thẻ Thư viện"</string>
     <string name="revanced_dismiss_player_not_available_toast">"ID video không khả dụng. Vui lòng tự mở lại video"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Cài đặt này thêm một khoảng trễ trước khi giao diện trình phát được tải\n\nCó thể sử dụng để thử nghiệm gì đó trên MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Bật cài đặt này sẽ làm ẩn nút Cài đặt trong thẻ Bạn\n\nTrong trường hợp đó, bạn cần thao tác theo đường dẫn sau để vào Cài đặt:\nThẻ Bạn → Xem kênh → Trình đơn → Cài đặt"</string>
     <string name="revanced_external_downloader_empty_warning">"Không được để trống tên gói"</string>
     <string name="revanced_external_downloader_not_found_title">"Ứng dụng chưa được cài đặt"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> chưa được cài đặt. Vui lòng cài đặt"</string>

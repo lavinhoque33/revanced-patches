@@ -515,13 +515,11 @@ Limitations:
     <string name="enable_watch_next_processing_delay_summary_off">"Watch next processing delay is disabled"</string>
     <string name="enable_watch_next_processing_delay_summary_on">"Watch next processing delay is enabled"</string>
     <string name="enable_wide_search_bar">Enable wide search bar</string>
+    <string name="enable_wide_search_bar_glass">Glass wide search bar</string>
+    <string name="enable_wide_search_bar_glass_summary">Let the header color show through.</string>
     <string name="enable_wide_search_bar_in_you_tab">Enable wide search bar in You tab</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"Wide search bar is enabled in You tab
-
-To access settings, please use the following path:
-You tab → View channel → Menu → Settings"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"Wide search bar is disabled in You tab"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Wide search bar is enabled in You tab\n\nTo access settings, please use the following path:\nYou tab → View channel → Menu → Settings"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Wide search bar is enabled in You tab"</string>
     <string name="enable_wide_search_bar_summary">Wide search bar is enabled</string>
     <string name="enable_wide_search_bar_summary_off">"Wide search bar is disabled"</string>
     <string name="enable_wide_search_bar_summary_on">"Wide search bar is enabled"</string>
@@ -2552,7 +2550,6 @@ No margins on top and bottom of player"</string>
     <string name="revanced_disable_layout_updates_user_dialog_message">"App layout reverts to the layout it was using when it was first installed\n\nSome server-side layouts may not revert\n\nChanges include:\n• Components in player flyout menu (or related settings) may not work\n• Rolling numbers are not animated\n• The Library tab is used\n• The Music section of video description may not work\n• Account switch button may not appear on the Library tab. Use the \'Enable wide search bar in You tab\' setting"</string>
     <string name="revanced_dismiss_player_not_available_toast">"Video id is unavailable. Please manually reopen the video"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"This setting forces a delay before the player UI loads\n\nThis can be used when testing something on the MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Enabling this setting will disable the Settings button in You tab\n\nIn this case, you may need to use the following path to access the settings:\nYou tab → View channel → Menu → Settings"</string>
     <string name="revanced_external_downloader_empty_warning">"The package name cannot be empty"</string>
     <string name="revanced_external_downloader_not_found_title">"App not installed"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> is not installed. Please install it"</string>
@@ -3973,6 +3970,8 @@ Authorization is required to request translation with live voices for videos tha
     <string name="hide_feed_subtitle_age_summary">Hides recognized upload dates and relative times, such as “2 days ago”, below video titles.</string>
     <string name="home_feed_channel_names">Show channel names on Home</string>
     <string name="home_feed_channel_names_summary">Shows channel display names instead of @handles below video titles on Home when YouTube provides the name.</string>
+    <string name="classic_channel_header">Classic channel header</string>
+    <string name="classic_channel_header_summary">Smaller bold name, with counts below the handle</string>
     <string name="ryd_feed_like_count">Show feed thumbnail like count</string>
     <string name="ryd_feed_like_ratio">Show feed thumbnail like percentage</string>
     <string name="feed_card_layout_dynamic_colors_summary">Tints the background of the cards of the feed with a color sampled from the thumbnail of each video</string>

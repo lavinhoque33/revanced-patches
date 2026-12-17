@@ -450,12 +450,8 @@ Sınırlamalar:
     <string name="enable_watch_next_processing_delay_summary_on">"Sıradaki içerik işleme gecikmesi etkin"</string>
     <string name="enable_wide_search_bar">Geniş arama çubuğunu etkinleştir</string>
     <string name="enable_wide_search_bar_in_you_tab">\"Siz\" sekmesinde de etkinleştir</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"Siz sekmesinde geniş arama çubuğu etkin
-
-Ayarlara erişmek için lütfen şu yolu izleyin:
-Siz sekmesi → Kanalı görüntüle → Menü → Ayarlar"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"Siz sekmesinde geniş arama çubuğu devre dışı"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Siz sekmesinde geniş arama çubuğu etkin\n\nAyarlara erişmek için lütfen şu yolu izleyin:\nSiz sekmesi → Kanalı görüntüle → Menü → Ayarlar"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Siz sekmesinde geniş arama çubuğu etkin"</string>
     <string name="enable_wide_search_bar_summary">Geniş arama çubuğu etkin</string>
     <string name="enable_wide_search_bar_summary_off">"Geniş arama çubuğu devre dışı"</string>
     <string name="enable_wide_search_bar_summary_on">"Geniş arama çubuğu etkin"</string>
@@ -2191,7 +2187,6 @@ Oynatıcının üstünde ve altında boşluk yok"</string>
     <string name="revanced_disable_layout_updates_user_dialog_message">"Uygulama düzeni, ilk yüklendiğinde kullanılan düzene geri döner\n\nSunucu taraflı bazı düzenler eski hâline dönmeyebilir\n\nDeğişiklikler şunları içerir:\n• Tam ekran video önerileri bozulabilir\n• Oynatıcının açılır menüsündeki bileşenler (veya ilgili ayarlar) çalışmayabilir\n• Video açıklamasındaki müzik bölümü çalışmayabilir\n• Oynatıcının açılır menüsündeki öğeler gizlenemez\n• Kayan sayılar animasyonlu gösterilmez\n• Hesap değiştirme düğmesi Kitaplık sekmesinde görünmeyebilir"</string>
     <string name="revanced_dismiss_player_not_available_toast">"Video kimliği kullanılamıyor. Lütfen videoyu manuel olarak yeniden yükleyin"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"“Bu ayar, oynatıcı arayüzü yüklenmeden önce bir gecikme uygulanmasını zorlar\n\nBu, MainThread üzerinde bir şeyleri test ederken kullanılabilir.”"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Bu ayarın etkinleştirilmesi, Siz sekmesindeki Ayarlar butonunu kaldıracaktır\n\nBu durumda lütfen şu yolu kullanın:\nSiz sekmesi→ Kanalı görüntüle→ Menü→ Ayarlar"</string>
     <string name="revanced_external_downloader_empty_warning">"Paket adı boş bırakılamaz"</string>
     <string name="revanced_external_downloader_not_found_title">"Uygulama yüklü değil"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> yüklü değil. Lütfen yükleyin"</string>

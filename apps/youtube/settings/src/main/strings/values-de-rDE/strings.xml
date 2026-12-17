@@ -444,12 +444,8 @@ Limitations:
     <string name="enable_watch_next_processing_delay_summary_on">"Watch next processing delay is enabled"</string>
     <string name="enable_wide_search_bar">Aktiviere breite Suchleiste</string>
     <string name="enable_wide_search_bar_in_you_tab">Aktiviere breite Suchleiste in deinem Tab</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"Die breite Suchleiste ist in der Registerkarte Sie aktiviert
-
-Um auf die Einstellungen zuzugreifen, benutzen Sie bitte den folgenden Pfad:
-Registerkarte → Kanal → Einstellungen anzeigen"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"Die breite Suchleiste ist in deinem Tab deaktiviert"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Die breite Suchleiste ist in der Registerkarte Sie aktiviert\n\nUm auf die Einstellungen zuzugreifen, benutzen Sie bitte den folgenden Pfad:\nRegisterkarte → Kanal → Einstellungen anzeigen"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Die breite Suchleiste ist in der Registerkarte Sie aktiviert"</string>
     <string name="enable_wide_search_bar_summary">Breite Suchleiste ist aktiviert</string>
     <string name="enable_wide_search_bar_summary_off">"Breite Suchleiste ist deaktiviert"</string>
     <string name="enable_wide_search_bar_summary_on">"Breite Suchleiste ist aktiviert"</string>
@@ -2135,7 +2131,6 @@ Keine Ränder oben und unten des Spielers"</string>
     <string name="revanced_disable_layout_updates_user_dialog_message">"Das App-Layout wird auf das bei der Erstinstallation verwendete Layout zurückgesetzt\n\nEinige serverseitige Layouts werden möglicherweise nicht zurückgesetzt\n\nFolgende Änderungen werden vorgenommen:\n• Vollbild-Videovorschläge funktionieren eventuell nicht\n• Komponenten im Aufklappmenü des Players (oder in verwandten Einstellungen) funktionieren eventuell nicht\n• Der Abschnitt „Musik“ in der Videobeschreibung funktioniert möglicherweise nicht\n• Elemente im Aufklappmenü des Players können nicht ausgeblendet werden\n• Sich aktualisierende Zahlen werden nicht animiert\n• Die Schaltfläche zum Kontowechsel im Tab „Mediathek“ wird eventuell nicht angezeigt"</string>
     <string name="revanced_dismiss_player_not_available_toast">"Video-ID ist nicht verfügbar. Bitte lade das Video manuell neu"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"This setting forces a delay before the player UI loads\n\nThis can be used when testing something on the MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Wenn Sie diese Einstellung aktivieren, werden die Einstellungen im Tab \"Einstellungen\" deaktiviert\n\nIn diesem Fall Sie müssen den folgenden Pfad verwenden, um auf die Einstellungen zuzugreifen:\nRegisterkarte → Kanal → Menü → Einstellungen anzeigen"</string>
     <string name="revanced_external_downloader_empty_warning">"Paketname darf nicht leer sein"</string>
     <string name="revanced_external_downloader_not_found_title">"App nicht installiert"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> ist nicht installiert. Bitte installiere es"</string>

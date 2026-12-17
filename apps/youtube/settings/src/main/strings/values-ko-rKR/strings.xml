@@ -474,12 +474,8 @@ Shorts 플레이어 배경을 탭하는 경우에 UI를 숨길 수 있습니다"
     <string name="enable_watch_next_processing_delay_summary_on">"다음 시청 처리 지연을 활성화합니다"</string>
     <string name="enable_wide_search_bar">넓은 검색창 활성화하기</string>
     <string name="enable_wide_search_bar_in_you_tab">내 페이지에서 넓은 검색창 활성화하기</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"내 페이지에서 넓은 검색창을 활성화합니다
-
-설정 메뉴에 접근하려면, 다음 경로를 사용하새요:
-내 페이지 → 채널 보기 → 메뉴 더보기 (툴바) → 설정"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"내 페이지에서 넓은 검색창을 비활성화합니다"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"내 페이지에서 넓은 검색창을 활성화합니다\n\n설정 메뉴에 접근하려면, 다음 경로를 사용하새요:\n내 페이지 → 채널 보기 → 메뉴 더보기 (툴바) → 설정"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"내 페이지에서 넓은 검색창을 활성화합니다"</string>
     <string name="enable_wide_search_bar_summary">넓은 검색창을 활성화합니다</string>
     <string name="enable_wide_search_bar_summary_off">"넓은 검색창을 비활성화합니다"</string>
     <string name="enable_wide_search_bar_summary_on">"넓은 검색창을 활성화합니다"</string>
@@ -2314,7 +2310,6 @@ Gemini API Key를 발급받으려면 여기를 탭하세요"</string>
     <string name="revanced_disable_layout_updates_user_dialog_message">"앱 레이아웃이 처음 설치했을 때의 레이아웃으로 되돌아갑니다\n\n일부 서버 측 레이아웃은 원래대로 되돌아가지 않을 수 있습니다\n\n변경 사항:\n• 전체 화면 동영상 추천이 작동하지 않을 수 있습니다\n• 플레이어 메뉴 구성 요소(또는 관련 설정)가 작동하지 않을 수 있습니다\n• 동영상 설명에서 음악 섹션이 작동하지 않을 수 있습니다\n• 플레이어 메뉴 구성요소 항목을 숨길 수 없습니다\n• 롤링 넘버 애니메이션이 표시되지 않습니다\n• 보관함 탭에 계정 전환 버튼이 표시되지 않을 수 있습니다"</string>
     <string name="revanced_dismiss_player_not_available_toast">"동영상 ID를 사용할 수 없습니다. 동영상을 수동으로 다시 불러오세요"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"이 설정은 플레이어 UI를 불러오기 전에 지연을 강제합니다\n\nMainThread에서 무언가를 테스트할 경우에 사용할 수 있습니다"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"이 설정을 활성화하면 내 페이지의 설정 버튼이 비활성화됩니다\n\n이 경우에는 다음 경로를 사용하여 설정에 접근할 수 있습니다:\n내 페이지 → 채널 보기 → 메뉴 더보기 (툴바) → 설정"</string>
     <string name="revanced_external_downloader_empty_warning">"앱 패키지명은 비워 둘 수 없습니다"</string>
     <string name="revanced_external_downloader_not_found_title">"앱이 설치되지 않음"</string>
     <string name="revanced_external_downloader_not_installed_warning">\'<xliff:g id="arg1">%1$s</xliff:g>\'가 설치되어 있지 않습니다. 설치하세요</string>

@@ -472,12 +472,8 @@
     <string name="enable_watch_next_processing_delay_summary_on">"Задержка перед \"смотреть следующее\" включена"</string>
     <string name="enable_wide_search_bar">Широкая строка поиска</string>
     <string name="enable_wide_search_bar_in_you_tab">Широкая строка поиска во вкладке \"Вы\"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary">"Широкая панель поиска во вкладке «Вы» включена
-
-Настройки здесь:
-Вкладка «Вы» → Просмотр канала → Меню → Настройки"</string>
     <string name="enable_wide_search_bar_in_you_tab_summary_off">"Широкая панель поиска во вкладке «Вы» отключена"</string>
-    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Широкая панель поиска во вкладке «Вы» включена\n\nНастройки здесь:\nВкладка «Вы» → Просмотр канала → Меню → Настройки"</string>
+    <string name="enable_wide_search_bar_in_you_tab_summary_on">"Широкая панель поиска во вкладке \"Вы\" включена"</string>
     <string name="enable_wide_search_bar_summary">Широкая строка поиска включена</string>
     <string name="enable_wide_search_bar_summary_off">"Широкая строка поиска отключена"</string>
     <string name="enable_wide_search_bar_summary_on">"Широкая строка поиска включена"</string>
@@ -2293,7 +2289,6 @@
     <string name="revanced_disable_layout_updates_user_dialog_message">"Интерфейс приложения возвращается к тому, который использовался при первой установке\n\nНекоторые серверные интерфейсы могут не восстановиться\n\nИзменения включают:\n• Полноэкранные рекомендации видео могут работать некорректно\n• Компоненты в раскрывающемся меню проигрывателя (или связанных настроек) могут не работать\n• Раздел Музыки в описании видео может не работать\n• Элементы всплывающего меню проигрывателя нельзя скрыть\n• Движущиеся числа не анимированы\n• Кнопка переключения аккаунта может не появиться на вкладке Библиотека"</string>
     <string name="revanced_dismiss_player_not_available_toast">"Идентификатор видео недоступен. Пожалуйста, вручную обновите видео"</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Настройка принудительной задержки отображения пользовательского интерфейса\n\nЭто может быть нужно при тестировании на MainThread"</string>
-    <string name="revanced_enable_wide_search_bar_in_you_tab_user_dialog_message">"Включая эту функцию кнопка Настройки отключится во вкладке «Вы»\n\nНастройки здесь:\nВкладка «Вы» → Просмотр канала → Меню → Настройки"</string>
     <string name="revanced_external_downloader_empty_warning">"Имя пакета не может быть пустым"</string>
     <string name="revanced_external_downloader_not_found_title">"Приложение не установлено"</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> не установлен. Пожалуйста, установите его"</string>

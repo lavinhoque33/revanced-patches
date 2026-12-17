@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.extension.youtube.settings
 
@@ -23,6 +24,13 @@ object VideoPlaybackSpeedSettings : SettingsGroup(YouTubeSettingsStrings) {
     val defaultPlaybackSpeed by
         text(default = "-2.0", key = "revanced_default_playback_speed", takesEffect = TakesEffect.IMMEDIATELY)
     val defaultPlaybackSpeedDialog by action(key = "revanced_default_playback_speed_dialog", icon = PreferenceIcons.icon("revanced_overlay_button_speed_dialog"))
+    val keepPlaybackSpeedOnLiveStreams by
+        toggle(
+            default = false,
+            key = "revanced_keep_playback_speed_on_live_streams",
+            takesEffect = TakesEffect.IMMEDIATELY,
+            icon = PreferenceIcons.icon("revanced_overlay_button_speed_dialog"),
+        )
     val defaultPlaybackAudioPitch by
         text(default = "-2.0", key = "revanced_default_playback_audio_pitch", takesEffect = TakesEffect.IMMEDIATELY)
     val defaultPlaybackAudioPitchDialog by action(key = "revanced_default_playback_audio_pitch_dialog", icon = PreferenceIcons.icon("revanced_default_playback_audio_pitch"))

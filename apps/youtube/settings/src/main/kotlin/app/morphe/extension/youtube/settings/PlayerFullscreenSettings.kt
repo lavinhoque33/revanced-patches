@@ -1,3 +1,5 @@
+// Modified by lavin33, 2026-12-04.
+
 package app.morphe.extension.youtube.settings
 
 import app.reseam.patch.settings.Choice
@@ -21,6 +23,7 @@ object PlayerFullscreenSettings : SettingsGroup(YouTubeSettingsStrings) {
                 ),
             key = "morphe_open_videos_fullscreen",
             takesEffect = TakesEffect.IMMEDIATELY,
+            showValue = false,
         )
     val exitFullscreen by
         choice(

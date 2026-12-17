@@ -56,6 +56,17 @@
   The defaults keep the original appearance.
 * **YouTube – Custom branding:** Adds the app icons Classic, Fur, Retro TV and Watercolor, which use icons YouTube
   ships itself. A YouTube version without the chosen icon keeps the stock icon.
+* **YouTube – Keep playback speed on live streams:** A new switch in **RVX → Video → Playback speed** lets live
+  streams use your default speed and keep a speed you pick when the stream reloads, if the player and the stream
+  support it. Off by default, so live streams still start at 1x. A faster speed is set again after you go back in
+  the stream's time. It applies to live streams opened after you change it.
+* **YouTube – Open videos in fullscreen mode:** The choices now read **Off**, **Fullscreen in portrait** and
+  **Fullscreen in landscape**, and the setting explains that it opens every video in fullscreen right away, however
+  the device is held.
+* **YouTube – Overlay button order:** **Button order** in **RVX → Player buttons** lets you drag the buttons below
+  the player into the order you want. Buttons that are turned off keep their place for when you turn them on.
+* **YouTube – Legacy speed menu:** When YouTube cannot open its own old speed menu from a shortcut (overlay button,
+  timestamp or Shorts action), RVX shows a list of your speeds with the current one selected instead of an empty sheet.
 * **Reseam engine 1.6.0:** The bundle needs Reseam 1.6.0 or newer (Reseam Manager 1.10.0 and later). RVX settings
   keep their icons, previews, search, Sections layout and editors on it. Search results get Reseam's **Open** button,
   a search is still there after you open a result and go back, and single-value sliders use Reseam's step buttons.

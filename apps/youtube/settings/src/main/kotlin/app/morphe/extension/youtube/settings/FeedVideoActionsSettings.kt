@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.extension.youtube.settings
 
@@ -303,6 +304,12 @@ object FeedVideoActionsSettings : SettingsGroup(YouTubeSettingsStrings) {
             default = false,
             key = "revanced_overlay_buttons_wider_space",
             icon = PreferenceIcons.icon("revanced_overlay_buttons_wider_space"),
+        )
+    val overlayButtonsOrder by text(default = "", key = "revanced_overlay_buttons_order")
+    val overlayButtonsOrderDialog by
+        action(
+            key = "revanced_overlay_buttons_order_dialog",
+            icon = PreferenceIcons.icon("revanced_navigation_bar_order"),
         )
     val overlayButtonVideoQuality by
         toggle(

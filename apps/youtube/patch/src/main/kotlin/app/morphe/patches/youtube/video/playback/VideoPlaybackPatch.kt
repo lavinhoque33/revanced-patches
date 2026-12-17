@@ -9,6 +9,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.video.playback
@@ -70,6 +71,7 @@ import app.morphe.patches.youtube.video.information.hookVideoInformation
 import app.morphe.patches.youtube.video.information.onCreateHook
 import app.morphe.patches.youtube.video.information.speedSelectionInsertMethod
 import app.morphe.patches.youtube.video.information.videoInformationPatch
+import app.morphe.patches.youtube.video.information.videoTimeHook
 import app.morphe.patches.youtube.video.playbackstart.playbackStartDescriptorPatch
 import app.morphe.patches.youtube.video.playbackstart.playbackStartVideoIdReference
 import app.morphe.patches.youtube.video.quality.prioritizeVideoQualityPatch
@@ -214,6 +216,9 @@ val videoPlaybackPatch = patch(VIDEO_PLAYBACK.title) {
         hookBackgroundPlayVideoInformation(PlaybackSpeedPatch.newVideoStarted)
         hookVideoInformation(PlaybackSpeedPatch.newVideoStarted)
         hookPlayerResponseVideoId(PlaybackSpeedPatch.fetchRequest)
+
+        // The playback time that shows the player moves forward, to set a live stream speed it lost while loading.
+        videoTimeHook(PlaybackSpeedPatch.videoTimeChanged)
 
         val videoQualitySettingMethod = getVideoQualitySettingFingerprint(VideoQualitySettingEnumFingerprint.owner)
         val advancedMenuField = VideoQualitySettingEnumFingerprintMatch1.field("advancedMenu")

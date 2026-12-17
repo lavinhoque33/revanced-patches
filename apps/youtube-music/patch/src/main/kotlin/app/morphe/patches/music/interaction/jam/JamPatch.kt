@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.jam
 
@@ -15,6 +16,7 @@ import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUT
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
 import app.morphe.patches.music.utils.mainactivity.mainActivityResolvePatch
 import app.morphe.patches.music.utils.playservice.is_9_00_or_greater
+import app.morphe.patches.music.utils.playservice.is_9_50_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
 import app.morphe.patches.music.utils.queue.nativeQueue
 import app.morphe.patches.music.utils.queue.nativeQueueBridgePatch
@@ -34,6 +36,7 @@ import app.reseam.patch.dex.Opcode
 import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
+import app.reseam.patch.points
 import app.reseam.patch.resourceRef
 import app.reseam.patch.settings.onAction
 
@@ -45,6 +48,7 @@ private const val SETTINGS_KEYS_PREFIX = "morphe_music_jam_"
 private const val WATCH_WHILE_LAYOUT = "Lcom/google/android/apps/youtube/music/watchpage/ui/WatchWhileLayout;"
 private const val TYPED_ARRAY = "Landroid/content/res/TypedArray;"
 private const val PEEK_HEIGHT_ATTRIBUTE = 3L
+private const val PEEK_HEIGHT_ATTRIBUTE_950 = 2L
 
 private val rows = SettingsRows()
 private var installed = false
@@ -173,25 +177,36 @@ private fun PatchRuntime.addJamRows() {
     onAction(JamSettings.jamCompanionPackage) { JamUI.configureCompanion(activity) }
 }
 
+// 9.50 removed the attribute before bottomSheetPeekHeight, which is now styleable index 2.
+private fun peekHeightAttribute() = if (is_9_50_or_greater) PEEK_HEIGHT_ATTRIBUTE_950 else PEEK_HEIGHT_ATTRIBUTE
+
 private val peekHeightFingerprint = method("JamPeekHeightFingerprint") {
     name("<init>")
     params("Landroid/content/Context;", "Landroid/util/AttributeSet;")
-    literals(PEEK_HEIGHT_ATTRIBUTE)
     custom { owner == WATCH_WHILE_LAYOUT }
 }
 
-/** The player's bottom sheet reads its collapsed height once, which the Jam bar adds to. */
-private fun resolvePeekHeight(): PointTarget? {
-    val point = peekHeightFingerprint.point { literal(PEEK_HEIGHT_ATTRIBUTE) }
-        .next { invokeVirtual { owner(TYPED_ARRAY); name("getDimensionPixelSize") } }
-        .next { opcode(Opcode.MOVE_RESULT) }
-
-    return try {
-        point.index
-        point
-    } catch (error: Exception) {
-        null
+/**
+ * The player's bottom sheet reads its collapsed height once, which the Jam bar adds to: the dimension read right
+ * after the attribute's index.
+ */
+private fun resolvePeekHeight(): PointTarget? = try {
+    val attribute = peekHeightAttribute()
+    val read = if (is_9_50_or_greater) {
+        // Index 2 is common, so only the read right after it counts.
+        peekHeightFingerprint.points { literal(attribute) }.all.mapNotNull { index ->
+            runCatching {
+                index.next { invokeVirtual { owner(TYPED_ARRAY); name("getDimensionPixelSize") } }
+                    .takeIf { it.index == index.index + 1 }
+            }.getOrNull()
+        }.single()
+    } else {
+        peekHeightFingerprint.point { literal(attribute) }
+            .next { invokeVirtual { owner(TYPED_ARRAY); name("getDimensionPixelSize") } }
     }
+    read.next { opcode(Opcode.MOVE_RESULT) }.takeIf { it.index >= 0 }
+} catch (error: Exception) {
+    null
 }
 
 private fun installPeekHeight(point: PointTarget) {

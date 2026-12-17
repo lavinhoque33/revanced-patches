@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.jam
 
@@ -82,9 +83,11 @@ internal fun PatchRuntime.resolveJamQueue(queue: NativeQueueAbi): JamQueueAbi {
     val factoryTypes = queue.manager.fields.map { it.fieldType }.toSet()
     val creators = queue.item.implementations.flatMap { classOf(it).methods }.filter {
         it.name == "<init>" && it.parameterTypes.size == 3 && it.parameterTypes[0] == "J" &&
-            it.parameterTypes[1].startsWith("L") && it.parameterTypes[2] in factoryTypes
+            it.parameterTypes[1].startsWith("L") && it.parameterTypes[2].startsWith("L") &&
+            it.parameterTypes[2] in factoryTypes
     }
-    val createItem = creators.singleOrNull() ?: error("Missing or ambiguous queue item constructor")
+    val createItem = creators.singleOrNull() ?: error("Missing or ambiguous queue item constructor: " +
+        "${creators.map { it.ref() }} among ${queue.item.implementations} (manager ${queue.manager.descriptor})")
     val factory = queue.manager.fields.singleOrNull { it.fieldType == createItem.parameterTypes[2] }?.ref
         ?: error("Missing or ambiguous queue item factory")
     val selection = resolveSelection(queue)

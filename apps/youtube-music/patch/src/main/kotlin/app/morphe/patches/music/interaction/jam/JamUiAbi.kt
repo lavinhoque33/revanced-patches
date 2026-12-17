@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.jam
 
@@ -19,6 +20,9 @@ import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.dex.AccessFlags
+import app.reseam.patch.dex.literal
+import app.reseam.patch.dex.referencedRegisters
+import app.reseam.patch.dex.regB
 import app.reseam.patch.dex.DexClass
 import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.Opcode
@@ -127,7 +131,70 @@ internal data class AutoplayUiAbi(
     val headerStart: Int,
     /** Register holding the position the header is added at. */
     val headerIndexRegister: Int,
+    /** Stock assignments the header code reads but only the stock conditions before it make. */
+    val headerSetup: List<HeaderSetup>,
 )
+
+/** One copied stock assignment: `iget-object register, source, field`, or `const/4 register, literal`. */
+internal data class HeaderSetup(val register: Int, val source: Int?, val field: FieldRef?, val literal: Int?)
+
+/** Opcodes whose first register is only read; every other non-invoke opcode assigns its first register. */
+private val READS_FIRST = listOf(
+    "IPUT", "SPUT", "APUT", "IF_", "GOTO", "RETURN", "PACKED_SWITCH", "SPARSE_SWITCH", "THROW", "MONITOR",
+    "FILL_ARRAY", "NOP",
+)
+
+/** The registers [this] reads and writes; the reads happen before the write. */
+private fun Instruction.accesses(): Pair<List<Int>, List<Int>> {
+    val registers = referencedRegisters
+    val name = opcode?.name ?: return registers to emptyList()
+    if (opcode?.isInvoke == true || registers.isEmpty() || READS_FIRST.any(name::startsWith)) {
+        return registers to emptyList()
+    }
+    val first = registers.first()
+    // A cast and the two-address arithmetic read their first register before they replace it.
+    val readsFirst = name == "CHECK_CAST" || name.endsWith("_2ADDR")
+    return (if (readsFirst) registers else registers.drop(1)) to listOf(first)
+}
+
+/**
+ * The registers the autoplay header code reads before it assigns them, other than the header index and the
+ * parameters, as the stock assignments that set them. The stock conditions make these assignments, and the jump to
+ * the header skips them: YouTube Music 9.50 reads the radio owner and its optional state at the header. The header
+ * block runs straight to its add, so it is scanned in order. Only a field read from `this` (or from another such
+ * register) and a constant can be copied.
+ */
+private fun resolveHeaderSetup(method: Method, headerStart: Int, headerIndexRegister: Int): List<HeaderSetup> {
+    val code = method.instructions.toList()
+    val p0 = method.registersSize - method.insSize
+    val needed = linkedSetOf<Int>()
+    val written = mutableSetOf(headerIndexRegister)
+    for (instruction in code.drop(headerStart)) {
+        val (reads, writes) = instruction.accesses()
+        reads.filter { it < p0 && it !in written }.forEach(needed::add)
+        written += writes
+        if (instruction.opcode == Opcode.GOTO || instruction.opcode?.isReturn == true) break
+    }
+
+    val setup = linkedMapOf<Int, HeaderSetup>()
+    fun define(register: Int) {
+        if (register in setup || register >= p0) return
+        val index = (headerStart - 1 downTo 0).firstOrNull { register in code[it].accesses().second }
+            ?: error("Jam autoplay header register v$register has no stock assignment")
+        val assignment = code[index]
+        setup[register] = when (assignment.opcode) {
+            Opcode.IGET_OBJECT -> {
+                val source = checkNotNull(assignment.regB)
+                define(source)
+                HeaderSetup(register, source, assignment.fieldRef, null)
+            }
+            Opcode.CONST_4 -> HeaderSetup(register, null, null, checkNotNull(assignment.literal).toInt())
+            else -> error("Jam autoplay header register v$register is assigned by ${assignment.opcode}")
+        }
+    }
+    needed.forEach(::define)
+    return setup.values.toList()
+}
 
 private val playbackTimeBarFingerprint = method("JamPlaybackTimeBarFingerprint") {
     name("onInitializeAccessibilityNodeInfo")
@@ -622,5 +689,6 @@ private fun PatchRuntime.resolveAutoplayUi(queue: NativeQueueAbi): AutoplayUiAbi
 
     return AutoplayUiAbi(
         ownerType, refresh, limiter, setLimit, header, list[steps[2]].callSite(), headerStart, headerIndexRegister,
+        resolveHeaderSetup(refresh, headerStart, headerIndexRegister),
     )
 }

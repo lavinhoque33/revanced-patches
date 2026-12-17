@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.jam
 
@@ -305,7 +306,15 @@ private fun forceParticipantHeader(autoplay: AutoplayUiAbi) {
     val refresh = autoplay.refresh
     val code = refresh.instructions
     val position = autoplay.headerIndexRegister
-    val zeroUnits = buildInstructions { constInt(position, 0) }.single().musicCodeUnits()
+    val prepare = buildInstructions {
+        constInt(position, 0)
+        autoplay.headerSetup.forEach { setup ->
+            val field = setup.field
+            if (field != null) iget(setup.register, checkNotNull(setup.source), field)
+            else constInt(setup.register, checkNotNull(setup.literal))
+        }
+    }
+    val zeroUnits = prepare.sumOf { it.musicCodeUnits() }
     val toHeader = (0 until autoplay.headerStart).sumOf { code[it].musicCodeUnits() }
     val skipUnits = 4 + zeroUnits
     // Both jumps are 16-bit, and the second one lands on the stock instruction after this block.
@@ -316,7 +325,7 @@ private fun forceParticipantHeader(autoplay: AutoplayUiAbi) {
         invoke(Opcode.INVOKE_STATIC, JamMirror.active.ref, emptyList())
         moveResult(0, "Z")
         ifEqz(0, skipUnits)
-        constInt(position, 0)
+        prepare.forEach(::add)
         ifEqz(position, jumpUnits)
     })
 }

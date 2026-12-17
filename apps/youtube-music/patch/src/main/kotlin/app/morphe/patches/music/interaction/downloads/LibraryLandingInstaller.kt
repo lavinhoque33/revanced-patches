@@ -460,9 +460,12 @@ private fun PatchRuntime.prepareLibraryTabRestore(
     return {
         create.before { LibraryRestore.activityCreated(thisObject) }
         destroy.before { LibraryRestore.activityDestroyed(thisObject) }
+        // 9.50 reuses the fallback's register before the cast, so the fallback is kept in a local of its own.
+        val fallback = consumer.reserveLocal("rvxLibraryStartFallback", DOWNLOAD_OBJECT)
+        savedRead.before { local(fallback).assign(capture("startFallback")) }
         savedCast.after {
             val saved = capture("savedStartCommand")
-            saved.assign(LibraryRestore.restoreLibraryStart(saved, capture("startFallback")).cast(commandType))
+            saved.assign(LibraryRestore.restoreLibraryStart(saved, local(fallback)).cast(commandType))
         }
         navigator.classDef.addInterface("${DOWNLOADS_PACKAGE}LibraryRestore\$Navigator;")
         navigator.addMethod("rvxOpenLibrary", "($DOWNLOAD_STRING$DOWNLOAD_OBJECT)V") {

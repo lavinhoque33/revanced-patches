@@ -220,6 +220,12 @@ public final class MinimalMiniplayerPatch {
     private static final int PAUSE_DESCRIPTION = ResourceUtils.
             getStringIdentifier("accessibility_pause");
 
+    /**
+     * The labels of the bar's play/pause button, which follow its icon as YouTube's own button does.
+     */
+    private static final String PLAY_LABEL = ResourceUtils.getString("accessibility_play");
+    private static final String PAUSE_LABEL = ResourceUtils.getString("accessibility_pause");
+
     private static final long MORPH_MILLIS = 220;
 
     /**
@@ -2302,6 +2308,9 @@ public final class MinimalMiniplayerPatch {
 
         // A restored session that was not played waits for play, whatever the app reports for its player.
         final boolean showPause = playing && !PlaybackSessionPatch.isRestoredAwaitingPlayback();
+
+        // Screen readers announce the action the button takes, like the icon shows.
+        playPause.setContentDescription(showPause ? PAUSE_LABEL : PLAY_LABEL);
 
         // Only the native play/pause icons share the paths used by the native morph.
         Drawable styled = PlayerIcons.styledDrawable(showPause ? PlayPauseIcons.PAUSE : PlayPauseIcons.PLAY);

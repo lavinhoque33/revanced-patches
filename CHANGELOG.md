@@ -181,6 +181,8 @@
   empty. The title and channel stay those of the video that plays after a Short is closed, also when
   YouTube loads another video in advance, and the title of the next video is shown with **Restore original
   titles** on.
+  Screen readers now announce the bar's **Play/Pause** button as "Pause video" while it plays, instead of
+  always "Play video".
 * **YouTube and YouTube Music – Network:** Requests no longer stall on networks that advertise IPv6 but drop it.
   A cancelled request is never sent.
 * **YouTube – Background playback:** Playback keeps going on Android 17 when you leave the app.

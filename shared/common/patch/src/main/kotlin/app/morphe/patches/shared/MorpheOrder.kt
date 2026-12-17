@@ -30,6 +30,7 @@ import app.morphe.extension.shared.patches.bindings.EnableDebuggingPatch
 import app.morphe.extension.shared.patches.bindings.GmsCoreSupport
 import app.morphe.extension.shared.patches.bindings.PatchesUpdateNoticePatch
 import app.morphe.extension.youtube.ambientlight.bindings.AmbientLightController
+import app.morphe.extension.youtube.holdgesture.bindings.HoldGestureController
 import app.morphe.extension.youtube.ambientlight.bindings.PageAmbientColors
 import app.morphe.extension.youtube.patches.bindings.AppRefreshRatePatch
 import app.morphe.extension.youtube.patches.player.session.bindings.PlaybackSessionPatch
@@ -128,6 +129,7 @@ private val placedOrder = listOf(
     PlaylistTrackTapPatch.overrideCommand,
     SponsorBlockViewController.initialize,
     AmbientLightController.initialize,
+    HoldGestureController.initialize,
     CommentsFilter.hideInComments,
     CaptionMenu.onDialog,
     DownloadActionsPatch.setQueueBottomSheetFlyout,

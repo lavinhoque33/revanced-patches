@@ -37,6 +37,7 @@ import app.morphe.extension.youtube.settings.GeneralOverrideButtonsSettings
 import app.morphe.extension.youtube.settings.GeneralSettings
 import app.morphe.extension.youtube.settings.GeneralSnackBarSettings
 import app.morphe.extension.youtube.settings.GeneralToolbarSettings
+import app.morphe.extension.youtube.settings.HoldGestureSettings
 import app.morphe.extension.youtube.settings.LiveChatTranslationSettings
 import app.morphe.extension.youtube.settings.MiscellaneousExperimentalFlagsSettings
 import app.morphe.extension.youtube.settings.MiscellaneousSettings
@@ -120,6 +121,11 @@ object YouTubeSettingsPages {
     val shorts = SettingsPage("revanced_preference_screen_shorts", YouTubeSettingsStrings.pageRevancedChangeStartPageEntryShorts, order = 6, icon = PreferenceIcons.icon("revanced_preference_screen_shorts"))
     val shortsPlayer = SettingsPage("revanced_preference_screen_shorts_player", YouTubeSettingsStrings.pageRevancedPreferenceScreenShortsPlayerTitle, parent = shorts, order = 1, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenShortsPlayerSummary, icon = PreferenceIcons.icon("revanced_preference_screen_shorts"))
     val swipeControls = SettingsPage("revanced_preference_screen_swipe_controls", YouTubeSettingsStrings.pageRevancedPreferenceScreenSwipeControlsTitle, order = 7, icon = PreferenceIcons.icon("revanced_preference_screen_swipe_controls"))
+    val holdGestureScreen = SettingsPage(
+        "morphe_hold_gesture_screen", YouTubeSettingsStrings.pageMorpheHoldGestureScreenTitle,
+        parent = swipeControls, order = 1, summary = YouTubeSettingsStrings.pageMorpheHoldGestureScreenSummary,
+        icon = PreferenceIcons.icon("revanced_overlay_button_speed_dialog"),
+    )
     val video = SettingsPage("revanced_preference_screen_video", YouTubeSettingsStrings.pageRevancedPreferenceScreenVideoTitle, order = 8, icon = PreferenceIcons.icon("revanced_preference_screen_video"))
     val ryd = SettingsPage("revanced_preference_screen_ryd", YouTubeSettingsStrings.pageRevancedPreferenceScreenRydTitle, order = 9, icon = PreferenceIcons.icon("revanced_preference_screen_ryd"))
     val returnYoutubeUsername = SettingsPage("revanced_preference_screen_return_youtube_username", YouTubeSettingsStrings.pageRevancedPreferenceScreenReturnYoutubeUsernameTitle, order = 10, icon = PreferenceIcons.icon("revanced_preference_screen_return_youtube_username"))
@@ -700,6 +706,20 @@ object YouTubeSettingsLayout {
     val DISABLE_HAPTIC_FEEDBACK: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.hapticFeedback, YouTubeSettingsStrings.sectionRevancedPreferenceScreenHapticFeedbackTitle, PlayerHapticFeedbackSettings.disableHapticFeedbackChapters, PlayerHapticFeedbackSettings.disableHapticFeedbackPreciseSeeking, PlayerHapticFeedbackSettings.disableHapticFeedbackTapAndHold, PlayerHapticFeedbackSettings.disableHapticFeedbackSeekUndo, PlayerHapticFeedbackSettings.disableHapticFeedbackZoom),
     )
+    val HOLD_GESTURE: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.holdGestureScreen, YouTubeSettingsStrings.sectionMorpheHoldGestureScreenTitle,
+            HoldGestureSettings.holdGesture, HoldGestureSettings.holdGestureHapticFeedback,
+            HoldGestureSettings.holdGestureSpeedSwipe, HoldGestureSettings.holdGestureSpeedStep,
+            HoldGestureSettings.holdGestureSpeedSensitivity, HoldGestureSettings.holdGestureSpeedMin,
+            HoldGestureSettings.holdGestureSpeedMax, HoldGestureSettings.holdGestureLock,
+            HoldGestureSettings.holdGestureLockBadgeAlways, HoldGestureSettings.holdGestureUnlockOnVideoChange,
+            HoldGestureSettings.holdGestureLauncher, HoldGestureSettings.holdGestureLauncherSlotCount,
+            HoldGestureSettings.holdGestureLauncherSlot1, HoldGestureSettings.holdGestureLauncherSlot2,
+            HoldGestureSettings.holdGestureLauncherSlot3, HoldGestureSettings.holdGestureLauncherSlot4,
+            HoldGestureSettings.holdGestureLauncherSlot5,
+        ),
+    )
     val TRANSLATE_LIVE_CHAT: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.liveChatTranslateScreen, YouTubeSettingsStrings.sectionMorpheLiveChatTranslateScreenTitle, LiveChatTranslationSettings.liveChatTranslate, LiveChatTranslationSettings.liveChatTranslateLanguage, LiveChatTranslationSettings.liveChatTranslateExclude, LiveChatTranslationSettings.liveChatTranslateProvider, LiveChatTranslationSettings.liveChatTranslateDeeplApiKey, LiveChatTranslationSettings.liveChatTranslateCopyButton, LiveChatTranslationSettings.liveChatTranslateStyle, LiveChatTranslationSettings.liveChatTranslateBold, LiveChatTranslationSettings.liveChatTranslateUseColor, LiveChatTranslationSettings.liveChatTranslateColor, LiveChatTranslationSettings.liveChatTranslateMaxLength),
     )
@@ -1133,6 +1153,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: KEEP_LANDSCAPE_MODE" to KEEP_LANDSCAPE_MODE,
         "SETTINGS: DISABLE_HAPTIC_FEEDBACK" to DISABLE_HAPTIC_FEEDBACK,
         "SETTINGS: TRANSLATE_LIVE_CHAT" to TRANSLATE_LIVE_CHAT,
+        "SETTINGS: HOLD_GESTURE" to HOLD_GESTURE,
         "SETTINGS: MINIPLAYER_TYPE_19_14" to MINIPLAYER_TYPE_19_14,
         "SETTINGS: MINIPLAYER_TYPE_19_16" to MINIPLAYER_TYPE_19_16,
         "SETTINGS: MINIPLAYER_TYPE_19_43" to MINIPLAYER_TYPE_19_43,

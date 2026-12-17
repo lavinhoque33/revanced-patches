@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-03.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.patches.youtube.utils.patch
 
@@ -56,6 +57,7 @@ internal enum class PatchList(
     HIDE_PLAYER_BUTTONS(YouTubePatchStrings.hidePlayerButtons, YouTubePatchStrings.hidePlayerButtonsDescription),
     HIDE_PLAYER_FLYOUT_MENU(YouTubePatchStrings.hidePlayerFlyoutMenu, YouTubePatchStrings.hidePlayerFlyoutMenuDescription),
     HIDE_SHORTCUTS(YouTubePatchStrings.hideShortcuts, YouTubePatchStrings.hideShortcutsDescription),
+    HOLD_GESTURE(YouTubePatchStrings.holdGesture, YouTubePatchStrings.holdGestureDescription),
     HOOK_DOWNLOAD_ACTIONS(YouTubePatchStrings.hookDownloadActions, YouTubePatchStrings.hookDownloadActionsDescription),
     MINIPLAYER(YouTubePatchStrings.miniplayer, YouTubePatchStrings.miniplayerDescription),
     NAVIGATION_BAR_COMPONENTS(YouTubePatchStrings.navigationBarComponents, YouTubePatchStrings.navigationBarComponentsDescription),

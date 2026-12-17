@@ -48,6 +48,19 @@
   channel name with the subscriber and video counts below the handle. Requires YouTube 21.49 or newer.
 * **YouTube – Force system font:** On YouTube 21.45 and newer, headings keep their bold weight with the system font,
   and formatted text shows the system font right away instead of switching after YouTube's font loads.
+* **YouTube – Hold gesture:** Turn on **Enable hold gesture** in **RVX → Swipe controls → Hold gesture** to take
+  over YouTube's tap and hold (2x). While you keep holding, drag left or right to change the playback speed, and
+  drag down to lock it, with a lock badge you tap to unlock. Letting go without locking brings back the speed you
+  had before. The speed steps, drag sensitivity, slowest and fastest speed, haptic feedback, and unlocking when the
+  video changes are adjustable. It works only on the regular player, not on Shorts, the miniplayer, ads, or while
+  a menu or panel is open, and it is not available while **Disable speed overlay** or **Press to swipe** is on.
+* **YouTube – Hold gesture launcher:** Drag up while holding to open a launcher. Actions fan out around your
+  finger. Lift the finger on one to run it, or lift it anywhere else to cancel. Choose 3 to 5 actions in
+  **RVX → Swipe controls → Hold gesture**: **Lock screen** (all touches are blocked until you tap the unlock
+  button), **Always repeat** (the same state as the always repeat button of the player controls), **Save frame**
+  (saves the picture of the video without the controls to Pictures/YouTube, or to the app's Pictures folder
+  before Android 10), **Save to Watch later** and **Copy link at current time**. **Always repeat** runs only when
+  the Overlay buttons patch is used.
 * **YouTube – Shorts ambient mode:** When enabled, the glow now reaches the visible status and navigation bars,
   including behind the system gesture handle and around the **Glass** navigation capsule. The video and bar icons
   stay unobscured.
@@ -257,6 +270,8 @@
 
 ### Bug Fixes
 
+* **YouTube – Shorts swipe controls:** The **Horizontal overlay (minimal - top)** bar of a Shorts swipe now sits
+  below the status bar and the camera cutout instead of under them.
 * **YouTube – Feed video actions:** The Watch later button no longer appears on posts with multiple images.
 * **YouTube – Feed card layout:** On music videos and Mix cards with a two-line title, the darker band behind the
   channel row no longer overlaps the last line of the title. The band now takes the color of the card with a dark

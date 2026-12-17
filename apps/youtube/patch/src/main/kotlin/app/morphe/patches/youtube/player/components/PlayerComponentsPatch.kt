@@ -62,6 +62,7 @@ import app.morphe.patches.youtube.utils.youtubeControlsOverlayFingerprint
 import app.morphe.patches.youtube.video.information.hookVideoInformation
 import app.morphe.patches.youtube.video.information.videoInformationPatch
 import app.reseam.patch.MethodTarget
+import app.reseam.patch.RunList
 import app.reseam.patch.PointTarget
 import app.reseam.patch.after
 import app.reseam.patch.before
@@ -84,10 +85,50 @@ private val rows = SettingsRows()
 /** The register a `cmpl-float` compares its first operand with. */
 private val Instruction.comparedRegister get() = (this as Instruction.Reg3).field0.regC.toInt()
 
+/** The method of slide to seek that the motion event of the player calls first. */
+private fun slideToSeekBooleanMethod(): MethodTarget = slideToSeekMotionEventFingerprintMatch0.next { }.callee()
+
+private val tapAndHoldRunnableClasses = RunList<String>()
+
+/**
+ * Finds the runnable of the long press before any patch changes slide to seek, whose fingerprint
+ * no longer matches after the speed overlay patch hooked it.
+ */
+internal val tapAndHoldRunnablePatch = patch {
+    // The fingerprint of slide to seek needs the resource of the horizontal touch offset.
+    dependsOn(sharedResourceIdPatch)
+
+    execute {
+        runCatching {
+            val slideToSeekConstructor = klass(slideToSeekBooleanMethod().owner).methods("slide to seek constructor") {
+                name("<init>")
+                firstInAppOrder()
+            }.all.first()
+            checkNotNull(slideToSeekConstructor.points { opcode(Opcode.NEW_INSTANCE) }.all.last().instruction.typeRef)
+        }
+            .onSuccess(tapAndHoldRunnableClasses::add)
+            .onFailure { log.warn("The tap and hold of the player was not found: ${it.message}") }
+    }
+}
+
+/**
+ * The runnable of the long press on the player, which plays at the tap and hold speed (2x) while the press lasts.
+ * It is the last class that the constructor of the slide to seek class creates.
+ * Needs [tapAndHoldRunnablePatch].
+ */
+internal fun tapAndHoldRunnable(): MethodTarget {
+    val runnableClass = checkNotNull(tapAndHoldRunnableClasses.values.lastOrNull()) {
+        "The tap and hold of the player was not found"
+    }
+
+    return klass(runnableClass).method("run")
+}
+
 internal val speedOverlayPatch = patch {
     dependsOn(
         sharedExtensionPatch,
         sharedResourceIdPatch,
+        tapAndHoldRunnablePatch,
         textComponentPatch,
         versionCheckPatch,
     )
@@ -129,7 +170,7 @@ internal val speedOverlayPatch = patch {
             gesture.previous { opcode(Opcode.IGET_OBJECT) }.hookSpeedOverlay(gesture)
         }
 
-        val slideToSeekBooleanMethod = slideToSeekMotionEventFingerprintMatch0.next { }.callee()
+        val slideToSeekBooleanMethod = slideToSeekBooleanMethod()
         // Skips reading the field and the call after it unless the speed overlay is disabled.
         slideToSeekMotionEventFingerprintMatch5.previous { opcode(Opcode.IGET_OBJECT) }
             .hookSpeedOverlay(slideToSeekMotionEventFingerprintMatch5.next { })
@@ -137,16 +178,7 @@ internal val speedOverlayPatch = patch {
         slideToSeekBooleanMethod.point { opcode(Opcode.IGET_OBJECT) }
             .hookSpeedOverlay(slideToSeekBooleanMethod.points { opcode(Opcode.INVOKE_VIRTUAL) }.all.last())
 
-        val slideToSeekConstructor = klass(slideToSeekBooleanMethod.owner).methods("slide to seek constructor") {
-            name("<init>")
-            firstInAppOrder()
-        }.all.first()
-        val slideToSeekSyntheticClass = checkNotNull(
-            slideToSeekConstructor.points { opcode(Opcode.NEW_INSTANCE) }.all.last().instruction.typeRef
-        )
-        val slideToSeekSyntheticMethod = klass(slideToSeekSyntheticClass).method("run")
-
-        slideToSeekSyntheticMethod.apply {
+        tapAndHoldRunnable().apply {
             val speedValue = point { literal(2.0f.toRawBits().toLong()) }
             val speedOverlayReturn = speedValue.next { opcode(Opcode.RETURN_VOID) }
             val skipTo = if (is_21_07_or_greater) speedOverlayReturn else speedOverlayReturn.next { }

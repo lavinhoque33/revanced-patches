@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.patches.youtube.utils.settings
 
@@ -9,6 +10,7 @@ import app.morphe.extension.shared.settings.preference.bindings.MwebSignInDialog
 import app.morphe.extension.shared.settings.preference.bindings.OAuth2SignInDialog
 import app.morphe.extension.shared.settings.preference.bindings.PatchInformation
 import app.morphe.extension.youtube.settings.preference.bindings.ConfirmChanges
+import app.morphe.extension.youtube.settings.preference.bindings.HoldGestureDialogs
 import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeDislikePatch
 import app.morphe.extension.youtube.returnyoutubedislike.bindings.ReturnYouTubeDislike
 import app.morphe.extension.youtube.settings.AisListSettings
@@ -36,6 +38,7 @@ import app.morphe.extension.youtube.settings.PlayerSettings
 import app.morphe.extension.youtube.settings.ReturnYouTubeDislikeSettings
 import app.morphe.extension.youtube.settings.SbSettings
 import app.morphe.extension.youtube.settings.ShortsExperimentalFlagsSettings
+import app.morphe.extension.youtube.settings.HoldGestureSettings
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
 import app.morphe.extension.youtube.settings.VideoCodecSettings
 import app.morphe.extension.youtube.settings.VideoEffectsSettings
@@ -117,6 +120,9 @@ internal fun reactLikeRvxRows() {
     onChange(GeneralSettings.spoofAppVersion) { ConfirmChanges.spoofAppVersion(activity, previous) }
     onChange(BaseAppSettings.spoofStreamingData) { ConfirmChanges.spoofStreamingData(activity, previous) }
     onChange(BaseAppSettings.spoofStreamingDataUseJs) { ConfirmChanges.spoofStreamingDataUseJs(activity, previous) }
+    onChange(HoldGestureSettings.holdGesture) { HoldGestureDialogs.holdGestureChanged(activity, previous) }
+    onSummary(HoldGestureSettings.holdGesture) { returnValue(HoldGestureDialogs.holdGestureSummary()) }
+    onChange(SwipeControlsSettings.swipePressToEngage) { HoldGestureDialogs.pressToSwipeChanged(activity, previous) }
     onChange(GeneralNavigationBarSettings.switchCreateWithNotificationsButton) { ConfirmChanges.switchCreateWithNotificationsButton(activity, previous) }
     onAction(CaptionsSettings.preferredCaptionLanguageDialog) { CaptionLanguageDialog.show(activity, bool(true)) }
     onAction(CoreSettings.secondaryCaptionLanguageDialog) { CaptionLanguageDialog.show(activity, bool(false)) }

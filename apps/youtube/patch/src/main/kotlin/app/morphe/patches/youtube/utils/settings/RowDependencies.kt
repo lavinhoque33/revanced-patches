@@ -46,6 +46,7 @@ import app.morphe.extension.youtube.settings.ShortsExperimentalFlagsSettings
 import app.morphe.extension.youtube.settings.ShortsPlayerComponentsAnimationFeedbackSettings
 import app.morphe.extension.youtube.settings.ShortsPlayerComponentsCustomActionsSettings
 import app.morphe.extension.youtube.settings.ShortsSettings
+import app.morphe.extension.youtube.settings.HoldGestureSettings
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
 import app.morphe.extension.youtube.settings.VideoCodecSettings
 import app.morphe.extension.youtube.settings.VideoPlaybackSpeedSettings
@@ -53,6 +54,7 @@ import app.morphe.extension.youtube.settings.VideoQualitySettings
 import app.morphe.extension.youtube.settings.VoiceOverTranslationGoogleSettings
 import app.morphe.extension.youtube.settings.VoiceOverTranslationYandexSettings
 import app.morphe.extension.youtube.settings.bindings.RowAvailability
+import app.morphe.extension.youtube.holdgesture.bindings.HoldGestureController
 import app.reseam.patch.settings.enabledWhile
 import app.reseam.patch.settings.onEnabled
 import app.reseam.patch.settings.valueOf
@@ -827,6 +829,7 @@ internal fun enableRowsLikeRvx() {
     onEnabled(SwipeControlsSettings.swipePressToEngage) {
         returnValue(RowAvailability.isEnabled(string("revanced_swipe_press_to_engage")))
     }
+    enableHoldGestureRows()
     onEnabled(SwipeControlsSettings.swipeSaveAndRestoreBrightness) {
         returnValue(RowAvailability.isEnabled(string("revanced_swipe_save_and_restore_brightness")))
     }
@@ -871,5 +874,32 @@ internal fun enableRowsLikeRvx() {
     }
     onEnabled(ShortsPlayerComponentsAnimationFeedbackSettings.shortsPlayPauseButtonBackgroundOpacity) {
         returnValue(RowAvailability.isEnabled(string("revanced_shorts_play_pause_button_background_opacity")))
+    }
+}
+
+/** The rows of the hold gesture, which Disable speed overlay turns off, and its launcher with its slots. */
+private fun enableHoldGestureRows() {
+    onEnabled(HoldGestureSettings.holdGesture) { returnValue(HoldGestureController.isAvailable()) }
+    listOf(
+        HoldGestureSettings.holdGestureHapticFeedback,
+        HoldGestureSettings.holdGestureSpeedSwipe,
+        HoldGestureSettings.holdGestureSpeedStep,
+        HoldGestureSettings.holdGestureSpeedSensitivity,
+        HoldGestureSettings.holdGestureSpeedMin,
+        HoldGestureSettings.holdGestureSpeedMax,
+        HoldGestureSettings.holdGestureLock,
+        HoldGestureSettings.holdGestureLockBadgeAlways,
+        HoldGestureSettings.holdGestureUnlockOnVideoChange,
+        HoldGestureSettings.holdGestureLauncher,
+    ).forEach { row -> onEnabled(row) { returnValue(HoldGestureController.isOn()) } }
+    onEnabled(HoldGestureSettings.holdGestureLauncherSlotCount) { returnValue(HoldGestureController.isLauncherOn()) }
+    listOf(
+        HoldGestureSettings.holdGestureLauncherSlot1,
+        HoldGestureSettings.holdGestureLauncherSlot2,
+        HoldGestureSettings.holdGestureLauncherSlot3,
+        HoldGestureSettings.holdGestureLauncherSlot4,
+        HoldGestureSettings.holdGestureLauncherSlot5,
+    ).forEachIndexed { index, slot ->
+        onEnabled(slot) { returnValue(HoldGestureController.isLauncherSlotOn(int(index + 1))) }
     }
 }

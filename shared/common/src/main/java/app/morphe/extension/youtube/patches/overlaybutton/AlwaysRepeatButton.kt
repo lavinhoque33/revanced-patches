@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.extension.youtube.patches.overlaybutton
 
@@ -113,6 +114,26 @@ object AlwaysRepeatButton {
             return
         }
         alwaysRepeat.value = !alwaysRepeat.value
+    }
+
+    /**
+     * Switches always repeat from outside of the button, such as from the launcher of the hold gesture,
+     * and shows the new state on the button. A repeat that pauses after repeating is switched off,
+     * since the button asks for a tap and hold to change that.
+     */
+    @JvmStatic
+    fun toggleRepeatFromLauncher() {
+        if (alwaysRepeatPause.value) {
+            alwaysRepeatPause.value = false
+            alwaysRepeat.value = false
+        } else {
+            alwaysRepeat.value = !alwaysRepeat.value
+        }
+        showToastShort(
+            if (alwaysRepeat.value) YouTubeSettingsStrings.morpheHoldGestureLauncherLoopToastOn
+            else YouTubeSettingsStrings.morpheHoldGestureLauncherLoopToastOff
+        )
+        instance?.imageView()?.let(::updateRepeatState)
     }
 
     @JvmStatic

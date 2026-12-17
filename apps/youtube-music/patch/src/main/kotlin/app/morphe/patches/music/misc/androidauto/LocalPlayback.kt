@@ -2,6 +2,7 @@
  * Copyright 2026 Morphe and lavinhoque33.
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.misc.androidauto
 
@@ -20,6 +21,7 @@ import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.points
+import app.reseam.patch.reserveLocal
 import app.reseam.patch.resourceRef
 import app.reseam.patch.types.MethodRef
 
@@ -37,11 +39,12 @@ internal fun PatchRuntime.prepareLocalPlayback(requestType: String, encoder: Met
         params(STRING, BUNDLE)
         strings("MSC: onPlayFromMediaId(). appPkg: '%s' mediaId: '%s'")
     }
-    val signedOut = method("Android Auto signed-out browse gate") {
+    val signedOutBrowse = method("Android Auto signed-out browse gate") {
         returns("V")
         params(requestType)
         strings("MBS: onLoadChildren() called for recent playback (presumably from system.ui)")
-    }.points {
+    }
+    val signedOut = signedOutBrowse.points {
         invokeInterface { params(); returns("Z") }
         then { opcode(Opcode.MOVE_RESULT) }
         then { opcode(Opcode.IF_NEZ) }
@@ -74,7 +77,10 @@ internal fun PatchRuntime.prepareLocalPlayback(requestType: String, encoder: Met
             whenNull(mediaId) { returnVoid() }
             param(0).assign(mediaId)
         }
-        signedOut.after { whenTrue(Auto.handleSignedOutBrowse(param(0))) { returnVoid() } }
+        // 9.50 reuses the request's parameter register before the gate, so the request is kept from the start.
+        val request = signedOutBrowse.reserveLocal("rvxAutoBrowseRequest", requestType)
+        signedOutBrowse.before { local(request).assign(param(0)) }
+        signedOut.after { whenTrue(Auto.handleSignedOutBrowse(local(request))) { returnVoid() } }
         deviceArtwork?.before { whenNull(param(0)) { returnNull() } }
         Auto.downloadedPlaylistsSupported.target.alwaysReturn(true)
         if (stockBuilder != null) {

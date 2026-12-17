@@ -232,7 +232,8 @@ public class GoogleVoiceOverTranslationPatch {
         });
     }
 
-    private static volatile boolean sessionEnabled = VoiceOverTranslationGoogleSettings.googleVotSessionEnabled.getValue();
+    private static volatile boolean sessionEnabled =
+            VoiceOverTranslationGoogleSettings.googleVotSessionEnabled.getValue();
     // Cached result of isTranslationActive() for safe off-main-thread reads.
     // Updated on the main thread whenever any of its constituent state changes.
     private static volatile boolean translationActiveCache;
@@ -299,7 +300,8 @@ public class GoogleVoiceOverTranslationPatch {
         if (videoId.equals(currentVideoId)) return;
         videoPositionHint = videoId.equals(clockVideoId) ? Math.max(0, lastVideoTimeMs) : 0;
         transcriptGeneration++;
-        sessionEnabled = VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getValue() && TranslationPlaybackController.usesGoogle();
+        sessionEnabled = VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getValue()
+                && TranslationPlaybackController.usesGoogle();
         VoiceOverTranslationGoogleSettings.googleVotSessionEnabled.setValue(sessionEnabled);
 
         Logger.printDebug(() -> "preloadTranslations newVideoLoaded");
@@ -366,7 +368,8 @@ public class GoogleVoiceOverTranslationPatch {
         float videoSpeed = VideoInformation.getPlaybackSpeed();
         long threshold = (long) (SEEK_JUMP_THRESHOLD_MS * Math.max(1.0f, videoSpeed));
         boolean nativeSeek = playbackPolicy.confirmNativeSeek(previous, timeMs, sampleInterval, now, videoSpeed);
-        if (nativeSeek || (!playbackPolicy.awaitingSeek() && previous >= 0 && Math.abs(timeMs - previous) > threshold)) {
+        if (nativeSeek || (!playbackPolicy.awaitingSeek() && previous >= 0
+                && Math.abs(timeMs - previous) > threshold)) {
             invalidateForSeek();
         }
         if (playbackPolicy.onClockSample()) TranscriptTranslator.onSeek(timeMs);
@@ -380,7 +383,8 @@ public class GoogleVoiceOverTranslationPatch {
 
     private static void refreshPlayback(long timeMs) {
         Utils.verifyOnMainThread();
-        if (!VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue() || !sessionEnabled || currentVideoId.isEmpty()
+        if (!VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue() || !sessionEnabled
+                || currentVideoId.isEmpty()
                 || VideoState.getCurrent() == VideoState.ENDED || isTestSpeaking || playbackPolicy.awaitingSeek()) {
             return;
         }
@@ -454,7 +458,8 @@ public class GoogleVoiceOverTranslationPatch {
             return;
         }
         if (nativeVoice) prefetchNative(segments.size(), lang);
-        if (waiting && !isLoading) TranslationPlaybackController.failed(TranslationPlaybackState.GOOGLE, currentVideoId);
+        if (waiting && !isLoading) TranslationPlaybackController.failed(TranslationPlaybackState.GOOGLE,
+                currentVideoId);
     }
 
     private static boolean translationReady(int index, TranscriptSegment segment, String lang) {
@@ -466,7 +471,8 @@ public class GoogleVoiceOverTranslationPatch {
         Slot slot = new Slot(index, segment.playbackStartMs, segment.playbackEndMs);
         activeSlot = slot;
         playbackPolicy.dispatched(index);
-        ttsEngine.prepareVideo(audio, file, SettingValues.intValue(VoiceOverTranslationGoogleSettings.googleVotTranslationVolume) / 100.0f,
+        ttsEngine.prepareVideo(audio, file,
+                translationVolume(),
                 GoogleVoiceOverTranslationPatch::refreshPlayback, () -> {
                     if (activeSlot != slot) return;
                     discardActiveSlot();
@@ -501,7 +507,7 @@ public class GoogleVoiceOverTranslationPatch {
             }
 
             currentTtsBaseRate = plan.rate();
-            GoogleVotOriginalVolumePatch.setAudioMultiplier(SettingValues.intValue(VoiceOverTranslationGoogleSettings.googleVotOriginalAudioVolume) / 100.0f);
+            GoogleVotOriginalVolumePatch.setAudioMultiplier(originalAudioMultiplier());
             if (ttsEngine.startVideo(currentTtsBaseRate * videoSpeed)) {
                 Logger.printDebug(() -> (resuming ? "VOT resume" : "VOT start")
                         + " segment: " + slot.index + " slot: " + slot.startMs + "-" + slot.endMs
@@ -534,7 +540,8 @@ public class GoogleVoiceOverTranslationPatch {
      * Must be called on the main thread whenever enabled/session/segments state changes.
      */
     private static void updateTranslationActiveCache() {
-        translationActiveCache = VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue() && sessionEnabled && !segments.isEmpty();
+        translationActiveCache = VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue() && sessionEnabled
+                && !segments.isEmpty();
     }
 
     /**
@@ -611,14 +618,14 @@ public class GoogleVoiceOverTranslationPatch {
     /** Applies the current voice volume setting to the active playback. */
     public static void updatePlaybackVolume() {
         Utils.verifyOnMainThread();
-        ttsEngine.setVolume(SettingValues.intValue(VoiceOverTranslationGoogleSettings.googleVotTranslationVolume) / 100.0f);
+        ttsEngine.setVolume(translationVolume());
     }
 
     /** Re-applies the ducking multiplier so a Settings change takes effect immediately. */
     public static void updateOriginalAudioMultiplier() {
         Utils.verifyOnMainThread();
         if (ttsEngine.isVideoAdvancing() || isTestSpeaking) {
-            GoogleVotOriginalVolumePatch.setAudioMultiplier(SettingValues.intValue(VoiceOverTranslationGoogleSettings.googleVotOriginalAudioVolume) / 100.0f);
+            GoogleVotOriginalVolumePatch.setAudioMultiplier(originalAudioMultiplier());
         }
     }
 
@@ -718,10 +725,12 @@ public class GoogleVoiceOverTranslationPatch {
                 Utils.runOnMainThread(() -> {
                     isLoading = false;
                     // Restart before checking readiness, so a retired fetch cannot release the new video's pause.
-                    if (!currentVideoId.isEmpty() && sessionEnabled && VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue()
+                    if (!currentVideoId.isEmpty() && sessionEnabled
+                            && VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue()
                             && (loadGeneration != transcriptGeneration || !currentVideoId.equals(videoId)
                             || !loadLang.equals(resolveTargetLang())
-                            || !loadService.equals(VoiceOverTranslationGoogleSettings.googleVotTranslationService.getValue()))) {
+                            || !loadService.equals(
+                                    VoiceOverTranslationGoogleSettings.googleVotTranslationService.getValue()))) {
                         loadTranscript(currentVideoId, false);
                     }
                     refreshPlayback();
@@ -813,7 +822,8 @@ public class GoogleVoiceOverTranslationPatch {
 
     /** Shared extension seek notification (also covers MDX seeks). */
     public static void onVideoSeeked() {
-        if (VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue() && sessionEnabled && !playbackPolicy.awaitingSeek()) {
+        if (VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue() && sessionEnabled
+                && !playbackPolicy.awaitingSeek()) {
             invalidateForSeek();
         }
     }
@@ -862,7 +872,7 @@ public class GoogleVoiceOverTranslationPatch {
         isTestSpeaking = true;
         lastTestVoiceId = voiceId;
 
-        final float volume = SettingValues.intValue(VoiceOverTranslationGoogleSettings.googleVotTranslationVolume) / 100.0f;
+        final float volume = translationVolume();
 
         if (TTS_ENGINE_SYSTEM.equals(voiceId)) {
             ensureTts();
@@ -871,7 +881,7 @@ public class GoogleVoiceOverTranslationPatch {
                 return;
             }
             updateTtsLanguage();
-            GoogleVotOriginalVolumePatch.setAudioMultiplier(SettingValues.intValue(VoiceOverTranslationGoogleSettings.googleVotOriginalAudioVolume) / 100.0f);
+            GoogleVotOriginalVolumePatch.setAudioMultiplier(originalAudioMultiplier());
             Bundle params = new Bundle();
             params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume);
             tts.setSpeechRate(1.0f);
@@ -884,7 +894,7 @@ public class GoogleVoiceOverTranslationPatch {
 
         final String lang = resolveTargetLang();
         final String sample = getTestString();
-        GoogleVotOriginalVolumePatch.setAudioMultiplier(SettingValues.intValue(VoiceOverTranslationGoogleSettings.googleVotOriginalAudioVolume) / 100.0f);
+        GoogleVotOriginalVolumePatch.setAudioMultiplier(originalAudioMultiplier());
         ttsEngine.speak(sample, voiceId, lang, volume, () -> updateIsTestSpeaking(testId));
     }
 
@@ -910,11 +920,20 @@ public class GoogleVoiceOverTranslationPatch {
         GoogleVotOriginalVolumePatch.clearAudioMultiplier();
     }
 
+    private static float originalAudioMultiplier() {
+        return SettingValues.intValue(VoiceOverTranslationGoogleSettings.googleVotOriginalAudioVolume) / 100.0f;
+    }
+
+    private static float translationVolume() {
+        return SettingValues.intValue(VoiceOverTranslationGoogleSettings.googleVotTranslationVolume) / 100.0f;
+    }
+
     /**
      * @return BCP-47 language code(pt-BR, pt-PT, en-US, etc).
      */
     static String resolveTargetLang() {
-        return VoiceOverTranslationGoogleSettings.googleVotCaptionLanguage.getValue().equals(VoiceOverTranslationGoogleSettings.googleVotCaptionLanguage.getDefault())
+        return VoiceOverTranslationGoogleSettings.googleVotCaptionLanguage.getValue()
+                .equals(VoiceOverTranslationGoogleSettings.googleVotCaptionLanguage.getDefault())
                 ? Locale.getDefault().toLanguageTag()
                 : VoiceOverTranslationGoogleSettings.googleVotCaptionLanguage.getValue();
     }
@@ -924,7 +943,8 @@ public class GoogleVoiceOverTranslationPatch {
      */
     private static String resolveVoice(String lang) {
         if (VoiceOverTranslationGoogleSettings.googleVotUseNativeTts.getValue()) return TTS_ENGINE_SYSTEM;
-        String edgeVoice = VoiceCatalog.resolve(lang, VoiceOverTranslationGoogleSettings.googleVotTtsVoiceType.getValue());
+        String edgeVoice = VoiceCatalog.resolve(lang,
+                VoiceOverTranslationGoogleSettings.googleVotTtsVoiceType.getValue());
         // Do not persist the temporary fallback: retain the user's Edge voice choice.
         return edgeVoice != null ? edgeVoice : TTS_ENGINE_SYSTEM;
     }
@@ -1056,7 +1076,8 @@ public class GoogleVoiceOverTranslationPatch {
         try {
             // Show a different body depending on whether the user already gets the 10x
             // limit via an email - otherwise we'd suggest adding what's already there.
-            final boolean emailSet = !VoiceOverTranslationGoogleSettings.googleVotMymemoryEmail.getValue().trim().isEmpty();
+            final boolean emailSet = !VoiceOverTranslationGoogleSettings.googleVotMymemoryEmail.getValue().trim()
+                    .isEmpty();
             String message = emailSet
                     ? YouTubeSettingsStrings.INSTANCE.getMorpheVotMymemoryQuotaMessageWithEmail()
                     : YouTubeSettingsStrings.INSTANCE.getMorpheVotMymemoryQuotaMessageNoEmail();

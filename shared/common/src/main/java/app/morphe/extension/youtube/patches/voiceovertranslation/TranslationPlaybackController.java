@@ -64,8 +64,14 @@ public final class TranslationPlaybackController {
 
     private static int configuredProvider() {
         // Automatic translation takes precedence over a provider waiting for a manual tap.
-        if (VoiceOverTranslationYandexSettings.votEnabled.getValue() && VoiceOverTranslationYandexSettings.votAutoTranslate.getValue()) return TranslationPlaybackState.YANDEX;
-        if (VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue() && VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getValue()) return TranslationPlaybackState.GOOGLE;
+        if (VoiceOverTranslationYandexSettings.votEnabled.getValue()
+                && VoiceOverTranslationYandexSettings.votAutoTranslate.getValue()) {
+            return TranslationPlaybackState.YANDEX;
+        }
+        if (VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue()
+                && VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getValue()) {
+            return TranslationPlaybackState.GOOGLE;
+        }
         if (pauseEnabled(TranslationPlaybackState.YANDEX)) return TranslationPlaybackState.YANDEX;
         if (pauseEnabled(TranslationPlaybackState.GOOGLE)) return TranslationPlaybackState.GOOGLE;
         if (VoiceOverTranslationYandexSettings.votEnabled.getValue()) return TranslationPlaybackState.YANDEX;
@@ -75,14 +81,17 @@ public final class TranslationPlaybackController {
 
     private static boolean pauseEnabled(int provider) {
         return provider == TranslationPlaybackState.YANDEX
-                ? VoiceOverTranslationYandexSettings.votEnabled.getValue() && VoiceOverTranslationYandexSettings.votPauseVideoWhilePreparingTranslation.getValue()
+                ? VoiceOverTranslationYandexSettings.votEnabled.getValue()
+                        && VoiceOverTranslationYandexSettings.votPauseVideoWhilePreparingTranslation.getValue()
                 : provider == TranslationPlaybackState.GOOGLE
-                && VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue() && VoiceOverTranslationGoogleSettings.googleVotPauseWhilePreparing.getValue();
+                && VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue()
+                        && VoiceOverTranslationGoogleSettings.googleVotPauseWhilePreparing.getValue();
     }
 
     private static boolean pauseOnStartup(int provider) {
         return pauseEnabled(provider) && (provider == TranslationPlaybackState.YANDEX
-                ? VoiceOverTranslationYandexSettings.votAutoTranslate.getValue() : VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getValue());
+                ? VoiceOverTranslationYandexSettings.votAutoTranslate.getValue()
+                        : VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getValue());
     }
 
     /** Injection point, before YouTube has assigned the new video metadata. */
@@ -168,9 +177,11 @@ public final class TranslationPlaybackController {
             if (state.takeDeferredResume()) VideoInformation.setPlayerPlaying(true);
             enforcePause();
             if (videoId.equals(automaticVideoId)) return;
-            if (state.provider() == TranslationPlaybackState.YANDEX && VoiceOverTranslationYandexSettings.votAutoTranslate.getValue()) {
+            if (state.provider() == TranslationPlaybackState.YANDEX
+                    && VoiceOverTranslationYandexSettings.votAutoTranslate.getValue()) {
                 if (VoiceOverTranslationPatch.startAutomaticTranslation(videoId)) automaticVideoId = videoId;
-            } else if (state.provider() == TranslationPlaybackState.GOOGLE && VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getValue()) {
+            } else if (state.provider() == TranslationPlaybackState.GOOGLE
+                    && VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getValue()) {
                 automaticVideoId = videoId;
                 // The visible-video hook is absent during background playlist transitions.
                 GoogleVoiceOverTranslationPatch.newVideoLoaded(videoId);
@@ -204,8 +215,10 @@ public final class TranslationPlaybackController {
             if (!pauseEnabled(state.provider())) state.cancel(state.provider(), id);
             return;
         }
-        if (!key.equals(VoiceOverTranslationYandexSettings.votEnabled.getKey()) && !key.equals(VoiceOverTranslationGoogleSettings.googleVotEnabled.getKey())
-                && !key.equals(VoiceOverTranslationYandexSettings.votAutoTranslate.getKey()) && !key.equals(VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getKey())) return;
+        if (!key.equals(VoiceOverTranslationYandexSettings.votEnabled.getKey())
+                && !key.equals(VoiceOverTranslationGoogleSettings.googleVotEnabled.getKey())
+                && !key.equals(VoiceOverTranslationYandexSettings.votAutoTranslate.getKey())
+                && !key.equals(VoiceOverTranslationGoogleSettings.googleVotAutoTranslate.getKey())) return;
         int provider = configuredProvider();
         if (provider != state.provider()) {
             state.configure(id, provider, pauseOnStartup(provider), VideoInformation.isPlayerPlaying());

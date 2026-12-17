@@ -152,7 +152,8 @@ final class TtsPrefetcher {
             }
 
             String voiceLang = GoogleVoiceOverTranslationPatch.resolveTargetLang();
-            String voice = VoiceCatalog.resolve(voiceLang, VoiceOverTranslationGoogleSettings.googleVotTtsVoiceType.getValue());
+            String voice = VoiceCatalog.resolve(voiceLang,
+                    VoiceOverTranslationGoogleSettings.googleVotTtsVoiceType.getValue());
 
             if (voice == null) {
                 if (waitOnLock(DELAY_IDLE_MS, snapshotRevision)) return;
@@ -278,9 +279,11 @@ final class TtsPrefetcher {
             current = isCurrentSnapshot(videoId, segments);
             position = currentVideoTimeMs;
         }
-        if (current && segment.playbackStartMs > position && !VoiceOverTranslationGoogleSettings.googleVotUseNativeTts.getValue()
+        if (current && segment.playbackStartMs > position
+                && !VoiceOverTranslationGoogleSettings.googleVotUseNativeTts.getValue()
                 && lang.equals(GoogleVoiceOverTranslationPatch.resolveTargetLang())
-                && voice.equals(VoiceCatalog.resolve(lang, VoiceOverTranslationGoogleSettings.googleVotTtsVoiceType.getValue()))) {
+                && voice.equals(VoiceCatalog.resolve(lang,
+                        VoiceOverTranslationGoogleSettings.googleVotTtsVoiceType.getValue()))) {
             segment.durationMs = TtsEngine.mp3DurationMs(bytes);
             engine.adjustPlaybackTimes(segments, index, GoogleVoiceOverTranslationPatch.getActiveIndex(),
                     videoId, voice, lang, position);

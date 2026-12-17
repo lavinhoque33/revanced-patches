@@ -118,6 +118,8 @@ private fun XmlDocument.buildPreferenceIconRow(
     root["android:minHeight"] = "54dp"
 
     val include = findByTag("include").single()
+    // The icon view of the frame has the app's own maxWidth and maxHeight attributes.
+    declareNamespace("app", "http://schemas.android.com/apk/res-auto")
     val frame = adopt(frameTemplate.root)
     frame["android:id"] = "@android:id/icon_frame"
     frame["android:layout_width"] = "${frameWidthDp}dp"

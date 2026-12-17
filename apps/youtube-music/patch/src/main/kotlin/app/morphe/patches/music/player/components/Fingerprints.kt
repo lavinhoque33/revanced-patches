@@ -12,6 +12,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -649,20 +650,21 @@ internal val switchToggleColorFingerprintMatch3 = switchToggleColorFingerprint.p
     then { opcode(Opcode.IGET) }
 }
 
-internal val thickSeekBarColorFingerprint = method("thickSeekBarColorFingerprint") {
+internal val thickSeekBarColorFingerprint = methods("thickSeekBarColorFingerprint") {
     returns("V")
     paramsLike("L")
     literals(inlineTimeBarProgressColor)
     custom { owner.endsWith("/MusicPlaybackControls;") }
 }
 
-internal val thickSeekBarFeatureFlagFingerprint = method("thickSeekBarFeatureFlagFingerprint") {
+// YouTube Music 9.50 removed this feature flag.
+internal val thickSeekBarFeatureFlagFingerprint = methods("thickSeekBarFeatureFlagFingerprint") {
     returns("Z")
     params()
     literals(45659062L)
 }
 
-internal val thickSeekBarInflateFingerprint = method("thickSeekBarInflateFingerprint") {
+internal val thickSeekBarInflateFingerprint = methods("thickSeekBarInflateFingerprint") {
     returns("V")
     params()
     name("onFinishInflate")

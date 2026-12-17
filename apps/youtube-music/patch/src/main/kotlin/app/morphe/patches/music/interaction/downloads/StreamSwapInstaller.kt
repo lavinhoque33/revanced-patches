@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-07.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -46,7 +47,8 @@ private const val STREAMING_PROTO = "Lcom/google/protos/youtube/api/innertube/St
 private const val INSTANT = "Lj\$/time/Instant;"
 private const val SAVED_FACTORY = "rvxSavedPlayerResponse"
 
-internal val STREAM_DOWNLOAD_VERSIONS = setOf("8.12.54", "8.28.54", "8.30.54", "9.15.51", "9.40.51", "9.45.51")
+internal val STREAM_DOWNLOAD_VERSIONS =
+    setOf("8.12.54", "8.28.54", "8.30.54", "9.15.51", "9.40.51", "9.45.51", "9.50.51")
 
 internal fun Method.downloadTarget() = methodTarget(descriptor) { this@downloadTarget }
 
@@ -186,7 +188,10 @@ internal fun PatchRuntime.prepareStreamSwap(): PreparedStreamSwap {
         if (m.name == "<init>" || m.isStatic || m.returnType != "V" ||
             m.parameterTypes.singleOrNull()?.startsWith('L') != true) return@mapNotNull null
         val holders = m.instructions.mapNotNull { it.methodRef }.filter { ref ->
-            ref.name == "<init>" && ref.parameterTypes.size == 1 && builder.fields.any { it.fieldType == ref.definingClass }
+            // The holder is built from the network value alone, or (9.50) from it and a null byte array.
+            val networkHolder = ref.parameterTypes.size == 1 ||
+                ref.parameterTypes.size == 2 && ref.parameterTypes[1] == "[B"
+            ref.name == "<init>" && networkHolder && builder.fields.any { it.fieldType == ref.definingClass }
         }.mapNotNull { ref ->
             val holder = klass(ref.definingClass).classDef.instanceFields.singleOrNull()?.ref ?: return@mapNotNull null
             streaming.fields.singleOrNull { it.fieldType == holder.definingClass }?.let { it.ref to holder }

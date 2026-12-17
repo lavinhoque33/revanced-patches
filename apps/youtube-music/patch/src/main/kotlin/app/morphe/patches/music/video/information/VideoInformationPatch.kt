@@ -10,6 +10,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -196,12 +197,14 @@ private fun ClassTarget.keepInstances(field: FieldTarget) =
 /**
  * The playback speed setter call. YouTube Music 9.40 hoisted `const/high16 1.0f` out of the
  * check-cast..invoke-virtual window, so 8.51+ falls back to [ModernPlaybackSpeedFingerprint].
+ * YouTube Music 9.50 moved the reset into its own handler, found by [PlaybackSpeedResetFingerprint].
  */
 internal fun playbackSpeedSetterCall(): PointTarget =
     if (!is_8_51_or_greater || playbackSpeedFingerprint.all.isNotEmpty()) {
         playbackSpeedFingerprintMatch2
     } else {
-        ModernPlaybackSpeedFingerprint.point { invokeVirtual { returns(Type.Void); params(Type.Float) } }
+        val speedMethod = ModernPlaybackSpeedFingerprint.all.singleOrNull() ?: PlaybackSpeedResetFingerprint
+        speedMethod.point { invokeVirtual { returns(Type.Void); params(Type.Float) } }
     }
 
 /**

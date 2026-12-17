@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -32,11 +33,15 @@ private data class PackedAbi(
     val player: String, val next: String, val keys: String?, val read: String, val write: String,
     val converter: String, val convert: String, val single: String, val observable: String,
     val observer: String, val disposable: String, val subscribe: String, val item: String, val complete: String,
+    val subscribed: String = "d", val disposed: String = "f",
 )
 
 /** Replace only the packed Player and Watch-next lanes; retain their lazy native stream and disposal protocol. */
 internal fun PatchRuntime.preparePackedPlayback(holderType: String): () -> Unit {
     val abi = when (manifest.versionName) {
+        "9.50.51" -> PackedAbi("Lavzl;", "S", "Lawbh;", "B", "Lahah;", "Lahwr;", "j", "g",
+            "Labyr;", "Lacak;", null, "b", "l", "Luaj;", "b", "Lavzx;", "l", "Lavzr;", "Lawai;", "am", "c", "kZ",
+            subscribed = "kW", disposed = "iA")
         "9.45.51" -> PackedAbi("Lavtg;", "Q", "Lavvc;", "A", "Lagqz;", "Lahnk;", "f", "h",
             "Labri;", "Labsx;", null, "b", "h", "Ltyj;", "c", "Lavts;", "l", "Lavtm;", "Lavud;", "ak", "kp", "ks")
         "9.40.51" -> PackedAbi("Lavgk;", "P", "Lavig;", "A", "Lagfi;", "Lahbu;", "f", "h",
@@ -62,7 +67,7 @@ internal fun PatchRuntime.preparePackedPlayback(holderType: String): () -> Unit 
     val error = native(abi.stream, abi.error, "($THROWABLE)${abi.stream}").downloadTarget()
     val convert = native(abi.converter, abi.convert, "($DOWNLOAD_FUTURE)${abi.single}").downloadTarget()
     val asObservable = native(abi.single, abi.observable, "()${abi.stream}").downloadTarget()
-    val mapField = if (holderType in setOf("Labtn;", "Labnk;")) holder.classDef.instanceFields.single {
+    val mapField = if (holderType in setOf("Lacaz;", "Labtn;", "Labnk;")) holder.classDef.instanceFields.single {
         it.name == abi.read && it.fieldType == abi.map
     }.ref else null
     val mapRead = if (mapField == null) native(holderType, abi.read, "()${abi.map}").downloadTarget() else null
@@ -75,12 +80,12 @@ internal fun PatchRuntime.preparePackedPlayback(holderType: String): () -> Unit 
     val disposable = abi.disposable
     val subscribe = native(abi.stream, abi.subscribe, "($observer)V").downloadTarget()
     native(abi.stream, "e", "($observer)V")
-    native(observer, "d", "($disposable)V")
+    native(observer, abi.subscribed, "($disposable)V")
     native(observer, abi.item, "($DOWNLOAD_OBJECT)V")
     native(observer, "b", "($THROWABLE)V")
     native(observer, abi.complete, "()V")
     native(disposable, "dispose", "()V")
-    native(disposable, "f", "()Z")
+    native(disposable, abi.disposed, "()Z")
     native(abi.function, "a", "($DOWNLOAD_OBJECT)$DOWNLOAD_OBJECT")
     fun key(name: String) = abi.keys?.let { type ->
         klass(type).classDef.staticFields.single { it.name == name && it.fieldType == type }.ref
@@ -116,7 +121,7 @@ internal fun PatchRuntime.preparePackedPlayback(holderType: String): () -> Unit 
             returnVoid()
         }
         race.addMethod("rvxSubscribed", "($DOWNLOAD_OBJECT$DOWNLOAD_OBJECT)V") {
-            param(0).cast(observer).callInterface(observer, "d", "($disposable)V", param(1).cast(disposable))
+            param(0).cast(observer).callInterface(observer, abi.subscribed, "($disposable)V", param(1).cast(disposable))
             returnVoid()
         }
         race.addMethod("rvxNext", "($DOWNLOAD_OBJECT$DOWNLOAD_OBJECT)V") {
@@ -136,11 +141,11 @@ internal fun PatchRuntime.preparePackedPlayback(holderType: String): () -> Unit 
             returnVoid()
         }
         race.addMethod("rvxDisposed", "($DOWNLOAD_OBJECT)Z") {
-            returnValue(param(0).cast(disposable).callInterface(disposable, "f", "()Z"))
+            returnValue(param(0).cast(disposable).callInterface(disposable, abi.disposed, "()Z"))
         }
         subscription.classDef.addInterface(observer)
         subscription.classDef.addInterface(disposable)
-        subscription.addMethod("d", "($disposable)V") {
+        subscription.addMethod(abi.subscribed, "($disposable)V") {
             thisObject.call(PlayerStreamRace.Subscription.stockSubscribe, param(0))
             returnVoid()
         }
@@ -156,7 +161,9 @@ internal fun PatchRuntime.preparePackedPlayback(holderType: String): () -> Unit 
             thisObject.call(PlayerStreamRace.Subscription.stockComplete)
             returnVoid()
         }
-        subscription.addMethod("f", "()Z") { returnValue(thisObject.call(PlayerStreamRace.Subscription.isDisposed)) }
+        subscription.addMethod(abi.disposed, "()Z") {
+            returnValue(thisObject.call(PlayerStreamRace.Subscription.isDisposed))
+        }
         failure.classDef.addInterface(abi.function)
         val request = failure.classDef.instanceFields.single { it.name == "request" && it.fieldType == DOWNLOAD_OBJECT }.ref
         val next = failure.classDef.instanceFields.single { it.name == "next" && it.fieldType == "Z" }.ref

@@ -12,6 +12,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -467,32 +468,59 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
 
         // endregion
 
-        // region patch for enable thick seek bar
+        // region patch for seekbar style and position
 
         var thickSeekBar = false
+        var seekBarPosition = false
 
         if (is_7_25_or_greater) {
-            val thickSeekBarFlag = thickSeekBarFeatureFlagFingerprint
-            fun MethodTarget.thickSeekBarReads() =
-                points { calls(thickSeekBarFlag) }.all.map { it.next { opcode(Opcode.MOVE_RESULT) } }
+            val inflate = thickSeekBarInflateFingerprint.all.singleOrNull()
+            val thickSeekBarFlag = thickSeekBarFeatureFlagFingerprint.all.singleOrNull()
 
-            val inflateReads = thickSeekBarInflateFingerprint.thickSeekBarReads()
-            if (inflateReads.size > 1) {
-                inflateReads.last().overrideResult { PlayerPatch.changeSeekBarPosition(it) }
-                inflateReads.first().overrideResult { PlayerPatch.enableThickSeekBar(it) }
-            } else if (inflateReads.isNotEmpty()) {
-                inflateReads.first().overrideResult { PlayerPatch.enableThickSeekBar(it) }
-            }
+            if (inflate != null && thickSeekBarFlag != null) {
+                fun MethodTarget.thickSeekBarReads() =
+                    points { calls(thickSeekBarFlag) }.all.map { it.next { opcode(Opcode.MOVE_RESULT) } }
 
-            if (is_7_29_or_greater) {
-                thickSeekBarColorFingerprint.thickSeekBarReads().forEach {
-                    it.overrideResult { PlayerPatch.enableThickSeekBar(it) }
+                val inflateReads = inflate.thickSeekBarReads()
+                if (inflateReads.size > 1) {
+                    inflateReads.last().overrideResult { PlayerPatch.changeSeekBarPosition(it) }
+                    seekBarPosition = true
+                }
+                val color = if (is_7_29_or_greater) thickSeekBarColorFingerprint.all.singleOrNull() else null
+                val colorReads = color?.thickSeekBarReads().orEmpty()
+                if (inflateReads.isNotEmpty() && (!is_7_29_or_greater || colorReads.isNotEmpty())) {
+                    inflateReads.first().overrideResult { PlayerPatch.enableThickSeekBar(it) }
+                    colorReads.forEach { it.overrideResult { PlayerPatch.enableThickSeekBar(it) } }
+                    thickSeekBar = true
                 }
             }
 
-            rows.addSwitchPreference(CategoryType.PLAYER, "revanced_change_seekbar_position")
+            // Newer players no longer have the position branch, but still inflate both native layout anchors.
+            if (!seekBarPosition && inflate != null) {
+                val timeBarId = getResourceId(ResourceType.ID, "time_bar")
+                val controlsId = getResourceId(ResourceType.ID, "controls_container")
+                val first = inflate.method.instructions.firstOrNull()
+                if (first?.opcode == Opcode.INVOKE_SUPER && first.methodRef?.name == "onFinishInflate" &&
+                    timeBarId >= 0 && controlsId >= 0 &&
+                    inflate.points { literal(timeBarId) }.all.isNotEmpty() &&
+                    inflate.points { literal(controlsId) }.all.isNotEmpty()
+                ) {
+                    // Children are inflated already, and the receiver is the playback controls view.
+                    inflate.points { opcode(Opcode.INVOKE_SUPER) }.all.first().after {
+                        PlayerPatch.moveSeekBarBelowControls(thisObject)
+                    }
+                    seekBarPosition = true
+                }
+            }
 
-            thickSeekBar = true
+            if (seekBarPosition) {
+                rows.addSwitchPreference(CategoryType.PLAYER, "revanced_change_seekbar_position")
+            } else {
+                log.warn("Seekbar position option is unavailable: playback controls layout hooks are missing.")
+            }
+            if (!thickSeekBar) {
+                log.warn("Thick seekbar option is unavailable: native seekbar style hooks are missing.")
+            }
         }
 
         // endregion

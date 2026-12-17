@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -10,6 +11,7 @@ import app.reseam.patch.PatchRuntime
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
+import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
 import app.reseam.patch.dex.methodRef
@@ -27,6 +29,38 @@ import app.reseam.patch.types.MethodRef
 
 private const val OPTIONAL = "Lj\$/util/Optional;"
 private const val PAIR = "Landroid/util/Pair;"
+private const val TOGGLE_VIEW =
+    "Lcom/google/android/apps/youtube/music/player/audiovideoswitcher/ui/AudioVideoSwitcherToggleView;"
+
+/** How the current queue item is read: `queue.item(flags.flag())`, both held in fields of one class. */
+private class CurrentItemRead(val queue: MethodRef, val flag: MethodRef)
+
+/** The `queue.item(flag)` read right before the view's item listener call (up to 9.45). */
+private fun Method.listenerCurrentItem(listener: MethodRef): CurrentItemRead? {
+    val code = instructions
+    val call = code.indexOfFirst { it.methodRef == listener }
+    if (call < 5) return null
+    val queue = code[call - 3].methodRef ?: return null
+    val flag = code[call - 5].methodRef ?: return null
+    return CurrentItemRead(queue, flag).takeIf { it.readsItem() }
+}
+
+/** 9.50: the owner answers `queue.item(flag) instanceof ...` in a `()Z` method: flag, item, result, type test. */
+private fun Method.ownerCurrentItem(): CurrentItemRead? {
+    if (isStatic || proto != "()Z") return null
+    val code = instructions
+    return (4 until code.size).firstNotNullOfOrNull { index ->
+        if (code[index].opcode != Opcode.INSTANCE_OF || code[index - 1].opcode != Opcode.MOVE_RESULT_OBJECT) {
+            return@firstNotNullOfOrNull null
+        }
+        val queue = code[index - 2].methodRef ?: return@firstNotNullOfOrNull null
+        val flag = code[index - 4].methodRef ?: return@firstNotNullOfOrNull null
+        CurrentItemRead(queue, flag).takeIf { it.readsItem() }
+    }
+}
+
+private fun CurrentItemRead.readsItem() =
+    queue.parameterTypes == listOf("Z") && queue.returnType.startsWith('L') && flag.proto == "()Z"
 
 private fun MethodRef.queueResult() = name == "<init>" && parameterTypes in listOf(
     listOf(DOWNLOAD_LIST, OPTIONAL, "I"), listOf(DOWNLOAD_OBJECT, DOWNLOAD_OBJECT, "I"),
@@ -49,15 +83,20 @@ internal fun PatchRuntime.prepareDownloadedQueuePill(command: String): () -> Uni
     val field = item.classDef.instanceFields.single { it.fieldType == renderer }.ref
     val replace = item.classDef.methods.single { !it.isStatic && it.proto == "($renderer)V" }.downloadTarget()
     val default = downloadProtoDefault(renderer)
-    val pillListener = method("Music queue counterpart pill binding") {
+    // Up to 9.45 the toggle's view listens to the queue items itself; 9.50 moved that to its press owner.
+    val pillListener = methods("Music queue counterpart pill binding") {
         returns("V")
         paramCount(1)
         custom { instructions.take(3).map { it.opcode } == listOf(Opcode.INSTANCE_OF, Opcode.XOR_INT_LIT8,
             Opcode.IPUT_BOOLEAN) && instructions[0].typeRef == item.descriptor }
-    }
-    val view = klass(pillListener.owner)
+    }.all.singleOrNull()
     val press = downloadedPillPress
     val owner = klass(press.owner)
+    val view = klass(pillListener?.owner ?: method("Music queue counterpart pill view") {
+        name("<init>")
+        custom { classDef.instanceFields.count { it.fieldType == owner.descriptor } == 1 &&
+            classDef.instanceFields.count { it.fieldType == TOGGLE_VIEW } == 1 }
+    }.owner)
     val ownerOnView = view.classDef.instanceFields.single { it.fieldType == owner.descriptor }.ref
     val possibleEndpoints = owner.classDef.methods.flatMap { m -> m.instructions.filter { it.opcode == Opcode.INVOKE_INTERFACE }
         .mapNotNull { it.methodRef }.filter { it.returnType == "V" && it.parameterTypes.size == 1 }
@@ -77,19 +116,18 @@ internal fun PatchRuntime.prepareDownloadedQueuePill(command: String): () -> Uni
     val navigator = owner.classDef.instanceFields.single { it.fieldType == navigation.definingClass }.ref
     val context = if (navigation.parameterTypes.size == 1) null else
         owner.classDef.instanceFields.single { it.fieldType == navigation.parameterTypes[1] }.ref
-    val state = view.classDef.methods.asSequence().mapNotNull { m ->
-        val code = m.instructions
-        val call = code.indexOfFirst { it.methodRef == pillListener.method.ref() }
-        if (call < 5) return@mapNotNull null
-        val queue = code[call - 3].methodRef ?: return@mapNotNull null
-        val flag = code[call - 5].methodRef ?: return@mapNotNull null
-        if (queue.parameterTypes == listOf("Z") && queue.returnType.startsWith('L') && flag.proto == "()Z") queue to flag else null
-    }.first()
-    val (current, flag) = state
-    val queueField = view.classDef.instanceFields.single { it.fieldType == current.definingClass }.ref
-    val flagField = view.classDef.instanceFields.single { it.fieldType == flag.definingClass }.ref
-    val currentItem = klass(current.definingClass).watchMethod(current.name, current.proto)
-    val flagRead = klass(flag.definingClass).watchMethod(flag.name, flag.proto)
+    // The queue and the flag sit in the view (up to 9.45) or privately in the owner (9.50).
+    val holder = if (pillListener != null) view else owner
+    val read = if (pillListener != null) {
+        val listener = pillListener.method.ref()
+        view.classDef.methods.firstNotNullOf { it.listenerCurrentItem(listener) }
+    } else {
+        owner.classDef.methods.firstNotNullOf { it.ownerCurrentItem() }
+    }
+    val queueField = holder.classDef.instanceFields.single { it.fieldType == read.queue.definingClass }.ref
+    val flagField = holder.classDef.instanceFields.single { it.fieldType == read.flag.definingClass }.ref
+    val currentItem = klass(read.queue.definingClass).watchMethod(read.queue.name, read.queue.proto)
+    val flagRead = klass(read.flag.definingClass).watchMethod(read.flag.name, read.flag.proto)
     val click = method("Music downloaded pill click") {
         name("onClick")
         params("Landroid/view/View;")
@@ -147,8 +185,14 @@ internal fun PatchRuntime.prepareDownloadedQueuePill(command: String): () -> Uni
         }
         view.classDef.addInterface("${DOWNLOADS_PACKAGE}QueueItems\$PillView;")
         view.addMethod("rvxOwner", "()$DOWNLOAD_OBJECT") { returnValue(thisObject.field(ownerOnView)) }
-        view.addMethod("rvxCurrentItem", "()$DOWNLOAD_OBJECT") {
+        holder.addMethod("rvxCurrentItem", "()$DOWNLOAD_OBJECT") {
             returnValue(thisObject.field(queueField).call(currentItem, thisObject.field(flagField).call(flagRead)))
+        }
+        if (holder != view) {
+            view.addMethod("rvxCurrentItem", "()$DOWNLOAD_OBJECT") {
+                returnValue(thisObject.field(ownerOnView).callVirtual(owner.descriptor, "rvxCurrentItem",
+                    "()$DOWNLOAD_OBJECT"))
+            }
         }
         clickView.after { whenTrue(QueueItems.onPillClick(capture("downloadedModePill"))) { returnVoid() } }
         index.before {

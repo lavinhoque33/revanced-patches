@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  * Written by lavinhoque33, 2026-11-15.
  */
 package app.morphe.patches.music.interaction.smartshuffle
@@ -82,7 +83,8 @@ private val DescriptorFingerprint = method("SmartShuffleDescriptorFingerprint") 
 /** The descriptor getter of a queue item and the getter of the playlist that the descriptor starts from. */
 private fun PatchRuntime.resolvePlaylistSource(queue: NativeQueueAbi): Pair<Method, Method> {
     val diagnostic = DescriptorFingerprint.method
-    check(diagnostic.instructions.any { it.stringValue == DESCRIPTOR_DIAGNOSTIC }) {
+    // Music 9.50 appends another `%s` to the format, so the diagnostic is matched by its prefix.
+    check(diagnostic.instructions.any { it.stringValue?.startsWith(DESCRIPTOR_DIAGNOSTIC) == true }) {
         "Native playback descriptor diagnostic changed"
     }
     val descriptorType = diagnostic.owner

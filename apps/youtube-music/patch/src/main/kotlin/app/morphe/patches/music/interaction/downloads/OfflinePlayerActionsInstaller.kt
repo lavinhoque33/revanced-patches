@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -39,7 +40,7 @@ private const val VIEW = "Landroid/view/View;"
 private data class PlayerMenuSlots(
     val listeners: List<String>, val facade: String, val item: String, val menu: String, val title: String,
     val idOwner: String, val id: String, val merger: String, val merge: String,
-    val presenter: String, val mergesOccurrence: Boolean,
+    val presenter: String, val mergesOccurrence: Boolean, val presentMethod: String = "k",
 )
 
 private data class PlayerMenuClick(
@@ -49,6 +50,8 @@ private data class PlayerMenuClick(
 /** Only the full player's listener supplies the current occurrence to the ordinary stock menu. */
 internal fun PatchRuntime.prepareOfflinePlayerActions(): () -> Unit {
     val abi = when (manifest.versionName) {
+        "9.50.51" -> PlayerMenuSlots(listOf("Lhwj;", "Lhve;"), "Laijk;", "Lhxx;", "c", "h", "Labto;", "t",
+            "Lch;", "N", "Ljal;", true, presentMethod = "m")
         "9.45.51" -> PlayerMenuSlots(listOf("Lhut;", "Lhtn;"), "Lahzu;", "Lhwj;", "c", "h", "Labmf;", "t",
             "Lch;", "L", "Lixp;", true)
         "9.40.51" -> PlayerMenuSlots(listOf("Lhvs;", "Lhuo;"), "Lawzr;", "Lhxg;", "c", "h", "Labgf;", "t",
@@ -213,7 +216,7 @@ private fun resolvePlayerMenuClick(
         code[access.first() + 2].opcode == Opcode.IF_EQZ)
     val popup = code.indices.single { at ->
         code[at].methodRef?.let { call ->
-            call.definingClass == abi.presenter && call.name == "k" && call.returnType == "V" &&
+            call.definingClass == abi.presenter && call.name == abi.presentMethod && call.returnType == "V" &&
                 call.parameterTypes.take(3) == listOf(getter.returnType, VIEW, DOWNLOAD_OBJECT)
         } == true
     }

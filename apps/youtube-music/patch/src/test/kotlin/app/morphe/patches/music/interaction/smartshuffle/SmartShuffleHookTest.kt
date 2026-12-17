@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.smartshuffle
 
@@ -38,9 +39,11 @@ class SmartShuffleHookTest {
     }
 
     @Test
-    fun onlyTheThreeSmartShuffleVersionsAreSupported() {
-        for (version in listOf("9.15.51", "9.40.51", "9.45.51")) assertTrue(version, supportsSmartShuffle(version))
-        for (version in listOf(null, "", "6.20.51", "8.12.54", "9.15.50", "9.40.52", "9.45.52", "9.50.51", "10.0.0")) {
+    fun onlyTheFourSmartShuffleVersionsAreSupported() {
+        for (version in listOf("9.15.51", "9.40.51", "9.45.51", "9.50.51")) {
+            assertTrue(version, supportsSmartShuffle(version))
+        }
+        for (version in listOf(null, "", "6.20.51", "8.12.54", "9.15.50", "9.40.52", "9.45.52", "9.50.52", "10.0.0")) {
             assertFalse(version.toString(), supportsSmartShuffle(version))
         }
     }

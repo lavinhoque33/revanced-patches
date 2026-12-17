@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -40,8 +41,10 @@ private data class NavigationSlots(
 
 internal fun PatchRuntime.prepareNavigationFallback(request: String): () -> Unit {
     val version = manifest.versionName
-    val modern = version == "9.45.51" || version == "9.40.51"
+    val modern = version in setOf("9.50.51", "9.45.51", "9.40.51")
     val abi = when (version) {
+        "9.50.51" -> NavigationSlots("Lieq;", "Liem;", "Lacdj;", "Lacdi;", "Lieu;", "e", "e",
+            "Laxaw;", "d", "iR", "Labsz;", "Lacff;", "o", "Labyv;", "m", "e", "Lacoh;", "at", "C", "o", "aB")
         "9.45.51" -> NavigationSlots("Licy;", "Licu;", "Labvx;", "Labvw;", "Lidc;", "e", "e",
             "Lawug;", "d", "is", "Lablq;", "Labxq;", "o", "Labrl;", "m", "e", "Lacgv;", "ar", "B", "l", "ay")
         "9.40.51" -> NavigationSlots("Lidn;", "Lidj;", "Labpw;", "Labpv;", "Lidr;", "e", "e",
@@ -69,9 +72,12 @@ internal fun PatchRuntime.prepareNavigationFallback(request: String): () -> Unit
     val manager = nativePlayback.watchField(abi.requestsField, abi.requests)
     val managerType = klass(abi.requests)
     val cancel = managerType.watchMethod(abi.cancel, "()V")
-    val runner = managerType.classDef.instanceFields.single { it.name == "g" }.ref
+    // The request manager keeps its watch-and-playback runner in `g` up to 9.45 and in `f` from 9.50.
+    val runnerName = if (version == "9.50.51") "f" else "g"
+    val runner = managerType.classDef.instanceFields.single { it.name == runnerName }.ref
     val activeRequest = klass(runner.fieldType).watchField("a", request)
     val rowAccess = when (version) {
+        "9.50.51" -> listOf("Labto;", "t", "Labtp;", "m")
         "9.45.51" -> listOf("Labmf;", "t", "Labmg;", "m")
         "9.40.51" -> listOf("Labgf;", "t", "Labgg;", "m")
         "9.15.51" -> listOf("Lazcf;", "t", "Lazcj;", "m")
@@ -116,8 +122,11 @@ internal fun PatchRuntime.prepareNavigationFallback(request: String): () -> Unit
     val publisher = nativePlayback.watchField(abi.publisherField, abi.publisher)
     val publish = klass(abi.publisher).watchMethod(abi.publish, "(Z)V")
     val privatePublish = abi.privatePublish?.let { nativePlayback.watchMethod(it, "(Z)V") }
+    // R8 renamed the Kotlin coroutine body `invokeSuspend` of every lambda to `gX` in 9.50.
+    val coroutineBody = if (version == "9.50.51") "gX" else "invokeSuspend"
     val consumer = consumerClass.classDef.methods.single {
-        if (modern) it.name == "invokeSuspend" else it.parameterTypes == listOf(abi.navigation) && it.returnType == "V"
+        if (modern) it.name == coroutineBody && it.parameterTypes == listOf(DOWNLOAD_OBJECT)
+        else it.parameterTypes == listOf(abi.navigation) && it.returnType == "V"
     }.downloadTarget()
     val resolve = consumer.points {
         opcode(Opcode.INVOKE_INTERFACE)

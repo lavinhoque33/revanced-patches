@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -24,12 +25,14 @@ import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.typeRef
 import app.reseam.patch.klass
+import app.reseam.patch.method
 import app.reseam.patch.points
 import app.reseam.patch.reserveLocal
 import app.reseam.patch.types.FieldRef
 
 private const val VIEW_GROUP = "Landroid/view/ViewGroup;"
 private const val NO_CONNECTION = "no_connection_error_continuation"
+private const val LOADING_CHIP = "loading_state_chip_downloads"
 private data class HeaderSlots(
     val container: String, val loader: String, val adapter: String, val section: String, val header: String,
     val elements: String,
@@ -39,6 +42,7 @@ internal fun PatchRuntime.prepareLibraryHeader(
     host: ClassTarget, holder: ClassTarget, section: FieldRef, model: String,
 ): (() -> Unit)? {
     val slots = when (manifest.versionName) {
+        "9.50.51" -> HeaderSlots("ap", "Ldya;", "Ljbq;", "j", "Laqhj;", "Lalih;")
         "9.45.51" -> HeaderSlots("am", "Lect;", "Liyt;", "j", "Lapvw;", "Lakya;")
         "9.40.51" -> HeaderSlots("aj", "Leev;", "Liyx;", "h", "Lapjp;", "Lakmy;")
         "9.15.51" -> HeaderSlots("as", "Ljpe;", "Lqhb;", "h", "Lbzli;", "Lbpvt;")
@@ -51,9 +55,14 @@ internal fun PatchRuntime.prepareLibraryHeader(
     val payload = headerType.watchField("c", DOWNLOAD_OBJECT)
     val headerBytes = downloadSerializer(slots.header)
     val elementsBytes = downloadSerializer(slots.elements)
-    val loading = host.classDef.methods.single {
-        it.parameterTypes == listOf(model) && it.indexOfFirstString("loading_state_chip_downloads") != null
-    }.downloadTarget()
+    // Up to 9.45 the fragment builds the loading chip row itself; since 9.50 a helper class builds it.
+    val loading = host.classDef.methods.singleOrNull {
+        it.parameterTypes == listOf(model) && it.indexOfFirstString(LOADING_CHIP) != null
+    }?.downloadTarget() ?: method("Music Library loading chip row") { strings(LOADING_CHIP) }
+    val loadingStarts = if (loading.owner == host.descriptor) listOf(loading) else host.classDef.methods.filter {
+        !it.isStatic && it.instructions.any { step -> step.methodRef == loading.method.ref() }
+    }.map { it.downloadTarget() }
+    check(loadingStarts.isNotEmpty()) { "Nothing in ${host.descriptor} starts the Library loading chip row" }
     val count = loading.points {
         where { methodRef?.let { it.definingClass == VIEW_GROUP && it.name == "getChildCount" } == true }
     }.all.single()
@@ -114,7 +123,7 @@ internal fun PatchRuntime.prepareLibraryHeader(
                 .callVirtual(elementsBytes.definingClass, elementsBytes.name, elementsBytes.proto))
         }
         val loadingGroup = loading.reserveLocal("rvxLibraryHeaderGroup", VIEW_GROUP)
-        loading.before { LibraryLanding.loadingHeaderStarted(thisObject) }
+        loadingStarts.forEach { start -> start.before { LibraryLanding.loadingHeaderStarted(thisObject) } }
         count.captureArgumentAs("libraryLoadingGroup", 0, VIEW_GROUP).before {
             local(loadingGroup).assign(capture("libraryLoadingGroup"))
         }
@@ -157,6 +166,7 @@ internal fun PatchRuntime.prepareLibraryReload(
         it.definingClass == token && it.proto == "()$DOWNLOAD_STRING"
     }
     val (owner, name) = when (manifest.versionName) {
+        "9.50.51" -> "Laeim;" to "j"
         "9.45.51" -> "Laeaj;" to "f"
         "9.40.51" -> "Ladpc;" to "h"
         "9.15.51" -> "Lbduj;" to "h"

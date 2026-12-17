@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.interaction.downloads
 
@@ -20,6 +21,7 @@ private data class PlaySlots(val controller: String, val callback: String, val b
 
 internal fun PatchRuntime.prepareNativePlayRecovery(playback: String, get: MethodRef): () -> Unit {
     val slots = when (manifest.versionName) {
+        "9.50.51" -> PlaySlots("Lacni;", "Lacnh;", "Ley;", "B", "u")
         "9.45.51" -> PlaySlots("Lacfv;", "Lacfu;", "Ley;", "B", "u")
         "9.40.51" -> PlaySlots("Labzl;", "Labzk;", "Lez;", "z", "u")
         "9.15.51" -> PlaySlots("Lbaxf;", "Lbaxe;", "Lie;", "I", "v")
@@ -30,9 +32,13 @@ internal fun PatchRuntime.prepareNativePlayRecovery(playback: String, get: Metho
     }
     val controller = klass(slots.controller)
     val callback = klass(slots.callback)
-    val legacy = manifest.versionName == "8.12.54"
-    val provider = controller.watchField(if (legacy) "f" else "i", get.definingClass)
-    val suppressed = controller.watchField(if (legacy) "d" else "g", "Z")
+    val (providerName, suppressedName) = when (manifest.versionName) {
+        "8.12.54" -> "f" to "d"
+        "9.50.51" -> "l" to "k"
+        else -> "i" to "g"
+    }
+    val provider = controller.watchField(providerName, get.definingClass)
+    val suppressed = controller.watchField(suppressedName, "Z")
     val source = callback.watchField("e", slots.controller)
     val play = controller.watchMethod("d", "()V")
     val playbackPlay = klass(playback).watchMethod(slots.play, "()V")

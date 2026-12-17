@@ -13,6 +13,9 @@
   Reseam-compatible manager and repatch; preview bundles default to the Development channel.
 * **Experimental compatibility:** Reseam lists YouTube 21.45.90 and YouTube Music 9.45.51 without a force flag.
   Reseam 1.6 cannot label individual versions as experimental in Manager.
+* **YouTube – 21.49.128:** Adds support for YouTube 21.49.128.
+* **YouTube – Custom branding:** Adds the app icons Classic, Fur, Retro TV and Watercolor, which use icons YouTube
+  ships itself. A YouTube version without the chosen icon keeps the stock icon.
 * **Reseam engine 1.6.0:** The bundle needs Reseam 1.6.0 or newer (Reseam Manager 1.10.0 and later). RVX settings
   keep their icons, previews, search, Sections layout and editors on it. Search results get Reseam's **Open** button,
   a search is still there after you open a result and go back, and single-value sliders use Reseam's step buttons.

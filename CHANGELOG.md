@@ -11,6 +11,10 @@
   or keep only the app languages you use. The **Translations** settings row opens the translation site.
 * **YouTube and YouTube Music – Patches update notice:** Check for patches updates from RVX settings. Update in your
   Reseam-compatible manager and repatch; preview bundles default to the Development channel.
+* **YouTube – Voice over translation:** New **Custom (OpenAI-compatible)** translation provider. Enter a base URL, a
+  model name and an optional API key (local servers need none), then tap **Test connection** to see the model,
+  HTTP status, time and answer. Captions can be translated with the same provider. Translation API keys are left
+  out of exported settings.
 * **YouTube Music 9.50.51:** Reseam now supports YouTube Music 9.50.51 and recommends it, including downloads,
   Android Auto, Jam queue sharing, Smart Shuffle, crossfade and the FIFO queue.
 * **YouTube Music – Seekbar position:** On 9.50.51, **Change seekbar position** moves the seekbar below the playback

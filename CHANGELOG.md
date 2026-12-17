@@ -23,6 +23,17 @@
 * **Reseam engine 1.6.0:** The bundle needs Reseam 1.6.0 or newer (Reseam Manager 1.10.0 and later). RVX settings
   keep their icons, previews, search, Sections layout and editors on it. Search results get Reseam's **Open** button,
   a search is still there after you open a result and go back, and single-value sliders use Reseam's step buttons.
+* **YouTube – Hide watched videos (20.22+):** Hides videos you watched past a set percentage on Home,
+  Subscriptions, Search and channel pages. A toolbar button and a channel chip switch between all and unwatched
+  videos.
+* **YouTube – Members only videos:** Hidden members-only videos no longer leave gaps in the grid of a channel's
+  Videos tab; the public videos move up to fill them.
+* **YouTube – Subscriptions rail (tablets, 21.39.525, 21.45.90 and 21.49.128):** With channel names hidden, the
+  channel rail of the Subscriptions page is narrow, and the feed gets the space.
+* **YouTube – Feed:** **Hide community posts** in Subscriptions also hides the Communities shelf. The feed overflow
+  menu can hide the Hype and Thanks rows, and **Hide movie shelf** hides the newer movie shelves.
+* **YouTube – Feed filters before 20.21:** The keyword, video duration and Premium filters now work on YouTube
+  versions before 20.21.
 
 * **YouTube:** Adds Ghost playback, a long-press account picker on the You tab, individual notification inbox entries,
   Cast Play/Queue, and controls for the status bar, font, animations, and playback notification.

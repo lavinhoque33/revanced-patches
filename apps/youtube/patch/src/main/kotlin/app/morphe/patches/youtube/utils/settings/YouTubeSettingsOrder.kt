@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavin33, 2026-12-04.
 /* Modified by lavinhoque33, 2026-12-04. */
 // Modified by lavinhoque33, 2026-12-03
 
@@ -142,6 +143,13 @@ internal val YOUTUBE_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
             FeedVideoFilterSettings.hideVideosByDurationSubscriptions,
             FeedVideoFilterSettings.hideVideosByDurationMinimum,
             FeedVideoFilterSettings.hideVideosByDurationMaximum, FeedVideoFilterSettings.hideVideosByDurationAbout,
+        ),
+        section(
+            YouTubeSettingsPages.feed, YouTubeSettingsStrings.sectionMorpheUnwatchedVideosCategoryTitle,
+            FeedSettings.hideWatchedVideos, FeedSettings.watchedVideoPercentage, FeedSettings.unwatchedVideosButton,
+            FeedSettings.unwatchedVideosHome, FeedSettings.unwatchedVideosSubscriptions,
+            FeedSettings.unwatchedVideosSearch, FeedSettings.unwatchedVideosChannels,
+            FeedSettings.unwatchedVideosAbout,
         ),
         section(YouTubeSettingsPages.feed, FeedSettings.playbackInFeeds, FeedSettings.ungroupNotifications, FeedSettings.disableAutoFeedRefresh, FeedSettings.hideAlbumCards, FeedSettings.hideFeedCaptionsButton, FeedSettings.hideFloatingButton, FeedSettings.hideImageShelf, FeedSettings.hideAutoDubbedLabel, FeedSettings.hideChannelButtons, FeedSettings.hideHypedLabel, FeedSettings.hideInviteToMessageCard, FeedSettings.hideChipsShelf, FeedSettings.hideExpandableCard, FeedSettings.hideExpandableShelf, FeedSettings.hideLatestPosts, FeedSettings.hideLatestVideosButton, FeedSettings.hideLiveStreams, FeedSettings.hideMembersOnlyVideos, FeedSettings.hideMixPlaylists, FeedSettings.hideMovieShelf, FeedSettings.hideNotifyMeButton, FeedSettings.hidePlayables, FeedSettings.hideFeedSearchBar, FeedSettings.hideShowMoreButton, FeedSettings.hideSubscribedChannelsBar, FeedSettings.hideSectionHeaderInFeed, FeedSettings.hideSurveys, FeedSettings.hideTicketShelf, FeedSettings.hideVideoRecommendationLabels, FeedSettings.openChannelOfLiveAvatar, LiveChatTranslationSettings.restoreOriginalTitles, FeedVideoActionsSettings.feedLongPressMenu, FeedVideoActionsSettings.feedWatchLaterButton, PlaylistsSettings.playlistWideDragHandles, PlaylistsSettings.playlistHideRemovalSnackbar, PlaylistsSettings.playlistLongPressDrag, PlaylistsSettings.restoreOldPlaylistButton),
         section(YouTubeSettingsPages.feed, FeedSettings.feedCardLayout, FeedSettings.feedCardLayoutCornerRadius,

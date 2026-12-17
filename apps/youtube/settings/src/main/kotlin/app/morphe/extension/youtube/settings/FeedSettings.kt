@@ -1,6 +1,7 @@
 // Modified by lavinhoque33, 2026-12-04.
 
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.extension.youtube.settings
 
@@ -9,6 +10,7 @@ import app.reseam.patch.settings.SettingsGroup
 import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.TakesEffect
 import app.reseam.patch.settings.choice
+import app.reseam.patch.settings.note
 import app.reseam.patch.settings.number
 import app.reseam.patch.settings.text
 import app.reseam.patch.settings.toggle
@@ -322,4 +324,49 @@ object FeedSettings : SettingsGroup(YouTubeSettingsStrings) {
     val rydFeedLikeRatio by toggle(default = false, key = "morphe_ryd_feed_like_ratio",
         icon = PreferenceIcons.icon("revanced_preference_screen_feed"),
     )
+
+    // Watched videos filter.
+    val hideWatchedVideos by toggle(
+        default = false,
+        key = "morphe_hide_watched_videos",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_hide_watched_videos"),
+    )
+    val watchedVideoPercentage by number(
+        default = 90.0,
+        key = "morphe_watched_video_percentage",
+        slider = Slider(1.0, 100.0, 1.0, "%"),
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_watched_video_percentage"),
+    )
+    val unwatchedVideosButton by toggle(
+        default = false,
+        key = "morphe_unwatched_videos_button",
+        icon = PreferenceIcons.icon("morphe_unwatched_videos_button"),
+    )
+    val unwatchedVideosHome by toggle(
+        default = true,
+        key = "morphe_unwatched_videos_home",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_unwatched_videos_home"),
+    )
+    val unwatchedVideosSubscriptions by toggle(
+        default = true,
+        key = "morphe_unwatched_videos_subscriptions",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_unwatched_videos_subscriptions"),
+    )
+    val unwatchedVideosSearch by toggle(
+        default = true,
+        key = "morphe_unwatched_videos_search",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_unwatched_videos_search"),
+    )
+    val unwatchedVideosChannels by toggle(
+        default = true,
+        key = "morphe_unwatched_videos_channels",
+        takesEffect = TakesEffect.IMMEDIATELY,
+        icon = PreferenceIcons.icon("morphe_unwatched_videos_channels"),
+    )
+    val unwatchedVideosAbout by note(key = "morphe_unwatched_videos_about")
 }

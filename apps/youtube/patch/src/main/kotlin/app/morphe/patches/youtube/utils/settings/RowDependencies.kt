@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.patches.youtube.utils.settings
 
@@ -177,6 +178,19 @@ internal fun enableRowsLikeRvx() {
                 returnFalse()
             }
         }
+    listOf(
+        FeedSettings.watchedVideoPercentage,
+        FeedSettings.unwatchedVideosHome,
+        FeedSettings.unwatchedVideosSubscriptions,
+        FeedSettings.unwatchedVideosSearch,
+        FeedSettings.unwatchedVideosChannels,
+    ).forEach { row ->
+        onEnabled(row) {
+            whenTrue(valueOf(FeedSettings.hideWatchedVideos)) { returnTrue() }
+            whenTrue(valueOf(FeedSettings.unwatchedVideosButton)) { returnTrue() }
+            returnFalse()
+        }
+    }
     enabledWhile(FeedSettings.rydFeedCountsPosition, ReturnYouTubeDislikeSettings.rydEnabled)
     onEnabled(FeedVideoActionsSettings.markAsWatchedFlyoutButton) {
         whenEqual(valueOf(BaseAppSettings.watchHistoryType), string("BLOCK")) { returnFalse() }

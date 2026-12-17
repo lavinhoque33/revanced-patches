@@ -7,6 +7,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.utils.navigation
@@ -20,12 +21,20 @@ import app.morphe.patches.shared.mapping.getResourceId
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.reseam.patch.ExtMethod
 import app.reseam.patch.PatchRuntime
+import app.reseam.patch.PointTarget
 import app.reseam.patch.addMethod
 import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.isSet
+import app.reseam.patch.dex.literal
+import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.opcode
+import app.reseam.patch.dex.regA
+import app.reseam.patch.dex.regB
+import app.reseam.patch.dex.typeRef
 import app.reseam.patch.field
 import app.reseam.patch.klass
 import app.reseam.patch.method
@@ -170,6 +179,103 @@ internal fun PatchRuntime.addBrowsePaneHooks(activePane: ExtMethod, endpointChan
     }
     return true
 }
+
+// region Subscriptions rail
+
+/**
+ * Calls [hook] with the rail of the parent pane and the browse id of the page that owns it. This happens right
+ * after the browse fragment creates the rail and right before each call that binds the rail, so the rail has the
+ * page of its fragment before it is bound and sized, even when the fragment keeps the rail and shows another page
+ * with it. The rail is passed as it is, so every rail has its own page.
+ *
+ * @param railType Type of the rail class, which is created and bound by the browse fragment in a single method.
+ * @param hook Static extension method `(Ljava/lang/Object;Ljava/lang/String;)V`. The id can be null.
+ * @return false if the rail is not created in exactly one method of the browse fragment, which is not changed.
+ */
+fun PatchRuntime.addBrowseRailOwnerHook(railType: String, hook: ExtMethod): Boolean {
+    val createRail = methods("Browse fragment rail creation") {
+        inClass(klass(BrowseFragmentOnCreateViewFingerprint.owner))
+        custom {
+            !AccessFlags.STATIC.isSet(info.accessFlags.toInt()) &&
+                    instructions.any { it.opcode == Opcode.NEW_INSTANCE && it.typeRef == railType }
+        }
+    }.all.singleOrNull() ?: return false
+    val construct = createRail.points {
+        invokeDirect { owner(railType); name("<init>") }
+    }.all.singleOrNull() ?: return false
+    val binds = createRail.points { invokeVirtual { owner(railType) } }.all
+
+    construct.captureArgumentAs("rail", 0).after {
+        call(hook, capture("rail"), call(browseIdMethod, thisObject.field(browseEndpointField)))
+    }
+    binds.forEach { bind ->
+        bind.captureArgumentAs("rail", 0).before {
+            call(hook, capture("rail"), call(browseIdMethod, thisObject.field(browseEndpointField)))
+        }
+    }
+    return true
+}
+
+/**
+ * The read of the stock rail width where the browse fragment takes the rail off the width of its container to size
+ * its feed, which is found by [planBrowseRailSeedHook].
+ */
+class BrowseRailSeedPlan internal constructor(internal val width: PointTarget)
+
+/**
+ * Finds the read of the dimen in the browse fragment, which is the only one in the class: the resources read the
+ * dimen, and the result is taken off the width of the container. Nothing is changed.
+ *
+ * The method that gives the rail its width reads the same dimen, but in the rail class. This read is the one that
+ * sizes the feed of the fragment before the feed has a width of its own, so it needs the width of the rail too.
+ *
+ * @param dimenName Name of the dimen of the stock rail width.
+ * @return null if the read is not found in exactly the shape above.
+ */
+fun PatchRuntime.planBrowseRailSeedHook(dimenName: String): BrowseRailSeedPlan? {
+    val dimenId = getResourceId(ResourceType.DIMEN, dimenName)
+    if (dimenId < 0) return null
+
+    val read = methods("Browse fragment rail width read") {
+        inClass(klass(BrowseFragmentOnCreateViewFingerprint.owner))
+        literals(dimenId)
+        custom { !AccessFlags.STATIC.isSet(info.accessFlags.toInt()) }
+    }.all.singleOrNull() ?: return null
+    val code = read.method.instructions
+    val dimenIndex = code.indices.singleOrNull {
+        code[it].opcode == Opcode.CONST && code[it].literal == dimenId
+    } ?: return null
+
+    // The dimen is read as pixels from the resources, and the result is taken off the container width.
+    code.getOrNull(dimenIndex + 1)?.takeIf {
+        it.opcode == Opcode.INVOKE_VIRTUAL && it.methodRef?.let { method ->
+            method.definingClass == "Landroid/content/res/Resources;" && method.name == "getDimensionPixelSize"
+        } == true
+    } ?: return null
+    val move = code.getOrNull(dimenIndex + 2)?.takeIf { it.opcode == Opcode.MOVE_RESULT } ?: return null
+    code.getOrNull(dimenIndex + 3)?.takeIf {
+        it.opcode == Opcode.SUB_INT_2ADDR && it.regB == move.regA
+    } ?: return null
+
+    val width = read.points { opcode(Opcode.MOVE_RESULT) }.all.singleOrNull { it.index == dimenIndex + 2 }
+        ?: return null
+    return BrowseRailSeedPlan(width)
+}
+
+/**
+ * Gives the stock rail width that the browse fragment takes off its container width to [hook], with the browse
+ * id of the fragment, and takes the width that the hook returns instead.
+ *
+ * @param plan The read found by [planBrowseRailSeedHook].
+ * @param hook Static extension method `(ILjava/lang/String;)I`. The id can be null.
+ */
+fun addBrowseRailSeedHook(plan: BrowseRailSeedPlan, hook: ExtMethod) =
+    plan.width.captureAs("width", "I").after {
+        val browseId = call(browseIdMethod, thisObject.field(browseEndpointField))
+        capture("width").assign(call(hook, capture("width"), browseId))
+    }
+
+// endregion
 
 internal val browseIdHookPatch = patch {
     dependsOn(sharedExtensionPatch, morpheOrderPatch)

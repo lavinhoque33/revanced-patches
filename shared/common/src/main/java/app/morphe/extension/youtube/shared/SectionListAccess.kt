@@ -1,6 +1,7 @@
+// Modified by lavin33, 2026-12-04.
 @file:JvmName("SectionListAccess")
 
-package app.morphe.extension.youtube.patches.components
+package app.morphe.extension.youtube.shared
 
 import android.view.View
 import app.reseam.runtime.Export
@@ -16,3 +17,7 @@ external fun listView(sectionList: Any): View?
  */
 @Export
 external fun reload(sectionList: Any): Boolean
+
+/** Refreshes the list. Reloads it if it can be reloaded, otherwise loads it again. */
+@Export
+external fun refresh(sectionList: Any)

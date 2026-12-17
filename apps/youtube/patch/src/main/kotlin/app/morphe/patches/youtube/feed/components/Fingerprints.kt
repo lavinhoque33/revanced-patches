@@ -7,6 +7,7 @@
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.feed.components
@@ -25,9 +26,11 @@ import app.morphe.patches.youtube.utils.resourceid.expandButtonDown
 import app.morphe.patches.youtube.utils.resourceid.filterBarHeight
 import app.morphe.patches.youtube.utils.resourceid.horizontalCardList
 import app.morphe.patches.youtube.utils.resourceid.relatedChipCloudMargin
+import app.reseam.patch.PatchRuntime
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.isSet
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
@@ -251,3 +254,67 @@ internal val showMoreButtonFingerprint = method("showMoreButtonFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     params()
 }
+
+/*
+ * The targets below are optional: a feature that does not find them warns and keeps the stock behaviour.
+ */
+
+/**
+ * Sets the width of the parent pane in the wide layout, which is the vertical rail of the Subscriptions page.
+ * The width is read from a dimen in the one method of the rail that has no parameters and returns nothing.
+ * The same dimen is read once more by the browse fragment, in a method that has parameters.
+ */
+internal fun PatchRuntime.subscriptionsRailWidth(dimenId: Long) = methods("SubscriptionsRailWidthFingerprint") {
+    returns("V")
+    params()
+    literals(dimenId)
+    calls { name("getDimensionPixelSize") }
+}.all.singleOrNull()
+
+/** Converts an element into a component. Morphe's `ComponentCreateFingerprint` of the Litho filter. */
+internal fun PatchRuntime.componentCreate() = methods("ComponentCreateFingerprint") {
+    strings("Element missing correct type extension", "Element missing type")
+}.all.singleOrNull()
+
+/**
+ * Converts the items of a list of the feed into elements, in the app versions before YouTube 20.22. It gets the
+ * items and the objects that convert them, and returns a task that converts them one after the other.
+ */
+internal fun PatchRuntime.legacyElementList() = methods("LegacyElementListFingerprint") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("Ljava/util/List;")
+    params("Ljava/util/List;")
+    calls { name("<init>"); params("I", "Ljava/util/List;", "Ljava/util/List;", "I") }
+    calls { params("Ljava/util/concurrent/Callable;") }
+}.all.singleOrNull()
+
+/**
+ * Converts an item of a list into an element, in the abstract class that the objects of the list conversion
+ * extend. The item is turned into a message by an abstract method of the class, the first instruction.
+ */
+internal fun PatchRuntime.legacyElementConverter() = methods("LegacyElementConverterFingerprint") {
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    returns("V")
+    paramsLike("Ljava/lang/Object;", "L")
+    custom {
+        val code = instructions
+        code.size > 6 &&
+                code[0].isVirtualCall(listOf("Ljava/lang/Object;"), "L") &&
+                code[1].opcode == Opcode.MOVE_RESULT_OBJECT &&
+                code[2].opcode == Opcode.IF_EQZ &&
+                code[3].opcode == Opcode.IGET_OBJECT &&
+                code[4].opcode == Opcode.INVOKE_VIRTUAL && code[4].methodRef?.let {
+                    it.parameterTypes.size == 1 && it.parameterTypes[0].startsWith("L") &&
+                            it.returnType.startsWith("L")
+                } == true &&
+                code[5].opcode == Opcode.MOVE_RESULT_OBJECT &&
+                code[6].opcode == Opcode.INVOKE_INTERFACE && code[6].methodRef?.let {
+                    it.parameterTypes == listOf("Ljava/lang/Object;") && it.returnType == "V"
+                } == true
+    }
+}.all.filter { AccessFlags.ABSTRACT.isSet(it.method.classDef.info.accessFlags) }.singleOrNull()
+
+private fun app.reseam.patch.types.Instruction.isVirtualCall(parameters: List<String>, returnPrefix: String) =
+    opcode == Opcode.INVOKE_VIRTUAL && methodRef?.let {
+        it.parameterTypes == parameters && it.returnType.startsWith(returnPrefix)
+    } == true

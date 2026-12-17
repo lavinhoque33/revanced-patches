@@ -10,6 +10,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.components;
@@ -25,8 +26,12 @@ import app.morphe.extension.youtube.settings.FeedSettings;
 
 import androidx.annotation.Nullable;
 
+import com.google.protobuf.CodedInputStream;
+import com.google.protobuf.WireFormat;
+
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -38,10 +43,20 @@ import app.morphe.extension.shared.patches.components.ByteArrayFilterGroupList;
 import app.morphe.extension.shared.patches.components.LazyBufferFilter;
 import app.morphe.extension.shared.patches.components.BufferAsciiStrings;
 import app.morphe.extension.shared.patches.components.FilterGroup.FilterGroupResult;
+import app.morphe.extension.youtube.patches.UnwatchedVideosButton;
 import app.morphe.extension.youtube.patches.utils.ProtoNode;
 import app.morphe.extension.shared.patches.components.StringFilterGroup;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.StringTrieSearch;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.BrowseEndpoint;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ComponentType;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.Element;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ElementModel;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ElementType;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.HorizontalShelfData;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.HorizontalShelfModel;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.InnertubeCommandHolder;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ShelfHeaderData;
 import app.morphe.extension.youtube.shared.EngagementPanel;
 import app.morphe.extension.youtube.shared.NavigationBar;
 import app.morphe.extension.youtube.shared.NavigationBar.NavigationButton;
@@ -75,6 +90,20 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     private static final String MEMBERS_ONLY_BADGE_LEGACY_ICON = "yt_fill_memberships_black";
 
     /**
+     * Template of the cards of the grid of the channel Videos tab: the cards are the children of a
+     * {@code rich_grid_row} element, which reports its own identifier while they are converted.
+     * {@link ChannelGridReflow} regroups the cards that stay, so the cards are hidden here only as a fallback
+     * where the regrouping is not available.
+     */
+    private static final String MEMBERS_ONLY_GRID_ROW = "rich_grid_row.e";
+
+    /**
+     * Template of a video card, such as {@code video_lockup.eml-js-fe} or {@code lockup.eml-fe}.
+     * The buffer of a grid row holds one of them for each card of the row.
+     */
+    private static final String VIDEO_CARD_TEMPLATE = "lockup.e";
+
+    /**
      * ID of the 'Members only' chip of the channel filter bar.
      */
     private static final String MEMBERS_ONLY_CHIP_ID = "EhAKDgoD6gEACgcaBQoDggEA";
@@ -96,6 +125,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     @Export
     public static void setBrowseId(@Nullable String id) {
         browseId = id == null ? "" : id;
+        UnwatchedVideosButton.refresh();
     }
 
     /**
@@ -106,12 +136,22 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     @Export
     public static void clearBrowseId() {
         browseId = "";
+        UnwatchedVideosButton.refresh();
+    }
+
+    /**
+     * @return The browse id of the page that was opened last, or empty for the search feed.
+     */
+    public static String getBrowseId() {
+        return browseId;
     }
 
     /**
      * Browse id of the Movies page of the Explore menu.
      */
     private static final String MOVIES_PAGE_BROWSE_ID = "FEstorefront";
+
+    private static final ByteArrayFilterGroup MOVIE_CARD_BUFFER = new ByteArrayFilterGroup(null, "movie_card.e");
 
     /**
      * Pages of the Explore menu, other than the pages ending with {@link #EXPLORE_PAGE_BROWSE_ID_SUFFIX},
@@ -139,7 +179,6 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     private final String BROWSE_ID_HOME = "FEwhat_to_watch";
     private final String BROWSE_ID_LIBRARY = "FElibrary";
     private final String BROWSE_ID_LIBRARY_PLAYLIST = "FEplaylist_aggregation";
-    private final String BROWSE_ID_MOVIE = "FEstorefront";
     private final String BROWSE_ID_NEWS = "FEnews_destination";
     private final String BROWSE_ID_NOTIFICATION = "FEactivity";
     private final String BROWSE_ID_NOTIFICATION_INBOX = "FEnotifications_inbox";
@@ -170,7 +209,6 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     private final ByteArrayFilterGroup summaryCardBuffer;
     private final ByteArrayFilterGroup playablesBuffer;
     private final ByteArrayFilterGroup ticketShelfBuffer;
-    private final ByteArrayFilterGroup movieShelfBuffer;
     private final StringFilterGroup inviteToMessageCard;
     private final ByteArrayFilterGroup inviteToMessageCardBuffer;
     private final ByteArrayFilterGroup historyShelfBuffer;
@@ -181,6 +219,8 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     private final ByteArrayFilterGroup membersOnlyShelfHeaderBuffer;
     private final StringFilterGroup membersOnlyVideo;
     private final ByteArrayFilterGroup membersOnlyVideoBuffer;
+    private final StringFilterGroup membersOnlyGridCard;
+    private final ByteArrayFilterGroup videoCardBuffer;
     private final StringFilterGroup videoLabels;
     private final StringFilterGroup videoMetadataLabels;
     private final ByteArrayFilterGroupList videoLabelsGroupList = new ByteArrayFilterGroupList();
@@ -197,7 +237,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
             BROWSE_ID_COURSES,
             BROWSE_ID_LIBRARY,
             BROWSE_ID_LIBRARY_PLAYLIST,
-            BROWSE_ID_MOVIE,
+            MOVIES_PAGE_BROWSE_ID,
             BROWSE_ID_NEWS,
             BROWSE_ID_NOTIFICATION_INBOX,
             BROWSE_ID_PODCASTS,
@@ -330,6 +370,19 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 MEMBERS_ONLY_BADGE_LEGACY_ICON
         );
 
+        // The cards of a row of the grid layout of the channel Videos tab, which is shown on wide windows.
+        // The row is one component that holds two or more cards, so only the card is hidden, never the row,
+        // except for a row that ChannelGridReflow left without cards.
+        membersOnlyGridCard = new StringFilterGroup(
+                null, // Also on if only 'Hide watched videos' drops cards, so the setting is checked in the filter.
+                MEMBERS_ONLY_GRID_ROW
+        );
+
+        videoCardBuffer = new ByteArrayFilterGroup(
+                null,
+                VIDEO_CARD_TEMPLATE
+        );
+
         // Header of the 'Members-only videos' shelf of the channel home tab.
         membersOnlyShelfHeader = new StringFilterGroup(
                 FeedSettings.hideMembersOnlyVideos,
@@ -351,6 +404,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 inviteToMessageCard,
                 liveStream,
                 membersOnlyShelfHeader,
+                membersOnlyGridCard,
                 membersOnlyVideo
         );
 
@@ -470,7 +524,7 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 "subscriptions_channel_bar"
         );
 
-            // The name under each channel avatar of the bar is the only text of the channel.
+        // The name under each channel avatar of the bar is the only text of the channel.
         subscribedChannelsBarName = new StringFilterGroup(
                 FeedSettings.hideSubscribedChannelsBarNames,
                 "subscriptions_channel_bar_channel.e"
@@ -544,12 +598,8 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                 "ticket_item"
         );
 
-        movieShelfBuffer = new ByteArrayFilterGroup(
-                FeedSettings.hideMovieShelf,
-                "movie_card.e"
-        );
-
-            // Browse id of the History page, opened by the header of the shelf.
+        // modified by lavinhoque33, 2026-10-16: Hide History shelf (ported from Morphe).
+        // Browse id of the History page, opened by the header of the shelf.
         historyShelfBuffer = new ByteArrayFilterGroup(
                 FeedSettings.hideHistoryShelf,
                 "FEhistory"
@@ -641,6 +691,107 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
 
         String browseId = RootView.getBrowseId();
         return (browseId.equals(BROWSE_ID_HISTORY) && hideHistory) || hidePlaylist;
+    }
+
+    private boolean hideMovieShelf(String path, Buffer buffer) {
+        // The shelves on the Movies destination are its content, not recommendations.
+        if (!FeedSettings.hideMovieShelf.getValue() || MOVIES_PAGE_BROWSE_ID.equals(browseId)) {
+            return false;
+        }
+
+        byte[] bytes = buffer.get();
+        return MOVIE_CARD_BUFFER.check(bytes).isFiltered()
+                || (isElementRoot(path) && HorizontalShelfHeader.linksToMovieStorefront(bytes));
+    }
+
+    private boolean hideCommunitiesShelf(String path, Buffer buffer) {
+        return FeedCommunityPostsSettings.hideCommunityPostsSubscriptions.getValue()
+                && BROWSE_ID_SUBSCRIPTION.equals(browseId)
+                && path.startsWith("horizontal_shelf.e")
+                && isElementRoot(path)
+                && !RootView.isPlayerActive()
+                && !RootView.isSearchBarActive()
+                && HorizontalShelfHeader.linksToCommunities(buffer.get());
+    }
+
+    static final class HorizontalShelfHeader {
+        // Params for the Browse tab, not a series or curated collection within the Movies storefront.
+        private static final String MOVIES_PAGE_BROWSE_TAB_PARAMS = "ogUCKAU%3D";
+        private static final ByteArrayFilterGroup MOVIES_PAGE_BUFFER =
+                new ByteArrayFilterGroup(null, MOVIES_PAGE_BROWSE_ID);
+        private static final ByteArrayFilterGroup COMMUNITY_PAGE_BUFFER =
+                new ByteArrayFilterGroup(null, COMMUNITY_PAGE_BROWSE_ID);
+
+        private static final int[] HEADER_FIELDS = {
+                Element.TYPE_FIELD_NUMBER,
+                ElementType.COMPONENTTYPE_FIELD_NUMBER,
+                ComponentType.MODEL_FIELD_NUMBER,
+                ElementModel.HORIZONTALSHELFMODEL_FIELD_NUMBER,
+                HorizontalShelfModel.DATA_FIELD_NUMBER,
+                HorizontalShelfData.HEADER_FIELD_NUMBER
+        };
+
+        static boolean linksToMovieStorefront(byte[] bytes) {
+            if (!MOVIES_PAGE_BUFFER.check(bytes).isFiltered()) return false;
+
+            ShelfHeaderData header = readHeader(bytes);
+            return header != null
+                    && (opensMovieStorefront(header.getOnTap()) || opensMovieStorefront(header.getButton().getOnTap()));
+        }
+
+        static boolean linksToCommunities(byte[] bytes) {
+            if (!COMMUNITY_PAGE_BUFFER.check(bytes).isFiltered()) return false;
+
+            ShelfHeaderData header = readHeader(bytes);
+            return header != null
+                    && (opensCommunityPage(header.getOnTap()) || opensCommunityPage(header.getButton().getOnTap()));
+        }
+
+        private static BrowseEndpoint getBrowseEndpoint(InnertubeCommandHolder command) {
+            return command.getInnertubeCommand().getBrowseEndpoint();
+        }
+
+        private static boolean opensCommunityPage(InnertubeCommandHolder command) {
+            return COMMUNITY_PAGE_BROWSE_ID.equals(getBrowseEndpoint(command).getBrowseId());
+        }
+
+        private static boolean opensMovieStorefront(InnertubeCommandHolder command) {
+            BrowseEndpoint endpoint = getBrowseEndpoint(command);
+            String params = endpoint.getParams();
+            return MOVIES_PAGE_BROWSE_ID.equals(endpoint.getBrowseId())
+                    && (params.isEmpty() || MOVIES_PAGE_BROWSE_TAB_PARAMS.equals(params));
+        }
+
+        @Nullable
+        private static ShelfHeaderData readHeader(byte[] bytes) {
+            // Cards may link to the same destination. Inspect only the shelf's own header.
+            CodedInputStream input = CodedInputStream.newInstance(bytes);
+            try {
+                for (int field : HEADER_FIELDS) {
+                    if (!enterShelfMessage(input, field)) return null;
+                }
+
+                return ShelfHeaderData.parseFrom(input);
+            } catch (IOException ignored) {
+                return null;
+            }
+        }
+
+        private static boolean enterShelfMessage(CodedInputStream input, int field) throws IOException {
+            int wantedTag = (field << 3) | WireFormat.WIRETYPE_LENGTH_DELIMITED;
+            for (int tag; (tag = input.readTag()) != 0; ) {
+                if (tag == wantedTag) {
+                    input.pushLimit(input.readRawVarint32());
+                    return true;
+                }
+
+                if (!input.skipField(tag)) {
+                    break;
+                }
+            }
+
+            return false;
+        }
     }
 
     private boolean hideShelves() {
@@ -764,6 +915,24 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
         return index >= 0 && index + FIRST_CONTAINER_PATH.length() == path.length();
     }
 
+    /**
+     * The grid row of the channel Videos tab is converted once for each of its cards, with the buffer of the card,
+     * and once for its container, with the buffers of all the cards. Hiding the container would also hide the
+     * public cards next to the members only one, so only the buffer of a single card is checked.
+     *
+     * @return If the buffer is the one of a single video card that has the 'Members only' badge.
+     */
+    private boolean isMembersOnlyGridCard(byte[] buffer) {
+        FilterGroupResult card = videoCardBuffer.check(buffer);
+        if (!card.isFiltered()) {
+            return false;
+        }
+
+        final boolean isSingleCard = !videoCardBuffer.check(buffer,
+                card.getMatchedIndex() + card.getMatchedLength()).isFiltered();
+        return isSingleCard && membersOnlyVideoBuffer.check(buffer).isFiltered();
+    }
+
     private static boolean isPostLockupRoot(String path, int contentIndex) {
         if (contentIndex != 0 || !isLockupRoot(path)) {
             return false;
@@ -861,14 +1030,13 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
         // Both shelf types need the page exemptions in hideShelves().
         if (matchedGroup == carouselShelves || matchedGroup == forYouShelf) {
             if (contentIndex == 0) {
-                            // The History page itself is never hidden, only its shelf in the You tab.
+                // The History page itself is never hidden, only its shelf in the You tab.
                 return (!BROWSE_ID_HISTORY.equals(RootView.getBrowseId())
                         && historyShelfBuffer.check(buffer.get()).isFiltered())
                         || playablesBuffer.check(buffer.get()).isFiltered()
                         || ticketShelfBuffer.check(buffer.get()).isFiltered()
-                        // The movies of the Movies page are its content.
-                        || (!MOVIES_PAGE_BROWSE_ID.equals(browseId)
-                        && movieShelfBuffer.check(buffer.get()).isFiltered())
+                        || hideMovieShelf(path, buffer)
+                        || (matchedGroup == carouselShelves && hideCommunitiesShelf(path, buffer))
                         || (!carouselShelfExceptions.matches(path) && hideShelves());
             }
             return false;
@@ -907,7 +1075,18 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
                     && membersOnlyVideoBuffer.check(buffer.get()).isFiltered();
         }
 
-            if (matchedGroup == subscribedChannelsBarName) {
+        if (matchedGroup == membersOnlyGridCard) {
+            if (isElementRoot(path)) {
+                // A row that lost all its cards when the grid was reflowed would be an empty row.
+                return ChannelGridReflow.isEmptiedRow(buffer.get());
+            }
+            return FeedSettings.hideMembersOnlyVideos.getValue()
+                    && isFirstContainer(path)
+                    && isMembersOnlyGridCard(buffer.get());
+        }
+
+        // modified by lavinhoque33, 2026-10-16: Hide channel names in subscribed channels bar (ported from Morphe).
+        if (matchedGroup == subscribedChannelsBarName) {
             return path.endsWith("|TextType|");
         }
 
@@ -1102,10 +1281,14 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
     }
 
     /**
-     * Field numbers of the chips in the channel filter bar element, and of the id of a chip.
+     * Field numbers of the chips in the channel filter bar element,
+     * and of the fields of a chip: its id and its text.
      */
     private static final int[] CHANNEL_CHIP_PATH = {37117, 1, 2222};
     private static final int CHANNEL_CHIP_ID_FIELD = 1;
+    private static final int CHANNEL_CHIP_TEXT_FIELD = 7;
+    private static final int CHANNEL_CHIP_TEXT_MODEL_FIELD = 515398970;
+    private static final int CHANNEL_CHIP_TEXT_LABEL_FIELD = 1;
 
     private static final ByteArrayFilterGroup channelChipBarBuffer = new ByteArrayFilterGroup(
             null,
@@ -1151,6 +1334,28 @@ public final class FeedComponentsFilter extends LazyBufferFilter {
         }
 
         return bytes;
+    }
+
+    /**
+     * @return The labels of the chips of a channel filter bar element, such as "Latest" and "Popular".
+     *         The chip views have their label as the content description.
+     */
+    public static List<String> getChannelChipLabels(byte[] bytes) {
+        List<String> labels = new ArrayList<>();
+        List<ProtoNode> element = ProtoNode.parse(bytes);
+        if (element == null) {
+            return labels;
+        }
+
+        for (ProtoNode chip : ProtoNode.findMessages(element, CHANNEL_CHIP_PATH)) {
+            ProtoNode labelField = ProtoNode.field(ProtoNode.message(chip.children,
+                    CHANNEL_CHIP_TEXT_FIELD, CHANNEL_CHIP_TEXT_MODEL_FIELD), CHANNEL_CHIP_TEXT_LABEL_FIELD);
+            String label = labelField == null ? null : labelField.decodeText();
+            if (label != null && !label.isEmpty()) {
+                labels.add(label);
+            }
+        }
+        return labels;
     }
 
     /**

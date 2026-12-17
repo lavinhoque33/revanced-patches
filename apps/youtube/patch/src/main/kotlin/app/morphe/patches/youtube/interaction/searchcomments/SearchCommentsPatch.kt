@@ -3,12 +3,12 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3942
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04: the section list hook is shared with the unwatched videos toggle.
  */
 
 package app.morphe.patches.youtube.interaction.searchcomments
 
 import app.morphe.extension.youtube.patches.components.bindings.CommentsSearchFilter
-import app.morphe.extension.youtube.patches.components.bindings.SectionListAccess
 import app.morphe.patches.shared.copyResources
 import app.morphe.patches.shared.litho.addLithoFilter
 import app.morphe.patches.shared.mapping.resourceMappingPatch
@@ -19,16 +19,14 @@ import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.litho.lithoFilterPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.SEARCH_COMMENTS
 import app.morphe.patches.youtube.utils.playservice.is_19_25_or_greater
-import app.morphe.patches.youtube.utils.playservice.is_20_05_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
+import app.morphe.patches.youtube.utils.sectionlist.isSectionListHooked
+import app.morphe.patches.youtube.utils.sectionlist.sectionListHookPatch
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
 import app.morphe.patches.youtube.video.information.videoInformationPatch
 import app.reseam.patch.after
-import app.reseam.patch.before
-import app.reseam.patch.dex.methodRef
-import app.reseam.patch.field
 import app.reseam.patch.patch
 
 private val rows = SettingsRows()
@@ -58,6 +56,7 @@ val searchCommentsPatch = patch(SEARCH_COMMENTS.title) {
         engagementPanelHookPatch,
         videoInformationPatch,
         versionCheckPatch,
+        sectionListHookPatch,
         searchCommentsResourcesPatch,
     )
 
@@ -70,6 +69,10 @@ val searchCommentsPatch = patch(SEARCH_COMMENTS.title) {
             log.warn("\"Search comments\" is not supported in this version. Use YouTube 19.28 or greater.")
             return@execute
         }
+        if (!isSectionListHooked) {
+            log.warn("\"Search comments\" needs the section list hook, which was not found.")
+            return@execute
+        }
 
         rows.addPreference(arrayOf("PREFERENCE_SCREEN: GENERAL", "SETTINGS: SEARCH_COMMENTS"))
         SEARCH_COMMENTS.markIncluded()
@@ -79,45 +82,6 @@ val searchCommentsPatch = patch(SEARCH_COMMENTS.title) {
         // The search button is added next to the close button of the comments panel.
         PanelCloseButton.captureAs("closeButton", "Landroid/view/View;").after {
             CommentsSearchFilter.onPanelHeaderBound(capture("closeButton"))
-        }
-
-        // The comments are reloaded after a search, as when the sort order is changed,
-        // so the search applies to all of them.
-        val reloadContinuationType = SectionListRefreshFingerprintMatch0.field()
-        val hasContinuation = SectionListRefreshFingerprintMatch1.instruction.methodRef!!
-        val reload = SectionListRefreshFingerprintMatch4.instruction.methodRef!!
-        val sectionListClass = SectionListControllerFingerprint.owner
-
-        if (is_20_05_or_greater) {
-            val listViewField = SectionListControllerConstructorFingerprintMatch0.field()
-            SectionListAccess.listView.implement {
-                returnValue(param(0).cast(sectionListClass).field(listViewField))
-            }
-        } else {
-            SectionListAccess.listView.implement {
-                returnValue(param(0).cast(sectionListClass).call(SectionListViewFingerprint))
-            }
-        }
-
-        SectionListAccess.reload.implement {
-            val sectionList = param(0).cast(sectionListClass)
-            whenTrue(
-                sectionList.callVirtual(
-                    hasContinuation.definingClass,
-                    hasContinuation.name,
-                    hasContinuation.proto,
-                    staticField(reloadContinuationType),
-                )
-            ) {
-                sectionList.callVirtual(reload.definingClass, reload.name, reload.proto)
-                returnTrue()
-            }
-            returnFalse()
-        }
-
-        (if (is_20_05_or_greater) SectionListControllerConstructorFingerprintMatch1
-        else SectionListLegacyConstructorFingerprintMatch0).all.last().before {
-            CommentsSearchFilter.onSectionListCreated(thisObject)
         }
     }
 }

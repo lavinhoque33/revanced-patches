@@ -208,6 +208,15 @@
 * **YouTube and YouTube Music – Network:** Requests no longer stall on networks that advertise IPv6 but drop it.
   A cancelled request is never sent.
 * **YouTube – Background playback:** Playback keeps going on Android 17 when you leave the app.
+* **YouTube Music – Up next:** After reconnecting, tapping a downloaded track in the queue plays it instead of
+  asking you to download it again.
+* **YouTube Music – Android Auto:** The first online request gets more time while Music is still signing in.
+  Downloaded playlists stay available without waiting for a server response.
+* **YouTube Music – Stream downloads:** If a playlist download fails on a song, downloading that song on its own
+  gives the playlist its checkmark once every song is ready offline. Picking a song in a downloaded playlist and
+  then turning on Shuffle keeps the other songs of the playlist, on the phone and in Android Auto, instead of
+  switching to recommendations.
+* **YouTube Music – Player:** **Disable player gesture** works on newer players.
 * **YouTube Music – App info:** The App info dialog shows the RVX patches version instead of "Unknown". Lyrics,
   Last.fm and ListenBrainz requests also send that version.
 * **YouTube and YouTube Music – Debug logs:** Exported debug log files carry the RVX patches version in their name.

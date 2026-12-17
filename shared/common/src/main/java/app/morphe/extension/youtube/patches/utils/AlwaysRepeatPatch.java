@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.extension.youtube.patches.utils;
 
@@ -10,6 +11,14 @@ import app.reseam.runtime.Export;
 
 @SuppressWarnings("unused")
 public class AlwaysRepeatPatch extends Utils {
+
+    /**
+     * @return Whether the hooks that repeat the video are in the app.
+     */
+    @Export
+    public static boolean isPatchIncluded() {
+        return false; // Modified during patching.
+    }
 
     /**
      * Injection point.

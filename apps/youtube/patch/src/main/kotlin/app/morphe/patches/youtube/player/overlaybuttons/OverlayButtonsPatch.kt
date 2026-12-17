@@ -101,6 +101,7 @@ import app.reseam.patch.PatchRuntime
 import app.reseam.patch.XmlDocument
 import app.reseam.patch.XmlElement
 import app.reseam.patch.after
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.methodRef
@@ -134,6 +135,8 @@ internal val overlayButtonsBytecodePatch = patch {
                 videoEndMethod.before { whenTrue(call(hook)) { returnVoid() } }
             }
         }
+        // The launcher of the hold gesture offers always repeat only when the hooks that repeat are in the app.
+        AlwaysRepeatPatch.isPatchIncluded.target.alwaysReturn(true)
 
         IntentActionFingerprint.before { LoopSegmentButton.handleIntent(param(0)) }
         IntentResolverFingerprint.before { LoopSegmentButton.handleIntent(param(0)) }

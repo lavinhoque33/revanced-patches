@@ -143,6 +143,8 @@
     <string name="hide_shortcuts_subscriptions_description">Hide Subscriptions from shortcuts</string>
     <string name="hide_shorts_dimming">Hide Shorts dimming</string>
     <string name="hide_shorts_dimming_description">Adds an in-app option to hide the dimming on Shorts videos</string>
+    <string name="hold_gesture">Hold gesture</string>
+    <string name="hold_gesture_description">Adds options to change the playback speed, to keep it and to run actions by dragging after tapping and holding the video player.</string>
     <string name="hook_download_actions">Hook download actions</string>
     <string name="hook_download_actions_description">Adds support to download videos with the built-in downloader or an external downloader app, and an offline library for downloaded videos</string>
     <string name="miniplayer">Miniplayer</string>

@@ -7,6 +7,7 @@
  * Modified by lavinhoque33, 2026-11-14.
  * Written by lavinhoque33, 2026-11-08.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.downloads;
 
@@ -403,7 +404,7 @@ public final class OfflineReplay {
     private static void queueLooseSongs(Start start, List<OfflineWatchNext.Item> items, int index, String songId,
                                         @Nullable String paired) throws InterruptedException {
         List<String> following = OnlineQueueCommand.commandOrder(OnlineQueueCommand.following(
-                items.stream().map(OfflineWatchNext.Item::videoId).toList(), index));
+                items.stream().map(OfflineWatchNext.Item::videoId).collect(Collectors.toList()), index));
         if (following.isEmpty()) return;
 
         long deadline = android.os.SystemClock.elapsedRealtime() + QUEUE_WAIT_MS;

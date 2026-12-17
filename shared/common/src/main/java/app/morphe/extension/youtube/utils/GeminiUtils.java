@@ -8,6 +8,7 @@
  * - anddea (https://github.com/anddea)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -330,7 +331,7 @@ public class GeminiUtils {
             }
 
             URL url = new URL(BASE_API_URL + attempt.model + (requestSpec.streaming ? STREAM_ACTION : GENERATE_ACTION) + attempt.apiKey);
-            connection = Requester.openHttpConnection(url);
+            connection = Requester.openDirectConnection(url);
             configureConnection(connection, requestSpec.streaming);
 
             if (requestSpec.streaming) {

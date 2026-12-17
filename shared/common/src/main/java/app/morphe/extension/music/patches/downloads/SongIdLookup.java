@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-10.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.downloads;
 
@@ -92,7 +93,7 @@ final class SongIdLookup {
         JSONObject body = new JSONObject().put("context", new JSONObject().put("client", client))
                 .put("query", query).put("params", SONGS_FILTER);
 
-        HttpURLConnection connection = (HttpURLConnection) new URL(SEARCH_URL).openConnection();
+        HttpURLConnection connection = Requester.openDirectConnection(new URL(SEARCH_URL));
         try {
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(CONNECT_TIMEOUT_MILLISECONDS);

@@ -1,7 +1,11 @@
-package app.morphe.extension.shared.requests;
+/*
+ * Copyright 2026 anddea contributors.
+ * Adapted from https://github.com/anddea/revanced-patches/pull/1957.
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
+ */
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+package app.morphe.extension.shared.requests;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
@@ -12,15 +16,19 @@ import java.net.CookieHandler;
 import java.net.HttpURLConnection;
 import java.net.ProtocolException;
 import java.net.Proxy;
+import java.net.ProxySelector;
 import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 
@@ -35,7 +43,6 @@ import okhttp3.Protocol;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
-import okhttp3.ResponseBody;
 import okio.BufferedSink;
 
 /**
@@ -46,127 +53,24 @@ import okio.BufferedSink;
  * a request then times out before any IPv4 address is tried. OkHttp tries IPv6 and IPv4 addresses
  * at the same time and uses the first that connects (RFC 8305).
  * <p>
+ * Races TCP routes, not HTTP requests: a request is never sent twice. Response bodies are streamed;
+ * extension request bodies are small and kept in memory until the request is sent.
  * The client is set up as the platform sets up its own: HTTP/1.1 only, the cipher suites and TLS versions
- * of the socket, no time limits unless the caller sets them, and no redirects between http and https.
- * Requests that could forward private headers or bodies across origins are blocked.
- * Temporary and permanent redirects cannot replay a body.
- * <p>
- * Not supported, since nothing uses them: a response cache, and streaming of a request body.
- * The request body is kept in memory until the request is sent, and the request is sent
- * when the response is first asked for.
+ * of the socket, the system proxy and cookie handler, and no redirects between http and https.
+ * Redirects that could forward private headers across origins, or replay a body, are blocked.
+ * {@link #disconnect()} cancels the request at any point, also before it is sent.
  */
 public final class OkHttpURLConnection extends HttpURLConnection {
-
-    /**
-     * Sends the cookies of the cookie handler of the app, if it has one, and gives it the cookies received,
-     * as the connection of the platform does. The headers are passed as they are and not parsed.
-     */
-    private static final Interceptor SYSTEM_COOKIES = chain -> {
-        Request request = chain.request();
-        CookieHandler handler = CookieHandler.getDefault();
-        if (handler == null) return chain.proceed(request);
-
-        URI uri = request.url().uri();
-        Request.Builder builder = request.newBuilder();
-        for (Map.Entry<String, List<String>> header
-                : handler.get(uri, request.headers().toMultimap()).entrySet()) {
-            String name = header.getKey();
-            if (!"Cookie".equalsIgnoreCase(name) && !"Cookie2".equalsIgnoreCase(name)) continue;
-            if (header.getValue().isEmpty()) continue;
-            builder.addHeader(name, String.join("; ", header.getValue()));
-        }
-        Response received = chain.proceed(builder.build());
-        handler.put(uri, received.headers().toMultimap());
-        return received;
-    };
-
-    /**
-     * Place of the Content-Length header among the headers of a request,
-     * where the connection of the platform puts it.
-     */
-    private static final class ContentLengthPlace {
-        /**
-         * Number of headers before it, or -1 if it is the last header.
-         */
-        final int index;
-
-        ContentLengthPlace(int index) {
-            this.index = index;
-        }
-    }
-
-    /**
-     * Moves the Content-Length header to its {@link ContentLengthPlace},
-     * so the headers are in the order the connection of the platform sends them.
-     */
-    private static final Interceptor CONTENT_LENGTH_PLACE = chain -> {
-        Request request = chain.request();
-        ContentLengthPlace place = request.tag(ContentLengthPlace.class);
-        String contentLength = request.header("Content-Length");
-        if (place == null || contentLength == null) return chain.proceed(request);
-
-        Headers headers = request.headers();
-        Headers.Builder ordered = new Headers.Builder();
-        int index = 0;
-        boolean added = false;
-        for (int i = 0, size = headers.size(); i < size; i++) {
-            String name = headers.name(i);
-            if ("Content-Length".equalsIgnoreCase(name)) continue;
-            if (index == place.index) {
-                ordered.add("Content-Length", contentLength);
-                added = true;
-            }
-            ordered.add(name, headers.value(i));
-            index++;
-        }
-        if (!added) ordered.add("Content-Length", contentLength);
-        return chain.proceed(request.newBuilder().headers(ordered.build()).build());
-    };
-
-    /**
-     * Only these caller-supplied headers may be forwarded to another origin.
-     * Cookies selected by CookieHandler are scoped separately to each request URL.
-     */
-    private static boolean allowsCrossOriginRedirect(Request request) {
-        if (!"GET".equals(request.method()) && !"HEAD".equals(request.method())) return false;
-        for (String name : request.headers().names()) {
-            switch (name.toLowerCase(Locale.ROOT)) {
-                case "accept", "accept-encoding", "accept-language", "range", "user-agent" -> { }
-                default -> { return false; }
-            }
-        }
-        return true;
-    }
-
-    private static Response checkRedirect(Response response, boolean allowCrossOrigin) throws IOException {
-        int code = response.code();
-        if (code != 300 && code != 301 && code != 302 && code != 303 && code != 307 && code != 308) {
-            return response;
-        }
-        String location = response.header("Location");
-        if (location == null) return response;
-        HttpUrl from = response.request().url();
-        HttpUrl to = from.resolve(location);
-        // OkHttp already declines redirects to a different scheme.
-        if (to == null || !from.scheme().equals(to.scheme())) return response;
-
-        if ((code == 307 || code == 308) && response.request().body() != null) {
-            response.close();
-            throw new ProtocolException("Redirect would resend the request body");
-        }
-        if (!allowCrossOrigin && (!from.host().equals(to.host()) || from.port() != to.port())) {
-            response.close();
-            throw new ProtocolException("Cross-origin redirect blocked for this request");
-        }
-        return response;
-    }
+    private static final Set<String> METHODS = Set.of(
+            "OPTIONS", "GET", "HEAD", "POST", "PUT", "DELETE", "TRACE", "PATCH");
+    private static final Set<String> BODY_METHODS = Set.of("POST", "PUT", "PATCH", "DELETE");
+    private static final Set<String> PUBLIC_HEADERS = Set.of(
+            "accept", "accept-encoding", "accept-language", "range", "user-agent");
 
     private static final class ClientHolder {
         static final OkHttpClient CLIENT = new OkHttpClient.Builder()
-                .connectTimeout(0, TimeUnit.MILLISECONDS)
-                .readTimeout(0, TimeUnit.MILLISECONDS)
-                .writeTimeout(0, TimeUnit.MILLISECONDS)
                 .fastFallback(true)
+                .retryOnConnectionFailure(false)
                 .followSslRedirects(false)
                 .protocols(Collections.singletonList(Protocol.HTTP_1_1))
                 .connectionSpecs(Arrays.asList(
@@ -175,192 +79,175 @@ public final class OkHttpURLConnection extends HttpURLConnection {
                                 .allEnabledTlsVersions()
                                 .build(),
                         ConnectionSpec.CLEARTEXT))
+                .writeTimeout(0, TimeUnit.MILLISECONDS)
+                .addNetworkInterceptor(OkHttpURLConnection::exchange)
                 .build();
     }
 
-    private static final List<String> METHODS = Arrays.asList(
-            "OPTIONS", "GET", "HEAD", "POST", "PUT", "DELETE", "TRACE", "PATCH");
-
-    private static final List<String> METHODS_WITH_BODY = Arrays.asList(
-            "POST", "PUT", "PATCH", "DELETE", "PROPPATCH", "REPORT");
-
-    private static final List<String> METHODS_REQUIRING_BODY = Arrays.asList(
-            "POST", "PUT", "PATCH", "PROPPATCH", "REPORT");
-
     private final OkHttpClient baseClient;
     private final Headers.Builder requestHeaders = new Headers.Builder();
-
-    @Nullable
-    private ByteArrayOutputStream requestBody;
-    @Nullable
+    private BufferedBody requestBody;
     private volatile Call call;
-    @Nullable
-    private Response response;
-    @Nullable
+    private volatile Response response;
+    private volatile boolean disconnected;
     private IOException failure;
-    /**
-     * If the caller has the stream of the response body, and closes it.
-     */
-    private boolean responseBodyGiven;
 
     public OkHttpURLConnection(URL url) {
         this(url, ClientHolder.CLIENT);
     }
 
     /**
-     * @param client Client to send the request with. Tests use a client of their own.
+     * @param client Client to send the request with, built from {@link #newClientBuilder()}.
      */
     OkHttpURLConnection(URL url, OkHttpClient client) {
         super(url);
         baseClient = client;
     }
 
+    /** A client with the exchange rules of the default one, for a caller that changes its routes. */
+    static OkHttpClient.Builder newClientBuilder() {
+        return ClientHolder.CLIENT.newBuilder();
+    }
+
     @Override
-    public void connect() {
-        // The request is sent when the response is first asked for,
-        // so a request body can still be written after this call.
-        connected = true;
+    public void connect() throws IOException {
+        // Callers with output can still write after connect(); do not send a partial body.
+        if (doOutput) connected = true;
+        else execute();
     }
 
     @Override
     public void disconnect() {
+        disconnected = true;
         Call sent = call;
-        if (sent == null) return;
-        sent.cancel();
-        // A response body that the caller never asked for is closed here, since nothing else closes it.
+        if (sent != null) sent.cancel();
         Response received = response;
-        if (received != null && !responseBodyGiven) received.close();
+        if (received != null) received.close();
     }
 
     @Override
     public boolean usingProxy() {
+        Response received = response;
+        ExchangePolicy policy = received == null ? null : received.request().tag(ExchangePolicy.class);
+        if (policy != null) return policy.usingProxy;
         Proxy proxy = baseClient.proxy();
         return proxy != null && proxy.type() != Proxy.Type.DIRECT;
     }
 
     @Override
     public void setRequestMethod(String method) throws ProtocolException {
-        if (!METHODS.contains(method)) {
-            throw new ProtocolException("Expected one of " + METHODS + " but was " + method);
-        }
+        if (connected) throw new ProtocolException("Cannot change request method after connecting");
+        if (!METHODS.contains(method)) throw new ProtocolException("Unsupported HTTP method: " + method);
         this.method = method;
     }
 
     @Override
-    public void setIfModifiedSince(long newValue) {
-        super.setIfModifiedSince(newValue);
-        if (newValue != 0) {
-            requestHeaders.set("If-Modified-Since", new Date(newValue));
-        } else {
-            requestHeaders.removeAll("If-Modified-Since");
-        }
+    public void setIfModifiedSince(long time) {
+        super.setIfModifiedSince(time);
+        if (time == 0) requestHeaders.removeAll("If-Modified-Since");
+        else requestHeaders.set("If-Modified-Since", new Date(time));
     }
 
     @Override
-    public void setRequestProperty(String field, String newValue) {
-        checkNotSent();
-        if (field == null) throw new NullPointerException("field == null");
+    public void setRequestProperty(String name, String value) {
+        checkNotConnected();
+        Objects.requireNonNull(name);
         // A header without a value is not sent, as with the connection of the platform.
-        if (newValue == null) return;
-        requestHeaders.set(field, newValue);
+        if (value != null) requestHeaders.set(name, value);
     }
 
     @Override
-    public void addRequestProperty(String field, String value) {
-        checkNotSent();
-        if (field == null) throw new NullPointerException("field == null");
-        if (value == null) return;
-        requestHeaders.add(field, value);
+    public void addRequestProperty(String name, String value) {
+        checkNotConnected();
+        Objects.requireNonNull(name);
+        if (value != null) requestHeaders.add(name, value);
     }
 
     @Override
-    public String getRequestProperty(String field) {
-        return field == null ? null : requestHeaders.get(field);
+    public String getRequestProperty(String name) {
+        return name == null ? null : requestHeaders.get(name);
     }
 
     @Override
     public Map<String, List<String>> getRequestProperties() {
-        checkNotSent();
-        return toMultimap(requestHeaders.build(), null);
+        checkNotConnected();
+        return headerMap(requestHeaders.build(), null);
+    }
+
+    private void checkNotConnected() {
+        if (connected) throw new IllegalStateException("Already connected");
     }
 
     @Override
     public OutputStream getOutputStream() throws IOException {
-        if (response != null || failure != null) {
-            throw new ProtocolException("cannot write request body after response has been read");
+        if (!doOutput || call != null || failure != null) {
+            throw new ProtocolException("Cannot write a body for this request");
         }
-        final String requestMethod = effectiveMethod();
-        if (!METHODS_WITH_BODY.contains(requestMethod)) {
-            throw new ProtocolException("method does not support a request body: " + requestMethod);
-        }
+        if ("GET".equals(method)) method = "POST";
+        if (!BODY_METHODS.contains(method)) throw new ProtocolException(method + " does not support output");
         connected = true;
-        if (requestBody == null) requestBody = new ByteArrayOutputStream();
+        if (requestBody == null) requestBody = new BufferedBody();
         return requestBody;
     }
 
     @Override
     public InputStream getInputStream() throws IOException {
-        if (!doInput) {
-            throw new ProtocolException("This protocol does not support input");
-        }
-        Response received = getResponse();
-        if (received.code() >= HTTP_BAD_REQUEST) {
+        if (!doInput) throw new ProtocolException("Input is disabled");
+        Response received = execute();
+        if (received.code() == HTTP_NOT_FOUND || received.code() == HTTP_GONE) {
             throw new FileNotFoundException(url.toString());
         }
-        responseBodyGiven = true;
+        if (received.code() >= HTTP_BAD_REQUEST) {
+            throw new IOException("HTTP " + received.code() + " for " + url);
+        }
         return received.body().byteStream();
     }
 
     @Override
     public InputStream getErrorStream() {
-        try {
-            Response received = getResponse();
-            if (received.code() >= HTTP_BAD_REQUEST && hasBody(received)) {
-                responseBodyGiven = true;
-                return received.body().byteStream();
-            }
-        } catch (IOException ignored) {
-            // No error response was received.
-        }
-        return null;
+        Response received = response;
+        return received != null && received.code() >= HTTP_BAD_REQUEST
+                && !"HEAD".equals(method) && received.body().contentLength() != 0
+                ? received.body().byteStream() : null;
     }
 
     @Override
     public int getResponseCode() throws IOException {
-        return getResponse().code();
+        return execute().code();
     }
 
     @Override
     public String getResponseMessage() throws IOException {
-        return getResponse().message();
+        return execute().message();
     }
 
     @Override
-    public String getHeaderField(String fieldName) {
+    public String getHeaderField(String name) {
         try {
-            Response received = getResponse();
-            return fieldName == null ? statusLine(received) : received.headers().get(fieldName);
-        } catch (IOException ex) {
+            Response received = execute();
+            return name == null ? statusLine(received) : received.header(name);
+        } catch (IOException ignored) {
             return null;
         }
     }
 
     @Override
-    public String getHeaderField(int position) {
+    public String getHeaderField(int index) {
         try {
-            Headers headers = getResponse().headers();
-            return position < 0 || position >= headers.size() ? null : headers.value(position);
-        } catch (IOException ex) {
+            Response received = execute();
+            if (index == 0) return statusLine(received);
+            return index > 0 && index <= received.headers().size() ? received.headers().value(index - 1) : null;
+        } catch (IOException ignored) {
             return null;
         }
     }
 
     @Override
-    public String getHeaderFieldKey(int position) {
+    public String getHeaderFieldKey(int index) {
         try {
-            Headers headers = getResponse().headers();
-            return position < 0 || position >= headers.size() ? null : headers.name(position);
-        } catch (IOException ex) {
+            Headers headers = execute().headers();
+            return index > 0 && index <= headers.size() ? headers.name(index - 1) : null;
+        } catch (IOException ignored) {
             return null;
         }
     }
@@ -368,9 +255,9 @@ public final class OkHttpURLConnection extends HttpURLConnection {
     @Override
     public Map<String, List<String>> getHeaderFields() {
         try {
-            Response received = getResponse();
-            return toMultimap(received.headers(), statusLine(received));
-        } catch (IOException ex) {
+            Response received = execute();
+            return headerMap(received.headers(), statusLine(received));
+        } catch (IOException ignored) {
             return Collections.emptyMap();
         }
     }
@@ -378,32 +265,36 @@ public final class OkHttpURLConnection extends HttpURLConnection {
     /**
      * Sends the request, if it is not sent yet, and waits for the response headers.
      */
-    private Response getResponse() throws IOException {
+    private synchronized Response execute() throws IOException {
         if (response != null) return response;
         if (failure != null) throw failure;
+        if (disconnected) throw new IOException("HTTP request was disconnected");
 
         connected = true;
         try {
             Request request = buildRequest();
-            boolean followRedirects = getInstanceFollowRedirects();
-            boolean allowCrossOrigin = allowsCrossOriginRedirect(request);
-            Call sending = baseClient.newBuilder()
+            OkHttpClient.Builder builder = baseClient.newBuilder()
                     .connectTimeout(getConnectTimeout(), TimeUnit.MILLISECONDS)
                     .readTimeout(getReadTimeout(), TimeUnit.MILLISECONDS)
-                    .followRedirects(followRedirects)
-                    .addNetworkInterceptor(chain -> {
-                        Response received = chain.proceed(chain.request());
-                        return followRedirects ? checkRedirect(received, allowCrossOrigin) : received;
-                    })
-                    .addNetworkInterceptor(SYSTEM_COOKIES)
-                    .addNetworkInterceptor(CONTENT_LENGTH_PLACE)
-                    .build()
-                    .newCall(request);
+                    .followRedirects(getInstanceFollowRedirects());
+            if (baseClient == ClientHolder.CLIENT) {
+                // Android can replace the system selector when PAC or network proxy settings change.
+                ProxySelector selector = ProxySelector.getDefault();
+                if (selector == null) builder.proxy(Proxy.NO_PROXY);
+                else builder.proxySelector(selector);
+            }
+            Call sending = builder.build().newCall(request);
             call = sending;
+            // The call and disconnect flag are both published before reading the other.
+            if (disconnected) sending.cancel();
             Response received = sending.execute();
+            response = received;
+            if (disconnected) {
+                received.close();
+                throw new IOException("HTTP request was disconnected");
+            }
             // After a redirect, the address is the one that gave the response.
             url = received.request().url().url();
-            response = received;
             return received;
         } catch (IOException ex) {
             failure = ex;
@@ -412,27 +303,27 @@ public final class OkHttpURLConnection extends HttpURLConnection {
     }
 
     private Request buildRequest() throws IOException {
-        final String requestMethod = effectiveMethod();
-        method = requestMethod;
+        if (doOutput && "GET".equals(method)) method = "POST";
+        if (doOutput && !BODY_METHODS.contains(method)) {
+            throw new ProtocolException(method + " does not support output");
+        }
 
         // With a length set by the caller, the platform sends the length after the headers of the caller.
         // Otherwise it sends the length of the body it kept, as the last header.
+        long fixedLength = fixedContentLengthLong >= 0 ? fixedContentLengthLong : fixedContentLength;
         requestHeaders.removeAll("Content-Length");
-        ContentLengthPlace contentLengthPlace = new ContentLengthPlace(
-                fixedContentLengthLong != -1 || fixedContentLength != -1
-                        ? requestHeaders.build().size()
-                        : -1);
-
+        int lengthPosition = fixedLength >= 0 && BODY_METHODS.contains(method)
+                ? requestHeaders.build().size() : Integer.MAX_VALUE;
         RequestBody body = null;
-        if (METHODS_WITH_BODY.contains(requestMethod)) {
-            if (requestBody != null) {
-                body = bodyOf(requestBody.toByteArray(), chunkLength > 0,
-                        chunkLength > 0 || fixedContentLengthLong != -1 || fixedContentLength != -1);
-            } else if (METHODS_REQUIRING_BODY.contains(requestMethod)) {
-                body = bodyOf(new byte[0], false, false);
+        if (BODY_METHODS.contains(method)) {
+            BufferedBody bytes = requestBody == null ? new BufferedBody() : requestBody;
+            if (fixedLength >= 0 && fixedLength != bytes.size()) {
+                throw new ProtocolException("Expected " + fixedLength + " request bytes but received "
+                        + bytes.size());
             }
+            body = bytes.asRequestBody(chunkLength > 0);
             // The platform names a content type for these methods, if the caller did not.
-            if (requestHeaders.get("Content-Type") == null) {
+            if (requestHeaders.get("Content-Type") == null && (doOutput || !"DELETE".equals(method))) {
                 requestHeaders.set("Content-Type", "application/x-www-form-urlencoded");
             }
         }
@@ -441,98 +332,157 @@ public final class OkHttpURLConnection extends HttpURLConnection {
             if (agent != null) requestHeaders.set("User-Agent", agent);
         }
 
+        Headers headers = requestHeaders.build();
+        boolean publicRead = ("GET".equals(method) || "HEAD".equals(method)) && publicHeadersOnly(headers);
+        ExchangePolicy policy = new ExchangePolicy(getInstanceFollowRedirects(), publicRead, lengthPosition);
         try {
-            return new Request.Builder()
-                    .url(url)
-                    .headers(requestHeaders.build())
-                    .method(requestMethod, body)
-                    .tag(ContentLengthPlace.class, contentLengthPlace)
-                    .build();
+            return new Request.Builder().url(url).headers(headers).method(method, body)
+                    .tag(ExchangePolicy.class, policy).build();
         } catch (IllegalArgumentException ex) {
             throw new IOException(ex);
         }
     }
 
     /**
-     * @return The method of the request. Asking for a request body makes a GET request a POST request.
+     * Only these caller-supplied headers may be forwarded to another origin.
+     * Cookies selected by CookieHandler are scoped separately to each request URL.
      */
-    private String effectiveMethod() throws ProtocolException {
-        if (!doOutput) return method;
-        if ("GET".equals(method)) return "POST";
-        if (!METHODS_WITH_BODY.contains(method)) {
-            throw new ProtocolException(method + " does not support writing");
+    private static boolean publicHeadersOnly(Headers headers) {
+        for (int index = 0; index < headers.size(); index++) {
+            if (!PUBLIC_HEADERS.contains(headers.name(index).toLowerCase(Locale.ROOT))) return false;
         }
-        return method;
+        return true;
     }
 
-    private void checkNotSent() {
-        if (response != null || failure != null) {
-            throw new IllegalStateException("Cannot change the request after it is sent");
+    private static Response exchange(Interceptor.Chain chain) throws IOException {
+        Request request = chain.request();
+        ExchangePolicy policy = request.tag(ExchangePolicy.class);
+        policy.usingProxy = chain.connection().route().proxy().type() != Proxy.Type.DIRECT;
+        CookieHandler handler = CookieHandler.getDefault();
+        URI uri = handler == null ? null : request.url().uri();
+        if (handler != null) request = addCookies(request, handler.get(uri, request.headers().toMultimap()));
+
+        Response received = chain.proceed(orderLengthHeader(request, policy.lengthPosition));
+        try {
+            if (handler != null) handler.put(uri, received.headers().toMultimap());
+            if (policy.followRedirects) checkRedirect(received, policy.publicRead);
+            return received;
+        } catch (IOException | RuntimeException ex) {
+            received.close();
+            throw ex;
         }
     }
 
-    private static RequestBody bodyOf(byte[] content, boolean chunked, boolean oneShot) {
-        return new RequestBody() {
-            @Nullable
-            @Override
-            public MediaType contentType() {
-                // The content type is a header of the request.
-                return null;
+    /**
+     * Sends the cookies of the cookie handler of the app, as the connection of the platform does.
+     * The headers are passed as they are and not parsed.
+     */
+    private static Request addCookies(Request request, Map<String, List<String>> cookies) {
+        Request.Builder withCookies = null;
+        for (Map.Entry<String, List<String>> header : cookies.entrySet()) {
+            String name = header.getKey();
+            if (("Cookie".equalsIgnoreCase(name) || "Cookie2".equalsIgnoreCase(name))
+                    && !header.getValue().isEmpty()) {
+                if (withCookies == null) withCookies = request.newBuilder();
+                withCookies.addHeader(name, String.join("; ", header.getValue()));
             }
-
-            @Override
-            public long contentLength() {
-                return chunked ? -1 : content.length;
-            }
-
-            @Override
-            public boolean isOneShot() {
-                return oneShot;
-            }
-
-            @Override
-            public void writeTo(@NonNull BufferedSink sink) throws IOException {
-                sink.write(content);
-            }
-        };
+        }
+        return withCookies == null ? request : withCookies.build();
     }
 
-    private static boolean hasBody(Response received) {
-        ResponseBody body = received.body();
-        final int code = received.code();
-        if ("HEAD".equals(received.request().method())) return false;
-        if (code >= 200 && code != HTTP_NO_CONTENT && code != HTTP_NOT_MODIFIED) return true;
-        return body.contentLength() > 0
-                || "chunked".equalsIgnoreCase(received.header("Transfer-Encoding"));
+    /** Moves Content-Length to where the connection of the platform puts it among the headers. */
+    private static Request orderLengthHeader(Request request, int position) {
+        String contentLength = request.header("Content-Length");
+        if (contentLength == null) return request;
+
+        Headers headers = request.headers();
+        Headers.Builder ordered = new Headers.Builder();
+        int index = 0;
+        for (int header = 0; header < headers.size(); header++) {
+            String name = headers.name(header);
+            if ("Content-Length".equalsIgnoreCase(name)) continue;
+            if (index++ == position) ordered.add("Content-Length", contentLength);
+            ordered.add(name, headers.value(header));
+        }
+        if (index <= position) ordered.add("Content-Length", contentLength);
+        return request.newBuilder().headers(ordered.build()).build();
     }
 
-    private static String statusLine(Response received) {
-        final String protocol = received.protocol() == Protocol.HTTP_1_0 ? "HTTP/1.0" : "HTTP/1.1";
-        return protocol + ' ' + received.code() + ' ' + received.message();
+    private static void checkRedirect(Response response, boolean publicRead) throws ProtocolException {
+        int code = response.code();
+        if (code != 300 && code != 301 && code != 302 && code != 303 && code != 307 && code != 308) return;
+        String location = response.header("Location");
+        if (location == null) return;
+
+        Request request = response.request();
+        HttpUrl from = request.url();
+        HttpUrl to = from.resolve(location);
+        // OkHttp already declines redirects to a different scheme.
+        if (to == null || !from.scheme().equals(to.scheme())) return;
+        if ((code == 307 || code == 308) && request.body() != null) {
+            throw new ProtocolException("Redirect would replay an HTTP request body");
+        }
+        if (!publicRead && (!from.host().equals(to.host()) || from.port() != to.port())) {
+            throw new ProtocolException("Cross-origin redirect blocked for a private HTTP request");
+        }
+    }
+
+    private static String statusLine(Response response) {
+        String protocol = response.protocol() == Protocol.HTTP_1_0 ? "HTTP/1.0" : "HTTP/1.1";
+        return protocol + ' ' + response.code() + ' ' + response.message();
     }
 
     /**
      * @param statusLine Value of the null key, or null to leave the key out.
      */
-    private static Map<String, List<String>> toMultimap(Headers headers, @Nullable String statusLine) {
+    private static Map<String, List<String>> headerMap(Headers headers, String statusLine) {
         // Header names are found whatever their case, as with the connection of the platform.
-        Map<String, List<String>> byName = new TreeMap<>((first, second) -> {
-            if (first == null || second == null) {
-                return first == null ? (second == null ? 0 : -1) : 1;
-            }
-            return String.CASE_INSENSITIVE_ORDER.compare(first, second);
-        });
-        for (int i = 0, size = headers.size(); i < size; i++) {
-            List<String> values = byName.get(headers.name(i));
-            if (values == null) {
-                values = new ArrayList<>(2);
-                byName.put(headers.name(i), values);
-            }
-            values.add(headers.value(i));
+        Map<String, List<String>> result = new TreeMap<>(Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER));
+        for (int index = 0; index < headers.size(); index++) {
+            result.computeIfAbsent(headers.name(index), unused -> new ArrayList<>(1)).add(headers.value(index));
         }
-        if (statusLine != null) {
-            byName.put(null, Collections.singletonList(statusLine));
+        result.replaceAll((name, values) -> Collections.unmodifiableList(values));
+        if (statusLine != null) result.put(null, Collections.singletonList(statusLine));
+        return Collections.unmodifiableMap(result);
+    }
+
+    private static final class ExchangePolicy {
+        final boolean followRedirects;
+        final boolean publicRead;
+        final int lengthPosition;
+        boolean usingProxy;
+
+        ExchangePolicy(boolean followRedirects, boolean publicRead, int lengthPosition) {
+            this.followRedirects = followRedirects;
+            this.publicRead = publicRead;
+            this.lengthPosition = lengthPosition;
         }
-        return Collections.unmodifiableMap(byName);
+    }
+
+    private static final class BufferedBody extends ByteArrayOutputStream {
+        RequestBody asRequestBody(boolean chunked) {
+            return new RequestBody() {
+                @Override
+                public MediaType contentType() {
+                    // The content type is a header of the request.
+                    return null;
+                }
+
+                @Override
+                public long contentLength() {
+                    return chunked ? -1 : count;
+                }
+
+                @Override
+                public boolean isOneShot() {
+                    return true;
+                }
+
+                @Override
+                public void writeTo(BufferedSink sink) throws IOException {
+                    sink.write(buf, 0, count);
+                }
+            };
+        }
     }
 }

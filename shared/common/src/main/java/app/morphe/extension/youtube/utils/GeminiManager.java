@@ -10,6 +10,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -1255,7 +1256,7 @@ public final class GeminiManager {
             try {
                 String oembedUrl = "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=" + videoId + "&format=json";
                 URL url = new URL(oembedUrl);
-                HttpURLConnection conn = Requester.openHttpConnection(url);
+                HttpURLConnection conn = Requester.openDirectConnection(url);
                 conn.setConnectTimeout(5000);
                 conn.setReadTimeout(5000);
 

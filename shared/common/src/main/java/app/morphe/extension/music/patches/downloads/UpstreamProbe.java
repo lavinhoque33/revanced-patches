@@ -4,6 +4,7 @@
  * Modified by lavinhoque33, 2026-11-27.
  * Written by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.downloads;
 
@@ -27,6 +28,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
+import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 
@@ -170,8 +172,8 @@ final class UpstreamProbe {
 
     private static int request(@Nullable Network network) throws IOException {
         URL url = new URL(PROBE_URL);
-        HttpURLConnection connection = (HttpURLConnection) (network != null
-                ? network.openConnection(url) : url.openConnection());
+        HttpURLConnection connection = network != null
+                ? (HttpURLConnection) network.openConnection(url) : Requester.openDirectConnection(url);
         try {
             connection.setConnectTimeout(IO_TIMEOUT_MS);
             connection.setReadTimeout(IO_TIMEOUT_MS);

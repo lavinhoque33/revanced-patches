@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches
  *
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.voiceovertranslation;
@@ -21,6 +22,7 @@ import java.io.FileNotFoundException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -620,7 +622,7 @@ public final class TranscriptTranslator {
             joined.append(seg.text);
         }
 
-        HttpURLConnection conn = Requester.openHttpConnection(GOOGLE_TRANSLATE_URL + targetLang);
+        HttpURLConnection conn = Requester.openConnection(new URL(GOOGLE_TRANSLATE_URL + targetLang));
         conn.setRequestMethod("POST");
         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
         conn.setReadTimeout(READ_TIMEOUT_MS);
@@ -678,8 +680,9 @@ public final class TranscriptTranslator {
         String email = VoiceOverTranslationGoogleSettings.googleVotMymemoryEmail.getValue();
         //noinspection CharsetObjectCanBeUsed
         String emailParam = email.isEmpty() ? "" : "&de=" + URLEncoder.encode(email, StandardCharsets.UTF_8.name());
-        HttpURLConnection conn = Requester.openHttpConnection(
-                "https://api.mymemory.translated.net/get?q=" + encoded + "&langpair=" + source + "|" + targetLang + emailParam);
+        HttpURLConnection conn = Requester.openConnection(
+                new URL("https://api.mymemory.translated.net/get?q=" + encoded + "&langpair=" + source + "|"
+                        + targetLang + emailParam));
         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
         conn.setReadTimeout(READ_TIMEOUT_MS);
         conn.setRequestProperty("User-Agent", "Mozilla/5.0");
@@ -822,8 +825,8 @@ public final class TranscriptTranslator {
         byte[] bodyBytes = body.toString().getBytes(StandardCharsets.UTF_8);
 
         //noinspection ExtractMethodRecommender
-        HttpURLConnection conn = Requester.openHttpConnection(
-                "https://openrouter.ai/api/v1/chat/completions");
+        HttpURLConnection conn = Requester.openConnection(
+                new URL("https://openrouter.ai/api/v1/chat/completions"));
         conn.setRequestMethod("POST");
         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
         conn.setReadTimeout(OPENROUTER_READ_TIMEOUT_MS);
@@ -954,7 +957,7 @@ public final class TranscriptTranslator {
             try {
                 synchronized (openRouterModelCosts) {
                     if (!openRouterCostsFetched) {
-                        HttpURLConnection conn = Requester.openHttpConnection(OPENROUTER_MODELS_URL);
+                        HttpURLConnection conn = Requester.openConnection(new URL(OPENROUTER_MODELS_URL));
                         conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
                         conn.setReadTimeout(READ_TIMEOUT_MS);
                         conn.setRequestProperty("Accept-Encoding", "identity");

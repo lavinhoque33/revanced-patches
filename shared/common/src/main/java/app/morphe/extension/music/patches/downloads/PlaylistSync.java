@@ -7,6 +7,7 @@
  * Modified by lavinhoque33, 2026-11-19.
  * Written by lavinhoque33, 2026-11-17.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.downloads;
 
@@ -48,6 +49,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Callable;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Collectors;
 
 import app.morphe.extension.music.patches.misc.requests.MusicBrowseRequest;
 import app.morphe.extension.shared.requests.Requester;
@@ -672,7 +674,8 @@ public final class PlaylistSync {
         Set<String> own = RawAudioStore.copyIds();
         Map<String, String> aliases = RawAudioStore.aliases();
         List<String> retained = aborted ? ownership.getOrDefault(id, List.of())
-                : tracks.stream().map(track -> OfflineCopyStore.copyId(track, own, aliases)).toList();
+                : tracks.stream().map(track -> OfflineCopyStore.copyId(track, own, aliases))
+                        .collect(Collectors.toList());
         ownership.put(id, new ArrayList<>(previous));
         CopyOwnership.Removal removal = CopyOwnership.reconciling(id, ownership, retained,
                 RawAudioStore.individualIds(), own);

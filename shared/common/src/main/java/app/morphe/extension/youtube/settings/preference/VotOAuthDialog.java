@@ -8,6 +8,7 @@
  * - Jav1x (https://github.com/Jav1x)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -390,7 +391,7 @@ public final class VotOAuthDialog {
     private static String fetchDisplayName(@NonNull String token) {
         try {
             String url = "https://login.yandex.ru/info?format=json";
-            HttpURLConnection conn = Requester.openHttpConnection(url);
+            HttpURLConnection conn = Requester.openDirectConnection(new URL(url));
             try {
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("Authorization", "OAuth " + token);
@@ -462,7 +463,7 @@ public final class VotOAuthDialog {
         Utils.runOnBackgroundThread(() -> {
             try {
                 URL url = new URL(avatarUrl);
-                HttpURLConnection conn = Requester.openHttpConnection(url);
+                HttpURLConnection conn = Requester.openDirectConnection(url);
                 try {
                     conn.setRequestMethod("GET");
                     conn.setConnectTimeout(CONNECT_TIMEOUT_MS);

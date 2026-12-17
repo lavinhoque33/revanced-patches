@@ -10,6 +10,7 @@
  * Modified by lavinhoque33, 2026-11-11.
  * Written by lavinhoque33, 2026-10-10.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.general.offline;
@@ -54,6 +55,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
+import app.morphe.extension.shared.requests.Requester;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.SheetBottomDialog;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
@@ -539,7 +541,7 @@ final class OfflinePickerSheet {
     static Bitmap fetchThumbnail(String url) {
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) new URL(url).openConnection();
+            connection = Requester.openDirectConnection(new URL(url));
             connection.setConnectTimeout(10_000);
             connection.setReadTimeout(10_000);
             if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return null;

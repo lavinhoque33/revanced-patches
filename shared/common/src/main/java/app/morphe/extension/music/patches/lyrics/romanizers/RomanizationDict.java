@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3750
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.lyrics.romanizers;
@@ -16,6 +17,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.URL;
 
 import app.morphe.extension.music.patches.lyrics.LyricsDirectories;
 import app.morphe.extension.shared.requests.Requester;
@@ -60,7 +62,7 @@ public final class RomanizationDict {
         File partial = new File(target.getPath() + DOWNLOAD_SUFFIX);
         HttpURLConnection connection = null;
         try {
-            connection = Requester.openHttpConnection(url);
+            connection = Requester.openDirectConnection(new URL(url));
             connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
             connection.setReadTimeout(READ_TIMEOUT_MS);
             connection.setRequestProperty("User-Agent", "MorpheMusic");

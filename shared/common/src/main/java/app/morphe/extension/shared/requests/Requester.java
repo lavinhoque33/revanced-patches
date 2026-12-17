@@ -7,6 +7,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.requests;
@@ -42,7 +43,10 @@ public class Requester {
     public static final int HTTP_STATUS_CODE_CONFLICT = 409;
     public static final int HTTP_STATUS_CODE_TOO_MANY_REQUESTS = 429;
 
-    /** Selects a connection transport without setting any request properties. */
+    /**
+     * Opens the connections of every request made through this class.
+     * Set by the Network proxy patch; without it the default extension transport is used.
+     */
     public interface ConnectionProvider {
         HttpURLConnection openConnection(URL url) throws IOException;
 
@@ -79,10 +83,10 @@ public class Requester {
         }
     }
 
-    /** Bypasses the global proxy but preserves an explicit per-request transport. */
+    /** Preserves a caller's direct transport unless the request has an explicitly scoped route. */
     public static HttpURLConnection openDirectConnection(URL url) throws IOException {
         ConnectionProvider provider = scopedConnection.get();
-        return provider == null ? openUnproxiedConnection(url) : provider.openConnection(url);
+        return provider == null ? openDefaultConnection(url) : provider.openConnection(url);
     }
 
     /**
@@ -104,40 +108,57 @@ public class Requester {
         return Locale.getDefault();
     }
 
+    public static HttpURLConnection openConnection(String url) throws IOException {
+        HttpURLConnection connection = openConnection(new URL(url));
+        String agentString = System.getProperty("http.agent")
+                + "; RVX/" + PackageUtils.getAppVersionName();
+        connection.setRequestProperty("User-Agent", agentString);
+        return connection;
+    }
+
     /**
-     * Opens a connection that tries the IPv6 and IPv4 addresses of the host at the same time,
-     * so an address that does not answer does not hold up the request. No header is set.
+     * Opens a connection without setting any request property.
+     */
+    public static HttpURLConnection openConnection(URL url) throws IOException {
+        ConnectionProvider provider = scopedConnection.get();
+        if (provider == null) provider = connectionProvider;
+        if (provider != null) {
+            return provider.openConnection(url);
+        }
+
+        return openDefaultConnection(url);
+    }
+
+    /**
+     * The default HTTP transport, without the extension's scoped or configured proxy override.
+     * Host names get a connection that tries their IPv6 and IPv4 addresses at the same time,
+     * so an address that does not answer does not hold up the request.
      *
      * @see OkHttpURLConnection
      */
-    public static HttpURLConnection openHttpConnection(URL url) throws IOException {
-        ConnectionProvider provider = scopedConnection.get();
-        if (provider == null) provider = connectionProvider;
-        return provider == null ? openUnproxiedConnection(url) : provider.openConnection(url);
-    }
-
-    /** Direct fallback, also used by the proxy provider so it cannot recurse back into itself. */
-    public static HttpURLConnection openUnproxiedConnection(URL url) throws IOException {
+    public static HttpURLConnection openDefaultConnection(URL url) throws IOException {
         String protocol = url.getProtocol();
-        if ("https".equalsIgnoreCase(protocol) || "http".equalsIgnoreCase(protocol)) {
+        if (("http".equalsIgnoreCase(protocol) || "https".equalsIgnoreCase(protocol))
+                && needsAddressFallback(url.getHost())) {
             return new OkHttpURLConnection(url);
         }
         return (HttpURLConnection) url.openConnection();
     }
 
-    /**
-     * @see #openHttpConnection(URL)
-     */
-    public static HttpURLConnection openHttpConnection(String url) throws IOException {
-        return openHttpConnection(new URL(url));
-    }
+    private static boolean needsAddressFallback(String host) {
+        // Literals have no alternate address, and local loopback does not need a network race.
+        if (host.indexOf(':') >= 0) return false;
+        int length = host.length();
+        if (length > 0 && host.charAt(length - 1) == '.') length--;
+        int suffix = length - "localhost".length();
+        if (suffix >= 0 && host.regionMatches(true, suffix, "localhost", 0, "localhost".length())
+                && (suffix == 0 || host.charAt(suffix - 1) == '.')) return false;
 
-    public static HttpURLConnection openConnection(String url) throws IOException {
-        HttpURLConnection connection = openHttpConnection(url);
-        String agentString = System.getProperty("http.agent")
-                + "; RVX/" + PackageUtils.getAppVersionName();
-        connection.setRequestProperty("User-Agent", agentString);
-        return connection;
+        for (int index = 0; index < host.length(); index++) {
+            char character = host.charAt(index);
+            if (character != '.' && (character < '0' || character > '9')) return true;
+        }
+        return false;
     }
 
     public static HttpURLConnection getConnectionFromRoute(String apiUrl, Route route, String... params) throws IOException {
@@ -146,7 +167,7 @@ public class Requester {
 
     public static HttpURLConnection getConnectionFromCompiledRoute(String apiUrl, Route.CompiledRoute route) throws IOException {
         String url = apiUrl + route.getCompiledRoute();
-        HttpURLConnection connection = openHttpConnection(url);
+        HttpURLConnection connection = openConnection(new URL(url));
         // Request data is in the URL parameters and no body is sent.
         // The calling code must set a length if using a request body.
         connection.setFixedLengthStreamingMode(0);

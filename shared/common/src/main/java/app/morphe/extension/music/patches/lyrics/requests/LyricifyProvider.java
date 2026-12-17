@@ -3,6 +3,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2269
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.lyrics.requests;
@@ -16,6 +17,7 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -51,7 +53,7 @@ public final class LyricifyProvider implements LyricsProvider {
 
     private static HttpURLConnection openApi(String url) throws IOException {
         final HttpURLConnection conn =
-                Requester.openHttpConnection(url);
+                Requester.openDirectConnection(new URL(url));
         conn.setRequestMethod("GET");
         conn.setRequestProperty("User-Agent", USER_AGENT);
         conn.setRequestProperty("Accept", "application/json");
@@ -67,7 +69,7 @@ public final class LyricifyProvider implements LyricsProvider {
         try {
             final String url = "https://api.credits.fm/v1/resolve/track";
             LyricsRequests.throttle(lastRequestTime, REQUEST_THROTTLE_MS);
-            connection = Requester.openHttpConnection(url);
+            connection = Requester.openDirectConnection(new URL(url));
             connection.setRequestMethod("POST");
             connection.setRequestProperty("Content-Type", "application/json");
             connection.setRequestProperty("Accept", "application/json");

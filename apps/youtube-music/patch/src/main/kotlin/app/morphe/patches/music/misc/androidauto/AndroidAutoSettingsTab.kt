@@ -57,15 +57,25 @@ internal fun PatchRuntime.prepareSettingsTab(): () -> Unit {
         calls { owner(TEMPLATE); name("<init>") }
         custom { isReferenceType(returnType) }
     }
-    // YouTube Music 9.50 puts four unrelated instructions between the Context read and its getString call.
-    val controllerRead = screen.points {
+    // YouTube Music 9.50 puts four unrelated instructions between the Context read and its getString call; older
+    // versions read the Context right before it, from a field that may be declared by a super class.
+    val contextOwnRead = screen.points {
         opcode(Opcode.IGET_OBJECT); field { owner(screen.owner) }
         then(within = 6) { invokeVirtual { name("getString"); params("I"); returns(STRING) } }
         then(within = 5) { opcode(Opcode.IGET_OBJECT); field { owner(screen.owner) } }
+    }.all.firstOrNull()
+    val controllerRead = contextOwnRead ?: screen.points {
+        opcode(Opcode.IGET_OBJECT)
+        then(within = 3) { invokeVirtual { name("getString"); params("I"); returns(STRING) } }
+        then(within = 5) { opcode(Opcode.IGET_OBJECT); field { owner(screen.owner) } }
     }.all.first()
     val controllerField = controllerRead.field().ref
-    val contextField = controllerRead.previous { invokeVirtual { name("getString"); params("I"); returns(STRING) } }
-        .previous { opcode(Opcode.IGET_OBJECT); field { owner(screen.owner) } }.field().ref
+    val getString = controllerRead.previous { invokeVirtual { name("getString"); params("I"); returns(STRING) } }
+    val contextField = if (contextOwnRead != null) {
+        getString.previous { opcode(Opcode.IGET_OBJECT); field { owner(screen.owner) } }.field().ref
+    } else {
+        getString.previous { opcode(Opcode.IGET_OBJECT) }.field().ref
+    }
     val controller = klass(controllerField.fieldType)
     val capture = prepareBrowserDependency(controller.descriptor, TEMPLATE_SOURCE, SettingsTab.setSettingsSource,
         requireNotNull(classOf(CAR_SERVICE).superclass))

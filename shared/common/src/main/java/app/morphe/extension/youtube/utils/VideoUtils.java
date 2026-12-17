@@ -11,6 +11,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -117,6 +118,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
+import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.SheetBottomDialog;
 import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.IntentUtils;
@@ -139,6 +141,7 @@ import app.morphe.extension.youtube.patches.voiceovertranslation.VoiceOverTransl
 import app.morphe.extension.youtube.settings.preference.PlaylistDownloaders;
 import app.morphe.extension.youtube.settings.preference.VideoLongPressDownloaders;
 import app.morphe.extension.youtube.settings.preference.VideoDownloaders;
+import app.morphe.extension.youtube.shared.PipDismissHelper;
 import app.morphe.extension.youtube.shared.PlaylistIdPrefix;
 import app.morphe.extension.youtube.shared.RootView;
 import app.morphe.extension.youtube.shared.VideoInformation;
@@ -459,11 +462,78 @@ public class VideoUtils extends IntentUtils {
     public static void showPlaybackSpeedDialog(@NonNull Context context,
                                                ChoiceValue type) {
         switch (SettingValues.enumValue(type, PlaybackSpeedMenuType.class)) {
-            case YOUTUBE_LEGACY -> showYouTubeLegacyPlaybackSpeedFlyoutMenu();
+            case YOUTUBE_LEGACY -> showYouTubeLegacyPlaybackSpeedFlyoutMenu(context);
             case CUSTOM_NO_THEME -> showCustomNoThemePlaybackSpeedDialog(context);
             case CUSTOM_LEGACY -> showCustomLegacyPlaybackSpeedDialog(context);
             case CUSTOM_MODERN -> showCustomModernPlaybackSpeedDialog(context);
         }
+    }
+
+    /**
+     * Opens YouTube's own legacy speed sheet where the app still has the local one. Newer versions build it
+     * from a menu response that a shortcut does not have, so they get a list of the configured speeds instead.
+     */
+    private static void showYouTubeLegacyPlaybackSpeedFlyoutMenu(Context context) {
+        if (openNativeLegacyPlaybackSpeedMenu()) {
+            return;
+        }
+
+        String[] entries = CustomPlaybackSpeedPatch.getTrimmedEntries();
+        String[] values = CustomPlaybackSpeedPatch.getTrimmedEntryValues();
+        LinearLayout sheet = SheetBottomDialog.createMainLayout(context, null);
+        sheet.addView(SheetBottomDialog.createTitle(context,
+                YouTubeSettingsStrings.INSTANCE.getRevancedPreferenceCategoryPlaybackSpeed(),
+                BaseThemeUtils.getAppForegroundColor()));
+
+        ListView list = createLegacySpeedList(context, entries);
+        int selected = indexOfSpeed(values, VideoInformation.getPlaybackSpeed());
+        if (selected >= 0) {
+            list.setItemChecked(selected, true);
+        }
+        sheet.addView(list);
+
+        var dialog = SheetBottomDialog.createSlideDialog(context, sheet,
+                ResourceUtils.getInteger("fade_duration_fast"));
+        list.setOnItemClickListener((parent, view, position, id) -> {
+            float speed = Float.parseFloat(values[position]);
+            VideoInformation.overridePlaybackSpeed(speed);
+            userSelectedPlaybackSpeed(speed);
+            dialog.dismiss();
+        });
+
+        PipDismissHelper.dismissOnPip(dialog);
+        dialog.show();
+    }
+
+    // A single choice list that scrolls once it is taller than a sheet may be.
+    private static ListView createLegacySpeedList(Context context, String[] entries) {
+        ListView list = new ListView(context) {
+            @Override
+            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                int maxHeight = Dim.getScreenHeight() * SheetBottomDialog.DEFAULT_MAX_HEIGHT_PERCENT / 100;
+                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST));
+            }
+        };
+        list.setId(android.R.id.list);
+        list.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+        list.setDivider(null);
+        list.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_list_item_single_choice, entries));
+        return list;
+    }
+
+    /**
+     * @return The position of the speed in the configured values, compared as numbers because a value
+     * such as "1.50" is written differently than the speed, or -1 if it is not one of them.
+     */
+    static int indexOfSpeed(String[] values, float speed) {
+        for (int i = 0; i < values.length; i++) {
+            try {
+                if (Float.parseFloat(values[i]) == speed) return i;
+            } catch (NumberFormatException ignored) {
+                // Not a speed, never selected.
+            }
+        }
+        return -1;
     }
 
     public static String getFormattedQualityString(@Nullable String prefix) {
@@ -586,9 +656,16 @@ public class VideoUtils extends IntentUtils {
         if (instance != null) VideoUtilsActions.exitFullscreenMode(instance);
     }
 
-    public static void showYouTubeLegacyPlaybackSpeedFlyoutMenu() {
+    /**
+     * @return If YouTube's local legacy speed sheet was opened. The patch only captures it on versions where it
+     * does not need the stock menu's model, see {@code FlyoutMenuHookPatch}.
+     */
+    private static boolean openNativeLegacyPlaybackSpeedMenu() {
         Object instance = playbackRateBottomSheetClass;
-        if (instance != null) VideoUtilsActions.showPlaybackSpeedFlyoutMenu(instance);
+        if (instance == null) return false;
+
+        VideoUtilsActions.showPlaybackSpeedFlyoutMenu(instance);
+        return true;
     }
 
     public static void showYouTubeLegacyVideoQualityFlyoutMenu() {

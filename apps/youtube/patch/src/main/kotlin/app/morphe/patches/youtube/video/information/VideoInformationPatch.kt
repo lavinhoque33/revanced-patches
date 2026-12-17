@@ -864,6 +864,7 @@ private val videoTimeHookOrder = listOf(
     AmbientLightController.setVideoTime,
     LoopSegmentButton.videoTimeChanged,
     RememberLivestreamPositionPatch.videoTimeChanged,
+    PlaybackSpeedPatch.videoTimeChanged,
     SegmentPlaybackController.setVideoTime,
     VoiceOverTranslationPatch.setVideoTime,
     GoogleVoiceOverTranslationPatch.videoTimeChanged,

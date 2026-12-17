@@ -16,6 +16,7 @@
  * Licensed under the GNU General Public License v3.0.
  *
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -64,6 +65,7 @@ import app.morphe.extension.youtube.patches.overlaybutton.bindings.VoiceOverTran
 import app.morphe.extension.youtube.patches.overlaybutton.bindings.WhitelistButton
 import app.morphe.extension.youtube.patches.utils.bindings.AlwaysRepeatPatch
 import app.morphe.extension.youtube.settings.FeedVideoActionsSettings
+import app.morphe.extension.youtube.settings.preference.bindings.OverlayButtonOrderDialog
 import app.morphe.extension.youtube.settings.preference.bindings.WhitelistedChannelsDialog
 import app.morphe.patches.shared.bundledResource
 import app.morphe.patches.shared.bundledResourceOrNull
@@ -107,6 +109,7 @@ import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.resourceRef
 import app.reseam.patch.settings.onAction
+import app.reseam.patch.settings.onSummary
 
 internal val overlayButtonsBytecodePatch = patch {
     dependsOn(
@@ -456,6 +459,8 @@ val overlayButtonsPatch = patch(OVERLAY_BUTTONS.title) {
         rows.addPreference(arrayOf("SETTINGS: OVERLAY_BUTTONS"))
         if (hasQualityButton) rows.addPreference(arrayOf("SETTINGS: OVERLAY_VIDEO_QUALITY_BUTTON"))
         onAction(FeedVideoActionsSettings.whitelistSettings) { WhitelistedChannelsDialog.show(activity) }
+        onAction(FeedVideoActionsSettings.overlayButtonsOrderDialog) { OverlayButtonOrderDialog.show(activity) }
+        onSummary(FeedVideoActionsSettings.overlayButtonsOrderDialog) { returnValue(OverlayButtonOrderDialog.summary()) }
         OVERLAY_BUTTONS.markIncluded()
 
         // endregion

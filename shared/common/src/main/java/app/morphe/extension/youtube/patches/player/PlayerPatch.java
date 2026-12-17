@@ -9,6 +9,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -1593,16 +1594,8 @@ public class PlayerPatch {
                 VideoUtils.showYouTubeLegacyVideoQualityFlyoutMenu();
             }
         } else {
-            switch (SettingValues.enumValue(PlayerSeekbarSettings.appendTimeStampInformationPlaybackSpeedMenuType, app.morphe.extension.youtube.patches.video.CustomPlaybackSpeedPatch.PlaybackSpeedMenuType.class)) {
-                case YOUTUBE_LEGACY ->
-                        VideoUtils.showYouTubeLegacyPlaybackSpeedFlyoutMenu();
-                case CUSTOM_NO_THEME ->
-                        VideoUtils.showCustomNoThemePlaybackSpeedDialog(context);
-                case CUSTOM_LEGACY ->
-                        VideoUtils.showCustomLegacyPlaybackSpeedDialog(context);
-                case CUSTOM_MODERN ->
-                        VideoUtils.showCustomModernPlaybackSpeedDialog(context);
-            }
+            VideoUtils.showPlaybackSpeedDialog(
+                    context, PlayerSeekbarSettings.appendTimeStampInformationPlaybackSpeedMenuType);
         }
     }
 

@@ -251,6 +251,8 @@ object PreferenceIcons {
     "morphe_music_navigation_bar_glass_light" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_navigation_bar_glass_album_tint" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_navigation_bar_glass_hide_indicator" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass_full_width" to "revanced_enable_custom_navigation_bar_color",
+    "morphe_music_navigation_bar_glass_round" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass_corner_radius" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass_blur" to "revanced_enable_custom_navigation_bar_color",

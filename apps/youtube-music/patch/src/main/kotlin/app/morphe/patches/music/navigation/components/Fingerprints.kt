@@ -10,6 +10,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -58,6 +59,7 @@ import app.reseam.patch.dex.descriptor
 import app.reseam.patch.dex.literal
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
+import app.reseam.patch.dex.regA
 import app.reseam.patch.dex.parameterTypes
 import app.reseam.patch.dex.returnType
 import app.reseam.patch.dex.stringValue
@@ -139,6 +141,39 @@ internal val TabLayoutIconType: String by lazy {
 
 internal val TabLayoutTextFingerprintMatch8 = TabLayoutTextFingerprintMatch7.next {
     invoke { name("getVisibility") }
+}
+
+/**
+ * Sets the icon of every navigation button, the filled icon for the selected one. The app shows which button is
+ * selected only with its icon, and the tab layout selects a tab only when it is tapped, so the glass navigation bar
+ * asks this method which button is selected. Optional: a version without it keeps the tab layout's selection.
+ */
+internal val NavigationButtonIconsFingerprint = methods("NavigationButtonIconsFingerprint") {
+    returns("V")
+    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    params("Ljava/lang/String;")
+    custom { navigationButtonIconSite(instructions) != null }
+}
+
+/** The registers of the selected flag and of the icon view, and the index of the icon's cast. */
+internal class NavigationButtonIconSite(val selectedRegister: Int, val iconRegister: Int, val castIndex: Int)
+
+internal fun navigationButtonIconSite(code: List<Instruction>): NavigationButtonIconSite? {
+    val iconId = getResourceId(ResourceType.ID, "icon")
+    if (iconId < 0) return null
+    if (code.none { it.methodRef?.descriptor == "Ljava/util/EnumMap;->containsKey(Ljava/lang/Object;)Z" }) return null
+    if (code.none { it.methodRef?.descriptor == "Landroid/widget/ImageView;->setImageResource(I)V" }) return null
+
+    val equals = code.indexOfFirst { it.methodRef?.descriptor == "Ljava/lang/String;->equals(Ljava/lang/Object;)Z" }
+    val selected = code.getOrNull(equals + 1)?.takeIf { equals >= 0 && it.opcode == Opcode.MOVE_RESULT } ?: return null
+    val idIndex = (equals + 2 until code.size).firstOrNull { code[it].literal == iconId } ?: return null
+    val find = (idIndex + 1..minOf(idIndex + 5, code.lastIndex)).firstOrNull {
+        code[it].methodRef?.descriptor == "Landroid/view/View;->findViewById(I)Landroid/view/View;"
+    } ?: return null
+    val cast = (find + 1..minOf(find + 5, code.lastIndex)).firstOrNull {
+        code[it].opcode == Opcode.CHECK_CAST && code[it].typeRef == "Landroid/widget/ImageView;"
+    } ?: return null
+    return NavigationButtonIconSite(selected.regA ?: return null, code[cast].regA ?: return null, cast)
 }
 
 /** Legacy navigation tab match retained for replacement hooks that only exist before 8.51. */

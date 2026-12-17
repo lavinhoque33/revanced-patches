@@ -59,6 +59,8 @@ public final class RowAvailability {
             case "morphe_music_navigation_bar_glass_light" -> NavigationBarSettings.navigationBarGlass.getValue() && !NavigationBarSettings.hideNavigationBar.getValue();
             case "morphe_music_navigation_bar_glass_opacity" -> NavigationBarSettings.navigationBarGlass.getValue() && !NavigationBarSettings.hideNavigationBar.getValue();
             case "morphe_music_navigation_bar_glass_rim" -> NavigationBarSettings.navigationBarGlass.getValue() && !NavigationBarSettings.hideNavigationBar.getValue();
+            case "morphe_music_navigation_bar_glass_full_width", "morphe_music_navigation_bar_glass_round" ->
+                    NavigationBarSettings.navigationBarGlass.getValue() && !NavigationBarSettings.hideNavigationBar.getValue();
             case "morphe_music_navigation_bar_glass_width" -> NavigationBarSettings.navigationBarGlass.getValue() && !NavigationBarSettings.hideNavigationBar.getValue();
             case "morphe_notification_dot_color" -> !GeneralSettings.darkTheme.getValue().startsWith("material_you_");
             case "morphe_potoken_provider" -> PoTokenProviderPatch.isPoTokenProviderAvailable();

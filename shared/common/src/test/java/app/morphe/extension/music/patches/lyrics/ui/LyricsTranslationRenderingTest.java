@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.lyrics.ui;
@@ -39,11 +40,13 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import app.morphe.extension.music.patches.MusicTestEnv;
 import app.morphe.extension.music.patches.lyrics.Lyrics;
 import app.morphe.extension.music.patches.lyrics.LyricsLine;
 import app.morphe.extension.music.patches.lyrics.LyricsManager;
+import app.morphe.extension.music.patches.lyrics.TrackInfo;
 import app.morphe.extension.music.patches.lyrics.Word;
 import app.morphe.extension.music.settings.LyricsSettings;
 import app.morphe.extension.music.shared.VideoInformation;
@@ -173,6 +176,48 @@ public class LyricsTranslationRenderingTest {
             fixture.assertRenderedAt(1_800, 0, 89);
             fixture.assertRenderedAt(3_000, 1, 89);
             fixture.assertRenderedAt(4_650, -1, 89);
+        }
+    }
+
+    @Test
+    public void savedOnlyModesSurviveAnInstrumentalTrackAndTranslationResumesOnTheNextTrack() {
+        LyricsSettings.lyricsTranslateOnly.setValue(true);
+        LyricsSettings.lyricsRomanizeOnly.setValue(true);
+        LyricsSettings.lyricsTranslationLanguage.setValue("ko");
+        LyricsSettings.lyricsRomanizeLanguage.setValue("en");
+        LyricsSettings.lyricsRubyLanguage.setValue("NONE");
+        LyricsSettings.lyricsTranslationProviders.setValue("embedded,-google,-openai_compatible,-deepl");
+        LyricsSettings.lyricsRomanizationProviders.setValue("embedded,-google,-local,-rime,-icu,-openai_compatible");
+
+        LyricsPanelView panel = new LyricsPanelView(context);
+        LyricsManager manager = LyricsManager.getInstance();
+        TrackInfo previous = manager.getCurrentTrack();
+        try {
+            ReflectionHelpers.setField(manager, "currentTrack", new TrackInfo("Instrumental", "Artist", null, 120));
+            Lyrics instrumental = new Lyrics(List.of(new LyricsLine(0, "♪")), "Test", false,
+                    null, null, null, null, null, null, null);
+            panel.onLyricsChanged(LyricsManager.State.LOADED, instrumental);
+
+            assertEquals(LyricsPanelView.OnlyMode.NONE, ReflectionHelpers.getField(panel, "onlyMode"));
+            assertTrue(LyricsSettings.lyricsTranslateOnly.getValue());
+            assertTrue(LyricsSettings.lyricsRomanizeOnly.getValue());
+
+            ReflectionHelpers.setField(manager, "currentTrack", new TrackInfo("With lyrics", "Artist", null, 120));
+            Lyrics translated = new Lyrics(List.of(new LyricsLine(0, "Follow the evening star")), "Test", false,
+                    null, Map.of("ko", List.of(new LyricsLine(0, "저녁 별을 따라가"))),
+                    null, null, null, null, null);
+            panel.onLyricsChanged(LyricsManager.State.LOADED, translated);
+
+            assertEquals(LyricsPanelView.OnlyMode.TRANS, ReflectionHelpers.getField(panel, "onlyMode"));
+            assertTrue(LyricsSettings.lyricsRomanizeOnly.getValue());
+        } finally {
+            ReflectionHelpers.setField(manager, "currentTrack", previous);
+            LyricsSettings.lyricsTranslateOnly.reset();
+            LyricsSettings.lyricsTranslationLanguage.reset();
+            LyricsSettings.lyricsRomanizeLanguage.reset();
+            LyricsSettings.lyricsRubyLanguage.reset();
+            LyricsSettings.lyricsTranslationProviders.reset();
+            LyricsSettings.lyricsRomanizationProviders.reset();
         }
     }
 

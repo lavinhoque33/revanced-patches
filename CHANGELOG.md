@@ -185,6 +185,20 @@
 * **YouTube Music – Jam:** A Jam participant now keeps the autoplay header between the queue and the suggestions.
 * **YouTube Music – Zen mode:** Zen mode and its podcast switch are now offered on Music 6.20 as well.
 * **YouTube Music – Hide Song / Video toggle:** The switch is now offered on Music 6.20 as well.
+* **YouTube Music – Navigation bar:** **Full width glass navigation bar** keeps the bar at your chosen width
+  even with three or fewer buttons. Turn it off for a compact bar. The corners now match the glass miniplayer
+  by default. Turn on **Round glass navigation bar** for fully rounded ends. The size preview reflects both, and
+  the highlight stays on the tab the app shows as selected. Both glass rims now default to 30% brightness. Your
+  saved brightness settings stay the same. ([#160](https://github.com/lavinhoque33/revanced-patches/issues/160))
+* **YouTube Music – Disable music video in album:** Available in standard builds on Music 8.12 to 9.50.
+  It is off for new installs and keeps existing choices. Look in RVX settings under **Player**
+  (**Miscellaneous** in the classic layout). The song is resolved without blocking playback, the tap, hold and
+  automatic modes are honored, and the native Song / Video toggle keeps working outside albums and for downloaded
+  songs. Restart Music after changing it. ([#189](https://github.com/lavinhoque33/revanced-patches/issues/189))
+* **YouTube Music – Lyrics:** Fix lookups on devices that use non-Latin digits. Pause lyrics updates while
+  the app is in the background. Tapping the lyrics strip now opens lyrics even when the Lyrics button
+  has scrolled out of view. Keep **Translate only** and **Romanize only** selected across songs with
+  nothing to translate or romanize.
 * **YouTube – Debugging:** **Feature flags manager** (with **Enable debug logging** on) lists the feature flags the
   app has read, and lets you block or force them on, export or import the list as text or a file, and find the flag
   behind an app behavior with a binary search. Blocked and forced flags apply after a restart. If the app fails to
@@ -229,6 +243,12 @@
   open.
 * **YouTube Music – Glass miniplayer:** The defaults are now 25% opacity and the album tint on, like the stable
   release.
+* **YouTube Music – Settings:** Reduce the gap between icons and labels in YouTube Music settings, the RVX entry
+  and the RVX settings with the bold icon styles. ([#145](https://github.com/lavinhoque33/revanced-patches/issues/145))
+* **YouTube Music – Discord Rich Presence:** Fixed an Android error that prevented activity updates from being
+  created after a successful Discord login. ([#144](https://github.com/lavinhoque33/revanced-patches/issues/144))
+* **YouTube Music – Glass miniplayer:** Keep the cover above the progress bar when collapsing the player
+  back into the merged Glass dock. ([#133](https://github.com/lavinhoque33/revanced-patches/issues/133))
 * **YouTube – Swipe controls:** The vertical volume and brightness overlays now appear on the opposite side from
   where you started swiping, so your finger does not cover the overlay.
   ([#82](https://github.com/lavinhoque33/revanced-patches/issues/82))

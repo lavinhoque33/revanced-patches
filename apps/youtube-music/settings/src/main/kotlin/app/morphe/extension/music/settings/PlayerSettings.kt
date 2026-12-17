@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04
+// Modified by lavin33, 2026-12-04
 package app.morphe.extension.music.settings
 
 import app.reseam.patch.settings.Choice
@@ -41,7 +42,7 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
         )
     val miniplayerGlassRim by
         number(
-            default = 50.0,
+            default = 30.0,
             key = "morphe_music_miniplayer_glass_rim",
             takesEffect = TakesEffect.IMMEDIATELY,
             slider = Slider(0.0, 100.0, 5.0, "%"),

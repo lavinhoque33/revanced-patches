@@ -261,6 +261,12 @@ internal fun enableRowsLikeRvx() {
     onEnabled(NavigationBarSettings.navigationBarGlassWidth) {
         returnValue(RowAvailability.isEnabled(string("morphe_music_navigation_bar_glass_width")))
     }
+    onEnabled(NavigationBarSettings.navigationBarGlassFullWidth) {
+        returnValue(RowAvailability.isEnabled(string("morphe_music_navigation_bar_glass_full_width")))
+    }
+    onEnabled(NavigationBarSettings.navigationBarGlassRound) {
+        returnValue(RowAvailability.isEnabled(string("morphe_music_navigation_bar_glass_round")))
+    }
     onEnabled(GeneralSettings.notificationDotColor) {
         returnValue(RowAvailability.isEnabled(string("morphe_notification_dot_color")))
     }

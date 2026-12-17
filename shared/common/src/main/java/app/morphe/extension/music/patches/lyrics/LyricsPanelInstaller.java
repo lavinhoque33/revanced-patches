@@ -6,12 +6,13 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
- * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.lyrics;
 
 import app.morphe.extension.shared.settings.SettingValues;
+import app.morphe.extension.music.settings.ActionBarSettings;
 import app.morphe.extension.music.settings.LyricsSettings;
 import app.morphe.extension.music.patches.lyrics.ui.LyricsPanelView;
 import app.morphe.extension.music.patches.lyrics.ui.PlayerLiveLyricsView;
@@ -859,29 +860,32 @@ public final class LyricsPanelInstaller {
         return findAndEnableLyricsTabView(Utils.getActivity()) != null;
     }
 
-    /**
-     * @return Whether the player has something that opens the lyrics: the Lyrics tab, or the Lyrics button of
-     * the action bar on a version whose player has no such tab.
-     */
+    /** Whether the strip can open a Lyrics tab, a mounted Lyrics button, or its off-screen command. */
     public static boolean canOpenLyricsTab() {
         Activity activity = Utils.getActivity();
-        return findAndEnableLyricsTabView(activity) != null || findActionBarLyricsButton(activity) != null;
+        if (activity == null) {
+            return false;
+        }
+
+        return LyricsButtonPatch.canOpenLyricsPanel() || findLyricsTabTarget(activity) != null
+                || findActionBarLyricsButton(activity) != null;
     }
 
-    /**
-     * Opens the lyrics by selecting the Lyrics tab of the player, or by pressing the Lyrics button of the
-     * action bar when the player has no such tab.
-     *
-     * @return Whether the tab or the button was found and clicked.
-     */
+    /** Uses the older Lyrics tab or mounted action first, then resolves an unmounted Lyrics action. */
     public static boolean openLyricsTab() {
         try {
             Activity activity = Utils.getActivity();
-            View target = findAndEnableLyricsTabView(activity);
-            if (target == null) {
-                target = findActionBarLyricsButton(activity);
+            if (activity == null) {
+                return false;
             }
-            return target != null && target.performClick();
+
+            View tab = findLyricsTabTarget(activity);
+            if (tab != null && tab.performClick()) {
+                return true;
+            }
+
+            View button = findActionBarLyricsButton(activity);
+            return (button != null && button.performClick()) || LyricsButtonPatch.openLyricsPanel();
         } catch (Exception ex) {
             Logger.printException(() -> "openLyricsTab failure", ex);
             return false;
@@ -889,23 +893,42 @@ public final class LyricsPanelInstaller {
     }
 
     @Nullable
-    private static View findActionBarLyricsButton(@Nullable Activity activity) {
-        if (activity == null) {
+    private static View findLyricsTabTarget(Activity activity) {
+        View tab = findAndEnableLyricsTabView(activity);
+        return tab != null && tab.isShown() && tab.isClickable() ? tab : null;
+    }
+
+    @Nullable
+    private static View findActionBarLyricsButton(Activity activity) {
+        if (ActionBarSettings.hideActionButtonLyrics.getValue()) {
             return null;
         }
         final int actionBarId = ResourceUtils.getIdentifier(ResourceType.ID, ACTION_BAR_ID);
-        String title = lyricsTitle(activity);
-        if (actionBarId == 0 || title == null
-                || !(activity.findViewById(actionBarId) instanceof ViewGroup actionBar)) {
+        if (actionBarId == 0 || !(activity.findViewById(actionBarId) instanceof ViewGroup actionBar)
+                || !actionBar.isShown()) {
             return null;
         }
-        return findClickableWithTitle(actionBar, title);
+
+        String title = LyricsButtonPatch.getCurrentButtonTitle();
+        if (title != null && !title.isEmpty()) {
+            View match = findClickableWithTitle(actionBar, title);
+            if (match != null) {
+                return match;
+            }
+        }
+
+        String resourceTitle = lyricsTitle(actionBar.getContext());
+        return resourceTitle != null && !isSameTitle(title, resourceTitle)
+                ? findClickableWithTitle(actionBar, resourceTitle) : null;
     }
 
     /** The buttons of the action bar are drawn by the app, so the title may only be on their accessibility node. */
     @Nullable
     private static View findClickableWithTitle(View view, String title) {
-        if (view.isClickable() && view.getVisibility() == View.VISIBLE && hasTitle(view, title)) {
+        if (view.getVisibility() != View.VISIBLE) {
+            return null;
+        }
+        if (view.isClickable() && view.isEnabled() && hasTitle(view, title)) {
             return view;
         }
         if (view instanceof ViewGroup group) {
@@ -924,9 +947,16 @@ public final class LyricsPanelInstaller {
                 || view instanceof TextView text && isSameTitle(title, text.getText())) {
             return true;
         }
+
         var nodeInfo = view.createAccessibilityNodeInfo();
-        return nodeInfo != null && (isSameTitle(title, nodeInfo.getContentDescription())
-                || isSameTitle(title, nodeInfo.getText()));
+        if (nodeInfo == null) {
+            return false;
+        }
+        try {
+            return isSameTitle(title, nodeInfo.getContentDescription()) || isSameTitle(title, nodeInfo.getText());
+        } finally {
+            nodeInfo.recycle();
+        }
     }
 
     @Nullable

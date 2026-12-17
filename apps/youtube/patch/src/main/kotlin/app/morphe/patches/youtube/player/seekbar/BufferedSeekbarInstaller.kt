@@ -194,6 +194,7 @@ private fun installPlayedGradient(
         (layout.old && !chainedRead(flatCode, flatReads.single())) ||
         (!layout.old && flatCode.none { it.loads(bounds.descriptor) && it.regB == layout.drawStateRegister })
     ) return
+    if (chapterPaint.isBranchTarget(chapterRead) || (layout.old && flat.isBranchTarget(flatReads.single()))) return
 
     val resolver = drawState.addMethod(
         "patch_hiddenPortraitPlayedPaint", "(${drawState.descriptor})$PAINT", AccessFlags.PUBLIC or AccessFlags.STATIC,
@@ -209,22 +210,55 @@ private fun installPlayedGradient(
         }
         returnValue(stock)
     }
-    fun replaceChainedRead(method: Method, code: List<Instruction>, index: Int) {
-        method.replaceInstruction(index - 1, buildInstructions {
-            invoke(Opcode.INVOKE_STATIC, resolver.ref, listOf(checkNotNull(code[index - 1].regB)))
-        }.single())
-        method.replaceInstruction(index, buildInstructions { moveResult(checkNotNull(code[index].regA), PAINT) }.single())
-    }
-    replaceChainedRead(chapterPaint, chapterCode, chapterRead)
-    if (layout.old) replaceChainedRead(flat, flatCode, flatReads.single()) else {
+    chapterPaint.replaceChainedRead(chapterRead - 1, paintField, resolver.ref)
+    if (layout.old) flat.replaceChainedRead(flatReads.single() - 1, paintField, resolver.ref) else {
+        // The last read is replaced first, so the indices of the earlier ones don't move. The result goes right
+        // after the call, before a nop the engine may add there to keep a switch payload aligned.
         for (index in flatReads.asReversed()) {
             flat.replaceInstruction(index, buildInstructions {
                 invoke(Opcode.INVOKE_STATIC, resolver.ref, listOf(layout.drawStateRegister))
             }.single())
-            flat.insertInstructions(index + 1, buildInstructions { moveResult(checkNotNull(flatCode[index].regA), PAINT) })
+            flat.insertInstructions(index + 1, buildInstructions {
+                moveResult(checkNotNull(flatCode[index].regA), PAINT)
+            })
         }
     }
 }
+
+/**
+ * Replaces the owner read at [ownerRead] and the Paint read right after it by the call of [resolver] with the draw
+ * state and its result in the Paint register. Branches to the owner read arrive at the call.
+ */
+private fun Method.replaceChainedRead(ownerRead: Int, paintField: String, resolver: MethodRef) {
+    val code = instructions
+    val stateRegister = checkNotNull(code[ownerRead].regB)
+    val paintRegister = checkNotNull(code[ownerRead + 1].regA)
+
+    replaceInstruction(ownerRead, buildInstructions {
+        invoke(Opcode.INVOKE_STATIC, resolver, listOf(stateRegister))
+    }.single())
+    removeInstructions(paintReadAfter(instructions, ownerRead, paintField), 1)
+    insertInstructions(ownerRead + 1, buildInstructions { moveResult(paintRegister, PAINT) })
+}
+
+/**
+ * The index of the Paint read once the owner read at [ownerRead] became a call. The call is one code unit wider, so
+ * the engine adds a `nop` after it when a switch payload follows, and the Paint read moves one index further
+ * (YouTube 20.05.46). Its stock index would no longer point at it.
+ */
+internal fun paintReadAfter(code: List<Instruction>, ownerRead: Int, paintField: String): Int {
+    val paintRead = (ownerRead + 1 until code.size).first { code[it].opcode != Opcode.NOP }
+    check(code[paintRead].loads(paintField)) { "The Paint read no longer follows the owner read" }
+
+    return paintRead
+}
+
+/** Whether a branch or a switch case of this method arrives at [index], whose label a removal moves on. */
+private fun Method.isBranchTarget(index: Int) =
+    (0 until instructionCount).any { from ->
+        val jumps = jumps(from) ?: return@any false
+        jumps.branch == index || index in jumps.cases.values
+    }
 
 private fun PatchRuntime.installLegacyMiniplayerBuffer(): Boolean {
     val timebar = klass("Lhcw;")

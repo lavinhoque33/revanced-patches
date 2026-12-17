@@ -332,6 +332,7 @@
   settings or update from the preview, and the pickers show the same icons as in Morphe.
 * **YouTube – Seekbar:** The file name of your custom seekbar thumb carries over, and **Choose seekbar thumb** has its
   icon back.
+* **YouTube – Seekbar:** YouTube 20.05.46 no longer crashes at startup when **Seekbar components** is included.
 * **YouTube – Ghost mode:** **Local Ghost history limit** offers 100, 500, 2,000 or Unlimited again, as in Morphe.
   An Unlimited history carries over and is never trimmed.
 * **YouTube – Debugging:** **Export logs to file** has its icon back.

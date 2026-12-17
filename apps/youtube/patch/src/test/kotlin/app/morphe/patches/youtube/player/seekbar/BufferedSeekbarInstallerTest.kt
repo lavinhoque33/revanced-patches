@@ -16,54 +16,69 @@ import app.reseam.patch.types.FieldRef
 import app.reseam.patch.types.Instruction
 import app.reseam.patch.types.MethodRef
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * The played Paint of the flat painter of YouTube 20.05.46 (`hdc.b`): the draw state, its Paint holder and the Paint
- * are read in a row right before the bar is drawn, and the switch payload of the method follows later.
+ * are read in a row right before the bar is drawn, and the switch payload of the method follows later. Once the
+ * holder read became the three-unit call, the engine pads the payload with a `nop` right after the call.
  */
 class BufferedSeekbarInstallerTest {
     private val paint = "Landroid/graphics/Paint;"
     private val drawState = "Lhdg;"
     private val paintOwner = FieldRef(drawState, "c", "Lhcx;")
     private val playedPaint = FieldRef("Lhcx;", "i", paint)
+    private val paintField = "Lhcx;->i:$paint"
     private val resolver = MethodRef(drawState, "patch_hiddenPortraitPlayedPaint", "($drawState)$paint")
-    private val drawRect = "(Landroid/graphics/Rect;$paint)V"
+    private val ownerRead = 2
 
-    private fun legacyFlatSite() = buildInstructions {
+    /** The site after the holder read was replaced by the call, with the `nop` the engine adds if [padded]. */
+    private fun legacyFlatSite(padded: Boolean) = buildInstructions {
         iget(1, 12, FieldRef("Lhdc;", "a", drawState))
         iget(2, 1, FieldRef(drawState, "k", "Landroid/graphics/Rect;"))
-        iget(1, 1, paintOwner)
+        invoke(Opcode.INVOKE_STATIC, resolver, listOf(1))
+        if (padded) nop()
         iget(1, 1, playedPaint)
-        invokeVirtual("Landroid/graphics/Canvas;", "drawRect", drawRect, 13, 2, 1)
+        invokeVirtual("Landroid/graphics/Canvas;", "drawRect", "(Landroid/graphics/Rect;$paint)V", 13, 2, 1)
         returnVoid()
     }
 
-    private fun List<Instruction>.applied(edit: ChainedReadEdit) =
-        take(edit.range.first) + edit.block + drop(edit.range.last + 1)
+    /** The rest of the edit: the Paint read is removed and the result is inserted right after the call. */
+    private fun List<Instruction>.finished(): List<Instruction> {
+        val paintRead = paintReadAfter(this, ownerRead, paintField)
+        val withoutRead = take(paintRead) + drop(paintRead + 1)
+        val result = buildInstructions { moveResult(1, paint) }
+
+        return withoutRead.take(ownerRead + 1) + result + withoutRead.drop(ownerRead + 1)
+    }
 
     @Test
-    fun `the owner read and the Paint read are replaced as one range`() {
-        val code = legacyFlatSite()
-        val edit = chainedReadEdit(code, 3, resolver)
-
-        assertEquals(2..3, edit.range)
-        assertEquals(edit.range.count(), edit.block.size)
+    fun `the Paint read is found past the nop that aligns the switch payload`() {
+        assertEquals(4, paintReadAfter(legacyFlatSite(padded = true), ownerRead, paintField))
+        assertEquals(3, paintReadAfter(legacyFlatSite(padded = false), ownerRead, paintField))
     }
 
     @Test
     fun `the draw call reads the Paint the resolver returns and no stale field read is left`() {
-        val patched = legacyFlatSite().applied(chainedReadEdit(legacyFlatSite(), 3, resolver))
+        for (padded in listOf(true, false)) {
+            val patched = legacyFlatSite(padded).finished()
 
-        val call = patched[2]
-        assertEquals(Opcode.INVOKE_STATIC, call.opcode)
-        assertEquals(resolver, call.methodRef)
-        assertEquals(listOf(1), call.invokeRegisters)
-        assertEquals(Opcode.MOVE_RESULT_OBJECT, patched[3].opcode)
-        assertEquals(1, patched[3].regA)
-        assertEquals("drawRect", patched[4].methodRef?.name)
-        assertEquals(1, patched[4].invokeRegisters?.last())
-        assertTrue(patched.none { it.fieldRef == playedPaint || it.fieldRef == paintOwner })
+            assertEquals(resolver, patched[ownerRead].methodRef)
+            assertEquals(listOf(1), patched[ownerRead].invokeRegisters)
+            assertEquals(Opcode.MOVE_RESULT_OBJECT, patched[ownerRead + 1].opcode)
+            assertEquals(1, patched[ownerRead + 1].regA)
+            val draw = patched.first { it.methodRef?.name == "drawRect" }
+            assertEquals(1, draw.invokeRegisters?.last())
+            assertTrue(patched.none { it.fieldRef == playedPaint || it.fieldRef == paintOwner })
+        }
+    }
+
+    @Test
+    fun `a site whose Paint read is gone is rejected instead of edited`() {
+        val code = legacyFlatSite(padded = false).filterNot { it.fieldRef == playedPaint }
+
+        assertThrows(IllegalStateException::class.java) { paintReadAfter(code, ownerRead, paintField) }
     }
 }

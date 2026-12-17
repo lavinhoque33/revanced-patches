@@ -8,6 +8,7 @@
 
 package app.morphe.extension.shared.settings
 
+import app.reseam.runtime.Appearance
 import app.reseam.runtime.Reseam
 import app.reseam.runtime.ReseamBundle
 import app.reseam.runtime.SchemaSetting
@@ -129,10 +130,16 @@ class SettingsSearchIndex(pages: List<Page>, val placements: List<Placement>) {
         @JvmStatic
         fun words(query: CharSequence): List<String> = fold(query).trim().split(whitespace).filter(String::isNotEmpty)
 
+        /**
+         * The language the shown texts are in: the one picked in the settings, else the device's. Reseam keeps the
+         * picked language apart from the system locales, so both belong in the cache key.
+         */
+        private fun shownLanguage() = Reseam.locales.toLanguageTags() + "|" + Appearance.language.orEmpty()
+
         /** The index of the installed schema, in the settings language; rebuilt when the language changes. */
         @JvmStatic
         fun of(bundle: ReseamBundle): SettingsSearchIndex {
-            val locales = Reseam.locales.toLanguageTags()
+            val locales = shownLanguage()
             cached?.takeIf { it.schema === bundle.schema && it.locales == locales }?.let { return it.index }
             return fromSchema(bundle).also { cached = Cached(bundle.schema, locales, it) }
         }

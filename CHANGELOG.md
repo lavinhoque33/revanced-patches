@@ -359,6 +359,9 @@
   check by itself. **Certificate spoof** does, as in Morphe, and is selected by default.
 * **YouTube and YouTube Music – Patch options:** **Use stock downloaded-playlist command builder**, **Apply to all**
   and **Icon style** are required options, and the Material You theme colors are named as in Morphe.
+* **YouTube and YouTube Music – Settings search:** Results are found in the language picked in the RVX settings, also
+  when you type without accents (for example `ubersetzung` for Übersetzung), even if you searched before changing the
+  language. A long press on a greyed-out result opens its page and shows the setting that turns it on.
 
 # [5.0.0-dev.1](https://github.com/anddea/revanced-patches/compare/v4.4.0-dev.9...v5.0.0-dev.1) (2026-12-02)
 

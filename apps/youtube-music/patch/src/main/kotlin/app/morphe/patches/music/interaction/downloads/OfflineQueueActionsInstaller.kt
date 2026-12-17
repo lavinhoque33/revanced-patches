@@ -420,7 +420,9 @@ private fun PatchRuntime.prepareQueueOccurrenceTap(abi: QueueTapSlots, commandTy
     }
     val read = click.points { opcode(Opcode.IGET_OBJECT); where { fieldRef == handler } }.all
         .single { it.index == 0 }.captureAs("offlineQueueClickHandler", handler.fieldType)
+    val endpointArgument = if (steps[dispatch].opcode == Opcode.INVOKE_STATIC) 0 else 1
     val invoke = click.points { where { methodRef == steps[dispatch].methodRef } }.all.single()
+        .captureArgumentAs("offlineQueueClickEndpoint", endpointArgument, commandType)
     val sources = abi.presenters.map { type ->
         val presenter = klass(type)
         val occurrence = presenter.watchField(abi.itemField, abi.item)
@@ -440,7 +442,10 @@ private fun PatchRuntime.prepareQueueOccurrenceTap(abi: QueueTapSlots, commandTy
         }
         val source = click.reserveLocal("rvxOfflineQueueClickSource", handler.fieldType)
         read.after { local(source).assign(capture("offlineQueueClickHandler")) }
-        invoke.before { whenTrue(OfflineQueueActions.onQueueRowClick(local(source))) { returnVoid() } }
+        invoke.before {
+            val endpoint = capture("offlineQueueClickEndpoint")
+            whenTrue(OfflineQueueActions.onQueueRowClick(local(source), endpoint)) { returnVoid() }
+        }
     }
 }
 

@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-03.
+// Modified by lavin33, 2026-12-04
 
 /*
  * Copyright (C) 2026 anddea
@@ -535,23 +536,33 @@ val playerComponentsPatch = patch(PLAYER_COMPONENTS.title) {
                 .next { opcode(Opcode.IPUT_OBJECT) }
                 .field().ref
 
-            // 9.40: the view pager callbacks are no longer registered in MusicActivity.onStart();
-            // that code moved to a method of the miniplayer controller class (called from onStart).
-            fun Method.readsViewPager() = instructions.any { it.opcode == Opcode.IGET_OBJECT && it.fieldRef == viewPagerField }
+            // The callbacks are registered in MusicActivity.onStart(), or (9.40+) in a miniplayer controller method.
+            // An earlier read of the same field adds an item decoration (iget-object pager, iget int, ...); only
+            // iget-object pager, iget-object callback, invoke-virtual is the callback registration.
+            fun Method.isCallbackRegistration(index: Int): Boolean {
+                val steps = instructions
+                return steps[index].opcode == Opcode.IGET_OBJECT && steps[index].fieldRef == viewPagerField &&
+                    steps.getOrNull(index + 1)?.opcode == Opcode.IGET_OBJECT &&
+                    steps.getOrNull(index + 2)?.opcode == Opcode.INVOKE_VIRTUAL
+            }
+            fun Method.registersCallback() = instructions.indices.any { isCallbackRegistration(it) }
 
-            val gestureMethod = if (onStartMethod.method.readsViewPager()) {
+            val gestureMethod = if (onStartMethod.method.registersCallback()) {
                 onStartMethod
             } else {
-                val registration = requireNotNull(ModernMiniPlayerConstructorFingerprint.method.classDef.methods.firstOrNull { it.readsViewPager() }) {
-                    "Could not find view pager gesture registration method"
-                }
+                val registration = requireNotNull(
+                    ModernMiniPlayerConstructorFingerprint.method.classDef.methods.firstOrNull {
+                        it.registersCallback()
+                    },
+                ) { "Could not find view pager gesture registration method" }
                 methodTarget("view pager gesture registration") { registration }
             }
 
-            val viewPagerRead = gestureMethod.point {
+            // A point's before hook also catches branches into the pager read (9.40 skips the decoration).
+            val viewPagerRead = gestureMethod.points {
                 opcode(Opcode.IGET_OBJECT)
                 field { owner(viewPagerField.definingClass); name(viewPagerField.name) }
-            }
+            }.all.first { gestureMethod.method.isCallbackRegistration(it.index) }
             val afterRegistration = viewPagerRead.next { opcode(Opcode.INVOKE_VIRTUAL) }.next { where { true } }
             viewPagerRead.before { whenTrue(call(disableGesture)) { jumpTo(afterRegistration) } }
         }

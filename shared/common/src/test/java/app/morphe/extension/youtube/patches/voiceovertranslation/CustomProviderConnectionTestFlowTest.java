@@ -24,6 +24,10 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowToast;
 
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -188,16 +192,24 @@ public class CustomProviderConnectionTestFlowTest {
     }
 
     @Test
-    public void unreachableServerHasNoStatusAndTheReason() {
+    public void unreachableServerHasNoStatusAndTheReason() throws IOException {
         server.stop();
 
-        OpenAiChatClient.ConnectionTestResult result = OpenAiChatClient.testConnection();
+        // A freed port can be taken again by another listener or by a client connecting to itself.
+        // A port held by a bound socket that does not listen refuses every connection.
+        try (Socket closedPort = new Socket()) {
+            closedPort.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+            VoiceOverTranslationGoogleSettings.googleVotCustomBaseUrl.setValue(
+                    "http://127.0.0.1:" + closedPort.getLocalPort() + "/v1");
 
-        assertFalse(result.success);
-        assertEquals(0, result.httpStatus);
-        assertTrue(result.text, result.text.contains("ConnectException"));
-        assertTrue(CustomProviderConnectionTest.formatReport(result, "custom")
-                .contains(STRINGS.getMorpheVotCustomTestStatusNone()));
+            OpenAiChatClient.ConnectionTestResult result = OpenAiChatClient.testConnection();
+
+            assertFalse(result.success);
+            assertEquals(0, result.httpStatus);
+            assertTrue(result.text, result.text.contains("ConnectException"));
+            assertTrue(CustomProviderConnectionTest.formatReport(result, "custom")
+                    .contains(STRINGS.getMorpheVotCustomTestStatusNone()));
+        }
     }
 
     @Test

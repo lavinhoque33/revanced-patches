@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.player;
@@ -246,6 +247,32 @@ public class MinimalSlideContentTest {
     }
 
     @Test
+    public void aRestingBarShowsItsContainerAndControlsWhateverYouTubeAndTheLastDragLeftThemAs() {
+        container.setVisibility(View.GONE);
+        container.setAlpha(0f);
+        controls.setVisibility(View.GONE);
+        controls.setAlpha(0.3f);
+        content.show();
+        content.place(controls, container, player, 240, 120, BAR_HEIGHT, false);
+        content.handOff(controls);
+        controls.setTranslationX(-40f);
+
+        assertTrue(content.settleAsBar(controls, container));
+
+        assertEquals(View.VISIBLE, container.getVisibility());
+        assertEquals(View.VISIBLE, controls.getVisibility());
+        assertEquals(1f, container.getAlpha(), 0f);
+        assertEquals(1f, controls.getAlpha(), 0f);
+        assertBarPlacement();
+    }
+
+    @Test
+    public void aBarThatIsAlreadyShownIsLeftAloneSoItsTicksCostNothing() {
+        assertFalse(content.settleAsBar(controls, container));
+        assertBarPlacement();
+    }
+
+    @Test
     public void theNewestAlphaYouTubeSetIsTheOneGivenBack() {
         container.setAlpha(0.2f);
         content.rememberNativeAlpha(container);
@@ -328,5 +355,13 @@ public class MinimalSlideContentTest {
         assertEquals(10, controls.getPaddingRight());
         assertEquals(0f, controls.getTranslationX(), 0f);
         assertEquals(0f, controls.getTranslationY(), 0f);
+    }
+
+    @Test
+    public void aBarBehindTheVideoIsBroughtBackOverItButOneAlreadyOverItOrNotFoundIsLeftAlone() {
+        assertTrue(MinimalSlideContent.isBarBehindPlayer(2, 5));
+        assertFalse(MinimalSlideContent.isBarBehindPlayer(5, 2));
+        assertFalse(MinimalSlideContent.isBarBehindPlayer(-1, 2));
+        assertFalse(MinimalSlideContent.isBarBehindPlayer(2, -1));
     }
 }

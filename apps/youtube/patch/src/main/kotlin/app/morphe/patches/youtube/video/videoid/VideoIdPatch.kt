@@ -1,5 +1,6 @@
 // Modified by lavinhoque33, 2026-12-05.
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.patches.youtube.video.videoid
 
@@ -28,7 +29,9 @@ import app.reseam.patch.ExtMethod
 import app.reseam.patch.MethodTarget
 import app.reseam.patch.RunList
 import app.reseam.patch.after
+import app.reseam.patch.dex.methodRef
 import app.reseam.patch.patch
+import app.reseam.patch.types.MethodRef
 
 // Collected and inserted once, so no hook finds code another hook has already changed.
 private val videoIdHooks = RunList<ExtMethod>()
@@ -52,6 +55,14 @@ val videoIdPatch = patch {
         }
     }
 }
+
+/**
+ * The method of the player response that returns its video id, or null if it was not found.
+ */
+internal val playerResponseVideoIdReference: MethodRef?
+    get() = runCatching {
+        videoIdRead.previous { invokeInterface { params(); returns("Ljava/lang/String;") } }.instruction.methodRef
+    }.getOrNull()
 
 /**
  * Alternate hook that supports regular videos while playing in the background.

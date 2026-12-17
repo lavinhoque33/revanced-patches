@@ -12,6 +12,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -61,6 +62,7 @@ import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeChannelN
 import app.morphe.extension.youtube.patches.video.bindings.PlaybackSpeedPatch
 import app.morphe.extension.youtube.patches.video.bindings.VideoQualityPatch
 import app.morphe.patches.youtube.video.playback.installAutomaticQualityBridge
+import app.morphe.extension.youtube.patches.player.session.bindings.PlaybackSessionPatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.GoogleVoiceOverTranslationPatch
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.TranslationPlaybackController
 import app.morphe.extension.youtube.patches.voiceovertranslation.bindings.VoiceOverTranslationPatch
@@ -99,6 +101,7 @@ import app.morphe.patches.youtube.video.videoid.VideoIdBackgroundPlayFingerprint
 import app.morphe.patches.youtube.video.videoid.hookBackgroundPlayVideoIdNoArgs
 import app.morphe.patches.youtube.video.videoid.hookPlayerResponseVideoId
 import app.morphe.patches.youtube.video.videoid.hookVideoId
+import app.morphe.patches.youtube.video.videoid.playerResponseVideoIdReference
 import app.morphe.patches.youtube.video.videoid.videoIdPatch
 import app.reseam.patch.ClassTarget
 import app.reseam.patch.CodeScope
@@ -341,6 +344,17 @@ val videoInformationPatch = patch {
                     playerResponseType,
                 ).instruction.methodRef!!
             } else null
+            // The title and the channel are of the player response of any video that is loaded, so the video id of
+            // the response is passed first, to tell whose they are.
+            val loadedVideoIdCall = videoTitleCall?.let {
+                playerResponseVideoIdReference?.takeIf { it.definingClass == playerResponseType }
+            }
+            if (videoTitleCall != null && loadedVideoIdCall == null) {
+                log.warn(
+                    "The video id of the player response was not found, so the minimal miniplayer " +
+                        "can show the title of another video."
+                )
+            }
 
             channelInformationMethods.forEach { method ->
                 addInMorpheOrder(method, VideoInformation.setChannelId) {
@@ -348,6 +362,9 @@ val videoInformationPatch = patch {
                         val playerResponse = param(0)
                         VideoInformation.setChannelId(playerResponse.invoke(channelIdCall))
                         VideoInformation.setChannelName(playerResponse.invoke(channelNameCall))
+                        loadedVideoIdCall?.let { call ->
+                            VideoInformation.setLoadedVideoId(playerResponse.invoke(call))
+                        }
                         videoTitleCall?.let { call -> VideoInformation.setVideoTitle(playerResponse.invoke(call)) }
                     }
                 }
@@ -850,6 +867,7 @@ private val videoTimeHookOrder = listOf(
     SegmentPlaybackController.setVideoTime,
     VoiceOverTranslationPatch.setVideoTime,
     GoogleVoiceOverTranslationPatch.videoTimeChanged,
+    PlaybackSessionPatch.videoTimeChanged,
 )
 
 /**

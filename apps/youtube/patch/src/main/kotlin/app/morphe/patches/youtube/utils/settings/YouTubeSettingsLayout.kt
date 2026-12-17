@@ -736,6 +736,9 @@ object YouTubeSettingsLayout {
     val MINIPLAYER_HIDE_TITLE: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.miniplayerGlass, PlayerMiniplayerSettings.miniplayerGlassBottomSpacing, PlayerMiniplayerSettings.miniplayerHideTitle),
     )
+    val MINIPLAYER_RESTORE_SESSION: Array<SettingsSection> = arrayOf(
+        section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.miniplayerRestoreSession),
+    )
     val MINIPLAYER_WIDTH_DIP: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.miniplayerWidthDip),
     )
@@ -1082,6 +1085,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: MINIPLAYER_TYPE_MODERN" to MINIPLAYER_TYPE_MODERN,
         "SETTINGS: MINIPLAYER_HIDE_TITLE" to MINIPLAYER_HIDE_TITLE,
         "SETTINGS: MINIPLAYER_WIDTH_DIP" to MINIPLAYER_WIDTH_DIP,
+        "SETTINGS: MINIPLAYER_RESTORE_SESSION" to MINIPLAYER_RESTORE_SESSION,
         "SETTINGS: SEEKBAR_COMPONENTS" to SEEKBAR_COMPONENTS,
         "SETTINGS: DIRECTIONAL_DOUBLE_TAP_SEEK" to DIRECTIONAL_DOUBLE_TAP_SEEK,
         "SETTINGS: DISABLE_PRECISE_SEEKING_GESTURE" to DISABLE_PRECISE_SEEKING_GESTURE,

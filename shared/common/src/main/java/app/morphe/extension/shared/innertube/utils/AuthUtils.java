@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.extension.shared.innertube.utils;
 
@@ -38,6 +39,9 @@ public class AuthUtils {
     // Updated under the AuthUtils monitor; readers get one consistent identity and credential snapshot.
     private static String selectedAccount;
     private static String selectedPage = "";
+    // Derived from the selected account, so it is dropped with it.
+    @NonNull
+    private static volatile String stableAccountId = "";
     private static String lastAuthenticatedAccount;
     private static String lastAuthenticatedAuthorization = "";
     private static String previousAuthorization = "";
@@ -123,6 +127,7 @@ public class AuthUtils {
 
         selectedAccount = id;
         selectedPage = accountPage;
+        stableAccountId = incognito || StringUtils.isEmpty(id) ? "" : sha256(id + '\n' + accountPage);
         previousAuthorization = Objects.equals(id, lastAuthenticatedAccount) ? "" : lastAuthenticatedAuthorization;
         watchedAccount = new AccountSnapshot("", "", "", incognito, "", watchedAccount.sessionGeneration + 1);
     }
@@ -144,6 +149,17 @@ public class AuthUtils {
         }
         lastAuthenticatedAccount = selectedAccount;
         lastAuthenticatedAuthorization = auth;
+    }
+
+    /**
+     * The digest of the selected account and its brand page, which does not change when the token is renewed,
+     * unlike {@link AccountSnapshot#getAccountKey()}, so it tells the same account in another run of the app.
+     *
+     * @return An empty string if no account is selected, or if the selected one is incognito.
+     */
+    @NonNull
+    public static String getStableAccountId() {
+        return stableAccountId;
     }
 
     /** The latest signed headers bound to the currently selected account, or an unsigned snapshot. */

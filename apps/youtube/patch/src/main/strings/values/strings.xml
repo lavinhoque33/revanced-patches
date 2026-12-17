@@ -178,6 +178,8 @@
     <string name="remove_background_playback_restrictions_description">Removes restrictions on background playback, including for music and kids videos</string>
     <string name="remove_viewer_discretion_dialog">Remove viewer discretion dialog</string>
     <string name="remove_viewer_discretion_dialog_description">Adds an option to remove the dialog that appears when opening a video that has been age-restricted by accepting it automatically. This does not bypass the age restriction</string>
+    <string name="restore_playback_session">Continue watching on startup</string>
+    <string name="restore_playback_session_description">Adds an option to reopen the last watched video, paused, in the miniplayer when the app starts.</string>
     <string name="restore_original_titles">Restore original titles</string>
     <string name="restore_original_titles_description">Adds an option to show the original video titles and descriptions instead of the auto-translated ones</string>
     <string name="return_youtube_dislike" translatable="false">Return YouTube Dislike</string>

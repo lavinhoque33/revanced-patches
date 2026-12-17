@@ -1902,6 +1902,9 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="miniplayer_horizontal_drag_summary_on">"Horizontal drag gesture enabled\n\nMiniplayer can be dragged off-screen to the left or right"</string>
     <string name="miniplayer_opacity">Overlay opacity</string>
     <string name="miniplayer_opacity_summary">Opacity value between 0-100, where 0 is transparent</string>
+    <string name="miniplayer_restore_session">Continue watching on startup</string>
+    <string name="miniplayer_restore_session_summary_off">The last watched video is not reopened on app startup.</string>
+    <string name="miniplayer_restore_session_summary_on">"The last watched video opens &lt;b&gt;paused&lt;/b&gt; in the miniplayer when the app starts.&lt;br&gt;&lt;br&gt;Info:&lt;br&gt;• The video, position and playlist are saved only on this device&lt;br&gt;• Nothing plays until you press play or expand the miniplayer&lt;br&gt;• Shorts, live streams, downloaded files, Ghost Play and Incognito are not saved&lt;br&gt;• Opening a link or a notification, or closing the miniplayer, discards it&lt;br&gt;• Not available on YouTube 21.13 and older"</string>
     <string name="miniplayer_rounded_corners">Enable rounded corners</string>
     <string name="miniplayer_rounded_corners_summary">Corners are rounded</string>
     <string name="miniplayer_rounded_corners_summary_off">"Corners are square"</string>

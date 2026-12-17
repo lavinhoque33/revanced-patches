@@ -1,5 +1,12 @@
 ## Unreleased
 
+### Translations
+
+* **YouTube and YouTube Music – Translations:** Added 139 YouTube and 115 YouTube Music Turkish strings
+  covering the settings assistant, on-device AI search, RVX Runtime, casting, glass navigation bars, the
+  voice-over connection test and settings search tips, and refreshed five strings whose English source or
+  quoting style changed. Translation by BlackDamage-Plugin.
+
 ## [1.70.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.2...v1.70.0) (2026-12-16)
 
 ### Features

@@ -70,6 +70,7 @@ public class CustomProviderConnectionTestFlowTest {
     public void tearDown() {
         server.stop();
         VoiceOverTranslationGoogleSettings.googleVotTranslationService.setValue("google");
+        YouTubeTestApp.uninstall();
     }
 
     private static Reply completion(String content) {

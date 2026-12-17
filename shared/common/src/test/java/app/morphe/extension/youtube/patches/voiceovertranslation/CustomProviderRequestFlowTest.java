@@ -88,6 +88,7 @@ public class CustomProviderRequestFlowTest {
         server.stop();
         VoiceOverTranslationGoogleSettings.googleVotTranslationService.setValue("google");
         executor.shutdownNow();
+        YouTubeTestApp.uninstall();
     }
 
     /** A gateway that answers like OpenAI: every numbered input line comes back translated. */

@@ -71,6 +71,7 @@ public class CaptionCustomTranslatorTest {
     @After
     public void tearDown() {
         server.stop();
+        YouTubeTestApp.uninstall();
     }
 
     private List<String> requestBodies() {

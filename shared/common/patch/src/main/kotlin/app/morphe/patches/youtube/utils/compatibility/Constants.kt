@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.patches.youtube.utils.compatibility
 
@@ -9,6 +10,7 @@ object Constants {
 
     val COMPATIBILITY_YOUTUBE = YOUTUBE_PACKAGE_NAME(
         "21.39.525",
+        "21.49.128", // Experimental, as "21.45.90".
         "21.45.90", // Experimental; Reseam 1.4 does not expose an experimental compatibility flag.
         "21.13.164",
         "20.05.46",

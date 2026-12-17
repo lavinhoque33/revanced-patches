@@ -6,19 +6,24 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.shorts.components
 
 import app.morphe.patches.shared.mapping.ResourceType
 import app.morphe.patches.shared.mapping.getResourceId
+import app.morphe.patches.youtube.utils.playservice.is_21_49_or_greater
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.method
 import app.reseam.patch.point
 
+/** The class is found by the layout it inflates. 21.49 only inflates the linear one. */
 private val reelWatchFragmentMethod = method("ShortsNavigationBarModeFingerprint parent") {
-    literals(getResourceId(ResourceType.LAYOUT, "reel_watch_fragment"))
+    val layoutName = if (is_21_49_or_greater) "reel_watch_fragment_linear" else "reel_watch_fragment"
+    literals(getResourceId(ResourceType.LAYOUT, layoutName))
 }
 
 /**

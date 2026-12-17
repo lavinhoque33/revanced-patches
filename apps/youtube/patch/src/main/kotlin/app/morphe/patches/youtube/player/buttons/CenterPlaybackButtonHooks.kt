@@ -3,6 +3,7 @@
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavinhoque33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.patches.youtube.player.buttons
 
@@ -45,8 +46,9 @@ private val centerPlaybackRenderer = methods("center playback button renderer") 
     calls { owner(CONTEXT); name("getDrawable"); params("I"); returns(DRAWABLE) }
 }
 
-private fun centerPlaybackShadow(renderer: String) = methods("center playback shadow source") {
-    inClass(klass(renderer))
+/** The shadow source of the center playback glyphs, in [renderer], or in any class when it is null. */
+private fun centerPlaybackShadow(renderer: String?) = methods("center playback shadow source in ${renderer ?: "app"}") {
+    renderer?.let { inClass(klass(it)) }
     returns(DRAWABLE)
     params("I")
     literals(
@@ -77,7 +79,9 @@ internal fun PatchRuntime.installCenterPlaybackDrawables() {
     }
 
     if (is_21_13_or_greater) {
+        // 21.49+ loads the shadow source in a helper class of the renderer.
         val shadow = centerPlaybackShadow(renderer.owner).all.singleOrNull()
+            ?: centerPlaybackShadow(null).all.singleOrNull()
         if (shadow == null || !replaceShadowLoad(shadow.method)) {
             log.warn("Play/Pause/Replay button size: native shadow source not found; keeping stock rendering.")
         }

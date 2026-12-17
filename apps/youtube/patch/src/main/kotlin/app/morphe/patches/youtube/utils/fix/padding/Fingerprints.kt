@@ -6,6 +6,8 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.utils.fix.padding
@@ -49,8 +51,32 @@ internal val KeyboardHidesNavigationBarFeatureFlagFingerprintMatch0 = KeyboardHi
  * Sets the bottom margin of the layout that holds the page and the navigation bar.
  * With the keyboard open and a text field focused, the margin is the keyboard height,
  * otherwise the bottom of the window insets.
+ * 21.46+.
  */
 internal val PageBottomMarginFingerprint = method("PageBottomMarginFingerprint") {
+    returns("V")
+    params("Landroid/graphics/Rect;", "Z")
+    calls { owner("Landroid/view/View;"); name("findFocus"); params(); returns("Landroid/view/View;") }
+    calls { owner("Landroid/view/View;"); name("onCheckIsTextEditor"); params(); returns("Z") }
+    accesses { owner("Landroid/graphics/Rect;"); name("bottom") }
+}
+
+/** The keyboard height, read after the bottom inset. */
+internal val PageBottomMarginKeyboardHeight = PageBottomMarginFingerprint.point {
+    where { methodRef?.descriptor == "Landroid/view/View;->findFocus()Landroid/view/View;" }
+    then(within = 6) { where { methodRef?.descriptor == "Landroid/view/View;->onCheckIsTextEditor()Z" } }
+    then(within = ANYWHERE) {
+        opcode(Opcode.IGET)
+        field { owner("Landroid/graphics/Rect;"); name("bottom") }
+    }
+    then(within = 11) { invokeStatic { params("Landroid/view/View;"); returns("I") } }
+    then { opcode(Opcode.MOVE_RESULT) }
+}
+
+/**
+ * 21.45 and older.
+ */
+internal val PageBottomMarginLegacyFingerprint = method("PageBottomMarginLegacyFingerprint") {
     returns("V")
     params("Landroid/graphics/Rect;")
     calls { owner("Landroid/view/View;"); name("findFocus"); params(); returns("Landroid/view/View;") }
@@ -59,7 +85,7 @@ internal val PageBottomMarginFingerprint = method("PageBottomMarginFingerprint")
     opcode(Opcode.IGET)
 }
 
-internal val PageBottomMarginFingerprintMatch2 = PageBottomMarginFingerprint.point {
+internal val PageBottomMarginLegacyFingerprintMatch2 = PageBottomMarginLegacyFingerprint.point {
     where { methodRef?.descriptor == "Landroid/view/View;->findFocus()Landroid/view/View;" }
     then(within = 5) { where { methodRef?.descriptor == "Landroid/view/View;->onCheckIsTextEditor()Z" } }
     then(within = ANYWHERE) {
@@ -91,6 +117,8 @@ internal val FeedListPaddingFingerprint = method("FeedListPaddingFingerprint") {
 /**
  * Sets the bottom padding of the list of a browse page laid out behind the navigation bar,
  * to the navigation bar height plus the bottom window inset, once the window insets are known.
+ * The window inset is read before the padding of the list in 21.49 and after it in older versions,
+ * so it is only required to be read in the method.
  */
 internal val BrowseListBottomPaddingFingerprint = method("BrowseListBottomPaddingFingerprint") {
     returns("V")
@@ -103,11 +131,7 @@ internal val BrowseListBottomPaddingFingerprint = method("BrowseListBottomPaddin
 
 internal val BrowseListBottomPaddingFingerprintMatch2 = BrowseListBottomPaddingFingerprint.point {
     where { methodRef?.let { it.definingClass == "Landroid/support/v7/widget/RecyclerView;" && it.name == "getPaddingRight" } == true }
-    then(within = 6) {
-        opcode(Opcode.IGET)
-        field { owner("Landroid/graphics/Rect;"); name("bottom") }
-    }
-    then(within = 6) {
+    then(within = 11) {
         where { methodRef?.let { it.definingClass == "Landroid/support/v7/widget/RecyclerView;" && it.name == "setPadding" } == true }
     }
 }

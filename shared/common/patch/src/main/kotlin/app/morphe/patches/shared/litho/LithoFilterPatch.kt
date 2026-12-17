@@ -6,6 +6,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -149,12 +150,18 @@ private fun PatchRuntime.hookLitho(isYouTubeMusic: Boolean) {
     // YouTube Music 9.15 can pass either an UPB or FlatBuffer-backed element. Read the
     // current FlatBuffer directly because the generic parser hook can run on another
     // thread and direct ByteBuffers do not expose their backing bytes.
+    // YouTube hands the element itself to the filter and encodes it on demand, so it needs no FlatBuffer.
+    // YouTube Music 9.50 has no FlatBuffer elements left: an element of another type gets no buffer.
+    val protobufBufferLegacy = if (isYouTubeMusic) {
+        // The looser ByteBuffer-field shape is only a fallback for YouTube Music 9.40.
+        ProtobufBufferReferenceLegacyFingerprint.singleOrNone()
+            ?: ProtobufBufferReferenceLegacyByteBufferFingerprint.singleOrNone()
+    } else {
+        null
+    }
     implementElementBuffers(
         ProtobufBufferEncodeFingerprint,
-        if (isYouTubeMusic) {
-            // The looser ByteBuffer-field shape is only a fallback for newer versions.
-            val protobufBufferLegacy = ProtobufBufferReferenceLegacyFingerprint.singleOrNone()
-                ?: ProtobufBufferReferenceLegacyByteBufferFingerprint
+        if (protobufBufferLegacy != null) {
             val flatBufferBaseClass = protobufBufferLegacy.method.classDef
             val (elementClass, elementFields) = flatBufferElementFields(
                 ComponentCreateFingerprint.parameterTypes[2],

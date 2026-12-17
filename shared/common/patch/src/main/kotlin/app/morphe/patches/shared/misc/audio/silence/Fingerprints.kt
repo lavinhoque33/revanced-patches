@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.audio.silence
@@ -22,6 +23,12 @@ import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
 
+/**
+ * The position of the playback parameters is the only parameter before YouTube Music 9.50,
+ * which added a boolean after it.
+ */
+private fun hasPlaybackPositionParameters(types: List<String>) = types == listOf("J") || types == listOf("J", "Z")
+
 private val audioSinkFingerprint = method("audioSinkFingerprint") {
     strings("Failed to set playback params")
     custom { instructions.any { it.stringValue == "AudioTrackAudioOutput" || it.stringValue == "DefaultAudioSink" } }
@@ -36,7 +43,7 @@ private val audioSinkClass = classTarget("audioSinkFingerprint class") { audioSi
 internal val ApplySkipSilenceFingerprint = method("ApplySkipSilenceFingerprint") {
     inClass(audioSinkClass)
     returns("V")
-    params("J")
+    custom { hasPlaybackPositionParameters(parameterTypes) }
     accesses { owner(audioSinkClass.descriptor) }
     opcode(Opcode.IGET_OBJECT, Opcode.IGET_BOOLEAN, Opcode.IPUT_BOOLEAN)
 }
@@ -68,7 +75,7 @@ internal fun setSkipSilenceEnabledFingerprint(flag: FieldRef) = method("SetSkipS
 internal val SkipSilenceProcessorEnabledFingerprint = method("SkipSilenceProcessorEnabledFingerprint") {
     inClass(audioSinkClass)
     returns("V")
-    params("J")
+    custom { hasPlaybackPositionParameters(parameterTypes) }
     accesses { owner(audioSinkClass.descriptor) }
     opcode(Opcode.IGET_BOOLEAN, Opcode.IPUT_BOOLEAN)
 }

@@ -12,6 +12,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -61,7 +62,11 @@ import app.reseam.patch.after
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.opcode
+import app.reseam.patch.dex.regA
+import app.reseam.patch.dex.regB
 import app.reseam.patch.PatchRuntime
+import app.reseam.patch.PointTarget
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.patch
@@ -95,7 +100,11 @@ internal val snackBarComponentsBytecodePatch = patch {
             opcode(Opcode.SGET_OBJECT)
             field { owner(darkThemeField.owner); name(darkThemeField.name); type(darkThemeField.type) }
         }.forEach {
-            previous { opcode(Opcode.MOVE_RESULT_OBJECT) }
+            val appThemeRegister = comparedThemeRegister()
+            previous {
+                opcode(Opcode.MOVE_RESULT_OBJECT)
+                if (appThemeRegister != null) where { regA == appThemeRegister }
+            }
                 .captureAs("appTheme")
                 .next {
                     opcode(Opcode.SGET_OBJECT)
@@ -103,8 +112,10 @@ internal val snackBarComponentsBytecodePatch = patch {
                 }
                 .captureAs("darkTheme")
                 .after {
+                    // The app theme is read as the theme type afterwards.
                     capture("appTheme").assign(
                         SnackBarPatch.invertSnackBarThemeEnum(capture("appTheme"), capture("darkTheme"))
+                            .cast(darkThemeField.type)
                     )
                 }
         }
@@ -227,6 +238,18 @@ val snackBarComponentsPatch = patch(SNACK_BAR_COMPONENTS.title) {
 }
 
 private const val SNACK_BAR_DRAWABLE = "app.morphe.extension.youtube.patches.general.SnackBarDrawable"
+
+/**
+ * The app theme is the other operand of the comparison that follows this dark theme read.
+ * Since 21.49 the previous method call returns the context, and not the app theme.
+ * Null when no comparison follows, and the previous method call returns the app theme.
+ */
+private fun PointTarget.comparedThemeRegister(): Int? {
+    val comparison = method.method.instructions.getOrNull(index + 1) ?: return null
+    if (comparison.opcode != Opcode.IF_NE && comparison.opcode != Opcode.IF_EQ) return null
+
+    return if (comparison.regA == instruction.regA) comparison.regB else comparison.regA
+}
 
 private fun PatchRuntime.runtimePlaylistShape(name: String, subclass: String) {
     val wrapper = """<drawable xmlns:android="http://schemas.android.com/apk/res/android"

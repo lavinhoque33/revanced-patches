@@ -6,6 +6,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -235,8 +236,9 @@ internal val ProtobufBufferReferenceLegacyFingerprint = methods("ProtobufBufferR
  * YouTube 21.39 and YouTube Music 9.40 dropped the extra object field that
  * [ProtobufBufferReferenceLegacyFingerprint] relies on, so identify the class by its own ByteBuffer field.
  * Only used when that fingerprint does not match: on older versions this looser shape also matches other classes.
+ * Apps without the legacy buffer class, such as YouTube Music 9.50, have none.
  */
-internal val ProtobufBufferReferenceLegacyByteBufferFingerprint = method("ProtobufBufferReferenceLegacyByteBufferFingerprint") {
+internal val ProtobufBufferReferenceLegacyByteBufferFingerprint = methods("ProtobufBufferReferenceLegacyByteBufferFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
     params("I", "Ljava/nio/ByteBuffer;")

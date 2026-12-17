@@ -7,6 +7,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-24.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.patches.youtube.general.downloads
 
@@ -55,10 +56,14 @@ private val frameworkPlayerSelection = methods("framework watch player selection
     strings("AndroidFwPlayer: Factory failed to create a MediaPlayer for the stream")
 }
 
-private val backendSelection = listOf(
+// Just before constructing the adapter, the stock controller checks the request flag,
+// the experiment flag (until 21.48), and finally the presence of a video ID on the FormatStreamModel.
+private val requestChecks = listOf(
     Opcode.IGET_BOOLEAN, Opcode.IGET_WIDE, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_WIDE, Opcode.IF_EQZ,
-    Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.IGET_OBJECT, Opcode.IF_EQZ,
 )
+private val experimentChecks = listOf(Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT, Opcode.IF_EQZ)
+private val videoIdChecks = listOf(Opcode.IGET_OBJECT, Opcode.IF_EQZ)
+private val backendSelections = listOf(requestChecks + experimentChecks + videoIdChecks, requestChecks + videoIdChecks)
 
 /** Stock watch has its own ABI and is offered only when the whole local progressive path resolves. */
 internal fun PatchRuntime.installOfflineStockWatch(): Boolean {
@@ -89,12 +94,14 @@ private fun PatchRuntime.resolveStockWatch(): () -> Unit {
     val allocation = code.indices.filter {
         code[it].opcode == Opcode.NEW_INSTANCE && code[it].typeRef == constructor.definingClass
     }.oneStock("progressive adapter allocation")
-    val flagIndex = allocation - backendSelection.size
-    requireWatch(flagIndex >= 0 && code.subList(flagIndex, allocation).map { it.opcode } == backendSelection) {
-        "progressive backend selection instructions changed"
+    val backendSelection = backendSelections.firstOrNull { shape ->
+        allocation >= shape.size && code.subList(allocation - shape.size, allocation).map { it.opcode } == shape
     }
+    requireWatch(backendSelection != null) { "progressive backend selection instructions changed" }
+    val flagIndex = allocation - backendSelection!!.size
+    val firstBranch = flagIndex + requestChecks.lastIndex
     val readFlag = code[flagIndex]
-    val readLength = code[allocation - 8]
+    val readLength = code[flagIndex + 2]
     val readVideoId = code[allocation - 2]
     val requestFlag = requireNotNull(readFlag.fieldRef)
     val videoId = requireNotNull(readVideoId.fieldRef)
@@ -105,7 +112,7 @@ private fun PatchRuntime.resolveStockWatch(): () -> Unit {
     val position = requireNotNull(code[flagIndex + 1].regA)
     val lengthRegister = requireNotNull(code[flagIndex + 3].regA)
     requireWatch(
-        readFlag.regA == code[allocation - 6].regA && videoId.definingClass == formatType &&
+        readFlag.regA == code[firstBranch].regA && videoId.definingClass == formatType &&
             videoId.fieldType == "Ljava/lang/String;" &&
             length.definingClass == formatType && length.returnType == "J" &&
             formatRegister == readLength.invokeRegisters?.firstOrNull() &&
@@ -185,9 +192,11 @@ private fun PatchRuntime.resolveProgressiveTransport(constructor: MethodRef, for
     val sourceType = createSource.returnType
     val defaultSource = bytecode.classesImplementing(sourceType).filter { candidate ->
         candidate.methods.any {
-            it.indexOfFirstString("/android_asset/") != null && it.indexOfFirstString("content") != null
+            it.indexOfFirstString("content") != null && it.indexOfFirstString("rawresource") != null
+        } && candidate.directMethods.any { method ->
+            method.name == "<init>" && method.parameterTypes == listOf(ANDROID_CONTEXT, sourceType)
         }
-    }.oneStock("scheme-dispatching data source")
+    }.oneStock("scheme-dispatching data source") // Its asset scheme is removed in 21.49.
     val defaultConstructor = defaultSource.directMethods.filter { method ->
         method.name == "<init>" && method.parameterTypes == listOf(ANDROID_CONTEXT, sourceType)
     }.oneStock("scheme-dispatching data source constructor")

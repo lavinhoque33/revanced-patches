@@ -5,6 +5,7 @@
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.interaction.reload
@@ -19,6 +20,7 @@ import app.reseam.patch.dex.opcode
 import app.reseam.patch.method
 import app.reseam.patch.methods
 import app.reseam.patch.point
+import app.reseam.patch.types.Instruction
 
 internal val MiniAppOpenYtContentCommandEndpointFingerprint = methods("MiniAppOpenYtContentCommandEndpointFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
@@ -93,7 +95,12 @@ internal val BackButtonFinishActivityOnNewVideoIntentFingerprint = method("BackB
                 code[index].methodRef?.proto == "()Z" &&
                 code[index - 1].opcode == Opcode.IGET_OBJECT &&
                 code[index + 1].opcode == Opcode.MOVE_RESULT &&
-                code[index + 2].opcode == Opcode.IPUT_BOOLEAN
+                storesBackButtonPolicy(code[index + 2])
         }
     }
 }
+
+// 21.49+ stores the policy with a setter of the player instead of a field write.
+private fun storesBackButtonPolicy(instruction: Instruction) =
+    instruction.opcode == Opcode.IPUT_BOOLEAN ||
+        instruction.opcode == Opcode.INVOKE_VIRTUAL && instruction.methodRef?.proto == "(Z)V"

@@ -14,6 +14,7 @@
  * See the included NOTICE file for GPLv3 §7(b) and §7(c) terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.navigation
@@ -59,6 +60,7 @@ import app.morphe.patches.youtube.utils.playservice.is_20_28_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_31_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_46_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_35_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_49_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.newContentCount
 import app.morphe.patches.youtube.utils.resourceid.newContentDot
@@ -105,6 +107,11 @@ private const val CONSTRAINT_LAYOUT = "android.support.constraint.ConstraintLayo
 /** The app's generated extension registry. The endpoints are extensions, which are lost if parsed without it. */
 private fun CodeScope.generatedRegistry() =
     callStatic(EXTENSION_REGISTRY_LITE, "getGeneratedRegistry", "()$EXTENSION_REGISTRY_LITE")
+
+/** Whether a parameter list passes a view followed by an int: the Shorts navigation bar and its height. */
+private fun passesViewThenInt(types: List<String>) = types.indices.any { index ->
+    types[index] == "Landroid/view/View;" && types.getOrNull(index + 1) == "I"
+}
 
 /** Parses [bytes] as the proto message class [type] with its default instance. */
 private fun CodeScope.parseProto(type: String, bytes: ValueRef) =
@@ -221,7 +228,8 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
             // edge-to-edge flag consistent when hiding the bar or fixing its layout.
             injectOnCreateMethodCall(StatusBarPatch.initialize)
             // Newer targets can read the flag more than once in the same method.
-            overrideNavigationFeatureFlag(45400535L, StatusBarPatch.useEdgeToEdgeTopBar)
+            // 21.49+ always uses the edge to edge top bar.
+            if (!is_21_49_or_greater) overrideNavigationFeatureFlag(45400535L, StatusBarPatch.useEdgeToEdgeTopBar)
 
             // The status bar color that follows the scrolling top bar needs the edge to edge top bar.
             overrideNavigationFeatureFlag(45830993L, StatusBarPatch.useStatusBarScrollColor)
@@ -339,13 +347,29 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
                 // navigation buttons. If the navigation bar is hidden in the Shorts player, nothing makes
                 // that room, so the Shorts player makes it itself. The first parameter is the layout
                 // of the Shorts player fragment.
-                ShortsBottomBarContainerFingerprint.before { NavigationButtonsPatch.setShortsPlayerBottomInset(param(0)) }
+                val shortsBottomBarContainer = if (is_21_49_or_greater) {
+                    ShortsBottomBarContainerWithoutHeightFingerprint
+                } else {
+                    ShortsBottomBarContainerFingerprint
+                }
+                shortsBottomBarContainer.before { NavigationButtonsPatch.setShortsPlayerBottomInset(param(0)) }
 
                 // The height of the navigation bar is passed to the object that reserves that room below
                 // the Shorts player, right after the view. Other patches can change the height after
                 // it's read, so the room is replaced where it's passed.
-                val reserveRoom = ShortsBottomBarContainerFingerprint.point { invoke { name("getHeight") } }
-                    .next { opcode(Opcode.INVOKE_DIRECT_RANGE) }
+                // 21.49+ reads the height in another method, so the search starts at the beginning.
+                val reserveRoom = if (is_21_49_or_greater) {
+                    shortsBottomBarContainer.point {
+                        opcode(Opcode.INVOKE_DIRECT_RANGE)
+                        where { methodRef?.parameterTypes?.let(::passesViewThenInt) == true }
+                    }
+                } else {
+                    shortsBottomBarContainer.point { invoke { name("getHeight") } }
+                        .next {
+                            opcode(Opcode.INVOKE_DIRECT_RANGE)
+                            where { methodRef?.parameterTypes?.let(::passesViewThenInt) == true }
+                        }
+                }
                 val parameterTypes = reserveRoom.instruction.methodRef!!.parameterTypes
                 val heightParameterIndex = parameterTypes.indices.first { index ->
                     parameterTypes[index] == "Landroid/view/View;" && parameterTypes.getOrNull(index + 1) == "I"

@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.patches.youtube.utils.playercontrols
 
@@ -40,6 +41,7 @@ import app.morphe.patches.youtube.utils.playservice.is_20_19_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_20_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_28_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_20_30_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_47_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.fullScreenButton
 import app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch
@@ -206,11 +208,15 @@ private val controlOrder = listOf(
     GhostPlayButton.setVisibility,
 )
 
+/** The inflation of the bottom controls. 21.47+ always inflates the exploder bottom controls layout. */
+private fun playerBottomControlsInflate() =
+    if (is_21_47_or_greater) playerBottomControlsExploderInflateFingerprint else playerBottomControlsInflateFingerprint
+
 private fun injectControls() {
     val ordered = controls.values.inMorpheOrder(controlOrder) { it.setVisibility }
     if (ordered.isEmpty()) return
     ordered.filter { it.initializeButton != null }.groupBy { it.topControl }.forEach { (top, group) ->
-        val inflateMethod = if (top) playerTopControlsInflateFingerprint else playerBottomControlsInflateFingerprint
+        val inflateMethod = if (top) playerTopControlsInflateFingerprint else playerBottomControlsInflate()
         inflateMethod.viewStubInflateResult().after { group.forEach { call(it.initializeButton!!, capture("view")) } }
     }
     controlsOverlayVisibilityFingerprint.before { ordered.forEach { call(it.setVisibility, param(0), param(1)) } }
@@ -245,7 +251,7 @@ val playerControlsPatch = patch {
 
         listOf(
             motionEventFingerprint,
-            playerBottomControlsInflateFingerprint,
+            playerBottomControlsInflate(),
             playerTopControlsInflateFingerprint,
             controlsOverlayVisibilityFingerprint,
         ).forEach { it.method }
@@ -264,9 +270,11 @@ val playerControlsPatch = patch {
         // that uses layout file youtube_video_exploder_controls_bottom_ui_container.xml
         // Use the alternate layout when bold player controls are enabled.
         if (is_19_36_or_greater) {
+            // 21.47+ has no flag, it always inflates the exploder layout.
             overrideWithExploderLayout(
                 playerBottomControlsExploderFeatureFlagFingerprint,
                 PLAYER_BOTTOM_CONTROLS_EXPLODER_FEATURE_FLAG,
+                warnIfMissing = !is_21_47_or_greater,
             )
         }
 

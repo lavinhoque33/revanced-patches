@@ -6,6 +6,8 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.video.playback
@@ -170,12 +172,19 @@ internal val QualityFormatsFeatureFlagFingerprintMatch0 = QualityFormatsFeatureF
 
 private const val PLAYBACK_CONTROLLER = "Lcom/google/android/libraries/youtube/media/interfaces/PlaybackController;"
 
+/** The setters of the player wrapper, which 21.49+ obfuscates: they read the controller from their own class. */
 private val PlaybackControllerWrapperBooleanSetters = methods("PlaybackControllerWrapperBooleanSetters") {
-    inClass(klass("Lcom/google/android/libraries/youtube/media/player/exo2/platypus/PlaybackControllerWrapper;"))
     exactFlags(AccessFlags.FINAL)
     returns("Z")
     params("Z")
     accesses { type(PLAYBACK_CONTROLLER) }
+    custom {
+        instructions.any {
+            it.opcode == Opcode.IGET_OBJECT && it.fieldRef?.let { field ->
+                field.definingClass == owner && field.fieldType == PLAYBACK_CONTROLLER
+            } == true
+        }
+    }
 }
 
 /**
@@ -200,7 +209,6 @@ internal val PlaybackControllerSetVideoFormatsFingerprint = PlaybackControllerWr
  * if the boolean parameter is true.
  */
 internal val AsyncMediaFetchControllerSetVideoFormatsFingerprint = method("AsyncMediaFetchControllerSetVideoFormatsFingerprint") {
-    inClass(klass("Lcom/google/android/libraries/youtube/media/player/exo2/platypus/AsyncMediaFetchControllerWrapper;"))
     returns("V")
     paramsLike("L", "Z")
     literals(45779716L)

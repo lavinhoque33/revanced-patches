@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 
@@ -38,6 +39,7 @@ import app.morphe.patches.youtube.utils.playservice.is_20_37_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_12_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_21_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_49_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.resourceid.inlineTimeBarColorizedBarPlayedColorDark
 import app.morphe.patches.youtube.utils.resourceid.inlineTimeBarPlayedNotHighlightedColor
@@ -452,9 +454,11 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
 
         // The full screen seek preview fits in the player, also when the video is zoomed to fill the screen.
         // Scale it to the video when it is shown.
-        val seekMethod = checkNotNull(SeekbarBigBoardsScrubFingerprintMatch0.instruction.methodRef)
-        SeekbarBigBoardsScrubFingerprint.points {
-            invokeDirect { owner(seekMethod.definingClass); name(seekMethod.name); params("J"); returns("V") }
+        val scrub = if (is_21_49_or_greater) SeekbarBigBoardsScrubFingerprint else SeekbarBigBoardsScrubLegacyFingerprint
+        val seekMethod = seekOfBigBoardsScrub(scrub, legacy = !is_21_49_or_greater)
+        scrub.points {
+            opcode(Opcode.INVOKE_DIRECT)
+            where { methodRef == seekMethod }
         }.all.last().previous { }.after {
             SeekbarThumbnailPreviewPatch.setBigBoardScale(thisObject.fieldOfType("Landroid/widget/ImageView;"))
         }
@@ -467,11 +471,24 @@ val seekbarComponentsPatch = patch(SEEKBAR_COMPONENTS.title) {
 
         // endregion
 
-        methods("Shorts seekbar scrub preview") {
+        // The scrub preview of Shorts is the one of the app, not the RVX popup. It has its own border.
+        val shortsPreviewTime = methods("Shorts seekbar scrub preview") {
             inClass(klass("Lcom/google/android/apps/youtube/app/extensions/reel/watch/player/ReelScrubbedPreviewView;"))
             params("J")
             returns("V")
-        }.all.singleOrNull()?.before { SeekbarThumbnailPreviewPatch.updateShortsPreviewBorder(thisObject) }
+        }.all.singleOrNull()
+        val shortsPreviewView = ShortsScrubbedPreviewTimeModernFingerprint.all.firstOrNull()
+            ?.previous { opcode(Opcode.MOVE_RESULT_OBJECT) }
+        if (shortsPreviewTime != null) {
+            shortsPreviewTime.before { SeekbarThumbnailPreviewPatch.updateShortsPreviewBorder(thisObject) }
+        } else if (shortsPreviewView != null) {
+            // The only subclass of this controller is the one of the Shorts player.
+            shortsPreviewView.captureAs("view").after {
+                SeekbarThumbnailPreviewPatch.updateShortsPreviewBorder(capture("view"))
+            }
+        } else {
+            log.warn("Shorts seekbar thumbnail border: the Shorts scrub preview was not found.")
+        }
 
         CustomSeekbarThumbOnDrawFingerprintMatch2.all.last().redirectTo(CustomSeekbarThumbPatch.drawCircle)
 

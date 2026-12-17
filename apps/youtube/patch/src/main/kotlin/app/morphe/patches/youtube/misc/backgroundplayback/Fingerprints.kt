@@ -10,6 +10,7 @@
  *
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.misc.backgroundplayback
@@ -26,7 +27,10 @@ import app.reseam.patch.classTarget
 import app.reseam.patch.dex.AccessFlags
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.dex.literal
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.types.FieldRef
+import app.reseam.patch.types.Instruction
 import app.reseam.patch.klass
 import app.reseam.patch.method
 import app.reseam.patch.methods
@@ -63,22 +67,51 @@ internal val AutomaticPlaybackPausedInFlyoutFeatureFlagFingerprint = methods("Au
     literals(AUTOMATIC_PLAYBACK_PAUSED_IN_FLYOUT_FEATURE_FLAG)
 }
 
+/**
+ * 21.46+
+ */
 internal val KidsBackgroundPlaybackPolicyControllerFingerprint = method("KidsBackgroundPlaybackPolicyControllerFingerprint") {
-    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
     returns("V")
-    paramsLike("I", "L", "L")
-    literals(5L)
-    opcodeSequence(
-        Opcode.CONST_4,
-        Opcode.IF_NE,
-        Opcode.SGET_OBJECT,
-        Opcode.IF_NE,
-        Opcode.IGET,
-        Opcode.CONST_4,
-        Opcode.IF_NE,
-        Opcode.IGET_OBJECT,
-    )
+    paramsLike("I", "Z", "Z", "Z", "L")
+    custom { comparesKidsPlaybackModes(instructions) }
 }
+
+/** The literals of the compared playback modes and the most instructions between each, after a field read. */
+private val KIDS_PLAYBACK_MODES = listOf(5L to 8, 2L to 5, 3L to 8, 0x13L to 12)
+
+private fun comparesKidsPlaybackModes(code: List<Instruction>) = code.indices.any { start ->
+    code[start].opcode == Opcode.IGET && followsLiterals(code, start, KIDS_PLAYBACK_MODES)
+}
+
+private fun followsLiterals(code: List<Instruction>, start: Int, steps: List<Pair<Long, Int>>): Boolean {
+    var index = start
+    for ((value, within) in steps) {
+        index = (index + 1..minOf(code.lastIndex, index + within + 1)).firstOrNull { code[it].literal == value }
+            ?: return false
+    }
+    return true
+}
+
+/**
+ * 21.45 and older.
+ */
+internal val KidsBackgroundPlaybackPolicyControllerLegacyFingerprint =
+    method("KidsBackgroundPlaybackPolicyControllerLegacyFingerprint") {
+        exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+        returns("V")
+        paramsLike("I", "L", "L")
+        literals(5L)
+        opcodeSequence(
+            Opcode.CONST_4,
+            Opcode.IF_NE,
+            Opcode.SGET_OBJECT,
+            Opcode.IF_NE,
+            Opcode.IGET,
+            Opcode.CONST_4,
+            Opcode.IF_NE,
+            Opcode.IGET_OBJECT,
+        )
+    }
 
 internal val BackgroundPlaybackManagerFingerprint = method("BackgroundPlaybackManagerFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.STATIC)

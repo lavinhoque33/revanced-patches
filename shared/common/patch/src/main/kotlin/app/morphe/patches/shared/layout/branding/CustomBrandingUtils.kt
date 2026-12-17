@@ -10,6 +10,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -316,16 +317,26 @@ class BrandingDefaults(
     val splashChoices: List<Choice>,
 )
 
+/**
+ * An alternative launcher icon the app ships itself, such as the icons of newer YouTube versions.
+ *
+ * It is only a patch-time choice of the stock icon: it replaces the stock launcher and adds no entry
+ * to the in-app icon picker, no alias and no resource of its own.
+ */
+data class StockLauncherIcon(val key: String, val label: String, val launcherResourceName: String)
+
 fun PatchRuntime.applyCustomBranding(
     config: CustomBrandingConfig,
     customName: String? = null,
     customIcon: OptionPath? = null,
-    appIcon: String = "original",
+    requestedAppIcon: String = "original",
     includedIconKeys: Set<String>,
+    stockLauncherIcons: List<StockLauncherIcon> = emptyList(),
 ): BrandingDefaults {
     require(config.namePresetLabels.size == 4) {
         "Custom branding expects four preset app names."
     }
+    val appIcon = applyStockLauncherIcon(config, stockLauncherIcons, requestedAppIcon)
     // Both the settings toolbar and the restart prompt resolve the current launcher here.
     klass("app.reseam.runtime.RestartPromptKt").method("restart") {
         params("Landroid/content/Context;")
@@ -500,6 +511,38 @@ fun PatchRuntime.applyCustomBranding(
         splashChoices,
     )
 }
+
+/**
+ * Makes the stock launcher the selected [StockLauncherIcon], when [appIcon] names one.
+ *
+ * The icon is only a different stock icon, so the stock launcher resource itself is replaced and
+ * everything that shows the stock icon follows, including mounted installs. The returned app icon is
+ * the stock choice. An app version that lacks the icon keeps its own, patching must not fail for it.
+ */
+private fun PatchRuntime.applyStockLauncherIcon(
+    config: CustomBrandingConfig,
+    stockLauncherIcons: List<StockLauncherIcon>,
+    appIcon: String,
+): String {
+    val icon = stockLauncherIcons.find { it.key == appIcon } ?: return appIcon
+
+    val source = launcherXmlFiles(icon.launcherResourceName).firstNotNullOfOrNull { files.read(it.path) }
+    val targets = launcherXmlFiles(config.originalLauncherIconName)
+    if (source == null || targets.isEmpty()) {
+        log.warn("The app icon '${icon.label}' is unavailable in this app version. Using the stock icon.")
+        return "original"
+    }
+
+    targets.forEach { files.write(it.path, source) }
+    return "original"
+}
+
+private fun PatchRuntime.launcherXmlFiles(resourceName: String) =
+    if (resources.exists("mipmap", resourceName)) {
+        resources.files("mipmap", resourceName).filter { it.path.endsWith(".xml") }
+    } else {
+        emptyList()
+    }
 
 private fun nameLabels(config: CustomBrandingConfig, customName: String?) =
     config.namePresetLabels + listOfNotNull(customName?.let { CUSTOM_ICON_LABEL })

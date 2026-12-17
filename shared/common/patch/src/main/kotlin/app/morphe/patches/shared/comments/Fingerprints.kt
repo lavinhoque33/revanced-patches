@@ -9,6 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -112,6 +113,7 @@ internal val engagementPanelTitleParentFingerprint = method("engagementPanelTitl
 internal val recyclerViewSmoothScrollToPositionFingerprint = method("recyclerViewSmoothScrollToPositionFingerprint") {
     returns("V")
     params("I")
-    exactFlags(AccessFlags.PUBLIC or AccessFlags.FINAL)
+    // YouTube Music 9.50 dropped `final` from this method.
+    flags(AccessFlags.PUBLIC)
     strings("Cannot smooth scroll without a LayoutManager set. Call setLayoutManager with a non-null argument.")
 }

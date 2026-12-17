@@ -6,6 +6,8 @@
  * https://github.com/ReVanced/revanced-patches/commit/724e6d61b2ecd868c1a9a37d465a688e83a74799
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
+ *
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.ads.general
@@ -31,6 +33,7 @@ import app.morphe.patches.youtube.utils.litho.lithoFilterPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.HIDE_ADS
 import app.morphe.patches.youtube.utils.playservice.is_20_21_or_greater
 import app.morphe.patches.youtube.utils.playservice.is_21_25_or_greater
+import app.morphe.patches.youtube.utils.playservice.is_21_49_or_greater
 import app.morphe.patches.youtube.utils.playservice.versionCheckPatch
 import app.morphe.patches.youtube.utils.proto.elementProtoParserHookPatch
 import app.morphe.patches.youtube.utils.proto.hookElement
@@ -116,15 +119,18 @@ val adsPatch = adsPatch(
 
         // region patch for hide get premium
 
-        compactYpcOfferModuleViewFingerprintMatch0.captureAs("measuredWidth")
-            .next { opcode(Opcode.ADD_INT_2ADDR) }
-            .captureAs("measuredHeight")
-            .after {
-                whenTrue(AdsPatch.hideGetPremium()) {
-                    capture("measuredWidth").assign(int(0))
-                    capture("measuredHeight").assign(int(0))
+        // 21.49+ does not have the view.
+        if (!is_21_49_or_greater) {
+            compactYpcOfferModuleViewFingerprintMatch0.captureAs("measuredWidth")
+                .next { opcode(Opcode.ADD_INT_2ADDR) }
+                .captureAs("measuredHeight")
+                .after {
+                    whenTrue(AdsPatch.hideGetPremium()) {
+                        capture("measuredWidth").assign(int(0))
+                        capture("measuredHeight").assign(int(0))
+                    }
                 }
-            }
+        }
 
         // endregion
 

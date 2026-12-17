@@ -12,6 +12,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-21.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -52,6 +53,7 @@ import app.reseam.patch.dex.Method
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.descriptor
 import app.reseam.patch.dex.fieldRef
+import app.reseam.patch.dex.literal
 import app.reseam.patch.dex.methodRef
 import app.reseam.patch.dex.opcode
 import app.reseam.patch.dex.parameterTypes
@@ -240,6 +242,7 @@ internal val createPlayerRequestBodyFingerprintMatch0 = createPlayerRequestBodyF
  * On YouTube Music, class names are obfuscated.
  *
  * Literal checks remain predicates so instructionMatches still starts with the opcode sequence.
+ * YouTube 21.49 and YouTube Music 9.50 replaced the experiment flag 45374643 with 0x2bc637d.
  */
 internal val formatStreamModelConstructorFingerprint = method("formatStreamModelConstructorFingerprint") {
     exactFlags(AccessFlags.PUBLIC or AccessFlags.CONSTRUCTOR)
@@ -247,7 +250,7 @@ internal val formatStreamModelConstructorFingerprint = method("formatStreamModel
         Opcode.IGET_WIDE,
         Opcode.IPUT_WIDE,
     )
-    literals(45374643L)
+    custom { instructions.any { it.literal == 45374643L || it.literal == 0x2bc637dL } }
 }
 
 internal val formatStreamModelConstructorFingerprintMatch0 = formatStreamModelConstructorFingerprint.point {

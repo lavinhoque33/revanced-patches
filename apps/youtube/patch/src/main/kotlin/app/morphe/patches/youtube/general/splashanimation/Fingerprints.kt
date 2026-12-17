@@ -7,6 +7,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.general.splashanimation
@@ -44,11 +45,13 @@ internal fun MethodTarget.splashScreenStyleConstant() = point {
     where { literal == SPLASH_SCREEN_STYLE_LITERAL || literal == SPLASH_SCREEN_STYLE_LEGACY_LITERAL }
 }
 
-/** Matches the splash visibility check in the resolved setup method. */
+/**
+ * Matches the splash visibility check in the resolved setup method.
+ * The animated style constant is set between both branches, or before them in 21.49+.
+ */
 internal fun MethodTarget.splashScreenVisibilityComparison() = point {
     invoke(Opcode.INVOKE_STATIC) { params("I"); returns("Z") }
     then { opcode(Opcode.MOVE_RESULT) }
-    then { opcode(Opcode.IF_EQZ, Opcode.IF_NEZ) }
-    then(within = 4) { opcode(Opcode.CONST_4, Opcode.CONST_16) }
-    then { opcode(Opcode.IF_NE) }
+    then(within = 3) { opcode(Opcode.IF_EQZ, Opcode.IF_NEZ) }
+    then(within = 4) { opcode(Opcode.IF_NE) }
 }

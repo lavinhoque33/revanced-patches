@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.patches.youtube.player.seekbar
 
@@ -55,6 +56,9 @@ internal fun PatchRuntime.installBufferedSeekbar() {
         "21.13.164" -> PainterLayout("ion", "iot", "iov", "ioo", "ips", "ioj", "fP", "L", "anqf", "p", "iou", 3, 0)
         "21.39.525" -> PainterLayout("jol", "jor", "jot", "jom", "jpp", "joh", "gY", "P", "arco", "q", "jos", 2, sharedFade = true)
         "21.45.90" -> PainterLayout("jta", "jtg", "jti", "jtb", "jue", "jsw", "hY", "Q", "asdt", "r", "jth", 2, sharedFade = true)
+        "21.49.128" -> PainterLayout(
+            "jsi", "jso", "jsq", "jsj", "jtm", "jse", "iv", "Q", "atej", "s", "jsp", 2, sharedFade = true,
+        )
         else -> return
     }
     if (!installPortraitBuffer(layout)) {

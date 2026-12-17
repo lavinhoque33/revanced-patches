@@ -13,6 +13,7 @@
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -564,6 +565,20 @@ private val shortsNavigationBarMethods = methods("shortsNavigationBarMethods") {
     literals(bottomBarContainer)
 }
 
+private fun MethodTarget.readsBottomBarContainerHeight() = points("Shorts navigation bar height read") {
+    literal(bottomBarContainer)
+    then(within = ANYWHERE) { invoke { name("getHeight") } }
+}.all.isNotEmpty()
+
+/** The methods of the class of [container] that read the height of the bottom bar container, in 21.49+. */
+private fun shortsNavigationBarHeightGetters(container: MethodTarget) =
+    klass(container.owner).methods("Shorts navigation bar height getters") {
+        returns("I")
+        params()
+        literals(bottomBarContainer)
+        calls { name("getHeight") }
+    }.all
+
 internal val shortsNavigationBarPatch = patch {
     dependsOn(
         navigationBarHookPatch,
@@ -571,9 +586,16 @@ internal val shortsNavigationBarPatch = patch {
     )
 
     execute {
-        val methods = shortsNavigationBarMethods.all
-        check(methods.isNotEmpty()) { "shortsNavigationBarPatch failed" }
-        methods.forEach {
+        val heightReaders = shortsNavigationBarMethods.all.flatMap { container ->
+            // 21.49+ reads the height of the bottom bar container in a separate method.
+            if (container.readsBottomBarContainerHeight()) {
+                listOf(container)
+            } else {
+                shortsNavigationBarHeightGetters(container)
+            }
+        }
+        check(heightReaders.isNotEmpty()) { "shortsNavigationBarPatch failed" }
+        heightReaders.forEach {
             it.point { literal(bottomBarContainer) }
                 .next { invoke { name("getHeight") } }
                 .next { resultOf() }

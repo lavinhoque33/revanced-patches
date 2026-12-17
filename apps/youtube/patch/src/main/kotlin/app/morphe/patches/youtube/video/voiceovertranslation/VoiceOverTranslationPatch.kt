@@ -10,7 +10,7 @@
  * - Jav1x (https://github.com/Jav1x)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavin33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -74,7 +74,9 @@ import app.morphe.patches.youtube.utils.playservice.is_21_04_or_greater
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
+import app.morphe.patches.youtube.utils.videoEndFingerprint
 import app.morphe.patches.youtube.video.information.ModernChannelInformationFingerprint
+import app.morphe.patches.youtube.video.information.SeekFingerprint
 import app.morphe.patches.youtube.video.information.hookBackgroundPlayVideoInformation
 import app.morphe.patches.youtube.video.information.hookPlayWhenReady
 import app.morphe.patches.youtube.video.information.hookVideoInformation
@@ -204,6 +206,16 @@ val voiceOverTranslationBytecodePatch = patch {
 
         // Hook video time updates for TTS synchronization (Google)
         videoTimeHook(GoogleVoiceOverTranslationPatch.videoTimeChanged)
+
+        // Speech follows real seeks: hook the native seek of VideoInformation's local controller. Relative seeks
+        // delegate to it too, so a seek within one speech slot is seen as well.
+        val localSeek = if (is_21_04_or_greater) SeekFingerprint else videoEndFingerprint
+        val localSeekMethod = localSeek.method
+        if (localSeekMethod.isStatic || localSeekMethod.parameterTypes.firstOrNull() != "J") {
+            log.warn("Voice over translation could not find the native seek hook on ${manifest.versionName}.")
+        } else {
+            localSeek.before { TranslationPlaybackController.onNativeVideoSeeked(thisObject, param(0)) }
+        }
 
         // The metadata bridge can still contain the previous video's ID during a transition.
         // Raw foreground/background IDs also cover the older player implementation.

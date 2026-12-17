@@ -32,13 +32,19 @@ KOTLIN_DEPENDENCIES = [
     ('org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar', '9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5'),
     ('org/jetbrains/annotations/13.0/annotations-13.0.jar', 'ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478'),
 ]
+YANDEX_SEEK_METHODS = [
+    'pauseAudio', 'resumeAudio', 'seekAudio', 'onAudioSeekCompleted', 'clearAudioSeek',
+    'isVideoSeekJump', 'canSeekAudio', 'startPreparedAudio', 'shouldPlayTranslationAudio',
+]
 EXTRACTED = {
     'YandexAudioMethods': ('VoiceOverTranslationPatch', [
-        'setVideoTime', 'pauseAudio', 'resumeAudio', 'startPlaybackAfterSeek', 'cancelPendingSeekStart',
-        'isCurrentTranslationRequest', 'isCurrentTranslationRequestGeneration',
-        'shouldPlayTranslationAudio', 'applyPlaybackSpeedToPlayer', 'onAudioCompleted',
+        'setVideoTime', 'isCurrentTranslationRequest', 'isCurrentTranslationRequestGeneration',
+        'applyPlaybackSpeedToPlayer', 'onAudioCompleted', *YANDEX_SEEK_METHODS,
     ]),
-    'YandexRequestMethods': ('VoiceOverTranslationPatch', ['requestTranslation', 'pollTranslation', 'handleAudioRequested']),
+    'YandexRequestMethods': ('VoiceOverTranslationPatch', [
+        'requestTranslation', 'pollTranslation', 'handleAudioRequested',
+        'handleAudioPlaybackError', 'finishTranslationRequest',
+    ]),
     'NativePlaybackMethods': ('../../shared/VideoInformation', ['isPlayerPlaying']),
     'TtsPlaybackMethods': ('TtsEngine', ['pause', 'resume', 'startPlayer', 'setPlaybackRate', 'startPreparedPlayback', 'onPlaybackCompleted']),
     'GooglePauseMethods': ('GoogleVoiceOverTranslationPatch', [
@@ -50,8 +56,8 @@ EXTRACTED = {
         'clearPausedVideoState', 'invalidateTranslationRequest', 'isCurrentTranslationRequest',
         'isCurrentTranslationRequestGeneration', 'pauseVideoForTranslation',
         'resumeVideoAfterTranslationReady', 'startTranslationRequest',
-        'shouldPlayTranslationAudio', 'startAutomaticTranslation',
-        'resumeAudio', 'pauseAudio', 'toggleTranslation', 'isTranslationRequested',
+        'onAudioPrepared', *YANDEX_SEEK_METHODS, 'startAutomaticTranslation',
+        'toggleTranslation', 'isTranslationRequested',
         'startTranslation', 'isOngoingLive', 'translationFailed', 'suspendTranslation',
     ]),
 }
@@ -70,7 +76,7 @@ BOUNDARY_METHODS = [
 
 def extract_method(source, name):
     """Read the actual checked-out method on every run; never maintain a test copy."""
-    match = re.search(r'    (?:public |private |protected |static )*(?:void|boolean) '
+    match = re.search(r'    (?:public |private |protected |static )*(?:void|boolean|String) '
                       + re.escape(name) + r'\([^)]*\) \{', source)
     if match is None:
         raise ValueError(f'Production method not found: {name}')
@@ -122,6 +128,7 @@ def main():
         origin, methods = EXTRACTED[target]
         source = (MAIN / RELATIVE_PACKAGE / f'{origin}.java').read_text()
         body = '\n'.join(extract_method(source, method) for method in methods)
+        body = body.replace('synchronized (VoiceOverTranslationPatch.class)', 'synchronized (' + target + '.class)')
         if target == 'YandexAudioMethods':
             for setup, method in (('fileCompletionSetup', 'startAudioPlaybackFromFile'),
                                   ('directCompletionSetup', 'startAudioPlaybackDirect')):
@@ -141,6 +148,12 @@ def main():
             for name, callback in zip(('filePrepared', 'directPrepared'), callbacks):
                 body += '\n    static void ' + name + '(MediaPlayer player, MediaPlayer mp, long requestId, String videoId) {' + callback + '\n    }'
         template = (HERE / f'{target}.java.in').read_text()
+        if target == 'YandexRequestMethods':
+            client = (MAIN / RELATIVE_PACKAGE / 'VotApiClient.java').read_text()
+            cache_methods = '\n'.join(extract_method(client, name) for name in (
+                'translationCacheKey', 'invalidateTranslationCacheEntry',
+            ))
+            template = template.replace('// CACHE_METHODS', cache_methods)
         (generated / f'{target}.java').write_text(template.replace('// PRODUCTION_METHODS', body))
     if args.yandex_audio:
         fixtures = HERE / 'fixtures' / Path(PACKAGE.replace('.', '/'))
@@ -161,7 +174,6 @@ def main():
     source_files += [MAIN / RELATIVE_PACKAGE / f'{name}.java' for name in
                      ('TranslationPlaybackState', 'TranslationPlaybackController')]
     source_files.append(TEST / RELATIVE_PACKAGE / 'TranslationPlaybackStateTest.java')
-    classpath = os.pathsep.join(map(str, [classes, *jars]))
     button_test = HERE / 'fixtures' / RELATIVE_PACKAGE / 'YandexButtonMethodsTest.java'
     source_files.remove(button_test)
     subprocess.run([javac, '-g', '-cp', classpath, '-d', str(classes), *map(str, source_files)], check=True)

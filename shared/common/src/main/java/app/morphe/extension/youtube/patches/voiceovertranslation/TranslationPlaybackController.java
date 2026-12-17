@@ -9,6 +9,7 @@
  * - kondratjev (https://github.com/kondratjev)
  *
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -141,6 +142,17 @@ public final class TranslationPlaybackController {
         return result;
     }
 
+    /** A request may be rejected by the director, for example while an ad is playing. */
+    @Export
+    public static void onNativeVideoSeeked(Object player, long targetMs) {
+        if (nativePlayer.get() != player || !VoiceOverTranslationGoogleSettings.googleVotEnabled.getValue()) return;
+        Utils.runOnMainThreadNowOrLater(() -> {
+            if (nativePlayer.get() == player && state.matchesVideo(VideoInformation.getVideoId())) {
+                GoogleVoiceOverTranslationPatch.onNativeVideoSeekRequested(targetMs);
+            }
+        });
+    }
+
     /** Injection point using the actual video-ID register, never the cached metadata bridge. */
     @Export
     public static void newVideoLoaded(String videoId) {
@@ -177,7 +189,11 @@ public final class TranslationPlaybackController {
         }
         if (key.equals(VoiceOverTranslationGoogleSettings.googleVotTranslationService.getKey())
                 || key.equals(VoiceOverTranslationGoogleSettings.googleVotCaptionLanguage.getKey())
-                || key.equals(VoiceOverTranslationGoogleSettings.googleVotOpenrouterModel.getKey())) {
+                || key.equals(VoiceOverTranslationGoogleSettings.googleVotOpenrouterModel.getKey())
+                || key.equals(VoiceOverTranslationGoogleSettings.googleVotOpenrouterApiKey.getKey())
+                || key.equals(VoiceOverTranslationGoogleSettings.googleVotCustomBaseUrl.getKey())
+                || key.equals(VoiceOverTranslationGoogleSettings.googleVotCustomApiKey.getKey())
+                || key.equals(VoiceOverTranslationGoogleSettings.googleVotCustomModel.getKey())) {
             GoogleVoiceOverTranslationPatch.reloadTranscript();
             return;
         }

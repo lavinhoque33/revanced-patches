@@ -2148,6 +2148,7 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="morphe_vot_mymemory_quota_message_with_email">"You\'ve used today\'s MyMemory translation quota (50,000 characters). Switch to a different translation service or try again tomorrow"</string>
     <string name="morphe_vot_mymemory_quota_next_available">"Next available at <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_vot_mymemory_quota_title">"MyMemory daily limit reached"</string>
+    <string name="morphe_vot_no_captions">"This video has no captions to translate"</string>
     <string name="morphe_vot_openrouter_credits_message">"Your OpenRouter credit limit has been reached. Top up your balance or increase your key spending limit at OpenRouter.ai"</string>
     <string name="morphe_vot_openrouter_credits_title">"OpenRouter credit limit reached"</string>
     <string name="morphe_vot_openrouter_error">"OpenRouter translation failed (HTTP <xliff:g id="arg1">%1$s</xliff:g>)"</string>
@@ -2160,6 +2161,7 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="morphe_vot_openrouter_not_configured_title">"OpenRouter not configured"</string>
     <string name="morphe_vot_openrouter_open_website">"Open OpenRouter.ai"</string>
     <string name="morphe_vot_provider_failure">"<xliff:g id="arg1">%1$s</xliff:g> translation failed: <xliff:g id="arg2">%2$s</xliff:g>"</string>
+    <string name="morphe_vot_same_language">"The captions are already in the translation language, so nothing is sent to the translation provider"</string>
     <string name="morphe_vot_service_custom" translatable="false">"Custom (OpenAI-compatible)"</string>
     <string name="morphe_vot_service_google" translatable="false">"Google Translate"</string>
     <string name="morphe_vot_service_mymemory" translatable="false">"MyMemory"</string>

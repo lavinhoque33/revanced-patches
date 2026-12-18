@@ -9,13 +9,16 @@
 package app.morphe.patches.music.interaction.casting
 
 import app.morphe.extension.music.patches.casting.bindings.CastingPatch
+import app.morphe.extension.music.settings.GeneralSettings
 import app.morphe.patches.music.interaction.audioducking.AudioFocusChangeFingerprint
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 import app.morphe.patches.music.utils.extension.sharedExtensionPatch
 import app.morphe.patches.music.utils.patch.PatchList.CASTING
+import app.morphe.patches.music.utils.patch.PatchList.HIDE_LAYOUT_COMPONENTS
 import app.morphe.patches.music.utils.playservice.is_8_12_or_greater
 import app.morphe.patches.music.utils.playservice.versionCheckPatch
 import app.morphe.patches.music.utils.settings.CategoryType
+import app.morphe.patches.music.utils.settings.MusicSettingsPages
 import app.morphe.patches.music.utils.settings.SettingsRows
 import app.morphe.patches.music.utils.settings.musicSettings
 import app.morphe.patches.music.utils.settings.settingsPatch
@@ -25,6 +28,7 @@ import app.morphe.patches.shared.settings.addValues
 import app.reseam.patch.ExtMethod
 import app.reseam.patch.MethodsTarget
 import app.reseam.patch.PointTarget
+import app.reseam.patch.ReseamPatch
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.methodRef
@@ -35,6 +39,7 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.redirectTo
+import app.reseam.patch.settings.section
 
 private const val LOCAL_NETWORK_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
 private const val FOCUS_LISTENER = $$"Landroid/media/AudioManager$OnAudioFocusChangeListener;"
@@ -48,6 +53,25 @@ private val CASTING_DRAWABLES = listOf("cast", "chevron", "speaker", "volume").m
 private val rows = SettingsRows()
 
 /**
+ * The Cast button is shown by default where the speaker route is installed, as Morphe does. The Hide Cast button
+ * row belongs to the layout components patch, so the default is registered after every selected patch has run,
+ * when both the row and the Casting status are known. A user's saved choice is kept.
+ */
+internal val castButtonDefaultPatch: ReseamPatch = patch {
+    dependsOn(musicSettings)
+
+    afterDependents {
+        if (!CASTING.included || !HIDE_LAYOUT_COMPONENTS.included) return@afterDependents
+
+        val general = MusicSettingsPages.of(CategoryType.GENERAL)
+        musicSettings.register(
+            castButtonDefaultPatch,
+            listOf(section(general, general.title, GeneralSettings.hideCastButton.copy(default = false))),
+        )
+    }
+}
+
+/**
  * Streams the music without ads to Google Cast, Sonos and UPnP speakers on the local network.
  *
  * Install only: it needs the local network permission in the manifest, which a mounted app keeps from the
@@ -57,7 +81,7 @@ private val rows = SettingsRows()
 val castingPatch = patch(CASTING.title) {
     description(CASTING.summary)
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
-    dependsOn(sharedExtensionPatch, settingsPatch, versionCheckPatch)
+    dependsOn(sharedExtensionPatch, settingsPatch, versionCheckPatch, castButtonDefaultPatch)
 
     settings(musicSettings) { rows.sections() }
 

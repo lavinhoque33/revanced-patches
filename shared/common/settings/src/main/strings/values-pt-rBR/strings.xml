@@ -307,7 +307,7 @@ Se você for um usuário do YouTube Premium, esta configuração pode não ser n
 • Substituir domínio: segue as configurações do histórico de exibição da conta do Google
 • Bloquear histórico de exibição: o histórico de exibição é bloqueado"</string>
     <!-- RVX Runtime status. Modified by lavin33, 2026-12-04. -->
-    <string name="rvx_runtime_status_summary">Módulo complementar, status da conexão e recursos disponíveis</string>
+    <string name="runtime_status_summary">Módulo complementar, status da conexão e recursos disponíveis</string>
     <string name="rvx_runtime_version">"Versão instalada: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="rvx_runtime_version_unknown">Não detectada</string>
     <string name="rvx_runtime_connection">"Conexão: <xliff:g id="arg1">%1$s</xliff:g>"</string>

@@ -747,7 +747,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.disableResumingMiniplayer),
         section(
             YouTubeSettingsPages.misc, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiscTitle,
-            RuntimeSettings.status, MiscellaneousSettings.backButtonAlwaysExitsFeed, BaseAppSettings.defaultAppSettings,
+            RuntimeSettings.runtimeStatus, MiscellaneousSettings.backButtonAlwaysExitsFeed, BaseAppSettings.defaultAppSettings,
             BaseAppSettings.revancedLanguage.listing(
                 "DEFAULT", "AM", "AR", "AZ", "BE", "BG", "BN", "CA", "CS", "DA", "DE", "EL", "EN", "ES", "ET",
                 "FA", "FI", "FR", "GA", "GU", "HE", "HI", "HR", "HU", "ID", "IT", "JA", "KK", "KO", "LT", "LV",

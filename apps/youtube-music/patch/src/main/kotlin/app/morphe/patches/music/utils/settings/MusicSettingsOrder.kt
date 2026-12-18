@@ -135,7 +135,7 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
         section(MusicSettingsPages.scrobbling, MusicSettingsStrings.sectionMorpheSettingsMusicScrobblingMetadataTitle, ScrobblingSettings.scrobblingMetadataCleanup, ScrobblingSettings.scrobblingCustomRegex, ScrobblingSettings.scrobblingParseTitle, ScrobblingSettings.scrobblingGuessAlbum),
         section(MusicSettingsPages.scrobbling, MusicSettingsStrings.sectionMorpheMusicCrossfadeAboutTitle, ScrobblingSettings.scrobblingAbout),
         section(
-            MusicSettingsPages.misc, RuntimeSettings.status, YouTubeSharedSettings.settingsNewIndicatorDays,
+            MusicSettingsPages.misc, RuntimeSettings.runtimeStatus, YouTubeSharedSettings.settingsNewIndicatorDays,
             BaseAppSettings.settingsSearchHistory, BaseAppSettings.showSliderSummaries,
             YouTubeSharedSettings.appRefreshRateDialog, BaseAppSettings.bypassImageRegionRestrictions,
             MiscellaneousSettings.changeShareSheet, BaseAppSettings.disableQuicProtocol,

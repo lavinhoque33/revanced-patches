@@ -136,7 +136,7 @@ internal object MusicSettingsLayout {
         "morphe_oauth2_refresh_token" to YouTubeSharedSettings.oauth2RefreshToken,
         "morphe_spoof_video_streams_clent_id" to YouTubeSharedSettings.spoofVideoStreamsClientIds,
         "morphe_potoken_provider" to YouTubeSharedSettings.potokenProvider,
-        "rvx_runtime_status" to RuntimeSettings.status,
+        "rvx_runtime_status" to RuntimeSettings.runtimeStatus,
         "morphe_sanitize_sharing_links" to YouTubeSharedSettings.sanitizeSharingLinks,
         "morphe_replace_music_with_youtube" to YouTubeSharedSettings.replaceMusicLinksWithYoutube,
         "morphe_replace_links_with_shortener" to YouTubeSharedSettings.replaceLinksWithShortener,

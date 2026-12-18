@@ -4470,6 +4470,7 @@ object PreferenceIcons {
     "revanced_return_youtube_username_display_format" to "morphe_custom_branding_name",
     "revanced_return_youtube_username_youtube_data_api_v3_developer_key" to "morphe_proxy_auth_password",
     "revanced_ryd_attribution" to "about_key",
+    "rvx_runtime_status" to "about_key",
     "revanced_sb_about_api" to "about_key",
     "revanced_search_in_channel_dialog" to "revanced_set_transcript_cookies",
     "revanced_search_in_channel_use_webview" to "revanced_set_transcript_cookies",

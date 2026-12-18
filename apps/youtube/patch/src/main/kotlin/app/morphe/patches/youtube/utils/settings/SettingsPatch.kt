@@ -235,7 +235,7 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE.title) {
         // Settings icons come with the visual preferences icons patch, which shows them again.
         youtubeSettings.showIconsOf(emptySet())
         onAction(BaseAppSettings.defaultAppSettings) { OpenDefaultAppSettings.open(activity) }
-        onAction(RuntimeSettings.status) { RuntimeStatusDialog.show(activity) }
+        onAction(RuntimeSettings.runtimeStatus) { RuntimeStatusDialog.show(activity) }
         enableRowsLikeRvx()
         summariseRowsLikeRvx()
         reactLikeRvxRows()

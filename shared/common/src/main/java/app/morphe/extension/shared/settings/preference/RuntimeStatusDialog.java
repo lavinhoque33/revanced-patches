@@ -63,7 +63,7 @@ public final class RuntimeStatusDialog {
 
         int foreground = BaseThemeUtils.getAppForegroundColor();
         LinearLayout panel = SheetBottomDialog.createMainLayout(activity, null);
-        panel.addView(SheetBottomDialog.createTitle(activity, STRINGS.getRvxRuntimeStatusTitle(), foreground));
+        panel.addView(SheetBottomDialog.createTitle(activity, STRINGS.getRuntimeStatus(), foreground));
 
         ScrollView scroll = SheetBottomDialog.createCappedScrollView(activity);
         LinearLayout content = new LinearLayout(activity);

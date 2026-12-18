@@ -311,7 +311,7 @@ Si eres usuario de YouTube Premium, este ajuste puede no ser necesario"</string>
 • Reemplazar dominio: Sigue la configuración del registro del historial de su cuenta de Google
 • Bloquear el registro del historial: El registro de historial está bloqueado"</string>
     <!-- RVX Runtime status. Modified by lavin33, 2026-12-04. -->
-    <string name="rvx_runtime_status_summary">Módulo complementario, estado de conexión y funciones disponibles</string>
+    <string name="runtime_status_summary">Módulo complementario, estado de conexión y funciones disponibles</string>
     <string name="rvx_runtime_version">"Versión instalada: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="rvx_runtime_version_unknown">No detectada</string>
     <string name="rvx_runtime_connection">"Conexión: <xliff:g id="arg1">%1$s</xliff:g>"</string>

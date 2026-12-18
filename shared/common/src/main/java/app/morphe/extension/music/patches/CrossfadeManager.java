@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArraySet;
 
+import app.morphe.extension.music.patches.casting.CastingPatch;
 import app.morphe.extension.music.settings.MusicSettingsStrings;
 import app.morphe.extension.music.settings.PlayerSettings;
 import app.morphe.extension.shared.settings.SettingValues;
@@ -219,6 +220,15 @@ public class CrossfadeManager {
         public float in(float t) {
             if (this == SMOOTHSTEP) return 3.0f * t * t - 2.0f * t * t * t;
             return (float) Math.sin(t * Math.PI / 2.0);
+        }
+    }
+
+    /** Ends any local overlap before the speaker route starts accepting decoded audio. Runs on the main thread. */
+    public static void onSpeakerConnected() {
+        if (isPlaybackFadesAvailable()) PlaybackFades.onSpeakerConnected();
+        if (CROSSFADE_ENABLED) {
+            engine.finishOverlap();
+            flushAudioEffectSessionCloses();
         }
     }
 
@@ -626,6 +636,9 @@ public class CrossfadeManager {
                     finishModeSwitch(modeSwitch, "different-generation");
                 }
             }
+            if (engine.transitioning() && isAudioRoutedToCast()) {
+                engine.finishOverlap();
+            }
             for (CrossfadeEngine.Player player : engine.players()) publishFrames(player);
             CrossfadeEngine.Player current = engine.current();
             if (current != null) {
@@ -656,6 +669,7 @@ public class CrossfadeManager {
     private static void automaticDeadline(PlayerCoordinatorAccess coordinator, ExoPlayerAccess player,
                                           CrossfadeEngine.Player record) {
         if (engine.transitioning() || isCrossfadePaused || sleepTimerEndOfTrack || modeSwitch != null
+                || CastingPatch.isStreamingToSpeaker()
                 || !PlayerSettings.crossfadeOnAutoAdvance.getValue() || !player.patch_getPlayWhenReady()
                 || player.patch_getPlaybackState() != 3 || automaticTrackGeneration == record.trackGeneration) return;
         long duration = player.patch_getDuration();
@@ -1122,6 +1136,8 @@ public class CrossfadeManager {
      * play commands, and strict ones drop the connection (#1549).
      */
     private static boolean isAudioRoutedToCast() {
+        if (CastingPatch.isStreamingToSpeaker()) return true;
+
         boolean casting = audioRoutedToCast();
         // Otherwise crossfade would stop working with no visible reason.
         if (casting && !castUnstableToastShown) {
@@ -1135,7 +1151,7 @@ public class CrossfadeManager {
 
     /** True while the audio is routed to a remote receiver; for features that must not touch it. */
     public static boolean isCasting() {
-        return audioRoutedToCast();
+        return CastingPatch.isStreamingToSpeaker() || audioRoutedToCast();
     }
 
     @SuppressWarnings({"deprecation", "RedundantSuppression"})
@@ -1157,7 +1173,9 @@ public class CrossfadeManager {
                 // (speaker, Bluetooth, wired, USB) is fine. MediaRouter2 is not on the classpath.
                 MediaRouter mr = (MediaRouter) ctx.getSystemService(Context.MEDIA_ROUTER_SERVICE);
                 if (mr != null) {
-                    MediaRouter.RouteInfo selected = mr.getSelectedRoute(MediaRouter.ROUTE_TYPE_LIVE_AUDIO);
+                    // AndroidX publishes Google Cast selections as framework user routes.
+                    MediaRouter.RouteInfo selected = mr.getSelectedRoute(
+                            MediaRouter.ROUTE_TYPE_LIVE_AUDIO | MediaRouter.ROUTE_TYPE_USER);
                     if (selected != null) {
                         int pt = selected.getPlaybackType();
                         probe.append("route{name=").append(selected.getName(ctx))

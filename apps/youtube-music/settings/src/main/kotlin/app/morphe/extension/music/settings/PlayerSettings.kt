@@ -289,6 +289,13 @@ object PlayerSettings : SettingsGroup(MusicSettingsStrings) {
             key = "morphe_music_disable_audio_ducking",
             icon = PreferenceIcons.icon("morphe_music_disable_audio_ducking"),
         )
+    val casting by
+        toggle(
+            default = false,
+            key = "rvx_music_casting",
+            takesEffect = TakesEffect.ON_RESTART,
+            icon = PreferenceIcons.icon("rvx_music_casting"),
+        )
     val disableMiniplayerGesture by
         toggle(default = false, key = "revanced_disable_miniplayer_gesture")
     val disablePlayerGesture by toggle(default = false, key = "revanced_disable_player_gesture")

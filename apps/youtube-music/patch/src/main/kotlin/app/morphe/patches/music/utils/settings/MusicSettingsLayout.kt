@@ -289,6 +289,7 @@ internal object MusicSettingsLayout {
         "revanced_add_miniplayer_next_button" to PlayerSettings.addMiniplayerNextButton,
         "revanced_add_miniplayer_previous_button" to PlayerSettings.addMiniplayerPreviousButton,
         "morphe_music_disable_audio_ducking" to PlayerSettings.disableAudioDucking,
+        "rvx_music_casting" to PlayerSettings.casting,
         "morphe_music_miniplayer_glass" to PlayerSettings.miniplayerGlass,
         "morphe_music_miniplayer_glass_opacity" to PlayerSettings.miniplayerGlassOpacity,
         "morphe_music_miniplayer_glass_blur" to PlayerSettings.miniplayerGlassBlur,

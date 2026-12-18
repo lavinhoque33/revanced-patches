@@ -15,6 +15,10 @@
   newer a swipe down minimizes the player instead of closing it. The Cast buttons are shown by default when the
   patch applies. With GmsCore, Cast starts only where GmsCore provides it, and Play services Cast devices are
   no longer listed twice when GmsCore uses another package.
+* **YouTube Music – Casting:** Turn on **Casting** in **RVX → Player** to play music without ads on Google Cast,
+  Sonos and UPnP speakers on your local network; the Cast button then opens a speaker list. The Cast button is
+  shown by default when the patch applies. Crossfade ends its overlap when a speaker connects. Requires YouTube
+  Music 8.12 or newer.
 * **YouTube – Miniplayer:** Turn on **Continue watching on startup** in **RVX → Player → Miniplayer** to reopen
   the last regular video you watched, paused at the position you left it, in the miniplayer when YouTube starts.
   It shows a play button and YouTube's "Continue watching" label until you play it; nothing starts playing by

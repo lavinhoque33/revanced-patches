@@ -238,4 +238,6 @@
     <string name="scrobbling_description">Adds options to add played tracks to Last.fm and ListenBrainz.</string>
     <string name="potoken_local_service">PoToken provider service</string>
     <string name="potoken_local_service_description">Adds the local PoToken provider service to the app. Install builds only: a mounted app reaches it through RVX Runtime.</string>
+    <string name="casting">Casting</string>
+    <string name="casting_description">Adds an option to stream the music without ads to Wi-Fi speakers: Google Cast, Sonos and UPnP.</string>
 </resources>

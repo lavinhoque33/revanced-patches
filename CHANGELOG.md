@@ -11,6 +11,9 @@
 * **YouTube Music – Custom branding:** The Home header uses the selected icon's artwork and keeps the
   Music wordmark visible in both themes on 9.50.51. Closing a fullscreen ad no longer shows a startup
   toast ([#192](https://github.com/lavinhoque33/revanced-patches/issues/192)).
+* **YouTube and YouTube Music – Patches update notice:** New releases for your selected channel are shown
+  when you open the app. A failed check or tapping **Check now** no longer delays automatic notices
+  ([#193](https://github.com/lavinhoque33/revanced-patches/issues/193)).
 
 ## [1.70.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.2...v1.70.0) (2026-12-16)
 

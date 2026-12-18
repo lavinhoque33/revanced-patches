@@ -11,7 +11,7 @@ import app.reseam.patch.settings.action
 /** The settings of both apps that belong to RVX Runtime, the companion module of mounted (root) apps. */
 object RuntimeSettings : SettingsGroup(SharedSettingsStrings) {
     /** Opens the sheet with the connection to RVX Runtime and the features it offers. */
-    val status by action(
+    val runtimeStatus by action(
         key = "rvx_runtime_status",
         icon = SharedPreferenceIcons.icon("rvx_runtime_status"),
     )

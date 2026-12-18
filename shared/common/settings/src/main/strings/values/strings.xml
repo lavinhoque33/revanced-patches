@@ -458,8 +458,8 @@ If you are a YouTube Premium user, this setting may not be required"</string>
     <string name="morphe_glass_menus_video_rate_entry_3">Battery saver (every few seconds)</string>
     <string name="morphe_glass_menus_video_rate_entry_4">Static (once, when the menu opens)</string>
     <!-- RVX Runtime status. Modified by lavin33, 2026-12-04. -->
-    <string name="rvx_runtime_status_title" translatable="false">RVX Runtime</string>
-    <string name="rvx_runtime_status_summary">Companion module, connection status and available features</string>
+    <string name="runtime_status" translatable="false">RVX Runtime</string>
+    <string name="runtime_status_summary">Companion module, connection status and available features</string>
     <string name="rvx_runtime_version">"Installed version: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="rvx_runtime_version_unknown">Not detected</string>
     <string name="rvx_runtime_connection">"Connection: <xliff:g id="arg1">%1$s</xliff:g>"</string>

@@ -223,7 +223,7 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE_MUSIC.title) {
             BaseAppSettings.settingsSearchHistory,
             BaseAppSettings.showSliderSummaries,
             BaseAppSettings.defaultAppSettings,
-            RuntimeSettings.status,
+            RuntimeSettings.runtimeStatus,
             MiscellaneousSettings.appInfo,
         ),
     )
@@ -233,7 +233,7 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE_MUSIC.title) {
         // Settings icons come with the visual preferences icons patch, which shows them again.
         musicSettings.showIconsOf(emptySet())
         onAction(BaseAppSettings.defaultAppSettings) { OpenDefaultAppSettings.open(activity) }
-        onAction(RuntimeSettings.status) { RuntimeStatusDialog.show(activity) }
+        onAction(RuntimeSettings.runtimeStatus) { RuntimeStatusDialog.show(activity) }
         onAction(MiscellaneousSettings.appInfo) { AppInfoDialogBuilder.showDialog(activity) }
         enableRowsLikeRvx()
         summariseRowsLikeRvx()

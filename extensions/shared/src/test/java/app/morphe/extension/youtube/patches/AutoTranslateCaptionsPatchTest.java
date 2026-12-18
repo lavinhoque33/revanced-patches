@@ -4,6 +4,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3891
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches;
@@ -27,22 +28,28 @@ public class AutoTranslateCaptionsPatchTest {
     private static final String URL = "https://www.youtube.com/api/timedtext?v=video&lang=en&sig=a%2Bb";
 
     private static final class Track implements CaptionTrackInterface {
-        final String code, url, vss, label;
+        final String code, url, vss, label, originalAudioId;
 
         Track(String code, String label) {
             this(code, URL + "&tlang=" + code, "ta.en." + code, label);
         }
 
         Track(String code, String url, String vss, String label) {
+            this(code, url, vss, label, null);
+        }
+
+        Track(String code, String url, String vss, String label, String originalAudioId) {
             this.code = code;
             this.url = url;
             this.vss = vss;
             this.label = label;
+            this.originalAudioId = originalAudioId;
         }
 
         @Override public String patch_getLanguageCode() { return code; }
         @Override public String patch_getVssId() { return vss; }
         @Override public String patch_getUrl() { return url; }
+        @Override public String patch_getOriginalAudioId() { return originalAudioId; }
         @Override public CaptionTrackInterface patch_copyTranslation(
                 String languageCode, String url, String vssId, CharSequence label) {
             return new Track(languageCode, url, vssId, label.toString());
@@ -292,7 +299,7 @@ public class AutoTranslateCaptionsPatchTest {
         Track english = new Track("en", base + "&lang=en&fmt=srv3", ".en", "English");
         Track spokenAsr = new Track("en", base + "&kind=asr&lang=en&variant=unified", "a.en", "English (auto)");
         Track dubbedKorean = new Track("ko", base + "&kind=asr&lang=ko&variant=timing-optimized", "a.ko", "Korean");
-        Track gemini = new Track("de", base + "&kind=asr&lang=de&variant=gemini", "a.de", "German");
+        Track gemini = new Track("de", base + "&kind=asr&lang=de&variant=gemini", "a.de", "German", "en.4");
 
         assertTrue(AutoTranslateCaptionsPatch.isMachineTranslatedTrack(dubbedKorean));
         assertTrue(AutoTranslateCaptionsPatch.isMachineTranslatedTrack(gemini));
@@ -303,6 +310,20 @@ public class AutoTranslateCaptionsPatchTest {
         assertSame(english, AutoTranslateCaptionsPatch.findFallbackSource(List.of(english, dubbedKorean, gemini), null));
         assertSame(spokenAsr, AutoTranslateCaptionsPatch.findFallbackSource(List.of(dubbedKorean, spokenAsr), null));
         assertNull(AutoTranslateCaptionsPatch.findFallbackSource(List.of(dubbedKorean, gemini), null));
+    }
+
+    @Test public void originalGeminiAsrCanBeTranslatedButAGeminiDubCannot() {
+        String base = "https://www.youtube.com/api/timedtext?v=D0IVZS7XQus&kind=asr&variant=gemini&lang=";
+        Track original = new Track("en", base + "en", "a.en", "English", "en-US.4");
+        Track dub = new Track("de", base + "de", "a.de", "German", "en-US.4");
+        Track unknownAudio = new Track("en", base + "en", "a.en", "English");
+        List<CaptionTrackInterface> direct = List.of(dub, original);
+
+        assertFalse(AutoTranslateCaptionsPatch.isMachineTranslatedTrack(original));
+        assertSame(original, AutoTranslateCaptionsPatch.findFallbackSource(direct, dub));
+        var menu = AutoTranslateCaptionsPatch.restoreTranslationTracks(List.of(), direct, dub, Locale.ENGLISH);
+        assertEquals("ta.en.es", find(menu, "es").patch_getVssId());
+        assertNull(AutoTranslateCaptionsPatch.findFallbackSource(List.of(unknownAudio), unknownAudio));
     }
 
     @Test public void menuAndPreferredFallbackUseTheSameNativeDefaultSource() {

@@ -115,6 +115,11 @@ public class CaptionInputReplayTest {
         }
 
         @Override
+        public String patch_getOriginalAudioId() {
+            return null;
+        }
+
+        @Override
         public String patch_getUrl() {
             if (urlUnavailable) throw new NoSuchMethodError("URL getter unavailable");
             return "https://www.youtube.com/api/timedtext?kind=asr&lang=en&tlang=de";

@@ -5,14 +5,18 @@
  * Adapted from https://github.com/itolkien/morphe-universal-captions
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.patches.youtube.general.autocaptions
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableField.Companion.toMutable
 import app.morphe.patcher.util.findFreeRegister
 import app.morphe.patcher.util.matchAllMethodIndicesForEach
 import app.morphe.patcher.util.registersUsed
@@ -21,9 +25,12 @@ import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.playservice.is_20_21_or_greater
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.util.addInstructionsAtControlFlowLabel
+import app.morphe.util.cloneMutable
 import app.morphe.util.findInstructionIndicesReversedOrThrow
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.immutable.ImmutableField
 
 private const val EXTENSION_CLASS =
     "Lapp/morphe/extension/youtube/patches/AutoTranslateCaptionsPatch;"
@@ -55,9 +62,25 @@ internal val autoTranslateCaptionsPatch = bytecodePatch(
         val setUrlMethod = CaptionTrackBuilderSetterFingerprint("Null url").method
         val setVssIdMethod = CaptionTrackBuilderSetterFingerprint("Null vssId").method
 
+        val captionTrackType = CaptionTrackBuilderBuildFingerprint.method.returnType
+        val originalAudioId = "$captionTrackType->patch_originalAudioId:Ljava/lang/String;"
+
         // Add interface and helper methods to allow extension code to call obfuscated code.
-        mutableClassDefBy(CaptionTrackBuilderBuildFingerprint.method.returnType).apply {
+        mutableClassDefBy(captionTrackType).apply {
             interfaces.add(EXTENSION_CAPTION_TRACK_INTERFACE)
+            instanceFields.add(
+                ImmutableField(
+                    type, "patch_originalAudioId", "Ljava/lang/String;", AccessFlags.PUBLIC.value, null, null, null
+                ).toMutable()
+            )
+            addHelperMethod(
+                "patch_getOriginalAudioId",
+                "Ljava/lang/String;",
+                smali = """
+                    iget-object v0, p0, $originalAudioId
+                    return-object v0
+                """
+            )
 
             // 20.x tracks are an abstract class, and the url field is in the subclass.
             addHelperMethod(
@@ -93,6 +116,8 @@ internal val autoTranslateCaptionsPatch = bytecodePatch(
                 """
             )
         }
+
+        attachOriginalAudioId(originalAudioId)
 
         val directTracks = CaptionTracksManagerDirectTracksFingerprint.method
         val autoTracks = CaptionTracksManagerAutoTranslateTracksFingerprint.method
@@ -153,4 +178,67 @@ internal val autoTranslateCaptionsPatch = bytecodePatch(
             }
         }
     }
+}
+
+/**
+ * Bind the original audio to the converted direct caption. Look for YouTube's original-audio
+ * ID suffix instead of trusting the selected or default audio; either can be a dub.
+ */
+context(context: BytecodePatchContext)
+private fun attachOriginalAudioId(originalAudioId: String) {
+    val source = CaptionTracksManagerTranslationSourceFingerprint
+    val metadata = source.instructionMatches[0].fieldReference
+    val selectedAudio = source.instructionMatches[1].fieldReference
+    val audioTrackType = selectedAudio.type
+    val convert = source.instructionMatches[12].methodReference
+    val audioTracks = CaptionTracksManagerAudioListFingerprint(metadata.type, selectedAudio)
+        .instructionMatches[0].fieldReference
+    val audioId = context.classDefBy(audioTrackType).instanceFields.single { it.type == "Ljava/lang/String;" }
+    val manager = source.classDef
+    val originalIdGetter = "${manager.type}->patch_originalAudioId()Ljava/lang/String;"
+
+    manager.addHelperMethod(
+        "patch_originalAudioId",
+        "Ljava/lang/String;",
+        freeRegisters = 4,
+        smali = """
+            iget-object v0, p0, $metadata
+            iget-object v0, v0, $audioTracks
+            invoke-interface { v0 }, Ljava/util/List;->iterator()Ljava/util/Iterator;
+            move-result-object v0
+            const-string v2, ".4"
+            :next
+            invoke-interface { v0 }, Ljava/util/Iterator;->hasNext()Z
+            move-result v3
+            if-eqz v3, :missing
+            invoke-interface { v0 }, Ljava/util/Iterator;->next()Ljava/lang/Object;
+            move-result-object v1
+            check-cast v1, $audioTrackType
+            iget-object v1, v1, $audioId
+            invoke-virtual { v1, v2 }, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+            move-result v3
+            if-eqz v3, :next
+            return-object v1
+            :missing
+            const/4 v0, 0x0
+            return-object v0
+        """
+    )
+
+    // Wrap the converter rather than borrowing a parameter register it may overwrite.
+    val converter = manager.methods.single { it.toString() == convert.toString() }
+    val original = converter.cloneMutable(name = "patch_convertCaption")
+    manager.methods.add(original)
+    converter.removeInstructions(0, converter.implementation!!.instructions.size)
+    converter.addInstructions(
+        0,
+        """
+            invoke-direct { p0, p1 }, $original
+            move-result-object p1
+            invoke-virtual { p0 }, $originalIdGetter
+            move-result-object p0
+            iput-object p0, p1, $originalAudioId
+            return-object p1
+        """
+    )
 }

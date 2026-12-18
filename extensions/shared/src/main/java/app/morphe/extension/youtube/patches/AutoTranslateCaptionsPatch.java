@@ -40,18 +40,16 @@ public final class AutoTranslateCaptionsPatch {
 
         String patch_getUrl();
 
+        /** The video's original audio track ID (such as {@code en-US.4}), when the player supplies one. */
+        @Nullable
+        String patch_getOriginalAudioId();
+
         /**
          * @return A copy of this track with the given values.
          */
         CaptionTrackInterface patch_copyTranslation(String languageCode, String url,
                                                     String vssId, CharSequence label);
     }
-
-    /**
-     * Values of the {@code variant} of an automatic track that YouTube made by machine translation, such as the
-     * tracks of the auto dubbed languages of a video. Their text is not in the spoken language.
-     */
-    private static final Set<String> MACHINE_TRANSLATED_VARIANTS = Set.of("timing-optimized", "gemini");
 
     private static final Pattern LANGUAGE_CODE_PATTERN = Pattern.compile("[a-z]{2,8}(-[A-Za-z0-9]{2,8})*");
     private static final Pattern VIDEO_ID_PATTERN = Pattern.compile("[A-Za-z0-9_-]{11}");
@@ -319,12 +317,26 @@ public final class AutoTranslateCaptionsPatch {
      * @return If YouTube made the text of the track by machine translation, such as an auto dubbed language.
      * The language of such a track says nothing about the spoken language of the video.
      */
-    static boolean isMachineTranslatedTrack(@Nullable CaptionTrackInterface track) {
-        if (track == null) return false;
-
+    static boolean isMachineTranslatedTrack(CaptionTrackInterface track) {
         Map<String, String> parameters = captionParameters(track.patch_getUrl());
-        String variant = parameters == null ? null : parameters.get("variant");
-        return variant != null && MACHINE_TRANSLATED_VARIANTS.contains(variant);
+        return parameters != null && isMachineTranslatedTrack(track, parameters);
+    }
+
+    static boolean isMachineTranslatedTrack(CaptionTrackInterface track, Map<String, String> parameters) {
+        String variant = parameters.get("variant");
+        if ("timing-optimized".equals(variant)) return true;
+        if (!"gemini".equals(variant)) return false;
+
+        // Gemini can generate ASR for both original audio and dubs. The active audio can itself be a dub.
+        String originalId = track.patch_getOriginalAudioId();
+        String language = parameters.get("lang");
+        if (originalId == null || language == null || !"asr".equals(parameters.get("kind"))
+                || parameters.containsKey("tlang")) {
+            return true;
+        }
+
+        String originalLanguage = originalId.substring(0, originalId.lastIndexOf('.'));
+        return !getLanguageKey(language).equals(getLanguageKey(originalLanguage));
     }
 
     /** Native target-specific source identity, ignoring only the target value itself. */

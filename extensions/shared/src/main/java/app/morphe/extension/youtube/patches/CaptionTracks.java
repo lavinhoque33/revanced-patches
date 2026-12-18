@@ -278,7 +278,7 @@ public final class CaptionTracks {
             var parameters = AutoTranslateCaptionsPatch.captionParameters(track.patch_getUrl());
             // A machine translated track, such as an auto dubbed language, is a translation of the speech.
             final boolean translated = parameters.containsKey("tlang")
-                    || AutoTranslateCaptionsPatch.isMachineTranslatedTrack(track);
+                    || AutoTranslateCaptionsPatch.isMachineTranslatedTrack(track, parameters);
             String secondary = secondaryLanguage();
             // A single language keeps the text and clock of the track. A translated response
             // must never become the source of a translation to a second language.

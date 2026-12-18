@@ -8,6 +8,9 @@
 * **YouTube Music – Stream downloads:** Pick a song in a downloaded playlist, then turn on Shuffle.
   On your phone and in Android Auto, ordinary Shuffle keeps the other songs in the playlist, including
   those before your starting song, instead of switching to recommendations.
+* **YouTube Music – Custom branding:** The Home header uses the selected icon's artwork and keeps the
+  Music wordmark visible in both themes on 9.50.51. Closing a fullscreen ad no longer shows a startup
+  toast ([#192](https://github.com/lavinhoque33/revanced-patches/issues/192)).
 
 ## [1.70.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.2...v1.70.0) (2026-12-16)
 

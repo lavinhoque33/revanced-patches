@@ -2033,7 +2033,7 @@
     <string name="morphe_dearrow_account_titles">"Вы отправили &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt; названия"</string>
     <string name="morphe_dearrow_account_titles_summary">Нажмите здесь для просмотра ваших названий</string>
     <string name="morphe_dearrow_account_username_change">Нажмите здесь, чтобы изменить имя пользователя. Имя пользователя совпадает с SponsorBlock</string>
-    <string name="morphe_dearrow_account_username_change_error">Не удалось изменить имя пользователя: Статус: %1$s %2$s</string>
+    <string name="morphe_dearrow_account_username_change_error">Не удалось изменить имя пользователя: Статус: <xliff:g id="arg1">%1$s</xliff:g> <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_dearrow_error">"DeArrow временно недоступен (код статуса: <xliff:g id="arg1">%1$s</xliff:g>)"</string>
     <string name="morphe_dearrow_error_generic">DeArrow временно недоступен</string>
     <string name="morphe_dearrow_vote_current_frame_content">"Отправить кадр на <xliff:g id="arg1">%1$s</xliff:g> в виде миниатюры?"</string>
@@ -2079,9 +2079,9 @@
 В бинарном поиске могут участвовать только те флаги, к которым приложение уже обращалось и которые сейчас не включены принудительно"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_present">Поведение сохраняется</string>
     <string name="morphe_debug_feature_flags_manager_bisect_start_button">Начать</string>
-    <string name="morphe_debug_feature_flags_manager_bisect_status">"Шаг %1$s
+    <string name="morphe_debug_feature_flags_manager_bisect_status">"Шаг <xliff:g id="arg1">%1$s</xliff:g>
 
-Осталось флагов: %2$s, из них заблокировано на этом шаге: %3$s.
+Осталось флагов: <xliff:g id="arg2">%2$s</xliff:g>, из них заблокировано на этом шаге: <xliff:g id="arg3">%3$s</xliff:g>.
 
 Перезапустите приложение, проверьте, сохраняется ли поведение, и выберите ответ ниже"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_title">Бинарный поиск</string>
@@ -2123,7 +2123,7 @@
     <string name="morphe_music_package_name_summary">Имя пакета вашего установленного музыкального приложения</string>
     <string name="morphe_navigation_bar_glass_size_bottom_spacing">Нижний отступ</string>
     <string name="morphe_navigation_bar_glass_size_button_spacing">Отступ между кнопками</string>
-    <string name="morphe_navigation_bar_glass_size_buttons_shown">Показано кнопок: %1$d из %2$d</string>
+    <string name="morphe_navigation_bar_glass_size_buttons_shown">Показано кнопок: <xliff:g id="arg1">%1$d</xliff:g> из <xliff:g id="arg2">%2$d</xliff:g></string>
     <string name="morphe_navigation_bar_glass_size_height">Высота</string>
     <string name="morphe_navigation_bar_glass_size_title">Размер стеклянной панели</string>
     <string name="morphe_navigation_bar_glass_size_width">Максимальная ширина</string>
@@ -2134,7 +2134,7 @@
     <string name="morphe_post_image_download_flyout">Скачать изображения</string>
     <string name="morphe_post_image_download_flyout_single">Скачать изображение</string>
     <string name="morphe_post_image_download_not_found">В этой записи не найдены изображения</string>
-    <string name="morphe_post_image_download_saved">Изображений сохранено: %1$s в %2$s</string>
+    <string name="morphe_post_image_download_saved">Изображений сохранено: <xliff:g id="arg1">%1$s</xliff:g> в <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_post_image_download_saved_single">"Изображение сохранено в <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_post_image_download_started">"Загрузка <xliff:g id="arg1">%1$s</xliff:g> изображений…"</string>
     <string name="morphe_post_image_download_started_single">Скачивание изображения…</string>
@@ -2208,7 +2208,7 @@
     <string name="morphe_vot_openrouter_not_configured_message">Введите свой ключ API OpenRouter в настройках, прежде чем выбирать этого поставщика</string>
     <string name="morphe_vot_openrouter_not_configured_title">OpenRouter не настроен</string>
     <string name="morphe_vot_openrouter_open_website">Открыть OpenRouter.ai</string>
-    <string name="morphe_vot_provider_failure">Сбой перевода (%1$s): %2$s</string>
+    <string name="morphe_vot_provider_failure">Сбой перевода (<xliff:g id="arg1">%1$s</xliff:g>): <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_vot_same_language">Субтитры уже на языке перевода, поэтому запрос поставщику перевода не отправляется</string>
     <string name="morphe_vot_translation_service_title">Поставщик перевода</string>
     <string name="morphe_vot_tts_system">Системная</string>
@@ -2315,7 +2315,7 @@
     <string name="overlay_button_speed_dialog_type_custom_no_theme">Свой (Без темы)</string>
     <string name="overlay_button_speed_dialog_type_youtube_legacy">YouTube Старый</string>
     <string name="overlay_button_video_quality">Показывать кнопку качества видео</string>
-    <string name="revanced_overlay_button_video_quality_current">Качество видео: %1$dp</string>
+    <string name="revanced_overlay_button_video_quality_current">Качество видео: <xliff:g id="arg1">%1$d</xliff:g>p</string>
     <string name="revanced_overlay_button_video_quality_label">Качество видео</string>
     <string name="overlay_button_video_quality_resolution">Точное разрешение на кнопке качества</string>
     <string name="overlay_button_video_quality_resolution_summary">Показывать числовое значение (например, 1080) вместо обозначений вроде FHD</string>
@@ -2618,7 +2618,7 @@
     <string name="revanced_change_start_page_entry_watch_later">Смотреть позже</string>
     <string name="revanced_copy_error">Не удалось скопировать текст</string>
     <string name="revanced_custom_filter_toast_invalid_syntax">"Недопустимый пользовательский фильтр: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_custom_playback_audio_pitches_invalid">Пользовательские значения высоты тона аудио должны находиться в диапазоне от %1$sx до %2$sx</string>
+    <string name="revanced_custom_playback_audio_pitches_invalid">Пользовательские значения высоты тона аудио должны находиться в диапазоне от <xliff:g id="arg1">%1$s</xliff:g>x до <xliff:g id="arg2">%2$s</xliff:g>x</string>
     <string name="revanced_custom_playback_audio_pitches_parse_exception">Недопустимые пользовательские значения высоты тона аудио</string>
     <string name="revanced_custom_playback_speeds_invalid">"Настраиваемые скорости воспроизведения должны быть меньше, чем <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_custom_playback_speeds_parse_exception">Недопустимые кастомные скорости воспроизведения</string>
@@ -2690,7 +2690,7 @@
     </string>
     <string name="revanced_icon_custom">Пользовательский</string>
     <string name="revanced_language_default">Язык приложения YouTube</string>
-    <string name="revanced_miniplayer_width_dip_invalid_toast">Размер в пикселях должен быть между %1$s и %2$s</string>
+    <string name="revanced_miniplayer_width_dip_invalid_toast">Размер в пикселях должен быть между <xliff:g id="arg1">%1$s</xliff:g> и <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_navigation_bar_order_drag_handle">Перетащите, чтобы изменить порядок</string>
     <string name="revanced_navigation_bar_order_hide">"Скрыть <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_navigation_bar_order_instructions">Нажмите на элемент, чтобы показать или скрыть его, и перетащите маркер для изменения порядка. \"Создать\" и \"Уведомления\" делят один слот. \"Навигатор\" доступен только в поддерживаемых макетах YouTube</string>
@@ -2755,7 +2755,7 @@
     <string name="revanced_overlay_button_loop_segment_cleared_toast">Сегмент петли очищен</string>
     <string name="revanced_overlay_button_loop_segment_copy_toast">URL сегмента цикла скопирован</string>
     <string name="revanced_overlay_button_loop_segment_copy_unavailable_toast">Сначала выберите начало и конец фрагмента</string>
-    <string name="revanced_overlay_button_loop_segment_enabled_toast">Цикл %1$s - %2$s</string>
+    <string name="revanced_overlay_button_loop_segment_enabled_toast">Цикл <xliff:g id="arg1">%1$s</xliff:g> - <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_overlay_button_loop_segment_invalid_time_toast">Не могу использовать текущее время воспроизведения</string>
     <string name="revanced_overlay_button_loop_segment_start_toast">"Выбран старт цикла: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_overlay_button_not_allowed_warning">Нажать и удерживать - изменить состояние кнопки</string>
@@ -2804,28 +2804,28 @@
     <string name="revanced_queue_manager_video_information">Информация о видео</string>
     <string name="revanced_queue_manager_video_information_no_description_user_dialog_message">"Канал
 ══════════════
-%1$s
+<xliff:g id="arg1">%1$s</xliff:g>
 
 Заголовок
 ══════════════
-%2$s"</string>
+<xliff:g id="arg2">%2$s</xliff:g>"</string>
     <string name="revanced_queue_manager_video_information_user_dialog_message">"Канал
 ══════════════
-%1$s
+<xliff:g id="arg1">%1$s</xliff:g>
 
 Заголовок
 ══════════════
-%2$s
+<xliff:g id="arg2">%2$s</xliff:g>
 
 Описание
 ══════════════
-%3$s"</string>
+<xliff:g id="arg3">%3$s</xliff:g>"</string>
     <string name="revanced_remember_playback_audio_pitch_toast">"Высота звука по умолчанию изменена на: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_remember_playback_speed_toast">"Изменена скорость воспроизведения по умолчанию на: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_remember_playback_speed_toast_shorts">"Скорость просмотра Shorts: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_remember_video_quality_mobile">мобильной сети</string>
-    <string name="revanced_remember_video_quality_toast">Качество в %1$s изменено на: %2$s</string>
-    <string name="revanced_remember_video_quality_toast_shorts">Качество Shorts в %1$s изменено на: %2$s</string>
+    <string name="revanced_remember_video_quality_toast">Качество в <xliff:g id="arg1">%1$s</xliff:g> изменено на: <xliff:g id="arg2">%2$s</xliff:g></string>
+    <string name="revanced_remember_video_quality_toast_shorts">Качество Shorts в <xliff:g id="arg1">%1$s</xliff:g> изменено на: <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_remember_video_quality_wifi">Wi-Fi</string>
     <string name="revanced_reset_to_default_toast">К значениям по умолчанию</string>
     <string name="revanced_restart_first_run">Перезагрузите для завершения настройки</string>
@@ -2845,11 +2845,11 @@
     <string name="revanced_sb_new_segment_choose_category">Выбрать категорию сегмента</string>
     <string name="revanced_sb_new_segment_confirm_contents">"Сегмент длится с
 
-%1$s
+<xliff:g id="arg1">%1$s</xliff:g>
 до
-%2$s
+<xliff:g id="arg2">%2$s</xliff:g>
 
-(%3$s)
+(<xliff:g id="arg3">%3$s</xliff:g>)
 
 Он готов для отправки?"</string>
     <string name="revanced_sb_new_segment_confirm_title">Верно ли выбрано время?</string>
@@ -2939,8 +2939,8 @@
     <string name="revanced_sb_stats_connection_failure">Статистика временно недоступна (API отключен)</string>
     <string name="revanced_sb_stats_reputation">"Ваша репутация - &lt;b&gt;<xliff:g id="arg1">%1$.2f</xliff:g>&lt;/b&gt;"</string>
     <string name="revanced_sb_stats_saved">"Вы избавили людей от &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt; сегментов"</string>
-    <string name="revanced_sb_stats_saved_hour_format">%1$s часов %2$s минут</string>
-    <string name="revanced_sb_stats_saved_minute_format">%1$s минут %2$s секунд</string>
+    <string name="revanced_sb_stats_saved_hour_format"><xliff:g id="arg1">%1$s</xliff:g> часов <xliff:g id="arg2">%2$s</xliff:g> минут</string>
+    <string name="revanced_sb_stats_saved_minute_format"><xliff:g id="arg1">%1$s</xliff:g> минут <xliff:g id="arg2">%2$s</xliff:g> секунд</string>
     <string name="revanced_sb_stats_saved_second_format">"<xliff:g id="arg1">%1$s</xliff:g> секунд"</string>
     <string name="revanced_sb_stats_saved_sum">"Это &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt; их жизни.&lt;br&gt;Нажмите для просмотра таблицы лидеров"</string>
     <string name="revanced_sb_stats_saved_sum_zero">Нажмите для просмотра глобальной статистики и лучших участников</string>
@@ -2953,7 +2953,7 @@
     <string name="revanced_sb_stats_submissions_sum">Нажмите здесь для просмотра Ваших сегментов</string>
     <string name="revanced_sb_stats_username">"Ваше имя пользователя: &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt;"</string>
     <string name="revanced_sb_stats_username_change">Нажмите для изменения Вашего имени пользователя</string>
-    <string name="revanced_sb_stats_username_change_unknown_error">Невозможно изменить имя пользователя: Статус: %1$d %2$s</string>
+    <string name="revanced_sb_stats_username_change_unknown_error">Невозможно изменить имя пользователя: Статус: <xliff:g id="arg1">%1$d</xliff:g> <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_sb_stats_username_changed">Имя пользователя успешно изменено</string>
     <string name="revanced_sb_submit_failed_duplicate">"Невозможно отправить сегмент
 Уже существует"</string>
@@ -2961,15 +2961,15 @@
     <string name="revanced_sb_submit_failed_invalid">"Невозможно отправить сегмент: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_sb_submit_failed_rate_limit">Невозможно отправить сегмент. Частота ограничена (слишком много от одного пользователя или IP)</string>
     <string name="revanced_sb_submit_failed_timeout">SponsorBlock временно не работает</string>
-    <string name="revanced_sb_submit_failed_unknown_error">Невозможно отправить сегмент (статус: %1$d %2$s)</string>
+    <string name="revanced_sb_submit_failed_unknown_error">Невозможно отправить сегмент (статус: <xliff:g id="arg1">%1$d</xliff:g> <xliff:g id="arg2">%2$s</xliff:g>)</string>
     <string name="revanced_sb_submit_succeeded">Сегмент успешно отправлен</string>
     <string name="revanced_sb_vote_category">Изменить категорию</string>
     <string name="revanced_sb_vote_downvote">Голос \"против\"</string>
     <string name="revanced_sb_vote_failed_forbidden">"Невозможно проголосовать за сегмент: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_sb_vote_failed_timeout">Невозможно проголосовать за сегмент (время API истекло)</string>
-    <string name="revanced_sb_vote_failed_unknown_error">Невозможно проголосовать за сегмент (статус: %1$d %2$s)</string>
+    <string name="revanced_sb_vote_failed_unknown_error">Невозможно проголосовать за сегмент (статус: <xliff:g id="arg1">%1$d</xliff:g> <xliff:g id="arg2">%2$s</xliff:g>)</string>
     <string name="revanced_sb_vote_no_segments">Нет сегментов для голосования</string>
-    <string name="revanced_sb_vote_segment_time_to_from">%1$s до %2$s</string>
+    <string name="revanced_sb_vote_segment_time_to_from"><xliff:g id="arg1">%1$s</xliff:g> до <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_sb_vote_upvote">Голос \"за\"</string>
     <string name="revanced_search_in_channel_no_results">Видео не найдено в результатах поиска</string>
     <string name="revanced_search_in_channel_query_hint">Найти на этом канале</string>
@@ -3074,7 +3074,7 @@
     <string name="revanced_vot_oauth_no_network">Нет подключения к интернету</string>
     <string name="revanced_vot_oauth_not_signed_in_summary">Не авторизован</string>
     <string name="revanced_vot_oauth_sign_in_button">Войти через Яндекс</string>
-    <string name="revanced_vot_oauth_signed_in_expires">Вы вошли как %1$s (истекает через %2$d дн.)</string>
+    <string name="revanced_vot_oauth_signed_in_expires">Вы вошли как <xliff:g id="arg1">%1$s</xliff:g> (истекает через <xliff:g id="arg2">%2$d</xliff:g> дн.)</string>
     <string name="revanced_vot_oauth_signed_in_summary">"Вошли как <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_vot_oauth_switch_token_button">Ввести другой токен</string>
     <string name="revanced_vot_original_audio_volume_title">Громкость оригинального аудио</string>
@@ -3103,18 +3103,18 @@
     <string name="revanced_webview_intent_clear_cookies_on_shutdown">Очистить куки при выключении</string>
     <string name="revanced_webview_intent_clear_cookies_on_startup">Очистить куки при запуске</string>
     <string name="revanced_webview_intent_use_desktop_user_agent">Использовать User-Agent рабочего стола</string>
-    <string name="revanced_whitelist_add_failed">"Ошибка добавления канала '%1$s' в белый список %2$s"</string>
-    <string name="revanced_whitelist_added">"Канал '%1$s' добавлен в белый список %2$s"</string>
+    <string name="revanced_whitelist_add_failed">"Ошибка добавления канала '<xliff:g id="arg1">%1$s</xliff:g>' в белый список <xliff:g id="arg2">%2$s</xliff:g>"</string>
+    <string name="revanced_whitelist_added">"Канал '<xliff:g id="arg1">%1$s</xliff:g>' добавлен в белый список <xliff:g id="arg2">%2$s</xliff:g>"</string>
     <string name="revanced_whitelist_empty">Каналы в белом списке отсутствуют</string>
     <string name="revanced_whitelist_excluded">Не добавлен в белый список</string>
     <string name="revanced_whitelist_failure_generic">Ошибка загрузки данных канала</string>
     <string name="revanced_whitelist_included">Добавлен в белый список</string>
     <string name="revanced_whitelist_reload_video">Перезагрузить видео?</string>
-    <string name="revanced_whitelist_remove_dialog_message">"Удалить канал '%1$s' из белого списка %2$s?"</string>
-    <string name="revanced_whitelist_remove_failed">"Ошибка удаления канала '%1$s' из белого списка %2$s"</string>
-    <string name="revanced_whitelist_removed">"Канал '%1$s' удален из белого списка %2$s"</string>
+    <string name="revanced_whitelist_remove_dialog_message">"Удалить канал '<xliff:g id="arg1">%1$s</xliff:g>' из белого списка <xliff:g id="arg2">%2$s</xliff:g>?"</string>
+    <string name="revanced_whitelist_remove_failed">"Ошибка удаления канала '<xliff:g id="arg1">%1$s</xliff:g>' из белого списка <xliff:g id="arg2">%2$s</xliff:g>"</string>
+    <string name="revanced_whitelist_removed">"Канал '<xliff:g id="arg1">%1$s</xliff:g>' удален из белого списка <xliff:g id="arg2">%2$s</xliff:g>"</string>
     <string name="revanced_whitelist_settings_title">\"Белый список\" канала</string>
-    <string name="revanced_yandex_error_download_subs_failed">Не удалось загрузить файл субтитров (Код: %1$d)</string>
+    <string name="revanced_yandex_error_download_subs_failed">Не удалось загрузить файл субтитров (Код: <xliff:g id="arg1">%1$d</xliff:g>)</string>
     <string name="revanced_yandex_error_internal_no_chosen_url">Внутренняя ошибка: У выбранной дорожки нет URL</string>
     <string name="revanced_yandex_error_internal_null_subs_response">Внутренняя ошибка: Не удалось получить окончательные субтитры</string>
     <string name="revanced_yandex_error_network_generic">Сетевая ошибка</string>

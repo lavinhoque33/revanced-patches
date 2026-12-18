@@ -28,7 +28,7 @@
     <string name="rvx_settings_screen_gestures">Жесты</string>
     <string name="rvx_settings_screen_downloads">Загрузки</string>
     <string name="rvx_settings_screen_captions">Субтитры</string>
-    <string name="rvx_settings_about">О \"Вернуть YouTube Dislike\"</string>
+    <string name="rvx_settings_about">О приложении</string>
     <string name="rvx_settings_search">Настройки поиска</string>
     <string name="rvx_settings_search_named">Искать %s</string>
     <string name="about_copied">Скопировано</string>
@@ -336,7 +336,7 @@
     <string name="revanced_restart">Перезапуск</string>
     <string name="revanced_restart_dialog_message">Изменения требуют перезапуск приложения</string>
     <string name="revanced_restart_title">Требуется перезапуск</string>
-    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_message">1. Перейдите &lt;a href=\"%1$s\"&gt;Новый проект&lt;/a&gt;.&lt;br&gt;2. Нажмите &lt;b&gt;Создать&lt;/b&gt;.&lt;br&gt;3. Перейдите &lt;a href=\"%2$s\"&gt;YouTube Data API v3&lt;/a&gt;.&lt;br&gt;4. Нажмите &lt;b&gt;Включить&lt;/b&gt;.&lt;br&gt;5. Нажмите &lt;b&gt;Создать учетные данные&lt;/b&gt;.&lt;br&gt;6. Выберите &lt;b&gt;Публичные данные&lt;/b&gt;.&lt;br&gt;7. Нажмите &lt;b&gt;Далее&lt;/b&gt;.&lt;br&gt;8. Скопируйте ключ API.&lt;br&gt;&lt;br&gt;※ Ключом API нельзя поделиться, поэтому он не доступен в настройках Импорт/Экспорт</string>
+    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_message">1. Перейдите &lt;a href=\"<xliff:g id="arg1">%1$s</xliff:g>\"&gt;Новый проект&lt;/a&gt;.&lt;br&gt;2. Нажмите &lt;b&gt;Создать&lt;/b&gt;.&lt;br&gt;3. Перейдите &lt;a href=\"<xliff:g id="arg2">%2$s</xliff:g>\"&gt;YouTube Data API v3&lt;/a&gt;.&lt;br&gt;4. Нажмите &lt;b&gt;Включить&lt;/b&gt;.&lt;br&gt;5. Нажмите &lt;b&gt;Создать учетные данные&lt;/b&gt;.&lt;br&gt;6. Выберите &lt;b&gt;Публичные данные&lt;/b&gt;.&lt;br&gt;7. Нажмите &lt;b&gt;Далее&lt;/b&gt;.&lt;br&gt;8. Скопируйте ключ API.&lt;br&gt;&lt;br&gt;※ Ключом API нельзя поделиться, поэтому он не доступен в настройках Импорт/Экспорт</string>
     <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_title">Получение ключа разработчика YouTube Data API v3</string>
     <string name="revanced_settings_import_copy">Копировать</string>
     <string name="revanced_settings_reset">Сбросить</string>

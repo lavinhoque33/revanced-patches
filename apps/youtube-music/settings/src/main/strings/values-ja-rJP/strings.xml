@@ -476,7 +476,7 @@
     <string name="morphe_music_lyrics_ai_config_prompt_label">プロンプト</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">推論への注力</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">ルビプロンプト (かな)</string>
-    <string name="morphe_music_lyrics_ai_config_status_connected">%1$s：接続済み！（%2$s）</string>
+    <string name="morphe_music_lyrics_ai_config_status_connected"><xliff:g id="arg1">%1$s</xliff:g>：接続済み！（<xliff:g id="arg2">%2$s</xliff:g>）</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">設定が不完全またはプロバイダーによって拒否されました</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">ベース URL は http:// または https:// で始まる必要があります</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">接続を確認中…</string>
@@ -603,7 +603,7 @@
     <string name="morphe_music_lyrics_translation_language_title">翻訳言語</string>
     <string name="morphe_music_lyrics_translation_target_language">"翻訳先の言語:\n<xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_music_lyrics_use_ai_section_title">AI でパートを検出</string>
-    <string name="morphe_music_lyrics_with_ruby_provider">%1$s (%2$s を使用)</string>
+    <string name="morphe_music_lyrics_with_ruby_provider"><xliff:g id="arg1">%1$s</xliff:g> (<xliff:g id="arg2">%2$s</xliff:g> を使用)</string>
     <string name="morphe_music_lyrics_written_by">"作詞: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_music_miniplayer_glass_artwork_padding_title">アートワークのパディング</string>
     <string name="morphe_music_miniplayer_glass_bottom_spacing_title">"下部の余白"</string>
@@ -620,7 +620,7 @@
     <string name="morphe_music_musixmatch_token_toast_saved">Musixmatch: user token 保存済み</string>
     <string name="morphe_music_navigation_bar_glass_preview_home">ホーム</string>
     <string name="morphe_music_navigation_bar_glass_size_button_spacing">ボタンの間隔</string>
-    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">表示ボタン数: %2$s 個中 %1$s 個</string>
+    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">表示ボタン数: <xliff:g id="arg2">%2$s</xliff:g> 個中 <xliff:g id="arg1">%1$s</xliff:g> 個</string>
     <string name="morphe_music_navigation_bar_glass_size_height">高さ</string>
     <string name="morphe_music_navigation_bar_glass_size_title">ガラス風ナビゲーション バーのサイズとスタイル</string>
     <string name="morphe_music_navigation_bar_glass_size_width">最大幅</string>
@@ -732,7 +732,7 @@ YouTube Music の検索や設定などのアクティビティは公開されて
 一部の機能は正しく動作しない可能性があります。"</string>
     <string name="restore_old_style_library_shelf">古いスタイルのライブラリを有効化</string>
     <string name="restore_old_style_library_shelf_summary">ライブラリのUIを古いスタイルに戻します (実験的)</string>
-    <string name="revanced_app_info_dialog_message">&lt;b&gt;アプリ名&lt;/b&gt;&lt;br&gt;&lt;small&gt;%1$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;アプリのバージョン&lt;/b&gt;&lt;br&gt;&lt;small&gt;%2$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX パッチ&lt;/b&gt;&lt;br&gt;&lt;small&gt;%3$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;パッチの適用日&lt;/b&gt;&lt;br&gt;&lt;small&gt;%4$s&lt;/small&gt;</string>
+    <string name="revanced_app_info_dialog_message">&lt;b&gt;アプリ名&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;アプリのバージョン&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg2">%2$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX パッチ&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg3">%3$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;パッチの適用日&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg4">%4$s</xliff:g>&lt;/small&gt;</string>
     <string name="revanced_app_info_title">アプリ情報</string>
     <string name="revanced_change_start_page_entry_explore">探索</string>
     <string name="revanced_change_start_page_entry_library">ライブラリ</string>
@@ -749,8 +749,8 @@ YouTube Music の検索や設定などのアクティビティは公開されて
 ・最新のYouTube MusicクライアントはデフォルトでOPUSオーディオコーデックを使用します。
 ・これはクライアントまたはビデオストリームが偽装されている場合に必要な場合があります。"</string>
     <string name="revanced_external_downloader_dialog_title">外部ダウンローダーを選択</string>
-    <string name="revanced_external_downloader_not_installed_dialog_message">"%1$s はインストールされていません。
-ウェブサイトから %2$s をダウンロードしてください。"</string>
+    <string name="revanced_external_downloader_not_installed_dialog_message">"<xliff:g id="arg1">%1$s</xliff:g> はインストールされていません。
+ウェブサイトから <xliff:g id="arg2">%2$s</xliff:g> をダウンロードしてください。"</string>
     <string name="revanced_external_downloader_not_installed_dialog_title">警告</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> はインストールされていません。インストールしてください"</string>
     <string name="revanced_hide_premium_promotion_closed_toast">プレミアムプロモーションのポップアップは閉じられました。</string>

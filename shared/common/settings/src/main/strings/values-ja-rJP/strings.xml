@@ -20,7 +20,7 @@
     <string name="rvx_settings_screen_appearance">外観</string>
     <string name="rvx_settings_screen_downloads">ダウンロード</string>
     <string name="rvx_settings_screen_captions">字幕</string>
-    <string name="rvx_settings_about">Return YouTube Dislike について</string>
+    <string name="rvx_settings_about">クロスフェードについて</string>
     <string name="rvx_settings_search">検索の設定</string>
     <string name="rvx_settings_search_named">%s を検索</string>
     <string name="about_copied">コピーしました。</string>
@@ -327,7 +327,7 @@ API キーの発行方法については、ここをタップしてください�
     <string name="revanced_restart">再起動</string>
     <string name="revanced_restart_dialog_message">この変更を反映させるためには、アプリを再起動する必要があります。</string>
     <string name="revanced_restart_title">再起動が必要です</string>
-    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_message">1. &lt;a href=%1$s&gt;新しいプロジェクトの作成画面&lt;/a&gt;に移動します。&lt;br&gt;2. [&lt;b&gt;作成&lt;/b&gt;] をタップします。&lt;br&gt;3. 「&lt;a href=%2$s&gt;YouTube Data API v3&lt;/a&gt;」に移動します。&lt;br&gt;4. [&lt;b&gt;有効にする&lt;/b&gt;] をタップします。&lt;br&gt;5. [&lt;b&gt;認証情報を作成&lt;/b&gt;] をタップします。&lt;br&gt;6. [&lt;b&gt;一般公開データ&lt;/b&gt;] オプションを選択します。&lt;br&gt;7. [&lt;b&gt;次へ&lt;/b&gt;] をタップします。&lt;br&gt;8. API キーをコピーします。&lt;br&gt;&lt;br&gt;※API キーは他人と共有してはならないため、インポート/エクスポート設定には含まれません。</string>
+    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_message">1. &lt;a href=<xliff:g id="arg1">%1$s</xliff:g>&gt;新しいプロジェクトの作成画面&lt;/a&gt;に移動します。&lt;br&gt;2. [&lt;b&gt;作成&lt;/b&gt;] をタップします。&lt;br&gt;3. 「&lt;a href=<xliff:g id="arg2">%2$s</xliff:g>&gt;YouTube Data API v3&lt;/a&gt;」に移動します。&lt;br&gt;4. [&lt;b&gt;有効にする&lt;/b&gt;] をタップします。&lt;br&gt;5. [&lt;b&gt;認証情報を作成&lt;/b&gt;] をタップします。&lt;br&gt;6. [&lt;b&gt;一般公開データ&lt;/b&gt;] オプションを選択します。&lt;br&gt;7. [&lt;b&gt;次へ&lt;/b&gt;] をタップします。&lt;br&gt;8. API キーをコピーします。&lt;br&gt;&lt;br&gt;※API キーは他人と共有してはならないため、インポート/エクスポート設定には含まれません。</string>
     <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_title">YouTube Data API v3 の開発者キーを発行</string>
     <string name="revanced_settings_import_copy">コピー</string>
     <string name="revanced_settings_reset">リセット</string>

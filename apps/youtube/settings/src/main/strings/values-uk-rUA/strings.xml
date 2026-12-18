@@ -2011,7 +2011,7 @@
     <string name="morphe_dearrow_account_titles">"Ви надіслали &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt; назв"</string>
     <string name="morphe_dearrow_account_titles_summary">Натисніть тут, щоб переглянути свої назви</string>
     <string name="morphe_dearrow_account_username_change">"Натисніть тут, щоб змінити ім'я користувача. Ім'я користувача таке саме, як у SponsorBlock"</string>
-    <string name="morphe_dearrow_account_username_change_error">"Не вдалося змінити ім'я користувача: Статус: %1$s %2$s"</string>
+    <string name="morphe_dearrow_account_username_change_error">"Не вдалося змінити ім'я користувача: Статус: <xliff:g id="arg1">%1$s</xliff:g> <xliff:g id="arg2">%2$s</xliff:g>"</string>
     <string name="morphe_dearrow_error">"DeArrow тимчасово недоступний (код статусу: <xliff:g id="arg1">%1$s</xliff:g>)"</string>
     <string name="morphe_dearrow_error_generic">DeArrow тимчасово недоступний</string>
     <string name="morphe_dearrow_vote_current_frame_content">"Надіслати кадр на <xliff:g id="arg1">%1$s</xliff:g> як мініатюру?"</string>
@@ -2057,9 +2057,9 @@
 У бінарному пошуку можуть брати участь лише ті прапорці, до яких застосунок уже звертався і які зараз не ввімкнено примусово"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_present">Поведінка зберігається</string>
     <string name="morphe_debug_feature_flags_manager_bisect_start_button">Почати</string>
-    <string name="morphe_debug_feature_flags_manager_bisect_status">"Крок %1$s
+    <string name="morphe_debug_feature_flags_manager_bisect_status">"Крок <xliff:g id="arg1">%1$s</xliff:g>
 
-Залишилося прапорців: %2$s, з них заблоковано на цьому кроці: %3$s.
+Залишилося прапорців: <xliff:g id="arg2">%2$s</xliff:g>, з них заблоковано на цьому кроці: <xliff:g id="arg3">%3$s</xliff:g>.
 
 Перезапустіть застосунок, перевірте, чи зберігається поведінка, і виберіть відповідь нижче"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_title">Бінарний пошук</string>
@@ -2101,7 +2101,7 @@
     <string name="morphe_music_package_name_summary">Назва пакету встановленого музичного застосунку</string>
     <string name="morphe_navigation_bar_glass_size_bottom_spacing">Нижній відступ</string>
     <string name="morphe_navigation_bar_glass_size_button_spacing">Відступ між кнопками</string>
-    <string name="morphe_navigation_bar_glass_size_buttons_shown">Показано кнопок: %1$d із %2$d</string>
+    <string name="morphe_navigation_bar_glass_size_buttons_shown">Показано кнопок: <xliff:g id="arg1">%1$d</xliff:g> із <xliff:g id="arg2">%2$d</xliff:g></string>
     <string name="morphe_navigation_bar_glass_size_height">Висота</string>
     <string name="morphe_navigation_bar_glass_size_title">Розмір скляної панелі навігації</string>
     <string name="morphe_navigation_bar_glass_size_width">Максимальна ширина</string>
@@ -2112,7 +2112,7 @@
     <string name="morphe_post_image_download_flyout">Завантажити зображення</string>
     <string name="morphe_post_image_download_flyout_single">Завантажити зображення</string>
     <string name="morphe_post_image_download_not_found">У цьому дописі не знайдено зображення</string>
-    <string name="morphe_post_image_download_saved">Зображень збережено: %1$s у %2$s</string>
+    <string name="morphe_post_image_download_saved">Зображень збережено: <xliff:g id="arg1">%1$s</xliff:g> у <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_post_image_download_saved_single">"Зображення збережено у <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_post_image_download_started">"Завантаження зображень: <xliff:g id="arg1">%1$s</xliff:g>…"</string>
     <string name="morphe_post_image_download_started_single">Завантаження зображення…</string>
@@ -2186,7 +2186,7 @@
     <string name="morphe_vot_openrouter_not_configured_message">Введіть ваш ключ API OpenRouter у налаштуваннях перед вибором цього постачальника</string>
     <string name="morphe_vot_openrouter_not_configured_title">OpenRouter не налаштовано</string>
     <string name="morphe_vot_openrouter_open_website">Відкрити OpenRouter.ai</string>
-    <string name="morphe_vot_provider_failure">Переклад (%1$s) не вдався: %2$s</string>
+    <string name="morphe_vot_provider_failure">Переклад (<xliff:g id="arg1">%1$s</xliff:g>) не вдався: <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_vot_same_language">Субтитри вже мовою перекладу, тому запит постачальнику перекладу не надсилається</string>
     <string name="morphe_vot_translation_service_title">Постачальник перекладу</string>
     <string name="morphe_vot_tts_system">Системний</string>
@@ -2295,7 +2295,7 @@
     <string name="overlay_button_speed_dialog_type_custom_no_theme">Специфічне (Без теми)</string>
     <string name="overlay_button_speed_dialog_type_youtube_legacy">YouTube застаріле</string>
     <string name="overlay_button_video_quality">Показувати кнопку якості відео</string>
-    <string name="revanced_overlay_button_video_quality_current">Якість відео: %1$dp</string>
+    <string name="revanced_overlay_button_video_quality_current">Якість відео: <xliff:g id="arg1">%1$d</xliff:g>p</string>
     <string name="revanced_overlay_button_video_quality_label">Якість відео</string>
     <string name="overlay_button_video_quality_resolution">Точна роздільна здатність на кнопці якості</string>
     <string name="overlay_button_video_quality_resolution_summary">Показувати числове значення (наприклад, 1080) замість позначень на кшталт FHD.</string>
@@ -2599,7 +2599,7 @@
     <string name="revanced_change_start_page_entry_watch_later">Дивитися пізніше</string>
     <string name="revanced_copy_error">Не вдалося скопіювати текст</string>
     <string name="revanced_custom_filter_toast_invalid_syntax">"Недійсний власний фільтр: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_custom_playback_audio_pitches_invalid">Власні значення висоти тону аудіо мають бути в діапазоні від %1$sx до %2$sx</string>
+    <string name="revanced_custom_playback_audio_pitches_invalid">Власні значення висоти тону аудіо мають бути в діапазоні від <xliff:g id="arg1">%1$s</xliff:g>x до <xliff:g id="arg2">%2$s</xliff:g>x</string>
     <string name="revanced_custom_playback_audio_pitches_parse_exception">Недійсні власні значення висоти тону аудіо</string>
     <string name="revanced_custom_playback_speeds_invalid">"Власні швидкості відтворення повинні бути меншими за <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_custom_playback_speeds_parse_exception">Неправильні власні швидкості відтворення</string>
@@ -2668,7 +2668,7 @@
     <string name="revanced_hide_youtube_doodles_user_dialog_message">Показ YouTube Doodles може перешкоджати показу власних заголовків</string>
     <string name="revanced_icon_custom">Користувацька</string>
     <string name="revanced_language_default">Мова застосунку</string>
-    <string name="revanced_miniplayer_width_dip_invalid_toast">Розмір у пікселях повинен бути від %1$s до %2$s</string>
+    <string name="revanced_miniplayer_width_dip_invalid_toast">Розмір у пікселях повинен бути від <xliff:g id="arg1">%1$s</xliff:g> до <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_navigation_bar_order_drag_handle">Перетягніть для зміни порядку</string>
     <string name="revanced_navigation_bar_order_instructions">Натисніть на елемент, щоб показати або приховати його, і перетягніть маркер для зміни порядку. \"Створити\" та \"Сповіщення\" ділять один слот. \"Навігація\" доступна лише в підтримуваних макетах YouTube</string>
     <string name="revanced_navigation_bar_order_title">Порядок панелі навігації</string>
@@ -2719,7 +2719,7 @@
     <string name="revanced_overlay_button_loop_segment_cleared_toast">Сегмент петлі очищено</string>
     <string name="revanced_overlay_button_loop_segment_copy_toast">URL сегмента циклу скопійовано</string>
     <string name="revanced_overlay_button_loop_segment_copy_unavailable_toast">Спочатку виберіть початок і кінець сегмента</string>
-    <string name="revanced_overlay_button_loop_segment_enabled_toast">Цикл %1$s - %2$s</string>
+    <string name="revanced_overlay_button_loop_segment_enabled_toast">Цикл <xliff:g id="arg1">%1$s</xliff:g> - <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_overlay_button_loop_segment_invalid_time_toast">Не можу використати поточний час відтворення</string>
     <string name="revanced_overlay_button_loop_segment_start_toast">"Вибрано початок циклу: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_overlay_button_not_allowed_warning">Натисніть і утримуйте, щоб змінити стан кнопки</string>
@@ -2768,28 +2768,28 @@
     <string name="revanced_queue_manager_video_information">Інформація про відео</string>
     <string name="revanced_queue_manager_video_information_no_description_user_dialog_message">"Канал
 ══════════════
-%1$s
+<xliff:g id="arg1">%1$s</xliff:g>
 
 Назва
 ══════════════
-%2$s"</string>
+<xliff:g id="arg2">%2$s</xliff:g>"</string>
     <string name="revanced_queue_manager_video_information_user_dialog_message">"Канал
 ══════════════
-%1$s
+<xliff:g id="arg1">%1$s</xliff:g>
 
 Назва
 ══════════════
-%2$s
+<xliff:g id="arg2">%2$s</xliff:g>
 
 Опис
 ══════════════
-%3$s"</string>
+<xliff:g id="arg3">%3$s</xliff:g>"</string>
     <string name="revanced_remember_playback_audio_pitch_toast">"Змінено типову висоту тону звуку на: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_remember_playback_speed_toast">"Типову швидкість відтворення змінено на <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_remember_playback_speed_toast_shorts">"Типову швидкість відтворення Shorts змінено на: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_remember_video_quality_mobile">в мобільній мережі</string>
-    <string name="revanced_remember_video_quality_toast">Типову якість %1$s змінено на %2$s</string>
-    <string name="revanced_remember_video_quality_toast_shorts">Якість Shorts %1$s змінено на %2$s</string>
+    <string name="revanced_remember_video_quality_toast">Типову якість <xliff:g id="arg1">%1$s</xliff:g> змінено на <xliff:g id="arg2">%2$s</xliff:g></string>
+    <string name="revanced_remember_video_quality_toast_shorts">Якість Shorts <xliff:g id="arg1">%1$s</xliff:g> змінено на <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_remember_video_quality_wifi">в Wi-Fi мережі</string>
     <string name="revanced_reset_to_default_toast">Скинуто</string>
     <string name="revanced_restart_first_run">Перезавантажте, щоб завершити налаштування</string>
@@ -2809,11 +2809,11 @@
     <string name="revanced_sb_new_segment_choose_category">Вибрати категорію сегмента</string>
     <string name="revanced_sb_new_segment_confirm_contents">"Сегмент від
 
-%1$s
+<xliff:g id="arg1">%1$s</xliff:g>
 до
-%2$s
+<xliff:g id="arg2">%2$s</xliff:g>
 
-(%3$s)
+(<xliff:g id="arg3">%3$s</xliff:g>)
 
 Надіслати?"</string>
     <string name="revanced_sb_new_segment_confirm_title">Час початку і кінця сегмента правильні?</string>
@@ -2902,8 +2902,8 @@
     <string name="revanced_sb_stats_connection_failure">Статистика тимчасово недоступна (API не працює)</string>
     <string name="revanced_sb_stats_reputation">"Ваша репутація - &lt;b&gt;<xliff:g id="arg1">%1$.2f</xliff:g>&lt;/b&gt;"</string>
     <string name="revanced_sb_stats_saved">"Ви врятували людей від &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt; сегментів"</string>
-    <string name="revanced_sb_stats_saved_hour_format">%1$s години %2$s хвилин</string>
-    <string name="revanced_sb_stats_saved_minute_format">%1$s хвилин %2$s секунд</string>
+    <string name="revanced_sb_stats_saved_hour_format"><xliff:g id="arg1">%1$s</xliff:g> години <xliff:g id="arg2">%2$s</xliff:g> хвилин</string>
+    <string name="revanced_sb_stats_saved_minute_format"><xliff:g id="arg1">%1$s</xliff:g> хвилин <xliff:g id="arg2">%2$s</xliff:g> секунд</string>
     <string name="revanced_sb_stats_saved_second_format">"<xliff:g id="arg1">%1$s</xliff:g> секунд"</string>
     <string name="revanced_sb_stats_saved_sum">"Це &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt; за весь час. &lt;br&gt; Натисніть тут, щоб побачити лідерську таблицю"</string>
     <string name="revanced_sb_stats_saved_sum_zero">Натисніть тут, щоб побачити глобальну статистику та найкращих учасників</string>
@@ -2916,7 +2916,7 @@
     <string name="revanced_sb_stats_submissions_sum">Натисніть тут для перегляду Ваших сегментів</string>
     <string name="revanced_sb_stats_username">"Ваше ім\'я користувача: &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt;"</string>
     <string name="revanced_sb_stats_username_change">"Натисніть тут, щоб змінити ім'я користувача"</string>
-    <string name="revanced_sb_stats_username_change_unknown_error">"Не вдалося змінити ім'я користувача: Статус: %1$d %2$s"</string>
+    <string name="revanced_sb_stats_username_change_unknown_error">"Не вдалося змінити ім'я користувача: Статус: <xliff:g id="arg1">%1$d</xliff:g> <xliff:g id="arg2">%2$s</xliff:g>"</string>
     <string name="revanced_sb_stats_username_changed">"Ім'я користувача успішно змінено"</string>
     <string name="revanced_sb_submit_failed_duplicate">"Неможливо надіслати сегмент
 Він вже існує"</string>
@@ -2924,15 +2924,15 @@
     <string name="revanced_sb_submit_failed_invalid">"Неможливо надіслати сегмент: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_sb_submit_failed_rate_limit">Неможливо надіслати сегмент. Частота обмежена (занадто багато від одного користувача або IP)</string>
     <string name="revanced_sb_submit_failed_timeout">SponsorBlock тимчасово не працює</string>
-    <string name="revanced_sb_submit_failed_unknown_error">Не вдалося надіслати сегмент (статус: %1$d %2$s)</string>
+    <string name="revanced_sb_submit_failed_unknown_error">Не вдалося надіслати сегмент (статус: <xliff:g id="arg1">%1$d</xliff:g> <xliff:g id="arg2">%2$s</xliff:g>)</string>
     <string name="revanced_sb_submit_succeeded">Сегмент успішно надіслано</string>
     <string name="revanced_sb_vote_category">Змінити категорію</string>
     <string name="revanced_sb_vote_downvote">Голосувати проти</string>
     <string name="revanced_sb_vote_failed_forbidden">"Не вдалося проголосувати за сегмент: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_sb_vote_failed_timeout">Не вдалося проголосувати за сегмент (тайм-аут API)</string>
-    <string name="revanced_sb_vote_failed_unknown_error">Не вдалося проголосувати за сегмент (статус: %1$d %2$s)</string>
+    <string name="revanced_sb_vote_failed_unknown_error">Не вдалося проголосувати за сегмент (статус: <xliff:g id="arg1">%1$d</xliff:g> <xliff:g id="arg2">%2$s</xliff:g>)</string>
     <string name="revanced_sb_vote_no_segments">Немає сегментів для голосування</string>
-    <string name="revanced_sb_vote_segment_time_to_from">%1$s до %2$s</string>
+    <string name="revanced_sb_vote_segment_time_to_from"><xliff:g id="arg1">%1$s</xliff:g> до <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_sb_vote_upvote">Голосувати за</string>
     <string name="revanced_search_in_channel_no_results">У результатах пошуку не знайдено відео</string>
     <string name="revanced_search_in_channel_query_hint">Пошук у цьому каналі</string>
@@ -3038,7 +3038,7 @@
     <string name="revanced_vot_oauth_no_network">"Немає мережевого з'єднання"</string>
     <string name="revanced_vot_oauth_not_signed_in_summary">Не авторизований</string>
     <string name="revanced_vot_oauth_sign_in_button">Увійти через Яндекс</string>
-    <string name="revanced_vot_oauth_signed_in_expires">Увійшов як %1$s (термін дії закінчується через %2$d днів)</string>
+    <string name="revanced_vot_oauth_signed_in_expires">Увійшов як <xliff:g id="arg1">%1$s</xliff:g> (термін дії закінчується через <xliff:g id="arg2">%2$d</xliff:g> днів)</string>
     <string name="revanced_vot_oauth_signed_in_summary">"Увійшов як <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_vot_oauth_switch_token_button">Введіть інший токен</string>
     <string name="revanced_vot_original_audio_volume_title">Гучність оригінального звуку</string>
@@ -3067,18 +3067,18 @@
     <string name="revanced_webview_intent_clear_cookies_on_shutdown">Очищувати куки при закритті</string>
     <string name="revanced_webview_intent_clear_cookies_on_startup">Очищувати куки при запуску</string>
     <string name="revanced_webview_intent_use_desktop_user_agent">Використовувати настільний агент користувача</string>
-    <string name="revanced_whitelist_add_failed">"Не вдалося додати канал '%1$s' до білого списку %2$s"</string>
-    <string name="revanced_whitelist_added">"Канал '%1$s' додано до білого списку %2$s"</string>
+    <string name="revanced_whitelist_add_failed">"Не вдалося додати канал '<xliff:g id="arg1">%1$s</xliff:g>' до білого списку <xliff:g id="arg2">%2$s</xliff:g>"</string>
+    <string name="revanced_whitelist_added">"Канал '<xliff:g id="arg1">%1$s</xliff:g>' додано до білого списку <xliff:g id="arg2">%2$s</xliff:g>"</string>
     <string name="revanced_whitelist_empty">Нема каналів у білому списку</string>
     <string name="revanced_whitelist_excluded">Не додано в білий список</string>
     <string name="revanced_whitelist_failure_generic">Не вдалося завантажити інформацію про канал</string>
     <string name="revanced_whitelist_included">Додано в білий список</string>
     <string name="revanced_whitelist_reload_video">Бажаєте перезавантажити відео зараз?</string>
-    <string name="revanced_whitelist_remove_dialog_message">"Вилучити канал '%1$s' з білого списку %2$s?"</string>
-    <string name="revanced_whitelist_remove_failed">"Не вдалося вилучити канал '%1$s' з білого списку %2$s"</string>
-    <string name="revanced_whitelist_removed">"Канал '%1$s' вилучено з білого списку %2$s"</string>
+    <string name="revanced_whitelist_remove_dialog_message">"Вилучити канал '<xliff:g id="arg1">%1$s</xliff:g>' з білого списку <xliff:g id="arg2">%2$s</xliff:g>?"</string>
+    <string name="revanced_whitelist_remove_failed">"Не вдалося вилучити канал '<xliff:g id="arg1">%1$s</xliff:g>' з білого списку <xliff:g id="arg2">%2$s</xliff:g>"</string>
+    <string name="revanced_whitelist_removed">"Канал '<xliff:g id="arg1">%1$s</xliff:g>' вилучено з білого списку <xliff:g id="arg2">%2$s</xliff:g>"</string>
     <string name="revanced_whitelist_settings_title">Білий список каналів</string>
-    <string name="revanced_yandex_error_download_subs_failed">Не вдалося завантажити файл субтитрів (Код: %1$d)</string>
+    <string name="revanced_yandex_error_download_subs_failed">Не вдалося завантажити файл субтитрів (Код: <xliff:g id="arg1">%1$d</xliff:g>)</string>
     <string name="revanced_yandex_error_internal_no_chosen_url">Внутрішня помилка: Вибрана доріжка не має посилання</string>
     <string name="revanced_yandex_error_internal_null_subs_response">Внутрішня помилка: Не вдалося отримати остаточні субтитри</string>
     <string name="revanced_yandex_error_network_generic">Мережева помилка</string>

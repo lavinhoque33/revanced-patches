@@ -603,7 +603,7 @@
     <string name="morphe_music_lyrics_ai_config_prompt_label">Запит</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Рівень міркування</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Запит Ruby (кана)</string>
-    <string name="morphe_music_lyrics_ai_config_status_connected">%1$s: підключено! (%2$s)</string>
+    <string name="morphe_music_lyrics_ai_config_status_connected"><xliff:g id="arg1">%1$s</xliff:g>: підключено! (<xliff:g id="arg2">%2$s</xliff:g>)</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">Налаштування неповні або відхилені постачальником</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">Базова URL-адреса має починатися з http:// або https://</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">Перевірка з\'єднання…</string>
@@ -615,20 +615,20 @@
     <string name="morphe_music_lyrics_ai_section_detecting">Визначення…</string>
     <string name="morphe_music_lyrics_ai_section_failed">ШІ не зміг визначити розділи для цього треку</string>
     <string name="morphe_music_lyrics_ai_section_no_text">Немає тексту пісні для визначення розділів</string>
-    <string name="morphe_music_lyrics_clear_cache_done">Очищено %1$s МБ</string>
-    <string name="morphe_music_lyrics_clear_cache_summary">Видалити %1$s МБ текстів пісень, збережених на цьому пристрої</string>
+    <string name="morphe_music_lyrics_clear_cache_done">Очищено <xliff:g id="arg1">%1$s</xliff:g> МБ</string>
+    <string name="morphe_music_lyrics_clear_cache_summary">Видалити <xliff:g id="arg1">%1$s</xliff:g> МБ текстів пісень, збережених на цьому пристрої</string>
     <string name="morphe_music_lyrics_clear_cache_title">Очистити збережені тексти пісень</string>
     <string name="morphe_music_lyrics_contribute_credit">Утримуйте кнопку копіювання, щоб зберегти цей LRC; якщо ви можете точніше налаштувати таймінги та поділитися ними зі спільнотою постачальників, ми будемо вдячні</string>
     <string name="morphe_music_lyrics_copied">Скопійовано</string>
     <string name="morphe_music_lyrics_current">Поточне</string>
     <string name="morphe_music_lyrics_device_unavailable">Тексти пісень недоступні для цього файлу на пристрої</string>
     <string name="morphe_music_lyrics_dual_only">Подвійний режим</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_building">Читання %1$s: %2$d%%</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_building">Читання <xliff:g id="arg1">%1$s</xliff:g>: <xliff:g id="arg2">%2$d</xliff:g>%%</string>
     <string name="morphe_music_lyrics_local_romanization_dict_chinese">Китайські слова (pinyin-pro, ~17 МБ)</string>
     <string name="morphe_music_lyrics_local_romanization_dict_cldr">Грецька, слов\'янська кирилиця (зокрема російська, українська, болгарська, сербська, білоруська, македонська), грузинська, вірменська, іврит, арабська, амхарська та сирійська транслітерація (CLDR, ~0,5 МБ)</string>
     <string name="morphe_music_lyrics_local_romanization_dict_failed">Не вдалося завантажити, вимкніть і ввімкніть це знову, щоб повторити спробу</string>
     <string name="morphe_music_lyrics_local_romanization_dict_japanese">Японська (SudachiDict, ~75 МБ)</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_ready">Читання готове (%1$d записів)</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_ready">Читання готове (<xliff:g id="arg1">%1$d</xliff:g> записів)</string>
     <string name="morphe_music_lyrics_local_romanization_dict_unidict">Китайські та кантонські ієрогліфи (UniDict, ~8 МБ)</string>
     <string name="morphe_music_lyrics_local_romanization_download_started">Завантаження словників читання…</string>
     <string name="morphe_music_lyrics_local_romanization_summary">Читає кожне слово тексту з таймінгами (при увімкненій синхронізації за словами); для корейської завантаження не потрібне; чотирнадцять писемностей використовують одне завантаження CLDR; ханьські ієрогліфи читаються списком слів Rime, якщо його таблиця слів охоплює мову</string>
@@ -652,12 +652,12 @@
     <string name="morphe_music_lyrics_rime_dict_add">Додати</string>
     <string name="morphe_music_lyrics_rime_dict_add_hint">Файл .dict.yaml або ZIP-архів із ним, з рядками на кшталт 字 ham і 典 din2. Список завантажується, коли ви позначите його та натиснете \"Зберегти\"; перевірити його ліцензію маєте ви самі</string>
     <string name="morphe_music_lyrics_rime_dict_add_title">Додати список слів Rime</string>
-    <string name="morphe_music_lyrics_rime_dict_added">Додано %1$s — позначте його та натисніть \"Зберегти\", щоб завантажити</string>
+    <string name="morphe_music_lyrics_rime_dict_added">Додано <xliff:g id="arg1">%1$s</xliff:g> — позначте його та натисніть \"Зберегти\", щоб завантажити</string>
     <string name="morphe_music_lyrics_rime_dict_bad_code">Код має складатися з двох або трьох літер, наприклад hak</string>
     <string name="morphe_music_lyrics_rime_dict_bad_field">Назва та адреса не можуть містити вертикальну риску</string>
     <string name="morphe_music_lyrics_rime_dict_bad_url">Адреса має починатися з https://</string>
-    <string name="morphe_music_lyrics_rime_dict_building">Читання списку слів: %1$d%%</string>
-    <string name="morphe_music_lyrics_rime_dict_duplicate">%1$s вже має таблицю слів</string>
+    <string name="morphe_music_lyrics_rime_dict_building">Читання списку слів: <xliff:g id="arg1">%1$d</xliff:g>%%</string>
+    <string name="morphe_music_lyrics_rime_dict_duplicate"><xliff:g id="arg1">%1$s</xliff:g> вже має таблицю слів</string>
     <string name="morphe_music_lyrics_rime_dict_empty">"Для списку слів Rime потрібен також UniDict: у постачальнику \"Офлайн-словник\" позначте \"Китайські та кантонські ієрогліфи (UniDict)\" і дочекайтеся завершення завантаження. Без нього список, який зчитує ієрогліфи, не дасть жодного читання
 
 Позначте списки, які має зчитувати список слів Rime, потім натисніть \"Зберегти\", щоб завантажити їх. Доданий вами список видаляється, коли ви знімаєте з нього позначку
@@ -677,8 +677,8 @@
     <string name="morphe_music_lyrics_rime_dict_incomplete">Заповніть код, назву та адресу</string>
     <string name="morphe_music_lyrics_rime_dict_no_table">Для вибраної вище мови не позначено жодного списку слів Rime. Натисніть цю назву, щоб позначити список, або виберіть мову, яка має список</string>
     <string name="morphe_music_lyrics_rime_dict_ready">Списки слів готові</string>
-    <string name="morphe_music_lyrics_rime_dict_ready_toast">Списки слів готові (%1$d записів)</string>
-    <string name="morphe_music_lyrics_rime_dict_reserved">%1$s обробляється вбудованим романізатором і не може приймати список слів</string>
+    <string name="morphe_music_lyrics_rime_dict_ready_toast">Списки слів готові (<xliff:g id="arg1">%1$d</xliff:g> записів)</string>
+    <string name="morphe_music_lyrics_rime_dict_reserved"><xliff:g id="arg1">%1$s</xliff:g> обробляється вбудованим романізатором і не може приймати список слів</string>
     <string name="morphe_music_lyrics_rime_dict_reserved_row">Не використовується: ця мова вже має власне читання, тому зніміть позначку, щоб видалити список</string>
     <string name="morphe_music_lyrics_rime_dict_title">Список слів Rime</string>
     <string name="morphe_music_lyrics_romanization_provider_icu">ICU-транслітератор</string>
@@ -730,7 +730,7 @@
     <string name="morphe_music_lyrics_translation_language_title">Мова перекладу</string>
     <string name="morphe_music_lyrics_translation_target_language">"Цільова мова перекладу:\n<xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_music_lyrics_use_ai_section_title">Визначати розділи за допомогою ШІ</string>
-    <string name="morphe_music_lyrics_with_ruby_provider">%1$s (з %2$s)</string>
+    <string name="morphe_music_lyrics_with_ruby_provider"><xliff:g id="arg1">%1$s</xliff:g> (з <xliff:g id="arg2">%2$s</xliff:g>)</string>
     <string name="morphe_music_lyrics_written_by">"Автор: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_music_miniplayer_glass_artwork_padding_title">Відступи обкладинки</string>
     <string name="morphe_music_miniplayer_glass_corner_radius_title">Радіус заокруглення кутів</string>
@@ -746,12 +746,12 @@
     <string name="morphe_music_musixmatch_token_toast_saved">Musixmatch: токен користувача збережено</string>
     <string name="morphe_music_navigation_bar_glass_preview_home">Головна</string>
     <string name="morphe_music_navigation_bar_glass_size_button_spacing">Відступ між кнопками</string>
-    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Показано кнопок: %1$s із %2$s</string>
+    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Показано кнопок: <xliff:g id="arg1">%1$s</xliff:g> із <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_music_navigation_bar_glass_size_height">Висота</string>
     <string name="morphe_music_navigation_bar_glass_size_title">Розмір і стиль скляної панелі навігації</string>
     <string name="morphe_music_navigation_bar_glass_size_width">Максимальна ширина</string>
     <string name="morphe_music_not_in_playlist">Не в плейлисті</string>
-    <string name="morphe_music_playlist_download_progress">Завантаження треку %1$s із %2$s</string>
+    <string name="morphe_music_playlist_download_progress">Завантаження треку <xliff:g id="arg1">%1$s</xliff:g> із <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_music_playlist_download_started">Завантаження плейлиста розпочато</string>
     <string name="morphe_music_scrobbling_log_out">Вийти</string>
     <string name="morphe_music_spotify_token_dialog_instruction">"Вставте cookie sp_dc зі Spotify
@@ -882,7 +882,7 @@
 Деякі функції можуть працювати не належним чином у старому інтерфейсі плеєра"</string>
     <string name="restore_old_style_library_shelf">Відновити старий стиль вкладки \"Бібліотека\"</string>
     <string name="restore_old_style_library_shelf_summary">Відновлює старий стиль вкладки \"Бібліотека\" (Експериментальна опція)</string>
-    <string name="revanced_app_info_dialog_message">&lt;b&gt;Назва&lt;/b&gt;&lt;br&gt;&lt;small&gt;%1$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Версія&lt;/b&gt;&lt;br&gt;&lt;small&gt;%2$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX Патчі&lt;/b&gt;&lt;br&gt;&lt;small&gt;%3$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Пропатчено&lt;/b&gt;&lt;br&gt;&lt;small&gt;%4$s&lt;/small&gt;</string>
+    <string name="revanced_app_info_dialog_message">&lt;b&gt;Назва&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Версія&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg2">%2$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX Патчі&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg3">%3$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Пропатчено&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg4">%4$s</xliff:g>&lt;/small&gt;</string>
     <string name="revanced_app_info_title">Інформація про застосунок</string>
     <string name="revanced_change_start_page_entry_explore">Навігація</string>
     <string name="revanced_change_start_page_entry_library">Бібліотека</string>
@@ -899,8 +899,8 @@
 • Останні YouTube Music клієнти за умовчанням використовують аудіокодек OPUS
 • Це буде корисно лише для користувачів, які користуються дуже старими клієнтами"</string>
     <string name="revanced_external_downloader_dialog_title">Зовнішній завантажувач</string>
-    <string name="revanced_external_downloader_not_installed_dialog_message">"%1$s не встановлено
-Будь ласка, завантажте %2$s з сайту"</string>
+    <string name="revanced_external_downloader_not_installed_dialog_message">"<xliff:g id="arg1">%1$s</xliff:g> не встановлено
+Будь ласка, завантажте <xliff:g id="arg2">%2$s</xliff:g> з сайту"</string>
     <string name="revanced_external_downloader_not_installed_dialog_title">Попередження</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> не встановлено. Будь ласка, встановіть його"</string>
     <string name="revanced_hide_premium_promotion_closed_toast">Спливаючі вікна покупки преміум закрито</string>

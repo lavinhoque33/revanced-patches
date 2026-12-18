@@ -28,7 +28,7 @@
     <string name="rvx_settings_screen_gestures">Жести</string>
     <string name="rvx_settings_screen_downloads">Завантаження</string>
     <string name="rvx_settings_screen_captions">Субтитри</string>
-    <string name="rvx_settings_about">Про Повернення дизлайків</string>
+    <string name="rvx_settings_about">Про застосунок</string>
     <string name="rvx_settings_search">Налаштування пошуку</string>
     <string name="rvx_settings_search_named">Пошук %s</string>
     <string name="about_copied">Скопійовано</string>
@@ -337,7 +337,7 @@
     <string name="revanced_restart">Перезапустити</string>
     <string name="revanced_restart_dialog_message">Перезапустіть додаток, щоб застосувати ці зміни</string>
     <string name="revanced_restart_title">Потрібно перезапустити</string>
-    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_message">1. Перейдіть до &lt;a href=%1$s&gt;Створення нового проєкту&lt;/a&gt;.&lt;br&gt;2. Натисніть кнопку &lt;b&gt;CREATE&lt;/b&gt;.&lt;br&gt;3. Перейдіть до &lt;a href=%2$s&gt;YouTube Data API v3&lt;/a&gt;.&lt;br&gt;4. Натисніть кнопку &lt;b&gt;ENABLE&lt;/b&gt;.&lt;br&gt;5. Натисніть кнопку &lt;b&gt;CREATE CREDENTIALS&lt;/b&gt;.&lt;br&gt;6. Виберіть опцію &lt;b&gt;Public data&lt;/b&gt;.&lt;br&gt;7. Натисніть кнопку &lt;b&gt;NEXT&lt;/b&gt;.&lt;br&gt;8. Скопіюйте ключ API.&lt;br&gt;&lt;br&gt;※ Ключ API не можна поширювати, тому він не включений у Імпорт / Експорт налаштувань</string>
+    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_message">1. Перейдіть до &lt;a href=<xliff:g id="arg1">%1$s</xliff:g>&gt;Створення нового проєкту&lt;/a&gt;.&lt;br&gt;2. Натисніть кнопку &lt;b&gt;CREATE&lt;/b&gt;.&lt;br&gt;3. Перейдіть до &lt;a href=<xliff:g id="arg2">%2$s</xliff:g>&gt;YouTube Data API v3&lt;/a&gt;.&lt;br&gt;4. Натисніть кнопку &lt;b&gt;ENABLE&lt;/b&gt;.&lt;br&gt;5. Натисніть кнопку &lt;b&gt;CREATE CREDENTIALS&lt;/b&gt;.&lt;br&gt;6. Виберіть опцію &lt;b&gt;Public data&lt;/b&gt;.&lt;br&gt;7. Натисніть кнопку &lt;b&gt;NEXT&lt;/b&gt;.&lt;br&gt;8. Скопіюйте ключ API.&lt;br&gt;&lt;br&gt;※ Ключ API не можна поширювати, тому він не включений у Імпорт / Експорт налаштувань</string>
     <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_title">Створення ключа розробника YouTube Data API v3</string>
     <string name="revanced_settings_import_copy">Копіювати</string>
     <string name="revanced_settings_reset">Скинути</string>

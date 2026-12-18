@@ -603,7 +603,7 @@
     <string name="morphe_music_lyrics_ai_config_prompt_label">Промпт</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Усилия на рассуждение</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Подсказка Ruby (Кана)</string>
-    <string name="morphe_music_lyrics_ai_config_status_connected">%1$s: Подключено! (%2$s)</string>
+    <string name="morphe_music_lyrics_ai_config_status_connected"><xliff:g id="arg1">%1$s</xliff:g>: Подключено! (<xliff:g id="arg2">%2$s</xliff:g>)</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">Настройки неполны или отклонены провайдером</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">Базовый URL должен начинаться с http:// или https://</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">Проверка подключения…</string>
@@ -615,20 +615,20 @@
     <string name="morphe_music_lyrics_ai_section_detecting">Определение</string>
     <string name="morphe_music_lyrics_ai_section_failed">ИИ не удалось определить разделы для этого трека</string>
     <string name="morphe_music_lyrics_ai_section_no_text">Нет текста песни для определения разделов</string>
-    <string name="morphe_music_lyrics_clear_cache_done">Очищено %1$s МБ</string>
-    <string name="morphe_music_lyrics_clear_cache_summary">Удалить %1$s МБ текстов песен, сохранённых на этом устройстве</string>
+    <string name="morphe_music_lyrics_clear_cache_done">Очищено <xliff:g id="arg1">%1$s</xliff:g> МБ</string>
+    <string name="morphe_music_lyrics_clear_cache_summary">Удалить <xliff:g id="arg1">%1$s</xliff:g> МБ текстов песен, сохранённых на этом устройстве</string>
     <string name="morphe_music_lyrics_clear_cache_title">Очистить сохраненные тексты песен</string>
     <string name="morphe_music_lyrics_contribute_credit">Длительное нажатие на кнопку копирования сохранит этот LRC; если вы сможете точно настроить тайминги и поделиться ими с другими пользователями, мы будем благодарны</string>
     <string name="morphe_music_lyrics_copied">Скопировано в буфер обмена</string>
     <string name="morphe_music_lyrics_current">Текущая</string>
     <string name="morphe_music_lyrics_device_unavailable">Тексты песен недоступны для этого файла устройства</string>
     <string name="morphe_music_lyrics_dual_only">Двойной режим</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_building">Чтение %1$s: %2$d%%</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_building">Чтение <xliff:g id="arg1">%1$s</xliff:g>: <xliff:g id="arg2">%2$d</xliff:g>%%</string>
     <string name="morphe_music_lyrics_local_romanization_dict_chinese">Китайские слова (pinyin-pro, ~17 МБ)</string>
     <string name="morphe_music_lyrics_local_romanization_dict_cldr">Транслитерация: греческий, славянская кириллица (включая русский, украинский, болгарский, сербский, белорусский, македонский), грузинский, армянский, иврит, арабский, амхарский и сирийский (CLDR, ~0,5 МБ)</string>
     <string name="morphe_music_lyrics_local_romanization_dict_failed">Загрузка не удалась - выключите и включите снова, чтобы повторить попытку</string>
     <string name="morphe_music_lyrics_local_romanization_dict_japanese">Японский (SudachiDict, ~75 МБ)</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_ready">Чтения готовы (записей: %1$d)</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_ready">Чтения готовы (записей: <xliff:g id="arg1">%1$d</xliff:g>)</string>
     <string name="morphe_music_lyrics_local_romanization_dict_unidict">Китайские и кантонийские символы (UniDict, ~8 МБ)</string>
     <string name="morphe_music_lyrics_local_romanization_download_started">Загрузка словарей произношения…</string>
     <string name="morphe_music_lyrics_local_romanization_summary">Читает каждое слово синхронизированного по времени текста (синхронизация слов включена); корейскому языку загрузка не нужна; четырнадцать письменностей используют одну загрузку CLDR; китайские иероглифы читаются через Rime Wordlist, если его таблица слов охватывает этот язык</string>
@@ -652,12 +652,12 @@
     <string name="morphe_music_lyrics_rime_dict_add">Добавить</string>
     <string name="morphe_music_lyrics_rime_dict_add_hint">Файл .dict.yaml или zip-архив с таким файлом, содержащий строки вида 字 ham и 典 din2. Список загружается при выборе пункта и нажатии кнопки «Сохранить», а лицензию вы проверяете самостоятельно</string>
     <string name="morphe_music_lyrics_rime_dict_add_title">Добавить список слов Rime</string>
-    <string name="morphe_music_lyrics_rime_dict_added">Добавлено %1$s — отметьте и нажмите \"Сохранить\", чтобы скачать</string>
+    <string name="morphe_music_lyrics_rime_dict_added">Добавлено <xliff:g id="arg1">%1$s</xliff:g> — отметьте и нажмите \"Сохранить\", чтобы скачать</string>
     <string name="morphe_music_lyrics_rime_dict_bad_code">Код должен состоять из двух или трех букв, например hak</string>
     <string name="morphe_music_lyrics_rime_dict_bad_field">Название и адрес не могут содержать вертикальную черту</string>
     <string name="morphe_music_lyrics_rime_dict_bad_url">Адрес должен начинаться с https://</string>
-    <string name="morphe_music_lyrics_rime_dict_building">Чтение словаря: %1$d%%</string>
-    <string name="morphe_music_lyrics_rime_dict_duplicate">Для %1$s уже есть таблица слов</string>
+    <string name="morphe_music_lyrics_rime_dict_building">Чтение словаря: <xliff:g id="arg1">%1$d</xliff:g>%%</string>
+    <string name="morphe_music_lyrics_rime_dict_duplicate">Для <xliff:g id="arg1">%1$s</xliff:g> уже есть таблица слов</string>
     <string name="morphe_music_lyrics_rime_dict_empty">"Словарю Rime также необходим UniDict: в провайдере офлайн-словаря отметьте \"Китайские и кантонские иероглифы (UniDict)\" и дождитесь окончания загрузки. Без него список с иероглифами не будет давать транскрипцию
 
 Отметьте списки, которые должен считывать Rime Wordlist, затем нажмите Сохранить для их загрузки. Список удаляется при снятии отметки
@@ -677,8 +677,8 @@
     <string name="morphe_music_lyrics_rime_dict_incomplete">Заполните код, название и адрес</string>
     <string name="morphe_music_lyrics_rime_dict_no_table">Для выбранного выше языка не отмечен ни один список слов Rime. Нажмите на это имя, чтобы отметить нужный список, или выберите язык, для которого есть список</string>
     <string name="morphe_music_lyrics_rime_dict_ready">Списки слов готовы</string>
-    <string name="morphe_music_lyrics_rime_dict_ready_toast">Словари готовы (записей: %1$d)</string>
-    <string name="morphe_music_lyrics_rime_dict_reserved">%1$s обрабатывается встроенным романизатором и не поддерживает внешний словарь</string>
+    <string name="morphe_music_lyrics_rime_dict_ready_toast">Словари готовы (записей: <xliff:g id="arg1">%1$d</xliff:g>)</string>
+    <string name="morphe_music_lyrics_rime_dict_reserved"><xliff:g id="arg1">%1$s</xliff:g> обрабатывается встроенным романизатором и не поддерживает внешний словарь</string>
     <string name="morphe_music_lyrics_rime_dict_reserved_row">Не используется: этот язык уже имеет свое собственное произношение, поэтому снимите с него отметку, чтобы удалить</string>
     <string name="morphe_music_lyrics_rime_dict_title">Список слов Rime</string>
     <string name="morphe_music_lyrics_romanization_provider_icu">Транслитератор ICU</string>
@@ -730,7 +730,7 @@
     <string name="morphe_music_lyrics_translation_language_title">Язык перевода</string>
     <string name="morphe_music_lyrics_translation_target_language">"Язык перевода:\n<xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_music_lyrics_use_ai_section_title">Обнаруживать секции с помощью ИИ</string>
-    <string name="morphe_music_lyrics_with_ruby_provider">%1$s (с %2$s)</string>
+    <string name="morphe_music_lyrics_with_ruby_provider"><xliff:g id="arg1">%1$s</xliff:g> (с <xliff:g id="arg2">%2$s</xliff:g>)</string>
     <string name="morphe_music_lyrics_written_by">"Автор: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_music_miniplayer_glass_artwork_padding_title">Отступы обложки</string>
     <string name="morphe_music_miniplayer_glass_bottom_spacing_title">"Нижний отступ"</string>
@@ -747,14 +747,14 @@
     <string name="morphe_music_musixmatch_token_toast_saved">Musixmatch: токен пользователя сохранён</string>
     <string name="morphe_music_navigation_bar_glass_preview_home">Главная</string>
     <string name="morphe_music_navigation_bar_glass_size_button_spacing">Отступ между кнопками</string>
-    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Показанные кнопки: %1$s из %2$s</string>
+    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Показанные кнопки: <xliff:g id="arg1">%1$s</xliff:g> из <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_music_navigation_bar_glass_size_height">Высота</string>
     <string name="morphe_music_navigation_bar_glass_size_title">Размер и стиль стеклянной панели навигации</string>
     <string name="morphe_music_navigation_bar_glass_size_width">Максимальная ширина</string>
     <string name="morphe_music_not_in_playlist">Не в плейлисте</string>
     <string name="morphe_music_playlist_download_complete">"Плейлист сохранён: <xliff:g id="arg1">%1$s</xliff:g> треков"</string>
     <string name="morphe_music_playlist_download_failed">"Не удалось скачать плейлист. Завершённые песни остаются в файлах устройства; нажмите Скачать, чтобы повторить"</string>
-    <string name="morphe_music_playlist_download_progress">Скачано треков %1$s из %2$s</string>
+    <string name="morphe_music_playlist_download_progress">Скачано треков <xliff:g id="arg1">%1$s</xliff:g> из <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_music_playlist_download_started">Скачивание плейлиста начато</string>
     <string name="morphe_music_scrobbling_log_out">Выйти</string>
     <string name="morphe_music_spotify_token_dialog_instruction">"Вставьте файл cookie sp_dc из Spotify
@@ -889,7 +889,7 @@
 Некоторые вещи могут работать неправильно в старом интерфейсе проигрывателя"</string>
     <string name="restore_old_style_library_shelf">Восстановить старый стиль вкладки \"Библиотека\"</string>
     <string name="restore_old_style_library_shelf_summary">Возвращает вкладку \"Библиотека\" к старому стилю (Экспериментальная опция)</string>
-    <string name="revanced_app_info_dialog_message">&lt;b&gt;Название&lt;/b&gt;&lt;br&gt;&lt;small&gt;%1$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Версия&lt;/b&gt;&lt;br&gt;&lt;small&gt;%2$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX Патчи&lt;/b&gt;&lt;br&gt;&lt;small&gt;%3$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Пропатчено&lt;/b&gt;&lt;br&gt;&lt;small&gt;%4$s&lt;/small&gt;</string>
+    <string name="revanced_app_info_dialog_message">&lt;b&gt;Название&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Версия&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg2">%2$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX Патчи&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg3">%3$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Пропатчено&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg4">%4$s</xliff:g>&lt;/small&gt;</string>
     <string name="revanced_app_info_title">О приложении</string>
     <string name="revanced_change_start_page_entry_explore">Навигатор</string>
     <string name="revanced_change_start_page_entry_library">Библиотека</string>
@@ -906,8 +906,8 @@
 • Последние версии клиентов YouTube Music по умолчанию используют аудиокодек OPUS
 • Это может потребоваться, если клиент или видеопоток изменены"</string>
     <string name="revanced_external_downloader_dialog_title">Внешний загрузчик</string>
-    <string name="revanced_external_downloader_not_installed_dialog_message">"%1$s не установлен
-Пожалуйста, скачайте %2$s с сайта"</string>
+    <string name="revanced_external_downloader_not_installed_dialog_message">"<xliff:g id="arg1">%1$s</xliff:g> не установлен
+Пожалуйста, скачайте <xliff:g id="arg2">%2$s</xliff:g> с сайта"</string>
     <string name="revanced_external_downloader_not_installed_dialog_title">Предупреждение</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> не установлен. Пожалуйста, установите его"</string>
     <string name="revanced_hide_premium_promotion_closed_toast">Всплывающие окна покупки премиума закрыты</string>

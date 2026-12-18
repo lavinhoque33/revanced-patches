@@ -1940,7 +1940,7 @@ Bırakıldığı yüksekliği korur ve savrulma, işaret ettiği kenara taşır.
     <string name="morphe_dearrow_account_titles">"&lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt; başlık gönderdiniz"</string>
     <string name="morphe_dearrow_account_titles_summary">Başlıklarınızı görüntülemek için buraya dokunun</string>
     <string name="morphe_dearrow_account_username_change">Kullanıcı adınızı değiştirmek için buraya dokunun. Kullanıcı adı SponsorBlock ile aynıdır</string>
-    <string name="morphe_dearrow_account_username_change_error">Kullanıcı adı değiştirilemiyor: Durum: %1$s %2$s</string>
+    <string name="morphe_dearrow_account_username_change_error">Kullanıcı adı değiştirilemiyor: Durum: <xliff:g id="arg1">%1$s</xliff:g> <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_dearrow_error">"DeArrow geçici olarak kullanılamıyor (durum kodu: <xliff:g id="arg1">%1$s</xliff:g>)"</string>
     <string name="morphe_dearrow_error_generic">DeArrow geçici olarak kullanılamıyor</string>
     <string name="morphe_dearrow_vote_current_frame_content">"<xliff:g id="arg1">%1$s</xliff:g> zamanındaki kare küçük resim olarak gönderilsin mi?"</string>
@@ -1980,7 +1980,7 @@ Bırakıldığı yüksekliği korur ve savrulma, işaret ettiği kenara taşır.
     <string name="morphe_debug_feature_flags_manager_bisect_no_candidates">"Aranacak özellik bayrağı yok.\n\nİkili aramada yalnızca uygulamanın karşılaştığı ve şu anda zorla açık olmayan bayraklar kullanılabilir"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_present">Davranış mevcut</string>
     <string name="morphe_debug_feature_flags_manager_bisect_start_button">Başlat</string>
-    <string name="morphe_debug_feature_flags_manager_bisect_status">"Adım %1$s\n\n%2$s bayrak kaldı, bunlardan %3$s tanesi bu adım için engellendi.\n\nUygulamayı yeniden başlatın, davranışın mevcut olup olmadığına bakın, sonra aşağıda yanıtlayın"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_status">"Adım <xliff:g id="arg1">%1$s</xliff:g>\n\n<xliff:g id="arg2">%2$s</xliff:g> bayrak kaldı, bunlardan <xliff:g id="arg3">%3$s</xliff:g> tanesi bu adım için engellendi.\n\nUygulamayı yeniden başlatın, davranışın mevcut olup olmadığına bakın, sonra aşağıda yanıtlayın"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_title">İkili arama</string>
     <string name="morphe_debug_feature_flags_manager_export_file_failed">Özellik bayrakları dışa aktarılamadı</string>
     <string name="morphe_debug_feature_flags_manager_export_file_success">Özellik bayrakları başarıyla dışa aktarıldı</string>
@@ -2031,7 +2031,7 @@ Bunu düzeltmek için 'Video akışlarını taklit et' seçeneğini aç ve 'Vars
     <string name="morphe_post_image_download_flyout">Görselleri indir</string>
     <string name="morphe_post_image_download_flyout_single">Görseli indir</string>
     <string name="morphe_post_image_download_not_found">Bu gönderide görsel bulunamadı</string>
-    <string name="morphe_post_image_download_saved">%1$s görsel %2$s konumuna kaydedildi</string>
+    <string name="morphe_post_image_download_saved"><xliff:g id="arg1">%1$s</xliff:g> görsel <xliff:g id="arg2">%2$s</xliff:g> konumuna kaydedildi</string>
     <string name="morphe_post_image_download_saved_single">"Görsel <xliff:g id="arg1">%1$s</xliff:g> konumuna kaydedildi"</string>
     <string name="morphe_post_image_download_started">"<xliff:g id="arg1">%1$s</xliff:g> görsel indiriliyor…"</string>
     <string name="morphe_post_image_download_started_single">Görsel indiriliyor…</string>
@@ -2097,7 +2097,7 @@ API anahtarınız asla paylaşılmamalıdır. Ona erişimi olan herkes OpenRoute
     <string name="morphe_vot_openrouter_not_configured_message">Bu sağlayıcıyı seçmeden önce ayarlarınızda OpenRouter API anahtarınızı girin</string>
     <string name="morphe_vot_openrouter_not_configured_title">OpenRouter yapılandırılmadı</string>
     <string name="morphe_vot_openrouter_open_website">OpenRouter.ai\'ı aç</string>
-    <string name="morphe_vot_provider_failure">%1$s çevirisi başarısız oldu: %2$s</string>
+    <string name="morphe_vot_provider_failure"><xliff:g id="arg1">%1$s</xliff:g> çevirisi başarısız oldu: <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="morphe_vot_same_language">Altyazılar zaten çeviri dilinde, bu nedenle çeviri sağlayıcısına hiçbir şey gönderilmiyor</string>
     <string name="morphe_vot_translation_service_title">Çeviri sağlayıcısı</string>
     <string name="morphe_vot_tts_system">Sistem</string>
@@ -2205,7 +2205,7 @@ Oynatma hızını 1,0x'e sıfırlamak için dokunun ve basılı tutun. Varsayıl
     <string name="overlay_button_speed_dialog_type_custom_no_theme">Özel (Temasız)</string>
     <string name="overlay_button_speed_dialog_type_youtube_legacy">YouTube eski</string>
     <string name="overlay_button_video_quality">Video kalitesi düğmesini göster</string>
-    <string name="revanced_overlay_button_video_quality_current">Video kalitesi: %1$dp</string>
+    <string name="revanced_overlay_button_video_quality_current">Video kalitesi: <xliff:g id="arg1">%1$d</xliff:g>p</string>
     <string name="revanced_overlay_button_video_quality_label">Video kalitesi</string>
     <string name="overlay_button_video_quality_resolution">Kalite düğmesinde tam çözünürlüğü göster</string>
     <string name="overlay_button_video_quality_resolution_summary">FHD gibi bir etiket yerine 1080 gibi bir sayı gösterir.</string>
@@ -2499,7 +2499,7 @@ Sunucu tarafında değişiklikler olursa, kısa bildirim çubuğunun arkaplan re
     <string name="revanced_change_start_page_entry_watch_later">Daha sonra izle</string>
     <string name="revanced_copy_error">Metin kopyalanamadı</string>
     <string name="revanced_custom_filter_toast_invalid_syntax">"Geçersiz özel filtre: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_custom_playback_audio_pitches_invalid">Özel ses perdeleri %1$sx ile %2$sx arasında olmalıdır</string>
+    <string name="revanced_custom_playback_audio_pitches_invalid">Özel ses perdeleri <xliff:g id="arg1">%1$s</xliff:g>x ile <xliff:g id="arg2">%2$s</xliff:g>x arasında olmalıdır</string>
     <string name="revanced_custom_playback_audio_pitches_parse_exception">Geçersiz ses perdeleri</string>
     <string name="revanced_custom_playback_speeds_invalid">"Özel oynatma hızı <xliff:g id="arg1">%1$s</xliff:g>\'den küçük olmalıdır"</string>
     <string name="revanced_custom_playback_speeds_parse_exception">Geçersiz özel oynatma hızları</string>
@@ -2563,7 +2563,7 @@ Sınırlamalar:
     <string name="revanced_hide_youtube_doodles_user_dialog_message">YouTube Doodles\'ın gösterilmesi, özel başlıkların görüntülenmesini engelleyebilir</string>
     <string name="revanced_icon_custom">Özel</string>
     <string name="revanced_language_default">Uygulama dili</string>
-    <string name="revanced_miniplayer_width_dip_invalid_toast">Piksel boyutu %1$s ve %2$s arasında olmalıdır</string>
+    <string name="revanced_miniplayer_width_dip_invalid_toast">Piksel boyutu <xliff:g id="arg1">%1$s</xliff:g> ve <xliff:g id="arg2">%2$s</xliff:g> arasında olmalıdır</string>
     <string name="revanced_navigation_bar_order_drag_handle">Yeniden sıralamak için sürükleyin</string>
     <string name="revanced_navigation_bar_order_instructions">Bir öğeye dokunarak gösterin veya gizleyin; yeniden sıralamak için tutamağını sürükleyin. Oluştur ve Bildirimler aynı yuva paylaşır. Keşfet yalnızca desteklenen YouTube düzenlerinde kullanılabilir</string>
     <string name="revanced_navigation_bar_order_title">Gezinme çubuğu öğeleri</string>
@@ -2614,7 +2614,7 @@ Sınırlamalar:
     <string name="revanced_overlay_button_loop_segment_cleared_toast">Döngü bölümü temizlendi</string>
     <string name="revanced_overlay_button_loop_segment_copy_toast">Döngü segmentinin URL\'si kopyalandı</string>
     <string name="revanced_overlay_button_loop_segment_copy_unavailable_toast">Öncelikle döngünün başlangıç ve bitiş noktalarını seçin</string>
-    <string name="revanced_overlay_button_loop_segment_enabled_toast">Döngü %1$s - %2$s</string>
+    <string name="revanced_overlay_button_loop_segment_enabled_toast">Döngü <xliff:g id="arg1">%1$s</xliff:g> - <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_overlay_button_loop_segment_invalid_time_toast">Mevcut oynatma süresi kullanılamıyor</string>
     <string name="revanced_overlay_button_loop_segment_start_toast">"Döngü başlangıcı seçildi: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_overlay_button_not_allowed_warning">Buton durumunu değiştirmek için buraya dokunup basılı tutun</string>
@@ -2663,28 +2663,28 @@ Lütfen yalnızca hata ayıklama amacıyla kullanın"</string>
     <string name="revanced_queue_manager_video_information">Video bilgisi</string>
     <string name="revanced_queue_manager_video_information_no_description_user_dialog_message">"Kanal
 ══════════════
-%1$s
+<xliff:g id="arg1">%1$s</xliff:g>
 
 Başlık
 ══════════════
-%2$s"</string>
+<xliff:g id="arg2">%2$s</xliff:g>"</string>
     <string name="revanced_queue_manager_video_information_user_dialog_message">"Kanal
 ══════════════
-%1$s
+<xliff:g id="arg1">%1$s</xliff:g>
 
 Başlık
 ══════════════
-%2$s
+<xliff:g id="arg2">%2$s</xliff:g>
 
 Açıklama
 ══════════════
-%3$s"</string>
+<xliff:g id="arg3">%3$s</xliff:g>"</string>
     <string name="revanced_remember_playback_audio_pitch_toast">"Varsayılan ses perdesi <xliff:g id="arg1">%1$s</xliff:g> olarak ayarlandı"</string>
     <string name="revanced_remember_playback_speed_toast">"Varsayılan oynatma hızı <xliff:g id="arg1">%1$s</xliff:g> olarak değiştirildi"</string>
     <string name="revanced_remember_playback_speed_toast_shorts">"Varsayılan Shorts oynatma hızı şuna değiştirildi: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_remember_video_quality_mobile">mobil ağ</string>
-    <string name="revanced_remember_video_quality_toast">Varsayılan %1$s kalitesi, %2$s olarak ayarlandı</string>
-    <string name="revanced_remember_video_quality_toast_shorts">Shorts %1$s kalitesi, %2$s olarak ayarlandı</string>
+    <string name="revanced_remember_video_quality_toast">Varsayılan <xliff:g id="arg1">%1$s</xliff:g> kalitesi, <xliff:g id="arg2">%2$s</xliff:g> olarak ayarlandı</string>
+    <string name="revanced_remember_video_quality_toast_shorts">Shorts <xliff:g id="arg1">%1$s</xliff:g> kalitesi, <xliff:g id="arg2">%2$s</xliff:g> olarak ayarlandı</string>
     <string name="revanced_remember_video_quality_wifi">Wi-Fi</string>
     <string name="revanced_reset_to_default_toast">Varsayılan değerlere sıfırla</string>
     <string name="revanced_restart_first_run">Kurulumu tamamlamak için yeniden başlatın</string>
@@ -2702,7 +2702,7 @@ Açıklama
     <string name="revanced_sb_guidelines_popup_open">Göster</string>
     <string name="revanced_sb_guidelines_popup_title">Yönergeleri takip edin</string>
     <string name="revanced_sb_new_segment_choose_category">Kısım kategorisini seçin</string>
-    <string name="revanced_sb_new_segment_confirm_contents">Kısım\n\n%1$s\nile\n%2$s\narasında\n\n(%3$s)\n\nGöndermeye hazır mısınız?</string>
+    <string name="revanced_sb_new_segment_confirm_contents">Kısım\n\n<xliff:g id="arg1">%1$s</xliff:g>\nile\n<xliff:g id="arg2">%2$s</xliff:g>\narasında\n\n(<xliff:g id="arg3">%3$s</xliff:g>)\n\nGöndermeye hazır mısınız?</string>
     <string name="revanced_sb_new_segment_confirm_title">Süreler doğru mu?</string>
     <string name="revanced_sb_new_segment_disabled_category">Kategori, ayarlarda devre dışı. Göndermek için etkinleştirin</string>
     <string name="revanced_sb_new_segment_edit_by_hand_content">Kısmın başlangıcını mı, bitişini mi düzenlemek istiyorsunuz?</string>
@@ -2790,8 +2790,8 @@ Kullanıcı kimliğiniz bir parola gibidir ve asla paylaşılmamalıdır
     <string name="revanced_sb_stats_connection_failure">İstatistikler geçici olarak kullanılamıyor (API çalışmıyor)</string>
     <string name="revanced_sb_stats_reputation">"İtibarınız &lt;b&gt;<xliff:g id="arg1">%1$.2f</xliff:g>&lt;/b&gt;"</string>
     <string name="revanced_sb_stats_saved">"İnsanları &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt; kısımdan kurtardınız"</string>
-    <string name="revanced_sb_stats_saved_hour_format">%1$s saat %2$s dakika</string>
-    <string name="revanced_sb_stats_saved_minute_format">%1$s dakika %2$s saniye</string>
+    <string name="revanced_sb_stats_saved_hour_format"><xliff:g id="arg1">%1$s</xliff:g> saat <xliff:g id="arg2">%2$s</xliff:g> dakika</string>
+    <string name="revanced_sb_stats_saved_minute_format"><xliff:g id="arg1">%1$s</xliff:g> dakika <xliff:g id="arg2">%2$s</xliff:g> saniye</string>
     <string name="revanced_sb_stats_saved_second_format">"<xliff:g id="arg1">%1$s</xliff:g> saniye"</string>
     <string name="revanced_sb_stats_saved_sum">"Bu, hayatlarının &lt;b&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/b&gt; kadarı.&lt;br&gt;Liderlik tablosunu görmek için dokunun"</string>
     <string name="revanced_sb_stats_saved_sum_zero">Küresel istatistikleri ve en çok katkıda bulunanları görmek için buraya dokunun</string>
@@ -2820,7 +2820,7 @@ Aynısı mevcut"</string>
     <string name="revanced_sb_vote_failed_timeout">Kısım oylanamıyor (API zaman aşımı)</string>
     <string name="revanced_sb_vote_failed_unknown_error">"Kısım oylanamıyor (durum <xliff:g id="arg1">%1$d</xliff:g> <xliff:g id="arg2">%2$s</xliff:g>)"</string>
     <string name="revanced_sb_vote_no_segments">Oylanılacak kısım bulunmuyor</string>
-    <string name="revanced_sb_vote_segment_time_to_from">%1$s - %2$s</string>
+    <string name="revanced_sb_vote_segment_time_to_from"><xliff:g id="arg1">%1$s</xliff:g> - <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_sb_vote_upvote">Olumlu oy</string>
     <string name="revanced_search_in_channel_no_results">Arama sonuçlarında video bulunamadı</string>
     <string name="revanced_search_in_channel_query_hint">Bu kanalda ara</string>
@@ -2925,7 +2925,7 @@ Sorumluluk Reddi: Oturum açmadan gönderilen çerezler geçersiz olabilir veya 
     <string name="revanced_vot_oauth_no_network">Ağ bağlantısı yok</string>
     <string name="revanced_vot_oauth_not_signed_in_summary">Yetkilendirilmedi</string>
     <string name="revanced_vot_oauth_sign_in_button">Yandex ile oturum aç</string>
-    <string name="revanced_vot_oauth_signed_in_expires">%1$s olarak oturum açıldı (süresi %2$d gün içinde doluyor)</string>
+    <string name="revanced_vot_oauth_signed_in_expires"><xliff:g id="arg1">%1$s</xliff:g> olarak oturum açıldı (süresi <xliff:g id="arg2">%2$d</xliff:g> gün içinde doluyor)</string>
     <string name="revanced_vot_oauth_switch_token_button">Başka bir belirteç gir</string>
     <string name="revanced_vot_original_audio_volume_title">Orijinal ses seviyesi</string>
     <string name="revanced_vot_playback_error">Çevrili sesi oynatırken hata oldu</string>
@@ -2952,18 +2952,18 @@ Sorumluluk Reddi: Oturum açmadan gönderilen çerezler geçersiz olabilir veya 
     <string name="revanced_webview_intent_clear_cookies_on_shutdown">Başlangıçta Çerezleri Temizle</string>
     <string name="revanced_webview_intent_clear_cookies_on_startup">Başlangıçta Çerezleri Temizle</string>
     <string name="revanced_webview_intent_use_desktop_user_agent">Masaüstü Kullanıcı Aracını Kullan</string>
-    <string name="revanced_whitelist_add_failed">Kanal \'%1$s\', \'%2$s\' beyaz listesine eklenemedi</string>
-    <string name="revanced_whitelist_added">\'%1$s\' kanalı \'%2$s\' beyaz listesine eklendi</string>
+    <string name="revanced_whitelist_add_failed">Kanal \'<xliff:g id="arg1">%1$s</xliff:g>\', \'<xliff:g id="arg2">%2$s</xliff:g>\' beyaz listesine eklenemedi</string>
+    <string name="revanced_whitelist_added">\'<xliff:g id="arg1">%1$s</xliff:g>\' kanalı \'<xliff:g id="arg2">%2$s</xliff:g>\' beyaz listesine eklendi</string>
     <string name="revanced_whitelist_empty">Beyaz listeye alınmış kanal yok</string>
     <string name="revanced_whitelist_excluded">Beyaz listeye eklenemedi</string>
     <string name="revanced_whitelist_failure_generic">Kanal bilgileri yüklenemedi</string>
     <string name="revanced_whitelist_included">Beyaz listeye eklendi</string>
     <string name="revanced_whitelist_reload_video">Videoyu şimdi yeniden yüklemek ister misiniz?</string>
-    <string name="revanced_whitelist_remove_dialog_message">Kanalı %1$s\', \'%2$s\' beyaz listesinden kaldır?</string>
-    <string name="revanced_whitelist_remove_failed">Kanal \'%1$s\', \'%2$s\' beyaz listesinden kaldırılamadı</string>
-    <string name="revanced_whitelist_removed">\'%1$s\' kanalı \'%2$s\' beyaz listesinden kaldırıldı</string>
+    <string name="revanced_whitelist_remove_dialog_message">Kanalı <xliff:g id="arg1">%1$s</xliff:g>\', \'<xliff:g id="arg2">%2$s</xliff:g>\' beyaz listesinden kaldır?</string>
+    <string name="revanced_whitelist_remove_failed">Kanal \'<xliff:g id="arg1">%1$s</xliff:g>\', \'<xliff:g id="arg2">%2$s</xliff:g>\' beyaz listesinden kaldırılamadı</string>
+    <string name="revanced_whitelist_removed">\'<xliff:g id="arg1">%1$s</xliff:g>\' kanalı \'<xliff:g id="arg2">%2$s</xliff:g>\' beyaz listesinden kaldırıldı</string>
     <string name="revanced_whitelist_settings_title">Kanal beyaz listesi</string>
-    <string name="revanced_yandex_error_download_subs_failed">Altyazı dosyası indirilemedi (Kod: %1$d)</string>
+    <string name="revanced_yandex_error_download_subs_failed">Altyazı dosyası indirilemedi (Kod: <xliff:g id="arg1">%1$d</xliff:g>)</string>
     <string name="revanced_yandex_error_internal_no_chosen_url">Dahili Hata: Seçilen parçanın URL\'si yok</string>
     <string name="revanced_yandex_error_internal_null_subs_response">Dahili hata: Nihai altyazılar alınamadı</string>
     <string name="revanced_yandex_error_network_generic">Ağ hatası</string>

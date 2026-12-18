@@ -594,7 +594,7 @@ Adımlar:
     <string name="morphe_music_lyrics_ai_config_prompt_label">İstem</string>
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Muhakeme çabası</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Ruby İstemi (Kana)</string>
-    <string name="morphe_music_lyrics_ai_config_status_connected">%1$s: Bağlandı! (%2$s)</string>
+    <string name="morphe_music_lyrics_ai_config_status_connected"><xliff:g id="arg1">%1$s</xliff:g>: Bağlandı! (<xliff:g id="arg2">%2$s</xliff:g>)</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">Ayarlar eksik veya sağlayıcı tarafından reddedildi</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">Temel URL http:// veya https:// ile başlamalıdır</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">Bağlantı doğrulanıyor…</string>
@@ -721,7 +721,7 @@ Her liste sizin kelime-okuma tablonuz olan ve aşağıdaki gibi satırları içe
     <string name="morphe_music_lyrics_translation_language_title">Çeviri dili</string>
     <string name="morphe_music_lyrics_translation_target_language">"Çeviri hedef dili:\n<xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_music_lyrics_use_ai_section_title">Bölümleri yapay zeka ile tespit et</string>
-    <string name="morphe_music_lyrics_with_ruby_provider">%1$s (%2$s ile)</string>
+    <string name="morphe_music_lyrics_with_ruby_provider"><xliff:g id="arg1">%1$s</xliff:g> (<xliff:g id="arg2">%2$s</xliff:g> ile)</string>
     <string name="morphe_music_lyrics_written_by">"Yazan: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_music_miniplayer_glass_artwork_padding_title">Kapak resmi boşluğu</string>
     <string name="morphe_music_miniplayer_glass_corner_radius_title">Köşe yarıçapı</string>
@@ -737,12 +737,12 @@ Her liste sizin kelime-okuma tablonuz olan ve aşağıdaki gibi satırları içe
     <string name="morphe_music_musixmatch_token_toast_saved">Musixmatch: kullanıcı belirteci kaydedildi</string>
     <string name="morphe_music_navigation_bar_glass_preview_home">Ana Sayfa</string>
     <string name="morphe_music_navigation_bar_glass_size_button_spacing">Düğme aralığı</string>
-    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Gösterilen düğmeler: %2$s düğmeden %1$s tanesi</string>
+    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Gösterilen düğmeler: <xliff:g id="arg2">%2$s</xliff:g> düğmeden <xliff:g id="arg1">%1$s</xliff:g> tanesi</string>
     <string name="morphe_music_navigation_bar_glass_size_height">Yükseklik</string>
     <string name="morphe_music_navigation_bar_glass_size_title">Cam navigasyon çubuğu boyutu ve stili</string>
     <string name="morphe_music_navigation_bar_glass_size_width">Maksimum genişlik</string>
     <string name="morphe_music_not_in_playlist">Bir oynatma listesinde değil</string>
-    <string name="morphe_music_playlist_download_progress">%2$s parçadan %1$s indiriliyor</string>
+    <string name="morphe_music_playlist_download_progress"><xliff:g id="arg2">%2$s</xliff:g> parçadan <xliff:g id="arg1">%1$s</xliff:g> indiriliyor</string>
     <string name="morphe_music_playlist_download_started">Oynatma listesi indirmesi başladı</string>
     <string name="morphe_music_scrobbling_log_out">Oturumu Kapat</string>
     <string name="morphe_music_spotify_token_dialog_instruction">"Spotify'dan sp_dc çerezini yapıştırın
@@ -870,7 +870,7 @@ Eski oynatıcı düzeninde bazı ayarlar düzgün çalışmayabilir"</string>
     <string name="restore_old_style_library_shelf">Eski stil kütüphane rafını geri getir</string>
     <string name="restore_old_style_library_shelf_summary">Kütüphane rafını eski stile döndürün
 (Deneysel)</string>
-    <string name="revanced_app_info_dialog_message">&lt;b&gt;Uygulama adı&lt;/b&gt;&lt;br&gt;&lt;small&gt;%1$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Uygulama sürümü&lt;/b&gt;&lt;br&gt;&lt;small&gt;%2$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX Yamaları&lt;/b&gt;&lt;br&gt;&lt;small&gt;%3$s&lt;/small&gt;&lt;br&gt;&lt;br&gt; &lt;b&gt;Yama tarihi&lt;/b&gt;&lt;br&gt;&lt;small&gt;%4$s&lt;/small&gt;</string>
+    <string name="revanced_app_info_dialog_message">&lt;b&gt;Uygulama adı&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Uygulama sürümü&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg2">%2$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX Yamaları&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg3">%3$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt; &lt;b&gt;Yama tarihi&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg4">%4$s</xliff:g>&lt;/small&gt;</string>
     <string name="revanced_app_info_title">Uygulama bilgisi</string>
     <string name="revanced_change_start_page_entry_explore">Keşfet</string>
     <string name="revanced_change_start_page_entry_library">Kitaplık</string>
@@ -887,8 +887,8 @@ Bilgi:
 • En son YouTube Music istemcileri varsayılan olarak OPUS ses codec'ini kullanır
 • İstemci veya video akışı sahteyse bu gerekli olabilir"</string>
     <string name="revanced_external_downloader_dialog_title">Harici indirici</string>
-    <string name="revanced_external_downloader_not_installed_dialog_message">"%1$s yüklü değil
-Lütfen web sitesinden %2$s dosyasını indirin"</string>
+    <string name="revanced_external_downloader_not_installed_dialog_message">"<xliff:g id="arg1">%1$s</xliff:g> yüklü değil
+Lütfen web sitesinden <xliff:g id="arg2">%2$s</xliff:g> dosyasını indirin"</string>
     <string name="revanced_external_downloader_not_installed_dialog_title">Uyarı</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> yüklü değil. Lütfen yükleyin"</string>
     <string name="revanced_hide_premium_promotion_closed_toast">Premium tanıtım pencereleri kapatıldı</string>

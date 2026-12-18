@@ -6,6 +6,7 @@
  * Written by lavinhoque33, 2026-11-09.
  * Modified by lavinhoque33, 2026-11-09.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.downloads;
 
@@ -228,6 +229,31 @@ final class VideoCopyLogic {
             for (Format audio : audios) candidates.add(new Candidate(response, video, audio, passedOver, source));
         }
         return candidates;
+    }
+
+    /**
+     * Why a response offers no pair to download: a SABR-only answer (formats without a url, or only a server ABR url)
+     * is named as such, since a copy needs the url of its streams; otherwise what was passed over.
+     */
+    static String emptyReason(PlayerResponse response, VideoDownloadQuality cap, VideoDecoders decoders) {
+        var streaming = response.getStreamingData();
+        boolean serverAbr = !streaming.getServerAbrStreamingUrl().isBlank();
+        int adaptive = streaming.getAdaptiveFormatsCount();
+        int withUrl = 0;
+        for (Format format : streaming.getAdaptiveFormatsList()) {
+            if (!format.getUrl().isBlank()) withUrl++;
+        }
+        if (withUrl == 0) {
+            return "SABR only: " + adaptive + " adaptive formats, none with a direct url"
+                    + (serverAbr ? ", a server ABR url" : "");
+        }
+
+        Map<String, List<Integer>> rejected = new LinkedHashMap<>();
+        boolean video = !videos(response, cap, decoders, rejected).isEmpty();
+        if (video) return "no audio format a copy may hold";
+
+        return "no video-only stream up to " + cap.rung() + "p that this device decodes (rejected: "
+                + describe(rejected) + ")";
     }
 
     private static String describe(Map<String, List<Integer>> rejected) {

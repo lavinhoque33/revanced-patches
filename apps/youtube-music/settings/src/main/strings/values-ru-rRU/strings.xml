@@ -546,9 +546,11 @@
     <string name="morphe_music_deezer_arl_toast_saved">Deezer: arl сохранён</string>
     <string name="morphe_music_discord_rpc_account_log_out">Выйти</string>
     <string name="morphe_music_discord_rpc_account_logged_out_toast">Выход выполнен</string>
+    <string name="morphe_music_discord_rpc_account_login_failed">Не удалось войти в Discord: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_discord_rpc_account_login_unavailable">Не удалось открыть страницу входа Discord. Возможно, Android System WebView отсутствует или отключён</string>
     <string name="morphe_music_discord_rpc_account_revoke_failed">Выход выполнен, но не удалось связаться с Discord для отзыва доступа. Вы можете удалить его в Discord в разделе \"Авторизованные приложения\"</string>
     <string name="morphe_music_discord_rpc_account_summary_discord_app">Трек отображается через приложение Discord на этом устройстве. Нажмите, чтобы войти в свой аккаунт</string>
+    <string name="morphe_music_discord_rpc_account_summary_logged_in">Выполнен вход как <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_discord_rpc_account_summary_logged_out">Вход не выполнен. Нажмите, чтобы войти</string>
     <string name="morphe_music_downloads_already_running">Скачивание уже выполняется</string>
     <string name="morphe_music_downloads_already_saved">"Уже скачано"</string>
@@ -604,6 +606,7 @@
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Усилия на рассуждение</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Подсказка Ruby (Кана)</string>
     <string name="morphe_music_lyrics_ai_config_status_connected"><xliff:g id="arg1">%1$s</xliff:g>: Подключено! (<xliff:g id="arg2">%2$s</xliff:g>)</string>
+    <string name="morphe_music_lyrics_ai_config_status_failed_reason">Ошибка подключения: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">Настройки неполны или отклонены провайдером</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">Базовый URL должен начинаться с http:// или https://</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">Проверка подключения…</string>
@@ -1163,15 +1166,20 @@
     <string name="morphe_music_lastfm_token_dialog_password_hint">Пароль</string>
     <string name="morphe_music_lastfm_token_dialog_username_hint">Имя пользователя</string>
     <string name="morphe_music_lastfm_token_status_empty">Пожалуйста, введите имя пользователя и пароль</string>
+    <string name="morphe_music_lastfm_token_status_failed">Ошибка входа: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_lastfm_token_status_logging_in">Вход…</string>
     <string name="morphe_music_lastfm_token_status_no_session">Не удалось получить сессию из Last.fm</string>
     <string name="morphe_music_lastfm_token_status_success">Вход выполнен успешно!</string>
+    <string name="morphe_music_lastfm_token_summary_logged_in">Вы вошли в систему как <xliff:g id="arg1">%1$s</xliff:g>. Нажмите, чтобы управлять аккаунтом</string>
     <string name="morphe_music_lastfm_token_toast_saved">Учетные данные Last.fm сохранены!</string>
     <string name="morphe_music_listenbrainz_token_dialog_hint">Токен</string>
     <string name="morphe_music_listenbrainz_token_dialog_instruction">Введите токен пользователя ListenBrainz, чтобы включить скробблинг</string>
     <string name="morphe_music_listenbrainz_token_dialog_verify">Подтвердить</string>
     <string name="morphe_music_listenbrainz_token_status_empty">Пожалуйста, введите токен</string>
+    <string name="morphe_music_listenbrainz_token_status_failed">Ошибка подтверждения: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="morphe_music_listenbrainz_token_status_invalid">Недействительный токен: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_listenbrainz_token_status_invalid_unknown">неизвестно</string>
+    <string name="morphe_music_listenbrainz_token_status_valid">Токен действителен! Пользователь: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_listenbrainz_token_status_validating">Проверка…</string>
     <string name="morphe_music_listenbrainz_token_summary_logged_in">Вы вошли в систему. Нажмите, чтобы управлять аккаунтом</string>
     <string name="morphe_music_listenbrainz_token_toast_cleared">Токен очищен</string>
@@ -1206,6 +1214,7 @@
     <string name="morphe_music_jam_cancelled">Присоединение отменено</string>
     <string name="morphe_music_jam_choose_playback">Выберите, где воспроизвести</string>
     <string name="morphe_music_jam_code_clip">Код Jam</string>
+    <string name="morphe_music_jam_code_expires">Введите этот код на ближайшем устройстве. Если поддерживается, Wi-Fi Aware работает и в разных локальных сетях. Срок действия кода, мин: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_jam_companion_package_title">Пакет Jam Layer</string>
     <string name="morphe_music_jam_connected_aware">Подключено через Wi-Fi Aware</string>
     <string name="morphe_music_jam_connected_bluetooth">Подключено через Bluetooth</string>
@@ -1239,8 +1248,10 @@
     <string name="morphe_music_jam_listening_together">Слушаем вместе</string>
     <string name="morphe_music_jam_loading_song_options">Загрузка действий с песней…</string>
     <string name="morphe_music_jam_manage">Управление</string>
+    <string name="morphe_music_jam_many_connected">Подключено участников: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_jam_move_host_here">Переместить хост сюда</string>
     <string name="morphe_music_jam_no_browser">Нет браузера для скачивания Jam Layer</string>
+    <string name="morphe_music_jam_one_connected">Подключён <xliff:g id="arg1">%1$s</xliff:g> участник</string>
     <string name="morphe_music_jam_open">Открыть</string>
     <string name="morphe_music_jam_open_song_first">Сначала откройте песню в YouTube Music</string>
     <string name="morphe_music_jam_package_message">Используйте установленный пакет приложения-компаньона. Для сопряжения требуются ваше согласие и локальный токен возможностей</string>
@@ -1255,6 +1266,7 @@
     <string name="morphe_music_jam_reconnecting_toast">Jam переподключается; повторите попытку чуть позже</string>
     <string name="morphe_music_jam_scan_qr">Сканировать QR-код</string>
     <string name="morphe_music_jam_seek_not_ready">Песня не стала доступна для перемотки</string>
+    <string name="morphe_music_jam_seek_to">Перейти к <xliff:g id="arg1">%1$s</xliff:g>?</string>
     <string name="morphe_music_jam_setup_layer">Настроить Jam Layer</string>
     <string name="morphe_music_jam_share_prompt">Общая очередь. Пусть каждый добавляет треки</string>
     <string name="morphe_music_jam_show_qr">Показать QR-код</string>

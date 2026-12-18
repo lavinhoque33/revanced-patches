@@ -9,12 +9,14 @@
     <string name="revanced_patches_update_stable">安定版</string>
     <string name="revanced_patches_update_development">開発版</string>
     <string name="revanced_patches_update_title">パッチの更新が利用可能です</string>
+    <string name="revanced_patches_update_message">インストール済みのパッチ: %1$s\n新しいパッチ: %2$s\n\nReseam 互換のマネージャーでパッチを更新し、アプリに再度パッチを適用してください。この通知から APK のダウンロードやインストールは行われません。</string>
     <string name="revanced_patches_update_manager">Manager を開く</string>
     <string name="revanced_patches_update_later">後で</string>
     <string name="revanced_patches_update_skip">このバージョンをスキップ</string>
     <string name="revanced_patches_update_checking">パッチの更新を確認中…</string>
     <string name="revanced_patches_update_current">このリリースチャンネルの最新バージョンのパッチを使用しています。</string>
     <string name="revanced_patches_update_error">パッチの更新を確認できませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="revanced_patches_update_no_manager">パッチを更新するには、Reseam 互換のマネージャーを開いてください。</string>
     <string name="rvx_settings_section_playback">再生</string>
     <string name="rvx_settings_section_miscellaneous">その他</string>
     <string name="rvx_settings_screen_appearance">外観</string>
@@ -23,6 +25,7 @@
     <string name="rvx_settings_about">クロスフェードについて</string>
     <string name="rvx_settings_search">検索の設定</string>
     <string name="rvx_settings_search_named">%s を検索</string>
+    <string name="settings_legacy_import_done">Morphe のバックアップを保存しました。現在の設定は変更されていません。</string>
     <string name="about_copied">コピーしました。</string>
     <string name="about_copy_debug">デバッグ情報をコピー</string>
     <string name="about_debug_format">RVX パッチ: %1$s\nアプリ: %2$s %3$s\nパッチ適用日時: %4$s\nAndroid: %5$s (SDK %6$d)\nデバイス: %7$s %8$s</string>
@@ -409,6 +412,7 @@ YouTube Premium を利用している場合、この設定は必要ない場合�
     <string name="proxy_port">プロキシのポート番号</string>
     <string name="proxy_port_summary">プロキシ サーバーのポート番号を指定します。</string>
     <string name="morphe_custom_branding_splash_icon_entry_same">アプリアイコンと同じ</string>
+    <string name="morphe_custom_branding_splash_icon_entry_stock">標準 (アプリのスプラッシュ画面)</string>
     <string name="morphe_custom_branding_splash_icon_title">スプラッシュ画面のアイコン</string>
     <string name="custom_branding_splash_icon">スプラッシュ画面のアイコン</string>
     <string name="settings_search_tips_title">検索のヒント</string>

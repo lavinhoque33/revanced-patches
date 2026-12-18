@@ -1195,6 +1195,11 @@ DeArrow.ajay.app を開くには、ここをタップしてください。"</str
     <string name="local_queue_sheet">キュー</string>
     <string name="morphe_local_queue_title">Premium 形式のキュー</string>
     <string name="local_queue">Premium 形式のキュー</string>
+    <string name="local_queue_summary">"RVX のキューを、デバイスに保存され、動画が順番に自動再生され、ドラッグで並べ替えられるキューに置き換えます。
+
+キューのロック解除よりも優先されます。
+
+情報: キュー内の次の動画は、YouTube が画面に表示されているときにのみ再生を開始します。"</string>
     <string name="morphe_local_queue_unavailable">この動画をキューに追加できませんでした。</string>
     <string name="morphe_queue_add_flyout_menu_summary">フライアウト メニューに項目を追加します。キューに追加する項目が表示されない場合は、この設定を有効にしてください。</string>
     <string name="morphe_queue_add_flyout_menu_title">フィードのフライアウト メニューにキューへの追加項目を表示</string>
@@ -2317,12 +2322,20 @@ AI についてのみ議論するチャンネルや、動画の一部に AI を�
     <string name="morphe_debug_feature_flags_manager_bisect_exhausted_multiple">"原因となる機能フラグを 1 つに絞り込めませんでした。
 
 探索の途中で対象の動作が見られなくなったため、複数のフラグが関係しているか、回答のいずれかが間違っていた可能性があります。"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_found">"機能フラグ <xliff:g id="arg1">%1$s</xliff:g> が対象の動作の原因です。
+
+このフラグをブロックしました。"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_in_progress">機能フラグを探索中…</string>
     <string name="morphe_debug_feature_flags_manager_bisect_no_candidates">"探索対象の機能フラグがありません。
 
 二分探索の対象になるのは、アプリが参照したことがあり、現在強制的に有効化されていないフラグのみです。"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_present">対象の動作あり</string>
     <string name="morphe_debug_feature_flags_manager_bisect_start_button">開始</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_start_message">"アプリの特定の動作の原因となる機能フラグを特定します。
+
+<xliff:g id="arg1">%1$s</xliff:g> 個のフラグのうち半数をブロックします。アプリを再起動するたびに、対象の動作が引き続き発生するかどうかを回答してください。
+
+開始前に対象の動作を一度再現してください。再現しないと、アプリがまだ参照していないフラグが探索対象に含まれません。"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_status">"ステップ <xliff:g id="arg1">%1$s</xliff:g>
 
 残りのフラグ: <xliff:g id="arg2">%2$s</xliff:g> 個 (このステップで <xliff:g id="arg3">%3$s</xliff:g> 個をブロック)
@@ -2331,10 +2344,15 @@ AI についてのみ議論するチャンネルや、動画の一部に AI を�
     <string name="morphe_debug_feature_flags_manager_bisect_title">二分探索</string>
     <string name="morphe_debug_feature_flags_manager_export_file_failed">機能フラグをエクスポートできませんでした。</string>
     <string name="morphe_debug_feature_flags_manager_export_file_success">機能フラグをエクスポートしました。</string>
+    <string name="morphe_debug_feature_flags_manager_filter_active">アクティブ (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_blocked">ブロック済み (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_forced">強制有効 (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_inactive">非アクティブ (<xliff:g id="arg1">%1$s</xliff:g>)</string>
     <string name="morphe_debug_feature_flags_manager_import_export_title">エクスポートとインポート</string>
     <string name="morphe_debug_feature_flags_manager_import_failed">機能フラグが見つかりませんでした。</string>
     <string name="morphe_debug_feature_flags_manager_import_file_failed">ファイルを読み込めませんでした。</string>
     <string name="morphe_debug_feature_flags_manager_import_file_success">機能フラグを読み込みました。適用するには [保存] ボタンをタップしてください。</string>
+    <string name="morphe_debug_feature_flags_manager_import_success"><xliff:g id="arg1">%1$s</xliff:g> 個の機能フラグをインポートしました。</string>
     <string name="morphe_debug_feature_flags_manager_search_hint">機能フラグを検索…</string>
     <string name="morphe_debug_feature_flags_manager_startup_reset">        アプリを起動できなかったため、機能フラグの上書き設定をリセットしました。実行中の二分探索もキャンセルしました。    </string>
     <string name="morphe_debug_feature_flags_manager_toast_copied">機能フラグをクリップボードにコピーしました。</string>
@@ -2733,7 +2751,7 @@ API キーを取得するには、ここをタップしてください。"</stri
 注意:
 ・ショート動画のプレーヤーで再生速度を変更する唯一の方法は、[カスタムアクション] の [再生速度ダイアログ] を使用することです。
 ・「Shorts components」パッチを含めていない場合、この機能は利用できません。"</string>
-    <string name="remember_playback_speed_shorts_last_selected_toast">トーストを表示 (通常の動画)</string>
+    <string name="remember_playback_speed_shorts_last_selected_toast">ショート動画の再生速度変更時にトーストを表示</string>
     <string name="remember_playback_speed_shorts_last_selected_toast_summary">ショート動画でデフォルトの再生速度を変更したときにトーストを表示します。</string>
     <string name="remember_playback_speed_shorts_last_selected_toast_summary_off">ショート動画でデフォルトの再生速度を変更したときにトーストを表示します。</string>
     <string name="remember_playback_speed_shorts_last_selected_toast_summary_on">ショート動画でデフォルトの再生速度を変更したときにトーストを表示します。</string>
@@ -2741,7 +2759,7 @@ API キーを取得するには、ここをタップしてください。"</stri
     <string name="remember_video_quality_last_selected_summary">現在の設定: 画質の変更はすべての動画に適用されます。</string>
     <string name="remember_video_quality_last_selected_summary_off">現在の設定: 画質の変更は現在視聴している動画にのみ適用されます。</string>
     <string name="remember_video_quality_last_selected_summary_on">現在の設定: 画質の変更はすべての動画に適用されます。</string>
-    <string name="remember_video_quality_last_selected_toast">トーストを表示 (通常の動画)</string>
+    <string name="remember_video_quality_last_selected_toast">動画の画質変更時にトーストを表示</string>
     <string name="remember_video_quality_last_selected_toast_summary">デフォルトの画質を変更したときにトーストが表示されるようにします。</string>
     <string name="remember_video_quality_last_selected_toast_summary_off">デフォルトの画質を変更したときにトーストが表示されるようにします。</string>
     <string name="remember_video_quality_last_selected_toast_summary_on">デフォルトの画質を変更したときにトーストが表示されるようにします。</string>
@@ -2749,7 +2767,7 @@ API キーを取得するには、ここをタップしてください。"</stri
     <string name="remember_video_quality_shorts_last_selected_summary">現在の設定: 画質の変更はすべてのショート動画に適用されます。</string>
     <string name="remember_video_quality_shorts_last_selected_summary_off">現在の設定: 画質の変更は現在のショート動画にのみ適用されます。</string>
     <string name="remember_video_quality_shorts_last_selected_summary_on">現在の設定: 画質の変更はすべてのショート動画に適用されます。</string>
-    <string name="remember_video_quality_shorts_last_selected_toast">トーストを表示 (通常の動画)</string>
+    <string name="remember_video_quality_shorts_last_selected_toast">ショート動画の画質変更時にトーストを表示</string>
     <string name="remember_video_quality_shorts_last_selected_toast_summary">ショート動画のデフォルトの画質を変更したときにトーストを表示します。</string>
     <string name="remember_video_quality_shorts_last_selected_toast_summary_off">ショート動画のデフォルトの画質を変更したときにトーストを表示します。</string>
     <string name="remember_video_quality_shorts_last_selected_toast_summary_on">ショート動画のデフォルトの画質を変更したときにトーストを表示します。</string>
@@ -3596,10 +3614,13 @@ JavaScript クライアントの中では、「TV Simply」が推奨されます
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary">タイムスタンプの URL をコピーするメニューを表示します。</string>
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary_off">タイムスタンプの URL をコピーするメニューを表示します。</string>
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary_on">タイムスタンプの URL をコピーするメニューを表示します。</string>
-    <string name="shorts_custom_actions_external_downloader">外部ダウンローダーのメニューを表示</string>
-    <string name="shorts_custom_actions_external_downloader_summary">外部ダウンローダーのメニューを表示します。</string>
-    <string name="shorts_custom_actions_external_downloader_summary_off">"外部ダウンローダーのメニューを表示します。"</string>
-    <string name="shorts_custom_actions_external_downloader_summary_on">"外部ダウンローダーのメニューを表示します。"</string>
+    <string name="shorts_custom_actions_external_downloader">[ダウンロード] メニューを表示</string>
+    <string name="shorts_custom_actions_external_downloader_summary">"ショート動画のメニューにダウンロード項目を表示します。
+RVX の [一般] → [ボタンを置換] → [内蔵ダウンローダー] で、内蔵と外部のどちらのダウンローダーを使用するか設定できます。"</string>
+    <string name="shorts_custom_actions_external_downloader_summary_off">"ショート動画のメニューにダウンロード項目を表示します。
+RVX の [一般] → [ボタンを置換] → [内蔵ダウンローダー] で、内蔵と外部のどちらのダウンローダーを使用するか設定できます。"</string>
+    <string name="shorts_custom_actions_external_downloader_summary_on">"ショート動画のメニューにダウンロード項目を表示します。
+RVX の [一般] → [ボタンを置換] → [内蔵ダウンローダー] で、内蔵と外部のどちらのダウンローダーを使用するか設定できます。"</string>
     <string name="shorts_custom_actions_gemini">ショート動画に Gemini を表示</string>
     <string name="shorts_custom_actions_gemini_summary">ショート動画のカスタムアクションメニューに、Gemini の要約アクションを表示します。</string>
     <string name="shorts_custom_actions_gemini_summary_off">ショート動画のカスタムアクションメニューに、Gemini の要約アクションを表示します。</string>

@@ -320,7 +320,7 @@ private fun PatchRuntime.addOverlayResources() {
         .filter { it.isNotEmpty() && !it.startsWith('#') }
         .forEach { row -> resources.addString(row.substringBefore('	'), row.substringAfter('	')) }
     // Languages with translated Ghost mode strings; they go in after the default strings they translate.
-    addTranslations("ghostplay", setOf("ja-rJP"))
+    addTranslations("ghostplay", setOf("ja-rJP", "tr-rTR", "ru-rRU", "uk-rUA"))
     resources.addId("morphe_ghost_play_button")
     resources.addId("morphe_ghost_play_button_placeholder")
     fun id(type: String, name: String) = requireNotNull(resources.id(type, name))

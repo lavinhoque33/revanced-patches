@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 lavinhoque33
+    Licensed under the GNU General Public License v3.0 or later.
+    Modified by lavin33, 2026-12-04
+-->
+<resources>
+    <string name="morphe_ghost_play_channel_added_toast">Канал \"%s\" добавлен в автопризрак</string>
+    <string name="morphe_ghost_play_channel_removed_toast">Канал \"%s\" удалён из автопризрака</string>
+    <string name="morphe_ghost_play_channels_add_button">Добавить</string>
+    <string name="morphe_ghost_play_channels_add_current">Сейчас играет: %s</string>
+    <string name="morphe_ghost_play_channels_added_badge">Добавлен</string>
+    <string name="morphe_ghost_play_channels_delete_button">Удалить</string>
+    <string name="morphe_ghost_play_channels_disable_here">Отключить режим призрака для этого канала</string>
+    <string name="morphe_ghost_play_channels_empty">Каналы не добавлены. Используйте вкладку \"Поиск и добавление\", чтобы найти каналы по названию, @псевдониму или ссылке.</string>
+    <string name="morphe_ghost_play_channels_enable_here">Использовать режим призрака для этого канала</string>
+    <string name="morphe_ghost_play_channels_filter_hint">Фильтр по названию, @псевдониму или теме…</string>
+    <string name="morphe_ghost_play_channels_filter_no_match">Ни один из добавленных каналов не соответствует фильтру</string>
+    <string name="morphe_ghost_play_channels_loading_details">Загрузка последних видео…</string>
+    <string name="morphe_ghost_play_channels_manager_title">Каналы для автопризрака</string>
+    <string name="morphe_ghost_play_channels_no_recent_videos">Последние видео не найдены. Нажмите для повтора</string>
+    <string name="morphe_ghost_play_channels_recent_videos">Последние видео</string>
+    <string name="morphe_ghost_play_channels_search_button">Поиск</string>
+    <string name="morphe_ghost_play_channels_search_count">Найдено каналов: %d — нажмите \"Добавить\", чтобы включить автопризрак</string>
+    <string name="morphe_ghost_play_channels_search_error">Ошибка поиска. Проверьте подключение и повторите попытку.</string>
+    <string name="morphe_ghost_play_channels_search_guide">Введите название канала, @псевдоним или ссылку на канал YouTube и нажмите \"Поиск\"</string>
+    <string name="morphe_ghost_play_channels_search_hint">Название канала, @псевдоним или URL…</string>
+    <string name="morphe_ghost_play_channels_search_no_results">Каналы не найдены</string>
+    <string name="morphe_ghost_play_channels_searching">Поиск каналов YouTube…</string>
+    <string name="morphe_ghost_play_channels_tab_saved">Добавленные (%d)</string>
+    <string name="morphe_ghost_play_channels_tab_search">Поиск и добавление</string>
+    <string name="morphe_ghost_play_close">Закрыть</string>
+    <string name="morphe_ghost_play_dialog_title">Режим призрака</string>
+    <string name="morphe_ghost_play_external_links_entry_normal">Открывать как обычно</string>
+    <string name="morphe_ghost_play_external_links_no_details">Не удалось загрузить сведения о видео</string>
+    <string name="morphe_ghost_play_external_links_open_ghost">Открыть в режиме призрака</string>
+    <string name="morphe_ghost_play_external_links_open_ghost_hint">Не влияет на историю просмотров и рекомендации</string>
+    <string name="morphe_ghost_play_external_links_open_normally_hint">Сохраняется в истории просмотров как обычно</string>
+    <string name="morphe_ghost_play_external_links_remember">Запомнить мой выбор</string>
+    <string name="morphe_ghost_play_external_links_remembered_toast">Сохранено. Изменить это можно в настройках режима призрака</string>
+    <string name="morphe_ghost_play_external_links_unavailable">Не удалось спросить, как открыть эту ссылку. Ссылка не была открыта</string>
+    <string name="morphe_ghost_play_flyout_action">Смотреть в режиме призрака</string>
+    <string name="morphe_ghost_play_history_clear_all">Очистить всё</string>
+    <string name="morphe_ghost_play_history_clear_confirm_message">Вся сохранённая история режима призрака будет навсегда удалена с этого устройства.</string>
+    <string name="morphe_ghost_play_history_clear_confirm_title">Очистить локальную историю призрака?</string>
+    <string name="morphe_ghost_play_history_cleared_toast">Локальная история призрака очищена</string>
+    <string name="morphe_ghost_play_history_empty">Локальная история призрака пока пуста</string>
+    <string name="morphe_ghost_play_history_item_removed_toast">Удалено из локальной истории призрака</string>
+    <string name="morphe_ghost_play_history_no_match">В локальной истории призрака нет подходящих видео</string>
+    <string name="morphe_ghost_play_history_search_hint">Фильтр по названию видео или каналу…</string>
+    <string name="morphe_ghost_play_history_subtitle_size">Видео: %1$d (%2$s) · нажмите для просмотра в режиме призрака, удерживайте для удаления</string>
+    <string name="morphe_ghost_play_history_title">Локальная история призрака</string>
+    <string name="morphe_ghost_play_manage_channels_title">Каналы для автопризрака</string>
+    <string name="morphe_ghost_play_mode_active_title">Режим призрака активен</string>
+    <string name="morphe_ghost_play_open_settings">Все настройки</string>
+    <string name="morphe_ghost_play_quick_channel_count">Настроено каналов: %d</string>
+    <string name="morphe_ghost_play_quick_channel_manage_btn">Список (%d)</string>
+    <string name="morphe_ghost_play_quick_channel_state_off">Режим призрака выключен для этого канала</string>
+    <string name="morphe_ghost_play_quick_channel_state_on">Режим призрака включён для этого канала</string>
+    <string name="morphe_ghost_play_quick_power_hint">Нажмите, чтобы переключить режим призрака</string>
+    <string name="morphe_ghost_play_quick_timer_cancel_keep_on">Сбросить таймер и оставить режим призрака включённым</string>
+    <string name="morphe_ghost_play_quick_timer_change">Изменить время</string>
+    <string name="morphe_ghost_play_quick_timer_running">Таймер активен · осталось %d мин</string>
+    <string name="morphe_ghost_play_quick_timer_running_sub">Режим призрака выключится по окончании таймера</string>
+    <string name="morphe_ghost_play_quick_timer_sub">Нажмите, чтобы выбрать длительность</string>
+    <string name="morphe_ghost_play_quick_timer_title">Режим призрака по таймеру</string>
+    <string name="morphe_ghost_play_session_off_toast">Режим призрака выключен</string>
+    <string name="morphe_ghost_play_session_on_toast">Режим призрака включён</string>
+    <string name="morphe_ghost_play_share_label">Открыть ссылку YouTube</string>
+    <string name="morphe_ghost_play_share_no_link_toast">В переданном тексте не найдено ссылок YouTube</string>
+    <string name="morphe_ghost_play_state_off">Выкл</string>
+    <string name="morphe_ghost_play_state_on">Вкл</string>
+    <string name="morphe_ghost_play_timer_cancelled_keep_on_toast">Таймер сброшен. Режим призрака остаётся включённым</string>
+    <string name="morphe_ghost_play_timer_custom_hint">Своя длительность (1–720 минут)</string>
+    <string name="morphe_ghost_play_timer_custom_set">Установить</string>
+    <string name="morphe_ghost_play_timer_invalid_toast">Введите длительность от 1 до 720 минут</string>
+    <string name="morphe_ghost_play_timer_minutes_chip">%dм</string>
+    <string name="morphe_ghost_play_timer_set_toast">Режим призрака включён на %d мин</string>
+    <string name="morphe_ghost_play_toolbar_timed_badge">%dм</string>
+    <string name="morphe_ghost_play_video_active_toast">Режим призрака включён для этого видео</string>
+    <string name="morphe_ghost_play_video_off_toast">Режим призрака выключен для этого видео</string>
+    <string name="morphe_ghost_play_view_history_summary_count">Сохранено видео на устройстве: %1$d (%2$s) — нажмите для просмотра</string>
+    <string name="morphe_ghost_play_view_history_summary_empty">Записанных видео пока нет</string>
+</resources>

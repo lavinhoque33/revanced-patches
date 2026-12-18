@@ -341,9 +341,9 @@ Ayarlar → Otomatik Oynatma / Oynatma → Sonraki videoyu otomatik oynat"</stri
     <string name="disable_landscape_mode_summary_off">Videoyu tam ekrana alırken otomatik olarak yatay moda geçme etkin</string>
     <string name="disable_landscape_mode_summary_on">Videoyu tam ekrana alırken otomatik olarak yatay moda geçme devre dışı</string>
     <string name="disable_layout_updates">Düzen güncellemelerini devre dışı bırak</string>
-    <string name="disable_layout_updates_summary">Arayüz sunucu tarafından güncellenmeyecek</string>
-    <string name="disable_layout_updates_summary_off">"Arayüz sunucu tarafından güncellenecek"</string>
-    <string name="disable_layout_updates_summary_on">"Arayüz sunucu tarafından güncellenmeyecek"</string>
+    <string name="disable_layout_updates_summary">YouTube\'un sıcak/soğuk yapılandırma başlıkları engellendi</string>
+    <string name="disable_layout_updates_summary_off">YouTube sıcak/soğuk yapılandırma güncellemelerini alabilir</string>
+    <string name="disable_layout_updates_summary_on">YouTube\'un sıcak/soğuk yapılandırma başlıkları engellendi</string>
     <string name="disable_like_dislike_glow">Beğen ve Beğenme düğmesinin parlamasını devre dışı bırak</string>
     <string name="disable_like_dislike_glow_summary">Beğen Ve beğenme butonları bahsedildiğinde parıldamayacak</string>
     <string name="disable_like_dislike_glow_summary_off">Beğen Ve beğenme butonları bahsedildiğinde parıldayacak</string>
@@ -798,6 +798,7 @@ Liste GitHub'dan indirilir ve videolar cihazınızda filtrelenir"</string>
     <string name="hide_comments_carousel_filter_strings">Yorumlar döngüsü filtresi</string>
     <string name="hide_comments_carousel_filter_strings_summary">Filtrelemek istediğiniz yorum döngüsü adlarını yeni satırlarla ayırarak girin</string>
     <string name="hide_comments_carousel_filter_type">Yorumlar karuseli süzme türü</string>
+    <string name="hide_comments_carousel_filter_type_summary_off">Eşleşiyorsa süz.&lt;br&gt;&lt;br&gt;Gizlemek için tam karusel başlığını girin. Eşleştirme büyük/küçük harfe duyarlıdır</string>
     <string name="hide_comments_carousel_filter_type_summary_on">İçeriyorsa süz.&lt;br&gt;&lt;br&gt;İçeriği geçen her karuseli gizlemek için &lt;b&gt;community&lt;/b&gt; girin. Eşleştirme büyük/küçük harfe duyarlıdır. Joker karakterler gerekmez</string>
     <string name="hide_comments_create_a_short_button">\'Short oluştur\' düğmesini gizle</string>
     <string name="hide_comments_create_a_short_button_summary">Short oluştur düğmesi gizli</string>
@@ -1977,18 +1978,25 @@ Bırakıldığı yüksekliği korur ve savrulma, işaret ettiği kenara taşır.
     <string name="morphe_debug_feature_flags_manager_bisect_canceled">İkili arama iptal edildi</string>
     <string name="morphe_debug_feature_flags_manager_bisect_exhausted">"Bir özellik bayrağı bulunamadı.\n\nUygulama davranışı bir özellik bayrağıyla denetleniyor gibi görünmüyor"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_exhausted_multiple">"Tek bir özellik bayrağı bulunamadı.\n\nDavranış aramanın daha önceki aşamasında kayboldu; birden fazla bayrak devrede olabilir ya da cevaplardan biri yanlıştı"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_found">"<xliff:g id="arg1">%1$s</xliff:g> özellik bayrağı davranışa neden oluyor.\n\nŞimdi engellendi"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_in_progress">Özellik bayrağı araması sürüyor</string>
     <string name="morphe_debug_feature_flags_manager_bisect_no_candidates">"Aranacak özellik bayrağı yok.\n\nİkili aramada yalnızca uygulamanın karşılaştığı ve şu anda zorla açık olmayan bayraklar kullanılabilir"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_present">Davranış mevcut</string>
     <string name="morphe_debug_feature_flags_manager_bisect_start_button">Başlat</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_start_message">"Hangi özellik bayrağının uygulama davranışına neden olduğunu bulur.\n\n<xliff:g id="arg1">%1$s</xliff:g> bayrağın yarısı engellenir ve her yeniden başlatmadan sonra davranışın hâlâ mevcut olup olmadığını söylersiniz.\n\nBaşlamadan önce davranışı bir kez yeniden üretin; aksi hâlde uygulamanın henüz istemediği bayraklar aramada yer almaz"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_status">"Adım <xliff:g id="arg1">%1$s</xliff:g>\n\n<xliff:g id="arg2">%2$s</xliff:g> bayrak kaldı, bunlardan <xliff:g id="arg3">%3$s</xliff:g> tanesi bu adım için engellendi.\n\nUygulamayı yeniden başlatın, davranışın mevcut olup olmadığına bakın, sonra aşağıda yanıtlayın"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_title">İkili arama</string>
     <string name="morphe_debug_feature_flags_manager_export_file_failed">Özellik bayrakları dışa aktarılamadı</string>
     <string name="morphe_debug_feature_flags_manager_export_file_success">Özellik bayrakları başarıyla dışa aktarıldı</string>
+    <string name="morphe_debug_feature_flags_manager_filter_active">Etkin (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_blocked">Engelli (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_forced">Zorlanmış (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_inactive">Etkin değil (<xliff:g id="arg1">%1$s</xliff:g>)</string>
     <string name="morphe_debug_feature_flags_manager_import_export_title">Dışa ve içe aktar</string>
     <string name="morphe_debug_feature_flags_manager_import_failed">Özellik bayrağı bulunamadı</string>
     <string name="morphe_debug_feature_flags_manager_import_file_failed">Dosya okunamadı</string>
     <string name="morphe_debug_feature_flags_manager_import_file_success">Özellik bayrakları yüklendi; uygulamak için Kaydet\'e dokunun</string>
+    <string name="morphe_debug_feature_flags_manager_import_success"><xliff:g id="arg1">%1$s</xliff:g> özellik bayrağı içe aktarıldı</string>
     <string name="morphe_debug_feature_flags_manager_search_hint">Özellik bayrağı ara…</string>
     <string name="morphe_debug_feature_flags_manager_startup_reset">\n        Uygulama başlatılamadığı için özellik bayrağı geçersiz kılmaları sıfırlandı. Tüm ikili aramalar iptal edildi\n    </string>
     <string name="morphe_debug_feature_flags_manager_toast_copied">Özellik bayrakları panoya kopyalandı</string>
@@ -2075,6 +2083,7 @@ AV1 ile video oynatma takılabilir veya kare atlayabilir"</string>
     <string name="morphe_vot_cost_free">Ücretsiz</string>
     <string name="morphe_vot_cost_per_hour">"100 video saati başına <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_vot_custom_base_url_invalid">Özel taban URL adresi geçerli değil. https:// veya http:// ile başlamalıdır</string>
+    <string name="morphe_vot_custom_error">Özel sağlayıcı çevirisi başarısız oldu (HTTP <xliff:g id="arg1">%1$s</xliff:g>)</string>
     <string name="morphe_vot_custom_model_missing">Özel model adı ayarlanmamış</string>
     <string name="morphe_vot_custom_not_configured_message">Seslendirme çevirisi ayarlarında sağlayıcı olarak Özel’i seçin, ardından oraya geçerli bir taban URL’si ve model adı girin</string>
     <string name="morphe_vot_custom_not_configured_title">Özel sağlayıcı yapılandırılmamış</string>
@@ -2510,7 +2519,7 @@ Sunucu tarafında değişiklikler olursa, kısa bildirim çubuğunun arkaplan re
     <string name="revanced_default_playback_speed_shorts_title">Shorts\'ta varsayılan oynatma hızı</string>
     <string name="revanced_default_playback_speed_title">Varsayılan oynatma hızı</string>
     <string name="revanced_disable_auto_switch_mix_playlists_user_dialog_message">Bu özelliği etkinleştirmek, otomatik oynatma açıkken müzik dinlerken YouTube Mix\'e otomatik geçişi devre dışı bırakacaktır</string>
-    <string name="revanced_disable_layout_updates_user_dialog_message">"Uygulama düzeni, ilk yüklendiğinde kullanılan düzene geri döner\n\nSunucu taraflı bazı düzenler eski hâline dönmeyebilir\n\nDeğişiklikler şunları içerir:\n• Tam ekran video önerileri bozulabilir\n• Oynatıcının açılır menüsündeki bileşenler (veya ilgili ayarlar) çalışmayabilir\n• Video açıklamasındaki müzik bölümü çalışmayabilir\n• Oynatıcının açılır menüsündeki öğeler gizlenemez\n• Kayan sayılar animasyonlu gösterilmez\n• Hesap değiştirme düğmesi Kitaplık sekmesinde görünmeyebilir"</string>
+    <string name="revanced_disable_layout_updates_user_dialog_message">"Bazı düzen güncellemelerini önlemek için YouTube\'un sıcak/soğuk yapılandırma başlıklarını engeller\n\nSunucu gezinme çubuğunu yine de gönderir. Bu ayar eski Kitaplık sekmesini geri getirmez veya korumaz\n\nOlası etkiler şunlardır:\n• Oynatıcı açılır menüsündeki bileşenler (veya ilgili ayarlar) çalışmayabilir\n• Sayan sayılar animasyonlu olmayabilir\n• Video açıklamalarındaki Müzik bölümü çalışmayabilir\n• Hesap değiştir düğmesi Sen sekmesinde görünmeyebilir. \'Sen sekmesinde geniş arama çubuğunu etkinleştir\' ayarını kullanın"</string>
     <string name="revanced_dismiss_player_not_available_toast">Video kimliği kullanılamıyor. Lütfen videoyu manuel olarak yeniden yükleyin</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">“Bu ayar, oynatıcı arayüzü yüklenmeden önce bir gecikme uygulanmasını zorlar
 
@@ -2557,7 +2566,7 @@ Sınırlamalar:
     <string name="revanced_gemini_transcription_parse_button">Altyazılar</string>
     <string name="revanced_gemini_transcription_parse_success">Altyazı başarıyla işlendi</string>
     <string name="revanced_gemini_transcription_result_title">Gemini Video Yazı Dökme İşlemi</string>
-    <string name="revanced_hide_comments_carousel_user_dialog_message">"Not:\n• Kaydırmalı öğenin tam adını girdiğinizden emin olun (Örn: Soru, Bu videoyu hype edin, YouTube Music\'te dinleyin vb.)\n• Kaydırmalı öğeleri gizlemek beklenmedik yan etkilere neden olabilir\n• Tüm kaydırmalı öğeler gizlenirse yorumlar bölümünün tamamı da gizlenecektir"</string>
+    <string name="revanced_hide_comments_carousel_user_dialog_message">"Not:\n• Tam eşleşme için tam karusel başlığını, alt dize eşleşmesi için başlığın bir kısmını girin. Eşleştirme büyük/küçük harfe duyarlıdır\n• Karusel öğelerini gizlemek istenmeyen yan etkilere yol açabilir\n• Tüm karusel öğeleri gizlenirse tüm yorumlar bölümü de gizlenir"</string>
     <string name="revanced_hide_keyword_toast_invalid_broad">"Kelime bütün videoları gizler: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_hide_keyword_toast_invalid_length">"Kelime kısa, tırnak içine alın: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_hide_video_view_counts_multiplier_default_value">K -&gt; 1 000\nM -&gt; 1 000 000\nB -&gt; 1 000 000 000\ngörüntüleme -&gt; Görüntüleme</string>
@@ -2566,7 +2575,9 @@ Sınırlamalar:
     <string name="revanced_language_default">Uygulama dili</string>
     <string name="revanced_miniplayer_width_dip_invalid_toast">Piksel boyutu <xliff:g id="arg1">%1$s</xliff:g> ve <xliff:g id="arg2">%2$s</xliff:g> arasında olmalıdır</string>
     <string name="revanced_navigation_bar_order_drag_handle">Yeniden sıralamak için sürükleyin</string>
+    <string name="revanced_navigation_bar_order_hide"><xliff:g id="arg1">%1$s</xliff:g> öğesini gizle</string>
     <string name="revanced_navigation_bar_order_instructions">Bir öğeye dokunarak gösterin veya gizleyin; yeniden sıralamak için tutamağını sürükleyin. Oluştur ve Bildirimler aynı yuva paylaşır. Keşfet yalnızca desteklenen YouTube düzenlerinde kullanılabilir</string>
+    <string name="revanced_navigation_bar_order_show"><xliff:g id="arg1">%1$s</xliff:g> öğesini göster</string>
     <string name="revanced_navigation_bar_order_title">Gezinme çubuğu öğeleri</string>
     <string name="revanced_navigation_bar_visibility_instructions">Bir öğeye dokunarak gösterin veya gizleyin. Oluştur ve Bildirimler aynı yuva paylaşır. Değişiklikler yeniden başlatmadan sonra uygulanır</string>
     <string name="revanced_offline_action_delete">Sil</string>
@@ -2577,18 +2588,25 @@ Sınırlamalar:
     <string name="revanced_offline_already_downloading">Bu video zaten indiriliyor</string>
     <string name="revanced_offline_av1_unplayable_toast">Bu cihaz bu AV1 videosunu oynatamayabilir. Görüntü boş kalabilir.</string>
     <string name="revanced_offline_close">Kapat</string>
+    <string name="revanced_offline_delete_message">\"<xliff:g id="arg1">%1$s</xliff:g>\" bu cihazdan silinsin mi?</string>
     <string name="revanced_offline_delete_title">İndirmeyi sil</string>
     <string name="revanced_offline_download_complete">İndirme tamamlandı</string>
+    <string name="revanced_offline_download_complete_toast">İndirildi: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="revanced_offline_download_failed">İndirme başarısız oldu: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="revanced_offline_download_merging">Video ve ses birleştiriliyor…</string>
     <string name="revanced_offline_download_preparing">İndirme hazırlanıyor…</string>
+    <string name="revanced_offline_download_progress">İndiriliyor %%<xliff:g id="arg1">%1$d</xliff:g></string>
     <string name="revanced_offline_download_queued">Kuyruğa alındı</string>
+    <string name="revanced_offline_download_queued_count"><xliff:g id="arg1">%1$d</xliff:g> kuyrukta</string>
     <string name="revanced_offline_download_started">İndirme başladı</string>
     <string name="revanced_offline_download_starting">Başlatılıyor…</string>
     <string name="revanced_offline_download_unavailable">Bu video indirilemez</string>
     <string name="revanced_offline_error_forbidden">Video sunucusu indirmeyi reddetti</string>
+    <string name="revanced_offline_error_space">Yeterli boş alan yok, <xliff:g id="arg1">%1$s</xliff:g> gerekli</string>
     <string name="revanced_offline_error_time_limit">Android\'in arka plan indirme süresi sınırına ulaşıldı</string>
     <string name="revanced_offline_library_empty">Henüz indirilmiş video yok</string>
     <string name="revanced_offline_library_no_results">Aramanızla eşleşen indirme yok</string>
+    <string name="revanced_offline_library_resume"><xliff:g id="arg1">%1$s</xliff:g> konumundan devam et</string>
     <string name="revanced_offline_library_search">İndirilenlerde ara</string>
     <string name="revanced_offline_library_sort">Sırala</string>
     <string name="revanced_offline_library_sort_newest">En yeni</string>
@@ -2927,10 +2945,12 @@ Sorumluluk Reddi: Oturum açmadan gönderilen çerezler geçersiz olabilir veya 
     <string name="revanced_vot_oauth_not_signed_in_summary">Yetkilendirilmedi</string>
     <string name="revanced_vot_oauth_sign_in_button">Yandex ile oturum aç</string>
     <string name="revanced_vot_oauth_signed_in_expires"><xliff:g id="arg1">%1$s</xliff:g> olarak oturum açıldı (süresi <xliff:g id="arg2">%2$d</xliff:g> gün içinde doluyor)</string>
+    <string name="revanced_vot_oauth_signed_in_summary"><xliff:g id="arg1">%1$s</xliff:g> olarak oturum açıldı</string>
     <string name="revanced_vot_oauth_switch_token_button">Başka bir belirteç gir</string>
     <string name="revanced_vot_original_audio_volume_title">Orijinal ses seviyesi</string>
     <string name="revanced_vot_playback_error">Çevrili sesi oynatırken hata oldu</string>
     <string name="revanced_vot_proxy_url_fetch_failed">VOT çalışanı vekil sunucu ana bilgisayarı alınamadı</string>
+    <string name="revanced_vot_proxy_url_fetch_success">VOT çalışanı vekil sunucu ana bilgisayarı <xliff:g id="arg1">%1$s</xliff:g> olarak güncellendi</string>
     <string name="revanced_vot_started">Çeviri başladı</string>
     <string name="revanced_vot_stopped">Çeviri durduruldu</string>
     <string name="revanced_vot_stream_not_ready">Çeviri hazır değil hazır olduğunda açma botununu kullanın</string>
@@ -3271,10 +3291,10 @@ Short’u indirmek için buna dokunun; indirme ayarlarında seçilen indirici ku
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary">Zaman damgalı URL\'yi kopyala menüsü gösteriliyor</string>
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary_off">Zaman damgalı URL\'yi kopyala menüsü gizlendi</string>
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary_on">Zaman damgalı URL\'yi kopyala menüsü gösteriliyor</string>
-    <string name="shorts_custom_actions_external_downloader">Harici indirici menüsünü göster</string>
-    <string name="shorts_custom_actions_external_downloader_summary">Harici indirici menüsü gösteriliyor</string>
-    <string name="shorts_custom_actions_external_downloader_summary_off">"Harici indirici menüsü gizlendi"</string>
-    <string name="shorts_custom_actions_external_downloader_summary_on">"Harici indirici menüsü gösteriliyor"</string>
+    <string name="shorts_custom_actions_external_downloader">İndirme menüsünü göster</string>
+    <string name="shorts_custom_actions_external_downloader_summary">"İndirme işlemi Shorts menüsünde gösteriliyor.\nRVX > Genel > Düğme eylemlerini değiştir > Yerleşik indirici, yerleşik veya harici indiriciyi seçer"</string>
+    <string name="shorts_custom_actions_external_downloader_summary_off">"İndirme işlemi Shorts menüsünden gizli.\nRVX > Genel > Düğme eylemlerini değiştir > Yerleşik indirici, yerleşik veya harici indiriciyi seçer"</string>
+    <string name="shorts_custom_actions_external_downloader_summary_on">"İndirme işlemi Shorts menüsünde gösteriliyor.\nRVX > Genel > Düğme eylemlerini değiştir > Yerleşik indirici, yerleşik veya harici indiriciyi seçer"</string>
     <string name="shorts_custom_actions_gemini">Gemini özet menü göster</string>
     <string name="shorts_custom_actions_gemini_summary">Gemini özet menü gösteriliyor</string>
     <string name="shorts_custom_actions_gemini_summary_off">Gemini özet menü gizli</string>
@@ -3835,6 +3855,7 @@ Ekranın sağ tarafında dikey olarak kaydırarak sesi ayarlayın"</string>
     <string name="local_queue_sheet">Kuyruk</string>
     <string name="morphe_local_queue_title">Premium tarzı kuyruk</string>
     <string name="local_queue">Premium tarzı kuyruk</string>
+    <string name="local_queue_summary">"RVX kuyruğunu cihazda yaşayan, kendi kendine oynatan ve sürüklenerek yeniden sıralanabilen bir kuyrukla değiştirir\n\nKuyruğun kilidini aç\'ın önünde önceliklidir\n\nBilgi: Sıradaki video yalnızca YouTube ekrandayken başlar"</string>
     <string name="morphe_local_queue_unavailable">Bu video kuyruğa eklenemedi</string>
     <string name="morphe_queue_add_flyout_menu_summary">Ek bir açılır menü öğesi ekler. \"Kuyruğa ekle\" görünmüyorsa bunu etkinleştirin</string>
     <string name="morphe_queue_add_flyout_menu_title">Akış açılır menüsüne kuyruk öğesi ekle</string>
@@ -4118,6 +4139,7 @@ Araç çubuğu düğmesi sayfayı yeniden yükler. Burada filtreyi değiştirdik
     <string name="morphe_hold_gesture_dialog_title">Basılı tutma hareketi açık</string>
     <string name="morphe_hold_gesture_dialog_turn_off">Basılı tutma hareketini kapat</string>
     <string name="morphe_hold_gesture_lock_hint">Kilitlemek için aşağı çekin</string>
+    <string name="morphe_hold_gesture_lock_release">Kilitlemek için bırakın: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_hold_gesture_launcher_action_screen_lock">Ekranı kilitle</string>
     <string name="morphe_hold_gesture_launcher_action_loop">Her zaman tekrarla</string>
     <string name="morphe_hold_gesture_launcher_action_loop_off">Tekrarlamayı durdur</string>
@@ -4126,6 +4148,7 @@ Araç çubuğu düğmesi sayfayı yeniden yükler. Burada filtreyi değiştirdik
     <string name="morphe_hold_gesture_launcher_loop_toast_on">Her zaman tekrarla açık</string>
     <string name="morphe_hold_gesture_launcher_loop_toast_off">Her zaman tekrarla kapalı</string>
     <string name="morphe_hold_gesture_screen_unlock">Kilidi açmak için dokunun</string>
+    <string name="morphe_hold_gesture_frame_saved">Kare kaydedildi: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_hold_gesture_frame_failed">Kare kaydedilemedi</string>
     <string name="cast_ad_free_quality">Video kalitesi</string>
     <string name="cast_ad_free_pause">Duraklat</string>

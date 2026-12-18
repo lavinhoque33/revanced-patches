@@ -9,12 +9,14 @@
     <string name="revanced_patches_update_stable">Стабільні</string>
     <string name="revanced_patches_update_development">Тестові</string>
     <string name="revanced_patches_update_title">Доступне оновлення патчів</string>
+    <string name="revanced_patches_update_message">Установлені патчі: %1$s\nНові патчі: %2$s\n\nОновіть патчі у сумісному з Reseam менеджері та повторно пропатчте застосунок. Це сповіщення не завантажує й не встановлює APK.</string>
     <string name="revanced_patches_update_manager">Відкрити Manager</string>
     <string name="revanced_patches_update_later">Пізніше</string>
     <string name="revanced_patches_update_skip">Пропустити цю версію</string>
     <string name="revanced_patches_update_checking">Перевірка оновлень патчів…</string>
     <string name="revanced_patches_update_current">Встановлено актуальну версію патчів для цього каналу</string>
     <string name="revanced_patches_update_error">Не вдалося перевірити оновлення патчів. Спробуйте пізніше</string>
+    <string name="revanced_patches_update_no_manager">Відкрийте сумісний із Reseam менеджер, щоб оновити патчі.</string>
     <string name="rvx_settings_section_content">Контент</string>
     <string name="rvx_settings_section_playback">Відтворення</string>
     <string name="rvx_settings_section_integrations">Інтеграції</string>
@@ -31,6 +33,7 @@
     <string name="rvx_settings_about">Про застосунок</string>
     <string name="rvx_settings_search">Налаштування пошуку</string>
     <string name="rvx_settings_search_named">Пошук %s</string>
+    <string name="settings_legacy_import_done">Резервну копію Morphe збережено. Наявні налаштування збережено.</string>
     <string name="about_copied">Скопійовано</string>
     <string name="about_copy_debug">Скопіювати дані налагодження</string>
     <string name="about_report_issue">Повідомити про помилку</string>
@@ -434,6 +437,7 @@
     <string name="proxy_port">Порт проксі</string>
     <string name="proxy_port_summary">Порт проксі-сервера</string>
     <string name="morphe_custom_branding_splash_icon_entry_same">Як іконка застосунку</string>
+    <string name="morphe_custom_branding_splash_icon_entry_stock">Стандартна (заставка застосунку)</string>
     <string name="morphe_custom_branding_splash_icon_title">Значок екрана запуску</string>
     <string name="custom_branding_splash_icon">Значок екрана запуску</string>
     <string name="glass_snackbars">Скляні сповіщення</string>

@@ -9,12 +9,14 @@
     <string name="revanced_patches_update_stable">Стабильные</string>
     <string name="revanced_patches_update_development">Тестовые</string>
     <string name="revanced_patches_update_title">Доступно обновление патчей</string>
+    <string name="revanced_patches_update_message">Установленные патчи: %1$s\nНовые патчи: %2$s\n\nОбновите патчи в совместимом с Reseam менеджере и заново пропатчите приложение. Это уведомление не загружает и не устанавливает APK.</string>
     <string name="revanced_patches_update_manager">Открыть Manager</string>
     <string name="revanced_patches_update_later">Позже</string>
     <string name="revanced_patches_update_skip">Пропустить эту версию</string>
     <string name="revanced_patches_update_checking">Проверка обновлений патчей…</string>
     <string name="revanced_patches_update_current">Установлена актуальная версия патчей для этого канала</string>
     <string name="revanced_patches_update_error">Не удалось проверить обновления патчей. Попробуйте позже</string>
+    <string name="revanced_patches_update_no_manager">Откройте совместимый с Reseam менеджер, чтобы обновить патчи.</string>
     <string name="rvx_settings_section_content">Контент</string>
     <string name="rvx_settings_section_playback">Воспроизведение</string>
     <string name="rvx_settings_section_integrations">Интеграции</string>
@@ -31,6 +33,7 @@
     <string name="rvx_settings_about">О приложении</string>
     <string name="rvx_settings_search">Настройки поиска</string>
     <string name="rvx_settings_search_named">Искать %s</string>
+    <string name="settings_legacy_import_done">Резервная копия Morphe сохранена. Текущие настройки сохранены.</string>
     <string name="about_copied">Скопировано</string>
     <string name="about_copy_debug">Скопировать данные отладки</string>
     <string name="about_report_issue">Сообщить об ошибке</string>
@@ -431,6 +434,7 @@
     <string name="proxy_port">Порт прокси</string>
     <string name="proxy_port_summary">Порт прокси-сервера</string>
     <string name="morphe_custom_branding_splash_icon_entry_same">Как иконка приложения</string>
+    <string name="morphe_custom_branding_splash_icon_entry_stock">Стандартная (заставка приложения)</string>
     <string name="morphe_custom_branding_splash_icon_title">Значок экрана запуска</string>
     <string name="custom_branding_splash_icon">Значок экрана запуска</string>
     <string name="glass_snackbars">Стеклянные уведомления</string>

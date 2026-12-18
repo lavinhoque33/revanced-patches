@@ -382,4 +382,6 @@
     <string name="glass_thumbnail_badges_description">Adds an option to draw the badges on the thumbnails of feed videos as frosted glass.</string>
     <string name="ghost_share_target">Ghost mode share target</string>
     <string name="ghost_share_target_description">Adds an optional share target for YouTube video links.</string>
+    <string name="casting">Casting</string>
+    <string name="casting_description">Adds an option to keep the Cast session connected when selecting a different video or, on YouTube 21.28 and newer, when closing the player.</string>
 </resources>

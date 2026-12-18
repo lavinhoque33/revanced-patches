@@ -37,6 +37,7 @@ import app.morphe.extension.youtube.settings.GeneralOverrideButtonsSettings
 import app.morphe.extension.youtube.settings.GeneralSettings
 import app.morphe.extension.youtube.settings.GeneralSnackBarSettings
 import app.morphe.extension.youtube.settings.GeneralToolbarSettings
+import app.morphe.extension.youtube.settings.CastingSettings
 import app.morphe.extension.youtube.settings.HoldGestureSettings
 import app.morphe.extension.youtube.settings.LiveChatTranslationSettings
 import app.morphe.extension.youtube.settings.MiscellaneousExperimentalFlagsSettings
@@ -118,6 +119,11 @@ object YouTubeSettingsPages {
     val miniplayer = SettingsPage("revanced_preference_screen_miniplayer", YouTubeSettingsStrings.pageRevancedPreferenceScreenMiniplayerTitle, parent = player, order = 11, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenMiniplayerSummary, icon = PreferenceIcons.icon("offline_key"))
     val seekbar = SettingsPage("revanced_preference_screen_seekbar", YouTubeSettingsStrings.pageRevancedPreferenceScreenSeekbarTitle, parent = player, order = 12, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenSeekbarSummary, icon = PreferenceIcons.icon("revanced_preference_screen_seekbar"))
     val videoDescription = SettingsPage("revanced_preference_screen_video_description", YouTubeSettingsStrings.pageRevancedPreferenceScreenVideoDescriptionTitle, parent = player, order = 13, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenVideoDescriptionSummary, icon = PreferenceIcons.icon("revanced_preference_screen_video_description"))
+    val castScreen = SettingsPage(
+        "rvx_cast_screen", YouTubeSettingsStrings.pageRvxCastScreenTitle,
+        parent = player, order = 0, summary = YouTubeSettingsStrings.pageRvxCastScreenSummary,
+        icon = PreferenceIcons.icon("revanced_hide_player_cast_button"),
+    )
     val shorts = SettingsPage("revanced_preference_screen_shorts", YouTubeSettingsStrings.pageRevancedChangeStartPageEntryShorts, order = 6, icon = PreferenceIcons.icon("revanced_preference_screen_shorts"))
     val shortsPlayer = SettingsPage("revanced_preference_screen_shorts_player", YouTubeSettingsStrings.pageRevancedPreferenceScreenShortsPlayerTitle, parent = shorts, order = 1, summary = YouTubeSettingsStrings.pageRevancedPreferenceScreenShortsPlayerSummary, icon = PreferenceIcons.icon("revanced_preference_screen_shorts"))
     val swipeControls = SettingsPage("revanced_preference_screen_swipe_controls", YouTubeSettingsStrings.pageRevancedPreferenceScreenSwipeControlsTitle, order = 7, icon = PreferenceIcons.icon("revanced_preference_screen_swipe_controls"))
@@ -706,6 +712,12 @@ object YouTubeSettingsLayout {
     val DISABLE_HAPTIC_FEEDBACK: Array<SettingsSection> = arrayOf(
         section(YouTubeSettingsPages.hapticFeedback, YouTubeSettingsStrings.sectionRevancedPreferenceScreenHapticFeedbackTitle, PlayerHapticFeedbackSettings.disableHapticFeedbackChapters, PlayerHapticFeedbackSettings.disableHapticFeedbackPreciseSeeking, PlayerHapticFeedbackSettings.disableHapticFeedbackTapAndHold, PlayerHapticFeedbackSettings.disableHapticFeedbackSeekUndo, PlayerHapticFeedbackSettings.disableHapticFeedbackZoom),
     )
+    val CASTING: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.castScreen, YouTubeSettingsStrings.sectionRvxCastScreenTitle,
+            CastingSettings.restoreOldCastBehavior,
+        ),
+    )
     val HOLD_GESTURE: Array<SettingsSection> = arrayOf(
         section(
             YouTubeSettingsPages.holdGestureScreen, YouTubeSettingsStrings.sectionMorpheHoldGestureScreenTitle,
@@ -1153,6 +1165,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: KEEP_LANDSCAPE_MODE" to KEEP_LANDSCAPE_MODE,
         "SETTINGS: DISABLE_HAPTIC_FEEDBACK" to DISABLE_HAPTIC_FEEDBACK,
         "SETTINGS: TRANSLATE_LIVE_CHAT" to TRANSLATE_LIVE_CHAT,
+        "SETTINGS: CASTING" to CASTING,
         "SETTINGS: HOLD_GESTURE" to HOLD_GESTURE,
         "SETTINGS: MINIPLAYER_TYPE_19_14" to MINIPLAYER_TYPE_19_14,
         "SETTINGS: MINIPLAYER_TYPE_19_16" to MINIPLAYER_TYPE_19_16,

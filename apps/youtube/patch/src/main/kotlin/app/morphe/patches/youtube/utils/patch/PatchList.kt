@@ -16,6 +16,7 @@ internal enum class PatchList(
     BYPASS_IMAGE_REGION_RESTRICTIONS(YouTubePatchStrings.bypassImageRegionRestrictions, YouTubePatchStrings.bypassImageRegionRestrictionsDescription),
     BYPASS_URL_REDIRECTS(YouTubePatchStrings.bypassUrlRedirects, YouTubePatchStrings.bypassUrlRedirectsDescription),
     CAPTIONS(YouTubePatchStrings.captions, YouTubePatchStrings.captionsDescription),
+    CASTING(YouTubePatchStrings.casting, YouTubePatchStrings.castingDescription),
     CHANGE_FORM_FACTOR(YouTubePatchStrings.changeFormFactor, YouTubePatchStrings.changeFormFactorDescription),
     CHANGE_PLAYER_FLYOUT_MENU_TOGGLES(YouTubePatchStrings.changePlayerFlyoutMenuToggles, YouTubePatchStrings.changePlayerFlyoutMenuTogglesDescription),
     CHANGE_SHARE_SHEET(YouTubePatchStrings.changeShareSheet, YouTubePatchStrings.changeShareSheetDescription),

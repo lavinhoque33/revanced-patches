@@ -7,6 +7,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.gms
@@ -32,6 +33,7 @@ import app.reseam.patch.alwaysReturnNull
 import app.reseam.patch.before
 import app.reseam.patch.classTarget
 import app.reseam.patch.dex.Opcode
+import app.reseam.patch.dex.opcode
 import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
@@ -58,6 +60,62 @@ internal const val ORIGINAL_PACKAGE_NAME_YOUTUBE_MUSIC =
     "com.google.android.apps.youtube.music"
 
 private const val ILLEGAL_STATE_EXCEPTION = "Ljava/lang/IllegalStateException;"
+
+/**
+ * The Cast SDK asks for its CastContext at startup. Some GmsCore variants have no native Cast controller
+ * service, where the request can not succeed, so it is skipped there and a capable GmsCore can publish a session.
+ */
+private fun PatchRuntime.guardNativeCastInitialization() {
+    val requests = initializeCastSdkClient.points("Cast SDK context request") {
+        invokeStatic { params("Landroid/content/Context;", "Ljava/util/concurrent/Executor;") }
+    }.all
+    val request = requests.singleOrNull() ?: run {
+        log.warn("GmsCore support: Cast SDK initialization was not found; leaving native Cast unchanged.")
+        return
+    }
+
+    request.captureArgumentAs("context", 0).before {
+        whenFalse(GmsCoreSupport.hasCastControllerService(capture("context"))) { returnVoid() }
+    }
+}
+
+/** AndroidX can find the same Cast receiver through Play services and GmsCore: ignore the Play services one. */
+private fun PatchRuntime.skipPlayServicesRouteProviders() {
+    val service = mediaRouteProviderScan.points("Cast route provider service") {
+        opcode(Opcode.IGET_OBJECT)
+        field { name("serviceInfo"); owner("Landroid/content/pm/ResolveInfo;") }
+    }.all.singleOrNull { read ->
+        // The scan reads the service of a provider twice: only the read that is checked for null is the provider.
+        read.method.method.instructions.getOrNull(read.index + 1)?.opcode == Opcode.IF_EQZ
+    } ?: run {
+        log.warn("GmsCore support: AndroidX Cast route provider scan was not found.")
+        return
+    }
+
+    // The original null check then skips the provider without changing the order of the scan.
+    service.captureAs("service").after {
+        capture("service").assign(GmsCoreSupport.getRouteProviderService(capture("service")))
+    }
+}
+
+/** Framework MediaRouter2 can publish Play services routes independently of AndroidX. */
+private fun PatchRuntime.filterPlayServicesMediaRouter2Routes() {
+    // The stricter pair of strings is used where it matches, as the message is gone from some builds.
+    val refresh = mediaRoute2RefreshRoutesByMessage.all.singleOrNull()
+        ?: mediaRoute2RefreshRoutesByKey.all.singleOrNull()
+    val result = refresh?.point {
+        opcode(Opcode.IGET_OBJECT)
+        field { type("Landroid/media/MediaRouter2;") }
+    }?.next { invoke { returns("Ljava/util/List;") } }?.next { opcode(Opcode.MOVE_RESULT_OBJECT) }
+    if (result == null) {
+        log.warn("GmsCore support: AndroidX MediaRouter2 route refresh was not found.")
+        return
+    }
+
+    result.captureAs("routes").after {
+        capture("routes").assign(GmsCoreSupport.filterPlayServicesRoutes(capture("routes")))
+    }
+}
 
 /**
  * A patch that allows patched Google apps to run without root and under a different package name
@@ -249,8 +307,15 @@ fun gmsCoreSupportPatch(
 
         // endregion
 
+        guardNativeCastInitialization()
+
+        // Only exclude Play services when Cast is patched to use a different package.
+        if (gmsCoreVendorGroupId != GMS_CORE_ORIGINAL_VENDOR_GROUP_ID) {
+            skipPlayServicesRouteProviders()
+            filterPlayServicesMediaRouter2Routes()
+        }
+
         val earlyReturnFingerprints = mutableListOf(
-            castContextFetchFingerprint,
             googlePlayUtilityFingerprint,
             serviceCheckFingerprint,
         )

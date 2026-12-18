@@ -4247,4 +4247,27 @@ The toolbar toggle reloads the page. After changing the filter here, refresh or 
     <string name="restore_old_cast_behavior_summary_video_select">Keep the Cast session connected when you select a different video</string>
     <string name="restore_old_cast_behavior_summary_player_close">Keep the TV playing when you close the player</string>
     <string name="restore_old_cast_behavior_summary_swipe">Minimize the player instead of closing it when you swipe down during a Cast session</string>
+    <string name="cast_ad_free_cast_menu">Show Cast devices without ads in the Cast menu</string>
+    <string name="cast_ad_free_cast_menu_summary">"Lists each device twice. Choose the \"(no ads)\" entry to cast from this phone without ads"</string>
+    <string name="cast_ad_free_quality">Video quality</string>
+    <string name="cast_ad_free_quality_summary">Highest quality sent to the Cast device. It plays lower qualities when the network is slow</string>
+    <string name="cast_ad_free_quality_p2160">2160p (4K)</string>
+    <string name="cast_ad_free_quality_p1440">1440p</string>
+    <string name="cast_ad_free_quality_p1080">1080p</string>
+    <string name="cast_ad_free_quality_p720">720p</string>
+    <string name="cast_ad_free_quality_p480">480p</string>
+    <string name="cast_ad_free_codecs">Video codecs</string>
+    <string name="cast_ad_free_codecs_summary">Newer codecs offer higher quality, but older Cast devices may not support them</string>
+    <string name="cast_ad_free_codecs_h264">H.264 (all devices, up to 1080p)</string>
+    <string name="cast_ad_free_codecs_vp9">H.264 and VP9</string>
+    <string name="cast_ad_free_codecs_av1">H.264, VP9 and AV1</string>
+    <string name="cast_ad_free_device_suffix">" (no ads)"</string>
+    <string name="cast_ad_free_casting">"Casting to <xliff:g id="arg1">%1$s</xliff:g>"</string>
+    <string name="cast_ad_free_failed">"Could not cast to <xliff:g id="arg1">%1$s</xliff:g>"</string>
+    <string name="cast_ad_free_no_streams">This video cannot be cast without ads. Live streams are not supported</string>
+    <string name="cast_ad_free_notification_channel">Cast without ads</string>
+    <string name="cast_ad_free_pause">Pause</string>
+    <string name="cast_ad_free_play">Play</string>
+    <string name="cast_ad_free_preparing">"Preparing video for <xliff:g id="arg1">%1$s</xliff:g>"</string>
+    <string name="cast_ad_free_stop">Stop casting</string>
 </resources>

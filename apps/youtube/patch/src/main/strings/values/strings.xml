@@ -388,4 +388,6 @@
     <string name="override_youtube_music_buttons_launcher_query_description">Lets YouTube list the installed Music clients that the override can open. Install builds only: a mounted app asks RVX Runtime.</string>
     <string name="casting">Casting</string>
     <string name="casting_description">Adds an option to keep the Cast session connected when selecting a different video or, on YouTube 21.28 and newer, when closing the player.</string>
+    <string name="cast_without_ads">Casting without ads</string>
+    <string name="cast_without_ads_description">Adds a Cast menu entry marked (no ads) for each Cast device, which casts the video from this phone without ads, and options for its video quality and codecs. Requires YouTube 21.23 or newer. Install builds only: the foreground service it needs cannot be added to a mounted app.</string>
 </resources>

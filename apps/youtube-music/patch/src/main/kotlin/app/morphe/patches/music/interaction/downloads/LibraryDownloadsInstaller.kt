@@ -137,7 +137,9 @@ internal fun PatchRuntime.prepareDownloadsChip(): () -> Unit {
     val response = klass(page.ctor.owner)
     val default = downloadProtoDefault(page.message.fieldType)
     val pageSerializer = downloadSerializer(page.message.fieldType)
+    val refresh = prepareDownloadsPageRefresh(service)
     return {
+        refresh?.invoke()
         requestClass.classDef.addInterface("${DOWNLOADS_PACKAGE}DownloadsPage\$PageRequest;")
         requestClass.addMethod("rvxRequestBytes", "()[B") {
             returnValue(thisObject.field(message).callVirtual(serialize.definingClass, serialize.name, serialize.proto))

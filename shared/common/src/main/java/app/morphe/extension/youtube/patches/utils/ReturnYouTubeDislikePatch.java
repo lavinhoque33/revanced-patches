@@ -9,7 +9,7 @@
  * - inotia00 (https://github.com/inotia00)
  *
  * Licensed under the GNU General Public License v3.0.
- * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -428,7 +428,18 @@ public class ReturnYouTubeDislikePatch {
         return GeneralSettings.disableLayoutUpdates.getValue()
                 // Minimal splits combined vote buttons into separate count anchors.
                 || VideoActionBarLayoutPatch.getLayout().usesSegmentedCounts(
-                        ActionButtonsFilter.hasCurrentVideoSegmentedButton());
+                        ActionButtonsFilter.hasCurrentVideoSegmentedButton())
+                || currentWatchHasSegmentedLabels();
+    }
+
+    /**
+     * The server lookup can miss a segmented action bar (a layout that was not converted or a response that
+     * was not parsed), while the native segmented label is mounted with the counts joined in it.
+     * Overlays next to such a label repeat both counts below the pill.
+     */
+    private static boolean currentWatchHasSegmentedLabels() {
+        WatchBinding watch = currentWatch;
+        return watch != null && watch.text.hasSegmentedLabels();
     }
 
     /**

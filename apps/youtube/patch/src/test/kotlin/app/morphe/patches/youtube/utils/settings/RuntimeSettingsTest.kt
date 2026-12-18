@@ -8,6 +8,7 @@ package app.morphe.patches.youtube.utils.settings
 
 import app.morphe.extension.shared.settings.BaseAppSettings
 import app.morphe.extension.shared.settings.RuntimeSettings
+import app.morphe.extension.youtube.settings.PreferenceIcons
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 
@@ -29,5 +30,11 @@ class RuntimeSettingsTest {
     fun theDefaultAppRowKeepsItsStringsLikeTheRuntimeRow() {
         assertNotNull(BaseAppSettings.defaultAppSettings.title)
         assertNotNull(BaseAppSettings.defaultAppSettings.summary)
+    }
+
+    @Test
+    fun theVisualIconsPatchKnowsTheRuntimeRow() {
+        // The icons patch shows only the rows whose key is in the icon map.
+        assertNotNull(PreferenceIcons.icon(RuntimeSettings.runtimeStatus.key))
     }
 }

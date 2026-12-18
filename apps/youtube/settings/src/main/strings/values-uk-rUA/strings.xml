@@ -1967,6 +1967,7 @@
     <string name="miniplayer_stop_auto_move_on_scroll_summary_off">Мініплеєр зміщується, коли панель навігації приховується або з\'являється під час прокручування</string>
     <string name="miniplayer_stop_auto_move_on_scroll_summary_on">Мініплеєр залишається на місці, коли панель навігації приховується або з\'являється під час прокручування</string>
     <string name="miniplayer_type">Тип мініплеєра</string>
+    <string name="miniplayer_type_automotive_limit">Автомобільний мініплеєр недоступний у YouTube 21.29 та новіших версіях.</string>
     <string name="miniplayer_type_default">Типова</string>
     <string name="miniplayer_type_disabled">Вимкнено</string>
     <string name="miniplayer_type_minimal">Мінімальний</string>

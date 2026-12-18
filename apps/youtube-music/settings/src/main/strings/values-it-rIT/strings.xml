@@ -737,8 +737,6 @@ Alcune funzionalità potrebbero non funzionare correttamente nell'interfaccia de
     <string name="revanced_remember_video_quality_wifi">"Modifica della qualità Wi-Fi predefinita in <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"Guarda su YouTube"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"Url video non valido"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Questa funzionalità è sperimentale\nCi sono delle limitazioni strutturali della patch, poiché Attività come Ricerca e Impostazioni in YouTube Music non sono pubbliche\n\nProblemi noti:\n• Quando un\'attività sostituita come Ricerca e Impostazioni viene chiusa, si apre la pagina iniziale\n\nFai clic per aprire le impostazioni \"Modifica pagina iniziale\""</string>
-    <string name="revanced_replace_navigation_button_about_title">"Informazioni sul pulsante Sostituisci"</string>
     <string name="revanced_reset_to_default_toast">"Reimposta ai valori predefiniti"</string>
     <string name="revanced_restart_first_run">"Riavvia per completare la configurazione"</string>
     <string name="revanced_restart_message">"Aggiorna e riavvia"</string>

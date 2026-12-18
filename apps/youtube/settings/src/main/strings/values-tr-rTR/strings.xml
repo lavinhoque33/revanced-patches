@@ -1896,6 +1896,7 @@ Bırakıldığı yüksekliği korur ve savrulma, işaret ettiği kenara taşır.
     <string name="miniplayer_stop_auto_move_on_scroll_summary_off">Miniplayer, kaydırırken gezinme çubuğu gizlenip görünürken hareket eder</string>
     <string name="miniplayer_stop_auto_move_on_scroll_summary_on">Miniplayer, kaydırırken gezinme çubuğu gizlenip görünürken olduğu yerde kalır</string>
     <string name="miniplayer_type">Mini oynatıcı tipi</string>
+    <string name="miniplayer_type_automotive_limit">Automotive miniplayer, YouTube 21.29 ve üzerinde kullanılamaz.</string>
     <string name="miniplayer_type_default">Varsayılan</string>
     <string name="miniplayer_type_disabled">Devre dışı</string>
     <string name="miniplayer_type_minimal">Minimal</string>

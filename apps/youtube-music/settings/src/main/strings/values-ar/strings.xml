@@ -706,8 +706,6 @@
     <string name="revanced_remember_video_quality_wifi">"تغيير جودة \"واي فاي\" الافتراضية إلى <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"المشاهدة على YouTube"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"رابط فيديو غير صالح"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"هذه الميزة تجريبية. توجد قيود هيكلية في الترقية (Patch)، حيث أن أنشطة مثل \"البحث\" و\"الإعدادات\" في YouTube Music ليست عامة. المشكلات المعروفة: • عند إغلاق نشاط مستبدل مثل \"البحث\" أو \"الإعدادات\"، تفتح صفحة البداية. انقر لفتح إعدادات \"تغيير صفحة البداية\""</string>
-    <string name="revanced_replace_navigation_button_about_title">"حول زر الاستبدال"</string>
     <string name="revanced_reset_to_default_toast">"إعادة التعيين إلى القيم الافتراضية"</string>
     <string name="revanced_restart_first_run">"إعادة التشغيل لإنهاء الإعداد"</string>
     <string name="revanced_restart_message">"تحديث وإعادة تشغيل"</string>

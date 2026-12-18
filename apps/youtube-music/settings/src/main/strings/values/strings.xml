@@ -963,8 +963,6 @@ Some features may not work properly in the old player layout"</string>
     <string name="revanced_remember_video_quality_wifi">"Changing default Wi-Fi quality to <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"Watch on YouTube"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"Invalid video url"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"This feature is experimental\nThere are structural limitations of the patch, as Activities such as Search and Settings in YouTube Music are not public\n\nKnown issues:\n• When a replaced Activity such as Search and Settings is closed, the start page opens\n\nClick to open the \'Change start page\' settings"</string>
-    <string name="revanced_replace_navigation_button_about_title">"About replace button"</string>
     <string name="revanced_reset_to_default_toast">"Reset to default values"</string>
     <string name="revanced_restart_first_run">"Restart to load the layout normally"</string>
     <string name="revanced_restart_message">"Refresh and restart"</string>

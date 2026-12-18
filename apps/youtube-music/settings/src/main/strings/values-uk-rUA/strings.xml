@@ -860,12 +860,6 @@
     <string name="replace_flyout_menu_report_only_player_summary">Залишає пункт меню \"Поскаржитися\" в коментарях недоторканим</string>
     <string name="replace_flyout_menu_report_summary">Замінює пункт \"Поскаржитися\" на пункт \"Швидкість відео\"</string>
     <string name="replace_navigation_button_about">Про заміну кнопки</string>
-    <string name="replace_navigation_button_about_summary">"Ця функція є експериментальною
-Існують структурні обмеження патчу, оскільки такі Activities, як Пошук і Налаштування в YouTube Music, не є загальнодоступними
-Відомі проблеми:
-• Коли замінені Activity як Пошук і Налаштування закрито, відкривається початкова сторінка
-
-Натисніть, щоб відкрити \"Змінити початкову сторінку\""</string>
     <string name="replace_navigation_samples_button">Заміна кнопки \"Семпли\"</string>
     <string name="replace_navigation_samples_button_summary">Замінює кнопку \"Семпли\" на кнопку \"Пошук\"</string>
     <string name="replace_navigation_upgrade_button">Заміна кнопки \"Оновити\"</string>
@@ -912,8 +906,6 @@
     <string name="revanced_remember_video_quality_wifi">"Зміна типової якості відео для Wi-Fi мережі на <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">Дивитись на YouTube</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">Недійсна url-адреса відео</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Ця функція є експериментальною\nІснують структурні обмеження патчу, оскільки такі Activities, як Пошук і Налаштування в YouTube Music, не є загальнодоступними\nВідомі проблеми:\n• Коли замінені Activity як Пошук і Налаштування закрито, відкривається початкова сторінка\n\nНатисніть, щоб відкрити \"Змінити початкову сторінку\""</string>
-    <string name="revanced_replace_navigation_button_about_title">Про заміну кнопки</string>
     <string name="revanced_reset_to_default_toast">Скинуто</string>
     <string name="revanced_restart_first_run">Перезавантажте, щоб завершити налаштування</string>
     <string name="revanced_restart_message">Оновити та перезавантажити?</string>

@@ -731,8 +731,6 @@ Algunas características pueden no funcionar correctamente en la disposición de
     <string name="revanced_remember_video_quality_wifi">"Cambiando la calidad predeterminada con Wi-Fi a <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"Ver en YouTube"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"Url del video no válida"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Esta característica es experimental\nHay limitaciones estructurales en el parcheo, actividades tales como Buscar y Ajustes en YouTube Music no son públicas"</string>
-    <string name="revanced_replace_navigation_button_about_title">"Reemplazar botón \"Acerca de\""</string>
     <string name="revanced_reset_to_default_toast">"Restaurar valores predeterminados"</string>
     <string name="revanced_restart_first_run">"Reiniciar para finalizar la configuración"</string>
     <string name="revanced_restart_message">"Actualizar y reiniciar"</string>

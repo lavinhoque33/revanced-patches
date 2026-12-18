@@ -712,13 +712,6 @@
     <string name="replace_flyout_menu_report_only_player_summary">コメントのレポート メニューは置き換えられません。</string>
     <string name="replace_flyout_menu_report_summary">「報告」を「再生速度」に置き換えます。</string>
     <string name="replace_navigation_button_about">ボタンの置き換えについて</string>
-    <string name="replace_navigation_button_about_summary">"この機能は実験的なものです。
-YouTube Music の検索や設定などのアクティビティは公開されていないため、このパッチには構造的な制限があります。
-
-既知の問題：
-・検索や設定などの置換されたアクティビティを閉じると、スタートページが開きます。
-
-クリックすると「スタートページの変更」設定が開きます。"</string>
     <string name="replace_navigation_samples_button">サンプルボタンを置換</string>
     <string name="replace_navigation_samples_button_summary">「サンプル」を「検索」に置き換えます。</string>
     <string name="replace_navigation_upgrade_button">アップグレードボタンを置換</string>
@@ -762,8 +755,6 @@ YouTube Music の検索や設定などのアクティビティは公開されて
     <string name="revanced_remember_video_quality_wifi">"Wi-Fi 使用時のデフォルト画質を <xliff:g id="arg1">%1$s</xliff:g> に変更しました。"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">YouTube で視聴</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">動画のURLが無効です。</string>
-    <string name="revanced_replace_navigation_button_about_summary">"この機能は実験的なものです。\nYouTube Music の検索や設定などのアクティビティは公開されていないため、このパッチには構造的な制限があります。\n\n既知の問題：\n・検索や設定などの置換されたアクティビティを閉じると、スタートページが開きます。\n\nクリックすると「スタートページの変更」設定が開きます。"</string>
-    <string name="revanced_replace_navigation_button_about_title">ボタンの置き換えについて</string>
     <string name="revanced_reset_to_default_toast">デフォルト値にリセットしました。</string>
     <string name="revanced_restart_first_run">設定を完了するには再起動してください</string>
     <string name="revanced_restart_message">更新して再起動</string>

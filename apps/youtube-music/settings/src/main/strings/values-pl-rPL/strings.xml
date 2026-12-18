@@ -738,8 +738,6 @@ Niektóre ustawienia mogą nie działać poprawnie ze starym układem odtwarzacz
     <string name="revanced_remember_video_quality_wifi">"Zmieniono domyślną jakość podczas używania Wi-Fi na <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"Oglądaj na YouTube"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"Niepoprawny URL filmu"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Ta funkcja jest eksperymentalna\nIstnieją strukturalne ograniczenia łatki, ponieważ działania takie jak wyszukiwanie i ustawienia w YouTube Music nie są publiczne\n\nZnane problemy:\n• Po zamknięciu zastąpionego działania, takiego jak wyszukiwanie i ustawienia, otwierana jest strona startowa\n\nKliknij, by otworzyć ustawienia \'Zmień stronę startową\'"</string>
-    <string name="revanced_replace_navigation_button_about_title">"O zastępowaniu przycisków"</string>
     <string name="revanced_reset_to_default_toast">"Przywrócono domyślne wartości"</string>
     <string name="revanced_restart_first_run">"Uruchom ponownie, aby dokończyć konfigurację"</string>
     <string name="revanced_restart_message">"Odśwież i uruchom ponownie"</string>

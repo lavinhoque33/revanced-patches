@@ -729,8 +729,6 @@ Alguns recursos podem não funcionar corretamente no layout antigo do reprodutor
     <string name="revanced_remember_video_quality_wifi">"Alterando a qualidade padrão do Wi-Fi para <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"Assistir no YouTube"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"URL de vídeo inválida"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Este recurso é experimental\nExistem limitações estruturais do patch, pois atividades como Pesquisa e Configurações no YouTube Music não são públicas\n\nProblemas conhecidos:\n• Quando uma atividade substituída, como Pesquisa e Configurações é fechada, a página inicial se abre\n\nClique para abrir as configurações de \'Alterar página inicial\'"</string>
-    <string name="revanced_replace_navigation_button_about_title">"Sobre a substituição de botão"</string>
     <string name="revanced_reset_to_default_toast">"Redefinir para os valores padrão"</string>
     <string name="revanced_restart_first_run">"Reinicie para finalizar a configuração"</string>
     <string name="revanced_restart_message">"Atualizar e reiniciar"</string>

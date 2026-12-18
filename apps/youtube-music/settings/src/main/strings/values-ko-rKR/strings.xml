@@ -734,8 +734,6 @@ YouTube Music의 검색 및 설정과 같은 활동은 공개되지 않으므로
     <string name="revanced_remember_video_quality_wifi">"Wi-Fi에서의 기본 동영상 품질 값을 <xliff:g id="arg1">%1$s</xliff:g>으로 변경합니다"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"YouTube로 음악 감상"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"잘못된 동영상 URL입니다"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"이 기능은 실험 단계입니다\nYouTube Music의 검색 및 설정과 같은 활동은 공개되지 않으므로 패치에는 구조적인 제한이 있습니다\n\n제한 사항:\n• 검색 및 설정과 같은 교체된 활동이 닫히면 앱 시작 페이지가 열립니다\n\n앱 시작 페이지 설정을 열려면 여기를 탭하세요"</string>
-    <string name="revanced_replace_navigation_button_about_title">"버튼 변경에 대한 정보"</string>
     <string name="revanced_reset_to_default_toast">"기본값으로 초기화하였습니다"</string>
     <string name="revanced_restart_first_run">"설정을 완료하려면 다시 시작하세요"</string>
     <string name="revanced_restart_message">"새로고침 및 다시 시작"</string>

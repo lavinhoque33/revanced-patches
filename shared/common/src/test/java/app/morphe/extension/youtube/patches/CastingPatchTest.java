@@ -9,6 +9,7 @@ package app.morphe.extension.youtube.patches;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.After;
@@ -19,8 +20,12 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import app.morphe.extension.youtube.patches.queue.CastPlayQueuePatch;
+import app.morphe.extension.youtube.settings.CastingSettings;
+import app.morphe.extension.youtube.settings.VideoNativePlaybackSettings;
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings;
 import app.morphe.extension.youtube.testing.YouTubeTestApp;
+import app.reseam.runtime.RestartPromptKt;
+import app.reseam.runtime.Reseam;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 34)
@@ -69,5 +74,17 @@ public class CastingPatchTest {
         assertEquals(strings.getRestoreOldCastBehaviorSummaryVideoSelect(), CastingPatch.summary(1 | 4, strings));
         assertEquals(strings.getRestoreOldCastBehaviorSummaryPlayerClose(), CastingPatch.summary(2, strings));
         assertEquals(strings.getRestoreOldCastBehaviorSummarySwipe(), CastingPatch.summary(4, strings));
+    }
+
+    @Test
+    public void restoringTheOldBehaviorAsksForARestartWhenTheSettingsCloseButTheQueueRowDoesNot() {
+        var bundle = Reseam.bundle("rvx-lavin");
+        var opened = RestartPromptKt.restartState(bundle);
+
+        VideoNativePlaybackSettings.restoreCastPlayQueue.setValue(true);
+        assertEquals(opened, RestartPromptKt.restartState(bundle));
+
+        CastingSettings.restoreOldCastBehavior.setValue(true);
+        assertNotEquals(opened, RestartPromptKt.restartState(bundle));
     }
 }

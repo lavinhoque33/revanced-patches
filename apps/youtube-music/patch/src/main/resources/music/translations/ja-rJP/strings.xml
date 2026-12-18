@@ -1,8 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavin33, 2026-12-04 -->
 <resources>
     <string name="morphe_app_refresh_rate_default">デフォルト</string>
+    <string name="morphe_music_downloads_already_running">ダウンロードはすでに進行中です</string>
+    <string name="morphe_music_downloads_already_saved">すでにダウンロード済みです</string>
+    <string name="morphe_music_downloads_complete">ダウンロード完了</string>
+    <string name="morphe_music_downloads_notification_channel">音声ダウンロード</string>
+    <string name="morphe_music_downloads_pause">一時停止</string>
+    <string name="morphe_music_downloads_paused">ダウンロードを一時停止中</string>
+    <string name="morphe_music_downloads_progress">ダウンロード中: %s%%</string>
+    <string name="morphe_music_downloads_resume">再開</string>
+    <string name="morphe_music_downloads_resume_wait">しばらく待つか、接続を確認してください</string>
+    <string name="morphe_music_downloads_started">ダウンロードを開始しました</string>
+    <string name="morphe_music_downloads_starting">ダウンロードを開始しています…</string>
+    <string name="morphe_music_downloads_unknown_track">ダウンロードする楽曲を特定できませんでした</string>
+    <string name="morphe_music_downloads_waiting_for_connection">接続を待機しています</string>
     <string name="morphe_music_lyrics_rime_char_source_cantonese">広東語文字</string>
     <string name="morphe_music_lyrics_rime_char_source_none">文字の読みを表示しない</string>
     <string name="morphe_music_lyrics_rime_char_source_pinyin">標準中国語文字</string>
+    <string name="morphe_music_playlist_download_connect">ダウンロードを続けるにはインターネットに接続してください</string>
+    <string name="morphe_music_playlist_partial_failed">%2$d 曲中 %1$d 曲が準備完了（%3$d 曲失敗） · 再開</string>
+    <string name="morphe_music_playlist_ready">%2$d 曲中 %1$d 曲が準備完了</string>
+    <string name="morphe_music_playlist_resume">%2$d 曲中 %1$d 曲が準備完了 · 再開</string>
     <string name="morphe_romanize_language_DEFAULT">自動</string>
 </resources>

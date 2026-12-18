@@ -1,6 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <!-- Modified by lavinhoque33, 2026-12-03 -->
+    <!-- Modified by lavin33, 2026-12-04 -->
+    <string name="translations">Çeviriler</string>
+    <string name="patches_update_notice">Yamalar güncelleme bildirimi</string>
+    <string name="patches_update_check">Şimdi denetle</string>
+    <string name="patches_update_check_summary">Atlanan sürümler de dâhil olmak üzere daha yeni yamaları şimdi denetler. Bildirimler kapalıyken yüklü yamalar kanalını kullanın.</string>
+    <string name="revanced_patches_update_off">Kapalı</string>
+    <string name="revanced_patches_update_stable">Kararlı</string>
+    <string name="revanced_patches_update_development">Geliştirme</string>
+    <string name="revanced_patches_update_title">Yamalar güncellemesi mevcut</string>
+    <string name="revanced_patches_update_manager">Manager\'ı aç</string>
+    <string name="revanced_patches_update_later">Daha sonra</string>
+    <string name="revanced_patches_update_skip">Bu sürümü atla</string>
+    <string name="revanced_patches_update_checking">Yamalar güncellemeleri denetleniyor…</string>
+    <string name="revanced_patches_update_current">Bu kanal için yamalarınız güncel.</string>
+    <string name="revanced_patches_update_error">Yamalar güncellemeleri denetlenemedi. Daha sonra yeniden deneyin.</string>
+    <string name="rvx_settings_section_content">İçerik</string>
+    <string name="rvx_settings_section_playback">Oynatma</string>
+    <string name="rvx_settings_section_integrations">Entegrasyonlar</string>
+    <string name="rvx_settings_section_app">Uygulama</string>
+    <string name="rvx_settings_section_miscellaneous">Çeşitli</string>
+    <string name="rvx_settings_screen_appearance">Görünüm</string>
+    <string name="rvx_settings_screen_navigation">Gezinme</string>
+    <string name="rvx_settings_screen_privacy_links">Gizlilik ve bağlantılar</string>
+    <string name="rvx_settings_screen_backup">Ayarlar ve yedekleme</string>
+    <string name="rvx_settings_screen_advanced">Gelişmiş</string>
+    <string name="rvx_settings_screen_gestures">Hareketler</string>
+    <string name="rvx_settings_screen_downloads">İndirilenler</string>
+    <string name="rvx_settings_screen_captions">Altyazılar</string>
+    <string name="rvx_settings_about">Hakkında</string>
+    <string name="rvx_settings_search">Arama ayarları</string>
+    <string name="rvx_settings_search_named">Ara %s</string>
+    <string name="about_copied">Kopyalandı</string>
+    <string name="about_copy_debug">Hata ayıklama bilgilerini kopyala</string>
+    <string name="about_debug_format">RVX Yamaları: %1$s\nUygulama: %2$s %3$s\nYamalama: %4$s\nAndroid: %5$s (SDK %6$d)\nCihaz: %7$s %8$s</string>
+    <string name="about_report_issue">Sorun bildir</string>
+    <string name="about_request_feature">Özellik iste</string>
+    <string name="settings_color_history">Son kullanılan renkler</string>
+    <string name="settings_color_history_clear">Geçmişi temizle</string>
+    <string name="settings_color_history_select">Son kullanılan %s rengini seç</string>
+    <string name="spoof_video_streams_client_failing_dialog_title">Varsayılan istemci çalışmıyor</string>
+    <string name="spoof_video_streams_client_failing_dialog_message">"%1$s art arda birkaç kez çalışmadı, ancak %2$s çalıştı
+
+%2$s varsayılan istemci yapılsın mı?"</string>
+    <string name="spoof_video_streams_client_failing_dialog_switch">Değiştir</string>
+    <string name="spoof_video_streams_webview_dialog_title">Android System WebView</string>
+    <string name="spoof_video_streams_webview_dialog_message_missing">"Android System WebView kullanılamıyor.\n\nVideo oynatma için Android System WebView gerekir. Etkinleştirin ve son sürüme güncelleyin.\n\nAndroid System WebView\'i açmak için Tamam\'a dokunun."</string>
+    <string name="spoof_video_streams_webview_dialog_message_outdated">"WebView güncel değil (sürüm %s).\n\nAndroid System WebView son sürüme güncellenene kadar video oynatma başarısız olabilir.\n\nAndroid System WebView\'i açmak için Tamam\'a dokunun."</string>
+    <string name="spoof_video_streams_webview_dialog_ignore">Bir daha gösterme</string>
+    <string name="spoof_video_streams_webview_toast_not_installed">Android System WebView kurulu değil.\nVideo oynatmayı düzeltmek için kurun</string>
     <string name="settings_search_history_cancel">İptal</string>
     <string name="settings_search_history_clear_confirm">Tüm arama geçmişini temizlemek istediğinizden emin misiniz?</string>
     <string name="settings_search_history_empty_title">Arama geçmişi boş</string>
@@ -18,8 +66,10 @@
     <string name="bypass_image_region_restrictions_domain">Alternatif alan adı</string>
     <string name="bypass_image_region_restrictions_domain_summary">Resimlerin alınacağı alan adı.\nNot: Yalnızca alan adını girin, yani \"https\:\/\/\" öneki olmadan</string>
     <string name="bypass_image_region_restrictions_summary">Bazı bölgelerde engellenen alan adını değiştirerek oynatma listesi küçük resimlerinin, kanal avatarlarının vb. alınabilmesini sağlar</string>
-    <string name="bypass_image_region_restrictions_summary_off">"Orijinal resim sunucusu kullanılır\n\nBunu etkinleştirmek, bazı bölgelerde engellenen eksik resimleri düzeltebilir"</string>
-    <string name="bypass_image_region_restrictions_summary_on">"yt4.ggpht.com resim sunucusu kullanılır"</string>
+    <string name="bypass_image_region_restrictions_summary_off">"Orijinal resim sunucusu kullanılır
+
+Bunu etkinleştirmek, bazı bölgelerde engellenen eksik resimleri düzeltebilir"</string>
+    <string name="bypass_image_region_restrictions_summary_on">yt4.ggpht.com resim sunucusu kullanılır</string>
     <string name="custom_branding_apply_to_rvx_settings">RVX ayarlarındaki simgeyi kullanın</string>
     <string name="custom_branding_apply_to_rvx_settings_summary">RVX ayarları girişi için, mevcut olduğunda seçili uygulama simgesini kullanın</string>
     <string name="custom_branding_icon">Uygulama simgesi</string>
@@ -31,117 +81,147 @@
     <string name="debug">Hata ayıklama kayıtlarını etkinleştir</string>
     <string name="debug_protobuffer">Hata ayıklama günlüğü protokol arabelleği</string>
     <string name="debug_protobuffer_summary">Geliştiricilerin uygulama bileşenlerini belirlemesine yardımcı olacak ek günlük bilgileri ekler</string>
-    <string name="debug_protobuffer_summary_off">"Hata ayıklama kayıtları protokol arabelleğini içermez"</string>
-    <string name="debug_protobuffer_summary_on">"Hata ayıklama kayıtları protokol arabelleğini içerir"</string>
+    <string name="debug_protobuffer_summary_off">Hata ayıklama kayıtları protokol arabelleğini içermez</string>
+    <string name="debug_protobuffer_summary_on">Hata ayıklama kayıtları protokol arabelleğini içerir</string>
     <string name="debug_spannable">Spannable\'ı günlükle</string>
     <string name="debug_spannable_summary">Hata ayıklama günlüğüne yayılabilir içerir</string>
-    <string name="debug_spannable_summary_off">"Hata ayıklama günlükleri spannable\'ı içermez"</string>
-    <string name="debug_spannable_summary_on">"Hata ayıklama günlükleri spannable\'ı içerir"</string>
+    <string name="debug_spannable_summary_off">Hata ayıklama günlükleri spannable\'ı içermez</string>
+    <string name="debug_spannable_summary_on">Hata ayıklama günlükleri spannable\'ı içerir</string>
     <string name="debug_summary">Hata ayıklama günlüğünü yazdırır</string>
-    <string name="debug_summary_off">"Hata ayıklama kayıtları devre dışı"</string>
-    <string name="debug_summary_on">"Hata ayıklama kayıtları etkin"</string>
+    <string name="debug_summary_off">Hata ayıklama kayıtları devre dışı</string>
+    <string name="debug_summary_on">Hata ayıklama kayıtları etkin</string>
     <string name="debug_toast_on_error">RVX hatası durumunda uyarı göster</string>
     <string name="debug_toast_on_error_summary">Hata oluşursa uyarı gösterilir</string>
-    <string name="debug_toast_on_error_summary_off">"Hata oluşursa uyarı gösterilmez"</string>
-    <string name="debug_toast_on_error_summary_on">"Hata oluşursa uyarı gösterilir"</string>
+    <string name="debug_toast_on_error_summary_off">Hata oluşursa uyarı gösterilmez</string>
+    <string name="debug_toast_on_error_summary_on">Hata oluşursa uyarı gösterilir</string>
     <string name="default_app_settings">Varsayılan uygulama ayarlarını aç</string>
     <string name="default_app_settings_summary">Bir tarayıcıda, bir YouTube videosuna tıkladığınızda videoyu RVX\'te açmak için, \"Desteklenen bağlantıları aç\"ı açın ve desteklenen web adreslerini etkinleştirin</string>
     <string name="disable_auto_captions">Otomatik altyazıları devre dışı bırak</string>
     <string name="disable_auto_captions_summary">Altyazıların kendiliğinden açılmasını devre dışı bırakır</string>
-    <string name="disable_auto_captions_summary_off">"Otomatik altyazılar etkin"</string>
-    <string name="disable_auto_captions_summary_on">"Otomatik altyazılar devre dışı"</string>
+    <string name="disable_auto_captions_summary_off">Otomatik altyazılar etkin</string>
+    <string name="disable_auto_captions_summary_on">Otomatik altyazılar devre dışı</string>
     <string name="disable_drc_audio">DRC sesi devre dışı bırak</string>
     <string name="disable_drc_audio_summary">Sese uygulanan Dinamik Aralık Sıkıştırmayı devre dışı bırakır</string>
-    <string name="disable_drc_audio_summary_off">"DRC sesi etkin"</string>
-    <string name="disable_drc_audio_summary_on">"DRC sesi devre dışı"</string>
+    <string name="disable_drc_audio_summary_off">DRC sesi etkin</string>
+    <string name="disable_drc_audio_summary_on">DRC sesi devre dışı</string>
     <string name="disable_quic_protocol">QUIC protokolünü devre dışı bırak</string>
     <string name="disable_quic_protocol_summary">"CronetEngine'in QUIC protokolünü devre dışı bırak"</string>
     <string name="enable_comments_scroll_top">Yorumlarda en üste kaydırmayı etkinleştirin</string>
     <string name="enable_comments_scroll_top_summary">"Yorum paneli başlığına ('Yorumlar') tıklamak en üste kaydırılır
 
 Sınırlamalar: Yorum yanıtları için geçerli değildir"</string>
-    <string name="enable_comments_scroll_top_summary_off">"Yorum paneli başlığına (\'Yorumlar\') tıklamak hiçbir şey yapmıyor"</string>
-    <string name="enable_comments_scroll_top_summary_on">"Yorum paneli başlığına (\'Yorumlar\') tıklandığında en üste kaydırılır\n\nKısıtlamalar:\n• Yorum yanıtları için geçerli değildir..\n• \'Zamanlanmış\' kısmında, yorum paneli başlığına (‘Yorumlar’) tıklandığında en alta kaydırır"</string>
+    <string name="enable_comments_scroll_top_summary_off">"Yorum paneli başlığına ('Yorumlar') tıklamak hiçbir şey yapmıyor"</string>
+    <string name="enable_comments_scroll_top_summary_on">"Yorum paneli başlığına ('Yorumlar') tıklandığında en üste kaydırılır
+
+Kısıtlamalar:
+• Yorum yanıtları için geçerli değildir..
+• 'Zamanlanmış' kısmında, yorum paneli başlığına (‘Yorumlar’) tıklandığında en alta kaydırır"</string>
     <string name="enable_opus_codec">OPUS kodek bileşenini etkinleştir</string>
     <string name="enable_opus_codec_summary">Oynatıcı yanıtı OPUS codec bileşenini içeriyorsa OPUS codec bileşenini etkinleştirin</string>
     <string name="expand_livestream_dvr_duration">Canlı yayın DVR süresini uzat</string>
     <string name="expand_livestream_dvr_duration_summary">Canlı yayınları 7 güne kadar geriye sarmanıza olanak tanır</string>
     <string name="force_original_audio">Orijinal ses dilini zorla</string>
     <string name="force_original_audio_summary">Videoda dublajlı versiyon yerine her zaman orijinal ses parçasını oynatır</string>
-    <string name="force_original_audio_summary_off">"Varsayılan ses kullanılıyor"</string>
-    <string name="force_original_audio_summary_on">"Orijinal ses dili kullanılıyor"</string>
+    <string name="force_original_audio_summary_off">Varsayılan ses kullanılıyor</string>
+    <string name="force_original_audio_summary_on">Orijinal ses dili kullanılıyor</string>
     <string name="glass_menus">Cam menüleri etkinleştir</string>
     <string name="glass_menus_blur">Bulanıklık</string>
     <string name="glass_menus_blur_summary">Menünün arkasındaki içeriğin ne kadar bulanıklaştırılacağı</string>
     <string name="glass_menus_dim">Karartma</string>
     <string name="glass_menus_dim_summary">Alt sayfanın etrafındaki ekranın ne kadar karartılacağı</string>
-    <string name="glass_menus_opacity">Cam opaklığı</string>
+    <string name="glass_menus_opacity">Cam saydamlığı</string>
     <string name="glass_menus_opacity_summary">Menünün bulanık içeriği ne kadar kapladığı (0 şeffaf, 100 opaktır)</string>
-    <string name="glass_menus_summary">Menüleri ve alt sayfaları, arkalarındaki içerik bulanıklaştırılmış şekilde buzlu cam olarak gösterir. Bulanıklaştırma Android 12 ve sonraki sürümlerde kullanılabilir. Ne sistemde ne de uygulama içinde bulanıklaştırma kullanılabiliyorsa menüler neredeyse opak kalır</string>
-    <string name="gms_core_dialog_continue_text">"Devam et"</string>
-    <string name="gms_core_dialog_dismiss_text">"Tekrar gösterme"</string>
-    <string name="gms_core_dialog_not_whitelisted_using_battery_optimizations_message">"Sorunları önlemek için MicroG pil optimizasyonu devre dışı bırakılmalıdır\n\nMicroG için pil optimizasyonunu devre dışı bırakmak pil kullanımını olumsuz etkilemeyecektir\n\nDevam düğmesine dokunun ve optimizasyon değişikliklerine izin verin"</string>
-    <string name="gms_core_dialog_open_website_text">"Websitesini aç"</string>
-    <string name="gms_core_dialog_title">"Eylem gerekli"</string>
+    <string name="glass_menus_summary">Android 12+ cihazlarda buzlu menüler gösterir. Pencere bulanıklığı açıkken sistem menünün arkasındaki görüntüyü gerçek zamanlı bulanıklaştırır; kapalıyken uygulama bir kopyasını bulanıklaştırır. Pil tasarrufu açıkken menüler bulanıklık olmadan düz, okunabilir bir renkte kalır.</string>
+    <string name="gms_core_dialog_continue_text">Devam et</string>
+    <string name="gms_core_dialog_dismiss_text">Tekrar gösterme</string>
+    <string name="gms_core_dialog_not_whitelisted_using_battery_optimizations_message">"Sorunları önlemek için MicroG pil optimizasyonu devre dışı bırakılmalıdır
+
+MicroG için pil optimizasyonunu devre dışı bırakmak pil kullanımını olumsuz etkilemeyecektir
+
+Devam düğmesine dokunun ve optimizasyon değişikliklerine izin verin"</string>
+    <string name="gms_core_dialog_open_website_text">Websitesini aç</string>
+    <string name="gms_core_dialog_title">Eylem gerekli</string>
     <string name="gms_core_settings">GmsCore ayarlarını aç</string>
     <string name="gms_core_settings_summary">Bildirimleri alabilmek için bulut mesajlaşmayı etkinleştirin</string>
-    <string name="gms_core_toast_not_installed_message">"MicroG yüklenmedi. Yükleyin"</string>
+    <string name="gms_core_toast_not_installed_message">MicroG yüklenmedi. Yükleyin</string>
     <string name="gms_show_dialog">GMSCore için optimizasyon iletişim kutusunu göster</string>
     <string name="gms_show_dialog_summary">Her uygulama başlangıcında GMSCore için optimizasyon iletişim kutusunu göster</string>
     <string name="hide_comments_information_button">Bilgileri Gizle düğmesi</string>
     <string name="hide_comments_information_button_summary">Yorumlar panelindeki Bilgi düğmesini gizler</string>
-    <string name="hide_comments_information_button_summary_off">"Bilgi düğmesi gösteriliyor"</string>
-    <string name="hide_comments_information_button_summary_on">"Bilgi düğmesi gizlendi"</string>
+    <string name="hide_comments_information_button_summary_off">Bilgi düğmesi gösteriliyor</string>
+    <string name="hide_comments_information_button_summary_on">Bilgi düğmesi gizlendi</string>
     <string name="hide_fullscreen_ads">Tam ekran reklamları gizle</string>
     <string name="hide_fullscreen_ads_summary">"Tam ekran reklamları gizler"</string>
-    <string name="hide_fullscreen_ads_summary_off">"Tam ekran reklamlar görünür"</string>
-    <string name="hide_fullscreen_ads_summary_on">"Tam ekran reklamlar gizli"</string>
+    <string name="hide_fullscreen_ads_summary_off">Tam ekran reklamlar görünür</string>
+    <string name="hide_fullscreen_ads_summary_on">Tam ekran reklamlar gizli</string>
     <string name="hide_promotion_alert_banner">Promosyon uyarı afişini gizle</string>
     <string name="hide_promotion_alert_banner_summary">Promosyon uyarı başlığını gizler</string>
-    <string name="hide_promotion_alert_banner_summary_off">"Promosyon uyarı afişi gösteriliyor"</string>
-    <string name="hide_promotion_alert_banner_summary_on">"Promosyon uyarı afişi gizli"</string>
+    <string name="hide_promotion_alert_banner_summary_off">Promosyon uyarı afişi gösteriliyor</string>
+    <string name="hide_promotion_alert_banner_summary_on">Promosyon uyarı afişi gizli</string>
     <string name="icon_custom">Özel</string>
     <string name="livestream_dvr">Canlı yayın DVR\'ı etkinleştir</string>
     <string name="livestream_dvr_summary">Normalde kısıtlama getiren canlı yayınlar da dahil olmak üzere tüm canlı yayınlarda gezinmeye izin verir</string>
-    <string name="morphe_app_refresh_rate_default">"Varsayılan"</string>
+    <string name="morphe_app_refresh_rate_default">Varsayılan</string>
     <string name="morphe_app_refresh_rate_fps">"<xliff:g id="arg1">%1$s</xliff:g> FPS"</string>
-    <string name="morphe_app_refresh_rate_title">"Uygulama yenileme hızı"</string>
+    <string name="morphe_app_refresh_rate_title">Uygulama yenileme hızı</string>
     <string name="morphe_glass_menus_screen_title">Cam menüler</string>
-    <string name="morphe_hide_player_flyout_audio_track_not_available">"\'Ses Parçası\' menüsü gizli\n\n\'Ses Parçası\' menüsünü görüntülemek için, \'Video akışlarını taklit et\'i \'Android Studio\' ve \'Android VR Downgraded\' dışındaki herhangi bir istemciye değiştirin"</string>
-    <string name="morphe_live_chat_translate_max_length_no_limit">"Limitsiz"</string>
+    <string name="morphe_hide_player_flyout_audio_track_not_available">"'Ses Parçası' menüsü gizli
+
+'Ses Parçası' menüsünü görüntülemek için, 'Video akışlarını taklit et'i 'Android Studio' ve 'Android VR Downgraded' dışındaki herhangi bir istemciye değiştirin"</string>
+    <string name="morphe_live_chat_translate_max_length_no_limit">Limitsiz</string>
     <string name="morphe_oauth2_connection_failure_auth_error">"VR oturumu açılamadı: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="morphe_oauth2_connection_failure_auth_not_approved">"VR oturumu açılamadı, web sitesi kimlik doğrulaması onaylanmadı"</string>
-    <string name="morphe_oauth2_connection_failure_generic">"OAuth2 geçici olarak kullanılamıyor"</string>
+    <string name="morphe_oauth2_connection_failure_auth_not_approved">VR oturumu açılamadı, web sitesi kimlik doğrulaması onaylanmadı</string>
+    <string name="morphe_oauth2_connection_failure_generic">OAuth2 geçici olarak kullanılamıyor</string>
     <string name="morphe_oauth2_connection_failure_status">"OAuth2 geçici olarak kullanılamıyor (durum <xliff:g id="arg1">%1$d</xliff:g>)"</string>
-    <string name="morphe_oauth2_connection_failure_status_400">"\'Android VR\' oturum süresi doldu, VR\'da tekrar oturum açmayı deneyin"</string>
-    <string name="morphe_oauth2_connection_failure_timeout">"OAuth2 geçici olarak kullanılamıyor (API zaman aşımına uğradı)"</string>
-    <string name="morphe_oauth2_toast_invalid">"Geçersiz VR oturum açma belirteci, VR\'da tekrar oturum açmayı deneyin"</string>
-    <string name="morphe_oauth2_toast_reset">"\'Android VR\' oturumu kapatıldı"</string>
-    <string name="morphe_playback_in_feeds_entry_off">"Kapalı"</string>
-    <string name="morphe_settings_menu_filter_picker_empty">"Listeyi doldurmak için standart uygulama ayarları ekranını bir kez açın"</string>
-    <string name="morphe_settings_menu_filter_screen_title">"Ayarlar menüsü filtresi"</string>
-    <string name="morphe_spoof_video_streams_no_clients_toast">"Hiçbir istemci akışı alınamadı"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary">"\'Android VR\' ayrı bir oturum açma işlemi gerektirir. Devam etmek için buraya dokunun"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_disabled">"Bu özelliği kullanmak için \'Varsayılan istemci\'yi \'Android VR\' olarak değiştirin"</string>
+    <string name="morphe_oauth2_connection_failure_status_400">\'Android VR\' oturum süresi doldu, VR\'da tekrar oturum açmayı deneyin</string>
+    <string name="morphe_oauth2_connection_failure_timeout">OAuth2 geçici olarak kullanılamıyor (API zaman aşımına uğradı)</string>
+    <string name="morphe_oauth2_toast_invalid">Geçersiz VR oturum açma belirteci, VR\'da tekrar oturum açmayı deneyin</string>
+    <string name="morphe_oauth2_toast_reset">\'Android VR\' oturumu kapatıldı</string>
+    <string name="morphe_playback_in_feeds_entry_off">Kapalı</string>
+    <string name="morphe_potoken_provider_summary">"Yerleşik PoToken sağlayıcısını kullanarak oynatma sorunlarını düzeltir (Deneysel)\n\nYouTube Premium kullanıcısıysanız bu ayar gerekli olmayabilir"</string>
+    <string name="morphe_potoken_provider_unavailable_summary">"Yerleşik PoToken sağlayıcısını kullanarak oynatma sorunlarını düzeltir (Deneysel)\n\nBu özelliği kullanmak için \'Video akışlarını taklit et\' seçeneğini kapatın"</string>
+    <string name="morphe_settings_menu_filter_picker_empty">Listeyi doldurmak için standart uygulama ayarları ekranını bir kez açın</string>
+    <string name="morphe_settings_menu_filter_screen_title">Ayarlar menüsü filtresi</string>
+    <string name="morphe_spoof_video_streams_no_clients_toast">Hiçbir istemci akışı alınamadı</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary">\'Android VR\' ayrı bir oturum açma işlemi gerektirir. Devam etmek için buraya dokunun</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_disabled">Bu özelliği kullanmak için \'Varsayılan istemci\'yi \'Android VR\' olarak değiştirin</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_activation_code_dialog_message">"Etkinleştirme kodu: <xliff:g id="arg1">%1$s</xliff:g>\n\n1. \'Bir cihaz bağlayın\' web sitesini açmak için aşağıdaki \'Web sitesini aç\'a dokunun \n2. Yukarıda gösterilen etkinleştirme kodunu panodan yapıştırın (veya elle yazın) \n3. İstenirse Google\'da oturum açın. Birden fazla hesabınız varsa bu YouTube hesabını seçin \n4. \'YouTube VR erişimine izin ver\' seçeneğine dokunun \n5. \'Cihaz bağlandı\' mesajını gördükten sonra bu uygulamaya dönün"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_activation_code_dialog_title">"Talimatlar"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_dialog_not_signed_in_message">"\'Android VR\'da oturum açmak, bazı kullanıcılar için oynatma sorunlarını çözebilir\n\nOturum açmak için aşağıdan devam\'a basın"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_dialog_reset">"Çıkış yap"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_dialog_title">"\'Android VR\'da oturum açın"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_success_dialog_message">"Kimlik doğrulama kaydedildi\n\n• RVX ayarlarınız, Android VR kimlik doğrulamasını içe/dışa aktarmaz \n• Bu uygulama 6 ay boyunca kullanılmazsa Google bu kimlik doğrulamasını kaldıracaktır \n• Google şifrenizi değiştirirseniz veya bu cihazı Google ayarlarınızdan kaldırırsanız tekrar oturum açmanız gerekir"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_success_dialog_title">"Başarıyla oturum açıldı"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_toast_get_activation_code_failed">"Aktivasyon kodu oluşturulamadı"</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary">"İsteğe bağlı: Videoları hesabınızla oynatmak için YouTube web sitesinde oturum açın. Devam etmek için buraya dokunun"</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary_disabled">"Bu özelliği kullanmak için \'Varsayılan istemci\'yi \'Mobil Web\' olarak değiştirin"</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary_signed_in">"Şu anda \'Mobil Web\' oturumu açık"</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_dialog_not_signed_in_message">"\'Mobil Web\', videoları oturum açmadan veya YouTube web sitesinde oturum açmış şekilde oynatır\n\n• Oturum açıldığında, yaş kısıtlamalı videolar gibi hesap gerektiren videolar oynatılabilir\n• Google oturum açma sayfası bu uygulamada açılır\n• Oturum açma işlemi yalnızca oynattığınız videoları almak için kullanılır\n• Oturum açma bilgileri yalnızca bu cihazda kaydedilir\n\nOturum açmak için aşağıdan devam\'a basın"</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_dialog_title">"\'Mobil Web\' ile oturum açın"</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_success_dialog_message">"Oturum açma kaydedildi\n\n• RVX ayarlarınız \'Mobil Web\' oturum açma işlemini içe/dışa aktarmayacaktır\n• Google oturumu sonlandırırsa, tekrar oturum açana kadar videolar oturum açılmamış olarak oynatılır\n• Oturumu kapatmak, bu cihazın YouTube web sitesindeki oturumunu da kapatır"</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_toast_expired">"Mobil Web oturum süresi doldu, \'Mobil Web\' ile tekrar oturum açmayı deneyin"</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_toast_signed_out">"\'Mobil Web\' oturumu kapatıldı"</string>
-    <string name="morphe_spoof_video_streams_sign_in_mweb_toast_webview_missing">"\'Android System WebView\' mevcut değil. Oturum açmak için yükleyin veya etkinleştirin"</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_activation_code_dialog_title">Talimatlar</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_dialog_not_signed_in_message">"'Android VR'da oturum açmak, bazı kullanıcılar için oynatma sorunlarını çözebilir
+
+Oturum açmak için aşağıdan devam'a basın"</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_dialog_reset">Çıkış yap</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_dialog_title">\'Android VR\'da oturum açın</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_success_dialog_message">"Kimlik doğrulama kaydedildi
+
+• RVX ayarlarınız, Android VR kimlik doğrulamasını içe/dışa aktarmaz 
+• Bu uygulama 6 ay boyunca kullanılmazsa Google bu kimlik doğrulamasını kaldıracaktır 
+• Google şifrenizi değiştirirseniz veya bu cihazı Google ayarlarınızdan kaldırırsanız tekrar oturum açmanız gerekir"</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_success_dialog_title">Başarıyla oturum açıldı</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_toast_get_activation_code_failed">Aktivasyon kodu oluşturulamadı</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary">İsteğe bağlı: Videoları hesabınızla oynatmak için YouTube web sitesinde oturum açın. Devam etmek için buraya dokunun</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary_disabled">Bu özelliği kullanmak için \'Varsayılan istemci\'yi \'Mobil Web\' olarak değiştirin</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_about_summary_signed_in">Şu anda \'Mobil Web\' oturumu açık</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_dialog_not_signed_in_message">"'Mobil Web', videoları oturum açmadan veya YouTube web sitesinde oturum açmış şekilde oynatır
+
+• Oturum açıldığında, yaş kısıtlamalı videolar gibi hesap gerektiren videolar oynatılabilir
+• Google oturum açma sayfası bu uygulamada açılır
+• Oturum açma işlemi yalnızca oynattığınız videoları almak için kullanılır
+• Oturum açma bilgileri yalnızca bu cihazda kaydedilir
+
+Oturum açmak için aşağıdan devam'a basın"</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_dialog_title">\'Mobil Web\' ile oturum açın</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_success_dialog_message">"Oturum açma kaydedildi
+
+• RVX ayarlarınız 'Mobil Web' oturum açma işlemini içe/dışa aktarmayacaktır
+• Google oturumu sonlandırırsa, tekrar oturum açana kadar videolar oturum açılmamış olarak oynatılır
+• Oturumu kapatmak, bu cihazın YouTube web sitesindeki oturumunu da kapatır"</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_toast_expired">Mobil Web oturum süresi doldu, \'Mobil Web\' ile tekrar oturum açmayı deneyin</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_toast_signed_out">\'Mobil Web\' oturumu kapatıldı</string>
+    <string name="morphe_spoof_video_streams_sign_in_mweb_toast_webview_missing">\'Android System WebView\' mevcut değil. Oturum açmak için yükleyin veya etkinleştirin</string>
     <string name="page_morphe_theme_settings_title">Tema ayarları</string>
     <string name="potoken_provider">PoToken sağlayıcısı</string>
+    <string name="potoken_provider_summary">"Yerleşik PoToken sağlayıcısını kullanarak oynatma sorunlarını düzeltir (Deneysel)\n\nYouTube Premium kullanıcısıysanız bu ayar gerekli olmayabilir"</string>
     <string name="replace_links_with_shortener">Paylaşım bağlantılarını youtu.be olarak değiştir</string>
     <string name="replace_links_with_shortener_summary">Videoları kısaltılmış \'youtu.be\' URL formatını kullanmaya zorlar</string>
     <string name="replace_music_links_with_youtube">Paylaşım bağlantılarını youtube.com olarak değiştir</string>
@@ -153,25 +233,25 @@ Sınırlamalar: Yorum yanıtları için geçerli değildir"</string>
     <string name="return_youtube_username_display_format_username_only">Kullanıcı adı</string>
     <string name="return_youtube_username_enabled">Return YouTube Username\'i Etkinleştir</string>
     <string name="return_youtube_username_enabled_summary">Yorumlardaki kullanıcı adlarını herkese açık kullanıcı adlarıyla (YT Handles ile) değiştirir</string>
-    <string name="return_youtube_username_enabled_summary_off">"Tanıtıcı kullanılıyor"</string>
-    <string name="return_youtube_username_enabled_summary_on">"Kullanıcı adı kullanılıyor"</string>
+    <string name="return_youtube_username_enabled_summary_off">Tanıtıcı kullanılıyor</string>
+    <string name="return_youtube_username_enabled_summary_on">Kullanıcı adı kullanılıyor</string>
     <string name="return_youtube_username_youtube_data_api_v3_about">YouTube Data API anahtarı hakkında</string>
     <string name="return_youtube_username_youtube_data_api_v3_about_summary">"Tanıtıcıları kullanıcı adlarıyla değiştirmek için bir YouTube Data API v3 Geliştirici Anahtarı gereklidir
 
-Ücretsiz plandaki API anahtarları için günlük kota 10.000\'dir ve 1 yorum için bir tanıtıcıyı kullanıcı adıyla değiştirmek için 1 kota kullanılır
+Ücretsiz plandaki API anahtarları için günlük kota 10.000'dir ve 1 yorum için bir tanıtıcıyı kullanıcı adıyla değiştirmek için 1 kota kullanılır
 
 Bir API anahtarının nasıl alınacağını görmek için tıklayın"</string>
     <string name="return_youtube_username_youtube_data_api_v3_developer_key">YouTube Data API anahtarı</string>
     <string name="return_youtube_username_youtube_data_api_v3_developer_key_summary">YouTube Data API v3\'ü kullanmak için geliştirici anahtarı</string>
-    <string name="revanced_confirm_user_dialog_title">"Devam etmek istediğinden emin misin?"</string>
-    <string name="revanced_debug_logs_clear_toast">"Hata ayıklama kayıtları temizlendi"</string>
-    <string name="revanced_debug_logs_copied_to_clipboard">"Hata ayıklama kayıtları panoya kopyalandı"</string>
-    <string name="revanced_debug_logs_disabled">"Hata ayıklama kayıtları devre dışı"</string>
-    <string name="revanced_debug_logs_export_success">"Günlükler başarıyla dışa aktarıldı"</string>
-    <string name="revanced_debug_logs_failed_to_copy_to_clipboard">"Günlükler kopyalanamayacak kadar büyük"</string>
+    <string name="revanced_confirm_user_dialog_title">Devam etmek istediğinden emin misin?</string>
+    <string name="revanced_debug_logs_clear_toast">Hata ayıklama kayıtları temizlendi</string>
+    <string name="revanced_debug_logs_copied_to_clipboard">Hata ayıklama kayıtları panoya kopyalandı</string>
+    <string name="revanced_debug_logs_disabled">Hata ayıklama kayıtları devre dışı</string>
+    <string name="revanced_debug_logs_export_success">Günlükler başarıyla dışa aktarıldı</string>
+    <string name="revanced_debug_logs_failed_to_copy_to_clipboard">Günlükler kopyalanamayacak kadar büyük</string>
     <string name="revanced_debug_logs_failed_to_export">"Hata ayıklama kayıtlarını dışa aktarma başarısız oldu: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_debug_logs_none_found">"Hiçbir hata ayıklama kaydı bulunamadı"</string>
-    <string name="revanced_fullscreen_ads_closed_toast">"Tam ekran reklamlar kapatıldı"</string>
+    <string name="revanced_debug_logs_none_found">Hiçbir hata ayıklama kaydı bulunamadı</string>
+    <string name="revanced_fullscreen_ads_closed_toast">Tam ekran reklamlar kapatıldı</string>
     <string name="revanced_language">RVX dili</string>
     <string name="revanced_language_am">Amharca (አማርኛ)</string>
     <string name="revanced_language_ar">Arapça (العربية)</string>
@@ -232,33 +312,43 @@ Bir API anahtarının nasıl alınacağını görmek için tıklayın"</string>
     <string name="revanced_language_ur">Urdu dili</string>
     <string name="revanced_language_vi">Vietnam dili</string>
     <string name="revanced_language_zh">Çince (中文)</string>
-    <string name="revanced_queue_manager_queue">"Sıra"</string>
-    <string name="revanced_reset_to_default_toast">"Varsayılan değerlere sıfırla"</string>
-    <string name="revanced_restart">"Yeniden Başlat"</string>
-    <string name="revanced_restart_dialog_message">"Değişikliklerin geçerli olması için uygulamayı yeniden başlatın"</string>
-    <string name="revanced_restart_title">"Yeniden başlatma gerekli"</string>
-    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_message">"1. &lt;a href=<xliff:g id="arg1">%1$s</xliff:g>&gt;Yeni bir proje oluştur&lt;/a&gt; adresine gidin.&lt;br&gt;2. &lt;b&gt;OLUŞTUR&lt;/b&gt; düğmesine tıklayın.&lt;br&gt;3. &lt;a href=<xliff:g id="arg2">%2$s</xliff:g>&gt;YouTube Data API v3&lt;/a&gt; adresine gidin.&lt;br&gt;4. &lt;b&gt;ETKİNLEŞTİR&lt;/b&gt; düğmesine tıklayın.&lt;br&gt;5. &lt;b&gt;KİMLİK BİLGİLERİ OLUŞTUR&lt;/b&gt; düğmesine tıklayın.&lt;br&gt;6. &lt;b&gt;Herkese açık veri&lt;/b&gt; seçeneğini seçin.&lt;br&gt;7. &lt;b&gt;İLERİ&lt;/b&gt; düğmesine tıklayın.&lt;br&gt;8. API anahtarını kopyalayın.&lt;br&gt;&lt;br&gt;※ API anahtarı asla başkalarıyla paylaşılmamalıdır, bu nedenle İçe/Dışa Aktarma ayarlarına dahil edilmemiştir"</string>
-    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_title">"YouTube Data API v3 geliştirici anahtarı al"</string>
-    <string name="revanced_settings_import_copy">"Kopyala"</string>
-    <string name="revanced_settings_reset">"Sıfırla"</string>
+    <string name="revanced_queue_manager_queue">Sıra</string>
+    <string name="revanced_reset_to_default_toast">Varsayılan değerlere sıfırla</string>
+    <string name="revanced_restart">Yeniden Başlat</string>
+    <string name="revanced_restart_dialog_message">Değişikliklerin geçerli olması için uygulamayı yeniden başlatın</string>
+    <string name="revanced_restart_title">Yeniden başlatma gerekli</string>
+    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_message">1. &lt;a href=<xliff:g id="arg1">%1$s</xliff:g>&gt;Yeni bir proje oluştur&lt;/a&gt; adresine gidin.&lt;br&gt;2. &lt;b&gt;OLUŞTUR&lt;/b&gt; düğmesine tıklayın.&lt;br&gt;3. &lt;a href=<xliff:g id="arg2">%2$s</xliff:g>&gt;YouTube Data API v3&lt;/a&gt; adresine gidin.&lt;br&gt;4. &lt;b&gt;ETKİNLEŞTİR&lt;/b&gt; düğmesine tıklayın.&lt;br&gt;5. &lt;b&gt;KİMLİK BİLGİLERİ OLUŞTUR&lt;/b&gt; düğmesine tıklayın.&lt;br&gt;6. &lt;b&gt;Herkese açık veri&lt;/b&gt; seçeneğini seçin.&lt;br&gt;7. &lt;b&gt;İLERİ&lt;/b&gt; düğmesine tıklayın.&lt;br&gt;8. API anahtarını kopyalayın.&lt;br&gt;&lt;br&gt;※ API anahtarı asla başkalarıyla paylaşılmamalıdır, bu nedenle İçe/Dışa Aktarma ayarlarına dahil edilmemiştir</string>
+    <string name="revanced_return_youtube_username_youtube_data_api_v3_dialog_title">YouTube Data API v3 geliştirici anahtarı al</string>
+    <string name="revanced_settings_import_copy">Kopyala</string>
+    <string name="revanced_settings_reset">Sıfırla</string>
+    <string name="revanced_spoof_streaming_data_sign_in_android_no_sdk_success_dialog_message">"Kimlik doğrulama anahtarı kaydedildi
+
+- Bu işlemle verilen kimlik doğrulama anahtarı yalnızca YouTube'da kullanılabilir (RVX'te YouTube'dan akış verilerini almak için kullanılır)
+
+- 6 aydan fazla kullanılmayan kimlik doğrulama anahtarı Google sunucuları tarafından iptal edilecektir
+
+- Parolanızı değiştirirseniz, hesap ayarlarından bir cihazın kaydını silerseniz veya uygulamayı kaldırırsanız, kimlik doğrulama anahtarını yeniden oluşturmanız gerekecektir"</string>
+    <string name="revanced_spoof_streaming_data_sign_in_android_no_sdk_success_dialog_title">Giriş yapıldı</string>
+    <string name="revanced_spoof_streaming_data_sign_in_android_no_sdk_toast_reset">Kimlik doğrulama anahtarı sıfırlandı</string>
     <string name="revanced_spoof_streaming_data_sign_in_android_vr_activation_code_toast_copy">"Etkinleştirme kodu panoya kopyalandı: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_spoof_streaming_data_sign_in_android_vr_toast_failed">"Kimlik doğrulama anahtarı oluşturulamadı"</string>
-    <string name="revanced_spoof_streaming_data_sign_in_android_vr_toast_failed_suggestion">"Sıfırla butonuna tıklayın ve tekrar deneyin"</string>
-    <string name="revanced_spoof_streaming_data_sign_in_android_vr_toast_reset">"Kimlik doğrulama anahtarı ve etkinleştirme kodu sıfırlandı"</string>
-    <string name="revanced_webview_cookies">"Çerezler"</string>
-    <string name="revanced_webview_data_sync_id">"Veri Senkronizasyon Kimliği"</string>
+    <string name="revanced_spoof_streaming_data_sign_in_android_vr_toast_failed">Kimlik doğrulama anahtarı oluşturulamadı</string>
+    <string name="revanced_spoof_streaming_data_sign_in_android_vr_toast_failed_suggestion">Sıfırla butonuna tıklayın ve tekrar deneyin</string>
+    <string name="revanced_spoof_streaming_data_sign_in_android_vr_toast_reset">Kimlik doğrulama anahtarı ve etkinleştirme kodu sıfırlandı</string>
+    <string name="revanced_webview_cookies">Çerezler</string>
+    <string name="revanced_webview_data_sync_id">Veri Senkronizasyon Kimliği</string>
     <string name="revanced_webview_toast_copy_success">"<xliff:g id="arg1">%1$s</xliff:g> Panoya kopyalandı"</string>
     <string name="revanced_webview_toast_empty">"<xliff:g id="arg1">%1$s</xliff:g> boş"</string>
-    <string name="revanced_webview_toast_no_network">"Lütfen ağ bağlantınızı kontrol edin"</string>
-    <string name="revanced_webview_toast_unavailable">"WebView kullanılamıyor"</string>
+    <string name="revanced_webview_toast_no_network">Lütfen ağ bağlantınızı kontrol edin</string>
+    <string name="revanced_webview_toast_unavailable">WebView kullanılamıyor</string>
     <string name="sanitize_sharing_links">Paylaşım bağlantılarını temizle</string>
     <string name="sanitize_sharing_links_summary">Paylaşılan bağlantılardan izleme sorgu parametrelerini kaldırır</string>
-    <string name="sanitize_sharing_links_summary_off">"Paylaşılan bağlantılardan izleyici sorgu parametresi kaldırılmaz"</string>
-    <string name="sanitize_sharing_links_summary_on">"Paylaşılan bağlantılardan izleyici sorgu parametresi kaldırılır"</string>
+    <string name="sanitize_sharing_links_summary_off">Paylaşılan bağlantılardan izleyici sorgu parametresi kaldırılmaz</string>
+    <string name="sanitize_sharing_links_summary_on">Paylaşılan bağlantılardan izleyici sorgu parametresi kaldırılır</string>
+    <string name="section_app_theme_title">Uygulama teması</string>
     <string name="settings_disable_bold_icons">Kalın simgeleri devre dışı bırak</string>
     <string name="settings_disable_bold_icons_summary">Simgeler kalın değil</string>
-    <string name="settings_disable_bold_icons_summary_off">"Simgeler kalın"</string>
-    <string name="settings_disable_bold_icons_summary_on">"Simgeler kalın değil"</string>
+    <string name="settings_disable_bold_icons_summary_off">Simgeler kalın</string>
+    <string name="settings_disable_bold_icons_summary_on">Simgeler kalın değil</string>
     <string name="settings_name">RVX ayarları adı</string>
     <string name="settings_new_indicator_days">Yeni ayarları vurgula</string>
     <string name="settings_new_indicator_days_off">Kapalı</string>
@@ -267,9 +357,12 @@ Bir API anahtarının nasıl alınacağını görmek için tıklayın"</string>
     <string name="settings_search_history_clear_all">Tümünü temizle</string>
     <string name="settings_search_history_remove">Arama geçmişinden kaldır</string>
     <string name="settings_search_history_summary">Arama çubuğu boş olduğunda gösterilmek üzere son arama sorgularını kaydet</string>
-    <string name="settings_search_history_summary_off">"Ayarlar arama geçmişi gösterilmiyor"</string>
-    <string name="settings_search_history_summary_on">"Ayarlar arama geçmişi gösteriliyor"</string>
+    <string name="settings_search_history_summary_off">Ayarlar arama geçmişi gösterilmiyor</string>
+    <string name="settings_search_history_summary_on">Ayarlar arama geçmişi gösteriliyor</string>
+    <string name="show_slider_summaries">Sürgü ayarları için özetleri göster</string>
     <string name="show_slider_summaries_summary">adından Kaydırıcı ayarlarının altındaki özetleri gösterir veya gizler</string>
+    <string name="show_slider_summaries_summary_off">Sürgü ayarlarının altındaki özetler gizli</string>
+    <string name="show_slider_summaries_summary_on">Sürgü ayarlarının altındaki özetler gösteriliyor</string>
     <string name="skip_silence">Sessizliği atla</string>
     <string name="skip_silence_minimum_pause">Minimum duraklama süresi</string>
     <string name="skip_silence_minimum_pause_summary">Yalnızca en az bu uzunluktaki duraklamalar kısaltılır. Bir sonraki video başladığında geçerli olur</string>
@@ -285,13 +378,17 @@ Bir API anahtarının nasıl alınacağını görmek için tıklayın"</string>
     <string name="spoof_video_streams_sign_in_mweb_about_summary">İsteğe bağlı: Videoları hesabınızla oynatmak için YouTube web sitesinde oturum açın. Devam etmek için buraya dokunun</string>
     <string name="spoof_video_streams_stats_for_nerds">\'Meraklısı için istatistikler\'de taklit göster</string>
     <string name="spoof_video_streams_stats_for_nerds_summary">İstemci tipi Meraklısı için istatistikler\'de görünür</string>
-    <string name="spoof_video_streams_stats_for_nerds_summary_off">"İstemci, Meraklısı için istatistikler\'de gizli"</string>
-    <string name="spoof_video_streams_stats_for_nerds_summary_on">"İstemci tipi Meraklısı için istatistikler\'de görünür"</string>
+    <string name="spoof_video_streams_stats_for_nerds_summary_off">İstemci, Meraklısı için istatistikler\'de gizli</string>
+    <string name="spoof_video_streams_stats_for_nerds_summary_on">İstemci tipi Meraklısı için istatistikler\'de görünür</string>
     <string name="spoof_video_streams_summary">"Çoğu kullanıcı için oynatma sorunlarını uyumlu bir video akışı isteyerek düzeltir
 
 YouTube Premium kullanıcısıysanız, bu ayar gerekli olmayabilir"</string>
-    <string name="spoof_video_streams_summary_off">"Video akışları taklit edilmez\n\nOynatma çalışmayabilir"</string>
-    <string name="spoof_video_streams_summary_on">"Video akışları taklit ediliyor\n\nYouTube Premium kullanıcısıysanız, bu ayar gerekli olmayabilir"</string>
+    <string name="spoof_video_streams_summary_off">"Video akışları taklit edilmez
+
+Oynatma çalışmayabilir"</string>
+    <string name="spoof_video_streams_summary_on">"Video akışları taklit ediliyor
+
+YouTube Premium kullanıcısıysanız, bu ayar gerekli olmayabilir"</string>
     <string name="watch_history_type">İzleme geçmişi tipi</string>
     <string name="watch_history_type_block">İzleme geçmişini durdur</string>
     <string name="watch_history_type_original">Orjinal</string>
@@ -299,4 +396,39 @@ YouTube Premium kullanıcısıysanız, bu ayar gerekli olmayabilir"</string>
     <string name="watch_history_type_summary">"- Orijinal: Google hesabının izleme geçmişi ayarlarını takip eder, ancak izleme geçmişi DNS veya VPN nedeniyle çalışmayabilir
 - Alan adını değiştir: Google hesabının izleme geçmişi ayarlarını takip eder
 - İzleme geçmişini engelle: İzleme geçmişi engellenir"</string>
+    <string name="proxy_title">Ağ vekil sunucusu</string>
+    <string name="proxy_allow_direct_fallback">Doğrudan bağlantı yedeğine izin ver</string>
+    <string name="proxy_allow_direct_fallback_summary">Vekil sunucu başarısız olursa doğrudan bağlanır</string>
+    <string name="proxy_auth_enabled">Vekil sunucu kimlik doğrulaması</string>
+    <string name="proxy_auth_enabled_summary">Vekil sunucu istekleriyle Basic kimlik doğrulaması gönderir</string>
+    <string name="proxy_auth_password">Vekil sunucu parolası</string>
+    <string name="proxy_auth_password_summary">Basic vekil sunucu kimlik doğrulaması için parola</string>
+    <string name="proxy_auth_username">Vekil sunucu kullanıcı adı</string>
+    <string name="proxy_auth_username_summary">Basic vekil sunucu kimlik doğrulaması için kullanıcı adı</string>
+    <string name="proxy_enabled">Vekil sunucuyu etkinleştir</string>
+    <string name="proxy_enabled_summary">Desteklenen ağ isteklerini yapılandırılmış bir HTTP veya HTTPS vekil sunucusu üzerinden yönlendirir</string>
+    <string name="proxy_host">Vekil sunucu ana bilgisayarı</string>
+    <string name="proxy_host_summary">Vekil sunucunun ana bilgisayar adı veya IP adresi</string>
+    <string name="proxy_https">HTTPS vekil sunucusu kullan</string>
+    <string name="proxy_https_summary">Vekil sunucuya HTTP yerine HTTPS ile bağlan</string>
+    <string name="proxy_port">Vekil sunucu bağlantı noktası</string>
+    <string name="proxy_port_summary">Vekil sunucunun bağlantı noktası</string>
+    <string name="morphe_custom_branding_splash_icon_entry_same">Uygulama simgesiyle aynı</string>
+    <string name="morphe_custom_branding_splash_icon_title">Açılış ekranı simgesi</string>
+    <string name="custom_branding_splash_icon">Açılış ekranı simgesi</string>
+    <string name="glass_snackbars">Cam bilgi çubukları</string>
+    <string name="glass_snackbars_summary">\"Daha sonra izle\'ye kaydedildi\" gibi bilgi çubuklarını uygulama temasının renklerinde buzlu cam olarak gösterir.</string>
+    <string name="glass_menus_video_tint">Video renk tonu</string>
+    <string name="glass_menus_video_tint_summary">Shorts gibi videonun üzerindeki menüleri videonun renkleriyle tonlandır ve parlak sahnelerde metinlerini okunur tut. Sistem menüyü bulanıklaştırırken ton, menü açılırken bir kez ayarlanır.</string>
+    <string name="glass_menus_video_rate">Video camı yenileme hızı</string>
+    <string name="glass_menus_video_rate_summary">Pencere bulanıklığı kapalıyken ve uygulama bir kopyayı bulanıklaştırırken bulanık görüntünün ve tonun videoyu ne kadar yakından takip edeceği. Pencere bulanıklığı açıkken sistem videoyu gerçek zamanlı bulanıklaştırır ve bu ayar kullanılmaz.</string>
+    <string name="morphe_glass_menus_video_rate_entry_1">Gerçek zamanlı (her karede, daha fazla pil tüketir)</string>
+    <string name="morphe_glass_menus_video_rate_entry_2">Akıcı (varsayılan)</string>
+    <string name="morphe_glass_menus_video_rate_entry_3">Pil tasarrufu (birkaç saniyede bir)</string>
+    <string name="morphe_glass_menus_video_rate_entry_4">Sabit (bir kez, menü açılırken)</string>
+    <string name="rvx_runtime_video_delay">Video gecikmesi</string>
+    <string name="settings_ai_search_delete_confirm">Sil</string>
+    <string name="settings_ai_search_delete_keep">Tut</string>
+    <string name="settings_assistant_model_download_confirm">İndir</string>
+    <string name="settings_assistant_close">Kapat</string>
 </resources>

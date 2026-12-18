@@ -5,6 +5,7 @@
  * https://github.com/MorpheApp/morphe-patches/pull/3801
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-11-28.
  * Modified by lavinhoque33, 2026-12-04.
@@ -244,6 +245,7 @@ public class FeedCardLayoutPatch {
      */
     private static final VideoTemplate CLASSIC = new VideoTemplate(CLASSIC_TEMPLATE, 232954548, 6, 29);
     private static final VideoTemplate CARD = new VideoTemplate(CARD_TEMPLATE, 413471385, 4, 6);
+    private static final int CLASSIC_INLINE_PLAYBACK_RESULT_FIELD = 46;
     /**
      * Bottom overlay of the thumbnails, with the same model of the cards.
      */
@@ -1425,6 +1427,7 @@ public class FeedCardLayoutPatch {
                     RendererContext rendererContext = lockupViewModel.getRendererContext();
                     String label = ThumbnailQueuePatch.markConvertedClassicLabel(
                             lockupViewModel, rendererContext.getAccessibilityContext().getLabel());
+                    ByteString inlinePlayback = lockupViewModel.getInlinePlayback().getInlinePlayback();
                     VideoWithContextModel classic = VideoWithContextModel.newBuilder()
                             .setData(VideoWithContextData.newBuilder()
                                     .setCollectionStack(isPlaylist ? 1 : 0)
@@ -1433,7 +1436,7 @@ public class FeedCardLayoutPatch {
                                     .setMenuAccessibilityText(menuButton.getAccessibilityText())
                                     .setOnTap(rendererContext.getCommandContext().getOnTap())
                                     .setMenuOnTap(menuOnTap.toByteString())
-                                    .setInlinePlayback(lockupViewModel.getInlinePlayback().getInlinePlayback()))
+                                    .setInlinePlayback(inlinePlayback))
                             .setContext(setCardExperiments(card.getContext(), false))
                             .setEnvironment(card.getEnvironment())
                             .build();
@@ -1441,7 +1444,8 @@ public class FeedCardLayoutPatch {
                     converted = componentType.toBuilder()
                             .setTemplateConfig(templateConfig(templateUri))
                             .setModel(ElementModel.newBuilder().setVideoWithContextModel(classic))
-                            .setSubscriptionConfig(subscriptionConfig(componentType.getSubscriptionConfig(), CLASSIC))
+                            .setSubscriptionConfig(classicSubscriptions(
+                                    componentType.getSubscriptionConfig(), inlinePlayback))
                             .build();
                 }
 
@@ -1475,6 +1479,20 @@ public class FeedCardLayoutPatch {
 
     private static boolean usesCards(FeedCardLayout layout) {
         return layout == FeedCardLayout.CARDS || layout == FeedCardLayout.CARDS_WITH_ACTION_BUTTONS;
+    }
+
+    private static SubscriptionConfig classicSubscriptions(SubscriptionConfig source, ByteString inlinePlayback) {
+        SubscriptionConfig config = subscriptionConfig(source, CLASSIC);
+        if (inlinePlayback.isEmpty()) {
+            return config;
+        }
+
+        // The Classic template subscribes to the inline player state separately from its start/stop commands.
+        return config.toBuilder()
+                .setInlinePlaybackSubscriptionConfig(source.getInlinePlaybackSubscriptionConfig().toBuilder()
+                        .setModelField(CLASSIC.modelField)
+                        .setResultField(CLASSIC_INLINE_PLAYBACK_RESULT_FIELD))
+                .build();
     }
 
     private static void rememberTemplate(ComponentType componentType, String uri, VideoTemplate template) {

@@ -148,14 +148,20 @@ message ShelfHeaderStyle {
     bool modernType = 1;
 }
 
-// Fills the theme and the capabilities of the model when the element is bound.
+// Fills client-owned fields of the model when the element is bound.
 message SubscriptionConfig {
     EnvironmentSubscriptionConfig environmentSubscriptionConfig = 212323971;
+    InlinePlaybackSubscriptionConfig inlinePlaybackSubscriptionConfig = 386334484;
     ThemeSubscriptionConfig themeSubscriptionConfig = 386334485;
     CapabilitiesSubscriptionConfig capabilitiesSubscriptionConfig = 386334486;
 }
 
 message EnvironmentSubscriptionConfig {
+    int32 modelField = 1;
+    int32 resultField = 2;
+}
+
+message InlinePlaybackSubscriptionConfig {
     int32 modelField = 1;
     int32 resultField = 2;
 }

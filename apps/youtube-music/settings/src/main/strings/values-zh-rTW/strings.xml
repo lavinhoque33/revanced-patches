@@ -705,8 +705,6 @@
     <string name="revanced_remember_video_quality_wifi">"設定WiFi預設的畫質為<xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"在Youtube上觀看"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"未知的影片網址"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"此特性實驗中。\n該補丁存在結構上的限制，因為YouTube Music中的搜尋和設定等動作並不公開。\n\n已知問題：\n・當關閉「搜尋和設定」等替換動作時，起始頁面就會打開。\n\n點擊打開「變更起始頁面」設定。"</string>
-    <string name="revanced_replace_navigation_button_about_title">"關於替換按鈕"</string>
     <string name="revanced_reset_to_default_toast">"重設為預設值。"</string>
     <string name="revanced_restart_first_run">"重新啟動以完成設定"</string>
     <string name="revanced_ryd_failure_client_rate_limit_requested">"無法顯示「不喜歡」數量（用戶端 API 限制）"</string>

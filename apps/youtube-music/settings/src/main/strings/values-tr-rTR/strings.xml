@@ -847,13 +847,6 @@ Gerekli çerezler: SID, HSID, SSID, SAPISID, __Secure-3PAPISID, __Secure-1PAPISI
     <string name="replace_flyout_menu_report_only_player_summary">Yorumlardaki rapor menüsü değiştirilmeyecektir</string>
     <string name="replace_flyout_menu_report_summary">\'Rapor\'u \'Oynatma hızı\' ile değiştirir</string>
     <string name="replace_navigation_button_about">Değiştir düğmesi hakkında</string>
-    <string name="replace_navigation_button_about_summary">"Bu özellik deneyseldir
-YouTube Music'teki Arama ve Ayarlar gibi Etkinlikler herkese açık olmadığından yamanın yapısal sınırlamaları vardır
-
-Bilinen Sorunlar:
-• Arama ve Ayarlar gibi değiştirilen bir Etkinlik kapatıldığında başlangıç sayfası açılır
-
-'Başlangıç sayfasını değiştir' ayarlarını açmak için tıklayın"</string>
     <string name="replace_navigation_samples_button">Örnekleri Değiştir düğmesi</string>
     <string name="replace_navigation_samples_button_summary">Örnekler butonunu Arama butonuyla değiştirir</string>
     <string name="replace_navigation_upgrade_button">Yükselt düğmesini değiştir</string>
@@ -900,8 +893,6 @@ Lütfen web sitesinden <xliff:g id="arg2">%2$s</xliff:g> dosyasını indirin"</s
     <string name="revanced_remember_video_quality_wifi">"Wi-Fi\'da varsayılan video kalitesi <xliff:g id="arg1">%1$s</xliff:g> olarak değiştiriliyor"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">YouTube\'da izle</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">Geçersiz video url\'si</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Bu özellik deneyseldir\nYouTube Music\'teki Arama ve Ayarlar gibi Etkinlikler herkese açık olmadığından yamanın yapısal sınırlamaları vardır\n\nBilinen Sorunlar:\n• Arama ve Ayarlar gibi değiştirilen bir Etkinlik kapatıldığında başlangıç sayfası açılır\n\n\'Başlangıç sayfasını değiştir\' ayarlarını açmak için tıklayın"</string>
-    <string name="revanced_replace_navigation_button_about_title">Değiştir düğmesi hakkında</string>
     <string name="revanced_reset_to_default_toast">Varsayılan değerlere sıfırla</string>
     <string name="revanced_restart_first_run">Kurulumu tamamlamak için yeniden başlatın</string>
     <string name="revanced_restart_message">Yenile ve yeniden başlat</string>

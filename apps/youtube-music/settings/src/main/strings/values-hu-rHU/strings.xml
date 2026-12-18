@@ -715,8 +715,6 @@ Előfordulhat, hogy egyes funkciók nem működnek megfelelően a régi lejátsz
     <string name="revanced_remember_video_quality_wifi">"Az alapértelmezett Wi-Fi-minőség módosítása a következőre: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"Megnézés YouTube-on"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"Érvénytelen videó url"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Ez a funkció kísérleti jellegű\nA javításnak vannak strukturális korlátai, mivel az olyan tevékenységek, mint a keresés és a beállítások a youtube zenében nem nyilvánosak\n\nIsmert problémák:\n- Amikor egy helyettesített tevékenység, például a Keresés és a Beállítások bezárásra kerül, megnyílik a kezdőlap\n\nKattintson a \'Kezdőlap módosítása\' beállítások megnyitásához"</string>
-    <string name="revanced_replace_navigation_button_about_title">"A kicserélés gombról"</string>
     <string name="revanced_reset_to_default_toast">"Visszaállítás az alapértelmezett értékekre"</string>
     <string name="revanced_restart_first_run">"Indítsa újra a beállítások befejezéséhez"</string>
     <string name="revanced_restart_message">"Frissítés és újraindítás"</string>

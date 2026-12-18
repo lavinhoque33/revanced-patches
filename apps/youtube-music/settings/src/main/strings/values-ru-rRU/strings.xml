@@ -866,13 +866,6 @@
     <string name="replace_flyout_menu_report_only_player_summary">Сохраняет пункт меню \"Пожаловаться\" в комментариях не тронутым</string>
     <string name="replace_flyout_menu_report_summary">Заменяет \"Пожаловаться\" на \"Скорость воспроизведения\"</string>
     <string name="replace_navigation_button_about">О замене кнопки</string>
-    <string name="replace_navigation_button_about_summary">"Эта функция является экспериментальной
-Такие действия, как Поиск и Настройки в YouTube Music, не являются общедоступными, поэтому патч имеет структурные ограничения
-
-Известные проблемы:
-• При закрытии замененных действий, таких как Поиск и Настройки, открывается начальная страница
-
-Нажмите, чтобы открыть \"Изменить начальную страницу\""</string>
     <string name="replace_navigation_samples_button">Замена кнопки \"Сэмплы\"</string>
     <string name="replace_navigation_samples_button_summary">Заменяет кнопку \"Сэмпли\" на кнопку \"Поиск\"</string>
     <string name="replace_navigation_upgrade_button">Замена кнопки \"Обновить\"</string>
@@ -919,8 +912,6 @@
     <string name="revanced_remember_video_quality_wifi">"Качество по умолчанию при Wi-Fi изменено на <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">Смотреть на YouTube</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">Нерабочая ссылка на видео</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Эта функция является экспериментальной\nТакие действия, как Поиск и Настройки в YouTube Music, не являются общедоступными, поэтому патч имеет структурные ограничения\n\nИзвестные проблемы:\n• При закрытии замененных действий, таких как Поиск и Настройки, открывается начальная страница\n\nНажмите, чтобы открыть \"Изменить начальную страницу\""</string>
-    <string name="revanced_replace_navigation_button_about_title">О замене кнопки</string>
     <string name="revanced_reset_to_default_toast">К значениям по умолчанию</string>
     <string name="revanced_restart_first_run">Перезагрузите для завершения настройки</string>
     <string name="revanced_restart_message">Обновите и перезапустите</string>

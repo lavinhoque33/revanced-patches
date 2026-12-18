@@ -738,8 +738,6 @@ Beberapa fitur mungkin tidak berfungsi dengan baik dalam tata letak pemutar lama
     <string name="revanced_remember_video_quality_wifi">"Mengubah kualitas Wi-Fi bawaan ke <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"Tonton di YouTube"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"Url video tidak sah"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Fitur ini bersifat uji coba\nTerdapat batasan struktural pada patch ini, karena Aktivitas seperti Pencarian dan Pengaturan di YouTube Music tidak bersifat publik\n\nMasalah yang diketahui:\n• Saat Aktivitas yang diganti seperti Pencarian dan Pengaturan ditutup, halaman awal akan terbuka\n\nKlik untuk membuka pengaturan ‘Ubah halaman awal’"</string>
-    <string name="revanced_replace_navigation_button_about_title">"Tentang tombol ganti"</string>
     <string name="revanced_reset_to_default_toast">"Reset ke value default"</string>
     <string name="revanced_restart_first_run">"Mulai ulang untuk menyelesaikan penyiapan"</string>
     <string name="revanced_restart_message">"Refresh dan restart"</string>

@@ -721,8 +721,6 @@ Certaines fonctions peuvent ne pas fonctionner sur l'ancienne mise en page"</str
     <string name="revanced_remember_video_quality_wifi">"La résolution sur le Wi-Fi a été modifiée par <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"Regarder sur YouTube"</string>
     <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"Url de la vidéo invalide"</string>
-    <string name="revanced_replace_navigation_button_about_summary">"Cette fonctionnalité est expérimentale\nCe patch présente des limitations structurelles, car les activités telles que la recherche et les paramètres dans YouTube Music ne sont pas publiques\n\nProblèmes connus :\n• Lorsqu\'une activité remplacée, telle que la recherche et les paramètres est fermée, la page d\'accueil s\'ouvre\n\nCliquez pour ouvrir les paramètres \'Modifier la page de démarrage\'"</string>
-    <string name="revanced_replace_navigation_button_about_title">"À propos du bouton de remplacement"</string>
     <string name="revanced_reset_to_default_toast">"Réinitialiser les valeurs par défaut"</string>
     <string name="revanced_restart_first_run">"Redémarrez pour terminer la configuration"</string>
     <string name="revanced_restart_message">"Actualiser et redémarrer"</string>

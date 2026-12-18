@@ -306,4 +306,5 @@ Jeśli masz YouTube Premium, to ustawienie może nie być wymagane"</string>
     <string name="watch_history_type_summary">"• Oryginalny: Stosuje się do ustawień historii oglądania konta Google, lecz historia oglądania może nie działać przy używaniu DNS lub VPN
 • Zastąpienie domeny: Stosuje się do ustawień historii oglądania konta Google
 • Zablokowanie historii oglądania: Historia oglądania jest zablokowana"</string>
+    <string name="settings_search_tips_title">Wskazówki dotyczące wyszukiwania</string>
 </resources>

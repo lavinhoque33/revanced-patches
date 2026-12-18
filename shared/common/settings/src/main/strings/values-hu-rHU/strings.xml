@@ -289,4 +289,5 @@ Ha YouTube Premium-felhasználó vagy, ez a beállítás nem feltétlenül szük
     <string name="watch_history_type_summary">"• Eredeti: A Google-fiók megtekintési előzményeinek beállításait követi, de előfordulhat, hogy a DNS vagy a VPN miatt nem működik
 • Domain cseréje: Követi a Google-fiók megtekintési előzmények beállításait
 • Megtekintési előzmények blokkolása: A megtekintési előzmények blokkolva vannak"</string>
+    <string name="settings_search_tips_title">Keresési tippek</string>
 </resources>

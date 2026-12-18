@@ -280,4 +280,5 @@ Nhấn vào đây để xem các bước tạo khóa API"</string>
     <string name="watch_history_type_block">Chặn nhật ký</string>
     <string name="watch_history_type_original">Gốc</string>
     <string name="watch_history_type_replace">Thay thế miền</string>
+    <string name="settings_search_tips_title">Mẹo tìm kiếm</string>
 </resources>

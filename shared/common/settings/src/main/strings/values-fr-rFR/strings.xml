@@ -305,4 +305,5 @@ Si vous êtes un utilisateur YouTube Premium, ce paramètre peut ne pas être n�
     <string name="watch_history_type_summary">"• Original : Respecte les paramètres d'historique des vidéos regardées du compte Google, mais l'historique des vidéos regardées peut ne pas fonctionner en raison du DNS ou du VPN
 • Remplacer le domaine : Respecte les paramètres d'historique des vidéos regardées du compte Google
 • Bloquer l'historique des vidéos regardées : L'historique des vidéos regardées est bloqué"</string>
+    <string name="settings_search_tips_title">Conseils de recherche</string>
 </resources>

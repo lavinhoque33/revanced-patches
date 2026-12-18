@@ -288,4 +288,5 @@
     <string name="watch_history_type_summary">"・原始：遵守Google帳戶的觀看紀錄設定，但由於DNS或VPN，觀看紀錄可能無法工作。
 ・更換域：關注谷歌帳戶的手錶歷史設定。
 ・封鎖觀看記錄：觀看記錄被封鎖。"</string>
+    <string name="settings_search_tips_title">搜尋秘訣</string>
 </resources>

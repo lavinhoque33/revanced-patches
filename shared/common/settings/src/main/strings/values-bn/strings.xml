@@ -146,4 +146,5 @@
     <string name="spoof_video_streams_stats_for_nerds_summary_on">"স্ট্যাটস ফর নার্ডসে ক্লায়েন্ট প্রকার দেখানো হবে"</string>
     <string name="spoof_video_streams_summary_off">"ভিডিও স্ট্রিম স্পুফ করা হয়নি\n\nপ্লেব্যাক কাজ নাও করতে পারে"</string>
     <string name="spoof_video_streams_summary_on">"ভিডিও স্ট্রিম স্পুফ করা হয়েছে\n\nআপনি যদি YouTube Premium ব্যবহারকারী হন, তাহলে এই সেটিংটির প্রয়োজন নাও হতে পারে"</string>
+    <string name="settings_search_tips_title">অনুসন্ধানের টিপস</string>
 </resources>

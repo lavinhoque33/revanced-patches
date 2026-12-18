@@ -143,4 +143,5 @@
     <string name="spoof_video_streams_stats_for_nerds_summary_on">"แสดงชนิดไคลเอ็นต์ในสถิติสำหรับพวกเนิร์ด"</string>
     <string name="spoof_video_streams_summary_off">"สตรีมวิดีโอไม่ได้ถูกปลอมแปลง\n\nการเล่นอาจไม่ทำงาน"</string>
     <string name="spoof_video_streams_summary_on">"สตรีมวิดีโอถูกปลอมแปลง\n\nหากคุณเป็นผู้ใช้ YouTube Premium การตั้งค่านี้อาจไม่จำเป็น"</string>
+    <string name="settings_search_tips_title">เคล็ดลับการค้นหา</string>
 </resources>

@@ -318,4 +318,5 @@ Se sei un utente YouTube Premium, questa impostazione potrebbe non essere necess
     <string name="watch_history_type_summary">"• Originale: segue le impostazioni della cronologia delle visualizzazioni dell'account Google, ma la cronologia delle visualizzazioni potrebbe non funzionare a causa di DNS o VPN
 • Sostituisci dominio: segue le impostazioni della cronologia delle visualizzazioni dell'account Google
 • Blocca cronologia delle visualizzazioni: la cronologia delle visualizzazioni è bloccata"</string>
+    <string name="settings_search_tips_title">Suggerimenti per la ricerca</string>
 </resources>

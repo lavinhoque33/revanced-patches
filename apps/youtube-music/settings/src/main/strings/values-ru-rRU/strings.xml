@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modified by lavinhoque33, 2026-12-04. -->
+<!-- Modified by lavin33, 2026-12-04 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="add_miniplayer_next_button">Добавить кнопку следующее в миниплеер</string>
     <string name="add_miniplayer_next_button_summary">Добавляет кнопку следующего трека в миниплеер</string>
     <string name="add_miniplayer_previous_button">Добавить кнопку предыдущее в миниплеер</string>
     <string name="add_miniplayer_previous_button_summary">Добавляет кнопку предыдущего трека в миниплеер</string>
+    <string name="android_auto_downloaded_playlists">Скачанные плейлисты в Android Auto</string>
+    <string name="android_auto_downloaded_playlists_summary">Показывать потоковые копии в разделе \"Плейлисты\" и плейлисты из файлов устройства в разделе \"Скачанные плейлисты\", включая офлайн-режим</string>
     <string name="app_info">О приложении</string>
     <string name="app_info_summary">Нажмите для проверки названия, версии, патча и когда пропатчено</string>
     <string name="app_refresh_rate_default">По умолчанию</string>
@@ -20,7 +22,7 @@
     <string name="change_player_background_color_summary">Меняет цвет фона плеера на пользовательский</string>
     <string name="change_seek_bar_position">Изменить положение панели прогресса</string>
     <string name="change_seek_bar_position_summary">Перемещает панель прогресса под кнопку воспроизведения</string>
-    <string name="change_share_sheet">Изменить окно \"Поделиться\"</string>
+    <string name="change_share_sheet">Изменить диалог \"Поделиться\"</string>
     <string name="change_share_sheet_summary">Меняет тип диалогового окна \"Поделиться\" из встроенного на системное</string>
     <string name="change_start_page">Начальная страница</string>
     <string name="change_start_page_charts">Графики</string>
@@ -33,9 +35,9 @@
     <string name="change_start_page_podcasts">Подкасты</string>
     <string name="change_start_page_samples">Сэмплы</string>
     <string name="change_start_page_search">Поиск</string>
-    <string name="change_start_page_subscriptions">"Подписки"</string>
+    <string name="change_start_page_subscriptions">Подписки</string>
     <string name="change_start_page_summary">Выберите, на какой странице откроется приложение</string>
-    <string name="crossfade_about">Информация</string>
+    <string name="crossfade_about">О приложении</string>
     <string name="crossfade_about_summary">Как работает плавный переход между треками — и в каких случаях он не работает</string>
     <string name="crossfade_curve">Кривая плавного затухания</string>
     <string name="crossfade_curve_ease_out_cubic">Плавное удержание</string>
@@ -48,11 +50,14 @@
     <string name="crossfade_duration_milliseconds_11000">11 секунд</string>
     <string name="crossfade_duration_milliseconds_12000">12 секунд</string>
     <string name="crossfade_duration_milliseconds_2000">2 секунды</string>
+    <string name="crossfade_duration_milliseconds_150">150 миллисекунд</string>
     <string name="crossfade_duration_milliseconds_250">250 миллисекунд</string>
     <string name="crossfade_duration_milliseconds_3000">3 секунды</string>
     <string name="crossfade_duration_milliseconds_4000">4 секунды</string>
+    <string name="crossfade_duration_milliseconds_400">400 миллисекунд</string>
     <string name="crossfade_duration_milliseconds_500">500 миллисекунд</string>
     <string name="crossfade_duration_milliseconds_5000">5 секунд</string>
+    <string name="crossfade_duration_milliseconds_600">600 миллисекунд</string>
     <string name="crossfade_duration_milliseconds_6000">6 секунд</string>
     <string name="crossfade_duration_milliseconds_7000">7 секунд</string>
     <string name="crossfade_duration_milliseconds_750">750 миллисекунд</string>
@@ -61,16 +66,18 @@
     <string name="crossfade_enabled">Включить плавный переход</string>
     <string name="crossfade_on_auto_advance">Плавный переход при автоматическом переходе</string>
     <string name="crossfade_on_auto_advance_summary">Применяет эффект плавного перехода при автопереходе к следующему треку</string>
+    <string name="crossfade_on_seek">Плавный переход при перемотке</string>
+    <string name="crossfade_on_seek_duration">Длительность кроссфейда при перемотке</string>
     <string name="crossfade_on_skip">Плавный переход при ручном пропуске</string>
     <string name="crossfade_on_skip_summary">Применяет эффект плавного перехода при ручном переключении трека</string>
     <string name="crossfade_session_control">Управление сеансами</string>
     <string name="crossfade_session_control_summary">Долгое нажатие на кнопку перемешивания позволяет приостановить или возобновить плавный переход</string>
-    <string name="custom_filter">Включить пользовательский фильтр</string>
+    <string name="custom_filter">Включить кастомный фильтр</string>
     <string name="custom_filter_strings">Кастомный фильтр</string>
     <string name="custom_filter_strings_summary">Список строк конструктора путей компонентов для фильтрации, разделенных новой строкой</string>
     <string name="custom_filter_summary">Включает пользовательский фильтр для скрытия компонентов интерфейса</string>
-    <string name="custom_playback_speeds">Изменить скорости</string>
-    <string name="custom_playback_speeds_summary">Настройте доступные скорости воспроизведения</string>
+    <string name="custom_playback_speeds">Кастомные скорости воспроизведения</string>
+    <string name="custom_playback_speeds_summary">Введите предпочтительный вариант скорости воспроизведения</string>
     <string name="custom_player_background_color_primary">Основной цвет фона плеера</string>
     <string name="custom_player_background_color_primary_summary">"Введите hex код основного цвета фона плеера
 
@@ -81,10 +88,14 @@
 По возможности используйте темные цвета, поскольку программа не поддерживает светлые темы"</string>
     <string name="dark_theme">Тема приложения</string>
     <string name="dark_theme_custom_color">Пользовательский цвет темы</string>
-    <string name="dark_theme_custom_color_summary">Используется, когда выбран «Пользовательский»</string>
+    <string name="dark_theme_custom_color_summary">Используется, когда выбран параметр \"Пользовательский\"</string>
+    <string name="debug_export_logs_to_file">Экспорт журналов отладки</string>
+    <string name="debug_export_logs_to_file_summary">Экспорт журналов отладки RVX в файл</string>
     <string name="default_playback_speed">Скорость по умолчанию</string>
     <string name="default_video_quality_mobile">Качество видео для мобильной сети</string>
     <string name="default_video_quality_wifi">Качество видео для Wi-Fi сети</string>
+    <string name="disable_audio_ducking">Отключить приглушение звука</string>
+    <string name="disable_audio_ducking_summary">Громкость не будет понижаться, когда другое приложение воспроизводит короткий звук, например, уведомление</string>
     <string name="disable_cairo_splash_animation">Отключить анимацию Кайро</string>
     <string name="disable_cairo_splash_animation_summary">Отключает анимацию Кайро при запуске приложения</string>
     <string name="disable_dislike_redirection">Отключить переключение при \"Не нравится\"</string>
@@ -102,6 +113,8 @@
 Найти официальную песню, если обнаружено музыкальное видео из альбома
 
 Ограничение: видео для детей нельзя перенаправить"</string>
+    <string name="disable_notification_media_seekbar">Отключить полосу прокрутки</string>
+    <string name="disable_notification_media_seekbar_summary">Запрещает перетаскивание полосы прокрутки на экране блокировки и в панели уведомлений</string>
     <string name="disable_player_gesture">Отключить жест плеера</string>
     <string name="disable_player_gesture_summary">Отключает свайп для переключения треков в плеере</string>
     <string name="disable_trim_silence">Отключить переключатель \"Пропуск тишины\"</string>
@@ -110,6 +123,39 @@
 Информация:
 • Эта функция предназначена для подкастов
 • Эта функция всё ещё находится в стадии разработки, поэтому может работать нестабильно"</string>
+    <string name="discord_rpc_about_summary">"Discord Rich Presence отображает текущий трек в вашем профиле Discord
+
+Для работы войдите в аккаунт Discord. Без входа приложение Discord на этом устройстве будет показывать трек в том аккаунте, в котором оно авторизовано. Если войти здесь, будет использоваться этот аккаунт вместо приложения Discord
+
+Если трек не отображается, включите \"Делиться обнаруженной активностью с другими\" в настройках конфиденциальности активности Discord
+
+Для отображения статуса требуется подключение к интернету. В офлайне статус убирается и возвращается при восстановлении сети
+
+Для стабильной работы в фоне установите для YouTube Music режим энергопотребления \"Без ограничений\"
+
+Выход из аккаунта также отзывает доступ в разделе авторизованных приложений вашего аккаунта Discord"</string>
+    <string name="discord_rpc_account">Аккаунт Discord</string>
+    <string name="discord_rpc_activity_name">Название активности</string>
+    <string name="discord_rpc_activity_name_artist">Исполнитель</string>
+    <string name="discord_rpc_activity_name_song_title">Название трека</string>
+    <string name="discord_rpc_button_label">Текст кнопки</string>
+    <string name="discord_rpc_button_label_summary">Текст кнопки, открывающей трек</string>
+    <string name="discord_rpc_details_template">Первая строка</string>
+    <string name="discord_rpc_details_template_summary">Заполнители: {song.name}, {artist.name}, {album.name}</string>
+    <string name="discord_rpc_enabled">Включить Discord Rich Presence</string>
+    <string name="discord_rpc_enabled_summary">Показывать текущий трек в профиле Discord</string>
+    <string name="discord_rpc_hide_when_paused">Скрывать на паузе</string>
+    <string name="discord_rpc_hide_when_paused_summary">Убирать трек из профиля во время паузы</string>
+    <string name="discord_rpc_metadata_cleanup">Очистка метаданных</string>
+    <string name="discord_rpc_metadata_cleanup_summary">Удалять лишнее, например, \"Official Video\", \"Remastered\" и \"- Topic\"</string>
+    <string name="discord_rpc_show_album">Показывать название альбома</string>
+    <string name="discord_rpc_show_album_summary">Показывать название альбома вместе с обложкой</string>
+    <string name="discord_rpc_show_buttons">Показывать кнопку</string>
+    <string name="discord_rpc_show_buttons_summary">Показывать кнопку для открытия трека в YouTube Music</string>
+    <string name="discord_rpc_show_timestamps">Показывать время трека</string>
+    <string name="discord_rpc_show_timestamps_summary">Показывать прошедшее и оставшееся время трека</string>
+    <string name="discord_rpc_state_template">Вторая строка</string>
+    <string name="discord_rpc_state_template_summary">Заполнители: {song.name}, {artist.name}, {album.name}</string>
     <string name="downloads_mark">Помечать скачанные песни</string>
     <string name="downloads_mark_summary">Уже скачанные песни будут отмечены специальным знаком перед их данными в плейлистах, альбомах и результатах поиска</string>
     <string name="enable_compact_dialog">Компактный вид окна</string>
@@ -147,15 +193,27 @@
     <string name="external_downloader_package_name_dialog">Имя пакета внешнего загрузчика</string>
     <string name="external_downloader_package_name_dialog_summary">Имя пакета вашего установленного внешнего загрузчика. Например, NewPipe или YTDLnis</string>
     <string name="external_downloader_package_name_summary">Имя пакета вашего установленного внешнего загрузчика. Например, NewPipe или YTDLnis</string>
-    <string name="gms_core_dialog_not_whitelisted_not_allowed_in_background_message">"У MicroG нет разрешения на работу в фоновом режиме\n\nСледуйте руководству «Don\'t kill my app» для вашего телефона и примените инструкции к установке MicroG\n\nЭто необходимо для работы приложения"</string>
-    <string name="gms_core_settings_summary">"Включите \"Облачные уведомления\" для получения уведомлений"</string>
-    <string name="hide_account_menu">Скрыть меню аккаунта</string>
+    <string name="fade_in_duration">Длительность нарастания</string>
+    <string name="fade_in_enabled">Плавное нарастание</string>
+    <string name="fade_on_pause_resume">Плавность при паузе и возобновлении</string>
+    <string name="fade_on_pause_resume_duration">Длительность затухания при паузе и возобновлении</string>
+    <string name="fade_out_duration">Длительность затухания</string>
+    <string name="fade_out_enabled">Плавное затухание</string>
+    <string name="force_portrait_orientation">Принудительная портретная ориентация</string>
+    <string name="force_portrait_orientation_summary">Удерживает приложение в портретной ориентации при повороте устройства</string>
+    <string name="gms_core_dialog_not_whitelisted_not_allowed_in_background_message">"У MicroG нет разрешения на работу в фоновом режиме
+
+Следуйте руководству «Don't kill my app» для вашего телефона и примените инструкции к установке MicroG
+
+Это необходимо для работы приложения"</string>
+    <string name="gms_core_settings_summary">Включите \"Облачные уведомления\" для получения уведомлений</string>
+    <string name="hide_account_menu">Включить библиотеку / Фильтр нижнего меню</string>
     <string name="hide_account_menu_empty_component">Скрыть пустые пункты</string>
     <string name="hide_account_menu_empty_component_summary">Скрывает пустой пункт в меню аккаунта</string>
-    <string name="hide_account_menu_filter_strings">Фильтр меню аккаунта</string>
-    <string name="hide_account_menu_filter_strings_summary">Список имен меню аккаунта для фильтрации, разделяемых новой строкой</string>
+    <string name="hide_account_menu_filter_strings">Библиотека / Фильтр нижнего меню</string>
+    <string name="hide_account_menu_filter_strings_summary">Введите названия меню библиотеки / Фильтр нижнего меню, разделенные новыми строками</string>
     <string name="hide_account_menu_summary">Скрывает элементы меню аккаунта в пользовательском фильтре</string>
-    <string name="hide_action_button_add_to_playlist">Скрыть кнопку \"Добавить в плейлист\"</string>
+    <string name="hide_action_button_add_to_playlist">Скрыть кнопку \"Сохранить в плейлист\"</string>
     <string name="hide_action_button_add_to_playlist_summary">Скрывает кнопку \"Добавить в плейлист\"</string>
     <string name="hide_action_button_comment">Скрыть кнопку \"Комментарии\"</string>
     <string name="hide_action_button_comment_summary">Скрывает кнопку \"Комментарии\"</string>
@@ -163,7 +221,7 @@
     <string name="hide_action_button_details_summary">Скрывает кнопку Детали в Подкастах</string>
     <string name="hide_action_button_disabled">Скрыть кнопку отключения</string>
     <string name="hide_action_button_disabled_summary">Скрывает отключенные кнопки, например отключенную кнопку \"Комментарии\"</string>
-    <string name="hide_action_button_download">Скрыть кнопку \"Скачать\"</string>
+    <string name="hide_action_button_download">Скрыть кнопку \"Загрузить\"</string>
     <string name="hide_action_button_download_summary">Скрывает кнопку \"Скачать\"</string>
     <string name="hide_action_button_label">Скрыть подписи кнопок действий</string>
     <string name="hide_action_button_label_summary">Скрывает подписи на кнопках действий</string>
@@ -180,6 +238,10 @@
     <string name="hide_action_button_song_video">Скрыть кнопку Песня / Видео</string>
     <string name="hide_action_button_song_video_summary">"Скрывает кнопку Песня/Видео
 (Эта кнопка доступна только некоторым пользователям)"</string>
+    <string name="hide_albums_for_you_shelf">Скрыть раздел \"Альбомы для вас\"</string>
+    <string name="hide_albums_for_you_shelf_summary">Скрывает раздел \"Альбомы для вас\" в ленте</string>
+    <string name="hide_ask_for_music_shelf">Скрыть раздел \"Запросить музыку\"</string>
+    <string name="hide_ask_for_music_shelf_summary">Скрывает раздел \"Запросить музыку\" в ленте</string>
     <string name="hide_button_shelf">Скрыть ряд кнопок</string>
     <string name="hide_button_shelf_summary">Скрывает ряд кнопок с главной страницы и со вкладки \"Навигатор\"</string>
     <string name="hide_carousel_shelf">Скрыть карусель треков</string>
@@ -188,26 +250,27 @@
     <string name="hide_cast_button_summary">Скрывает кнопку \"Трансляция\"</string>
     <string name="hide_category_bar">Скрыть панель категорий</string>
     <string name="hide_category_bar_summary">Скрывает панель категорий</string>
-    <string name="hide_comment_channel_guidelines">Скрыть правила канала</string>
+    <string name="hide_comment_channel_guidelines">Правила канала</string>
     <string name="hide_comment_channel_guidelines_summary">Скрывает правила канала в верхней части комментариев</string>
-    <string name="hide_comment_timestamp_and_emoji_buttons">Метка времени и кнопки эмодзи</string>
+    <string name="hide_comment_timestamp_and_emoji_buttons">Скрыть кнопки метка времени и эмодзи</string>
     <string name="hide_comment_timestamp_and_emoji_buttons_summary">Скрывает кнопки метки времени и эмодзи при вводе комментариев</string>
-    <string name="hide_double_tap_overlay_filter">Скрыть фильтр двойного нажатия</string>
+    <string name="hide_double_tap_overlay_filter">Фильтр двойного нажатия</string>
     <string name="hide_double_tap_overlay_filter_summary">Скрывает затемнение, которое появляется при двойном нажатии при перемотке</string>
     <string name="hide_floating_button">Скрыть всплывающую кнопку</string>
     <string name="hide_floating_button_summary">Скрывает всплывающую кнопку в библиотеке</string>
     <string name="hide_flyout_menu3_column_component">Скрыть компонент из 3 столбцов</string>
     <string name="hide_flyout_menu_add_to_queue">Скрыть пункт \"Добавить в очередь\"</string>
-    <string name="hide_flyout_menu_captions">Скрыть пункт \"Субтитры\"</string>
+    <string name="hide_flyout_menu_captions">Скрыть меню \"Субтитры\"</string>
     <string name="hide_flyout_menu_delete_playlist">Скрыть пункт \"Удалить плейлист\"</string>
     <string name="hide_flyout_menu_dismiss_queue">Скрыть пункт \"Очистить очередь\"</string>
+    <string name="hide_flyout_menu_dont_recommend_artist">Скрыть «Не рекомендовать исполнителя»</string>
     <string name="hide_flyout_menu_download">Скрыть пункт \"Скачать\"</string>
     <string name="hide_flyout_menu_edit_playlist">Скрыть пункт \"Изменить плейлист\"</string>
     <string name="hide_flyout_menu_go_to_album">Скрыть пункт \"Открыть альбом\"</string>
     <string name="hide_flyout_menu_go_to_artist">Скрыть пункт \"Перейти на страницу исполнителя\"</string>
     <string name="hide_flyout_menu_go_to_episode">Скрыть пункт \"Перейти к выпуску\"</string>
     <string name="hide_flyout_menu_go_to_podcast">Скрыть пункт \"Перейти к подкасту\"</string>
-    <string name="hide_flyout_menu_help">Скрыть пункт \"Справка и отзывы\"</string>
+    <string name="hide_flyout_menu_help">Скрыть меню \"Справка и отзыв\"</string>
     <string name="hide_flyout_menu_like_dislike">Скрыть кнопки \"Нравится\" и \"Не нравится\"</string>
     <string name="hide_flyout_menu_not_interested">Скрыть меню \"Не интересует\"</string>
     <string name="hide_flyout_menu_pin_to_speed_dial">Скрыть \"Закрепить в быстром выборе\"</string>
@@ -215,26 +278,36 @@
     <string name="hide_flyout_menu_quality">Скрыть пункт \"Качество\"</string>
     <string name="hide_flyout_menu_remove_from_library">Скрыть пункт \"Удалить из библиотеки\"</string>
     <string name="hide_flyout_menu_remove_from_playlist">Скрыть пункт \"Удалить из плейлиста\"</string>
-    <string name="hide_flyout_menu_report">Скрыть пункт \"Пожаловаться\"</string>
+    <string name="hide_flyout_menu_report">Скрыть меню \"Пожаловаться\"</string>
     <string name="hide_flyout_menu_save_episode_for_later_save_to_library">Скрыть меню \"Сохранить эпизод на потом\" и \"Сохранить в библиотеку\"</string>
     <string name="hide_flyout_menu_save_to_playlist">Скрыть пункт \"Добавить в плейлист\"</string>
     <string name="hide_flyout_menu_share">Скрыть пункт \"Поделиться\"</string>
     <string name="hide_flyout_menu_shuffle_play">Скрыть пункт \"Перемешать\"</string>
-    <string name="hide_flyout_menu_sleep_timer">Скрыть пункт \"Автовыключение\"</string>
+    <string name="hide_flyout_menu_sleep_timer">Скрыть меню \"Таймер сна\"</string>
     <string name="hide_flyout_menu_start_radio">Скрыть пункт \"Включить радиостанцию\"</string>
-    <string name="hide_flyout_menu_stats_for_nerds">Скрыть пункт \"Статистика для сисадминов\"</string>
+    <string name="hide_flyout_menu_stats_for_nerds">Скрыть меню \"Статистика для сисадминов\"</string>
     <string name="hide_flyout_menu_subscribe">Скрыть пункт \"Подписаться / Отменить подписку\"</string>
     <string name="hide_flyout_menu_taste_match">Скрыть \"Подбор предпочтений\"</string>
     <string name="hide_flyout_menu_unpin_from_speed_dial">Скрыть \"Открепить из быстрого выбора\"</string>
     <string name="hide_flyout_menu_view_song_credit">Скрыть пункт \"Участники и создатели\"</string>
     <string name="hide_fullscreen_share_button">Скрыть кнопку \"Поделиться\" в полноэкранном режиме</string>
     <string name="hide_fullscreen_share_button_summary">Скрывает кнопку \"Поделиться\" в полноэкранном проигрывателе</string>
-    <string name="hide_general_ads">Скрыть рекламу общего формата</string>
+    <string name="hide_general_ads">Скрыть общую рекламу</string>
     <string name="hide_general_ads_summary">Скрывает рекламу общего формата</string>
-    <string name="hide_handle">Скрыть электронную почту / @ник</string>
+    <string name="hide_get_premium_label">Скрыть ярлык \"Купить Music Premium\"</string>
+    <string name="hide_get_premium_label_summary">Скрывает нижний баннер \"Оформить Music Premium\" в меню аккаунта</string>
+    <string name="hide_handle">Скрыть адрес канала</string>
     <string name="hide_handle_summary">Скрывает электронную почту / @ник в меню смены аккаунтов</string>
     <string name="hide_history_button">Скрыть кнопку \"История\"</string>
     <string name="hide_history_button_summary">Скрывает кнопку \"История\" на панели инструментов</string>
+    <string name="hide_horizontal_shelves">Скрыть горизонтальные разделы</string>
+    <string name="hide_horizontal_shelves_summary">Скрывает горизонтальные разделы в ленте</string>
+    <string name="hide_keep_listening_shelf">Скрыть раздел \"Продолжить прослушивание\"</string>
+    <string name="hide_keep_listening_shelf_summary">Скрывает раздел \"Продолжить прослушивание\" в ленте</string>
+    <string name="hide_list_shelves">Скрыть разделы-списки</string>
+    <string name="hide_list_shelves_summary">Скрывает разделы со списками в ленте</string>
+    <string name="hide_live_performances_shelf">Скрыть раздел \"Живые выступления\"</string>
+    <string name="hide_live_performances_shelf_summary">Скрывает раздел \"Живые выступления\" в ленте</string>
     <string name="hide_lyrics_share_button">Скрыть кнопку \"Поделиться\"</string>
     <string name="hide_lyrics_share_button_summary">Скрывает кнопку \"Поделиться\" в текстах</string>
     <string name="hide_music_ads">Скрыть музыкальную рекламу</string>
@@ -243,44 +316,68 @@
     <string name="hide_navigation_bar_summary">Скрывает панель навигации</string>
     <string name="hide_navigation_explore_button">Скрыть кнопку \"Навигатор\"</string>
     <string name="hide_navigation_explore_button_summary">Скрывает кнопку \"Навигатор\"</string>
-    <string name="hide_navigation_home_button">Скрыть кнопку \"Главная\"</string>
+    <string name="hide_navigation_home_button">Кнопка \"Главная\"</string>
     <string name="hide_navigation_home_button_summary">Скрывает кнопку \"Главная\"</string>
-    <string name="hide_navigation_label">Скрыть подписи кнопок навигации</string>
+    <string name="hide_navigation_label">Подписи кнопок навигации</string>
     <string name="hide_navigation_label_summary">Скрывает подписи под кнопками навигации</string>
-    <string name="hide_navigation_library_button">Скрыть кнопку \"Библиотека\"</string>
+    <string name="hide_navigation_library_button">Кнопка \"Библиотека\"</string>
     <string name="hide_navigation_library_button_summary">Скрывает кнопку \"Библиотека\"</string>
     <string name="hide_navigation_samples_button">Скрыть кнопку \"Семплы\"</string>
     <string name="hide_navigation_samples_button_summary">Скрывает кнопку \"Семплы\"</string>
+    <string name="hide_navigation_search_tab">Скрыть вкладку \"Поиск\"</string>
+    <string name="hide_navigation_search_tab_summary">Скрывает стандартную вкладку \"Поиск\", когда она доступна</string>
     <string name="hide_navigation_upgrade_button">Скрыть кнопку \"Платные подписки\"</string>
     <string name="hide_navigation_upgrade_button_summary">Скрывает кнопку \"Платные подписки\"</string>
-    <string name="hide_notification_button">Скрыть кнопку \"Уведомления\"</string>
+    <string name="hide_new_from_shelf">Скрыть секцию \"Новое от\"</string>
+    <string name="hide_new_from_shelf_summary">Скрывает раздел \"Новинки от\" в ленте</string>
+    <string name="hide_notification_button">Кнопка \"Уведомления\"</string>
     <string name="hide_notification_button_summary">Скрывает кнопку \"Уведомления\" на панели инструментов</string>
-    <string name="hide_paid_promotion_label">Скрыть \"Содержит прямую рекламу\"</string>
+    <string name="hide_notification_media_prev_next">Скрыть кнопки \"Назад\" и \"Далее\"</string>
+    <string name="hide_notification_media_prev_next_summary">Скрывает кнопки \"Предыдущее\" и \"Следующее\" в уведомлении плеера, на экране блокировки и в управлении наушниками</string>
+    <string name="hide_overlay_filter">Скрыть фильтр наложения</string>
+    <string name="hide_overlay_filter_summary">Убирает затемнение за всплывающими меню плеера</string>
+    <string name="hide_paid_promotion_label">Скрыть метку \"Включает платное продвижение\"</string>
     <string name="hide_paid_promotion_label_summary">Скрывает метку \"Содержит прямую рекламу\"</string>
+    <string name="hide_player_overlay_filter">Скрыть фильтр наложения плеера</string>
+    <string name="hide_player_overlay_filter_summary">Убирает тёмное затемнение за элементами управления плеера при одиночном нажатии</string>
     <string name="hide_playlist_card_shelf">Скрыть полку с заставкой плейлиста</string>
     <string name="hide_playlist_card_shelf_summary">Скрывает полку с заставкой плейлиста в ленте</string>
+    <string name="hide_podcast_episode_download_button">Скрыть кнопку \"Загрузить\"</string>
+    <string name="hide_podcast_episode_download_button_summary">Скрывает кнопку \"Скачать\" на странице подкаста</string>
+    <string name="hide_premium_menu_promotion">Скрыть предложение Premium в меню</string>
+    <string name="hide_premium_menu_promotion_summary">Скрывает предложение Premium под пунктом \"Скачать\" в меню</string>
     <string name="hide_premium_promotion">Скрыть всплывающую рекламу Premium</string>
     <string name="hide_premium_promotion_summary">Скрывает всплывающую рекламу Premium</string>
     <string name="hide_premium_renewal">Скрыть баннер продления Premium</string>
     <string name="hide_premium_renewal_summary">Скрывает баннер продления Premium</string>
+    <string name="hide_recaps_shelf">Скрыть раздел \"Итоги\"</string>
+    <string name="hide_recaps_shelf_summary">Скрывает раздел \"Итоги\" в ленте</string>
     <string name="hide_sample_shelf">Скрыть полку \"Семплы\"</string>
     <string name="hide_sample_shelf_summary">Скрывает полку \"Семплы\" в ленте</string>
     <string name="hide_samples_shelf">Скрыть полку \"Семплы\"</string>
     <string name="hide_samples_shelf_summary">Скрывает полку \"Семплы\" в ленте</string>
     <string name="hide_search_button">Скрыть кнопку поиска</string>
     <string name="hide_search_button_summary">Скрывает кнопку поиска на панели инструментов</string>
+    <string name="hide_shows_for_you_shelf">Скрыть раздел \"Шоу для вас\"</string>
+    <string name="hide_shows_for_you_shelf_summary">Скрывает раздел \"Шоу для вас\" в ленте</string>
     <string name="hide_song_video_toggle">Скрыть переключатель \"песня | видео\"</string>
     <string name="hide_song_video_toggle_summary">Скрывает переключатель \"песня | видео\" в плеере</string>
     <string name="hide_sound_search_button">Скрыть кнопку поиска звука</string>
     <string name="hide_sound_search_button_summary">Скрывает кнопку поиска звука в строке поиска</string>
+    <string name="hide_speed_dial_shelf">Скрыть раздел \"Быстрый выбор\"</string>
+    <string name="hide_speed_dial_shelf_summary">Скрывает \"Быстрый выбор\" на главном экране. Пункты \"Закрепить\" и \"Открепить\" остаются в меню.</string>
     <string name="hide_tap_to_update_button">Скрыть кнопку \"Обновить\"</string>
     <string name="hide_tap_to_update_button_summary">Скрывает кнопку \"Обновить\"</string>
     <string name="hide_terms_container">Скрыть \"Конфиденциальность • Условия\"</string>
     <string name="hide_terms_container_summary">Скрывает пункт \"Конфиденциальность • Условия\"</string>
-    <string name="hide_voice_search_button">Скрыть кнопку голосового поиска</string>
+    <string name="hide_toolbar_samples_button">Скрыть кнопку \"Сэмплы\" на панели инструментов</string>
+    <string name="hide_toolbar_samples_button_summary">Скрывает кнопку \"Сэмплы\" на панели инструментов страниц исполнителей и альбомов</string>
+    <string name="hide_voice_search_button">Кнопка \"Голосовой поиск\"</string>
     <string name="hide_voice_search_button_summary">Скрывает кнопку голосового поиска в строке поиска</string>
     <string name="hide_you_may_also_like_section">Скрыть раздел «Вам также может понравиться»</string>
+    <string name="hide_you_may_also_like_section_summary">Скрывает рекомендуемые запросы в поиске до начала ввода</string>
     <string name="hide_your_downloads_shelf">Скрыть секцию \"Ваши загрузки\"</string>
+    <string name="hide_your_downloads_shelf_summary">Скрывает раздел \"Скачанные\", не затрагивая вкладку \"Скачанные\" в библиотеке</string>
     <string name="icon_custom">Пользовательский</string>
     <string name="in_app_downloads">Скачать в приложении</string>
     <string name="in_app_downloads_summary">Скачивает аудио внутри YouTube Music вместо открытия внешнего приложения-загрузчика</string>
@@ -340,6 +437,8 @@
     <string name="lyrics_miniplayer">Показывать тексты в мини-плеере</string>
     <string name="lyrics_offset_ms">Глобальное смещение тайминга</string>
     <string name="lyrics_offset_ms_summary">Синхронизированный текст следует за воспроизведением. Если он смещается, настройте смещение времени. Сдвигайте синхронизированный текст вперёд или назад. Используйте положительное значение, если текст опережает песню</string>
+    <string name="lyrics_player_live">Показывать текст песни в реальном времени под названием трека</string>
+    <string name="lyrics_player_live_summary">Показывает синхронизированное однострочное караоке под названием песни и исполнителем. Учитывает режим \"только перевод\", \"только романизация\" или двойной режим</string>
     <string name="lyrics_relax_scroll">Размеренный скроллинг</string>
     <string name="lyrics_relax_scroll_summary">Замедляет анимацию прокрутки текста песни и оставляет неактивные строки в полном размере</string>
     <string name="lyrics_romanization_providers">Романизация или транслитерация</string>
@@ -390,7 +489,7 @@
     <string name="miniplayer_glass_blur">Размытие стекла</string>
     <string name="miniplayer_glass_blur_summary">Степень размытия страницы за стеклянным миниплеером (Android 14 и новее). При значении 0 страница видна четко, а в версиях до Android 14 страница перекрыта</string>
     <string name="miniplayer_glass_bottom_spacing">Нижний отступ</string>
-    <string name="miniplayer_glass_corner_radius">Радиус углов</string>
+    <string name="miniplayer_glass_corner_radius">Радиус скругления углов</string>
     <string name="miniplayer_glass_hide_progress_bar">Скрыть полосу прогресса</string>
     <string name="miniplayer_glass_hide_progress_bar_summary">Скрывает полосу прогресса в нижней части стеклянного миниплеера</string>
     <string name="miniplayer_glass_light">Светлое стекло</string>
@@ -402,263 +501,340 @@
     <string name="miniplayer_glass_style">Стиль стеклянного миниплеера</string>
     <string name="miniplayer_glass_style_summary">Настройте радиус углов, отступы обложки, яркость кромки и прозрачность стеклянного миниплеера с предварительным просмотром</string>
     <string name="miniplayer_glass_summary">Отображает плавающий миниплеер в виде скругленной полупрозрачной стеклянной карточки</string>
-    <string name="morphe_app_refresh_rate_default">"По умолчанию"</string>
-    <string name="morphe_external_potoken_provider_user_dialog_message">"Если не работает, попробуйте принудительно закрыть MicroG"</string>
-    <string name="morphe_music_apple_music_token_dialog_instruction">"Вставьте cookie media-user-token с сайта music.apple.com\n\nШаги:\n1. Войдите на music.apple.com под своей учётной записью\n2. Откройте DevTools → Application → Cookies → music.apple.com\n3. Скопируйте значение «media-user-token»"</string>
-    <string name="morphe_music_apple_music_token_toast_cleared">"Apple Music: media-user-token очищен"</string>
-    <string name="morphe_music_apple_music_token_toast_invalid">"Apple Music: неверный media-user-token - пожалуйста, проверьте и попробуйте ещё раз"</string>
-    <string name="morphe_music_apple_music_token_toast_saved">"Apple Music: media-user-token сохранён"</string>
-    <string name="morphe_music_apple_token_optional_hint">"Токен Apple Music необязателен. Без него в качестве резервного варианта будет использоваться Lyrically"</string>
+    <string name="morphe_app_refresh_rate_default">По умолчанию</string>
+    <string name="morphe_external_potoken_provider_user_dialog_message">Если не работает, попробуйте принудительно закрыть MicroG</string>
+    <string name="morphe_music_apple_music_token_dialog_instruction">"Вставьте cookie media-user-token с сайта music.apple.com
+
+Шаги:
+1. Войдите на music.apple.com под своей учётной записью
+2. Откройте DevTools → Application → Cookies → music.apple.com
+3. Скопируйте значение «media-user-token»"</string>
+    <string name="morphe_music_apple_music_token_toast_cleared">Apple Music: media-user-token очищен</string>
+    <string name="morphe_music_apple_music_token_toast_invalid">Apple Music: неверный media-user-token - пожалуйста, проверьте и попробуйте ещё раз</string>
+    <string name="morphe_music_apple_music_token_toast_saved">Apple Music: media-user-token сохранён</string>
+    <string name="morphe_music_apple_token_optional_hint">Токен Apple Music необязателен. Без него в качестве резервного варианта будет использоваться Lyrically</string>
     <string name="morphe_music_crossfade_about_best_summary">"Обычное воспроизведение песен, автоматическое воспроизведение, повтор одной песни (песня плавно переходит в саму себя) и локальное аудио — динамик телефона, проводные наушники, Bluetooth или USB"</string>
-    <string name="morphe_music_crossfade_about_best_title">"Лучше всего работает с"</string>
-    <string name="morphe_music_crossfade_about_credit_title">"Благодарности"</string>
-    <string name="morphe_music_crossfade_about_how_summary">"Кроссфейд накладывает конец одной песни на начало следующей, используя выбранные длительность и кривую\n\nОн работает при автопереходе и при ручном переключении, для каждого есть свой переключатель. При автопереходе микширование начинается за несколько секунд до окончания песни"</string>
-    <string name="morphe_music_crossfade_about_how_title">"Как это работает"</string>
-    <string name="morphe_music_crossfade_about_known_title">"Известные проблемы"</string>
-    <string name="morphe_music_crossfade_about_quirks_title">"Ограничения"</string>
-    <string name="morphe_music_crossfade_about_title">"Информация"</string>
+    <string name="morphe_music_crossfade_about_best_title">Лучше всего работает с</string>
+    <string name="morphe_music_crossfade_about_credit_title">Благодарности</string>
+    <string name="morphe_music_crossfade_about_how_summary">"Кроссфейд накладывает конец одной песни на начало следующей, используя выбранные длительность и кривую
+
+Он работает при автопереходе и при ручном переключении, для каждого есть свой переключатель. При автопереходе микширование начинается за несколько секунд до окончания песни"</string>
+    <string name="morphe_music_crossfade_about_how_title">Как это работает</string>
+    <string name="morphe_music_crossfade_about_known_title">Известные проблемы</string>
+    <string name="morphe_music_crossfade_about_quirks_title">Ограничения</string>
+    <string name="morphe_music_crossfade_about_title">О приложении</string>
     <string name="morphe_music_crossfade_about_unsupported_summary">"Трансляция или дублирование аудио (Chromecast, дублирование экрана или аудио)"</string>
-    <string name="morphe_music_crossfade_about_unsupported_title">"Не поддерживается"</string>
-    <string name="morphe_music_crossfade_cast_unstable_toast">"Плавный переход отключён во время трансляции"</string>
-    <string name="morphe_music_crossfade_curve_entry_ease_out_cubic">"Плавное удержание"</string>
-    <string name="morphe_music_crossfade_curve_entry_ease_out_quad">"Мягкое сглаживание"</string>
-    <string name="morphe_music_crossfade_curve_entry_equal_power">"Равномерная мощность"</string>
-    <string name="morphe_music_crossfade_curve_entry_smoothstep">"Плавная S-образная кривая"</string>
-    <string name="morphe_music_crossfade_curve_preview_incoming">"Входящий"</string>
-    <string name="morphe_music_crossfade_curve_preview_outgoing">"Исходящий"</string>
-    <string name="morphe_music_crossfade_paused_toast">"Плавный переход приостановлен для текущей сессии"</string>
-    <string name="morphe_music_crossfade_resumed_toast">"Плавный переход возобновлен"</string>
+    <string name="morphe_music_crossfade_about_unsupported_title">Не поддерживается</string>
+    <string name="morphe_music_crossfade_cast_unstable_toast">Плавный переход отключён во время трансляции</string>
+    <string name="morphe_music_crossfade_curve_entry_ease_out_cubic">Плавное удержание</string>
+    <string name="morphe_music_crossfade_curve_entry_ease_out_quad">Мягкое сглаживание</string>
+    <string name="morphe_music_crossfade_curve_entry_equal_power">Равномерная мощность</string>
+    <string name="morphe_music_crossfade_curve_entry_smoothstep">Плавная S-образная кривая</string>
+    <string name="morphe_music_crossfade_curve_preview_incoming">Входящий</string>
+    <string name="morphe_music_crossfade_curve_preview_outgoing">Исходящий</string>
+    <string name="morphe_music_crossfade_paused_toast">Плавный переход приостановлен для текущей сессии</string>
+    <string name="morphe_music_crossfade_resumed_toast">Плавный переход возобновлен</string>
     <string name="morphe_music_crossfade_video_mode_disabled_toast">"Видеорежим недоступен при включенном плавном переходе"</string>
-    <string name="morphe_music_deezer_arl_dialog_instruction">"Вставьте файл cookie arl из Deezer\n\nШаги:\n1. Войдите на deezer.com\n2. Откройте DevTools → Приложение → Файлы cookie → deezer.com\n3. Скопируйте значение «arl»"</string>
-    <string name="morphe_music_deezer_arl_toast_cleared">"Deezer: arl очищено"</string>
-    <string name="morphe_music_deezer_arl_toast_invalid">"Deezer: недействительный arl - пожалуйста проверьте и повторите попытку"</string>
-    <string name="morphe_music_deezer_arl_toast_saved">"Deezer: arl сохранён"</string>
-    <string name="morphe_music_downloads_already_running">"Скачивание уже выполняется"</string>
+    <string name="morphe_music_deezer_arl_dialog_instruction">"Вставьте файл cookie arl из Deezer
+
+Шаги:
+1. Войдите на deezer.com
+2. Откройте DevTools → Приложение → Файлы cookie → deezer.com
+3. Скопируйте значение «arl»"</string>
+    <string name="morphe_music_deezer_arl_toast_cleared">Deezer: arl очищено</string>
+    <string name="morphe_music_deezer_arl_toast_invalid">Deezer: недействительный arl - пожалуйста проверьте и повторите попытку</string>
+    <string name="morphe_music_deezer_arl_toast_saved">Deezer: arl сохранён</string>
+    <string name="morphe_music_discord_rpc_account_log_out">Выйти</string>
+    <string name="morphe_music_discord_rpc_account_logged_out_toast">Выход выполнен</string>
+    <string name="morphe_music_discord_rpc_account_login_unavailable">Не удалось открыть страницу входа Discord. Возможно, Android System WebView отсутствует или отключён</string>
+    <string name="morphe_music_discord_rpc_account_revoke_failed">Выход выполнен, но не удалось связаться с Discord для отзыва доступа. Вы можете удалить его в Discord в разделе \"Авторизованные приложения\"</string>
+    <string name="morphe_music_discord_rpc_account_summary_discord_app">Трек отображается через приложение Discord на этом устройстве. Нажмите, чтобы войти в свой аккаунт</string>
+    <string name="morphe_music_discord_rpc_account_summary_logged_out">Вход не выполнен. Нажмите, чтобы войти</string>
+    <string name="morphe_music_downloads_already_running">Скачивание уже выполняется</string>
     <string name="morphe_music_downloads_already_saved">"Уже скачано"</string>
     <string name="morphe_music_downloads_complete">"Загрузка завершена"</string>
     <string name="morphe_music_downloads_failed">"Не удалось скачать"</string>
-    <string name="morphe_music_downloads_notification_channel">"Аудиозагрузки"</string>
+    <string name="morphe_music_downloads_notification_channel">Аудиозагрузки</string>
     <string name="morphe_music_downloads_progress">"Загрузка... <xliff:g id="arg1">%1$s</xliff:g>%%"</string>
-    <string name="morphe_music_downloads_started">"Скачивание началось"</string>
-    <string name="morphe_music_downloads_starting">"Загрузка началась…"</string>
-    <string name="morphe_music_downloads_storage_permission">"Разрешите доступ к хранилищу, затем снова нажмите Скачать"</string>
-    <string name="morphe_music_downloads_unknown_track">"Не удалось определить трек для скачивания"</string>
+    <string name="morphe_music_downloads_started">Начата загрузка</string>
+    <string name="morphe_music_downloads_starting">Загрузка началась…</string>
+    <string name="morphe_music_downloads_storage_permission">Разрешите доступ к хранилищу, затем снова нажмите Скачать</string>
+    <string name="morphe_music_downloads_unknown_track">Не удалось определить трек для скачивания</string>
+    <string name="download_method_selector">Способ скачивания</string>
+    <string name="download_method">Способ скачивания</string>
+    <string name="morphe_music_download_method_entry_stream">Потоковое скачивание (по умолчанию)</string>
+    <string name="morphe_music_download_method_entry_device_files">Файлы на устройстве</string>
+    <string name="morphe_music_download_method_entry_delegated">YouTube Music / внешнее приложение</string>
+    <string name="morphe_music_download_method_info">Справка</string>
+    <string name="morphe_music_download_method_info_title">О способах скачивания</string>
+    <string name="download_quality">Качество скачиваемого аудио</string>
+    <string name="morphe_music_download_quality_highest">Наивысшее</string>
+    <string name="morphe_music_download_quality_high">Высокая</string>
+    <string name="morphe_music_download_quality_normal">Обычная</string>
+    <string name="morphe_music_download_quality_low">Низкая</string>
+    <string name="download_video_quality">Качество скачиваемого видео</string>
+    <string name="morphe_music_download_video_quality_low">Низкое (144p)</string>
+    <string name="morphe_music_download_video_quality_medium">Среднее (360p)</string>
+    <string name="morphe_music_download_video_quality_medium_high">Выше среднего (480p)</string>
+    <string name="morphe_music_download_video_quality_high">Высокое (720p)</string>
+    <string name="morphe_music_download_video_quality_full_hd">Full HD (1080p)</string>
+    <string name="downloaded_checkmarks">Галочки скачанного</string>
+    <string name="start_downloaded_in_audio">Запускать скачанные треки в режиме аудио</string>
+    <string name="open_downloads">Открыть потоковые загрузки</string>
+    <string name="export_device_files">Экспорт файлов устройства</string>
     <string name="morphe_music_in_app_downloads_user_dialog_message">"Песни и плейлисты сохраняются в Music/RVX и воспроизводятся встроенным локальным плеером YouTube Music. Разрешите доступ к аудио, когда Music запросит его\n\nDownloads (в разделе Библиотека или в меню аккаунта) открывает встроенную библиотеку файлов устройства. Там выберите Песни, Плейлисты, Альбомы или Исполнители. У треков сохраняются название, исполнитель, альбом и обложка. Скачанные песни, не входящие ни в один плейлист, отображаются в плейлисте \"Not in a playlist\". Существующие загрузки в приложении переносятся без повторного скачивания\n\nАудиофайлы остаются после удаления Music; организация плейлистов — это данные приложения. Отключение этой опции возвращает стандартную навигацию Downloads. Премиум-загрузки никогда не изменяются"</string>
-    <string name="morphe_music_lyrics_about_summary">"Тексты песен сопоставляются по названию и исполнителю; при наличии необычных метаданных может ничего не быть найдено или будет найдена неверная версия. Используйте обновление, чтобы переключать версии. Для поставщиков, отмеченных знаком *, требуется токен. Включённые провайдеры не всегда запрашиваются в заданном вами порядке: используется тот, кто ответит быстрее\n\nТексты песен взяты из сторонних сервисов, которые не связаны с RVX, не спонсируются и не одобряются компанией RVX. Каждый из них используется в том виде, в каком он есть: права на тексты песен, их доступность и условия лицензирования принадлежат данным сервисам и их лицензиарам, а их использование может регулироваться условиями предоставления услуг этих сервисов. К включенному сервису поступает только запрошенная вами информация - название, исполнитель и, если это необходимо данному сервису, ID видео. Дополнительная конечная точка ИИ и транскрипция QuickLRC запускаются только после их настройки и получают текст песни или URL видео трека"</string>
-    <string name="morphe_music_lyrics_ai_config_api_token_label">"API-ключ (необязательно)"</string>
-    <string name="morphe_music_lyrics_ai_config_base_url_hint">"URL конечной точки API (например, https://api.openai.com/v1/chat/completions, https://api.anthropic.com/v1/chat/completions, https://generativelanguage.googleapis.com/v1beta/openai/chat/completions)"</string>
-    <string name="morphe_music_lyrics_ai_config_base_url_label">"Базовый URL"</string>
-    <string name="morphe_music_lyrics_ai_config_base_url_presets_title">"Выберите сервис"</string>
-    <string name="morphe_music_lyrics_ai_config_deepl_key_label">"Ключ аутентификации (Free или Pro)"</string>
-    <string name="morphe_music_lyrics_ai_config_extra_body_hint">"Заключайте имена и значения в кавычки, например {\"temperature\": 0.3}. Значение без кавычек, содержащее / или :, отклоняется. Здесь нельзя задать модель и сообщения"</string>
-    <string name="morphe_music_lyrics_ai_config_extra_body_label">"Дополнительное тело запроса (необязательный JSON)"</string>
-    <string name="morphe_music_lyrics_ai_config_extra_headers_hint">"Заключайте имена и значения в кавычки, например {\"api-key\": \"abc\"}. Значение без кавычек, содержащее / : или число, отклоняется. Пустое значение удаляет заголовок"</string>
-    <string name="morphe_music_lyrics_ai_config_extra_headers_label">"Дополнительные заголовки запроса (необязательный JSON)"</string>
-    <string name="morphe_music_lyrics_ai_config_fetch_models">"Получить модели"</string>
-    <string name="morphe_music_lyrics_ai_config_fetch_models_failed">"Не удалось загрузить модели. Проверьте API-ключ или соединение"</string>
-    <string name="morphe_music_lyrics_ai_config_fetch_models_success">"Выберите модель"</string>
-    <string name="morphe_music_lyrics_ai_config_fetching_models">"Загрузка моделей…"</string>
-    <string name="morphe_music_lyrics_ai_config_model_label">"Модель"</string>
-    <string name="morphe_music_lyrics_ai_config_prompt_label">"Промпт"</string>
-    <string name="morphe_music_lyrics_ai_config_reasoning_effort">"Усилия на рассуждение"</string>
-    <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">"Подсказка Ruby (Кана)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_connected">"<xliff:g id="arg1">%1$s</xliff:g>: Подключено! (<xliff:g id="arg2">%2$s</xliff:g>)"</string>
-    <string name="morphe_music_lyrics_ai_config_status_invalid">"Настройки неполны или отклонены провайдером"</string>
-    <string name="morphe_music_lyrics_ai_config_status_invalid_url">"Базовый URL должен начинаться с http:// или https://"</string>
-    <string name="morphe_music_lyrics_ai_config_status_validating">"Проверка подключения…"</string>
-    <string name="morphe_music_lyrics_ai_config_test_connection">"Проверить соединение"</string>
-    <string name="morphe_music_lyrics_ai_config_toast_saved">"Настройки сохранены"</string>
-    <string name="morphe_music_lyrics_ai_prompt_dialog_hint">"Плейсхолдеры: {task}, {language}, {title}, {artist}, {count}, {lines}. Неизвестные остаются без изменений"</string>
-    <string name="morphe_music_lyrics_ai_prompt_toast_endpoint_invalid">"Настройки сохранены, но конечная точка ИИ пока недоступна"</string>
-    <string name="morphe_music_lyrics_ai_section_apply">"Применить разделы"</string>
-    <string name="morphe_music_lyrics_ai_section_detecting">"Определение"</string>
-    <string name="morphe_music_lyrics_ai_section_failed">"ИИ не удалось определить разделы для этого трека"</string>
-    <string name="morphe_music_lyrics_ai_section_no_text">"Нет текста песни для определения разделов"</string>
-    <string name="morphe_music_lyrics_clear_cache_done">"Очищено <xliff:g id="arg1">%1$s</xliff:g> МБ"</string>
-    <string name="morphe_music_lyrics_clear_cache_summary">"Удалить <xliff:g id="arg1">%1$s</xliff:g> МБ текстов песен, сохраненных на этом устройстве"</string>
-    <string name="morphe_music_lyrics_clear_cache_title">"Очистить сохраненные тексты песен"</string>
-    <string name="morphe_music_lyrics_contribute_credit">"Длительное нажатие на кнопку копирования сохранит этот LRC; если вы сможете точно настроить тайминги и поделиться ими с другими пользователями, мы будем благодарны"</string>
-    <string name="morphe_music_lyrics_copied">"Скопировано в буфер обмена"</string>
-    <string name="morphe_music_lyrics_current">"Текущая"</string>
-    <string name="morphe_music_lyrics_device_unavailable">"Тексты песен недоступны для этого файла устройства"</string>
-    <string name="morphe_music_lyrics_dual_only">"Двойной режим"</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_building">"Чтение <xliff:g id="arg1">%1$s</xliff:g>: <xliff:g id="arg2">%2$d</xliff:g>%%"</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_chinese">"Китайские слова (pinyin-pro, ~17 МБ)"</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_cldr">"Транслитерация: греческий, славянская кириллица (включая русский, украинский, болгарский, сербский, белорусский, македонский), грузинский, армянский, иврит, арабский, амхарский и сирийский (CLDR, ~0,5 МБ)"</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_failed">"Загрузка не удалась - выключите и включите снова, чтобы повторить попытку"</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_japanese">"Японский (SudachiDict, ~75 МБ)"</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_ready">"Варианты произношения готовы (<xliff:g id="arg1">%1$d</xliff:g> записей)"</string>
-    <string name="morphe_music_lyrics_local_romanization_dict_unidict">"Китайские и кантонийские символы (UniDict, ~8 МБ)"</string>
-    <string name="morphe_music_lyrics_local_romanization_download_started">"Загрузка словарей произношения…"</string>
-    <string name="morphe_music_lyrics_local_romanization_summary">"Читает каждое слово синхронизированного по времени текста (синхронизация слов включена); корейскому языку загрузка не нужна; четырнадцать письменностей используют одну загрузку CLDR; китайские иероглифы читаются через Rime Wordlist, если его таблица слов охватывает этот язык"</string>
-    <string name="morphe_music_lyrics_mini_artist_max_label">"Максимальное время отображения (мс)"</string>
-    <string name="morphe_music_lyrics_mini_artist_min_label">"Минимальное время отображения (мс)"</string>
-    <string name="morphe_music_lyrics_mini_artist_timing_explanation">"Только для многострочных анимаций. Каждый кадр отображается не менее минимального времени. При достижении максимума строка исполнителя сменяется, даже если текст песни остается прежним"</string>
-    <string name="morphe_music_lyrics_mini_artist_timing_invalid">"Минимум должен быть 0 или больше. Максимум должен быть больше 0 и не меньше минимума"</string>
-    <string name="morphe_music_lyrics_mini_line_limits_artist">"Лимит строк исполнителя\nРазделить заполненный формат трека на циклические кадры. 0 отключает разделение"</string>
-    <string name="morphe_music_lyrics_mini_line_limits_invalid">"Введите целые числа для лимитов от 0 до 10000 и вес символа больше 0"</string>
-    <string name="morphe_music_lyrics_mini_line_limits_lyrics">"Лимит строки текста песни\nРазделять длинные строки на сбалансированные части. 0 отключает разделение"</string>
-    <string name="morphe_music_lyrics_mini_line_limits_title">"Ограничения длины строки"</string>
-    <string name="morphe_music_lyrics_mini_line_limits_weight">"Вес полноширинного символа\nПрименяется к обоим лимитам. При значении 1,75 четыре полноширинных символа считаются как 7"</string>
-    <string name="morphe_music_lyrics_mini_track_format_summary">"Формат трека, отображаемого с текстом песни в миниплеере и MediaSession. {t} — название, {a} — исполнитель, а {v} — версия, например Acoustic, если она указана в источнике текста. Текст между двумя двоеточиями отображается только тогда, когда у каждой переменной внутри него есть значение; для обычного двоеточия используйте \\: Каждая строка отображается по очереди при смене строки текста песни"</string>
-    <string name="morphe_music_lyrics_mini_track_format_title">"Формат названия песни/исполнителя"</string>
-    <string name="morphe_music_lyrics_providers_keep_one">"Хотя бы один провайдер должен быть включен"</string>
-    <string name="morphe_music_lyrics_refreshed">"Обновлено"</string>
-    <string name="morphe_music_lyrics_refreshing">"Обновление"</string>
-    <string name="morphe_music_lyrics_rime_dict_add">"Добавить"</string>
-    <string name="morphe_music_lyrics_rime_dict_add_hint">"Файл .dict.yaml или zip-архив с таким файлом, содержащий строки вида 字 ham и 典 din2. Список загружается при выборе пункта и нажатии кнопки «Сохранить», а лицензию вы проверяете самостоятельно"</string>
-    <string name="morphe_music_lyrics_rime_dict_add_title">"Добавить список слов Rime"</string>
-    <string name="morphe_music_lyrics_rime_dict_added">"Добавлено <xliff:g id="arg1">%1$s</xliff:g> — отметьте галочкой и нажмите «Сохранить», чтобы загрузить"</string>
-    <string name="morphe_music_lyrics_rime_dict_bad_code">"Код должен состоять из двух или трех букв, например hak"</string>
-    <string name="morphe_music_lyrics_rime_dict_bad_field">"Название и адрес не могут содержать вертикальную черту"</string>
-    <string name="morphe_music_lyrics_rime_dict_bad_url">"Адрес должен начинаться с https://"</string>
-    <string name="morphe_music_lyrics_rime_dict_building">"Чтение списка слов: <xliff:g id="arg1">%1$d</xliff:g>%%"</string>
-    <string name="morphe_music_lyrics_rime_dict_duplicate">"<xliff:g id="arg1">%1$s</xliff:g> уже имеет таблицу слов"</string>
-    <string name="morphe_music_lyrics_rime_dict_empty">"Словарю Rime также необходим UniDict: в провайдере офлайн-словаря отметьте \"Китайские и кантонские иероглифы (UniDict)\" и дождитесь окончания загрузки. Без него список с иероглифами не будет давать транскрипцию\n\nОтметьте списки, которые должен считывать Rime Wordlist, затем нажмите Сохранить для их загрузки. Список удаляется при снятии отметки\n\nКаждый список — это ваша собственная таблица сопоставления слова и произношения в виде файла .dict.yaml со строками вида:\n字 ham\n典 din2\nПервый столбец — это слово, второй — его произношение; лишние столбцы и строки без табуляции игнорируются"</string>
-    <string name="morphe_music_lyrics_rime_dict_failed">"Ошибка загрузки списка слов - нажмите Сохранить еще раз, чтобы повторить попытку"</string>
-    <string name="morphe_music_lyrics_rime_dict_field_char_source">"Символы вне слов"</string>
-    <string name="morphe_music_lyrics_rime_dict_field_code">"Языковой код"</string>
-    <string name="morphe_music_lyrics_rime_dict_field_code_hint">"Две или три буквы, например hak или wuu"</string>
-    <string name="morphe_music_lyrics_rime_dict_field_label">"Имя"</string>
-    <string name="morphe_music_lyrics_rime_dict_field_label_hint">"Отображается под произношением, например Hakka (Meixian)"</string>
-    <string name="morphe_music_lyrics_rime_dict_field_url">"Адрес списка слов"</string>
-    <string name="morphe_music_lyrics_rime_dict_field_url_hint">"HTTPS-адрес файла .dict.yaml или его zip-архива"</string>
-    <string name="morphe_music_lyrics_rime_dict_incomplete">"Заполните код, название и адрес"</string>
-    <string name="morphe_music_lyrics_rime_dict_no_table">"Для выбранного выше языка не отмечен ни один список слов Rime. Нажмите на это имя, чтобы отметить нужный список, или выберите язык, для которого есть список"</string>
-    <string name="morphe_music_lyrics_rime_dict_ready">"Списки слов готовы"</string>
-    <string name="morphe_music_lyrics_rime_dict_ready_toast">"Списки слов готовы (<xliff:g id="arg1">%1$d</xliff:g> записи)"</string>
-    <string name="morphe_music_lyrics_rime_dict_reserved">"<xliff:g id="arg1">%1$s</xliff:g> считывается встроенным романизатором и не может принимать список слов"</string>
-    <string name="morphe_music_lyrics_rime_dict_reserved_row">"Не используется: этот язык уже имеет свое собственное произношение, поэтому снимите с него отметку, чтобы удалить"</string>
-    <string name="morphe_music_lyrics_rime_dict_title">"Список слов Rime"</string>
-    <string name="morphe_music_lyrics_romanization_provider_icu">"Транслитератор ICU"</string>
-    <string name="morphe_music_lyrics_romanization_provider_local">"Офлайн-словарь"</string>
-    <string name="morphe_music_lyrics_romanization_provider_rime">"Список слов Rime"</string>
+    <string name="morphe_music_lyrics_about_summary">"Тексты песен сопоставляются по названию и исполнителю; при наличии необычных метаданных может ничего не быть найдено или будет найдена неверная версия. Используйте обновление, чтобы переключать версии. Для поставщиков, отмеченных знаком *, требуется токен. Включённые провайдеры не всегда запрашиваются в заданном вами порядке: используется тот, кто ответит быстрее
+
+Тексты песен взяты из сторонних сервисов, которые не связаны с RVX, не спонсируются и не одобряются компанией RVX. Каждый из них используется в том виде, в каком он есть: права на тексты песен, их доступность и условия лицензирования принадлежат данным сервисам и их лицензиарам, а их использование может регулироваться условиями предоставления услуг этих сервисов. К включенному сервису поступает только запрошенная вами информация - название, исполнитель и, если это необходимо данному сервису, ID видео. Дополнительная конечная точка ИИ и транскрипция QuickLRC запускаются только после их настройки и получают текст песни или URL видео трека"</string>
+    <string name="morphe_music_lyrics_ai_config_api_token_label">API-ключ (необязательно)</string>
+    <string name="morphe_music_lyrics_ai_config_base_url_hint">URL конечной точки API (например, https://api.openai.com/v1/chat/completions, https://api.anthropic.com/v1/chat/completions, https://generativelanguage.googleapis.com/v1beta/openai/chat/completions)</string>
+    <string name="morphe_music_lyrics_ai_config_base_url_label">Базовый URL</string>
+    <string name="morphe_music_lyrics_ai_config_base_url_presets_title">Выберите сервис</string>
+    <string name="morphe_music_lyrics_ai_config_deepl_key_label">Ключ аутентификации (Free или Pro)</string>
+    <string name="morphe_music_lyrics_ai_config_extra_body_hint">Заключайте имена и значения в кавычки, например {\"temperature\": 0.3}. Значение без кавычек, содержащее / или :, отклоняется. Здесь нельзя задать модель и сообщения</string>
+    <string name="morphe_music_lyrics_ai_config_extra_body_label">Дополнительное тело запроса (необязательный JSON)</string>
+    <string name="morphe_music_lyrics_ai_config_extra_headers_hint">Заключайте имена и значения в кавычки, например {\"api-key\": \"abc\"}. Значение без кавычек, содержащее / : или число, отклоняется. Пустое значение удаляет заголовок</string>
+    <string name="morphe_music_lyrics_ai_config_extra_headers_label">Дополнительные заголовки запроса (необязательный JSON)</string>
+    <string name="morphe_music_lyrics_ai_config_fetch_models">Получить модели</string>
+    <string name="morphe_music_lyrics_ai_config_fetch_models_failed">Не удалось загрузить модели. Проверьте API-ключ или соединение</string>
+    <string name="morphe_music_lyrics_ai_config_fetch_models_success">Выберите модель</string>
+    <string name="morphe_music_lyrics_ai_config_fetching_models">Загрузка моделей…</string>
+    <string name="morphe_music_lyrics_ai_config_model_label">Модель</string>
+    <string name="morphe_music_lyrics_ai_config_prompt_label">Промпт</string>
+    <string name="morphe_music_lyrics_ai_config_reasoning_effort">Усилия на рассуждение</string>
+    <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Подсказка Ruby (Кана)</string>
+    <string name="morphe_music_lyrics_ai_config_status_connected">%1$s: Подключено! (%2$s)</string>
+    <string name="morphe_music_lyrics_ai_config_status_invalid">Настройки неполны или отклонены провайдером</string>
+    <string name="morphe_music_lyrics_ai_config_status_invalid_url">Базовый URL должен начинаться с http:// или https://</string>
+    <string name="morphe_music_lyrics_ai_config_status_validating">Проверка подключения…</string>
+    <string name="morphe_music_lyrics_ai_config_test_connection">Проверить соединение</string>
+    <string name="morphe_music_lyrics_ai_config_toast_saved">Настройки сохранены</string>
+    <string name="morphe_music_lyrics_ai_prompt_dialog_hint">Плейсхолдеры: {task}, {language}, {title}, {artist}, {count}, {lines}. Неизвестные остаются без изменений</string>
+    <string name="morphe_music_lyrics_ai_prompt_toast_endpoint_invalid">Настройки сохранены, но конечная точка ИИ пока недоступна</string>
+    <string name="morphe_music_lyrics_ai_section_apply">Применить разделы</string>
+    <string name="morphe_music_lyrics_ai_section_detecting">Определение</string>
+    <string name="morphe_music_lyrics_ai_section_failed">ИИ не удалось определить разделы для этого трека</string>
+    <string name="morphe_music_lyrics_ai_section_no_text">Нет текста песни для определения разделов</string>
+    <string name="morphe_music_lyrics_clear_cache_done">Очищено %1$s МБ</string>
+    <string name="morphe_music_lyrics_clear_cache_summary">Удалить %1$s МБ текстов песен, сохранённых на этом устройстве</string>
+    <string name="morphe_music_lyrics_clear_cache_title">Очистить сохраненные тексты песен</string>
+    <string name="morphe_music_lyrics_contribute_credit">Длительное нажатие на кнопку копирования сохранит этот LRC; если вы сможете точно настроить тайминги и поделиться ими с другими пользователями, мы будем благодарны</string>
+    <string name="morphe_music_lyrics_copied">Скопировано в буфер обмена</string>
+    <string name="morphe_music_lyrics_current">Текущая</string>
+    <string name="morphe_music_lyrics_device_unavailable">Тексты песен недоступны для этого файла устройства</string>
+    <string name="morphe_music_lyrics_dual_only">Двойной режим</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_building">Чтение %1$s: %2$d%%</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_chinese">Китайские слова (pinyin-pro, ~17 МБ)</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_cldr">Транслитерация: греческий, славянская кириллица (включая русский, украинский, болгарский, сербский, белорусский, македонский), грузинский, армянский, иврит, арабский, амхарский и сирийский (CLDR, ~0,5 МБ)</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_failed">Загрузка не удалась - выключите и включите снова, чтобы повторить попытку</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_japanese">Японский (SudachiDict, ~75 МБ)</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_ready">Чтения готовы (записей: %1$d)</string>
+    <string name="morphe_music_lyrics_local_romanization_dict_unidict">Китайские и кантонийские символы (UniDict, ~8 МБ)</string>
+    <string name="morphe_music_lyrics_local_romanization_download_started">Загрузка словарей произношения…</string>
+    <string name="morphe_music_lyrics_local_romanization_summary">Читает каждое слово синхронизированного по времени текста (синхронизация слов включена); корейскому языку загрузка не нужна; четырнадцать письменностей используют одну загрузку CLDR; китайские иероглифы читаются через Rime Wordlist, если его таблица слов охватывает этот язык</string>
+    <string name="morphe_music_lyrics_mini_artist_max_label">Максимальное время отображения (мс)</string>
+    <string name="morphe_music_lyrics_mini_artist_min_label">Минимальное время отображения (мс)</string>
+    <string name="morphe_music_lyrics_mini_artist_timing_explanation">Только для многострочных анимаций. Каждый кадр отображается не менее минимального времени. При достижении максимума строка исполнителя сменяется, даже если текст песни остается прежним</string>
+    <string name="morphe_music_lyrics_mini_artist_timing_invalid">Минимум должен быть 0 или больше. Максимум должен быть больше 0 и не меньше минимума</string>
+    <string name="morphe_music_lyrics_mini_line_limits_artist">"Лимит строк исполнителя
+Разделить заполненный формат трека на циклические кадры. 0 отключает разделение"</string>
+    <string name="morphe_music_lyrics_mini_line_limits_invalid">Введите целые числа для лимитов от 0 до 10000 и вес символа больше 0</string>
+    <string name="morphe_music_lyrics_mini_line_limits_lyrics">"Лимит строки текста песни
+Разделять длинные строки на сбалансированные части. 0 отключает разделение"</string>
+    <string name="morphe_music_lyrics_mini_line_limits_title">Ограничения длины строки</string>
+    <string name="morphe_music_lyrics_mini_line_limits_weight">"Вес полноширинного символа
+Применяется к обоим лимитам. При значении 1,75 четыре полноширинных символа считаются как 7"</string>
+    <string name="morphe_music_lyrics_mini_track_format_summary">Формат трека, отображаемого с текстом песни в миниплеере и MediaSession. {t} — название, {a} — исполнитель, а {v} — версия, например Acoustic, если она указана в источнике текста. Текст между двумя двоеточиями отображается только тогда, когда у каждой переменной внутри него есть значение; для обычного двоеточия используйте \\: Каждая строка отображается по очереди при смене строки текста песни</string>
+    <string name="morphe_music_lyrics_mini_track_format_title">Формат названия песни/исполнителя</string>
+    <string name="morphe_music_lyrics_providers_keep_one">Хотя бы один провайдер должен быть включен</string>
+    <string name="morphe_music_lyrics_refreshed">Обновлено</string>
+    <string name="morphe_music_lyrics_refreshing">Обновление</string>
+    <string name="morphe_music_lyrics_rime_dict_add">Добавить</string>
+    <string name="morphe_music_lyrics_rime_dict_add_hint">Файл .dict.yaml или zip-архив с таким файлом, содержащий строки вида 字 ham и 典 din2. Список загружается при выборе пункта и нажатии кнопки «Сохранить», а лицензию вы проверяете самостоятельно</string>
+    <string name="morphe_music_lyrics_rime_dict_add_title">Добавить список слов Rime</string>
+    <string name="morphe_music_lyrics_rime_dict_added">Добавлено %1$s — отметьте и нажмите \"Сохранить\", чтобы скачать</string>
+    <string name="morphe_music_lyrics_rime_dict_bad_code">Код должен состоять из двух или трех букв, например hak</string>
+    <string name="morphe_music_lyrics_rime_dict_bad_field">Название и адрес не могут содержать вертикальную черту</string>
+    <string name="morphe_music_lyrics_rime_dict_bad_url">Адрес должен начинаться с https://</string>
+    <string name="morphe_music_lyrics_rime_dict_building">Чтение словаря: %1$d%%</string>
+    <string name="morphe_music_lyrics_rime_dict_duplicate">Для %1$s уже есть таблица слов</string>
+    <string name="morphe_music_lyrics_rime_dict_empty">"Словарю Rime также необходим UniDict: в провайдере офлайн-словаря отметьте \"Китайские и кантонские иероглифы (UniDict)\" и дождитесь окончания загрузки. Без него список с иероглифами не будет давать транскрипцию
+
+Отметьте списки, которые должен считывать Rime Wordlist, затем нажмите Сохранить для их загрузки. Список удаляется при снятии отметки
+
+Каждый список — это ваша собственная таблица сопоставления слова и произношения в виде файла .dict.yaml со строками вида:
+字 ham
+典 din2
+Первый столбец — это слово, второй — его произношение; лишние столбцы и строки без табуляции игнорируются"</string>
+    <string name="morphe_music_lyrics_rime_dict_failed">Ошибка загрузки списка слов - нажмите Сохранить еще раз, чтобы повторить попытку</string>
+    <string name="morphe_music_lyrics_rime_dict_field_char_source">Символы вне слов</string>
+    <string name="morphe_music_lyrics_rime_dict_field_code">Языковой код</string>
+    <string name="morphe_music_lyrics_rime_dict_field_code_hint">Две или три буквы, например hak или wuu</string>
+    <string name="morphe_music_lyrics_rime_dict_field_label">Название</string>
+    <string name="morphe_music_lyrics_rime_dict_field_label_hint">Отображается под произношением, например Hakka (Meixian)</string>
+    <string name="morphe_music_lyrics_rime_dict_field_url">Адрес списка слов</string>
+    <string name="morphe_music_lyrics_rime_dict_field_url_hint">HTTPS-адрес файла .dict.yaml или его zip-архива</string>
+    <string name="morphe_music_lyrics_rime_dict_incomplete">Заполните код, название и адрес</string>
+    <string name="morphe_music_lyrics_rime_dict_no_table">Для выбранного выше языка не отмечен ни один список слов Rime. Нажмите на это имя, чтобы отметить нужный список, или выберите язык, для которого есть список</string>
+    <string name="morphe_music_lyrics_rime_dict_ready">Списки слов готовы</string>
+    <string name="morphe_music_lyrics_rime_dict_ready_toast">Словари готовы (записей: %1$d)</string>
+    <string name="morphe_music_lyrics_rime_dict_reserved">%1$s обрабатывается встроенным романизатором и не поддерживает внешний словарь</string>
+    <string name="morphe_music_lyrics_rime_dict_reserved_row">Не используется: этот язык уже имеет свое собственное произношение, поэтому снимите с него отметку, чтобы удалить</string>
+    <string name="morphe_music_lyrics_rime_dict_title">Список слов Rime</string>
+    <string name="morphe_music_lyrics_romanization_provider_icu">Транслитератор ICU</string>
+    <string name="morphe_music_lyrics_romanization_provider_local">Офлайн-словарь</string>
+    <string name="morphe_music_lyrics_romanization_provider_rime">Список слов Rime</string>
     <string name="morphe_music_lyrics_romanization_target_language">"Язык романизации или транслитерации:\n<xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="morphe_music_lyrics_romanize_failed">"Не удалось романизировать текст"</string>
-    <string name="morphe_music_lyrics_romanize_hide">"Романизация"</string>
-    <string name="morphe_music_lyrics_romanize_language_none">"Нет"</string>
-    <string name="morphe_music_lyrics_romanize_language_title">"Язык романзации или транслитерации"</string>
-    <string name="morphe_music_lyrics_romanize_only">"Только романизированный"</string>
-    <string name="morphe_music_lyrics_romanized_by_google">"Романизировано Google"</string>
+    <string name="morphe_music_lyrics_romanize_failed">Не удалось романизировать текст</string>
+    <string name="morphe_music_lyrics_romanize_hide">Романизация</string>
+    <string name="morphe_music_lyrics_romanize_language_none">Нет</string>
+    <string name="morphe_music_lyrics_romanize_language_title">Язык романзации или транслитерации</string>
+    <string name="morphe_music_lyrics_romanize_only">Только романизированный</string>
+    <string name="morphe_music_lyrics_romanized_by_google">Романизировано Google</string>
     <string name="morphe_music_lyrics_romanized_by_local">"Романизировано пользователем <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="morphe_music_lyrics_romanizing">"Романизация…"</string>
-    <string name="morphe_music_lyrics_ruby_language_title">"Целевой язык Ruby"</string>
-    <string name="morphe_music_lyrics_saved">"Сохранено"</string>
-    <string name="morphe_music_lyrics_sb_no_video">"У этого трека нет идентификатора видео для отправки"</string>
-    <string name="morphe_music_lyrics_search_artist_hint">"Исполнитель"</string>
-    <string name="morphe_music_lyrics_search_dialog_title">"Поиск текста песни"</string>
-    <string name="morphe_music_lyrics_search_empty">"Введите название песни и исполнителя"</string>
-    <string name="morphe_music_lyrics_search_google">"Поиск в Google"</string>
-    <string name="morphe_music_lyrics_search_no_providers">"Ни один из включённых провайдеров не может искать другие песни"</string>
-    <string name="morphe_music_lyrics_search_title_hint">"Название песни"</string>
-    <string name="morphe_music_lyrics_source_all_disabled">"Все источники отключены - встроенные тексты песен и тексты из тегов файла"</string>
+    <string name="morphe_music_lyrics_romanizing">Романизация…</string>
+    <string name="morphe_music_lyrics_ruby_language_title">Целевой язык Ruby</string>
+    <string name="morphe_music_lyrics_saved">Сохранено</string>
+    <string name="morphe_music_lyrics_sb_no_video">У этого трека нет идентификатора видео для отправки</string>
+    <string name="morphe_music_lyrics_search_artist_hint">Исполнитель</string>
+    <string name="morphe_music_lyrics_search_dialog_title">Поиск текста песни</string>
+    <string name="morphe_music_lyrics_search_empty">Введите название песни и исполнителя</string>
+    <string name="morphe_music_lyrics_search_google">Поиск в Google</string>
+    <string name="morphe_music_lyrics_search_no_providers">Ни один из включённых провайдеров не может искать другие песни</string>
+    <string name="morphe_music_lyrics_search_title_hint">Название песни</string>
+    <string name="morphe_music_lyrics_source_all_disabled">Все источники отключены - встроенные тексты песен и тексты из тегов файла</string>
     <string name="morphe_music_lyrics_source_label">"Источник: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="morphe_music_lyrics_source_reset_message">"Восстановить сервисы в порядке приоритета по умолчанию"</string>
-    <string name="morphe_music_lyrics_source_reset_title">"Сбросить порядок сервисов?"</string>
-    <string name="morphe_music_lyrics_transcribe_align">"Запросить выравнивание в QuickLRC"</string>
-    <string name="morphe_music_lyrics_transcribe_aligning">"Выравнивается"</string>
-    <string name="morphe_music_lyrics_transcribe_apply_align">"Применить выравнивание"</string>
-    <string name="morphe_music_lyrics_transcribe_cancelled">"Транскрипция отменена"</string>
-    <string name="morphe_music_lyrics_transcribe_failed">"QuickLRC не смог обработать этот трек"</string>
-    <string name="morphe_music_lyrics_transcribe_key_cleared">"Ключ API QuickLRC очищен"</string>
-    <string name="morphe_music_lyrics_transcribe_key_dialog_instruction">"QuickLRC добавляет тайминги к текстам без них или транскрибирует их из трека за стоимость кредитов. При установленном ключе треки без текстов предлагают транскрипцию, а в диалоговом окне поиска появляется кнопка выравнивания"</string>
-    <string name="morphe_music_lyrics_transcribe_key_rejected">"QuickLRC отклонил этот ключ"</string>
-    <string name="morphe_music_lyrics_transcribe_key_saved">"Ключ API QuickLRC сохранен"</string>
-    <string name="morphe_music_lyrics_transcribe_key_title">"Ключ API QuickLRC"</string>
-    <string name="morphe_music_lyrics_transcribe_local_unsupported">"Можно транскрибировать только треки, воспроизводимые с YouTube"</string>
-    <string name="morphe_music_lyrics_transcribe_no_text">"Нечему выравнивать — вместо этого выполняется транскрипция"</string>
-    <string name="morphe_music_lyrics_transcribe_out_of_credits">"Кредиты QuickLRC исчерпаны для этого трека"</string>
-    <string name="morphe_music_lyrics_transcribe_prompt">"Запросить транскрипцию в QuickLRC"</string>
-    <string name="morphe_music_lyrics_transcribe_working">"Транскрибируется"</string>
-    <string name="morphe_music_lyrics_translate_failed">"Не удалось перевести текст песни"</string>
-    <string name="morphe_music_lyrics_translate_hide">"Перевод"</string>
-    <string name="morphe_music_lyrics_translate_only">"Только перевод"</string>
+    <string name="morphe_music_lyrics_source_reset_message">Восстановить сервисы в порядке приоритета по умолчанию</string>
+    <string name="morphe_music_lyrics_source_reset_title">Сбросить порядок сервисов?</string>
+    <string name="morphe_music_lyrics_transcribe_align">Запросить выравнивание в QuickLRC</string>
+    <string name="morphe_music_lyrics_transcribe_aligning">Выравнивается</string>
+    <string name="morphe_music_lyrics_transcribe_apply_align">Применить выравнивание</string>
+    <string name="morphe_music_lyrics_transcribe_cancelled">Транскрипция отменена</string>
+    <string name="morphe_music_lyrics_transcribe_failed">QuickLRC не смог обработать этот трек</string>
+    <string name="morphe_music_lyrics_transcribe_key_cleared">Ключ API QuickLRC очищен</string>
+    <string name="morphe_music_lyrics_transcribe_key_dialog_instruction">QuickLRC добавляет тайминги к текстам без них или транскрибирует их из трека за стоимость кредитов. При установленном ключе треки без текстов предлагают транскрипцию, а в диалоговом окне поиска появляется кнопка выравнивания</string>
+    <string name="morphe_music_lyrics_transcribe_key_rejected">QuickLRC отклонил этот ключ</string>
+    <string name="morphe_music_lyrics_transcribe_key_saved">Ключ API QuickLRC сохранен</string>
+    <string name="morphe_music_lyrics_transcribe_key_title">Ключ API QuickLRC</string>
+    <string name="morphe_music_lyrics_transcribe_local_unsupported">Можно транскрибировать только треки, воспроизводимые с YouTube</string>
+    <string name="morphe_music_lyrics_transcribe_no_text">Нечему выравнивать — вместо этого выполняется транскрипция</string>
+    <string name="morphe_music_lyrics_transcribe_out_of_credits">Кредиты QuickLRC исчерпаны для этого трека</string>
+    <string name="morphe_music_lyrics_transcribe_prompt">Запросить транскрипцию в QuickLRC</string>
+    <string name="morphe_music_lyrics_transcribe_working">Транскрибируется</string>
+    <string name="morphe_music_lyrics_translate_failed">Не удалось перевести текст песни</string>
+    <string name="morphe_music_lyrics_translate_hide">Перевод</string>
+    <string name="morphe_music_lyrics_translate_only">Только перевод</string>
     <string name="morphe_music_lyrics_translated_by_ai">"Переведено с помощью <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="morphe_music_lyrics_translated_by_google">"Переведено Google"</string>
-    <string name="morphe_music_lyrics_translating">"Перевод…"</string>
-    <string name="morphe_music_lyrics_translation_language_title">"Язык перевода"</string>
+    <string name="morphe_music_lyrics_translated_by_google">Переведено Google</string>
+    <string name="morphe_music_lyrics_translating">Перевод…</string>
+    <string name="morphe_music_lyrics_translation_language_title">Язык перевода</string>
     <string name="morphe_music_lyrics_translation_target_language">"Язык перевода:\n<xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="morphe_music_lyrics_use_ai_section_title">"Обнаруживать секции с помощью ИИ"</string>
-    <string name="morphe_music_lyrics_with_ruby_provider">"<xliff:g id="arg1">%1$s</xliff:g> (с <xliff:g id="arg2">%2$s</xliff:g>)"</string>
+    <string name="morphe_music_lyrics_use_ai_section_title">Обнаруживать секции с помощью ИИ</string>
+    <string name="morphe_music_lyrics_with_ruby_provider">%1$s (с %2$s)</string>
     <string name="morphe_music_lyrics_written_by">"Автор: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="morphe_music_miniplayer_glass_artwork_padding_title">"Отступы обложки"</string>
+    <string name="morphe_music_miniplayer_glass_artwork_padding_title">Отступы обложки</string>
     <string name="morphe_music_miniplayer_glass_bottom_spacing_title">"Нижний отступ"</string>
-    <string name="morphe_music_miniplayer_glass_corner_radius_title">"Радиус углов"</string>
-    <string name="morphe_music_miniplayer_glass_opacity_title">"Непрозрачность"</string>
-    <string name="morphe_music_miniplayer_glass_rim_title">"Яркость кромки"</string>
-    <string name="morphe_music_miniplayer_glass_style_title">"Стиль стеклянного миниплеера"</string>
-    <string name="morphe_music_musixmatch_token_dialog_hint">"Токен пользователя"</string>
-    <string name="morphe_music_musixmatch_token_dialog_instruction">"Добавьте токен только для использования собственной учётной записи. Он должен быть получен из приложения Musixmatch для Android: токены, скопированные с musixmatch.com, относятся к снятому с поддержки десктопному клиенту, и API их отклоняет"</string>
-    <string name="morphe_music_musixmatch_token_optional_hint">"Musixmatch работает без токена, поэтому это поле можно оставить пустым"</string>
-    <string name="morphe_music_musixmatch_token_title">"Musixmatch Token"</string>
-    <string name="morphe_music_musixmatch_token_toast_cleared">"Musixmatch: токен пользователя очищен"</string>
-    <string name="morphe_music_musixmatch_token_toast_invalid">"Musixmatch: недействительный токен пользователя - пожалуйста проверьте и повторите попытку"</string>
-    <string name="morphe_music_musixmatch_token_toast_saved">"Musixmatch: токен пользователя сохранён"</string>
-    <string name="morphe_music_navigation_bar_glass_preview_home">"Главная"</string>
-    <string name="morphe_music_navigation_bar_glass_size_button_spacing">"Расстояние между кнопками"</string>
-    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">"Показанные кнопки: <xliff:g id="arg1">%1$s</xliff:g> из <xliff:g id="arg2">%2$s</xliff:g>"</string>
-    <string name="morphe_music_navigation_bar_glass_size_height">"Высота"</string>
-    <string name="morphe_music_navigation_bar_glass_size_title">"Размер и стиль стеклянной панели навигации"</string>
-    <string name="morphe_music_navigation_bar_glass_size_width">"Максимальная ширина"</string>
-    <string name="morphe_music_not_in_playlist">"Не в плейлисте"</string>
+    <string name="morphe_music_miniplayer_glass_corner_radius_title">Радиус скругления углов</string>
+    <string name="morphe_music_miniplayer_glass_opacity_title">Непрозрачность</string>
+    <string name="morphe_music_miniplayer_glass_rim_title">Яркость кромки</string>
+    <string name="morphe_music_miniplayer_glass_style_title">Стиль стеклянного миниплеера</string>
+    <string name="morphe_music_musixmatch_token_dialog_hint">Токен пользователя</string>
+    <string name="morphe_music_musixmatch_token_dialog_instruction">Добавьте токен только для использования собственной учётной записи. Он должен быть получен из приложения Musixmatch для Android: токены, скопированные с musixmatch.com, относятся к снятому с поддержки десктопному клиенту, и API их отклоняет</string>
+    <string name="morphe_music_musixmatch_token_optional_hint">Musixmatch работает без токена, поэтому это поле можно оставить пустым</string>
+    <string name="morphe_music_musixmatch_token_title">Musixmatch Token</string>
+    <string name="morphe_music_musixmatch_token_toast_cleared">Musixmatch: токен пользователя очищен</string>
+    <string name="morphe_music_musixmatch_token_toast_invalid">Musixmatch: недействительный токен пользователя - пожалуйста проверьте и повторите попытку</string>
+    <string name="morphe_music_musixmatch_token_toast_saved">Musixmatch: токен пользователя сохранён</string>
+    <string name="morphe_music_navigation_bar_glass_preview_home">Главная</string>
+    <string name="morphe_music_navigation_bar_glass_size_button_spacing">Отступ между кнопками</string>
+    <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Показанные кнопки: %1$s из %2$s</string>
+    <string name="morphe_music_navigation_bar_glass_size_height">Высота</string>
+    <string name="morphe_music_navigation_bar_glass_size_title">Размер и стиль стеклянной панели навигации</string>
+    <string name="morphe_music_navigation_bar_glass_size_width">Максимальная ширина</string>
+    <string name="morphe_music_not_in_playlist">Не в плейлисте</string>
     <string name="morphe_music_playlist_download_complete">"Плейлист сохранён: <xliff:g id="arg1">%1$s</xliff:g> треков"</string>
     <string name="morphe_music_playlist_download_failed">"Не удалось скачать плейлист. Завершённые песни остаются в файлах устройства; нажмите Скачать, чтобы повторить"</string>
-    <string name="morphe_music_playlist_download_progress">"Скачано треков <xliff:g id="arg1">%1$s</xliff:g> из <xliff:g id="arg2">%2$s</xliff:g>"</string>
-    <string name="morphe_music_playlist_download_started">"Скачивание плейлиста начато"</string>
-    <string name="morphe_music_scrobbling_log_out">"Выйти"</string>
-    <string name="morphe_music_spotify_token_dialog_instruction">"Вставьте файл cookie sp_dc из Spotify\n\nШаги:\n1. Войдите на open.spotify.com\n2. Откройте DevTools → Приложение → Файлы cookie → open.spotify.com\n3. Скопируйте значение «sp_dc»"</string>
-    <string name="morphe_music_spotify_token_toast_cleared">"Spotify: sp_dc очищен"</string>
-    <string name="morphe_music_spotify_token_toast_invalid">"Spotify: invalid sp_dc - please check and try again"</string>
-    <string name="morphe_music_spotify_token_toast_saved">"Spotify: sp_dc сохранен"</string>
-    <string name="morphe_music_token_dialog_get_token">"Получить токен"</string>
-    <string name="morphe_music_youtube_cookies_dialog_instruction">"Вставьте ваши cookies YouTube для получения субтитров и таймкодов с YouTube\n\nШаги:\n1. Откройте youtube.com в браузере и войдите в аккаунт\n2. Откройте Инструменты разработчика (F12) → Application (Приложение) → Cookies → youtube.com\n3. Скопируйте всю строку cookies (пары «ключ=значение», разделенные точкой с запятой)\n\nТребуемые cookies: SID, HSID, SSID, SAPISID, __Secure-3PAPISID, __Secure-1PAPISID, LOGIN_INFO"</string>
-    <string name="morphe_music_youtube_cookies_title">"Куки YouTube"</string>
-    <string name="morphe_music_youtube_cookies_toast_cleared">"YouTube: куки очищены"</string>
-    <string name="morphe_music_youtube_cookies_toast_invalid">"YouTube: недействительные файлы cookie — проверьте и повторите попытку"</string>
-    <string name="morphe_music_youtube_cookies_toast_saved">"YouTube: куки сохранены"</string>
-    <string name="morphe_romanize_language_default">"Автоматически"</string>
-    <string name="morphe_sb_new_segment_choose_category">"Выбрать категорию сегмента"</string>
-    <string name="morphe_sb_new_segment_confirm_submit">"Отправить"</string>
-    <string name="morphe_sb_new_segment_start_is_before_end">"Начало должно быть перед окончанием"</string>
-    <string name="morphe_sb_new_segment_title">"Новый сегмент SponsorBlock"</string>
-    <string name="morphe_settings_save">"Сохранить"</string>
-    <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_signed_in">"В данный момент выполнен вход в \"Android VR\""</string>
-    <string name="morphe_spoof_video_streams_user_dialog_message">"Выключение этой настройки может привести к возникновению проблем с воспроизведением"</string>
+    <string name="morphe_music_playlist_download_progress">Скачано треков %1$s из %2$s</string>
+    <string name="morphe_music_playlist_download_started">Скачивание плейлиста начато</string>
+    <string name="morphe_music_scrobbling_log_out">Выйти</string>
+    <string name="morphe_music_spotify_token_dialog_instruction">"Вставьте файл cookie sp_dc из Spotify
+
+Шаги:
+1. Войдите на open.spotify.com
+2. Откройте DevTools → Приложение → Файлы cookie → open.spotify.com
+3. Скопируйте значение «sp_dc»"</string>
+    <string name="morphe_music_spotify_token_toast_cleared">Spotify: sp_dc очищен</string>
+    <string name="morphe_music_spotify_token_toast_invalid">Spotify: invalid sp_dc - please check and try again</string>
+    <string name="morphe_music_spotify_token_toast_saved">Spotify: sp_dc сохранен</string>
+    <string name="morphe_music_token_dialog_get_token">Получить токен</string>
+    <string name="morphe_music_youtube_cookies_dialog_instruction">"Вставьте ваши cookies YouTube для получения субтитров и таймкодов с YouTube
+
+Шаги:
+1. Откройте youtube.com в браузере и войдите в аккаунт
+2. Откройте Инструменты разработчика (F12) → Application (Приложение) → Cookies → youtube.com
+3. Скопируйте всю строку cookies (пары «ключ=значение», разделенные точкой с запятой)
+
+Требуемые cookies: SID, HSID, SSID, SAPISID, __Secure-3PAPISID, __Secure-1PAPISID, LOGIN_INFO"</string>
+    <string name="morphe_music_youtube_cookies_title">Куки YouTube</string>
+    <string name="morphe_music_youtube_cookies_toast_cleared">YouTube: куки очищены</string>
+    <string name="morphe_music_youtube_cookies_toast_invalid">YouTube: недействительные файлы cookie — проверьте и повторите попытку</string>
+    <string name="morphe_music_youtube_cookies_toast_saved">YouTube: куки сохранены</string>
+    <string name="morphe_romanize_language_default">Автоматически</string>
+    <string name="morphe_sb_new_segment_choose_category">Выбрать категорию сегмента</string>
+    <string name="morphe_sb_new_segment_confirm_submit">Отправить</string>
+    <string name="morphe_sb_new_segment_start_is_before_end">Начало должно быть перед окончанием</string>
+    <string name="morphe_sb_new_segment_title">Новый сегмент SponsorBlock</string>
+    <string name="morphe_settings_save">Сохранить</string>
+    <string name="morphe_smart_shuffle_dismiss">Скрыть</string>
+    <string name="morphe_smart_shuffle_keep">Сохранить</string>
+    <string name="morphe_smart_shuffle_keep_unavailable">Сохранение в плейлист недоступно для этого трека.</string>
+    <string name="morphe_smart_shuffle_off">Умное перемешивание выключено. Удерживайте, чтобы включить.</string>
+    <string name="morphe_smart_shuffle_on">Умное перемешивание включено. Удерживайте, чтобы выключить.</string>
+    <string name="morphe_smart_shuffle_suggested">Рекомендовано</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_signed_in">В данный момент выполнен вход в \"Android VR\"</string>
+    <string name="morphe_spoof_video_streams_user_dialog_message">Выключение этой настройки может привести к возникновению проблем с воспроизведением</string>
     <string name="musixmatch_token">Musixmatch Token</string>
     <string name="native_downloads">Нативные загрузки</string>
     <string name="native_downloads_summary">Нативные загрузки доступны в YouTube Music 7.25 и выше; на более старых версиях используется выбранный загрузчик</string>
     <string name="navigation_bar_glass">Включить стеклянную панель навигации</string>
     <string name="navigation_bar_glass_album_tint">Оттенок обложки альбома</string>
     <string name="navigation_bar_glass_album_tint_summary">Окрашивает стеклянную панель навигации в цвет обложки альбома воспроизводимой песни</string>
-    <string name="navigation_bar_glass_blur">"Размытие стекла"</string>
+    <string name="navigation_bar_glass_blur">Размытие стекла</string>
     <string name="navigation_bar_glass_blur_summary">Степень размытия страницы за стеклянной панелью навигации (Android 14 и новее). При значении 0 страница видна четко, а в версиях до Android 14 страница перекрыта</string>
     <string name="navigation_bar_glass_bottom_spacing">"Нижний отступ"</string>
-    <string name="navigation_bar_glass_button_spacing">"Расстояние между кнопками"</string>
+    <string name="navigation_bar_glass_button_spacing">Отступ между кнопками</string>
+    <string name="navigation_bar_glass_full_width">Стеклянная панель навигации во всю ширину</string>
+    <string name="navigation_bar_glass_full_width_summary">Растягивает стеклянную панель навигации на заданную ширину (до ширины миниплеера при 100%), даже если кнопок немного</string>
     <string name="navigation_bar_glass_hide_indicator">Скрыть индикатор выбранной кнопки</string>
     <string name="navigation_bar_glass_hide_indicator_summary">Скрывает скругленное выделение за выбранной кнопкой стеклянной панели навигации</string>
-    <string name="navigation_bar_glass_light">"Светлое стекло"</string>
+    <string name="navigation_bar_glass_light">Светлое стекло</string>
     <string name="navigation_bar_glass_light_summary">Придает стеклянной панели навигации белый оттенок вместо темного для более светлого и чистого вида</string>
+    <string name="navigation_bar_glass_round">Закругленная стеклянная панель навигации</string>
+    <string name="navigation_bar_glass_round_summary">Делает края стеклянной панели навигации круглыми, в отличие от углов стеклянного мини-проигрывателя</string>
     <string name="navigation_bar_glass_opacity_summary">Настройте уровень прозрачности стеклянной панели навигации (0 — прозрачная, 100 — непрозрачная)</string>
     <string name="navigation_bar_glass_size">Размер и стиль стеклянной панели навигации</string>
     <string name="navigation_bar_glass_size_summary">Настройте высоту, ширину, расстояние между кнопками, прозрачность и яркость кромки стеклянной панели навигации с предварительным просмотром. Кнопки, которые не помещаются по ширине экрана, скрываются</string>
     <string name="navigation_bar_glass_summary">Отображает панель навигации в виде плавающей закругленной полупрозрачной капсулы</string>
-    <string name="notification_dot_color">Цвет точек уведомлений</string>
-    <string name="notification_dot_color_summary">Меняет цвет точек уведомлений</string>
+    <string name="notification_dot_color">Цвет точки уведомлений</string>
+    <string name="notification_dot_color_summary">Изменяет цвет точек уведомлений</string>
     <string name="page_morphe_music_crossfade_screen_summary">Плавное переключение между треками</string>
     <string name="page_morphe_music_crossfade_screen_title">Плавный переход</string>
+    <string name="page_morphe_music_fade_screen_title">Плавное нарастание и затухание</string>
+    <string name="page_morphe_music_fade_screen_summary">Плавное нарастание и затухание громкости в начале и конце треков</string>
     <string name="page_morphe_music_miniplayer_screen_summary">Изменить стиль, кнопки и жесты миниплеера</string>
     <string name="page_morphe_music_miniplayer_screen_title">Миниплеер</string>
     <string name="page_revanced_preference_screen_account_title">Аккаунт</string>
     <string name="page_revanced_preference_screen_action_bar_title">Панель действий</string>
     <string name="page_revanced_preference_screen_ads_title">Реклама</string>
+    <string name="page_revanced_preference_screen_feed_title">Лента</string>
     <string name="page_revanced_preference_screen_flyout_title">Всплывающее меню</string>
-    <string name="page_revanced_preference_screen_general_title">Основные</string>
+    <string name="page_revanced_preference_screen_general_title">Основные настройки</string>
     <string name="page_revanced_preference_screen_lyrics_title">Текст песни</string>
     <string name="page_revanced_preference_screen_misc_title">Разное</string>
     <string name="page_revanced_preference_screen_navigation_title">Панель навигации</string>
     <string name="page_revanced_preference_screen_player_title">Плеер</string>
     <string name="page_revanced_preference_screen_video_title">Видео</string>
-    <string name="remember_playback_speed_last_selected">Запоминать изменения скорости</string>
+    <string name="remember_playback_speed_last_selected">Запомнить скорость воспроизведения</string>
     <string name="remember_playback_speed_last_selected_summary">Запоминает последнюю выбранную скорость воспроизведения</string>
     <string name="remember_playback_speed_last_selected_toast">Показывать всплывающее уведомление</string>
     <string name="remember_playback_speed_last_selected_toast_summary">Показывать всплывающее уведомление при смене скорости воспроизведения по умолчанию</string>
@@ -666,7 +842,7 @@
     <string name="remember_repeat_sate_summary">Запоминает состояние переключателя \"Повтор воспроизведения\"</string>
     <string name="remember_shuffle_sate">Запоминать состояние перемешивания</string>
     <string name="remember_shuffle_sate_summary">Запоминает состояние переключателя \"Перемешать\"</string>
-    <string name="remember_video_quality_last_selected">Запоминать качество видео</string>
+    <string name="remember_video_quality_last_selected">Запомнить качество видео</string>
     <string name="remember_video_quality_last_selected_summary">Применяет выбранное вами качество ко всем последующим видео</string>
     <string name="remember_video_quality_last_selected_toast">Показывать всплывающее уведомление</string>
     <string name="remember_video_quality_last_selected_toast_summary">Показывает уведомление при сохранении нового качества по умолчанию</string>
@@ -701,70 +877,81 @@
     <string name="replace_navigation_samples_button_summary">Заменяет кнопку \"Сэмпли\" на кнопку \"Поиск\"</string>
     <string name="replace_navigation_upgrade_button">Замена кнопки \"Обновить\"</string>
     <string name="replace_navigation_upgrade_button_summary">Заменяет кнопку \"Обновить\" на кнопку \"Настройки\"</string>
+    <string name="restore_navigation_samples_tab">Восстановить кнопку \"Сэмплы\"</string>
+    <string name="restore_navigation_samples_tab_summary">"Возвращает кнопку \"Сэмплы\" на панель навигации, если приложение перестало её показывать
+Открывает общую ленту сэмплов. Не действует, если включено скрытие кнопки \"Сэмплы\" или нет интернета"</string>
     <string name="restore_old_comments_popup_panels">Восстановить старые всплывающие панели комментариев</string>
     <string name="restore_old_comments_popup_panels_summary">Возвращает всплывающие панели комментариев к старому стилю</string>
     <string name="restore_old_player_background">Восстановить старый фон плеера</string>
     <string name="restore_old_player_background_summary">Возвращает фон проигрывателя к старому стилю</string>
-    <string name="restore_old_player_layout">Восстановить старый интерфейс проигрывателя</string>
+    <string name="restore_old_player_layout">Старый интерфейс плеера</string>
     <string name="restore_old_player_layout_summary">"Возвращает интерфейс проигрывателя к старому стилю
 Некоторые вещи могут работать неправильно в старом интерфейсе проигрывателя"</string>
     <string name="restore_old_style_library_shelf">Восстановить старый стиль вкладки \"Библиотека\"</string>
     <string name="restore_old_style_library_shelf_summary">Возвращает вкладку \"Библиотека\" к старому стилю (Экспериментальная опция)</string>
-    <string name="revanced_app_info_dialog_message">"&lt;b&gt;Название&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg1">%1$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Версия&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg2">%2$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX Патчи&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg3">%3$s</xliff:g>&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Пропатчено&lt;/b&gt;&lt;br&gt;&lt;small&gt;<xliff:g id="arg4">%4$s</xliff:g>&lt;/small&gt;"</string>
-    <string name="revanced_app_info_title">"О приложении"</string>
-    <string name="revanced_change_start_page_entry_explore">"Навигатор"</string>
-    <string name="revanced_change_start_page_entry_library">"Библиотека"</string>
-    <string name="revanced_change_start_page_entry_samples">"Сэмплы"</string>
-    <string name="revanced_credits_title">"О разработчиках"</string>
+    <string name="revanced_app_info_dialog_message">&lt;b&gt;Название&lt;/b&gt;&lt;br&gt;&lt;small&gt;%1$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Версия&lt;/b&gt;&lt;br&gt;&lt;small&gt;%2$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;RVX Патчи&lt;/b&gt;&lt;br&gt;&lt;small&gt;%3$s&lt;/small&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Пропатчено&lt;/b&gt;&lt;br&gt;&lt;small&gt;%4$s&lt;/small&gt;</string>
+    <string name="revanced_app_info_title">О приложении</string>
+    <string name="revanced_change_start_page_entry_explore">Навигатор</string>
+    <string name="revanced_change_start_page_entry_library">Библиотека</string>
+    <string name="revanced_change_start_page_entry_samples">Сэмплы</string>
+    <string name="revanced_credits_title">О разработчиках</string>
     <string name="revanced_custom_filter_toast_invalid_syntax">"Недопустимый пользовательский фильтр: <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_custom_navigation_bar_color_value_invalid_invalid_toast">"Неверное значение цвета панели навигации"</string>
+    <string name="revanced_custom_navigation_bar_color_value_invalid_invalid_toast">Неверное значение цвета панели навигации</string>
     <string name="revanced_custom_playback_speeds_invalid">"Настраиваемые скорости воспроизведения должны быть меньше, чем <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_custom_playback_speeds_parse_exception">"Недопустимые пользовательские скорости воспроизведения. Используются значения по умолчанию"</string>
-    <string name="revanced_default_app_settings_summary">"Чтобы открыть ссылку на YouTube Music в RVX Music, включите \"Открывать поддерживаемые ссылки\" и включите поддерживаемые веб-адреса"</string>
-    <string name="revanced_enable_opus_codec_summary">"Включает кодек OPUS, если он присутствует в ответе проигрывателя\n\nИнформация:\n• Последние версии клиентов YouTube Music по умолчанию используют аудиокодек OPUS\n• Это может потребоваться, если клиент или видеопоток изменены"</string>
-    <string name="revanced_external_downloader_dialog_title">"Внешний загрузчик"</string>
-    <string name="revanced_external_downloader_not_installed_dialog_message">"<xliff:g id="arg1">%1$s</xliff:g> не установлен\nПожалуйста, скачайте <xliff:g id="arg2">%2$s</xliff:g> с сайта"</string>
-    <string name="revanced_external_downloader_not_installed_dialog_title">"Внимание"</string>
+    <string name="revanced_custom_playback_speeds_parse_exception">Недопустимые кастомные скорости воспроизведения</string>
+    <string name="revanced_default_app_settings_summary">Чтобы открыть ссылку на YouTube Music в RVX Music, включите \"Открывать поддерживаемые ссылки\" и включите поддерживаемые веб-адреса</string>
+    <string name="revanced_enable_opus_codec_summary">"Включает кодек OPUS, если он присутствует в ответе проигрывателя
+
+Информация:
+• Последние версии клиентов YouTube Music по умолчанию используют аудиокодек OPUS
+• Это может потребоваться, если клиент или видеопоток изменены"</string>
+    <string name="revanced_external_downloader_dialog_title">Внешний загрузчик</string>
+    <string name="revanced_external_downloader_not_installed_dialog_message">"%1$s не установлен
+Пожалуйста, скачайте %2$s с сайта"</string>
+    <string name="revanced_external_downloader_not_installed_dialog_title">Предупреждение</string>
     <string name="revanced_external_downloader_not_installed_warning">"<xliff:g id="arg1">%1$s</xliff:g> не установлен. Пожалуйста, установите его"</string>
-    <string name="revanced_hide_premium_promotion_closed_toast">"Всплывающие окна покупки премиума закрыты"</string>
+    <string name="revanced_hide_premium_promotion_closed_toast">Всплывающие окна покупки премиума закрыты</string>
     <string name="revanced_remember_playback_speed_toast">"Скорость по умолчанию изменена на <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_remember_video_quality_auto_mobile">"Качество по умолчанию при моб. сети изменено на \"Авто\""</string>
-    <string name="revanced_remember_video_quality_auto_wifi">"Качество по умолчанию при Wi-Fi изменено на \"Авто\""</string>
+    <string name="revanced_remember_video_quality_auto_mobile">Качество по умолчанию при моб. сети изменено на \"Авто\"</string>
+    <string name="revanced_remember_video_quality_auto_wifi">Качество по умолчанию при Wi-Fi изменено на \"Авто\"</string>
     <string name="revanced_remember_video_quality_mobile">"Качество по умолчанию при моб. сети изменено на <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_remember_video_quality_none">"Не удалось установить качество"</string>
+    <string name="revanced_remember_video_quality_none">Не удалось установить качество</string>
     <string name="revanced_remember_video_quality_wifi">"Качество по умолчанию при Wi-Fi изменено на <xliff:g id="arg1">%1$s</xliff:g>"</string>
-    <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">"Смотреть на YouTube"</string>
-    <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">"Нерабочая ссылка на видео"</string>
+    <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_label">Смотреть на YouTube</string>
+    <string name="revanced_replace_flyout_menu_dismiss_queue_watch_on_youtube_warning">Нерабочая ссылка на видео</string>
     <string name="revanced_replace_navigation_button_about_summary">"Эта функция является экспериментальной\nТакие действия, как Поиск и Настройки в YouTube Music, не являются общедоступными, поэтому патч имеет структурные ограничения\n\nИзвестные проблемы:\n• При закрытии замененных действий, таких как Поиск и Настройки, открывается начальная страница\n\nНажмите, чтобы открыть \"Изменить начальную страницу\""</string>
-    <string name="revanced_replace_navigation_button_about_title">"О замене кнопки"</string>
-    <string name="revanced_reset_to_default_toast">"Сброшены до значений по умолчанию"</string>
-    <string name="revanced_restart_first_run">"Перезагрузите для завершения настройки"</string>
-    <string name="revanced_restart_message">"Обновите и перезапустите"</string>
-    <string name="revanced_ryd_failure_client_rate_limit_requested">"Дизлайки недоступны (лимит клиентов API)"</string>
+    <string name="revanced_replace_navigation_button_about_title">О замене кнопки</string>
+    <string name="revanced_reset_to_default_toast">К значениям по умолчанию</string>
+    <string name="revanced_restart_first_run">Перезагрузите для завершения настройки</string>
+    <string name="revanced_restart_message">Обновите и перезапустите</string>
+    <string name="revanced_ryd_failure_client_rate_limit_requested">Дизлайки недоступны (лимит клиентов API)</string>
     <string name="revanced_ryd_failure_connection_status_code">"Дизлайки недоступны (статус <xliff:g id="arg1">%1$d</xliff:g>)"</string>
-    <string name="revanced_ryd_failure_connection_timeout">"Дизлайки временно недоступны (таймаут API)"</string>
+    <string name="revanced_ryd_failure_connection_timeout">Дизлайки временно недоступны (таймаут API)</string>
     <string name="revanced_ryd_failure_generic">"Дизлайки недоступны (<xliff:g id="arg1">%1$s</xliff:g>)"</string>
-    <string name="revanced_ryd_video_likes_hidden_by_video_owner">"Скрыто владельцем"</string>
-    <string name="revanced_sb_segments_filler">"Отвлеченные темы / Шутки"</string>
-    <string name="revanced_sb_segments_filler_sum">"Второстепенные сцены или шутки, которые не требуются для понимания основного содержания видео. Не включает разделы с контекстом или подробностями истории"</string>
-    <string name="revanced_sb_segments_hook">"Вступление / Приветствие"</string>
-    <string name="revanced_sb_segments_hook_sum">"Озвученные трейлеры к предстоящему видео, приветствия и прощания. Не включает разделы с дополнительным контентом"</string>
-    <string name="revanced_sb_segments_interaction">"Напоминание о взаимодействии (подписка)"</string>
-    <string name="revanced_sb_segments_interaction_sum">"Короткое напоминание поставить отметку \"Нравится\", подписаться на канал или соцсети посреди ролика. Если эта вставка длительная или о чём-то конкретном, она должна классифицироваться как самореклама"</string>
-    <string name="revanced_sb_segments_intro">"Пауза/Заставка"</string>
-    <string name="revanced_sb_segments_intro_sum">"Интервал без фактического содержания. Это может быть пауза, статический кадр или повторяющаяся анимация. Не включает переходы, содержащие информацию"</string>
-    <string name="revanced_sb_segments_nomusic">"Музыка: сегмент без музыки"</string>
-    <string name="revanced_sb_segments_nomusic_sum">"Только для использования в музыкальных роликах. Разделы музыкальных видео без музыки, которые ещё не охвачены другой категорией"</string>
-    <string name="revanced_sb_segments_outro">"Конечные заставки / Титры"</string>
-    <string name="revanced_sb_segments_outro_sum">"Титры или время появления конечных заставок YouTube. Не для подведения итогов сказанного в видео"</string>
-    <string name="revanced_sb_segments_preview">"Предпросмотр / Пересказ"</string>
-    <string name="revanced_sb_segments_preview_sum">"Краткое содержание предыдущих эпизодов или предварительный просмотр того, что будет в данном видео"</string>
-    <string name="revanced_sb_segments_selfpromo">"Бесплатная реклама/самореклама"</string>
-    <string name="revanced_sb_segments_selfpromo_sum">"Похоже на спонсорскую рекламу, за исключением безвозмездной рекламы или саморекламы. Включает разделы о товарах, пожертвованиях или информации о том, с кем они сотрудничали"</string>
-    <string name="revanced_sb_segments_sponsor">"Спонсорская реклама"</string>
-    <string name="revanced_sb_segments_sponsor_sum">"Платные промоакции, платные рефералы и прямая реклама. Не для саморекламы или бесплатных рекомендаций о делах / создателях / веб-сайтах / продуктах, которые им нравятся"</string>
-    <string name="revanced_sb_skip_automatically">"Пропускать автоматически"</string>
-    <string name="revanced_sb_skip_automatically_once">"Пропускать автоматически один раз"</string>
+    <string name="revanced_ryd_video_likes_hidden_by_video_owner">Скрыто владельцем</string>
+    <string name="revanced_sb_segments_filler">Отвлеченные темы / Шутки</string>
+    <string name="revanced_sb_segments_filler_sum">Отвлеченные сцены или шутки, которые не требуются для понимания основного содержания видео. Не включает разделы, предоставляющие контекст или фоновые детали</string>
+    <string name="revanced_sb_segments_hook">Вступление / Приветствие</string>
+    <string name="revanced_sb_segments_hook_sum">Трейлеры с закадровым голосом для предстоящего видео, приветствия и прощания. Не включает разделы, добавляющие дополнительный контент</string>
+    <string name="revanced_sb_segments_interaction">Напоминание о взаимодействии (подписка)</string>
+    <string name="revanced_sb_segments_interaction_sum">Короткое напоминание поставить лайк, подписаться на канал или соцсети посреди видеоролика. Если эта вставка длительная или о чем-то конкретном, она должна классифицироваться как самореклама</string>
+    <string name="revanced_sb_segments_intro">Пауза/Заставка</string>
+    <string name="revanced_sb_segments_intro_sum">Интервал без фактического содержания. Может быть паузой, статическим кадром или повторяющейся анимацией. Не включает переходы, содержащие информацию</string>
+    <string name="revanced_sb_segments_nomusic">Музыка: сегмент без музыки</string>
+    <string name="revanced_sb_segments_nomusic_sum">Только для использования в музыкальных видеороликах. Разделы музыкальных видео без музыки, которые еще не охвачены другой категорией</string>
+    <string name="revanced_sb_segments_outro">Конечные заставки / Титры</string>
+    <string name="revanced_sb_segments_outro_sum">Титры или время появления конечных заставок YouTube. Не для выводов с информацией</string>
+    <string name="revanced_sb_segments_preview">Предпросмотр / Пересказ</string>
+    <string name="revanced_sb_segments_preview_sum">
+        Фрагменты, показывающие, что будет или уже было в этом видео или других видео серии.
+        Вся информация повторяется в другом месте
+    </string>
+    <string name="revanced_sb_segments_selfpromo">Бесплатная реклама/самореклама</string>
+    <string name="revanced_sb_segments_selfpromo_sum">Похоже на спонсорскую рекламу, за исключением безвозмездной рекламы или саморекламы. Включает разделы о товарах, пожертвованиях или информации о том, с кем они сотрудничали</string>
+    <string name="revanced_sb_segments_sponsor">Спонсорская реклама</string>
+    <string name="revanced_sb_segments_sponsor_sum">Рекламные интеграции, реферальные ссылки и прямая реклама. Не для саморекламы или рекомендаций различных событий/создателей/сайтов/продуктов, которые нравятся автору видео</string>
+    <string name="revanced_sb_skip_automatically">Пропускать всегда</string>
+    <string name="revanced_sb_skip_automatically_once">Пропускать только раз</string>
     <string name="revanced_sb_skip_button_filler">"Пропустить отвлеченные темы"</string>
     <string name="revanced_sb_skip_button_hook">"Пропустить вступление"</string>
     <string name="revanced_sb_skip_button_interaction">"Пропустить взаимодействие"</string>
@@ -776,22 +963,22 @@
     <string name="revanced_sb_skip_button_preview_end">"Пропустить пересказ"</string>
     <string name="revanced_sb_skip_button_selfpromo">"Пропустить промо"</string>
     <string name="revanced_sb_skip_button_sponsor">"Пропустить спонсорскую рекламу"</string>
-    <string name="revanced_sb_skip_ignore">"Отключить"</string>
-    <string name="revanced_sb_skipped_filler">"Отвлеченные темы пропущены"</string>
-    <string name="revanced_sb_skipped_hook">"Вступление пропущено"</string>
-    <string name="revanced_sb_skipped_interaction">"Назойливое напоминание пропущено"</string>
-    <string name="revanced_sb_skipped_intro_beginning">"Вступление пропущено"</string>
-    <string name="revanced_sb_skipped_intro_end">"Пауза пропущена"</string>
-    <string name="revanced_sb_skipped_multiple_segments">"Несколько сегментов пропущены"</string>
-    <string name="revanced_sb_skipped_nomusic">"Сегмент без музыки пропущен"</string>
-    <string name="revanced_sb_skipped_outro">"Концовка пропущена"</string>
-    <string name="revanced_sb_skipped_preview_beginning">"Предпросмотр пропущен"</string>
-    <string name="revanced_sb_skipped_preview_end">"Пересказ пропущен"</string>
-    <string name="revanced_sb_skipped_selfpromo">"Самореклама пропущена"</string>
-    <string name="revanced_sb_skipped_sponsor">"Спонсорская реклама пропущена"</string>
-    <string name="revanced_sb_sponsorblock_connection_failure_generic">"SponsorBlock временно недоступен"</string>
+    <string name="revanced_sb_skip_ignore">Отключить</string>
+    <string name="revanced_sb_skipped_filler">Отвлеченные темы пропущены</string>
+    <string name="revanced_sb_skipped_hook">Вступление пропущено</string>
+    <string name="revanced_sb_skipped_interaction">Напоминание пропущено</string>
+    <string name="revanced_sb_skipped_intro_beginning">Вступление пропущено</string>
+    <string name="revanced_sb_skipped_intro_end">Пауза пропущена</string>
+    <string name="revanced_sb_skipped_multiple_segments">Несколько сегментов пропущены</string>
+    <string name="revanced_sb_skipped_nomusic">Сегмент без музыки пропущен</string>
+    <string name="revanced_sb_skipped_outro">Концовка пропущена</string>
+    <string name="revanced_sb_skipped_preview_beginning">Предпросмотр пропущен</string>
+    <string name="revanced_sb_skipped_preview_end">Пересказ пропущен</string>
+    <string name="revanced_sb_skipped_selfpromo">Самореклама пропущена</string>
+    <string name="revanced_sb_skipped_sponsor">Спонсорская реклама пропущена</string>
+    <string name="revanced_sb_sponsorblock_connection_failure_generic">SponsorBlock временно недоступен</string>
     <string name="revanced_sb_sponsorblock_connection_failure_status">"SponsorBlock временно недоступен (статус <xliff:g id="arg1">%1$d</xliff:g>)"</string>
-    <string name="revanced_sb_sponsorblock_connection_failure_timeout">"SponsorBlock временно недоступен (время API истекло)"</string>
+    <string name="revanced_sb_sponsorblock_connection_failure_timeout">SponsorBlock временно недоступен (время API истекло)</string>
     <string name="revanced_sb_submit_failed_duplicate">"Невозможно отправить сегмент\nУже существует"</string>
     <string name="revanced_sb_submit_failed_forbidden">"Невозможно отправить сегмент: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_sb_submit_failed_invalid">"Невозможно отправить сегмент: <xliff:g id="arg1">%1$s</xliff:g>"</string>
@@ -799,9 +986,9 @@
     <string name="revanced_sb_submit_failed_timeout">"SponsorBlock временно не работает"</string>
     <string name="revanced_sb_submit_failed_unknown_error">"Невозможно отправить сегмент (статус: <xliff:g id="arg1">%1$d</xliff:g> <xliff:g id="arg2">%2$s</xliff:g>)"</string>
     <string name="revanced_sb_submit_succeeded">"Сегмент успешно отправлен"</string>
-    <string name="revanced_settings_import_copy">"Копировать"</string>
-    <string name="revanced_settings_import_reset">"Настройки RVX восстановлены до значений по умолчанию"</string>
-    <string name="revanced_settings_reset">"Сбросить"</string>
+    <string name="revanced_settings_import_copy">Копировать</string>
+    <string name="revanced_settings_import_reset">Настройки RVX восстановлены до значений по умолчанию</string>
+    <string name="revanced_settings_reset">Сбросить</string>
     <string name="revanced_spoof_app_version_target_invalid_toast">"Неверная версия подмены: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_spoof_app_version_user_dialog_message">"Версия приложения будет подменена на более раннюю\n\nЭто изменит внешний вид и функции приложения, но могут возникнуть неизвестные побочные эффекты\n\nЕсли позже функция будет отключена, рекомендуется очистить данные приложения, чтобы предотвратить ошибки интерфейса"</string>
     <string name="revanced_spoof_streaming_data_use_js_user_dialog_message">"Используется больше ресурсов для обработки шаблона n-sig, видео запускается медленнее\n\nШаблон n-sig часто меняется на серверах YouTube, и просмотр может быть прерван, если регулярное выражение не найдет шаблон n-sig\n\nФункция в разработке, используйте только для отладки"</string>
@@ -813,62 +1000,70 @@
     <string name="ryd_compact_layout_summary">Уменьшает ширину кнопки «Нравится», чтобы сэкономить место</string>
     <string name="ryd_dislike_percentage">Показывать дизлайки в процентах</string>
     <string name="ryd_dislike_percentage_summary">Отображает дизлайки в процентах от лайков вместо количества</string>
-    <string name="ryd_enabled">Включить Return YouTube Dislike</string>
+    <string name="ryd_enabled">Включить Вернуть YouTube Dislike</string>
     <string name="ryd_enabled_summary">Отображает количество отметок \"Не нравится\" в видео</string>
     <string name="ryd_estimated_like">Показать примерное количество лайков</string>
     <string name="ryd_estimated_like_summary">Показывает приблизительное количество лайков на видео, где автор отключил лайки</string>
-    <string name="ryd_toast_on_connection_error">Показывать уведомления об ошибках подключения</string>
+    <string name="ryd_toast_on_connection_error">Показывать оповещения об ошибках подключения</string>
     <string name="ryd_toast_on_connection_error_summary">Показывает уведомление, когда сервер Return YouTube Dislike недоступен</string>
-    <string name="sb_about_api_summary">Данные предоставлены SponsorBlock API. Нажмите здесь, чтобы узнать больше и увидеть опцию загрузки для других платформ</string>
-    <string name="sb_api_url">Изменить адрес сервера API</string>
+    <string name="sb_about_api_summary">Данные предоставлены SponsorBlock API. Нажмите здесь, чтобы узнать больше и скачать версии для других платформ</string>
+    <string name="sb_api_url">Изменить URL-адрес API</string>
     <string name="sb_api_url_summary">Адрес, используемый для связи с сервером SponsorBlock. Не изменяйте его, если не знаете, что делаете</string>
     <string name="sb_category_filler">Отвлеченные темы / Шутки</string>
     <string name="sb_category_filler_color">Отвлеченные темы / Шутки</string>
-    <string name="sb_category_filler_color_summary">"Второстепенные сцены или шутки, которые не требуются для понимания основного содержания видео. Не включает разделы с контекстом или подробностями истории"</string>
-    <string name="sb_category_filler_summary">Второстепенные сцены или шутки, которые не требуются для понимания основного содержания видео. Не включает разделы с контекстом или подробностями истории</string>
+    <string name="sb_category_filler_color_summary">Отвлеченные сцены или шутки, которые не требуются для понимания основного содержания видео. Не включает разделы, предоставляющие контекст или фоновые детали</string>
+    <string name="sb_category_filler_summary">Отвлеченные сцены или шутки, которые не требуются для понимания основного содержания видео. Не включает разделы, предоставляющие контекст или фоновые детали</string>
     <string name="sb_category_hook">Вступление / Приветствие</string>
-    <string name="sb_category_hook_color">"Вступление / Приветствие"</string>
-    <string name="sb_category_hook_color_summary">"Озвученные трейлеры к предстоящему видео, приветствия и прощания. Не включает разделы с дополнительным контентом"</string>
-    <string name="sb_category_hook_summary">Озвученные трейлеры к предстоящему видео, приветствия и прощания. Не включает разделы с дополнительным контентом</string>
+    <string name="sb_category_hook_color">Вступление / Приветствие</string>
+    <string name="sb_category_hook_color_summary">Трейлеры с закадровым голосом для предстоящего видео, приветствия и прощания. Не включает разделы, добавляющие дополнительный контент</string>
+    <string name="sb_category_hook_summary">Трейлеры с закадровым голосом для предстоящего видео, приветствия и прощания. Не включает разделы, добавляющие дополнительный контент</string>
     <string name="sb_category_interaction">Напоминание о взаимодействии (подписка)</string>
-    <string name="sb_category_interaction_color">"Напоминание о взаимодействии (подписка)"</string>
-    <string name="sb_category_interaction_color_summary">"Короткое напоминание поставить отметку \"Нравится\", подписаться на канал или соцсети посреди ролика. Если эта вставка длительная или о чём-то конкретном, она должна классифицироваться как самореклама"</string>
-    <string name="sb_category_interaction_summary">Короткое напоминание поставить отметку \"Нравится\", подписаться на канал или соцсети посреди ролика. Если эта вставка длительная или о чём-то конкретном, она должна классифицироваться как самореклама</string>
+    <string name="sb_category_interaction_color">Напоминание о взаимодействии (подписка)</string>
+    <string name="sb_category_interaction_color_summary">Короткое напоминание поставить лайк, подписаться на канал или соцсети посреди видеоролика. Если эта вставка длительная или о чем-то конкретном, она должна классифицироваться как самореклама</string>
+    <string name="sb_category_interaction_summary">Короткое напоминание поставить лайк, подписаться на канал или соцсети посреди видеоролика. Если эта вставка длительная или о чем-то конкретном, она должна классифицироваться как самореклама</string>
     <string name="sb_category_intro">Пауза/Заставка</string>
     <string name="sb_category_intro_color">Пауза/Заставка</string>
-    <string name="sb_category_intro_color_summary">"Интервал без фактического содержания. Это может быть пауза, статический кадр или повторяющаяся анимация. Не включает переходы, содержащие информацию"</string>
-    <string name="sb_category_intro_summary">Интервал без фактического содержания. Это может быть пауза, статический кадр или повторяющаяся анимация. Не включает переходы, содержащие информацию</string>
+    <string name="sb_category_intro_color_summary">Интервал без фактического содержания. Может быть паузой, статическим кадром или повторяющейся анимацией. Не включает переходы, содержащие информацию</string>
+    <string name="sb_category_intro_summary">Интервал без фактического содержания. Может быть паузой, статическим кадром или повторяющейся анимацией. Не включает переходы, содержащие информацию</string>
     <string name="sb_category_music_offtopic">Музыка: сегмент без музыки</string>
-    <string name="sb_category_music_offtopic_color">"Музыка: сегмент без музыки"</string>
-    <string name="sb_category_music_offtopic_color_summary">"Только для использования в музыкальных роликах. Разделы музыкальных видео без музыки, которые ещё не охвачены другой категорией"</string>
-    <string name="sb_category_music_offtopic_summary">Только для использования в музыкальных роликах. Разделы музыкальных видео без музыки, которые ещё не охвачены другой категорией</string>
+    <string name="sb_category_music_offtopic_color">Музыка: сегмент без музыки</string>
+    <string name="sb_category_music_offtopic_color_summary">Только для использования в музыкальных видеороликах. Разделы музыкальных видео без музыки, которые еще не охвачены другой категорией</string>
+    <string name="sb_category_music_offtopic_summary">Только для использования в музыкальных видеороликах. Разделы музыкальных видео без музыки, которые еще не охвачены другой категорией</string>
     <string name="sb_category_outro">Конечные заставки / Титры</string>
     <string name="sb_category_outro_color">Конечные заставки / Титры</string>
-    <string name="sb_category_outro_color_summary">"Титры или время появления конечных заставок YouTube. Не для подведения итогов сказанного в видео"</string>
-    <string name="sb_category_outro_summary">Титры или время появления конечных заставок YouTube. Не для подведения итогов сказанного в видео</string>
+    <string name="sb_category_outro_color_summary">Титры или время появления конечных заставок YouTube. Не для выводов с информацией</string>
+    <string name="sb_category_outro_summary">Титры или время появления конечных заставок YouTube. Не для выводов с информацией</string>
     <string name="sb_category_preview">Предпросмотр / Пересказ</string>
-    <string name="sb_category_preview_color">"Предпросмотр / Пересказ"</string>
-    <string name="sb_category_preview_color_summary">"Краткое содержание предыдущих эпизодов или предварительный просмотр того, что будет в данном видео"</string>
-    <string name="sb_category_preview_summary">Краткое содержание предыдущих эпизодов или предварительный просмотр того, что будет в данном видео</string>
+    <string name="sb_category_preview_color">Предпросмотр / Пересказ</string>
+    <string name="sb_category_preview_color_summary">
+        Фрагменты, показывающие, что будет или уже было в этом видео или других видео серии.
+        Вся информация повторяется в другом месте
+    </string>
+    <string name="sb_category_preview_summary">
+        Фрагменты, показывающие, что будет или уже было в этом видео или других видео серии.
+        Вся информация повторяется в другом месте
+    </string>
     <string name="sb_category_self_promo">Бесплатная реклама/самореклама</string>
     <string name="sb_category_self_promo_color">Бесплатная реклама/самореклама</string>
-    <string name="sb_category_self_promo_color_summary">"Похоже на спонсорскую рекламу, за исключением безвозмездной рекламы или саморекламы. Включает разделы о товарах, пожертвованиях или информации о том, с кем они сотрудничали"</string>
+    <string name="sb_category_self_promo_color_summary">Похоже на спонсорскую рекламу, за исключением безвозмездной рекламы или саморекламы. Включает разделы о товарах, пожертвованиях или информации о том, с кем они сотрудничали</string>
     <string name="sb_category_self_promo_summary">Похоже на спонсорскую рекламу, за исключением безвозмездной рекламы или саморекламы. Включает разделы о товарах, пожертвованиях или информации о том, с кем они сотрудничали</string>
     <string name="sb_category_sponsor">Спонсорская реклама</string>
     <string name="sb_category_sponsor_color">Спонсорская реклама</string>
-    <string name="sb_category_sponsor_color_summary">"Платные промоакции, платные рефералы и прямая реклама. Не для саморекламы или бесплатных рекомендаций о делах / создателях / веб-сайтах / продуктах, которые им нравятся"</string>
-    <string name="sb_category_sponsor_summary">Платные промоакции, платные рефералы и прямая реклама. Не для саморекламы или бесплатных рекомендаций о делах / создателях / веб-сайтах / продуктах, которые им нравятся</string>
+    <string name="sb_category_sponsor_color_summary">Рекламные интеграции, реферальные ссылки и прямая реклама. Не для саморекламы или рекомендаций различных событий/создателей/сайтов/продуктов, которые нравятся автору видео</string>
+    <string name="sb_category_sponsor_summary">Рекламные интеграции, реферальные ссылки и прямая реклама. Не для саморекламы или рекомендаций различных событий/создателей/сайтов/продуктов, которые нравятся автору видео</string>
     <string name="sb_enabled">Включить SponsorBlock</string>
-    <string name="sb_enabled_summary">SponsorBlock - это реализованная с помощью участия сообщества система для пропуска раздражающих частей видео в YouTube</string>
-    <string name="sb_skip_automatically">Пропускать автоматически</string>
-    <string name="sb_skip_automatically_once">Пропускать автоматически один раз</string>
+    <string name="sb_enabled_summary">SponsorBlock – это краудсорсинговая система для пропуска раздражающих фрагментов видео YouTube</string>
+    <string name="sb_skip_automatically">Пропускать всегда</string>
+    <string name="sb_skip_automatically_once">Пропускать только раз</string>
     <string name="sb_skip_ignore">Отключить</string>
     <string name="sb_toast_on_connection_error">Показывать оповещения об ошибках подключения</string>
     <string name="sb_toast_on_connection_error_summary">Отображает всплывающее уведомление, когда SponsorBlock недоступен</string>
     <string name="sb_toast_on_skip">Показать тост когда пропущен сегмент автоматически</string>
     <string name="sb_toast_on_skip_summary">Отображает всплывающее уведомление при автоматическом пропуске сегмента</string>
-    <string name="section_about_title">Информация</string>
-    <string name="section_morphe_music_crossfade_about_title">Информация</string>
+    <string name="section_about_title">О приложении</string>
+    <string name="section_morphe_music_crossfade_about_title">О приложении</string>
+    <string name="section_morphe_music_discord_rpc_display_title">Отображение</string>
+    <string name="section_morphe_music_discord_rpc_text_title">Текст</string>
     <string name="section_morphe_music_lyrics_section_display_title">Отображение</string>
     <string name="section_morphe_music_lyrics_section_panel_title">Панель</string>
     <string name="section_morphe_music_lyrics_section_sync_title">Синхронизация</string>
@@ -877,7 +1072,13 @@
     <string name="section_revanced_sb_diff_segments">Изменить поведение сегмента</string>
     <string name="settings_menu_filter_screen">Фильтр меню настроек</string>
     <string name="settings_menu_filter_screen_summary">Скрыть элементы на экране настроек приложения, основываясь на их видимом имени</string>
-    <string name="settings_menu_filter_strings">"Фильтр меню настроек"</string>
+    <string name="settings_menu_filter_strings">Фильтр меню настроек</string>
+    <string name="settings_shortcut">Показать ярлык настроек</string>
+    <string name="settings_shortcut_long_click">Открыть настройки RVX</string>
+    <string name="settings_shortcut_summary">Показывать кнопку настроек рядом с профилем. Нажатие — настройки YouTube Music, удержание — настройки RVX.</string>
+    <string name="show_navigation_settings_button">Показать кнопку \"Настройки\"</string>
+    <string name="show_navigation_settings_button_summary">"Добавляет кнопку \"Настройки\" в конец панели навигации
+Нажатие открывает настройки YouTube Music, удержание — настройки RVX"</string>
     <string name="spoof_app_version">Подменить версию приложения</string>
     <string name="spoof_app_version_for_lyrics">Подмена версии приложения для текстов</string>
     <string name="spoof_app_version_for_lyrics_summary">Подменяет версию клиента, используемую в текстах песен, на более старую версию</string>
@@ -888,22 +1089,207 @@
     <string name="spoof_app_version_for_lyrics_target_entry_8_33_54">8.33.54 - С динамическим текстом + кнопка \"Поделиться\" + кнопка \"Перевод\" (только для Premium пользователей)</string>
     <string name="spoof_app_version_for_lyrics_target_summary">Выберите целевую версию приложения для текстов</string>
     <string name="spoof_app_version_summary">Обманывает сервер, заставляя его думать, что вы используете более старую версию приложения, чтобы восстановить функции устаревшего интерфейса</string>
-    <string name="spoof_app_version_target">Подменить версию приложения на</string>
+    <string name="spoof_app_version_target">Целевая версия приложения при подмене</string>
     <string name="spoof_app_version_target_summary">Выберите целевую версию приложения для подмены</string>
     <string name="spoof_video_streams_client_type">Клиент по умолчанию</string>
+    <string name="swipe_navigation">Переключение вкладок навигации свайпом</string>
+    <string name="swipe_navigation_summary">Проведите влево или вправо в любом месте экрана, чтобы переключаться между видимыми вкладками навигации, включая пользовательские</string>
     <string name="theme_entry_amoled_black">Черная (Amoled)</string>
-    <string name="theme_entry_classic_youtube">Классическая (Старый YouTube)</string>
+    <string name="theme_entry_classic_youtube">Классика (старый YouTube)</string>
     <string name="theme_entry_dark_blue">Темно-синяя</string>
     <string name="theme_entry_dark_green">Темно-зеленая</string>
     <string name="theme_entry_dark_orange">Темно-оранжевая</string>
     <string name="theme_entry_dark_pink">Темно-розовая</string>
     <string name="theme_entry_dark_red">Темно-красная</string>
-    <string name="theme_entry_dark_yellow">Темно-жёлтая</string>
+    <string name="theme_entry_dark_yellow">Темно-желтая</string>
     <string name="theme_entry_material_you_neutral">Material You (Нейтральная)</string>
     <string name="theme_entry_material_you_primary">Material You (Основной)</string>
     <string name="theme_entry_material_you_secondary">Material You (Второстепенная)</string>
     <string name="theme_entry_material_you_tertiary">Material You (Дополнительная)</string>
     <string name="theme_entry_modern_youtube">Современный YouTube</string>
+    <string name="morphe_theme_entry_light">Светлая</string>
+    <string name="enable_audio_video_switch">Включить переключение аудио/видео</string>
+    <string name="enable_audio_video_switch_summary">Пытаться переключать между аудиоверсией и официальным клипом</string>
     <string name="auto_song_version">Всегда воспроизводить версию песни</string>
     <string name="auto_song_version_summary">Заменяет официальные клипы в очереди соответствующими песнями. Требуется включить настройку приложения «Не воспроизводить видеоклипы». Треки без точного совпадения остаются без изменений</string>
+    <string name="audio_video_switch_no_match">Подходящий трек или клип не найден</string>
+    <string name="audio_video_switch_choose_video_title">Выберите клип</string>
+    <string name="audio_video_switch_choose_song_title">Выберите трек</string>
+    <string name="audio_video_switch_choose_message">Найдено несколько версий «%1$s». Ваш выбор будет запомнен</string>
+    <string name="audio_video_switch_confirm_message">Нет уверенности, что это та же запись, что и «%1$s». Нажмите для переключения. Ваш выбор будет запомнен</string>
+    <string name="play_album_songs">Воспроизводить аудиотреки альбомов</string>
+    <string name="play_album_songs_summary">
+        Воспроизводит аудиоверсии песен из альбома вместо музыкальных клипов.
+        Требуется «Подмена видеопотоков»
+    </string>
+    <string name="fifo_add_to_queue">Добавлять в очередь по порядку нажатий</string>
+    <string name="fifo_add_to_queue_summary">В локальной очереди без перемешивания пункт \"Добавить в очередь\" добавляет треки после ранее добавленных вами, перед остальным списком \"Далее\". \"Включить следующим\" по-прежнему ставит трек сразу следующим.</string>
+    <string name="playlist_track_tap_action">Действие при нажатии на трек в плейлисте</string>
+    <string name="playlist_track_tap_action_entry_default">Воспроизвести плейлист</string>
+    <string name="playlist_track_tap_action_entry_play_single_track">Воспроизвести только выбранный трек</string>
+    <string name="playlist_track_tap_action_entry_add_to_queue">Добавить выбранный трек в очередь</string>
+    <string name="playlist_track_tap_added_to_queue">Добавлено в очередь</string>
+    <string name="ab_repeat">Повтор A–B</string>
+    <string name="ab_repeat_summary">На экране плеера нажмите \"Задать A\" под полосой прокрутки, затем нажмите \"Задать B\" позже по треку. Нажмите \"Сбросить\" или перемотайте за пределы отрезка, чтобы остановить повтор.</string>
+    <string name="ab_repeat_set_a">Повтор A–B: задать A</string>
+    <string name="ab_repeat_set_b">A: %1$s · задать B</string>
+    <string name="ab_repeat_active">Повтор %1$s – %2$s</string>
+    <string name="ab_repeat_clear">Очистить</string>
+    <string name="ab_repeat_clear_description">Сбросить повтор A–B</string>
+    <string name="ab_repeat_invalid_start">Установите точку A раньше в треке, чтобы осталось место для B.</string>
+    <string name="ab_repeat_invalid_end">Установите точку B минимум через 0,25 с после A и за 0,5 с до конца.</string>
+    <string name="ab_repeat_unavailable">Повтор A–B недоступен для текущего воспроизведения.</string>
+    <string name="playback_source_inspector">Инспектор источника воспроизведения</string>
+    <string name="playback_source_inspector_summary">Просмотр подтверждённых источников аудио и видео для текущего воспроизведения</string>
+    <string name="playback_speed_change_pitch">Изменять высоту тона вместе со скоростью</string>
+    <string name="playback_speed_change_pitch_summary">Высота тона меняется вместе со скоростью воспроизведения</string>
+    <string name="playback_speed">Скорость</string>
+    <string name="playback_speed_summary">Скорость для всех треков. При 100% используется скорость самого приложения (например, скорость подкастов)</string>
+    <string name="prefer_original_audio_stream">Предпочитать оригинальный аудиопоток</string>
+    <string name="prefer_original_audio_stream_summary">Предпочитает аудио без сжатия динамического диапазона (DRC), когда оно доступно. Сохраняет DRC-аудио, если это единственный вариант, и не влияет на загрузки.</string>
+    <string name="lastfm_account">Аккаунт Last.fm</string>
+    <string name="lastfm_delay_percent">Задержка скробблинга в процентах</string>
+    <string name="lastfm_delay_percent_summary">Отправлять скроббл после прослушивания указанного процента трека</string>
+    <string name="lastfm_delay_seconds">Задержка скробблинга в секундах</string>
+    <string name="lastfm_delay_seconds_summary">Отправлять скроббл после прослушивания указанного количества секунд</string>
+    <string name="lastfm_enabled">Включить скробблинг</string>
+    <string name="lastfm_love_on_like">Добавить понравившиеся треки в Last.fm</string>
+    <string name="lastfm_love_on_like_summary">Автоматически отмечать треки как любимые в Last.fm, когда вы ставите им \"Нравится\" в YouTube Music (и снимать отметку, когда убираете \"Нравится\" или ставите \"Не нравится\")</string>
+    <string name="lastfm_min_song_duration">Минимальная продолжительность композиции</string>
+    <string name="lastfm_min_song_duration_summary">Треки короче указанной длительности не будут скробблиться</string>
+    <string name="lastfm_now_playing">Отправить статус \"Воспроизводится сейчас\"</string>
+    <string name="listenbrainz_account">Аккаунт ListenBrainz</string>
+    <string name="listenbrainz_delay_percent">Задержка скробблинга в процентах</string>
+    <string name="listenbrainz_delay_percent_summary">Отправлять скроббл после прослушивания указанного процента трека</string>
+    <string name="listenbrainz_delay_seconds">Задержка скробблинга в секундах</string>
+    <string name="listenbrainz_delay_seconds_summary">Отправлять скроббл после прослушивания указанного количества секунд</string>
+    <string name="listenbrainz_enabled">Включить скробблинг</string>
+    <string name="listenbrainz_min_song_duration">Минимальная продолжительность композиции</string>
+    <string name="listenbrainz_min_song_duration_summary">Треки короче указанной длительности не будут скробблиться</string>
+    <string name="listenbrainz_now_playing">Отправить статус \"Воспроизводится сейчас\"</string>
+    <string name="morphe_music_lastfm_token_dialog_instruction">Введите свои учетные данные Last.fm для входа</string>
+    <string name="morphe_music_lastfm_token_dialog_login">Войти</string>
+    <string name="morphe_music_lastfm_token_dialog_password_hint">Пароль</string>
+    <string name="morphe_music_lastfm_token_dialog_username_hint">Имя пользователя</string>
+    <string name="morphe_music_lastfm_token_status_empty">Пожалуйста, введите имя пользователя и пароль</string>
+    <string name="morphe_music_lastfm_token_status_logging_in">Вход…</string>
+    <string name="morphe_music_lastfm_token_status_no_session">Не удалось получить сессию из Last.fm</string>
+    <string name="morphe_music_lastfm_token_status_success">Вход выполнен успешно!</string>
+    <string name="morphe_music_lastfm_token_toast_saved">Учетные данные Last.fm сохранены!</string>
+    <string name="morphe_music_listenbrainz_token_dialog_hint">Токен</string>
+    <string name="morphe_music_listenbrainz_token_dialog_instruction">Введите токен пользователя ListenBrainz, чтобы включить скробблинг</string>
+    <string name="morphe_music_listenbrainz_token_dialog_verify">Подтвердить</string>
+    <string name="morphe_music_listenbrainz_token_status_empty">Пожалуйста, введите токен</string>
+    <string name="morphe_music_listenbrainz_token_status_invalid_unknown">неизвестно</string>
+    <string name="morphe_music_listenbrainz_token_status_validating">Проверка…</string>
+    <string name="morphe_music_listenbrainz_token_summary_logged_in">Вы вошли в систему. Нажмите, чтобы управлять аккаунтом</string>
+    <string name="morphe_music_listenbrainz_token_toast_cleared">Токен очищен</string>
+    <string name="morphe_music_listenbrainz_token_toast_invalid_warning">Предупреждение: сохранённый токен недействителен!</string>
+    <string name="morphe_music_listenbrainz_token_toast_saved">Токен сохранён</string>
+    <string name="morphe_music_scrobbling_logged_out_toast">Выход выполнен</string>
+    <string name="morphe_music_scrobbling_summary_logged_out">Вы не вошли в систему. Нажмите, чтобы настроить</string>
+    <string name="scrobbling_about_summary">"Скробблинг автоматически синхронизирует прослушанное в YouTube Music с вашим профилем Last.fm или ListenBrainz
+
+Чтобы скробблинг работал при фоновом воспроизведении, для YouTube Music должен быть выбран режим расхода батареи \"Без ограничений\""</string>
+    <string name="scrobbling_custom_regex">Пользовательская очистка с помощью регулярного выражения</string>
+    <string name="scrobbling_custom_regex_summary">Введите пользовательское регулярное выражение для удаления дополнительного текста из названий песен, исполнителей или альбомов. Пример: (?i)\\s*\\((clean|explicit)\\)</string>
+    <string name="scrobbling_guess_album">Заполнить отсутствующий альбом</string>
+    <string name="scrobbling_guess_album_summary">Если у трека не указан альбом, он будет найден на Last.fm, чтобы скроббл был полным</string>
+    <string name="scrobbling_metadata_cleanup">Очистить метаданные</string>
+    <string name="scrobbling_metadata_cleanup_summary">Автоматически убирать лишние пометки (например, \"Official Video\", \"Remaster\", \"Live\") из названий, исполнителей и альбомов перед скробблингом</string>
+    <string name="scrobbling_parse_title">Извлечь исполнителя и название трека из заголовка</string>
+    <string name="scrobbling_parse_title_summary">Извлекать исполнителя и название трека из названия видео по разделителю \" - \". Полезно для перезалитого контента, где исполнителем может быть указано название канала</string>
+    <string name="section_morphe_settings_music_scrobbling_metadata_title">Очистка метаданных</string>
+    <string name="jam_companion_package">Пакет Jam Layer</string>
+    <string name="jam_companion_package_summary">Выберите установленное приложение-компаньон, используемое для обмена очередью с ближайшими устройствами</string>
+    <string name="jam_controls">Управление Jam</string>
+    <string name="jam_controls_summary">Устройте Jam-сессию или присоединитесь к ближайшей и управляйте ею</string>
+    <string name="jam_download">Скачайте Jam Layer для работы</string>
+    <string name="jam_download_summary">Откройте последний релиз Jam Layer в браузере</string>
+    <string name="jam_enabled">Включить общий доступ к очереди Jam</string>
+    <string name="jam_enabled_summary">Включает интеграцию с Jam после перезапуска YouTube Music</string>
+    <string name="morphe_music_jam_add_to_queue">Добавить в очередь Jam</string>
+    <string name="morphe_music_jam_added_to_jam">Добавлено в Jam</string>
+    <string name="morphe_music_jam_cancel">Отмена</string>
+    <string name="morphe_music_jam_cancel_joining">Отменить присоединение</string>
+    <string name="morphe_music_jam_cancelled">Присоединение отменено</string>
+    <string name="morphe_music_jam_choose_playback">Выберите, где воспроизвести</string>
+    <string name="morphe_music_jam_code_clip">Код Jam</string>
+    <string name="morphe_music_jam_companion_package_title">Пакет Jam Layer</string>
+    <string name="morphe_music_jam_connected_aware">Подключено через Wi-Fi Aware</string>
+    <string name="morphe_music_jam_connected_bluetooth">Подключено через Bluetooth</string>
+    <string name="morphe_music_jam_connected_wifi">Подключено через Wi-Fi</string>
+    <string name="morphe_music_jam_copy_code">Копировать код</string>
+    <string name="morphe_music_jam_copy_link">Копировать ссылку</string>
+    <string name="morphe_music_jam_details">Подробнее</string>
+    <string name="morphe_music_jam_disconnected">Jam отключён</string>
+    <string name="morphe_music_jam_done">Готово</string>
+    <string name="morphe_music_jam_edits_locked">Редактирование закрыто</string>
+    <string name="morphe_music_jam_edits_open">Редактирование открыто</string>
+    <string name="morphe_music_jam_enable_patch_first">Включите общий доступ к очереди Jam в настройках, затем перезапустите YouTube Music</string>
+    <string name="morphe_music_jam_end_jam">Завершить Jam</string>
+    <string name="morphe_music_jam_finding_host">Поиск вашего хоста в Wi-Fi…</string>
+    <string name="morphe_music_jam_guest_edits">Гости могут редактировать очередь</string>
+    <string name="morphe_music_jam_install_layer_first">Сначала установите выбранный пакет Jam Layer</string>
+    <string name="morphe_music_jam_invalid_invite">Введите код из восьми символов или вставьте приглашение</string>
+    <string name="morphe_music_jam_invalid_package">Введите корректное имя пакета Android</string>
+    <string name="morphe_music_jam_invitation_clip">Приглашение в Jam</string>
+    <string name="morphe_music_jam_invite_message">Отсканируйте, чтобы присоединиться и редактировать эту очередь. Завершение Jam аннулирует приглашение</string>
+    <string name="morphe_music_jam_invite_people">Пригласить участников</string>
+    <string name="morphe_music_jam_invite_title">Приглашение в ваш Jam</string>
+    <string name="morphe_music_jam_join">Присоединиться</string>
+    <string name="morphe_music_jam_join_hint">Введите код, показанный на устройстве ведущего. Wi-Fi Aware может подключать ближайшие устройства, даже если они находятся в разных локальных сетях</string>
+    <string name="morphe_music_jam_join_with_code">Присоединиться по коду</string>
+    <string name="morphe_music_jam_join_your_jam">Присоединиться к вашему Jam</string>
+    <string name="morphe_music_jam_joining_help">Держите оба устройства рядом. Поиск ведущего можно отменить</string>
+    <string name="morphe_music_jam_joining_jam">Присоединение к Jam</string>
+    <string name="morphe_music_jam_leave_jam">Покинуть Jam</string>
+    <string name="morphe_music_jam_listen_together">Слушать вместе</string>
+    <string name="morphe_music_jam_listening_together">Слушаем вместе</string>
+    <string name="morphe_music_jam_loading_song_options">Загрузка действий с песней…</string>
+    <string name="morphe_music_jam_manage">Управление</string>
+    <string name="morphe_music_jam_move_host_here">Переместить хост сюда</string>
+    <string name="morphe_music_jam_no_browser">Нет браузера для скачивания Jam Layer</string>
+    <string name="morphe_music_jam_open">Открыть</string>
+    <string name="morphe_music_jam_open_song_first">Сначала откройте песню в YouTube Music</string>
+    <string name="morphe_music_jam_package_message">Используйте установленный пакет приложения-компаньона. Для сопряжения требуются ваше согласие и локальный токен возможностей</string>
+    <string name="morphe_music_jam_package_saved">Пакет сохранён. Настройте Jam Layer для подключения</string>
+    <string name="morphe_music_jam_participant_help">Музыку включает ведущий. Добавляйте, перемещайте или удаляйте песни прямо в очереди YouTube Music</string>
+    <string name="morphe_music_jam_play_next">Воспроизвести далее в Jam</string>
+    <string name="morphe_music_jam_play_on_host">Воспроизвести на хосте</string>
+    <string name="morphe_music_jam_play_track">Воспроизвести этот трек Jam</string>
+    <string name="morphe_music_jam_queue_changed_gesture">Очередь изменилась; повторите жест</string>
+    <string name="morphe_music_jam_quit_and_play">Покинуть Jam и воспроизводить локально</string>
+    <string name="morphe_music_jam_reconnecting_host">Переподключение к вашему хосту…</string>
+    <string name="morphe_music_jam_reconnecting_toast">Jam переподключается; повторите попытку чуть позже</string>
+    <string name="morphe_music_jam_scan_qr">Сканировать QR-код</string>
+    <string name="morphe_music_jam_seek_not_ready">Песня не стала доступна для перемотки</string>
+    <string name="morphe_music_jam_setup_layer">Настроить Jam Layer</string>
+    <string name="morphe_music_jam_share_prompt">Общая очередь. Пусть каждый добавляет треки</string>
+    <string name="morphe_music_jam_show_qr">Показать QR-код</string>
+    <string name="morphe_music_jam_song_options_failed">Не удалось открыть действия с песней</string>
+    <string name="morphe_music_jam_song_options_unavailable">Действия с песней недоступны; повторите попытку</string>
+    <string name="morphe_music_jam_start_jam">Начать Jam</string>
+    <string name="morphe_music_jam_unavailable_toast">Jam недоступен; трек не был добавлен</string>
+    <string name="morphe_music_jam_unsupported">Не поддерживается во время Jam</string>
+    <string name="morphe_music_jam_update_host_controls">Обновите Jam-патч хоста, чтобы использовать паузу и возобновление</string>
+    <string name="morphe_music_jam_updating">Обновление Jam…</string>
+    <string name="morphe_music_jam_use_package">Использовать пакет</string>
+    <string name="morphe_music_jam_waiting_host_queue">Ожидание очереди хоста</string>
+    <string name="morphe_music_jam_waiting_people">Ожидание участников</string>
+    <string name="morphe_music_jam_your_jam">Ваш Jam</string>
+    <string name="page_morphe_music_jam_probe_summary">Устройте Jam-сессию или присоединитесь к ближайшей и редактируйте её очередь через Jam Layer</string>
+    <string name="page_morphe_music_jam_probe_title">Общий доступ к очереди Jam</string>
+    <string name="video_effect_menu">Показывать меню \"Видеоэффект\"</string>
+    <string name="video_effect_menu_summary">Добавляет видеоэффект в меню проигрывателя во время воспроизведения видео</string>
+    <string name="morphe_music_video_effect_title">Видеоэффект</string>
+    <string name="morphe_music_video_effect_next_video">Эффект будет применен к следующему видео</string>
+    <string name="miniplayer_glass_merge_navigation_bar">Объединить с панелью навигации</string>
+    <string name="miniplayer_glass_merge_navigation_bar_summary">
+        Объединяет стеклянный миниплеер и стеклянную панель навигации в одну карточку, когда миниплеер находится
+        над панелью. Карточка использует стиль миниплеера (скругление, непрозрачность, обводку и светлое стекло),
+        более сильное из двух размытий и оттенок обложки, если он включён хотя бы для одного элемента.
+        Ширина панели совпадает с шириной миниплеера. Требуется стеклянная панель навигации.
+        В остальных случаях миниплеер и панель остаются раздельными
+    </string>
 </resources>

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Modified by lavin33, 2026-12-04 -->
+    <string name="patches_update_notice">Сповіщення про оновлення патчів</string>
     <string name="package_name_youtube_default">Типова</string>
     <string name="package_name_youtube_music_default">Типова</string>
 </resources>

@@ -292,6 +292,9 @@
   **TV Simply** and **Android Creator**, as in Morphe. A client you chose yourself is still tried first.
 * **YouTube – Player icon style:** The **Custom icons** option accepts a ZIP file you select directly, as well as a
   folder of icons or ZIP files.
+* **YouTube and YouTube Music – Translations:** Turkish, Japanese, Russian and Ukrainian now match the Morphe 1.70
+  wording, and the newer settings, downloader, Android Auto and export texts are translated. Text that Morphe does
+  not translate stays in English.
 
 ### Bug Fixes
 

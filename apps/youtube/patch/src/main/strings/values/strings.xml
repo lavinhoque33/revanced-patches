@@ -382,4 +382,8 @@
     <string name="glass_thumbnail_badges_description">Adds an option to draw the badges on the thumbnails of feed videos as frosted glass.</string>
     <string name="ghost_share_target">Ghost mode share target</string>
     <string name="ghost_share_target_description">Adds an optional share target for YouTube video links.</string>
+    <string name="potoken_local_service">PoToken provider service</string>
+    <string name="potoken_local_service_description">Adds the local PoToken provider service to the app. Install builds only: a mounted app reaches it through RVX Runtime.</string>
+    <string name="override_youtube_music_buttons_launcher_query">Music client discovery</string>
+    <string name="override_youtube_music_buttons_launcher_query_description">Lets YouTube list the installed Music clients that the override can open. Install builds only: a mounted app asks RVX Runtime.</string>
 </resources>

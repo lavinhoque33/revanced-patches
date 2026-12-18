@@ -84,7 +84,7 @@
     <string name="discord_app_visibility">Discord app visibility</string>
     <string name="discord_app_visibility_description">Lets Music see the installed Discord app on Android 11 and later. Install builds only.</string>
     <string name="discord_rich_presence">Discord Rich Presence</string>
-    <string name="discord_rich_presence_description">Shows your Music track on Discord. Install builds only.</string>
+    <string name="discord_rich_presence_description">Shows your Music track on Discord. A mounted app reaches the Discord app through RVX Runtime.</string>
     <string name="downloads">Downloads</string>
     <!-- Modified by lavinhoque33, 2026-12-04. -->
     <string name="downloads_description">Saves songs, albums and playlists for offline playback in YouTube Music
@@ -118,7 +118,9 @@
     <string name="media_notification_controls">Media notification controls</string>
     <string name="media_notification_controls_description">Adds options to disable the seekbar and previous/next buttons in the media notification and headphone controls.</string>
     <string name="jam_queue_sharing">Jam queue sharing</string>
-    <string name="jam_queue_sharing_description">Shares the host queue and playback controls through an authenticated Jam bridge. Root installation is not supported.</string>
+    <string name="jam_queue_sharing_description">Shares the host queue and playback controls through an authenticated Jam bridge. Mounted Music requires RVX Runtime and the official Jam Layer app.</string>
+    <string name="jam_bridge_manifest">Jam bridge service</string>
+    <string name="jam_bridge_manifest_description">Adds the direct Jam bridge service, the WiFi permission and the Jam Layer package query. Install builds only: a mounted app bridges through RVX Runtime.</string>
     <string name="jam_queue_sharing_section">Jam queue sharing</string>
     <string name="smart_shuffle">Smart Shuffle</string>
     <string name="smart_shuffle_description">Long press playlist-header Shuffle to mix suggested songs into shuffled playlist playback. Suggestions can be kept or dismissed from the queue.</string>
@@ -234,4 +236,6 @@
     <string name="ab_repeat_description">Adds optional Now Playing controls to repeat a section of a track.</string>
     <string name="scrobbling">Scrobbling</string>
     <string name="scrobbling_description">Adds options to add played tracks to Last.fm and ListenBrainz.</string>
+    <string name="potoken_local_service">PoToken provider service</string>
+    <string name="potoken_local_service_description">Adds the local PoToken provider service to the app. Install builds only: a mounted app reaches it through RVX Runtime.</string>
 </resources>

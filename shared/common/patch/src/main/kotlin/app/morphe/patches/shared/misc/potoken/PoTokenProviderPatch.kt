@@ -7,6 +7,7 @@
  * https://github.com/anddea/revanced-patches
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.shared.misc.potoken
@@ -25,11 +26,55 @@ private const val LOCAL_PO_TOKEN_PROVIDER_CLASS = "app.morphe.extension.shared.p
 private const val LOCAL_PO_TOKEN_SERVICE_CLASS = "app.morphe.extension.shared.patches.PoTokenService"
 private const val LOCAL_PO_TOKEN_PROVIDER_AUTHORITY_SUFFIX = ".morphe.potoken.chimera"
 
+/**
+ * The hooks and the status marker of the local PoToken provider. They work in a mount build too: there RVX Runtime
+ * serves the provider's service and authority, so the manifest of the installed app stays as it is.
+ */
 fun poTokenProviderPatch(
     name: StringRef,
     description: StringRef,
     block: PatchBuilder.() -> Unit,
     executeBlock: PatchRuntime.() -> Unit = {},
+) = patch(name) {
+    description(description)
+
+    block()
+
+    execute {
+        if (ServiceBindIntentUtilsFingerprint.all.isNotEmpty()) {
+            ServiceBindIntentUtilsFingerprintMatch1.captureArgumentAs("serviceAction", 2).apply {
+                next { invokeVirtual(acquireUnstableContentProviderClient) }
+                    .captureArgumentAs("uri", 1)
+                    .before {
+                        capture("uri").assign(
+                            PoTokenProviderPatch.overrideAuthorities(capture("serviceAction"), capture("uri"))
+                        )
+                    }
+                before { capture("serviceAction").assign(PoTokenProviderPatch.overrideServiceAction(capture("serviceAction"))) }
+            }
+        } else {
+            LegacyServiceBindIntentUtilsFingerprintMatch2.captureArgumentAs("uri", 1).captureArgumentAs("bundle", 4).before {
+                capture("uri").assign(PoTokenProviderPatch.overrideLegacyAuthorities(capture("uri"), capture("bundle")))
+            }
+            LegacyServiceBindIntentUtilsFingerprintMatch1.captureArgumentAs("serviceAction", 2).before {
+                capture("serviceAction").assign(PoTokenProviderPatch.overrideServiceAction(capture("serviceAction")))
+            }
+        }
+
+        PatchStatus.PoTokenProvider.target.alwaysReturn(true)
+
+        executeBlock()
+    }
+}
+
+/**
+ * Install-only: the provider and the service of the local PoToken provider need new manifest entries. A mounted app
+ * keeps the manifest of the installed app and reaches the same service through RVX Runtime instead.
+ */
+fun poTokenLocalServicePatch(
+    name: StringRef,
+    description: StringRef,
+    block: PatchBuilder.() -> Unit,
 ) = patch(name) {
     description(description)
 
@@ -62,29 +107,5 @@ fun poTokenProviderPatch(
                 })
             })
         }
-
-        if (ServiceBindIntentUtilsFingerprint.all.isNotEmpty()) {
-            ServiceBindIntentUtilsFingerprintMatch1.captureArgumentAs("serviceAction", 2).apply {
-                next { invokeVirtual(acquireUnstableContentProviderClient) }
-                    .captureArgumentAs("uri", 1)
-                    .before {
-                        capture("uri").assign(
-                            PoTokenProviderPatch.overrideAuthorities(capture("serviceAction"), capture("uri"))
-                        )
-                    }
-                before { capture("serviceAction").assign(PoTokenProviderPatch.overrideServiceAction(capture("serviceAction"))) }
-            }
-        } else {
-            LegacyServiceBindIntentUtilsFingerprintMatch2.captureArgumentAs("uri", 1).captureArgumentAs("bundle", 4).before {
-                capture("uri").assign(PoTokenProviderPatch.overrideLegacyAuthorities(capture("uri"), capture("bundle")))
-            }
-            LegacyServiceBindIntentUtilsFingerprintMatch1.captureArgumentAs("serviceAction", 2).before {
-                capture("serviceAction").assign(PoTokenProviderPatch.overrideServiceAction(capture("serviceAction")))
-            }
-        }
-
-        PatchStatus.PoTokenProvider.target.alwaysReturn(true)
-
-        executeBlock()
     }
 }

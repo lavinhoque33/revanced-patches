@@ -4158,6 +4158,7 @@ Limitations:
     <string name="morphe_ghost_play_external_links_entry_ghost">Always open in Ghost mode</string>
     <string name="ghost_play_external_links_share">Add to the share menu</string>
     <string name="ghost_play_external_links_share_summary">Open a YouTube link that you share from another app with the choice above</string>
+    <string name="ghost_play_external_links_share_mounted_summary">Open shared YouTube links with the choice above. Requires RVX Runtime 1.1 or later</string>
     <string name="morphe_mark_as_watched_done">Marked as watched</string>
     <string name="morphe_mark_as_watched_failed">Could not mark as watched</string>
     <string name="morphe_mark_as_watched_flyout_action">Mark as watched</string>

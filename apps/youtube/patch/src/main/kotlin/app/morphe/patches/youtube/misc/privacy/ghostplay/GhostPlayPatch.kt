@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 /*
  * Copyright 2026 Morphe.
@@ -73,6 +74,7 @@ import app.reseam.patch.settings.enabledWhile
 import app.reseam.patch.settings.onAction
 import app.reseam.patch.settings.onChange
 import app.reseam.patch.settings.onEnabled
+import app.reseam.patch.settings.onSummary
 import app.reseam.patch.settings.section
 
 private val included = RunList<Boolean>()
@@ -104,7 +106,7 @@ val ghostPlayPatch = patch(YouTubePatchStrings.ghostPlay) {
                 GhostSettings.ghostPlayHistoryLimit, GhostSettings.ghostPlayHistoryView),
         ) + if (externalLinksIncluded.values.isEmpty()) emptyList() else listOf(
             section(ghostPage, YouTubeSettingsStrings.pageMorpheGhostPlayScreenTitle,
-                GhostSettings.ghostPlayExternalLinks),
+                GhostSettings.ghostPlayExternalLinks, GhostSettings.ghostPlayExternalLinksShare),
         )
     }
 
@@ -136,6 +138,12 @@ val ghostPlayPatch = patch(YouTubePatchStrings.ghostPlay) {
         addOverlayResources()
         if (installExternalLinks()) {
             enabledWhile(GhostSettings.ghostPlayExternalLinks, GhostSettings.ghostPlayEnabled)
+            enabledWhile(GhostSettings.ghostPlayExternalLinksShare, GhostSettings.ghostPlayEnabled)
+            // The mounted app has no share activity. Its share target lives in RVX Runtime and follows these.
+            onChange(GhostSettings.ghostPlayExternalLinksShare) { GhostExternalLinks.syncShareTarget() }
+            onChange(GhostSettings.ghostPlayEnabled) { GhostExternalLinks.syncShareTarget() }
+            onSummary(GhostSettings.ghostPlayExternalLinksShare) { returnValue(GhostExternalLinks.shareSummary()) }
+            GhostExternalLinks.isPatchIncluded.target.alwaysReturn(true)
             externalLinksIncluded.add(true)
         }
 
@@ -159,7 +167,6 @@ val ghostPlayPatch = patch(YouTubePatchStrings.ghostPlay) {
 }
 
 private val externalLinksIncluded = RunList<Boolean>()
-private val shareTargetIncluded = RunList<Boolean>()
 private const val URL_ACTIVITY = "Lcom/google/android/apps/youtube/app/application/Shell_UrlActivity;"
 private const val INTENT = "Landroid/content/Intent;"
 private const val ACTIVITY = "Landroid/app/Activity;"
@@ -205,19 +212,15 @@ private fun PatchRuntime.installExternalLinks(): Boolean {
     return true
 }
 
-/** Install-only: only the share target needs a new Android manifest entry. */
+/**
+ * Install-only: the share target activity needs a new Android manifest entry. The mounted app shares through
+ * RVX Runtime instead, and its share row, hooks and sync live in [ghostPlayPatch].
+ */
 @Suppress("unused")
 val ghostShareTargetPatch = patch(YouTubePatchStrings.ghostShareTarget) {
     description(YouTubePatchStrings.ghostShareTargetDescription)
     compatibleWith(COMPATIBILITY_YOUTUBE)
     dependsOn(ghostPlayPatch)
-
-    settings(youtubeSettings) {
-        if (shareTargetIncluded.values.isEmpty()) emptyList() else listOf(
-            section(ghostPage, YouTubeSettingsStrings.pageMorpheGhostPlayScreenTitle,
-                GhostSettings.ghostPlayExternalLinksShare),
-        )
-    }
 
     execute {
         if (externalLinksIncluded.values.isEmpty()) return@execute
@@ -239,11 +242,7 @@ val ghostShareTargetPatch = patch(YouTubePatchStrings.ghostShareTarget) {
                 })
             })
         }
-        enabledWhile(GhostSettings.ghostPlayExternalLinksShare, GhostSettings.ghostPlayEnabled)
-        onChange(GhostSettings.ghostPlayExternalLinksShare) { GhostExternalLinks.syncShareTarget() }
-        onChange(GhostSettings.ghostPlayEnabled) { GhostExternalLinks.syncShareTarget() }
         GhostExternalLinks.isShareTargetIncluded.target.alwaysReturn(true)
-        shareTargetIncluded.add(true)
     }
 }
 

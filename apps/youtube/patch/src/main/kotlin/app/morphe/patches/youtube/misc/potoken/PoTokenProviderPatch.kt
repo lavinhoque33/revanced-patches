@@ -3,11 +3,14 @@
  * https://github.com/MorpheApp/morphe-patches/pull/2618
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.misc.potoken
 
+import app.morphe.patches.shared.misc.potoken.poTokenLocalServicePatch
 import app.morphe.patches.shared.misc.potoken.poTokenProviderPatch
+import app.morphe.patches.youtube.YouTubePatchStrings
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.POTOKEN_PROVIDER
@@ -39,4 +42,16 @@ val poTokenProviderPatch = poTokenProviderPatch(
         )
         POTOKEN_PROVIDER.markIncluded()
     }
+)
+
+/** Install-only: the manifest entries of the local provider. See [poTokenLocalServicePatch]. */
+@Suppress("unused")
+val poTokenLocalServicePatch = poTokenLocalServicePatch(
+    name = YouTubePatchStrings.potokenLocalService,
+    description = YouTubePatchStrings.potokenLocalServiceDescription,
+    block = {
+        compatibleWith(COMPATIBILITY_YOUTUBE)
+
+        dependsOn(poTokenProviderPatch)
+    },
 )

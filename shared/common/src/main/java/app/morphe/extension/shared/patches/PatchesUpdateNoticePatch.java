@@ -167,7 +167,7 @@ public final class PatchesUpdateNoticePatch {
         buttons.addView(button, parameters);
     }
 
-    private static void openManager(Activity activity) {
+    static void openManager(Activity activity) {
         for (String manager : MANAGERS) {
             try {
                 // Starting another app does not require package visibility or a manifest query.

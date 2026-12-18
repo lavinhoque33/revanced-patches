@@ -48,10 +48,12 @@ import app.morphe.extension.music.settings.bindings.ActivityHook
 import app.morphe.extension.music.settings.preference.bindings.AppInfoDialogBuilder
 import app.morphe.extension.shared.patches.bindings.SettingsNamePatch
 import app.morphe.extension.shared.settings.BaseAppSettings
+import app.morphe.extension.shared.settings.RuntimeSettings
 import app.morphe.extension.shared.settings.SharedSettingsStrings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 import app.morphe.extension.shared.settings.bindings.SettingsMigration
 import app.morphe.extension.shared.settings.preference.bindings.OpenDefaultAppSettings
+import app.morphe.extension.shared.settings.preference.bindings.RuntimeStatusDialog
 import app.morphe.extension.shared.utils.bindings.BaseThemeUtils
 import app.morphe.extension.shared.utils.bindings.Utils
 import app.morphe.patches.music.MusicPatchStrings
@@ -221,6 +223,7 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE_MUSIC.title) {
             BaseAppSettings.settingsSearchHistory,
             BaseAppSettings.showSliderSummaries,
             BaseAppSettings.defaultAppSettings,
+            RuntimeSettings.status,
             MiscellaneousSettings.appInfo,
         ),
     )
@@ -230,6 +233,7 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE_MUSIC.title) {
         // Settings icons come with the visual preferences icons patch, which shows them again.
         musicSettings.showIconsOf(emptySet())
         onAction(BaseAppSettings.defaultAppSettings) { OpenDefaultAppSettings.open(activity) }
+        onAction(RuntimeSettings.status) { RuntimeStatusDialog.show(activity) }
         onAction(MiscellaneousSettings.appInfo) { AppInfoDialogBuilder.showDialog(activity) }
         enableRowsLikeRvx()
         summariseRowsLikeRvx()

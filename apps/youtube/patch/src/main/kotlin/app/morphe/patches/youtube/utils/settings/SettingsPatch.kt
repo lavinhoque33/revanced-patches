@@ -51,7 +51,9 @@
 package app.morphe.patches.youtube.utils.settings
 
 import app.morphe.extension.shared.settings.BaseAppSettings
+import app.morphe.extension.shared.settings.RuntimeSettings
 import app.morphe.extension.shared.settings.preference.bindings.OpenDefaultAppSettings
+import app.morphe.extension.shared.settings.preference.bindings.RuntimeStatusDialog
 import app.morphe.patches.shared.copyResourceFile
 import app.reseam.patch.appEntry
 import app.morphe.extension.shared.settings.bindings.SettingsMigration
@@ -233,6 +235,7 @@ val settingsPatch = patch(SETTINGS_FOR_YOUTUBE.title) {
         // Settings icons come with the visual preferences icons patch, which shows them again.
         youtubeSettings.showIconsOf(emptySet())
         onAction(BaseAppSettings.defaultAppSettings) { OpenDefaultAppSettings.open(activity) }
+        onAction(RuntimeSettings.status) { RuntimeStatusDialog.show(activity) }
         enableRowsLikeRvx()
         summariseRowsLikeRvx()
         reactLikeRvxRows()

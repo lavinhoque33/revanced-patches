@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04
 
 plugins {
     id("com.google.protobuf") version "0.10.1"
@@ -16,6 +17,19 @@ val offlinePlaybackAbiJar by tasks.registering(Jar::class) {
     }
 }
 artifacts.add(offlinePlaybackAbi.name, offlinePlaybackAbiJar)
+
+// The optional Settings assistant calls the shared extension classes and never ships a copy of them.
+val assistantAbi by configurations.creating {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+}
+val assistantAbiJar by tasks.registering(Jar::class) {
+    archiveClassifier.set("assistant-abi")
+    from(sourceSets["main"].output.classesDirs) {
+        include("app/morphe/extension/shared/**/*.class")
+    }
+}
+artifacts.add(assistantAbi.name, assistantAbiJar)
 
 dependencies {
     reseamSettings(project(":apps:youtube:settings"))

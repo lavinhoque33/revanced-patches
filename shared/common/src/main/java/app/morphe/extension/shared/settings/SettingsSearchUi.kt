@@ -8,6 +8,7 @@
 
 package app.morphe.extension.shared.settings
 
+import android.app.Activity
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -80,7 +81,11 @@ object SettingsSearchUi {
 
     private class Results(val view: LinearLayout, val content: View, val rows: SettingRows, val empty: TextView)
 
-    private class Suggestions(val query: String, val label: CharSequence, val placements: List<Placement>)
+    /** Labelled groups of live rows above the ordinary results, for the query they answer. */
+    private class Suggestions(val query: String, val groups: List<Pair<CharSequence, List<Placement>>>) {
+        constructor(query: String, label: CharSequence, placements: List<Placement>) :
+            this(query, listOf(label to placements))
+    }
 
     private class Search(
         val bar: View,
@@ -100,6 +105,8 @@ object SettingsSearchUi {
         val rows = HashMap<Placement, ListItem>()
         val controllers = HashMap<Placement, ListItem>()
         var suggestions: Suggestions? = null
+        /** What the on-device assistant says while it works, for [assistantQuery]. */
+        var assistantStatus: CharSequence? = null
         val assistant = AssistantQuerySession()
         var fallbackGeneration = 0L
         var fallbackWaiting = false
@@ -144,6 +151,7 @@ object SettingsSearchUi {
             SearchQueryPrivacy().apply { if (page.query.isNotEmpty()) protect() }
         }
         val state = Search(search, field, ui, bundle, page.id, privacy)
+        SettingsAssistants.attach()
         search.tag = state
         results?.let { owners[it] = state }
         if (!BaseAppSettings.settingsSearchHistory.value) BaseAppSettings.settingsSearchEntries.value = ""
@@ -181,11 +189,20 @@ object SettingsSearchUi {
         content.visibility = if (!state.active && blank) View.VISIBLE else View.GONE
         state.history?.let(parent::removeView)
         state.history = null
-        if (!state.active || !blank || !BaseAppSettings.settingsSearchHistory.value) return
-        val entries = historyEntries()
+        if (!state.active || !blank) return
+        // The assistant's guide stays under an empty search bar even when the history is not saved.
+        val guide = (ui.context as? Activity)?.let { SettingsAssistants.installed()?.guide(it) }
+        val showsHistory = BaseAppSettings.settingsSearchHistory.value
+        if (!showsHistory && guide == null) return
+        val entries = if (showsHistory) historyEntries() else emptyList()
 
         state.history = LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
+            if (guide != null) {
+                (guide.parent as? ViewGroup)?.removeView(guide)
+                addView(guide)
+            }
+            if (!showsHistory) return@apply
             if (entries.isEmpty()) {
                 addView(ui.itemGroup().apply {
                     add(ui.listItem(SharedSettingsStrings.settingsSearchHistoryEmptyTitle)
@@ -333,10 +350,11 @@ object SettingsSearchUi {
 
     private fun onQueryEdited(state: Search, query: String) {
         state.query = query
-        val assistant = SettingsAssistantBridge.installed
+        val assistant = SettingsAssistants.installed()
         state.privacy.onQueryChanged(query.trim(), assistant?.isOnDeviceSearchSelected() == true)
         stopPendingWork(state)
         state.suggestions = null
+        state.assistantStatus = null
         if (state.index.search(query, state.page).isEmpty() && state.index.searchPages(query).isEmpty()) {
             scheduleFallback(state, query.trim())
         }
@@ -352,8 +370,11 @@ object SettingsSearchUi {
         if (!searching) return
 
         val index = state.index
+        state.assistantStatus?.let { view.addView(settingsMessage(state.ui, it.toString())) }
         state.suggestions?.takeIf { it.query == state.query }?.let { suggestions ->
-            view.addView(placementGroup(state, suggestions.label, suggestions.placements, null))
+            suggestions.groups.filter { it.second.isNotEmpty() }.forEach { (label, placements) ->
+                view.addView(placementGroup(state, label, placements, null))
+            }
         }
         val matches = index.search(state.query, state.page)
         var start = 0
@@ -483,31 +504,54 @@ object SettingsSearchUi {
     }
 
     private fun submitToAssistant(state: Search, query: String) {
-        val assistant = SettingsAssistantBridge.installed ?: return
+        val assistant = SettingsAssistants.installed() ?: return
         if (query.isEmpty() || !assistant.isOnDeviceSearchSelected()) return
         state.privacy.protect()
         state.assistant.submit()
         val token = state.assistant.token()
         val index = state.index
-        val catalog = index.catalog().map {
+        val catalog = index.catalog().map { placement ->
             SettingsAssistantBridge.Entry(
-                SettingsAssistantBridge.Reference(it.page, it.key, it.ordinal),
-                it.title, index.path(it.page), index.describe(it),
+                SettingsAssistantBridge.Reference(placement.page, placement.key, placement.ordinal),
+                placement.title, index.path(placement.page), placement.summary, placement.options,
+                placement.visibleText, index.stackFor(placement.page), placement.sectionTitle,
+                placement.controller,
             )
         }
-        assistant.submit(query, catalog) { reply ->
-            state.field.post {
-                if (!state.assistant.accepts(token) || state.query.trim() != query) return@post
-                val current = state.index
-                val placements = reply.references.mapNotNull { current.placement(it.page, it.key, it.ordinal) }
-                state.suggestions = Suggestions(state.query, reply.label, placements.distinct())
-                render(state)
+        assistant.submit(query, catalog, object : SettingsAssistantBridge.Listener {
+            override fun onStatus(status: CharSequence) {
+                state.field.post {
+                    if (!isCurrentAssistant(state, token, query)) return@post
+                    state.assistantStatus = status
+                    render(state)
+                }
             }
-        }
+
+            override fun onSuggestions(suggestions: SettingsAssistantBridge.Suggestions) {
+                state.field.post {
+                    if (!isCurrentAssistant(state, token, query)) return@post
+                    val current = state.index
+                    fun resolve(references: List<SettingsAssistantBridge.Reference>) =
+                        references.mapNotNull { current.placement(it.page, it.key, it.ordinal) }.distinct()
+                    val best = resolve(suggestions.references)
+                    // A weaker match that is also a best match is shown once.
+                    val more = resolve(suggestions.more).filterNot { it in best }
+                    state.assistantStatus = null
+                    state.suggestions = Suggestions(
+                        state.query,
+                        listOf(suggestions.label to best, suggestions.moreLabel to more),
+                    )
+                    render(state)
+                }
+            }
+        })
     }
 
+    private fun isCurrentAssistant(state: Search, token: Long, query: String) =
+        state.assistant.accepts(token) && state.query.trim() == query
+
     private fun mayUseCloud(state: Search, fallback: Fallback) = state.privacy.mayShare() &&
-        SettingsAssistantBridge.installed?.isOnDeviceSearchSelected() != true &&
+        SettingsAssistants.installed()?.isOnDeviceSearchSelected() != true &&
         fallback.isConfigured(state.bundle)
 
     /** Morphe's Gemini fallback: only for a shareable query with no local match, after typing pauses. */
@@ -555,8 +599,9 @@ object SettingsSearchUi {
         state.pendingFallback = null
         state.fallbackTask?.cancel(true)
         state.fallbackTask = null
+        state.assistantStatus = null
         state.assistant.invalidate()
-        SettingsAssistantBridge.installed?.cancel()
+        SettingsAssistants.installed()?.cancel()
     }
 
     private fun recordSearch(state: Search, query: String) {

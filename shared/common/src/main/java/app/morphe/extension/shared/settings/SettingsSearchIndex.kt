@@ -40,10 +40,15 @@ class SettingsSearchIndex(pages: List<Page>, val placements: List<Placement>) {
         val title: String,
         texts: List<String>,
         val controller: String? = null,
+        val summary: String = "",
+        val options: List<String> = emptyList(),
     ) {
         var ordinal = 0
             internal set
-        internal val text = fold(texts.joinToString("\n"))
+
+        /** Every visible text of the row as shown, for matchers that read sentences rather than folded words. */
+        val visibleText = texts.joinToString("\n")
+        internal val text = fold(visibleText)
     }
 
     private val pagesById = pages.associateBy(Page::id)
@@ -169,6 +174,9 @@ class SettingsSearchIndex(pages: List<Page>, val placements: List<Placement>) {
                         setting.title?.resolve(name)?.toString().orEmpty(),
                         visibleTexts(setting, name),
                         setting.shownBy ?: setting.enabledBy,
+                        setting.summary?.resolve(name)?.toString().orEmpty(),
+                        (setting as? SchemaSetting.Choice)?.options
+                            ?.mapNotNull { it.title?.resolve(name)?.toString() }.orEmpty(),
                     )
                 }
             }

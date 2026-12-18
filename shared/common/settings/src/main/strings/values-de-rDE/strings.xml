@@ -267,4 +267,5 @@ Als Nutzer von YouTube Premium ist diese Einstellung möglicherweise nicht erfor
     <string name="watch_history_type_block">Blocküberwachungsverlauf</string>
     <string name="watch_history_type_original">Original</string>
     <string name="watch_history_type_replace">Domain ersetzen</string>
+    <string name="settings_search_tips_title">Suchtipps</string>
 </resources>

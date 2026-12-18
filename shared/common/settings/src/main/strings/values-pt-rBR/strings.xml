@@ -348,4 +348,5 @@ Se você for um usuário do YouTube Premium, esta configuração pode não ser n
     <string name="rvx_runtime_capability_guidance">
         Alguns recursos exigem o RVX Runtime 1.1 ou mais recente e os patches correspondentes neste aplicativo.
     </string>
+    <string name="settings_search_tips_title">Dicas de Pesquisa</string>
 </resources>

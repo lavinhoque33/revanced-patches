@@ -145,4 +145,5 @@
     <string name="spoof_video_streams_stats_for_nerds_summary_on">"Qəbuledici növü İstək üçün statistikada göstərilir"</string>
     <string name="spoof_video_streams_summary_off">"Video yayımları saxtalaşmayıb\n\nOynatma işləməyə bilər"</string>
     <string name="spoof_video_streams_summary_on">"Video yayımları saxtalaşdırılıb\n\nƏgər YouTube Premium istifadəçisisinizsə, bu tənzimlənmə tələb olunmaya bilər"</string>
+    <string name="settings_search_tips_title">Axtarış Tövsiyələri</string>
 </resources>

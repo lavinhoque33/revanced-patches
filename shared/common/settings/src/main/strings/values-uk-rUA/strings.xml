@@ -451,4 +451,5 @@
     <string name="settings_ai_search_delete_keep">Залишити</string>
     <string name="settings_assistant_model_download_confirm">Завантажити</string>
     <string name="settings_assistant_close">Закрити</string>
+    <string name="settings_search_tips_title">Поради щодо пошуку</string>
 </resources>

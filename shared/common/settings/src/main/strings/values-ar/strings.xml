@@ -303,4 +303,5 @@
     <string name="watch_history_type_summary">• الأصلي: يتبع إعدادات سجل المشاهدة لحساب Google، ولكن قد لا يعمل سجل المشاهدة بسبب DNS أو VPN
 • استبدال النطاق: يتبع إعدادات سجل المشاهدة لحساب Google
 • حظر سجل المشاهدة: تم حظر سجل المشاهدة</string>
+    <string name="settings_search_tips_title">نصائح البحث</string>
 </resources>

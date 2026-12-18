@@ -448,4 +448,5 @@
     <string name="settings_ai_search_delete_keep">Сохранить</string>
     <string name="settings_assistant_model_download_confirm">Скачать</string>
     <string name="settings_assistant_close">Закрыть</string>
+    <string name="settings_search_tips_title">Советы по поиску</string>
 </resources>

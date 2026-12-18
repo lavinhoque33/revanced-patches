@@ -431,4 +431,5 @@ YouTube Premium kullanıcısıysanız, bu ayar gerekli olmayabilir"</string>
     <string name="settings_ai_search_delete_keep">Tut</string>
     <string name="settings_assistant_model_download_confirm">İndir</string>
     <string name="settings_assistant_close">Kapat</string>
+    <string name="settings_search_tips_title">Arama İpuçları</string>
 </resources>

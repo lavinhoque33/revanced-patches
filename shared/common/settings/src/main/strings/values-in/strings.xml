@@ -237,4 +237,5 @@ Jika Anda pengguna YouTube Premium, setelan ini mungkin tidak diperlukan"</strin
     <string name="watch_history_type_summary">"• Asli: Mengikuti pengaturan riwayat tontonan akun Google, tetapi riwayat tontonan mungkin tidak berfungsi karena DNS atau VPN
 • Ganti domain: Mengikuti pengaturan riwayat tontonan akun Google
 • Blokir riwayat tontonan: Riwayat tontonan diblokir"</string>
+    <string name="settings_search_tips_title">Tips Pencarian</string>
 </resources>

@@ -411,4 +411,5 @@ YouTube Premium を利用している場合、この設定は必要ない場合�
     <string name="morphe_custom_branding_splash_icon_entry_same">アプリアイコンと同じ</string>
     <string name="morphe_custom_branding_splash_icon_title">スプラッシュ画面のアイコン</string>
     <string name="custom_branding_splash_icon">スプラッシュ画面のアイコン</string>
+    <string name="settings_search_tips_title">検索のヒント</string>
 </resources>

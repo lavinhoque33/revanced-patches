@@ -23,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import app.morphe.extension.shared.settings.SettingsSearchIndex.Placement
+import app.morphe.extension.shared.ui.BulletPoints
 import app.reseam.runtime.Export
 import app.reseam.runtime.OpenPage
 import app.reseam.runtime.ReseamBundle
@@ -209,22 +210,30 @@ object SettingsSearchUi {
                         .icon(Icons.SEARCH)
                         .supporting(SharedSettingsStrings.settingsSearchHistoryEmptySummary))
                 })
-                return@apply
+            } else {
+                addView(ui.sectionLabel(SharedSettingsStrings.settingsSearchHistoryRecent))
+                addView(ui.itemGroup().apply { entries.forEach { add(historyRow(state, it)) } })
+                addView(ui.button(SharedSettingsStrings.settingsSearchHistoryClearAll) {
+                    ui.dialog()
+                        .title(SharedSettingsStrings.settingsSearchHistoryClearAll)
+                        .message(SharedSettingsStrings.settingsSearchHistoryClearConfirm)
+                        .dismissAction(SharedSettingsStrings.settingsSearchHistoryCancel)
+                        .action(SharedSettingsStrings.settingsSearchHistoryClearAll) {
+                            BaseAppSettings.settingsSearchEntries.value = ""
+                            showHistory(state)
+                        }
+                        .show()
+                })
             }
-            addView(ui.sectionLabel(SharedSettingsStrings.settingsSearchHistoryRecent))
-            addView(ui.itemGroup().apply { entries.forEach { add(historyRow(state, it)) } })
-            addView(ui.button(SharedSettingsStrings.settingsSearchHistoryClearAll) {
-                ui.dialog()
-                    .title(SharedSettingsStrings.settingsSearchHistoryClearAll)
-                    .message(SharedSettingsStrings.settingsSearchHistoryClearConfirm)
-                    .dismissAction(SharedSettingsStrings.settingsSearchHistoryCancel)
-                    .action(SharedSettingsStrings.settingsSearchHistoryClearAll) {
-                        BaseAppSettings.settingsSearchEntries.value = ""
-                        showHistory(state)
-                    }
-                    .show()
-            })
+            // Like Morphe, the tips belong to the history: they follow it, and are gone with it.
+            addView(searchTips(ui))
         }.also { parent.addView(it, parent.indexOfChild(search) + 1) }
+    }
+
+    /** The search tips under the history; the lines that start with a bullet hang their text like a list. */
+    private fun searchTips(ui: Ui) = ui.itemGroup().apply {
+        add(ui.listItem(SharedSettingsStrings.settingsSearchTipsTitle)
+            .supporting(BulletPoints.format(SharedSettingsStrings.settingsSearchTipsSummary)))
     }
 
     private fun historyRow(state: Search, query: String): ListItem {

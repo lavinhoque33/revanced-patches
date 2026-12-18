@@ -287,4 +287,5 @@
     <string name="watch_history_type_summary">"• 原始：遵循 Google 账号的观看历史记录设置，但观看历史记录可能因 DNS 或 VPN 而无法使用。
 • 替换网域：遵循 Google 账号的观看历史记录设置。
 • 屏蔽观看历史记录：观看历史记录被屏蔽。"</string>
+    <string name="settings_search_tips_title">搜索技巧</string>
 </resources>

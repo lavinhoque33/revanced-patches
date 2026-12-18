@@ -556,4 +556,6 @@ If you are a YouTube Premium user, this setting may not be required"</string>
     <string name="settings_assistant_hint_music">e.g. hide the Upgrade button or show lyrics</string>
     <string name="settings_ai_search_guide_dismissed">Settings assistant guide dismissed</string>
     <string name="settings_assistant_local_model">Downloaded search model</string>
+    <string name="settings_search_tips_title">Search Tips</string>
+    <string name="settings_search_tips_summary">• Matches within the current subpage appear first\n• Tap a result to find it in Settings or a path to open that page\n• Use a switch or slider directly to change its setting\n• Press Enter to save a search query to history\n• Search ignores casing and punctuation\n• Search also shows settings that can enable disabled results</string>
 </resources>

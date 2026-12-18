@@ -127,4 +127,5 @@
     <string name="spoof_video_streams_sign_in_mweb_about">ورود به وب موبایل</string>
     <string name="spoof_video_streams_sign_in_mweb_about_summary">اختیاری: برای پخش ویدیوها با حساب کاربری خود، به وب‌سایت YouTube وارد شوید. برای ادامه اینجا را لمس کنید</string>
     <string name="spoof_video_streams_stats_for_nerds">نمایش جعل در «آمار برای نردها»</string>
+    <string name="settings_search_tips_title">نکات جست‌وجو</string>
 </resources>

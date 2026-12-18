@@ -269,4 +269,5 @@
     <string name="watch_history_type_block">Αποκλεισμός ιστορικού παρακολούθησης</string>
     <string name="watch_history_type_original">Προεπιλογή</string>
     <string name="watch_history_type_replace">Αντικατάσταση του domain</string>
+    <string name="settings_search_tips_title">Συμβουλές Αναζήτησης</string>
 </resources>

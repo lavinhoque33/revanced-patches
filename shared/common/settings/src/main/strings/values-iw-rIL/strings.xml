@@ -147,4 +147,5 @@
     <string name="spoof_video_streams_stats_for_nerds_summary_on">"סוג הלקוח מוצג בנתונים לגיקים"</string>
     <string name="spoof_video_streams_summary_off">"זרמי וידאו אינם מזויפים\n\nההשמעה עשויה שלא לפעול"</string>
     <string name="spoof_video_streams_summary_on">"מתבצעת התחזות לזרמי וידאו\n\nאם אתה משתמש YouTube Premium, ייתכן שהגדרה זו אינה נחוצה"</string>
+    <string name="settings_search_tips_title">טיפים לחיפוש</string>
 </resources>

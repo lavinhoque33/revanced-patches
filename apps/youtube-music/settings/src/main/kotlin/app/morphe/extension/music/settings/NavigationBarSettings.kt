@@ -6,6 +6,7 @@ import app.reseam.patch.settings.SettingsGroup
 import app.reseam.patch.settings.Slider
 import app.reseam.patch.settings.TakesEffect
 import app.reseam.patch.settings.action
+import app.reseam.patch.settings.note
 import app.reseam.patch.settings.number
 import app.reseam.patch.settings.text
 import app.reseam.patch.settings.toggle
@@ -144,7 +145,7 @@ object NavigationBarSettings : SettingsGroup(MusicSettingsStrings) {
             key = "revanced_replace_navigation_upgrade_button",
             icon = PreferenceIcons.icon("revanced_preference_screen_settings"),
         )
-    val replaceNavigationButtonAbout by action(key = "revanced_replace_navigation_button_about")
+    val replaceNavigationButtonAbout by note(key = "revanced_replace_navigation_button_about")
     val navigationBarGlassSize by action(key = "morphe_music_navigation_bar_glass_height_dialog")
 
     // Search tab, Samples tab, toolbar Samples button and Settings button

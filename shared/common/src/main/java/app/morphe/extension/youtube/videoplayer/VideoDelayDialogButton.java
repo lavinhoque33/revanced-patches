@@ -4,11 +4,12 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.videoplayer;
 
-import static app.morphe.extension.youtube.settings.YouTubeActivityHook.useBoldIcons;
+import static app.morphe.extension.youtube.settings.YouTubeActivityHook.useBoldFlyoutIcons;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -79,7 +80,7 @@ public class VideoDelayDialogButton {
                         return true;
                     }
             );
-            instance.setIcon("morphe_video_delay_button");
+            instance.setTopActionIcon("morphe_video_delay_button");
         } catch (Exception ex) {
             Logger.printException(() -> "initializeButton failure", ex);
         }
@@ -114,7 +115,7 @@ public class VideoDelayDialogButton {
      */
     public static int addFlyoutButton(Object flyoutPanel, int nextButtonIndex, boolean isTopFlyout) {
         if (FeedVideoActionsSettings.videoDelayFlyoutButton.getValue() && isTopFlyout) {
-            Drawable icon = ResourceUtils.getDrawable(useBoldIcons(false)
+            Drawable icon = ResourceUtils.getDrawable(useBoldFlyoutIcons()
                     ? "morphe_video_delay_button_bold"
                     : "morphe_video_delay_button");
 

@@ -306,6 +306,14 @@ public final class MiniplayerPatch {
         return STOP_AUTO_MOVE_ON_SCROLL_ENABLED;
     }
 
+    /**
+     * The summary of the Miniplayer type row on YouTube 21.29 and newer, which no longer offers Automotive.
+     */
+    @Export
+    public static String typeSummary() {
+        return YouTubeSettingsStrings.INSTANCE.getMiniplayerTypeAutomotiveLimit();
+    }
+
     @Export
     public static boolean supportsDefaultOverlayButtons() {
         return false; // Replaced when both selected target layouts and dismissal hooks are available.

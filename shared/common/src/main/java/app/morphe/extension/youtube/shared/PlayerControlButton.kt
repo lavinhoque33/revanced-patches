@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04.
+// Modified by lavin33, 2026-12-04.
 
 package app.morphe.extension.youtube.shared
 
@@ -102,17 +103,28 @@ class PlayerControlButton(
      *
      * @param iconResourceName the drawable name without the optional `_bold` suffix.
      */
-    fun setIcon(iconResourceName: String) {
-        Utils.verifyOnMainThread()
+    fun setIcon(iconResourceName: String) = setIconResource {
         val selectedIconResourceName = if (YouTubeActivityHook.USE_BOLD_ICONS) {
             "${iconResourceName}_bold"
         } else {
             iconResourceName
         }
+        ResourceUtils.getIdentifierOrThrow(selectedIconResourceName, ResourceType.DRAWABLE)
+    }
+
+    /**
+     * Sets the icon of an action above the player, which has the weight of YouTube's action icons.
+     * An explicit Player icon style takes priority.
+     *
+     * @param iconResourceName the drawable name without the optional `_bold` suffix.
+     */
+    fun setTopActionIcon(iconResourceName: String) = setIconResource { PlayerIcons.topActionId(iconResourceName) }
+
+    private inline fun setIconResource(id: () -> Int) {
+        Utils.verifyOnMainThread()
         val imageView = activeButton() ?: return
-        imageView.setImageResource(
-            ResourceUtils.getIdentifierOrThrow(selectedIconResourceName, ResourceType.DRAWABLE)
-        )
+
+        imageView.setImageResource(id())
         applyIconShadow(imageView)
     }
 

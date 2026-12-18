@@ -6,10 +6,14 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.videoplayer;
 
+import static app.morphe.extension.shared.utils.PackageUtils.isVersionOrGreater;
+
+import android.content.Context;
 import android.graphics.drawable.Drawable;
 
 import androidx.annotation.Nullable;
@@ -23,6 +27,7 @@ import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.utils.PlayerControlsPatch;
 import app.morphe.extension.youtube.settings.PlayerIconSettings;
+import app.morphe.extension.youtube.settings.YouTubeActivityHook;
 import app.morphe.extension.shared.settings.SettingValues;
 
 /**
@@ -56,6 +61,10 @@ public final class PlayerIcons {
     // Follows the thin or bold buttons the player itself shows, not the style of the settings screens.
     private static final String AUTO_SUFFIX = !PlayerControlsPatch.usePlayerBottomControlsExploderLayout(true) ? "" : "_bold";
 
+    // The same range in which LegacyOverlayButtonsPatch hooks the native top-control layouts.
+    private static final boolean TOP_CONTROLS_SUPPORT_LEGACY_LAYOUT =
+            isVersionOrGreater("21.13.00") && !isVersionOrGreater("21.36.00");
+
     // Buttons keep the drawable they were created with, so a style change only applies after a restart.
     // Not final only so that tests of a shared sandbox can put back the style that a test class changed.
     private static Style style = SettingValues.enumValue(PlayerIconSettings.playerIconStyle, Style.class);
@@ -75,6 +84,47 @@ public final class PlayerIcons {
 
     public static int id(String baseName) {
         return ResourceUtils.getIdentifierOrThrow(name(baseName), ResourceType.DRAWABLE);
+    }
+
+    /**
+     * The actions above the player share the weight of YouTube's action icons, not its transport buttons.
+     * An explicit Player icon style still takes priority.
+     *
+     * @return The drawable of the selected style variant of {@code baseName}, or its thin or bold artwork. The
+     *         artwork is the one itself, not the wrapper that follows the style of the transport buttons.
+     */
+    public static int topActionId(String baseName) {
+        String name = resolve(style, baseName, topActionsUseBoldIcons() ? Style.BOLD.suffix : "");
+        Context context = Utils.getContext();
+        int id = AppPlayerIconDrawable.getForkButtonArtwork(context.getResources(), context.getPackageName(), name);
+        if (id == 0) throw new IllegalArgumentException("Resource not found: " + ResourceType.DRAWABLE + " " + name);
+
+        return id;
+    }
+
+    /**
+     * Like {@link #topActionId(String)}, but for an icon the app itself provides in the thin and bold styles.
+     *
+     * @return Drawable name of the selected style variant of {@code baseName}, or the app icon that matches
+     *         the weight of the action icons.
+     */
+    public static String topActionName(String baseName, String appRegularName, String appBoldName) {
+        String styled = styledVariant(style, baseName);
+        if (styled != null) return styled;
+
+        return switch (style) {
+            case REGULAR -> appRegularName;
+            case BOLD -> appBoldName;
+            default -> topActionsUseBoldIcons() ? appBoldName : appRegularName;
+        };
+    }
+
+    private static boolean topActionsUseBoldIcons() {
+        if (TOP_CONTROLS_SUPPORT_LEGACY_LAYOUT) {
+            return PlayerControlsPatch.useModernPlayerTopControls(true);
+        }
+
+        return YouTubeActivityHook.USE_BOLD_ACTION_ICONS;
     }
 
     /**
@@ -112,10 +162,14 @@ public final class PlayerIcons {
     }
 
     public static String resolve(Style style, String baseName) {
+        return resolve(style, baseName, AUTO_SUFFIX);
+    }
+
+    private static String resolve(Style style, String baseName, String autoSuffix) {
         String styled = styledVariant(style, baseName);
         if (styled != null) return styled;
 
-        String auto = baseName + AUTO_SUFFIX;
+        String auto = baseName + autoSuffix;
         if (exists(auto)) return auto;
 
         return baseName;

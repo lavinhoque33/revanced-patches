@@ -10,6 +10,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -44,7 +45,6 @@ package app.morphe.patches.music.navigation.components
 
 import app.morphe.extension.music.patches.navigation.bindings.NavigationPatch
 import app.morphe.extension.music.settings.NavigationBarSettings
-import app.morphe.extension.music.settings.preference.bindings.MusicSettingsRows
 import app.morphe.patches.music.general.startpage.changeStartPagePatch
 import app.morphe.patches.music.player.components.playerComponentsPatch
 import app.morphe.patches.music.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE_MUSIC
@@ -80,7 +80,6 @@ import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
-import app.reseam.patch.settings.onAction
 
 private const val TEXT_VIEW = "Landroid/widget/TextView;"
 private const val SPANNED = "Landroid/text/Spanned;"
@@ -287,7 +286,6 @@ val navigationBarComponentsPatch = patch(NAVIGATION_BAR_COMPONENTS.title) {
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_replace_navigation_samples_button")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_replace_navigation_upgrade_button")
         rows.add(CategoryType.NAVIGATION, "revanced_replace_navigation_button_about")
-        onAction(NavigationBarSettings.replaceNavigationButtonAbout) { MusicSettingsRows.showReplaceNavigationButtonAbout(activity) }
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_bar")
         rows.addSwitchPreference(CategoryType.NAVIGATION, "revanced_hide_navigation_label")
 

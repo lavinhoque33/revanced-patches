@@ -313,8 +313,8 @@ private fun installTrackingGuards(): Boolean {
 
 private fun PatchRuntime.addOverlayResources() {
     resources.copyResources("ghostplay", "drawable", *listOf(
-        "button_off", "button_off_bold", "button_on", "button_on_bold", "channels", "flyout", "power", "timer",
-        "open_normally",
+        "button_off", "button_off_bold", "button_on", "button_on_bold", "channels", "channels_bold", "flyout",
+        "power", "timer", "open_normally",
     ).map { "morphe_ghost_play_$it.xml" }.toTypedArray())
     bundledResource("ghostplay", "strings.tsv").decodeToString().lineSequence()
         .filter { it.isNotEmpty() && !it.startsWith('#') }

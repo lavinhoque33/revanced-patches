@@ -1936,6 +1936,7 @@ Miniplayer can be dragged off-screen to the left or right"</string>
     <string name="miniplayer_stop_auto_move_on_scroll_summary_off">Miniplayer moves when the navigation bar hides or shows while scrolling</string>
     <string name="miniplayer_stop_auto_move_on_scroll_summary_on">Miniplayer stays in place when the navigation bar hides or shows while scrolling</string>
     <string name="miniplayer_type">Miniplayer type</string>
+    <string name="miniplayer_type_automotive_limit">Automotive miniplayer is not available on YouTube 21.29 or newer.</string>
     <string name="miniplayer_type_default">Default</string>
     <string name="miniplayer_type_disabled">Disabled</string>
     <string name="miniplayer_type_minimal">Minimal</string>

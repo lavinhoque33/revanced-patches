@@ -271,6 +271,10 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Android Auto:** Search finds the songs you downloaded to this device, by title or artist, also
+  without a connection, instead of spinning for half a minute and showing "No items". Offline it answers at once;
+  online it uses the usual search and shows the downloaded songs only when that search fails. Playlists that hold a
+  match are listed too, and a tap plays the downloaded copy.
 * **YouTube – Shorts swipe controls:** The **Horizontal overlay (minimal - top)** bar of a Shorts swipe now sits
   below the status bar and the camera cutout instead of under them.
 * **YouTube – Feed video actions:** The Watch later button no longer appears on posts with multiple images.

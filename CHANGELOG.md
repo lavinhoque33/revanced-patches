@@ -20,6 +20,8 @@
   in every icon style, and the Reload, Save to Watch later, Video delay and Ghost mode player buttons share one icon
   weight.
 * **YouTube Music – Navigation bar:** "About replace button" is now a plain note.
+* **YouTube – Downloads:** Downloads with subtitles save the subtitle file again instead of failing after the video
+  is saved.
 * **YouTube and YouTube Music – Settings search:** The empty search shows search tips under your recent searches.
   They're hidden when search history is off.
 * **YouTube and YouTube Music – Backup:** Settings exports keep your settings search history. In YouTube Music,

@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05
+// Modified by lavin33, 2026-12-04
 
 package app.morphe.extension.shared.settings
 
@@ -17,6 +18,16 @@ private val SCROBBLING_LOGIN_KEYS = listOf(
 
 @Suppress("unused")
 object LegacySettingsImport {
+    /** Set by the export prompt when the user ticked the box; the next export reads and clears it. */
+    @Volatile
+    private var includeScrobblingLogins = false
+
+    /** Whether the export that follows carries the scrobbling logins. The prompt sets this before every export. */
+    @JvmStatic
+    fun setIncludeScrobblingLogins(include: Boolean) {
+        includeScrobblingLogins = include
+    }
+
     /** Old text exports omit the braces around their JSON properties. */
     @JvmStatic
     @Export
@@ -39,17 +50,21 @@ object LegacySettingsImport {
         return true
     }
 
-    /** Morphe did not include the proxy password in a portable backup. */
+    /**
+     * Morphe did not include the proxy password in a portable backup. The search history stays in the file, as in
+     * Morphe, and the scrobbling logins stay out unless the user chose to include them for this export.
+     */
     @JvmStatic
     @Export
     fun removeExportSecrets(file: JSONObject, bundle: ReseamBundle) {
+        val keepLogins = includeScrobblingLogins
+        includeScrobblingLogins = false
         if (RvxSettingsUi.owns(bundle.name)) {
             val values = file.optJSONObject("settings") ?: return
             values.remove(ProxySettings.proxyAuthPassword.key)
-            values.remove(BaseAppSettings.settingsSearchEntries.key)
             values.remove(BaseAppSettings.settingsColorHistory.key)
             values.remove(SpoofWarningSettings.spoofVideoStreamsClientFailingDialogLastShown.key)
-            SCROBBLING_LOGIN_KEYS.forEach { values.remove(it) }
+            if (!keepLogins) SCROBBLING_LOGIN_KEYS.forEach { values.remove(it) }
         }
     }
 }

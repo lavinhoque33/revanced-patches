@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.settings
@@ -19,7 +20,10 @@ private val minSongDurationSlider = Slider(10.0, 60.0, 5.0, "s")
 private val delayPercentSlider = Slider(30.0, 95.0, 5.0, "%")
 private val delaySecondsSlider = Slider(30.0, 360.0, 10.0, "s")
 
-/** Last.fm and ListenBrainz scrobbling. The session key, user name and token never leave the device. */
+/**
+ * Last.fm and ListenBrainz scrobbling. The session key, user name and token leave the device only in an export
+ * the user ticked them for.
+ */
 object ScrobblingSettings : SettingsGroup(MusicSettingsStrings) {
     val listenbrainzEnabled by
         toggle(

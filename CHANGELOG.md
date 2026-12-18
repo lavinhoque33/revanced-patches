@@ -22,6 +22,9 @@
 * **YouTube and YouTube Music – Patches update notice:** New releases for your selected channel are shown
   when you open the app. A failed check or tapping **Check now** no longer delays automatic notices
   ([#193](https://github.com/lavinhoque33/revanced-patches/issues/193)).
+* **YouTube – Video action bar:** In Classic Two-Rows, align the first action with the channel and
+  comments, with either Like/Dislike pill style
+  ([#205](https://github.com/lavinhoque33/revanced-patches/issues/205)).
 
 ## [1.70.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.2...v1.70.0) (2026-12-16)
 

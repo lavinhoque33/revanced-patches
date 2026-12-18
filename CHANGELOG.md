@@ -15,6 +15,8 @@
   newer a swipe down minimizes the player instead of closing it. The Cast buttons are shown by default when the
   patch applies. With GmsCore, Cast starts only where GmsCore provides it, and Play services Cast devices are
   no longer listed twice when GmsCore uses another package.
+* **YouTube – Shorts:** Custom actions appear only in the Shorts player's own menu, not in feed, comment or
+  regular video menus. Applying a video effect from a Short reopens the same Short.
 * **YouTube – Downloads:** Subtitle languages and audio tracks open in compact themed sheets, with a text OK in
   the audio picker. Like and dislike counts show once on tablet and native segmented layouts.
 * **YouTube – Casting without ads (install builds only):** On YouTube 21.23 and newer, the Cast menu lists each

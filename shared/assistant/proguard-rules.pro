@@ -5,8 +5,10 @@
 -keepattributes *
 -keep class app.morphe.extension.assistant.** { *; }
 
-# The pinned native runtime binds methods, callbacks, config and result classes by name.
--keep class com.google.ai.edge.litertlm.** { *; }
+# The pinned native runtime binds methods, callbacks, config and result classes by name. Its tool-calling helpers
+# are not bound by it and settings search does not use them; kept by name, they would pin Kotlin's KClass, a
+# name the host app's own Kotlin runtime defines too. They are left to R8 to shrink or repackage.
+-keep class !com.google.ai.edge.litertlm.ReflectionTool**, !com.google.ai.edge.litertlm.ToolKt**, com.google.ai.edge.litertlm.** { *; }
 
 # Preserve SDK reflection without keeping descriptors that can collide with the host APK.
 -keep,allowobfuscation @com.google.android.apps.common.proguard.UsedBy* class * { <init>(); }

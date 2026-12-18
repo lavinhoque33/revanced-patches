@@ -59,6 +59,9 @@ dependencies {
     implementation("androidx.concurrent:concurrent-futures:1.2.0")
 }
 
+// Only annotations, and its embedded keep rules would pin names (CctBackendFactory) that must be repackaged.
+configurations.named("runtimeClasspath") { exclude(group = "androidx.annotation", module = "annotation") }
+
 val assistantJar = tasks.named<Jar>("jar").flatMap { it.archiveFile }
 val assistantDexDir = layout.buildDirectory.dir("assistant-dex")
 val dexAssistant by tasks.registering(JavaExec::class) {

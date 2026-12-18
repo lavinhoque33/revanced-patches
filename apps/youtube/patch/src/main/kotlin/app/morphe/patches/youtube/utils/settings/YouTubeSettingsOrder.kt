@@ -15,6 +15,7 @@ import app.morphe.extension.youtube.settings.AdsSettings
 import app.morphe.extension.youtube.settings.AisListSettings
 import app.morphe.extension.youtube.settings.AlternativeThumbnailsSettings
 import app.morphe.extension.youtube.settings.CaptionsSettings
+import app.morphe.extension.youtube.settings.CastingSettings
 import app.morphe.extension.youtube.settings.CoreSettings
 import app.morphe.extension.youtube.settings.ExploreMenuComponentsSettings
 import app.morphe.extension.youtube.settings.FeedCarouselShelfSettings
@@ -237,6 +238,7 @@ internal val YOUTUBE_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
         section(YouTubeSettingsPages.sb, YouTubeSettingsStrings.sectionSbGeneralTitle, SbSettings.sbToastOnConnectionError, SbSettings.sbTrackSkipCount, SbSettings.sbSegmentMinDuration, SbSettings.sbPrivateUserId, SbSettings.sbApiUrl, SbSettings.sbImportExport),
         section(YouTubeSettingsPages.sb, YouTubeSettingsStrings.sectionStatsTitle, SbSettings.sbStats),
         section(YouTubeSettingsPages.sb, YouTubeSettingsStrings.sectionAboutTitle, SbSettings.sbAboutApi),
+        section(YouTubeSettingsPages.castScreen, YouTubeSettingsStrings.sectionRvxCastScreenTitle, CastingSettings.restoreOldCastBehavior),
         stored(GeneralNavigationBarSettings.navigationBarOrder, SettingsMenuFilterSettings.settingsMenuFilterStrings, GeneralNavigationBarSettings.hideNavigationHomeButton, GeneralNavigationBarSettings.hideNavigationShortsButton, GeneralNavigationBarSettings.hideNavigationCreateButton, GeneralNavigationBarSettings.hideNavigationSubscriptionsButton, GeneralNavigationBarSettings.hideNavigationNotificationsButton, GeneralNavigationBarSettings.hideNavigationLibraryButton, GeneralNavigationBarSettings.hideNavigationExploreButton, GeneralNavigationBarSettings.showSearchButton, GeneralNavigationBarSettings.showSettingsButton, GeneralNavigationBarSettings.showWatchLaterButton, GeneralNavigationBarSettings.switchCreateWithNotificationsButton, VoiceOverTranslationYandexSettings.votOauthToken, GeneralNavigationBarSettings.navigationBarGlassHeight, GeneralNavigationBarSettings.navigationBarGlassWidth, GeneralNavigationBarSettings.navigationBarGlassButtonSpacing, GeneralNavigationBarSettings.navigationBarGlassBottomSpacing, VoiceOverTranslationGoogleSettings.googleVotOpenrouterModel),
 )
 

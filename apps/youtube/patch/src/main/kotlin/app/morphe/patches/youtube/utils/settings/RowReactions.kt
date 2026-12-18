@@ -11,6 +11,7 @@ import app.morphe.extension.shared.settings.preference.bindings.OAuth2SignInDial
 import app.morphe.extension.shared.settings.preference.bindings.PatchInformation
 import app.morphe.extension.youtube.settings.preference.bindings.ConfirmChanges
 import app.morphe.extension.youtube.settings.preference.bindings.HoldGestureDialogs
+import app.morphe.extension.youtube.patches.bindings.CastingPatch
 import app.morphe.extension.youtube.patches.utils.bindings.ReturnYouTubeDislikePatch
 import app.morphe.extension.youtube.returnyoutubedislike.bindings.ReturnYouTubeDislike
 import app.morphe.extension.youtube.settings.AisListSettings
@@ -38,6 +39,7 @@ import app.morphe.extension.youtube.settings.PlayerSettings
 import app.morphe.extension.youtube.settings.ReturnYouTubeDislikeSettings
 import app.morphe.extension.youtube.settings.SbSettings
 import app.morphe.extension.youtube.settings.ShortsExperimentalFlagsSettings
+import app.morphe.extension.youtube.settings.CastingSettings
 import app.morphe.extension.youtube.settings.HoldGestureSettings
 import app.morphe.extension.youtube.settings.SwipeControlsSettings
 import app.morphe.extension.youtube.settings.VideoCodecSettings
@@ -120,6 +122,7 @@ internal fun reactLikeRvxRows() {
     onChange(GeneralSettings.spoofAppVersion) { ConfirmChanges.spoofAppVersion(activity, previous) }
     onChange(BaseAppSettings.spoofStreamingData) { ConfirmChanges.spoofStreamingData(activity, previous) }
     onChange(BaseAppSettings.spoofStreamingDataUseJs) { ConfirmChanges.spoofStreamingDataUseJs(activity, previous) }
+    onSummary(CastingSettings.restoreOldCastBehavior) { returnValue(CastingPatch.restoreOldCastBehaviorSummary()) }
     onChange(HoldGestureSettings.holdGesture) { HoldGestureDialogs.holdGestureChanged(activity, previous) }
     onSummary(HoldGestureSettings.holdGesture) { returnValue(HoldGestureDialogs.holdGestureSummary()) }
     onChange(SwipeControlsSettings.swipePressToEngage) { HoldGestureDialogs.pressToSwipeChanged(activity, previous) }

@@ -10,6 +10,11 @@
   **Miscellaneous** shows whether the Runtime is connected and what it offers. The manifest entries of the PoToken
   service, the Jam bridge and the Music app lookup moved into install-only patches, so mount builds keep the
   stock manifest.
+* **YouTube – Casting:** **Restore old Cast behavior** in **RVX → Player → Casting** keeps the Cast session
+  connected when you pick another video and, on YouTube 21.28 and newer, when you close the player; on 21.30 and
+  newer a swipe down minimizes the player instead of closing it. The Cast buttons are shown by default when the
+  patch applies. With GmsCore, Cast starts only where GmsCore provides it, and Play services Cast devices are
+  no longer listed twice when GmsCore uses another package.
 * **YouTube – Miniplayer:** Turn on **Continue watching on startup** in **RVX → Player → Miniplayer** to reopen
   the last regular video you watched, paused at the position you left it, in the miniplayer when YouTube starts.
   It shows a play button and YouTube's "Continue watching" label until you play it; nothing starts playing by

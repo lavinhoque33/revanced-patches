@@ -3114,6 +3114,8 @@ object PreferenceIcons {
         "246.43 Q 150.77 342.09 150.77 479.93 Q 150.77 617.76 246.43 713.5 Q 342.09 809.23 479.93 809.23 Z"
     ),
     "morphe_restore_cast_play_queue" to "revanced_hide_player_cast_button",
+    "rvx_restore_old_cast_behavior" to "revanced_hide_player_cast_button",
+    "rvx_cast_screen" to "revanced_hide_player_cast_button",
     "revanced_hide_toolbar_messages_button" to "revanced_hide_quick_actions_comment_button",
     "revanced_hide_transcript_section" to (
         "M 339.77 695.38 L 620.23 695.38 L 620.23 664.62 L 339.77 664.62 L 339.77 695.38 Z M 339.77 530.77 L " +

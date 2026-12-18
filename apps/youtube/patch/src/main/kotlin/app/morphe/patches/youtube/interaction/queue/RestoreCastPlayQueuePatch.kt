@@ -2,6 +2,7 @@
  * Copyright 2026 Morphe.
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.interaction.queue
@@ -11,6 +12,8 @@ import app.morphe.extension.youtube.settings.VideoNativePlaybackSettings
 import app.morphe.extension.youtube.settings.YouTubeSettingsStrings
 import app.morphe.patches.shared.overrideResult
 import app.morphe.patches.youtube.YouTubePatchStrings
+import app.morphe.patches.youtube.interaction.cast.disconnectOnVideoSelectDecision
+import app.morphe.patches.youtube.interaction.cast.remoteWatchHandler
 import app.morphe.patches.youtube.utils.castbutton.nativeBooleanDecision
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.extension.sharedExtensionPatch
@@ -26,13 +29,6 @@ import app.reseam.patch.points
 import app.reseam.patch.settings.section
 
 private const val DISABLE_PLAY_QUEUE_DIALOG = 45414906L
-private const val DISCONNECT_ON_VIDEO_CHANGE = 45693138L
-private val remoteWatch = methods("Cast remote watch dialog") {
-    returns("V")
-    paramCount(2)
-    param(1, "Lj$/util/Optional;")
-    strings("showRemoteWatchDialogFragment called while paused.")
-}
 
 @Suppress("unused")
 val restoreCastPlayQueuePatch = patch(YouTubePatchStrings.restoreCastPlayQueue) {
@@ -47,21 +43,21 @@ val restoreCastPlayQueuePatch = patch(YouTubePatchStrings.restoreCastPlayQueue) 
             params()
             literals(DISABLE_PLAY_QUEUE_DIALOG)
         }.all.singleOrNull()
-        val handler = remoteWatch.single()
+        val handler = remoteWatchHandler.single()
         val dialog = handler.nativeBooleanDecision(DISABLE_PLAY_QUEUE_DIALOG) ?: legacyGetter?.let { getter ->
             handler.points {
                 where { methodRef?.let { it.definingClass == getter.owner && it.name == getter.name && it.proto == getter.proto } == true }
                 then { opcode(Opcode.MOVE_RESULT) }
             }.all.singleOrNull()
         }
-        val disconnect = handler.nativeBooleanDecision(DISCONNECT_ON_VIDEO_CHANGE)
+        val disconnect = disconnectOnVideoSelectDecision()
         if (dialog == null || (is_21_02_or_greater && disconnect == null)) {
             log.warn("Restore Cast Play/Queue: the native Cast video selection decisions were not found.")
             return@execute
         }
-        listOfNotNull(dialog, disconnect).forEach {
-            it.overrideResult { original -> CastPlayQueuePatch.useStockCastRestriction(original) }
-        }
+        // The Casting patch hooks the same decision for its own setting. Both are `original && condition`.
+        dialog.overrideResult { original -> CastPlayQueuePatch.disablePlayQueueDialog(original) }
+        disconnect?.overrideResult { original -> CastPlayQueuePatch.useStockCastRestriction(original) }
         rows.add(section(YouTubeSettingsPages.video, YouTubeSettingsStrings.sectionRevancedPreferenceScreenVideoTitle,
             VideoNativePlaybackSettings.restoreCastPlayQueue))
     }

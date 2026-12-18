@@ -4239,4 +4239,12 @@ The toolbar toggle reloads the page. After changing the filter here, refresh or 
     <string name="morphe_hold_gesture_screen_unlock">Tap to unlock</string>
     <string name="morphe_hold_gesture_frame_saved">"Frame saved to <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="morphe_hold_gesture_frame_failed">Could not save the frame</string>
+    <string name="page_rvx_cast_screen_title">Casting</string>
+    <string name="page_rvx_cast_screen_summary">Manage casting to your TV</string>
+    <string name="section_rvx_cast_screen_title">Casting</string>
+    <string name="restore_old_cast_behavior">Restore old Cast behavior</string>
+    <string name="restore_old_cast_behavior_summary">Keep the TV playing when you select a different video or close the player</string>
+    <string name="restore_old_cast_behavior_summary_video_select">Keep the Cast session connected when you select a different video</string>
+    <string name="restore_old_cast_behavior_summary_player_close">Keep the TV playing when you close the player</string>
+    <string name="restore_old_cast_behavior_summary_swipe">Minimize the player instead of closing it when you swipe down during a Cast session</string>
 </resources>

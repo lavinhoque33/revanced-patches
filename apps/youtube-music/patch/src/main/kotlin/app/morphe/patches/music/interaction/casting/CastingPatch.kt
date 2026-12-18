@@ -28,6 +28,8 @@ import app.reseam.patch.PointTarget
 import app.reseam.patch.before
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.dex.methodRef
+import app.reseam.patch.dex.regA
+import app.reseam.patch.dex.regB
 import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
@@ -118,17 +120,32 @@ private fun nativeCalls(label: String, setter: String, parameter: String): List<
 
 private fun PointTarget.redirected(hook: ExtMethod): () -> Unit = { redirectTo(hook) }
 
+/**
+ * The comparison of the old availability with the new one. Branches that assign the availability without asking the
+ * MediaRouter reach the same register, so the hook captures the new value where it is compared, and `before` also
+ * runs for a jump to the comparison.
+ */
+private fun availabilityBranch(routeCall: PointTarget): PointTarget {
+    val result = routeCall.next { opcode(Opcode.MOVE_RESULT) }
+    val stored = result.next { opcode(Opcode.IGET_BOOLEAN) }
+    val branch = stored.next { opcode(Opcode.IF_EQ, Opcode.IF_NE) }
+    val (resultRegister, storedRegister) = result.instruction.regA to stored.instruction.regA
+    val operands = branch.instruction.regA to branch.instruction.regB
+    val argument = when (operands) {
+        storedRegister to resultRegister -> 1
+        resultRegister to storedRegister -> 0
+        else -> error("The availability comparison does not compare the Cast route result")
+    }
+    return branch.captureArgumentAs("available", argument, "Z")
+}
+
 /** Resolves every site first, then returns the installers, so an incompatible site leaves the app untouched. */
 private fun prepareCastingHooks(): List<() -> Unit> {
     val routeCall = MediaRouteButtonControllerUpdateFingerprint.point("route availability") {
         opcode(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANGE)
         where { methodRef?.proto?.let(ROUTE_AVAILABLE_PROTO::matches) == true }
     }
-    // Branches that assign the availability without asking the MediaRouter also enter at the field read.
-    val availability = routeCall
-        .next { opcode(Opcode.MOVE_RESULT) }
-        .captureAs("available", "Z")
-        .next { opcode(Opcode.IGET_BOOLEAN) }
+    val availability = availabilityBranch(routeCall)
     val click = MdxMediaRouteButtonPerformClickFingerprint
     val focus = AudioFocusChangeFingerprint
     val write = AudioSinkWriteFingerprint.points("sink write") {

@@ -7,10 +7,10 @@
   },
   "releases": [
     {
-      "version": "1.62.0-reseam-preview.1",
-      "created_at": "2026-12-08T01:53:45.696498588Z",
-      "description": "# RVX on Reseam 1.62.0 – preview 1\n\n> **Experimental preview.** This is the RVX patch bundle rebuilt for the [Reseam](https://reseam.app) patcher.\n> It has all app features of the official Morphe release **v1.62.0**, except the differences listed below. The\n> official Morphe releases, their Manager sources and the prebuilt APKs and root modules are unchanged. If you\n> don't want to try Reseam, keep using them.\n\n## What this is\n\n- A signed Reseam patch bundle, `rvx-lavin-v1.62.0-reseam-preview.1.reseam`, for YouTube and YouTube Music.\n- The patches, options and defaults of Morphe v1.62.0, including Android Auto, stream downloads and everything new\n  in v1.61 and v1.62, except the differences below. A few Reseam-only extras are added.\n- No patched APKs or root modules: patch your own APK with a Reseam-compatible manager.\n- Preview numbers follow the Morphe release they are based on: `1.62.0-reseam-preview.N` is based on Morphe v1.62.0.\n\n## How to install\n\nYou need a manager that reads Reseam bundles, such as Reseam Manager or Universal Patch Manager. Morphe Manager can't\nload this bundle. No manager version has been checked with this bundle: the checks under Verification used the\nReseam CLI 1.4.0. Earlier test bundles of this port loaded in Reseam Manager 1.4.0 and 1.5.0 and in Universal Patch\nManager v2.2.0-dev.2.\n\n1. Add the patch source, either:\n   - this index: `https://raw.githubusercontent.com/lavinhoque33/revanced-patches/refs/heads/reseam-preview-feed/patches.json`\n     (in Universal Patch Manager, set the source to **Prereleases** or **Latest**), or\n   - the `.reseam` file attached to this release.\n2. Check that the manager shows this signer, and trust it:\n   `0155849f0a464ad02c4682d82755a6f324a55b8910ec972b55ff680f163d01f5`\n3. Patch a supported stock APK: YouTube 20.05.46, 21.13.164 or 21.39.525, or YouTube Music 8.x, 9.15.51 or\n   9.40.51. YouTube 21.45.90 and Music 9.45.51 are also listed, but without an \"experimental\" label (see below).\n\n### Already using a Morphe-patched app?\n\nAndroid only updates an app in place when the package name and the APK signing key both match. This preview's\ndefault package names are new: `com.lavin33.rvx.youtube` and `com.lavin33.rvx.youtube.music`. Morphe's were\n`anddea.youtube` and `anddea.youtube.music`. Pick one:\n- **Keep your app and data:** export the signing key from Morphe Manager (it exports PKCS#12), import it in the\n  new manager, and in the **GmsCore support** patch pick the **Legacy** package name preset (`anddea.youtube` /\n  `anddea.youtube.music`). Your RVX settings move over automatically the first time the app starts (one way, see\n  below).\n- **Try it side by side:** keep the new default package names. Both apps stay installed, and you sign in again in\n  the new one.\n- **Start fresh:** uninstall the Morphe-patched app first. Before that, export your RVX settings from its RVX\n  settings screen; the new settings screen can import that file.\n\n## Differences from the Morphe release\n\n**What the engine can't do yet**\n- **Music Light theme** is not available, and **Precompile legacy themes** (both apps, off by default) is skipped\n  with a warning: Reseam can't write the resource qualifier they need yet.\n- **YouTube Feature flags manager:** double and long flags are hooked only on YouTube 21.35 and newer. On 20.05.46\n  and 21.13.164 the manager can't change them.\n- **Custom player icons ZIP:** only the Reseam CLI takes the ZIP directly. The Manager's picker takes folders, so pick\n  a folder that holds the ZIP or the unpacked icons. **Custom translations** works the same way: the CLI takes\n  `strings.xml`, the Manager needs its folder.\n- **YouTube 21.45.90 and Music 9.45.51** are listed like any other compatible version. Morphe marks both\n  experimental, and Reseam has no such label yet. Treat them as experimental.\n\n**Root (mount) installs** leave out the patches that need manifest changes.\n- YouTube: Override YouTube Music buttons, PoToken provider, Custom branding, GmsCore support, Video delay\n  automation and Ghost mode share target.\n- YouTube Music: Jam queue sharing, Custom branding, PoToken provider, GmsCore support and Discord app visibility.\n- Morphe's root modules package some of these, but Android never registers them there either: the module mounts\n  the APK after Android has read the stock manifest. Checked on a rooted phone with the Morphe module: the PoToken\n  provider, delay receiver and Jam service could not be reached. So root users lose nothing that works on Morphe.\n- On the rooted phone this build mounted over stock YouTube 21.39.525 and YouTube Music 9.40.51, both apps started\n  and their RVX settings opened. Playback in the mounted apps was not tested.\n\n**Patch selection**\n- **Disable continue watching prompt** and **Hide Shorts dimming** are part of their parent patches, not separate\n  entries in the patch list. Their in-app switches stay.\n- **Video delay automation**, **Ghost mode share target** and **Discord app visibility** are separate patches that\n  only apply to normal installs.\n\n**Settings and player**\n- **Settings search** only resizes the idle search pill. The open search field is Reseam's own.\n- **Minimal miniplayer** keeps the Reseam glass layout. Its controls still fade with the drag.\n- **Ghost link chooser** is a plain chooser, not a translucent one.\n\n**Updates, settings and data**\n- **The update notice** reads the Reseam index and opens a compatible manager to repatch. It never offers an APK. A\n  preview build defaults to **Development**; Morphe v1.62.0 defaults to **Stable**.\n- **Settings migration is one way.** Recognized settings are copied into Reseam on the first start after an\n  upgrade, without overwriting values already set there. Nothing goes back to Morphe. Morphe's backup file can be\n  imported. Reseam's own backup is a different format and is not a Morphe backup.\n- **Crash reports and settings snapshots stay on your phone.** Reseam saves recent crash reports and redacted\n  snapshots of changed settings on the device. Nothing is uploaded automatically. Root (mount) installs don't have the\n  crash provider.\n- **Reseam-only extras:** settings accent and winter controls in both apps. YouTube also adds feed download flyout\n  and autogenerated-chapter controls, glass edge and round switches, miniplayer spacing, and the patch options\n  `rvxSettingsLabel` and `useStockIcons`. YouTube Music adds glass spacing and opt-in Apple Music animated artwork.\n\n**Platform and distribution**\n- Patched apps need Android 7 or newer.\n- Default package names are `com.lavin33.rvx.youtube` and `com.lavin33.rvx.youtube.music` instead of Morphe's\n  `anddea.youtube` and `anddea.youtube.music`. The **Legacy** preset keeps the old names. Root (mount) installs\n  keep Google's package names, as before.\n- The `.reseam` bundle is for a Reseam-compatible manager. Morphe Manager can't load it. There are no prebuilt APKs\n  or root modules.\n\n## Parity fixes since the draft\n\n- **YouTube:** Feature flags manager on the Debugging page; Morphe's spoof default (`VISIONOS_1_02`) and playback\n  fallback; Custom player icons from a ZIP; Channel search dialog switch; Additional settings (More) flyout switch;\n  thumbnail-border switch; You-tab account switcher shortcut; Ghost mode active switch; fullscreen swipe switches\n  on 20.05.46; Irish and Hebrew in the language list; default video quality stops at 2160p; Ghost history offers\n  100, 500, 2,000 or Unlimited; Morphe's Start page order and defaults.\n- **YouTube Music:** Playback source inspector; Export logs to file; lyrics and settings menu filter settings carry\n  over from Morphe; Jam participant autoplay header; Discord app visibility on install; Zen mode and Hide Song/Video\n  on 6.20; glass miniplayer defaults; Morphe's Start page order.\n- **Both apps:** Custom translations and the bundled translation selection; stock language filtering; Translations\n  link; the in-app Patches update notice, with a message when a manual check fails; YouTube 21.45.90 and Music\n  9.45.51 as listed versions; the external downloader choices and the custom seekbar thumb name are kept when\n  settings move over; icons on the rows that lacked them.\n- **Android Auto** on Music below 9.15 no longer forces Certificate spoof back on.\n\n## Known issues\n\n- **Discord login** opens inside the settings, but Discord may show an \"unsupported browser\" page. The Morphe\n  release has the same issue.\n- The description **Dislikes** row doesn't appear on YouTube 21.39 when the description shows likes, views and\n  date side by side. The Morphe release behaves the same way.\n- **Incognito** in apps that use GmsCore can't start a video. This is a GmsCore issue, also present in the Morphe\n  release.\n\n## Verification\n\n- Bundle `rvx-lavin` `1.62.0-reseam-preview.1`, engine 1.4.0, signer\n  `0155849f0a464ad02c4682d82755a6f324a55b8910ec972b55ff680f163d01f5`.\n- 5,178 automated tests pass (1 skipped, not touched by this port). Every supported YouTube and Music version\n  patches with no failures in 13 CLI runs, and both root (mount) outputs have a manifest identical to stock.\n- On an ARM64 phone (normal installs, signed in), YouTube 21.39.525 and Music 9.40.51 builds passed the parity fixes\n  above, and Android Auto connected, browsed and played a playlist. Root mounting was checked separately (see Root).\n",
-      "download_url": "https://github.com/lavinhoque33/revanced-patches/releases/download/v1.62.0-reseam-preview.1/rvx-lavin-v1.62.0-reseam-preview.1.reseam",
+      "version": "1.70.0-reseam-preview.1",
+      "created_at": "2026-12-18T14:47:59.103770384Z",
+      "description": "# RVX on Reseam 1.70.0 – preview 1\n\n> **Experimental preview.** This is the RVX patch bundle rebuilt for the [Reseam](https://reseam.app) patcher.\n> It has all app features of the official Morphe release **v1.70.0** and the Music shuffle fix that followed it,\n> except the differences listed below. The official Morphe releases, their Manager sources and the prebuilt APKs and\n> root modules are unchanged. If you don't want to try Reseam, keep using them.\n\n## What this is\n\n- A signed Reseam patch bundle, `rvx-lavin-v1.70.0-reseam-preview.1.reseam`, for YouTube and YouTube Music.\n- The patches, options and defaults of Morphe v1.70.0, including everything new in v1.63 to v1.70, except the\n  differences below. A few Reseam-only extras from the first preview stay.\n- No patched APKs or root modules: patch your own APK with a Reseam-compatible manager. Root users also install the\n  RVX Runtime 1.1 module (see below).\n- Preview numbers follow the Morphe release they are based on: `1.70.0-reseam-preview.N` is based on Morphe v1.70.0.\n  The first preview, `1.62.0-reseam-preview.1`, stays in the index.\n- **This bundle needs Reseam engine 1.6.0 or newer** (Reseam Manager 1.10.0 and later). It doesn't patch completely\n  on engine 1.4.x. The first preview is the other way round: on engine 1.6.0 two of its settings patches fail.\n\n## How to install\n\nYou need a manager that reads Reseam bundles and ships engine 1.6.0 or newer, such as Reseam Manager 1.10.0. Morphe\nManager can't load this bundle. No manager has been run with this bundle: the checks under Verification used the\nReseam CLI 1.6.0. Whether Universal Patch Manager ships engine 1.6.0 is not known.\n\n1. Add the patch source, either:\n   - this index: `https://raw.githubusercontent.com/lavinhoque33/revanced-patches/refs/heads/reseam-preview-feed/patches.json`\n     (in Universal Patch Manager, set the source to **Prereleases** or **Latest**), or\n   - the `.reseam` file attached to this release.\n2. Check that the manager shows this signer, and trust it:\n   `0155849f0a464ad02c4682d82755a6f324a55b8910ec972b55ff680f163d01f5`\n3. Patch a supported stock APK:\n   - YouTube **21.49.128 (recommended)**, 21.39.525, 21.13.164 or 20.05.46. 21.45.90 is also listed, but without an\n     \"experimental\" label (see below).\n   - YouTube Music **9.50.51 (recommended)**, 9.40.51, 9.15.51 or 8.x (8.30.54, 8.28.54, 8.12.54). 9.45.51 is also\n     listed, without an \"experimental\" label.\n\n### Root (mount) installs\n\nMount the patched APK as before; root installs keep Google's package names. To get Ghost link sharing, Music Discord\nand Jam, the local PoToken provider, video delay automation and the Music button target back in a mounted app,\ninstall the **RVX Runtime 1.1** module in your root manager and reboot. It is on the\n[`runtime` branch](https://github.com/lavinhoque33/revanced-patches/tree/runtime) of this repository. **RVX →\nMiscellaneous → RVX Runtime status** shows whether the module is connected and what it offers. The Runtime only\nserves the stock Google packages, so a normal install, which has new package names, never uses it.\n\n### Already using a Morphe-patched app?\n\nAndroid only updates an app in place when the package name and the APK signing key both match. This preview's\ndefault package names are new: `com.lavin33.rvx.youtube` and `com.lavin33.rvx.youtube.music`. Morphe's were\n`anddea.youtube` and `anddea.youtube.music`. Pick one:\n- **Keep your app and data:** export the signing key from Morphe Manager (it exports PKCS#12), import it in the\n  new manager, and in the **GmsCore support** patch pick the **Legacy** package name preset (`anddea.youtube` /\n  `anddea.youtube.music`). Your RVX settings move over automatically the first time the app starts (one way, see\n  below).\n- **Try it side by side:** keep the new default package names. Both apps stay installed, and you sign in again in\n  the new one.\n- **Start fresh:** uninstall the Morphe-patched app first. Before that, export your RVX settings from its RVX\n  settings screen; the new settings screen can import that file.\n\n## Differences from the Morphe release\n\n**What the engine can't do yet** (Reseam 1.6.0)\n- **Music Light theme** is not available, and **Precompile legacy themes** (both apps, off by default) is skipped\n  with a warning: Reseam can't write the resource qualifier they need yet. On Music 9.50 the light comment composer\n  and the wordmark are left out for the same reason.\n- **YouTube Feature flags manager:** double and long flags are hooked only on YouTube 21.35 and newer. On 20.05.46\n  and 21.13.164 the manager can't change them.\n- **Custom player icons ZIP:** the Reseam CLI takes the ZIP directly. In the manager versions checked for the first\n  preview, the picker takes folders, so pick a folder that holds the ZIP or the unpacked icons. **Custom\n  translations** works the same way: the CLI takes `strings.xml`, the manager needs its folder. Manager 1.10.0 was\n  not checked.\n- **YouTube 21.45.90 and Music 9.45.51** are listed like any other compatible version. Morphe marks both\n  experimental, and Reseam 1.6.0 has no such label yet. Treat them as experimental.\n\n**Root (mount) installs** leave out the patches that need manifest changes.\n- YouTube (7 on 21.49.128 and 21.39.525): Casting without ads, Music client discovery, PoToken provider service,\n  Custom branding, GmsCore support, Video delay automation and Ghost mode share target. On 20.05.46 it is five of\n  these: Casting without ads and Ghost mode share target don't apply there.\n- YouTube Music (5 on 9.50.51 and 9.40.51): Jam bridge service, PoToken provider service, Custom branding, GmsCore\n  support and Discord app visibility. On Music 9.15.51 and 8.x, **Casting** is left out of mount builds too.\n- With the RVX Runtime module installed, a mounted app still gets Ghost link sharing, Music Discord, Jam, the local\n  PoToken provider, video delay automation and the Music button target. Without it those are missing. On a rooted\n  phone the Runtime reported the features of each app as available in both mounted apps; the features themselves\n  were not exercised through the Runtime.\n- **Casting without ads** (YouTube 21.23 and newer) is not part of mount builds. **Casting** to speakers on Music is\n  part of a mount build only on 9.40.51 and newer, where the stock app already declares the local network\n  permission.\n- **Settings assistant** is an install-only patch, off by default. It is not part of mount builds.\n- The Override YouTube Music buttons target defaults to `com.lavin33.rvx.youtube.music`, also in a mounted YouTube.\n  If your Music app is the mounted Google package, change the target in the RVX settings. Not run on a device.\n- On the rooted phone this build mounted over stock YouTube 21.49.128 and YouTube Music 9.50.51: both apps start and\n  their RVX settings open. Playback in the mounted Music app was not tested.\n\n**Patch selection**\n- **Disable continue watching prompt** and **Hide Shorts dimming** are part of their parent patches, not separate\n  entries in the patch list. Their in-app switches stay.\n- **Video delay automation**, **Ghost mode share target**, **Discord app visibility**, **Casting without ads**,\n  **Jam bridge service**, **PoToken provider service**, **Music client discovery** and **Settings assistant** are\n  separate patches that only apply to normal installs.\n\n**Settings and player**\n- **Settings search** only resizes the idle search pill. The open search field is Reseam's own. It has no label\n  highlight inside choice dialogs and no separate keyboard focus for an inline switch.\n- **Minimal miniplayer** keeps the Reseam glass layout. Its controls still fade with the drag.\n- **Ghost link chooser** is a plain chooser, not a translucent one.\n- **Music speakers:** a speaker that belongs to a stereo pair or group refuses a direct connection. The app says so\n  and asks you to pick the pair or group. Sonos and UPnP speakers were not available for testing.\n- **Translations:** Turkish, Japanese, Russian and Ukrainian are synced with Morphe v1.70.0 wherever a Morphe text\n  could be mapped to the Reseam string safely. Text that is new in Reseam, or that Morphe doesn't translate, stays\n  in English. Other languages were not synced.\n\n**Updates, settings and data**\n- **The update notice** reads the Reseam index and opens a compatible manager to repatch. It never offers an APK. A\n  preview build defaults to **Development**; Morphe v1.70.0 defaults to **Stable**.\n- **Settings migration is one way.** Recognized settings are copied into Reseam on the first start after an\n  upgrade, without overwriting values already set there. Nothing goes back to Morphe. Morphe's backup file can be\n  imported. Reseam's own backup is a different format and is not a Morphe backup.\n- **Crash reports and settings snapshots stay on your phone.** Reseam saves recent crash reports and redacted\n  snapshots of changed settings on the device. Nothing is uploaded automatically. Root (mount) installs don't have the\n  crash provider.\n- **Reseam-only extras:** settings accent and winter controls in both apps. YouTube also adds feed download flyout\n  and autogenerated-chapter controls, glass edge and round switches, miniplayer spacing, and the patch options\n  `rvxSettingsLabel` and `useStockIcons`. YouTube Music adds glass spacing and opt-in Apple Music animated artwork.\n\n**Platform and distribution**\n- Patched apps need Android 7 or newer.\n- Default package names are `com.lavin33.rvx.youtube` and `com.lavin33.rvx.youtube.music` instead of Morphe's\n  `anddea.youtube` and `anddea.youtube.music`. The **Legacy** preset keeps the old names. Root (mount) installs\n  keep Google's package names, as before.\n- The `.reseam` bundle is for a Reseam-compatible manager. Morphe Manager can't load it. There are no prebuilt APKs\n  or root modules.\n\n## What's new since preview 1\n\n**Both apps**\n- **Reseam engine 1.6.0** is required. RVX settings keep their icons, previews, search, Sections layout and editors.\n- **YouTube 21.49.128 and Music 9.50.51** are supported and recommended.\n- **Settings search** works from any RVX page. Results from the page you are on come first, and opening a result goes\n  to that exact setting. Search finds titles in the language you picked in RVX, also without accents. The empty\n  search shows search tips under your recent searches.\n- **Settings assistant (install builds, off by default):** suggests settings from a description, using Gemini Nano\n  or a Gemma model of about 186 MB that downloads only after you confirm.\n- **RVX Runtime (root):** mounted apps can use the Runtime module. The new **RVX Runtime status** row shows it.\n- **Backup:** settings exports keep your search history. In Music, the Last.fm and ListenBrainz logins are left out\n  unless you tick the box in the warning before the export.\n- **Network:** requests no longer stall on networks that advertise IPv6 but drop it.\n- **Translations:** Turkish, Japanese, Russian and Ukrainian follow Morphe v1.70.0.\n\n**YouTube**\n- **Casting:** **Restore old Cast behavior** keeps the Cast session when you pick another video or close the player.\n  **Casting without ads** adds a second \"(no ads)\" entry for each device on 21.23 and newer (install builds).\n- **Player:** Hold gesture (drag while holding for speed, drag up for a launcher), Continue watching on startup\n  (21.39+), live stream speed, Overlay button order, clearer fullscreen choices, a fallback list for the old speed\n  menu, Hide Chapters and Hide In this video on 20.05 and 21.13, and a smooth seekbar that also moves the Shorts\n  progress bar and works on 20.05 to 21.49.\n- **Shorts:** glow behind the system bars, swipe area previews, Download, Description and Quality buttons (21.39+),\n  custom actions only in the Shorts player menu, and a video effect keeps you on the same Short.\n- **Feed:** hide watched videos (20.22+), no gaps from hidden members-only videos, a narrower Subscriptions rail\n  on tablets, Interface ambient colors (21.30+), Glass thumbnail badges, a Classic channel header (21.49+), a Glass\n  wide search bar, view counts on newer Home cards, and filters that now work before 20.21.\n- **Captions and translation:** a Custom (OpenAI-compatible) provider with Test connection, a caption timing offset,\n  better generated captions, and voice over that resumes where it paused.\n- **Downloader:** compact subtitle and audio pickers, subtitle files that save with the video, and one like and\n  dislike count on tablets.\n- **Look:** Force system font keeps headings bold on 21.45+, Glass navigation bar margin, edge and round switches,\n  the Classic, Fur, Retro TV and Watercolor app icons, and one icon weight for the player buttons.\n- **Fixes:** Minimal miniplayer titles and controls, no crash at startup on YouTube 20.05.46 with Seekbar components,\n  playback keeps going on Android 17 when you leave the app.\n\n**YouTube Music**\n- **Casting:** play music without ads on Google Cast, Sonos and UPnP speakers (8.12+, install builds). Crossfade\n  ends its overlap when a speaker connects.\n- **Downloads:** playlist stream downloads also save the official music video of songs listed as audio tracks, so\n  those songs switch to Video offline too. After reconnecting while a downloaded song plays, the native Lyrics and\n  Related tabs fill in again (9.40+), and tapping a downloaded track in Up next plays it. The Downloads view lists a\n  new download without restarting the app, and a failed song download names its real cause.\n- **Android Auto:** search finds your downloaded songs, also offline; downloaded playlists no longer wait for a\n  server answer; shuffling a downloaded playlist keeps the other songs of the playlist.\n- **Player and navigation:** Change seekbar position on 9.50.51, a full width Glass navigation bar, Disable music\n  video in album (8.12 to 9.50), and a working Disable player gesture on newer players.\n- **Lyrics and Discord:** lyrics lookups on devices with non-Latin digits, and the Discord activity fix.\n- **Fixes:** App info shows the RVX patches version, and crashes on older Android in playlist sync, Android Auto,\n  lyrics and downloads are fixed.\n\n## Known issues\n\n- **Discord login** opens inside the settings, but Discord may show an \"unsupported browser\" page. The Morphe\n  release has the same issue. Not checked again for this preview.\n- The description **Dislikes** row doesn't appear on YouTube 21.39 when the description shows likes, views and\n  date side by side. The Morphe release behaves the same way. Not checked again for this preview.\n- **Incognito** in apps that use GmsCore can't start a video. This is a GmsCore issue, also present in the Morphe\n  release.\n- **GmsCore and new package names:** a patched app with a new package name silently picks the first account GmsCore\n  knows. Check which account the app uses before you sign in to anything.\n- **GmsCore and Cast:** on the test phone, a normal install with GmsCore never connected to a TV: GmsCore logged an\n  unimplemented route select, and its Cast provider crashed once. Casting on a GmsCore build is unproven. Cast\n  worked in the mounted app, which uses Google's Play services.\n- **Music Video switch** on a downloaded song whose copy has no video stays greyed out offline, and online it says\n  \"Video not available\" instead of switching. A few songs can't be matched to their video; the Morphe release\n  behaves the same way.\n- **Music speakers:** the Cast button label can keep reading \"Cast. Disconnected\" while a speaker plays. Morphe's\n  button does the same.\n- **Music stream download:** a song download can fail part-way with \"Cross-origin redirect blocked\" when YouTube's\n  server moves the download to another host. Downloading it again works. The Morphe release behaves the same way.\n- **Root, first start:** after a stock YouTube update, the first process of a mounted YouTube showed an empty feed\n  for about five minutes once. It did not come back in a later round.\n- **Android Auto** lists stream downloads under Playlists. The **Downloaded playlists** list holds device-file\n  downloads only. The Morphe release behaves the same way.\n\n## Verification\n\n- Bundle `rvx-lavin` `1.70.0-reseam-preview.1`, built with Gradle plugin 1.6.0 and checked with Reseam CLI 1.6.0,\n  signer `0155849f0a464ad02c4682d82755a6f324a55b8910ec972b55ff680f163d01f5`, SHA-256\n  `9b8b22fcbfa76decd7138fe8a5b409e8e7b865078fccb2ba54d5366e3af5639f`.\n- 6,119 automated tests pass (1 skipped). On the final bundle, YouTube 21.49.128, 21.39.525 and 20.05.46 and Music\n  9.50.51 and 9.40.51 patch with no failures, as normal installs and as root mounts. Mount outputs have a manifest\n  identical to stock.\n- On an ARM64 phone (normal installs and root mounts, signed in with a test account) YouTube 21.49.128 and Music\n  9.50.51 passed the features above except where listed here; every APK put on the phone passed an ART verify scan\n  with no hard failures. Android Auto on a desktop head unit, root mounting with the RVX Runtime, a Cast session to\n  a TV in a mounted YouTube, and Music playback on a speaker pair were checked on that phone. Smaller checks ran on\n  an emulator.\n- A release candidate was checked on the phone: both apps start and show this version; on Music 9.50.51 a song\n  downloads, plays offline, and after reconnecting its Lyrics and Related tabs fill in. That round found the\n  downloader failing on subtitle files. The fixed final bundle saved an SRT and a VTT subtitle with their videos on\n  an emulator, and they played with captions.\n- Not tested: casting without ads to a real TV, Sonos and UPnP speakers, the speaker end-of-track fallback (a speaker\n  pair moved on to the next track by itself in five of five track ends, so the fallback never fired), the Settings\n  assistant on a phone (it ran on an emulator only: about 10 minutes to index YouTube settings there), the Gemini\n  Nano path, Android 17, a network that drops IPv6, the visual effect of Force system font, the in-app **Check now**\n  on a physical phone (it ran on an emulator against the first preview's index), and Discord, Jam and Ghost sharing\n  through the RVX Runtime.\n",
+      "download_url": "https://github.com/lavinhoque33/revanced-patches/releases/download/v1.70.0-reseam-preview.1/rvx-lavin-v1.70.0-reseam-preview.1.reseam",
       "prerelease": true,
       "patches": [
         {
@@ -625,8 +625,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -661,8 +662,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -700,8 +702,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -828,8 +831,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -860,8 +864,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -915,8 +920,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1002,7 +1008,7 @@
             },
             {
               "locale": "uk-UA",
-              "name": "Вимкнути примусові авто субтитри"
+              "name": "Вимкнути автоматичні субтитри"
             },
             {
               "locale": "vi-VN",
@@ -1038,8 +1044,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1157,8 +1164,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1282,8 +1290,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1374,8 +1383,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1411,8 +1421,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1422,7 +1433,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Принудительная портретная ориентация"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Dikey yönlendirmeyi zorla"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Примусова портретна орієнтація"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -1442,8 +1467,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1535,8 +1561,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1567,8 +1594,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1676,8 +1704,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1759,8 +1788,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -1883,8 +1913,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2007,8 +2038,73 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
+                  "9.15.51",
+                  "8.30.54",
+                  "8.28.54",
+                  "8.12.54"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Отключить приглушение звука"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Ses alçaltmayı devre dışı bırak"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Вимкнути приглушення звуку"
+            }
+          ]
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.music.interaction.casting.castButtonDefaultPatch",
+          "name": "app.morphe.patches.music.interaction.casting.castButtonDefaultPatch",
+          "hidden": true,
+          "description": "",
+          "enabled_by_default": false,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.music.utils.settings.musicSettings"
+          ],
+          "compatibility": {
+            "kind": "universal"
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.music.interaction.casting.castingPatch",
+          "name": "Casting",
+          "hidden": false,
+          "description": "Adds an option to stream the music without ads to Wi-Fi speakers: Google Cast, Sonos and UPnP.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.music.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.music.utils.settings.settingsPatch",
+            "rvx-lavin/app.morphe.patches.music.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.music.interaction.casting.castButtonDefaultPatch",
+            "rvx-lavin/app.morphe.patches.music.utils.settings.musicSettings"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.apps.youtube.music",
+                "versions": [
+                  "9.50.51",
+                  "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2042,8 +2138,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2060,7 +2157,7 @@
           "id": "app.morphe.patches.music.interaction.discordrpc.discordRpcPatch",
           "name": "Discord Rich Presence",
           "hidden": false,
-          "description": "Shows your Music track on Discord. Install builds only.",
+          "description": "Shows your Music track on Discord. A mounted app reaches the Discord app through RVX Runtime.",
           "enabled_by_default": true,
           "dependencies": [
             "rvx-lavin/app.morphe.patches.music.utils.extension.sharedExtensionPatch",
@@ -2075,8 +2172,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2104,8 +2202,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2144,8 +2243,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2180,6 +2280,14 @@
             {
               "locale": "ru-RU",
               "name": "Скачанное"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "İndirilenler"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Завантаження"
             }
           ]
         },
@@ -2201,8 +2309,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2219,7 +2328,7 @@
           "id": "app.morphe.patches.music.interaction.jam.jamQueueSharingPatch",
           "name": "Jam queue sharing",
           "hidden": false,
-          "description": "Shares the host queue and playback controls through an authenticated Jam bridge. Root installation is not supported.",
+          "description": "Shares the host queue and playback controls through an authenticated Jam bridge. Mounted Music requires RVX Runtime and the official Jam Layer app.",
           "enabled_by_default": true,
           "dependencies": [
             "rvx-lavin/app.morphe.patches.music.utils.queue.nativeQueueBridgePatch",
@@ -2238,8 +2347,53 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
+                  "9.15.51",
+                  "8.30.54",
+                  "8.28.54",
+                  "8.12.54"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Общий доступ к очереди Jam"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Jam kuyruk paylaşımı"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Спільний доступ до черги Jam"
+            }
+          ]
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.music.interaction.jam.jamBridgeManifestPatch",
+          "name": "Jam bridge service",
+          "hidden": false,
+          "description": "Adds the direct Jam bridge service, the WiFi permission and the Jam Layer package query. Install builds only: a mounted app bridges through RVX Runtime.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.music.interaction.jam.jamQueueSharingPatch"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.apps.youtube.music",
+                "versions": [
+                  "9.50.51",
+                  "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2268,8 +2422,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2279,7 +2434,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Повтор A–B"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "A–B tekrarı"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Повтор A–B"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -2298,8 +2467,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2309,7 +2479,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Добавлять в очередь по порядку нажатий"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Kuyruğa dokunma sırasına göre ekle"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Додавати в чергу в порядку натискання"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -2330,8 +2514,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2341,7 +2526,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Действие при нажатии на трек в плейлисте"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Oynatma listesi parça dokunma işlemi"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Дія після натискання на трек у списку відтворення"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -2363,8 +2562,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2398,8 +2598,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -2613,8 +2814,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -3685,8 +3887,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -3833,8 +4036,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -3964,8 +4168,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51"
                 ]
               }
@@ -3993,8 +4198,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -4004,7 +4210,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Скрыть фильтр наложения"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Katman süzgecini gizle"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Приховати фільтр накладання"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -4024,8 +4244,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -4035,7 +4256,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Скрыть фильтр наложения плеера"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Oynatıcı katman süzgecini gizle"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Приховати фільтр накладання плеєра"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -4076,8 +4311,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -5313,7 +5549,7 @@
                       }
                     },
                     {
-                      "label": "Темно-жёлтая",
+                      "label": "Темно-желтая",
                       "value": {
                         "type": "string",
                         "value": "#FF282900"
@@ -5372,6 +5608,34 @@
                       "value": {
                         "type": "string",
                         "value": "@android:color/system_neutral1_900"
+                      }
+                    },
+                    {
+                      "label": "Material You - Birincil",
+                      "value": {
+                        "type": "string",
+                        "value": "@android:color/system_accent1_800"
+                      }
+                    },
+                    {
+                      "label": "Material You - İkincil",
+                      "value": {
+                        "type": "string",
+                        "value": "@android:color/system_accent2_800"
+                      }
+                    },
+                    {
+                      "label": "Material You - Üçüncül",
+                      "value": {
+                        "type": "string",
+                        "value": "@android:color/system_accent3_800"
+                      }
+                    },
+                    {
+                      "label": "Modern YouTube",
+                      "value": {
+                        "type": "string",
+                        "value": "#FF0F0F0F"
                       }
                     },
                     {
@@ -5435,7 +5699,7 @@
                       }
                     },
                     {
-                      "label": "AMOLED Чорний",
+                      "label": "Чорний AMOLED",
                       "value": {
                         "type": "string",
                         "value": "#FF000000"
@@ -5593,8 +5857,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -5656,8 +5921,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -5791,7 +6057,7 @@
           "name": "Disable music video in album",
           "hidden": false,
           "description": "Adds option to redirect music videos from albums for non-premium users",
-          "enabled_by_default": false,
+          "enabled_by_default": true,
           "dependencies": [
             "rvx-lavin/app.morphe.patches.music.utils.settings.settingsPatch",
             "rvx-lavin/app.morphe.patches.music.utils.resourceid.sharedResourceIdPatch",
@@ -5805,8 +6071,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -5898,8 +6165,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -5909,7 +6177,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Воспроизводить аудиотреки альбомов"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Albüm şarkılarını oynat"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Відтворювати аудіоверсію альбому"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -5929,8 +6211,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -5973,8 +6256,59 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
+                  "9.15.51",
+                  "8.30.54",
+                  "8.28.54",
+                  "8.12.54"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "パッチの更新通知"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Уведомления об обновлении патчей"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Yamalar güncelleme bildirimi"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Сповіщення про оновлення патчів"
+            }
+          ]
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.music.misc.assistant.settingsAssistantPatch",
+          "name": "Settings assistant",
+          "hidden": false,
+          "description": "Adds optional on-device AI to settings search using Gemini Nano or a downloadable model. Install only.",
+          "enabled_by_default": false,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.music.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.music.utils.settings.settingsPatch",
+            "rvx-lavin/app.morphe.patches.music.utils.settings.musicSettings"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.apps.youtube.music",
+                "versions": [
+                  "9.50.51",
+                  "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6002,8 +6336,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6035,8 +6370,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6046,7 +6382,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Включить переключение аудио/видео"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Ses/video geçişini etkinleştir"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Увімкнути перемикач аудіо/відео"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -6065,8 +6415,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6094,8 +6445,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6124,8 +6476,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6248,8 +6601,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6280,8 +6634,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6331,7 +6686,7 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Поставщик PoToken"
+              "name": "Провайдер PoToken"
             },
             {
               "locale": "tr-TR",
@@ -6342,6 +6697,36 @@
               "name": "Провайдер PoToken"
             }
           ]
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.music.misc.potoken.poTokenLocalServicePatch",
+          "name": "PoToken provider service",
+          "hidden": false,
+          "description": "Adds the local PoToken provider service to the app. Install builds only: a mounted app reaches it through RVX Runtime.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.music.misc.potoken.poTokenProviderPatch"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.apps.youtube.music",
+                "versions": [
+                  "9.50.51",
+                  "9.45.51",
+                  "9.40.51",
+                  "9.15.51",
+                  "8.30.54",
+                  "8.28.54",
+                  "8.12.54"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false
         },
         {
           "bundle": "rvx-lavin",
@@ -6361,8 +6746,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6372,7 +6758,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Сетевой прокси"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Ağ vekil sunucusu"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Мережевий проксі"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -6406,8 +6806,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6531,8 +6932,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6657,8 +7059,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6724,7 +7127,7 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Изменить окно \"Поделиться\""
+              "name": "Изменить диалог \"Поделиться\""
             },
             {
               "locale": "tr-TR",
@@ -6732,7 +7135,7 @@
             },
             {
               "locale": "uk-UA",
-              "name": "Змінити діалог поширення"
+              "name": "Змінити діалог Поділитися"
             },
             {
               "locale": "vi-VN",
@@ -6780,8 +7183,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -6859,7 +7263,7 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Обойти ограничения изображений по региону"
+              "name": "Обход региональных ограничений изображений"
             },
             {
               "locale": "th-TH",
@@ -6871,7 +7275,7 @@
             },
             {
               "locale": "uk-UA",
-              "name": "Змінити домен зображень"
+              "name": "Змінити хост зображень"
             },
             {
               "locale": "vi-VN",
@@ -6905,8 +7309,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -7030,8 +7435,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -7131,8 +7537,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -7184,8 +7591,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -7257,8 +7665,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -7325,8 +7734,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -7377,8 +7787,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -7456,7 +7867,7 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Поддельные видео потоки"
+              "name": "Подмена видеопотоков"
             },
             {
               "locale": "th-TH",
@@ -7521,8 +7932,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -8553,8 +8965,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -8584,8 +8997,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -8611,8 +9025,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -8661,8 +9076,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -9082,6 +9498,13 @@
                   "key": "insertPosition",
                   "presets": [
                     {
+                      "label": "全般",
+                      "value": {
+                        "type": "string",
+                        "value": "settings_header_general"
+                      }
+                    },
+                    {
                       "label": "再生",
                       "value": {
                         "type": "string",
@@ -9199,6 +9622,13 @@
                   "key": "insertPosition",
                   "presets": [
                     {
+                      "label": "Основные настройки",
+                      "value": {
+                        "type": "string",
+                        "value": "settings_header_general"
+                      }
+                    },
+                    {
                       "label": "Воспроизведение",
                       "value": {
                         "type": "string",
@@ -9277,6 +9707,13 @@
                 {
                   "key": "insertPosition",
                   "presets": [
+                    {
+                      "label": "Загальне",
+                      "value": {
+                        "type": "string",
+                        "value": "settings_header_general"
+                      }
+                    },
                     {
                       "label": "Відтворення",
                       "value": {
@@ -9399,8 +9836,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -9447,8 +9885,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -9508,8 +9947,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -9635,8 +10075,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -9751,8 +10192,9 @@
               {
                 "package": "com.google.android.apps.youtube.music",
                 "versions": [
-                  "9.40.51",
+                  "9.50.51",
                   "9.45.51",
+                  "9.40.51",
                   "9.15.51",
                   "8.30.54",
                   "8.28.54",
@@ -10141,8 +10583,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -10244,8 +10687,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -10369,10 +10813,56 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "フィードのカードレイアウト"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Макет карточек ленты"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Akış kartı düzeni"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Макет карток стрічки"
+            }
+          ]
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.feed.channelheader.channelHeaderLayoutPatch",
+          "name": "Classic channel header",
+          "hidden": false,
+          "description": "Adds an option to show subscribers and videos below the channel handle, with a smaller, bold channel name.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.proto.elementProtoParserHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.youtube",
+                "versions": [
+                  "21.49.128"
                 ]
               }
             ]
@@ -10402,13 +10892,28 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
               }
             ]
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.feed.components.unwatchedVideosResourcesPatch",
+          "name": "app.morphe.patches.youtube.feed.components.unwatchedVideosResourcesPatch",
+          "hidden": true,
+          "description": "",
+          "enabled_by_default": false,
+          "dependencies": [],
+          "compatibility": {
+            "kind": "universal"
           },
           "options": [],
           "rewrites_output": false
@@ -10430,7 +10935,10 @@
             "rvx-lavin/app.morphe.patches.youtube.utils.proto.elementProtoParserHookPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.engagement.engagementPanelHookPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.litho.lithoFilterPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.sectionlist.sectionListHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.toolbar.toolBarHookPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.youtube.feed.components.unwatchedVideosResourcesPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
           ],
           "compatibility": {
@@ -10439,8 +10947,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -10468,8 +10977,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -10484,6 +10994,37 @@
               "name": "Ukryj menu w kanale"
             }
           ]
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.feed.glassbadges.glassThumbnailBadgesPatch",
+          "name": "Glass thumbnail badges",
+          "hidden": false,
+          "description": "Adds an option to draw the badges on the thumbnails of feed videos as frosted glass.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.settingsPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.feedcards.feedVideoCardsHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.youtube",
+                "versions": [
+                  "21.49.128",
+                  "21.45.90",
+                  "21.39.525",
+                  "21.13.164",
+                  "20.05.46"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false
         },
         {
           "bundle": "rvx-lavin",
@@ -10505,8 +11046,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -10536,8 +11078,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -10594,8 +11137,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -10716,6 +11260,23 @@
         },
         {
           "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.general.autocaptions.captionTimingOffsetPatch",
+          "name": "app.morphe.patches.youtube.general.autocaptions.captionTimingOffsetPatch",
+          "hidden": true,
+          "description": "",
+          "enabled_by_default": false,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.youtube.general.autocaptions.preferredCaptionLanguagePatch"
+          ],
+          "compatibility": {
+            "kind": "universal"
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
           "id": "app.morphe.patches.youtube.general.autocaptions.captionTrackCapturePatch",
           "name": "app.morphe.patches.youtube.general.autocaptions.captionTrackCapturePatch",
           "hidden": true,
@@ -10724,7 +11285,8 @@
           "dependencies": [
             "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
             "rvx-lavin/app.morphe.patches.youtube.general.autocaptions.translatedCaptionPensPatch",
-            "rvx-lavin/app.morphe.patches.youtube.video.videoid.videoIdPatch"
+            "rvx-lavin/app.morphe.patches.youtube.video.videoid.videoIdPatch",
+            "rvx-lavin/app.morphe.patches.youtube.video.information.videoInformationPatch"
           ],
           "compatibility": {
             "kind": "universal"
@@ -10781,6 +11343,7 @@
             "rvx-lavin/app.morphe.patches.youtube.general.autocaptions.captionWindowMeasurePatch",
             "rvx-lavin/app.morphe.patches.youtube.general.autocaptions.stableCaptionBlocksPatch",
             "rvx-lavin/app.morphe.patches.youtube.general.autocaptions.captionViewportPatch",
+            "rvx-lavin/app.morphe.patches.youtube.general.autocaptions.captionTimingOffsetPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
           ],
           "compatibility": {
@@ -10789,8 +11352,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -10915,8 +11479,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11081,8 +11646,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11200,8 +11766,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11349,8 +11916,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11412,8 +11980,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11505,8 +12074,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11539,8 +12109,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11667,8 +12238,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11696,8 +12268,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11834,8 +12407,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -11930,8 +12504,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12053,8 +12628,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12182,8 +12758,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12212,8 +12789,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12310,8 +12888,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12417,6 +12996,88 @@
         },
         {
           "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.interaction.cast.castAdFreePatch",
+          "name": "Casting without ads",
+          "hidden": false,
+          "description": "Adds a Cast menu entry marked (no ads) for each Cast device, which casts the video from this phone without ads, and options for its video quality and codecs. Requires YouTube 21.23 or newer. Install builds only: the foreground service it needs cannot be added to a mounted app.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.settingsPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.youtube.interaction.cast.castingPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.auth.authHookPatch",
+            "rvx-lavin/app.morphe.patches.shared.misc.fix.proto.fixProtoLibraryPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.youtube",
+                "versions": [
+                  "21.49.128",
+                  "21.45.90",
+                  "21.39.525",
+                  "21.13.164",
+                  "20.05.46"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.interaction.cast.castButtonDefaultsPatch",
+          "name": "app.morphe.patches.youtube.interaction.cast.castButtonDefaultsPatch",
+          "hidden": true,
+          "description": "",
+          "enabled_by_default": false,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
+          ],
+          "compatibility": {
+            "kind": "universal"
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.interaction.cast.castingPatch",
+          "name": "Casting",
+          "hidden": false,
+          "description": "Adds an option to keep the Cast session connected when selecting a different video or, on YouTube 21.28 and newer, when closing the player.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.settingsPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.youtube.interaction.cast.castButtonDefaultsPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.youtube",
+                "versions": [
+                  "21.49.128",
+                  "21.45.90",
+                  "21.39.525",
+                  "21.13.164",
+                  "20.05.46"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
           "id": "app.morphe.patches.youtube.interaction.channelsearch.channelSearchPatch",
           "name": "Channel search",
           "hidden": false,
@@ -12435,8 +13096,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12486,8 +13148,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12630,8 +13293,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12640,6 +13304,59 @@
           },
           "options": [],
           "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.interaction.holdgesture.holdGesturePatch",
+          "name": "Hold gesture",
+          "hidden": false,
+          "description": "Adds options to change the playback speed, to keep it and to run actions by dragging after tapping and holding the video player.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.shared.morpheOrderPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.settingsPatch",
+            "rvx-lavin/app.morphe.patches.youtube.video.information.videoInformationPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.playercontrols.playerControlsPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.bottomsheet.bottomSheetHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.engagement.engagementPanelHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.lockmodestate.lockModeStateHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.player.components.tapAndHoldRunnablePatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.youtube",
+                "versions": [
+                  "21.49.128",
+                  "21.45.90",
+                  "21.39.525",
+                  "21.13.164",
+                  "20.05.46"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Жест удержания"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Basılı tutma hareketi"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Жест утримання"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -12679,8 +13396,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12714,8 +13432,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12747,8 +13466,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12824,7 +13544,7 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Скачать изображения из поста"
+              "name": "Скачивать изображения из постов"
             },
             {
               "locale": "th-TH",
@@ -12870,8 +13590,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12879,7 +13600,25 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "キャスト中の再生 / キューへの追加の選択画面を復元"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Вернуть выбор «Воспроизвести / В очередь» при трансляции"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Yayında Oynat/Kuyruk'u geri getir"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Повернути вибір \"Відтворити / У чергу\" під час трансляції"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -12902,8 +13641,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -12939,7 +13679,11 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Снять блокировку очереди"
+              "name": "Разблокировать очередь"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Kuyruğun kilidini aç"
             },
             {
               "locale": "uk-UA",
@@ -12998,8 +13742,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -13054,8 +13799,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -13131,7 +13877,7 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Сохранить в «Смотреть позже»"
+              "name": "Сохранить в \"Смотреть позже\""
             },
             {
               "locale": "th-TH",
@@ -13189,6 +13935,7 @@
             "rvx-lavin/app.morphe.patches.youtube.utils.engagement.engagementPanelHookPatch",
             "rvx-lavin/app.morphe.patches.youtube.video.information.videoInformationPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.sectionlist.sectionListHookPatch",
             "rvx-lavin/app.morphe.patches.youtube.interaction.searchcomments.searchCommentsResourcesPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
           ],
@@ -13198,8 +13945,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -13275,7 +14023,7 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Поиск комментариев"
+              "name": "Поиск по комментариям"
             },
             {
               "locale": "th-TH",
@@ -13321,8 +14069,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -13330,7 +14079,25 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "アニメーションの強制設定"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Принудительные анимации"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Animasyonları zorla"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Примусові анімації"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -13370,8 +14137,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -13405,6 +14173,34 @@
                   "value": {
                     "type": "string",
                     "value": "original"
+                  }
+                },
+                {
+                  "label": "Classic",
+                  "value": {
+                    "type": "string",
+                    "value": "classic"
+                  }
+                },
+                {
+                  "label": "Fur",
+                  "value": {
+                    "type": "string",
+                    "value": "fur"
+                  }
+                },
+                {
+                  "label": "Retro TV",
+                  "value": {
+                    "type": "string",
+                    "value": "retro_tv"
+                  }
+                },
+                {
+                  "label": "Watercolor",
+                  "value": {
+                    "type": "string",
+                    "value": "watercolor"
                   }
                 },
                 {
@@ -14221,6 +15017,13 @@
                       }
                     },
                     {
+                      "label": "クラシック",
+                      "value": {
+                        "type": "string",
+                        "value": "classic"
+                      }
+                    },
+                    {
                       "label": "カスタム",
                       "value": {
                         "type": "string",
@@ -14350,6 +15153,20 @@
                       }
                     },
                     {
+                      "label": "Классический",
+                      "value": {
+                        "type": "string",
+                        "value": "classic"
+                      }
+                    },
+                    {
+                      "label": "ReVanced",
+                      "value": {
+                        "type": "string",
+                        "value": "revanced"
+                      }
+                    },
+                    {
                       "label": "Пользовательский",
                       "value": {
                         "type": "string",
@@ -14402,6 +15219,20 @@
                       }
                     },
                     {
+                      "label": "Klasik",
+                      "value": {
+                        "type": "string",
+                        "value": "classic"
+                      }
+                    },
+                    {
+                      "label": "ReVanced",
+                      "value": {
+                        "type": "string",
+                        "value": "revanced"
+                      }
+                    },
+                    {
                       "label": "Özel",
                       "value": {
                         "type": "string",
@@ -14433,6 +15264,20 @@
                       "value": {
                         "type": "string",
                         "value": "original"
+                      }
+                    },
+                    {
+                      "label": "Класичний",
+                      "value": {
+                        "type": "string",
+                        "value": "classic"
+                      }
+                    },
+                    {
+                      "label": "ReVanced",
+                      "value": {
+                        "type": "string",
+                        "value": "revanced"
                       }
                     },
                     {
@@ -14596,8 +15441,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -14645,8 +15491,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -14687,8 +15534,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -14818,8 +15666,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -14827,7 +15676,25 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "キューに追加"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Добавить в очередь"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Sıraya ekle"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Додати до черги"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -14839,6 +15706,8 @@
           "dependencies": [
             "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.shared.litho.context.conversionContextPatch",
+            "rvx-lavin/app.morphe.patches.shared.textcomponent.textComponentPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
           ],
           "compatibility": {
@@ -14847,8 +15716,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -14856,7 +15726,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Системный шрифт"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Sistem yazı tipini zorla"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Системний шрифт"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -14878,8 +15762,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -14951,7 +15836,7 @@
             },
             {
               "locale": "ja-JP",
-              "name": "ガラスメニュー",
+              "name": "ガラス風メニュー",
               "description": "Android 12 以降で、すりガラス風のメニューとボトムシートを追加します。"
             },
             {
@@ -15025,8 +15910,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -15152,8 +16038,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -15186,8 +16073,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -15293,6 +16181,34 @@
         },
         {
           "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.layout.music.overrideYouTubeMusicButtonsLauncherQueryPatch",
+          "name": "Music client discovery",
+          "hidden": false,
+          "description": "Lets YouTube list the installed Music clients that the override can open. Install builds only: a mounted app asks RVX Runtime.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.layout.music.overrideYouTubeMusicButtonsPatch"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.youtube",
+                "versions": [
+                  "21.49.128",
+                  "21.45.90",
+                  "21.39.525",
+                  "21.13.164",
+                  "20.05.46"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
           "id": "app.morphe.patches.youtube.layout.notifications.ungroupNotificationsPatch",
           "name": "Ungroup notifications",
           "hidden": false,
@@ -15312,8 +16228,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -15442,8 +16359,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -15565,8 +16483,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -15688,8 +16607,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -15812,8 +16732,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -15934,8 +16855,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -16304,8 +17226,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -16313,7 +17236,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Стиль значков Shorts"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Shorts simgesi stili"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Стиль значків Shorts"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -16332,8 +17269,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -16341,7 +17279,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Скрыть строку состояния"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Durum çubuğunu gizle"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Приховати рядок стану"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -16360,8 +17312,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -16448,8 +17401,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -18012,7 +18966,7 @@
                       }
                     },
                     {
-                      "label": "AMOLED ブラック",
+                      "label": "Amoled Black",
                       "value": {
                         "type": "string",
                         "value": "#FF000000"
@@ -18054,6 +19008,20 @@
                       }
                     },
                     {
+                      "label": "Dark Pink",
+                      "value": {
+                        "type": "string",
+                        "value": "#FF290025"
+                      }
+                    },
+                    {
+                      "label": "Dark Blue",
+                      "value": {
+                        "type": "string",
+                        "value": "#FF001029"
+                      }
+                    },
+                    {
                       "label": "Dark Green",
                       "value": {
                         "type": "string",
@@ -18072,6 +19040,13 @@
                       "value": {
                         "type": "string",
                         "value": "#FF291800"
+                      }
+                    },
+                    {
+                      "label": "Dark Red",
+                      "value": {
+                        "type": "string",
+                        "value": "#FF290000"
                       }
                     }
                   ]
@@ -18148,6 +19123,20 @@
                       "value": {
                         "type": "string",
                         "value": "#FFFFE6CC"
+                      }
+                    },
+                    {
+                      "label": "Light Red",
+                      "value": {
+                        "type": "string",
+                        "value": "#FFFFD6D6"
+                      }
+                    },
+                    {
+                      "label": "Pale Blue",
+                      "value": {
+                        "type": "string",
+                        "value": "#FFD4FFF8"
                       }
                     },
                     {
@@ -19024,6 +20013,34 @@
                       }
                     },
                     {
+                      "label": "Material You - Birincil",
+                      "value": {
+                        "type": "string",
+                        "value": "@android:color/system_accent1_800"
+                      }
+                    },
+                    {
+                      "label": "Material You - İkincil",
+                      "value": {
+                        "type": "string",
+                        "value": "@android:color/system_accent2_800"
+                      }
+                    },
+                    {
+                      "label": "Material You - Üçüncül",
+                      "value": {
+                        "type": "string",
+                        "value": "@android:color/system_accent3_800"
+                      }
+                    },
+                    {
+                      "label": "Modern YouTube",
+                      "value": {
+                        "type": "string",
+                        "value": "#FF0F0F0F"
+                      }
+                    },
+                    {
                       "label": "Koyu Pembe",
                       "value": {
                         "type": "string",
@@ -19083,6 +20100,27 @@
                       "value": {
                         "type": "string",
                         "value": "@android:color/system_neutral1_100"
+                      }
+                    },
+                    {
+                      "label": "Material You - Birincil",
+                      "value": {
+                        "type": "string",
+                        "value": "@android:color/system_accent1_200"
+                      }
+                    },
+                    {
+                      "label": "Material You - İkincil",
+                      "value": {
+                        "type": "string",
+                        "value": "@android:color/system_accent2_200"
+                      }
+                    },
+                    {
+                      "label": "Material You - Üçüncül",
+                      "value": {
+                        "type": "string",
+                        "value": "@android:color/system_accent3_200"
                       }
                     },
                     {
@@ -19456,8 +20494,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -19518,8 +20557,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -19564,8 +20604,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -19665,8 +20706,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -19694,8 +20736,57 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
+                  "21.13.164",
+                  "20.05.46"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "パッチの更新通知"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Уведомления об обновлении патчей"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Yamalar güncelleme bildirimi"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Сповіщення про оновлення патчів"
+            }
+          ]
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.misc.assistant.settingsAssistantPatch",
+          "name": "Settings assistant",
+          "hidden": false,
+          "description": "Adds optional on-device AI to settings search using Gemini Nano or a downloadable model. Install only.",
+          "enabled_by_default": false,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.settingsPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.youtube",
+                "versions": [
+                  "21.49.128",
+                  "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -19726,8 +20817,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -19775,8 +20867,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -19897,8 +20990,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -19926,8 +21020,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20044,8 +21139,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20143,8 +21239,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20192,7 +21289,7 @@
             },
             {
               "locale": "ru-RU",
-              "name": "PoToken провайдер"
+              "name": "Провайдер PoToken"
             },
             {
               "locale": "tr-TR",
@@ -20203,6 +21300,34 @@
               "name": "Провайдер PoToken"
             }
           ]
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.misc.potoken.poTokenLocalServicePatch",
+          "name": "PoToken provider service",
+          "hidden": false,
+          "description": "Adds the local PoToken provider service to the app. Install builds only: a mounted app reaches it through RVX Runtime.",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.misc.potoken.poTokenProviderPatch"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.youtube",
+                "versions": [
+                  "21.49.128",
+                  "21.45.90",
+                  "21.39.525",
+                  "21.13.164",
+                  "20.05.46"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false
         },
         {
           "bundle": "rvx-lavin",
@@ -20231,8 +21356,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20240,7 +21366,25 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "ゴースト モード"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Режим призрака"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Hayalet modu"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Режим привида"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -20250,8 +21394,7 @@
           "description": "Adds an optional share target for YouTube video links.",
           "enabled_by_default": true,
           "dependencies": [
-            "rvx-lavin/app.morphe.patches.youtube.misc.privacy.ghostplay.ghostPlayPatch",
-            "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
+            "rvx-lavin/app.morphe.patches.youtube.misc.privacy.ghostplay.ghostPlayPatch"
           ],
           "compatibility": {
             "kind": "packages",
@@ -20259,8 +21402,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20288,8 +21432,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20297,7 +21442,25 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "ネットワーク プロキシ"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Сетевой прокси"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Ağ vekil sunucusu"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Мережевий проксі"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -20331,8 +21494,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20454,8 +21618,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20577,8 +21742,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20697,8 +21863,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20820,8 +21987,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20878,8 +22046,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -20968,7 +22137,7 @@
           "id": "app.morphe.patches.youtube.player.ambientmode.ambientModeSwitchPatch",
           "name": "Ambient mode control",
           "hidden": false,
-          "description": "Adds Enhanced Ambient mode and options to force Ambient mode on, bypass its power saving restrictions, and disable it entirely or in fullscreen",
+          "description": "Adds Enhanced Ambient mode, ambient colors for Home, Subscriptions and channel pages, and options to force Ambient mode on, bypass its power saving restrictions, and disable it entirely or in fullscreen",
           "enabled_by_default": true,
           "dependencies": [
             "rvx-lavin/app.morphe.patches.shared.morpheOrderPatch",
@@ -20978,6 +22147,8 @@
             "rvx-lavin/app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch",
             "rvx-lavin/app.morphe.patches.youtube.video.information.videoInformationPatch",
             "rvx-lavin/app.morphe.patches.shared.drawable.drawableColorHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.navigation.browseIdHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.navigation.navigationBarHookPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
           ],
           "compatibility": {
@@ -20986,8 +22157,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21017,8 +22189,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21129,13 +22302,30 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
               }
             ]
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.player.components.tapAndHoldRunnablePatch",
+          "name": "app.morphe.patches.youtube.player.components.tapAndHoldRunnablePatch",
+          "hidden": true,
+          "description": "",
+          "enabled_by_default": false,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch"
+          ],
+          "compatibility": {
+            "kind": "universal"
           },
           "options": [],
           "rewrites_output": false
@@ -21150,6 +22340,7 @@
           "dependencies": [
             "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.resourceid.sharedResourceIdPatch",
+            "rvx-lavin/app.morphe.patches.youtube.player.components.tapAndHoldRunnablePatch",
             "rvx-lavin/app.morphe.patches.shared.textcomponent.textComponentPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch"
           ],
@@ -21191,8 +22382,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21227,8 +22419,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21263,8 +22456,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21292,8 +22486,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21329,8 +22524,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21379,8 +22575,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21440,7 +22637,7 @@
             },
             {
               "locale": "ja-JP",
-              "name": "全画面表示の画面の埋め方"
+              "name": "全画面表示での画面の埋め方"
             },
             {
               "locale": "ko-KR",
@@ -21518,8 +22715,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21623,8 +22821,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21642,7 +22841,25 @@
               "required": false
             }
           ],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "プレーヤーのアイコン スタイル"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Стиль значков плеера"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Oynatıcı simgesi stili"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Стиль значків плеєра"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -21681,8 +22898,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21758,7 +22976,7 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Переводить живой чат"
+              "name": "Переводить чат трансляции"
             },
             {
               "locale": "th-TH",
@@ -21806,8 +23024,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21867,11 +23086,11 @@
             },
             {
               "locale": "ru-RU",
-              "name": "Мини-плеер"
+              "name": "Миниплеер"
             },
             {
               "locale": "tr-TR",
-              "name": "Mini oynatıcı"
+              "name": "Miniplayer"
             },
             {
               "locale": "uk-UA",
@@ -21893,14 +23112,23 @@
         },
         {
           "bundle": "rvx-lavin",
-          "id": "app.morphe.patches.youtube.player.miniplayer.startup.resumingMiniplayerOnStartupPatch",
-          "name": "Disable resuming Miniplayer on startup",
+          "id": "app.morphe.patches.youtube.player.miniplayer.session.playbackSessionPatch",
+          "name": "Continue watching on startup",
           "hidden": false,
-          "description": "Adds an option to disable the Miniplayer 'Continue watching' from resuming on app startup",
+          "description": "Adds an option to reopen the last watched video, paused, in the miniplayer when the app starts.",
           "enabled_by_default": true,
           "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.settings.settingsPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.shared.morpheOrderPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.commandrouter.commandRouterHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.auth.authHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.video.information.videoInformationPatch",
+            "rvx-lavin/app.morphe.patches.youtube.video.playbackstart.playbackStartDescriptorPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.player.fullscreen.openVideosFullscreenHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.player.miniplayer.startup.resumingMiniplayerHookPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
           ],
           "compatibility": {
@@ -21909,8 +23137,71 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
+                  "21.13.164",
+                  "20.05.46"
+                ]
+              }
+            ]
+          },
+          "options": [],
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Продолжать просмотр при запуске"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Açılışta izlemeye devam et"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Продовжувати перегляд під час запуску"
+            }
+          ]
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.player.miniplayer.startup.resumingMiniplayerHookPatch",
+          "name": "app.morphe.patches.youtube.player.miniplayer.startup.resumingMiniplayerHookPatch",
+          "hidden": true,
+          "description": "",
+          "enabled_by_default": false,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch"
+          ],
+          "compatibility": {
+            "kind": "universal"
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.player.miniplayer.startup.resumingMiniplayerOnStartupPatch",
+          "name": "Disable resuming Miniplayer on startup",
+          "hidden": false,
+          "description": "Adds an option to disable the Miniplayer 'Continue watching' from resuming on app startup",
+          "enabled_by_default": true,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.settingsPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
+            "rvx-lavin/app.morphe.patches.youtube.player.miniplayer.startup.resumingMiniplayerHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
+          ],
+          "compatibility": {
+            "kind": "packages",
+            "packages": [
+              {
+                "package": "com.google.android.youtube",
+                "versions": [
+                  "21.49.128",
+                  "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -21934,8 +23225,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22009,8 +23301,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22107,6 +23400,7 @@
             "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
             "rvx-lavin/app.morphe.patches.shared.mapping.resourceMappingPatch",
             "rvx-lavin/app.morphe.patches.youtube.misc.chapters.chaptersHookPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.seekbar.shortsSeekbarPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.settings.youtubeSettings"
           ],
           "compatibility": {
@@ -22115,8 +23409,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22160,8 +23455,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22182,12 +23478,11 @@
             "rvx-lavin/app.morphe.patches.youtube.utils.litho.lithoFilterPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.fix.litho.lithoLayoutPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch",
-            "rvx-lavin/app.morphe.patches.youtube.utils.recyclerview.recyclerViewTreeObserverPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.toolbar.toolBarHookPatch",
             "rvx-lavin/app.morphe.patches.youtube.video.videoid.videoIdPatch",
             "rvx-lavin/app.morphe.patches.youtube.video.information.videoInformationPatch",
             "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch",
-            "rvx-lavin/app.morphe.patches.youtube.utils.bottomsheet.bottomSheetFlyoutMenuPatch"
+            "rvx-lavin/app.morphe.patches.youtube.general.downloads.videoFlyoutMenuHookPatch"
           ],
           "compatibility": {
             "kind": "universal"
@@ -22230,8 +23525,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22330,8 +23626,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22360,8 +23657,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22390,8 +23688,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22399,7 +23698,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Пропускать прямые эфиры в Shorts"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Canlı Shorts'ları atla"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Пропускати прямі ефіри в Shorts"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -22420,8 +23733,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22456,8 +23770,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22882,8 +24197,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -22998,8 +24314,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -23119,8 +24436,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -23200,8 +24518,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24399,8 +25718,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24428,13 +25748,31 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
               }
             ]
+          },
+          "options": [],
+          "rewrites_output": false
+        },
+        {
+          "bundle": "rvx-lavin",
+          "id": "app.morphe.patches.youtube.utils.sectionlist.sectionListHookPatch",
+          "name": "app.morphe.patches.youtube.utils.sectionlist.sectionListHookPatch",
+          "hidden": true,
+          "description": "",
+          "enabled_by_default": false,
+          "dependencies": [
+            "rvx-lavin/app.morphe.patches.youtube.utils.extension.sharedExtensionPatch",
+            "rvx-lavin/app.morphe.patches.youtube.utils.playservice.versionCheckPatch"
+          ],
+          "compatibility": {
+            "kind": "universal"
           },
           "options": [],
           "rewrites_output": false
@@ -24516,8 +25854,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24572,8 +25911,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24597,8 +25937,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24646,8 +25987,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24709,8 +26051,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24832,8 +26175,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24860,8 +26204,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24869,7 +26214,25 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "音声の割り込み時に一時停止"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Пауза при прерывании звука"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Ses kesintilerinde duraklat"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Пауза при перериванні звуку"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -24889,8 +26252,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24920,8 +26284,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24929,7 +26294,21 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ru-RU",
+              "name": "Задержка видео"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Video gecikmesi"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Затримка відео"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -24947,8 +26326,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24979,8 +26359,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -24988,7 +26369,25 @@
             ]
           },
           "options": [],
-          "rewrites_output": false
+          "rewrites_output": false,
+          "translations": [
+            {
+              "locale": "ja-JP",
+              "name": "動画エフェクト"
+            },
+            {
+              "locale": "ru-RU",
+              "name": "Видеоэффекты"
+            },
+            {
+              "locale": "tr-TR",
+              "name": "Video efektleri"
+            },
+            {
+              "locale": "uk-UA",
+              "name": "Відеоефекти"
+            }
+          ]
         },
         {
           "bundle": "rvx-lavin",
@@ -25026,8 +26425,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -25076,8 +26476,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -25279,8 +26680,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -25399,8 +26801,9 @@
               {
                 "package": "com.google.android.youtube",
                 "versions": [
-                  "21.39.525",
+                  "21.49.128",
                   "21.45.90",
+                  "21.39.525",
                   "21.13.164",
                   "20.05.46"
                 ]
@@ -25521,6 +26924,13 @@
           "rewrites_output": false
         }
       ]
+    },
+    {
+      "version": "1.62.0-reseam-preview.1",
+      "created_at": "2026-12-08T01:53:45.696498588Z",
+      "description": "# RVX on Reseam 1.62.0 – preview 1\n\n> **Experimental preview.** This is the RVX patch bundle rebuilt for the [Reseam](https://reseam.app) patcher.\n> It has all app features of the official Morphe release **v1.62.0**, except the differences listed below. The\n> official Morphe releases, their Manager sources and the prebuilt APKs and root modules are unchanged. If you\n> don't want to try Reseam, keep using them.\n\n## What this is\n\n- A signed Reseam patch bundle, `rvx-lavin-v1.62.0-reseam-preview.1.reseam`, for YouTube and YouTube Music.\n- The patches, options and defaults of Morphe v1.62.0, including Android Auto, stream downloads and everything new\n  in v1.61 and v1.62, except the differences below. A few Reseam-only extras are added.\n- No patched APKs or root modules: patch your own APK with a Reseam-compatible manager.\n- Preview numbers follow the Morphe release they are based on: `1.62.0-reseam-preview.N` is based on Morphe v1.62.0.\n\n## How to install\n\nYou need a manager that reads Reseam bundles, such as Reseam Manager or Universal Patch Manager. Morphe Manager can't\nload this bundle. No manager version has been checked with this bundle: the checks under Verification used the\nReseam CLI 1.4.0. Earlier test bundles of this port loaded in Reseam Manager 1.4.0 and 1.5.0 and in Universal Patch\nManager v2.2.0-dev.2.\n\n1. Add the patch source, either:\n   - this index: `https://raw.githubusercontent.com/lavinhoque33/revanced-patches/refs/heads/reseam-preview-feed/patches.json`\n     (in Universal Patch Manager, set the source to **Prereleases** or **Latest**), or\n   - the `.reseam` file attached to this release.\n2. Check that the manager shows this signer, and trust it:\n   `0155849f0a464ad02c4682d82755a6f324a55b8910ec972b55ff680f163d01f5`\n3. Patch a supported stock APK: YouTube 20.05.46, 21.13.164 or 21.39.525, or YouTube Music 8.x, 9.15.51 or\n   9.40.51. YouTube 21.45.90 and Music 9.45.51 are also listed, but without an \"experimental\" label (see below).\n\n### Already using a Morphe-patched app?\n\nAndroid only updates an app in place when the package name and the APK signing key both match. This preview's\ndefault package names are new: `com.lavin33.rvx.youtube` and `com.lavin33.rvx.youtube.music`. Morphe's were\n`anddea.youtube` and `anddea.youtube.music`. Pick one:\n- **Keep your app and data:** export the signing key from Morphe Manager (it exports PKCS#12), import it in the\n  new manager, and in the **GmsCore support** patch pick the **Legacy** package name preset (`anddea.youtube` /\n  `anddea.youtube.music`). Your RVX settings move over automatically the first time the app starts (one way, see\n  below).\n- **Try it side by side:** keep the new default package names. Both apps stay installed, and you sign in again in\n  the new one.\n- **Start fresh:** uninstall the Morphe-patched app first. Before that, export your RVX settings from its RVX\n  settings screen; the new settings screen can import that file.\n\n## Differences from the Morphe release\n\n**What the engine can't do yet**\n- **Music Light theme** is not available, and **Precompile legacy themes** (both apps, off by default) is skipped\n  with a warning: Reseam can't write the resource qualifier they need yet.\n- **YouTube Feature flags manager:** double and long flags are hooked only on YouTube 21.35 and newer. On 20.05.46\n  and 21.13.164 the manager can't change them.\n- **Custom player icons ZIP:** only the Reseam CLI takes the ZIP directly. The Manager's picker takes folders, so pick\n  a folder that holds the ZIP or the unpacked icons. **Custom translations** works the same way: the CLI takes\n  `strings.xml`, the Manager needs its folder.\n- **YouTube 21.45.90 and Music 9.45.51** are listed like any other compatible version. Morphe marks both\n  experimental, and Reseam has no such label yet. Treat them as experimental.\n\n**Root (mount) installs** leave out the patches that need manifest changes.\n- YouTube: Override YouTube Music buttons, PoToken provider, Custom branding, GmsCore support, Video delay\n  automation and Ghost mode share target.\n- YouTube Music: Jam queue sharing, Custom branding, PoToken provider, GmsCore support and Discord app visibility.\n- Morphe's root modules package some of these, but Android never registers them there either: the module mounts\n  the APK after Android has read the stock manifest. Checked on a rooted phone with the Morphe module: the PoToken\n  provider, delay receiver and Jam service could not be reached. So root users lose nothing that works on Morphe.\n- On the rooted phone this build mounted over stock YouTube 21.39.525 and YouTube Music 9.40.51, both apps started\n  and their RVX settings opened. Playback in the mounted apps was not tested.\n\n**Patch selection**\n- **Disable continue watching prompt** and **Hide Shorts dimming** are part of their parent patches, not separate\n  entries in the patch list. Their in-app switches stay.\n- **Video delay automation**, **Ghost mode share target** and **Discord app visibility** are separate patches that\n  only apply to normal installs.\n\n**Settings and player**\n- **Settings search** only resizes the idle search pill. The open search field is Reseam's own.\n- **Minimal miniplayer** keeps the Reseam glass layout. Its controls still fade with the drag.\n- **Ghost link chooser** is a plain chooser, not a translucent one.\n\n**Updates, settings and data**\n- **The update notice** reads the Reseam index and opens a compatible manager to repatch. It never offers an APK. A\n  preview build defaults to **Development**; Morphe v1.62.0 defaults to **Stable**.\n- **Settings migration is one way.** Recognized settings are copied into Reseam on the first start after an\n  upgrade, without overwriting values already set there. Nothing goes back to Morphe. Morphe's backup file can be\n  imported. Reseam's own backup is a different format and is not a Morphe backup.\n- **Crash reports and settings snapshots stay on your phone.** Reseam saves recent crash reports and redacted\n  snapshots of changed settings on the device. Nothing is uploaded automatically. Root (mount) installs don't have the\n  crash provider.\n- **Reseam-only extras:** settings accent and winter controls in both apps. YouTube also adds feed download flyout\n  and autogenerated-chapter controls, glass edge and round switches, miniplayer spacing, and the patch options\n  `rvxSettingsLabel` and `useStockIcons`. YouTube Music adds glass spacing and opt-in Apple Music animated artwork.\n\n**Platform and distribution**\n- Patched apps need Android 7 or newer.\n- Default package names are `com.lavin33.rvx.youtube` and `com.lavin33.rvx.youtube.music` instead of Morphe's\n  `anddea.youtube` and `anddea.youtube.music`. The **Legacy** preset keeps the old names. Root (mount) installs\n  keep Google's package names, as before.\n- The `.reseam` bundle is for a Reseam-compatible manager. Morphe Manager can't load it. There are no prebuilt APKs\n  or root modules.\n\n## Parity fixes since the draft\n\n- **YouTube:** Feature flags manager on the Debugging page; Morphe's spoof default (`VISIONOS_1_02`) and playback\n  fallback; Custom player icons from a ZIP; Channel search dialog switch; Additional settings (More) flyout switch;\n  thumbnail-border switch; You-tab account switcher shortcut; Ghost mode active switch; fullscreen swipe switches\n  on 20.05.46; Irish and Hebrew in the language list; default video quality stops at 2160p; Ghost history offers\n  100, 500, 2,000 or Unlimited; Morphe's Start page order and defaults.\n- **YouTube Music:** Playback source inspector; Export logs to file; lyrics and settings menu filter settings carry\n  over from Morphe; Jam participant autoplay header; Discord app visibility on install; Zen mode and Hide Song/Video\n  on 6.20; glass miniplayer defaults; Morphe's Start page order.\n- **Both apps:** Custom translations and the bundled translation selection; stock language filtering; Translations\n  link; the in-app Patches update notice, with a message when a manual check fails; YouTube 21.45.90 and Music\n  9.45.51 as listed versions; the external downloader choices and the custom seekbar thumb name are kept when\n  settings move over; icons on the rows that lacked them.\n- **Android Auto** on Music below 9.15 no longer forces Certificate spoof back on.\n\n## Known issues\n\n- **Discord login** opens inside the settings, but Discord may show an \"unsupported browser\" page. The Morphe\n  release has the same issue.\n- The description **Dislikes** row doesn't appear on YouTube 21.39 when the description shows likes, views and\n  date side by side. The Morphe release behaves the same way.\n- **Incognito** in apps that use GmsCore can't start a video. This is a GmsCore issue, also present in the Morphe\n  release.\n\n## Verification\n\n- Bundle `rvx-lavin` `1.62.0-reseam-preview.1`, engine 1.4.0, signer\n  `0155849f0a464ad02c4682d82755a6f324a55b8910ec972b55ff680f163d01f5`.\n- 5,178 automated tests pass (1 skipped, not touched by this port). Every supported YouTube and Music version\n  patches with no failures in 13 CLI runs, and both root (mount) outputs have a manifest identical to stock.\n- On an ARM64 phone (normal installs, signed in), YouTube 21.39.525 and Music 9.40.51 builds passed the parity fixes\n  above, and Android Auto connected, browsed and played a playlist. Root mounting was checked separately (see Root).\n",
+      "download_url": "https://github.com/lavinhoque33/revanced-patches/releases/download/v1.62.0-reseam-preview.1/rvx-lavin-v1.62.0-reseam-preview.1.reseam",
+      "prerelease": true
     }
   ]
 }

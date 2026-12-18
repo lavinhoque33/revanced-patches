@@ -89,6 +89,8 @@ public final class OkHttpURLConnection extends HttpURLConnection {
     private BufferedBody requestBody;
     private volatile Call call;
     private volatile Response response;
+    /** The thread that sent the request, which is the one that reads the response. */
+    private volatile Thread requester;
     private volatile boolean disconnected;
     private IOException failure;
 
@@ -122,7 +124,11 @@ public final class OkHttpURLConnection extends HttpURLConnection {
         Call sent = call;
         if (sent != null) sent.cancel();
         Response received = response;
-        if (received != null) received.close();
+        // Closing a response reads the rest of its body on the calling thread. Another thread may be inside a read
+        // of the same body, and the timeouts of a socket allow one reader at a time, so only the thread that reads
+        // the response closes it. The cancelled call has closed the socket either way, and the reader gets an
+        // IOException.
+        if (received != null && Thread.currentThread() == requester) received.close();
     }
 
     @Override
@@ -288,6 +294,7 @@ public final class OkHttpURLConnection extends HttpURLConnection {
             }
             Call sending = builder.build().newCall(request);
             call = sending;
+            requester = Thread.currentThread();
             // The call and disconnect flag are both published before reading the other.
             if (disconnected) sending.cancel();
             Response received = sending.execute();

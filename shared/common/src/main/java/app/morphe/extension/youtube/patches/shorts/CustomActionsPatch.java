@@ -53,7 +53,6 @@ import app.reseam.runtime.Export;
 import app.morphe.extension.youtube.settings.ShortsSettings;
 import app.morphe.extension.youtube.settings.PlaylistsSettings;
 import app.morphe.extension.shared.settings.SettingValues;
-import static app.morphe.extension.youtube.patches.components.ShortsCustomActionsFilter.isShortsFlyoutMenuVisible;
 import static app.morphe.extension.youtube.shared.RootView.isShortsActive;
 import static app.morphe.extension.youtube.settings.YouTubeActivityHook.USE_BOLD_ICONS;
 import static app.morphe.extension.youtube.utils.ExtendedUtils.isSpoofingToLessThan;
@@ -66,6 +65,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -101,7 +101,8 @@ public final class CustomActionsPatch {
             isToolbarEnabled();
 
     private static final int arrSize = CustomAction.values().length;
-    private static final Map<CustomAction, Object> flyoutMenuMap = new LinkedHashMap<>(arrSize);
+    private static final ShortsMenuOrigin.Sheets sheetBindings = new ShortsMenuOrigin.Sheets();
+
     private static WeakReference<Context> contextRef = new WeakReference<>(null);
     private static WeakReference<RecyclerView> recyclerViewRef = new WeakReference<>(null);
 
@@ -164,6 +165,20 @@ public final class CustomActionsPatch {
         );
     }
 
+    /** Injection point. Bind ownership before the native renderer builds this particular sheet. */
+    @Export
+    public static void bindBottomSheetMenu(Object sheet, @Nullable Map<?, ?> arguments) {
+        if (!SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU_ENABLED) {
+            return;
+        }
+
+        Object sender = arguments == null ? null : arguments.get(ShortsMenuOrigin.SENDER_VIEW);
+        boolean playerMenu = isShortsActive() && sender instanceof View view && ShortsMenuOrigin.isPlayerAnchor(view);
+        sheetBindings.bind(sheet, playerMenu);
+        Logger.printDebug(() -> "Shorts sheet: player=" + playerMenu
+                + ", sender=" + (sender instanceof View view ? view.getId() : "absent"));
+    }
+
     /**
      * Injection point. Stores only a normal menu item as the template for custom actions.
      *
@@ -173,20 +188,8 @@ public final class CustomActionsPatch {
      * it must not become the template for cloned custom-action rows.</p>
      */
     @Export
-    public static void setFlyoutMenuObject(Object bottomSheetMenuObject,
-                                           boolean isElementTransformer) {
-        if (!SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU_ENABLED) {
-            return;
-        }
-        if (!isShortsActive()) {
-            return;
-        }
-        if (isElementTransformer || bottomSheetMenuObject == null) {
-            return;
-        }
-        for (CustomAction customAction : CustomAction.values()) {
-            flyoutMenuMap.putIfAbsent(customAction, bottomSheetMenuObject);
-        }
+    public static void setFlyoutMenuObject(Object sheet, Object bottomSheetMenuObject, boolean isElementTransformer) {
+        sheetBindings.rememberTemplate(sheet, bottomSheetMenuObject, isElementTransformer);
     }
 
     /**
@@ -194,25 +197,28 @@ public final class CustomActionsPatch {
      */
     @Export
     public static void addFlyoutMenu(Object bottomSheetMenuClass, Object bottomSheetMenuList) {
-        if (!SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU_ENABLED) {
+        Object template = sheetBindings.takeTemplate(bottomSheetMenuClass);
+        if (template == null) {
             return;
         }
-        if (!isShortsActive()) {
-            return;
-        }
+
+        boolean addedRows = false;
         for (CustomAction customAction : CustomAction.values()) {
             if (customAction.isAvailable()) {
-                addFlyoutMenu(bottomSheetMenuClass, bottomSheetMenuList, customAction);
+                addFlyoutMenu(bottomSheetMenuClass, bottomSheetMenuList, customAction, template);
+                addedRows = true;
             }
+        }
+        if (addedRows) {
+            sheetBindings.markCustomRowsAdded(bottomSheetMenuClass);
         }
     }
 
-    private static void addFlyoutMenu(Object bottomSheetMenuClass, Object bottomSheetMenuList, CustomAction customAction) {
-        Object bottomSheetMenuObject = flyoutMenuMap.get(customAction);
+    private static void addFlyoutMenu(Object sheet, Object menuList, CustomAction customAction, Object template) {
         CustomActionsActions.addFlyoutMenu(
-                bottomSheetMenuClass,
-                bottomSheetMenuList,
-                bottomSheetMenuObject,
+                sheet,
+                menuList,
+                template,
                 customAction.getLabel(),
                 customAction.getDrawable(),
                 customAction.getOnClickActionWithFlyoutMenuDismiss()
@@ -223,27 +229,31 @@ public final class CustomActionsPatch {
      * The anchored popup bypasses the bottom-sheet model builder. Its rows are added after
      * attachment through the shared flyout container instead of cloning bottom-sheet items.
      */
-    public static int addPopupMenuActions(Object flyoutPanel, int index) {
-        if (!SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU_ENABLED || !isShortsActive()) {
-            return index;
+    public static int addPopupMenuActions(PopupWindow popup) {
+        if (!SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU_ENABLED) {
+            return 0;
         }
 
-        contextRef = new WeakReference<>(Utils.getActivity());
+        int index = 0;
         for (CustomAction customAction : CustomAction.values()) {
             if (!customAction.isAvailable()) {
                 continue;
             }
 
             View.OnLongClickListener longClickListener = customAction.onLongClickAction == null ? null : view -> {
-                FlyoutUtils.dismissFlyout();
+                contextRef = new WeakReference<>(view.getContext());
+                popup.dismiss();
                 customAction.onLongClickAction.run();
                 return true;
             };
             int nextIndex = FlyoutUtils.addFlyoutButton(
-                    flyoutPanel,
+                    popup,
                     customAction.getDrawable(),
                     customAction.getLabel(),
-                    view -> customAction.runClickAction(FlyoutUtils::dismissFlyout),
+                    view -> {
+                        contextRef = new WeakReference<>(view.getContext());
+                        customAction.runClickAction(popup::dismiss);
+                    },
                     longClickListener,
                     index
             );
@@ -259,7 +269,11 @@ public final class CustomActionsPatch {
      * Injection point.
      */
     @Export
-    public static boolean onBottomSheetMenuItemClick(View view) {
+    public static boolean onBottomSheetMenuItemClick(Object sheet, Object adapter, View view) {
+        if (!sheetBindings.hasCustomRows(sheet)) {
+            return false;
+        }
+
         try {
             if (view instanceof ViewGroup viewGroup) {
                 TextView textView = Utils.getChildView(viewGroup, v -> v instanceof TextView);
@@ -288,19 +302,17 @@ public final class CustomActionsPatch {
      * Injection point.
      */
     @Export
-    public static void onFlyoutMenuCreate(final RecyclerView recyclerView) {
-        if (!SHORTS_CUSTOM_ACTIONS_FLYOUT_MENU_ENABLED) {
+    public static void onFlyoutMenuCreate(Object sheet, RecyclerView recyclerView) {
+        if (!sheetBindings.hasCustomRows(sheet)) {
             return;
         }
-        recyclerView.getViewTreeObserver().addOnDrawListener(() -> {
+
+        recyclerView.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
             try {
-                if (!isShortsActive()) {
+                if (!sheetBindings.hasCustomRows(sheet)) {
                     return;
                 }
                 contextRef = new WeakReference<>(recyclerView.getContext());
-                if (!isShortsFlyoutMenuVisible) {
-                    return;
-                }
                 recyclerViewRef = new WeakReference<>(recyclerView);
                 int childCount = recyclerView.getChildCount();
                 int enabledCustomActionsCount = getEnabledCustomActionsCount();
@@ -316,7 +328,6 @@ public final class CustomActionsPatch {
                                 if (customAction.getLabel().equals(menuTitle)) {
                                     View.OnClickListener onClick = customAction.getOnClickListener();
                                     View.OnLongClickListener onLongClick = customAction.getOnLongClickListener();
-                                    recyclerViewRef = new WeakReference<>(recyclerView);
                                     parentViewGroup.setOnClickListener(onClick);
                                     if (onLongClick != null) {
                                         parentViewGroup.setOnLongClickListener(onLongClick);
@@ -326,7 +337,6 @@ public final class CustomActionsPatch {
                         }
                     }
                 }
-                isShortsFlyoutMenuVisible = false;
             } catch (Exception ex) {
                 Logger.printException(() -> "onFlyoutMenuCreate failure", ex);
             }

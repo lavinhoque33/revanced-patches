@@ -1,5 +1,6 @@
 /*
  * Modified by lavinhoque33, 2026-12-03.
+ * Modified by lavin33, 2026-12-04.
  * Copyright (C) 2026 anddea
  *
  * This file is part of the revanced-patches project:
@@ -93,8 +94,6 @@ public final class ShortsCustomActionsFilter extends LazyBufferFilter {
     private final StringFilterGroup playerFlyoutMenu;
 
     private final StringFilterGroup likeDislikeButton;
-
-    public static volatile boolean isShortsFlyoutMenuVisible;
 
     public ShortsCustomActionsFilter() {
         likeDislikeButton = new StringFilterGroup(
@@ -214,7 +213,6 @@ public final class ShortsCustomActionsFilter extends LazyBufferFilter {
             return false;
         }
         if (matchedGroup == playerFlyoutMenu) {
-            isShortsFlyoutMenuVisible = true;
             findVideoId(buffer.get());
         } else if (matchedGroup == likeDislikeButton && videoIdFilterGroup.check(buffer.get()).isFiltered()) {
             findVideoId(buffer.get());

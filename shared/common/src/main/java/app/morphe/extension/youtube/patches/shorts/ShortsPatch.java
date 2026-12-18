@@ -1,3 +1,9 @@
+/*
+ * Copyright (C) 2026 lavin33
+ * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
+ */
+
 package app.morphe.extension.youtube.patches.shorts;
 
 import app.morphe.extension.youtube.settings.ShortsSettings;
@@ -7,6 +13,7 @@ import app.morphe.extension.youtube.settings.ShortsExperimentalFlagsSettings;
 import app.morphe.extension.shared.settings.SettingValues;
 import static app.morphe.extension.shared.utils.Utils.hideViewUnderCondition;
 
+import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
@@ -221,11 +228,43 @@ public class ShortsPatch {
         return !ShortsExperimentalFlagsSettings.restoreShortsOldPlayerLayout.getValue();
     }
 
+    private record EffectsReload(String videoId, long expiresAt) {}
+
+    private static EffectsReload pendingEffectsReload;
+
+    private static ShortsPlayerType getShortsPlayerType() {
+        return SettingValues.enumValue(ShortsSettings.shortsPlayerType, ShortsPlayerType.class);
+    }
+
+    /** Keep an effect reload in the reel that was already playing, even if Back changes the selected tab. */
+    public static synchronized void keepEffectsReloadInShorts(String videoId) {
+        if (getShortsPlayerType() != ShortsPlayerType.SHORTS_PLAYER) {
+            // The VIEW intent is delivered asynchronously; don't exempt later links if it fails to arrive.
+            pendingEffectsReload = new EffectsReload(videoId, SystemClock.elapsedRealtime() + 5_000);
+        }
+    }
+
+    private static synchronized boolean consumeEffectsReload(String videoId) {
+        EffectsReload reload = pendingEffectsReload;
+        if (reload == null) {
+            return false;
+        }
+        if (SystemClock.elapsedRealtime() >= reload.expiresAt()) {
+            pendingEffectsReload = null;
+            return false;
+        }
+        if (reload.videoId().equals(videoId)) {
+            pendingEffectsReload = null;
+            return true;
+        }
+        return false;
+    }
+
     @Export
     public static boolean openShortInRegularPlayer(String videoId) {
         try {
-            ShortsPlayerType shortsPlayerType = SettingValues.enumValue(ShortsSettings.shortsPlayerType, ShortsPlayerType.class);
-            if (shortsPlayerType == ShortsPlayerType.SHORTS_PLAYER) {
+            ShortsPlayerType shortsPlayerType = getShortsPlayerType();
+            if (shortsPlayerType == ShortsPlayerType.SHORTS_PLAYER || consumeEffectsReload(videoId)) {
                 return false; // Default unpatched behavior.
             }
 

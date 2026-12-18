@@ -12,6 +12,7 @@
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -216,6 +217,18 @@ internal val videoFlyoutMenuHookPatch = patch {
                 }
             }.all.last().captureArgumentAs("popupWindow", 0).before {
                 FlyoutUtils.setPopupWindowFlyout(capture("popupWindow"))
+            }
+
+            // The anchor of the show binds a Shorts player popup to its own menu instance.
+            it.points {
+                invokeVirtual {
+                    owner("Landroid/widget/PopupWindow;")
+                    name("showAtLocation")
+                    params("Landroid/view/View;", "I", "I", "I")
+                    returns("V")
+                }
+            }.all.firstOrNull()?.captureArgumentAs("popupWindow", 0)?.captureArgumentAs("anchor", 1)?.before {
+                FlyoutUtils.setPopupWindowAnchor(capture("popupWindow"), capture("anchor"))
             }
         }
     }

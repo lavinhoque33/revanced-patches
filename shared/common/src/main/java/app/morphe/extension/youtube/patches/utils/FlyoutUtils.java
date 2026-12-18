@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavin33, 2026-12-04.
 
 /*
  * Copyright (C) 2026 anddea
@@ -40,6 +41,7 @@ import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.WeakHashMap;
 import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.ui.Dim;
@@ -56,6 +58,7 @@ import app.morphe.extension.youtube.videoplayer.PictureinPictureButton;
 import app.morphe.extension.youtube.patches.components.PlayerFlyoutMenuFilter;
 import app.morphe.extension.youtube.patches.general.DownloadActionsPatch;
 import app.morphe.extension.youtube.patches.shorts.CustomActionsPatch;
+import app.morphe.extension.youtube.patches.shorts.ShortsMenuOrigin;
 import app.morphe.extension.youtube.shared.VideoInformation;
 import app.morphe.extension.youtube.utils.ThemeUtils;
 import app.reseam.runtime.Export;
@@ -111,6 +114,7 @@ public final class FlyoutUtils {
     private static boolean flyoutElementsAdded;
     private static Dialog flyoutDialog;
     private static PopupWindow flyoutPopupWindow;
+    private static final ShortsPopupShows shortsPopupShows = new ShortsPopupShows();
     private static boolean videoMarkedAsShorts;
 
     private FlyoutUtils() {
@@ -212,9 +216,40 @@ public final class FlyoutUtils {
         }
     }
 
-    /**
-     * Injection point.
-     */
+    /** A popup can be rebound before a callback posted for its previous show runs. */
+    static final class ShortsPopupShows {
+        private final WeakHashMap<PopupWindow, Object> pending = new WeakHashMap<>();
+
+        void begin(PopupWindow popup, boolean playerMenu) {
+            if (playerMenu) {
+                pending.put(popup, new Object());
+            } else {
+                pending.remove(popup);
+            }
+        }
+
+        @Nullable
+        Object get(PopupWindow popup) {
+            return pending.get(popup);
+        }
+
+        boolean take(PopupWindow popup, Object show) {
+            return pending.remove(popup, show);
+        }
+    }
+
+    /** Injection point. Capture the anchor of the impending show, even if the window object is reused. */
+    @Export
+    public static void setPopupWindowAnchor(PopupWindow popupWindow, View anchor) {
+        if (!popupWindow.isShowing()) {
+            boolean playerMenu = isShortsActive() && ShortsMenuOrigin.isPlayerAnchor(anchor);
+            shortsPopupShows.begin(popupWindow, playerMenu);
+            Logger.printDebug(() -> "Shorts popup: player=" + playerMenu
+                    + ", anchor=" + (anchor == null ? "absent" : anchor.getId()));
+        }
+    }
+
+    /** Injection point. */
     @Export
     public static void setPopupWindowFlyout(@Nullable PopupWindow popupWindow) {
         try {
@@ -224,11 +259,12 @@ public final class FlyoutUtils {
             FeedVideoActionsPatch.onFlyoutCreated();
             MarkAsWatchedFlyoutButton.onFlyoutCreated(popupWindow);
             flyoutPopupWindow = popupWindow;
-            // The app can set the content view after this call, in the same method that shows the popup.
+            // Depending on the renderer, the native show falls before or after dismissal listener setup.
             Utils.runOnMainThreadDelayed(() -> {
-                View contentView = popupWindow.getContentView();
-                if (contentView != null) {
-                    addFlyoutElementsWhenShown(popupWindow, contentView);
+                Object shortsShow = popupWindow.isShowing() ? shortsPopupShows.get(popupWindow) : null;
+                View content = popupWindow.getContentView();
+                if (content != null) {
+                    addFlyoutElementsWhenShown(popupWindow, content, shortsShow);
                 }
             }, 0);
         } catch (Exception ex) {
@@ -248,19 +284,7 @@ public final class FlyoutUtils {
         }
     }
 
-    private static void addFlyoutElements(Object flyoutPanel) {
-        int nextButtonIndex = 0;
-
-        // The items of the menu that is closing are gone, and their typeface is copied
-        // onto whatever this call adds instead.
-        customItemTextRefs.clear();
-
-        // Bottom sheets already receive these actions from their model-builder hook.
-        // Only anchored popups bypass that hook and need view-level insertion.
-        if (flyoutPanel instanceof PopupWindow && isShortsActive()) {
-            nextButtonIndex = CustomActionsPatch.addPopupMenuActions(flyoutPanel, nextButtonIndex);
-        }
-
+    private static int addFlyoutElements(Object flyoutPanel, int nextButtonIndex) {
         final String flyoutVideoId = DownloadActionsPatch.getFlyoutVideoId();
 
         // The player menu queues the video that is playing. With the local queue on, the history shelf of the
@@ -350,13 +374,10 @@ public final class FlyoutUtils {
                     flyoutPanel, nextButtonIndex, ghostVideoId, playerMenu);
         }
 
-        if (nextButtonIndex > 0) {
-            addDivider(flyoutPanel, nextButtonIndex);
-        }
-
         // Reset 'topFlyoutMenuVisible' field, once the buttons have been injected into the player's
         // overlay settings, to prevent them from also being added into nested menus.
         PlayerFlyoutMenuFilter.resetTopFlyoutMenuVisible();
+        return nextButtonIndex;
     }
 
     /**
@@ -596,7 +617,6 @@ public final class FlyoutUtils {
         }
     }
 
-    @SuppressWarnings("UnusedReturnValue")
     private static int addDivider(Object flyoutPanel, int index) {
         return addFlyoutMenuItem(flyoutPanel, null, null, null, null, index, true);
     }
@@ -661,24 +681,69 @@ public final class FlyoutUtils {
      * @param flyoutView View that is attached to the window while the menu is open.
      */
     private static void addFlyoutElementsWhenShown(Object flyoutPanel, View flyoutView) {
-        Runnable addElements = () -> {
-            if (!flyoutElementsAdded) {
-                flyoutElementsAdded = true;
-                addFlyoutElements(flyoutPanel);
-                onFlyoutListBound(flyoutPanel);
-            }
-        };
+        addFlyoutElementsWhenShown(flyoutPanel, flyoutView, null);
+    }
 
-        flyoutView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+    private static void addFlyoutElementsWhenShown(Object flyoutPanel, View flyoutView, @Nullable Object shortsShow) {
+        View.OnAttachStateChangeListener listener = new View.OnAttachStateChangeListener() {
+            private boolean handled;
+            private List<View> shortsRows;
+            private View shortsDivider;
+
             @Override
             public void onViewAttachedToWindow(@NonNull View view) {
                 // After the current layout pass, that binds the items of the menu.
-                view.post(addElements);
+                view.post(() -> {
+                    if (handled || !view.isAttachedToWindow()) {
+                        return;
+                    }
+                    handled = true;
+
+                    boolean addSharedActions = !flyoutElementsAdded;
+                    if (addSharedActions) {
+                        flyoutElementsAdded = true;
+                        customItemTextRefs.clear();
+                    }
+
+                    int shortsCount = 0;
+                    if (shortsShow != null && flyoutPanel instanceof PopupWindow popup
+                            && popup.isShowing() && popup.getContentView() == view
+                            && shortsPopupShows.take(popup, shortsShow)) {
+                        shortsCount = CustomActionsPatch.addPopupMenuActions(popup);
+                        if (shortsCount > 0) {
+                            shortsRows = rememberShortsPopupRows(view, shortsCount);
+                        }
+                    }
+                    int count = addSharedActions ? addFlyoutElements(flyoutPanel, shortsCount) : shortsCount;
+                    if (count > 0 && addDivider(flyoutPanel, count) >= 0 && shortsCount > 0) {
+                        shortsDivider = getPopupMenuContainer(view).getChildAt(count);
+                    }
+                    if (addSharedActions || shortsCount > 0) {
+                        onFlyoutListBound(flyoutPanel);
+                    }
+                });
             }
 
             @Override
             public void onViewDetachedFromWindow(@NonNull View view) {
+                handled = true;
                 view.removeOnAttachStateChangeListener(this);
+
+                if (shortsShow != null && flyoutPanel instanceof PopupWindow popup) {
+                    shortsPopupShows.take(popup, shortsShow);
+                }
+                if (shortsRows != null) {
+                    for (View row : shortsRows) {
+                        if (row.getParent() instanceof ViewGroup parent) {
+                            parent.removeView(row);
+                        }
+                    }
+                    if (shortsDivider != null && shortsDivider.getParent() instanceof ViewGroup parent
+                            && parent.indexOfChild(shortsDivider) == 0) {
+                        parent.removeView(shortsDivider);
+                    }
+                }
+
                 // A dialog is still showing while its window is removed.
                 Utils.runOnMainThreadDelayed(() -> {
                     if ((flyoutDialog == null || !flyoutDialog.isShowing())
@@ -687,12 +752,23 @@ public final class FlyoutUtils {
                     }
                 }, 0);
             }
-        });
+        };
+        flyoutView.addOnAttachStateChangeListener(listener);
 
         // The app can show the menu before this call.
         if (flyoutView.isAttachedToWindow()) {
-            flyoutView.post(addElements);
+            listener.onViewAttachedToWindow(flyoutView);
         }
+    }
+
+    private static List<View> rememberShortsPopupRows(View content, int count) {
+        LinearLayout container = getPopupMenuContainer(content);
+        List<View> rows = new ArrayList<>(count);
+
+        for (int index = 0; index < count; index++) {
+            rows.add(container.getChildAt(index));
+        }
+        return rows;
     }
 
     /** Resets the menu state after the last flyout detaches, without replacing app listeners. */

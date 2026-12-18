@@ -470,6 +470,12 @@ object PreferenceIcons {
     "revanced_external_downloader_flyout_menu" to "morphe_music_jam_download",
     "revanced_external_downloader_package_name_dialog" to "morphe_music_jam_companion_package",
     "rvx_runtime_status" to "morphe_music_lyrics_hide_info",
+    "morphe_settings_ai_search_type" to (
+        "M670 400 a270 270 0 1 1 -540 0 a270 270 0 1 1 540 0 Z M610 400 a210 210 0 1 0 -420 0 a210 210 0 1 0 420 0 Z " +
+        "M589 547 L821 779 L779 821 L547 589 Z " +
+        "M400 260 L436 364 L540 400 L436 436 L400 540 L364 436 L260 400 L364 364 Z"
+    ),
+    "morphe_settings_assistant_manage_model" to "morphe_settings_ai_search_type",
     "revanced_remember_playback_speed_last_selected_toast" to "morphe_notification_dot_color",
     "revanced_remember_video_quality_last_selected_toast" to "morphe_notification_dot_color",
     "revanced_spoof_client_type" to "morphe_spoof_video_streams_client_type",

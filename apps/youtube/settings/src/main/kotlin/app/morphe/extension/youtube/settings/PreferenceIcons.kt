@@ -4471,6 +4471,12 @@ object PreferenceIcons {
     "revanced_return_youtube_username_youtube_data_api_v3_developer_key" to "morphe_proxy_auth_password",
     "revanced_ryd_attribution" to "about_key",
     "rvx_runtime_status" to "about_key",
+    "morphe_settings_ai_search_type" to (
+        "M670 400 a270 270 0 1 1 -540 0 a270 270 0 1 1 540 0 Z M610 400 a210 210 0 1 0 -420 0 a210 210 0 1 0 420 0 Z " +
+        "M589 547 L821 779 L779 821 L547 589 Z " +
+        "M400 260 L436 364 L540 400 L436 436 L400 540 L364 436 L260 400 L364 364 Z"
+    ),
+    "morphe_settings_assistant_manage_model" to "morphe_settings_ai_search_type",
     "revanced_sb_about_api" to "about_key",
     "revanced_search_in_channel_dialog" to "revanced_set_transcript_cookies",
     "revanced_search_in_channel_use_webview" to "revanced_set_transcript_cookies",

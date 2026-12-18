@@ -8,7 +8,6 @@
 
 package app.morphe.extension.shared.settings
 
-import android.app.Activity
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -32,6 +31,7 @@ import app.reseam.runtime.SchemaSetting
 import app.reseam.runtime.SettingRows
 import app.reseam.runtime.settingsMessage
 import app.reseam.runtime.ui.Icons
+import app.reseam.runtime.ui.activity
 import app.reseam.runtime.ui.ItemGroup
 import app.reseam.runtime.ui.ListItem
 import app.reseam.runtime.ui.Tokens
@@ -191,7 +191,7 @@ object SettingsSearchUi {
         state.history = null
         if (!state.active || !blank) return
         // The assistant's guide stays under an empty search bar even when the history is not saved.
-        val guide = (ui.context as? Activity)?.let { SettingsAssistants.installed()?.guide(it) }
+        val guide = SettingsAssistants.installed()?.guide(activity(ui.context))
         val showsHistory = BaseAppSettings.settingsSearchHistory.value
         if (!showsHistory && guide == null) return
         val entries = if (showsHistory) historyEntries() else emptyList()

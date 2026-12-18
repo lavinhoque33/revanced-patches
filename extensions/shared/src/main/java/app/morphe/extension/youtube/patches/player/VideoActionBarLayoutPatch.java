@@ -29,7 +29,6 @@ import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.VideoActi
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.VideoActionBarLikeDislike;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.VideoActionBarOverflow;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.VideoActionBarSize;
-import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.VideoActionBarTheme;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.VideoActionBarViewModel;
 import app.morphe.extension.shared.utils.ByteTrieSearch;
 import app.morphe.extension.shared.utils.Logger;
@@ -59,8 +58,6 @@ public final class VideoActionBarLayoutPatch {
     private static final String VIDEO_ACTION_BAR_TEMPLATE = "compactify_video_action_bar.e";
     private static final String CLASSIC_TEMPLATE_WITH_FIRST_BUTTON_INSET =
             "compactify_video_action_bar.eml-js-fe|5f9760354894e368";
-    private static final float CLASSIC_ROW_GUTTER_DP = 12;
-    private static final float CLASSIC_FIRST_BUTTON_INSET_DP = 10;
     private static final int LAYOUT_STYLE_CLASSIC = 4;
     private static final int LAYOUT_STYLE_MINIMAL = 6;
     private static final String SHARE_BUTTON_ID = "id.video.share.button";
@@ -634,27 +631,20 @@ public final class VideoActionBarLayoutPatch {
     }
 
     static Element splitButtonsElement(Element element, ComponentType component, LockupModel lockup,
-                                       VideoActionBarViewModel actionBar) throws InvalidProtocolBufferException {
+                                       VideoActionBarViewModel actionBar) {
         String uri = component.getTemplateConfig().getUriTemplateConfig().getUri();
-        if (actionBar.getLayoutStyle() == LAYOUT_STYLE_CLASSIC
-                && CLASSIC_TEMPLATE_WITH_FIRST_BUTTON_INSET.equals(uri)) {
-            // This template ignores the cleared margin adjustment flag. It keeps 12 dp of outer padding
-            // and adds another 10 dp to the first action. Retain the item spacing and reduce the outer padding.
-            VideoActionBarTheme theme = VideoActionBarTheme.parseFrom(lockup.getTheme());
-            var layout = theme.getLayout();
-            var padding = layout.getActionBarPadding();
-            if (padding.getStartDp() == 0) {
-                var updated = theme.toBuilder().setLayout(layout.toBuilder().setActionBarPadding(
-                        padding.toBuilder().setStartDp(CLASSIC_ROW_GUTTER_DP - CLASSIC_FIRST_BUTTON_INSET_DP)));
-                lockup = lockup.toBuilder().setTheme(updated.build().toByteString()).build();
-            }
-        }
-
-        return withActionBar(element, component, lockup, buttonsRow(actionBar));
+        return withActionBar(element, component, lockup, buttonsRow(actionBar, uri));
     }
 
-    static VideoActionBarViewModel buttonsRow(VideoActionBarViewModel actionBar) {
+    static VideoActionBarViewModel buttonsRow(VideoActionBarViewModel actionBar, String uri) {
         VideoActionBarViewModel.Builder buttons = actionBar.toBuilder().clearActions();
+        if (actionBar.getLayoutStyle() == LAYOUT_STYLE_CLASSIC && actionBar.getActionsCount() > 1
+                && CLASSIC_TEMPLATE_WITH_FIRST_BUTTON_INSET.equals(uri)) {
+            // The renderer adds the extra start margin to index zero, but an empty slot draws no
+            // component or margins. Let it consume that index without changing spacing between actions.
+            buttons.addActions(VideoActionBarItem.getDefaultInstance());
+        }
+
         for (int index = 1; index < actionBar.getActionsCount(); index++) {
             VideoActionBarItem action = actionBar.getActions(index);
             VideoActionBarItemContent content = action.getContent();

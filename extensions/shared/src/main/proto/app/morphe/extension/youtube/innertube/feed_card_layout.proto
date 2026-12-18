@@ -334,19 +334,6 @@ message VideoActionBarLayoutConfig {
     bool enableMarginStartAdjustment = 7; // Starts the row with the channel further from the start of the screen.
 }
 
-// The action bar reads this subset of LockupModel.theme.
-message VideoActionBarTheme {
-    VideoActionBarThemeLayout layout = 4;
-}
-
-message VideoActionBarThemeLayout {
-    VideoActionBarPadding actionBarPadding = 5;
-}
-
-message VideoActionBarPadding {
-    float startDp = 1;
-}
-
 message VideoActionBarSize {
     float minButtonsWidth = 1;
     float maxButtonsWidth = 2;

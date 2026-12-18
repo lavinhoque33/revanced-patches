@@ -8,6 +8,7 @@
  * Modified by lavinhoque33, 2026-10-21.
  * Modified by lavinhoque33, 2026-12-03.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.player.miniplayer.general
@@ -67,6 +68,7 @@ import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.resourceRef
+import app.reseam.patch.settings.onSummary
 import app.reseam.patch.types.FieldRef
 import app.reseam.patch.types.Instruction
 
@@ -317,6 +319,11 @@ val miniplayerPatch = patch(MINIPLAYER.title) {
         // Snap to sides and stop auto-move on scroll. Must run before the minimal miniplayer region,
         // which adds a method to the same controller class.
         settingArray += installFloatingMiniplayerMotion()
+
+        if (is_21_29_or_greater) {
+            // The picker offers fewer types from here on; the row says so (Automotive is gone).
+            onSummary(PlayerMiniplayerSettings.miniplayerType) { returnValue(MiniplayerPatch.typeSummary()) }
+        }
 
         settingArray += if (is_21_29_or_greater) {
             "SETTINGS: MINIPLAYER_TYPE_21_29"

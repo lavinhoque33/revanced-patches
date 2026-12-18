@@ -4,6 +4,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  */
@@ -13,6 +14,7 @@ package app.morphe.extension.youtube.patches.ghostplay;
 import app.reseam.runtime.Export;
 
 import static app.morphe.extension.youtube.patches.ghostplay.GhostStrings.str;
+import static app.morphe.extension.youtube.settings.YouTubeActivityHook.USE_BOLD_ACTION_ICONS;
 
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
@@ -178,7 +180,8 @@ public final class GhostPlayToolbarButton {
         view.setFocusable(true);
     }
 
-    private static void setIcon(ImageView target, String name) {
+    private static void setIcon(ImageView target, String baseName) {
+        String name = USE_BOLD_ACTION_ICONS ? baseName + "_bold" : baseName;
         if (!name.equals(target.getTag())) {
             Drawable icon = ResourceUtils.getDrawable(name);
             if (icon != null) target.setImageDrawable(icon);

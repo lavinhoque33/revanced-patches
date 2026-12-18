@@ -1,3 +1,5 @@
+// Modified by lavin33, 2026-12-04
+
 package app.morphe.extension.youtube.settings;
 
 import static app.morphe.extension.youtube.utils.ExtendedUtils.IS_20_31_OR_GREATER;
@@ -21,6 +23,9 @@ public final class YouTubeActivityHook {
             && !BaseAppSettings.settingsDisableBoldIcons.getValue()
             && !GeneralSettings.restoreOldSettingsMenus.getValue()
             && !isSpoofingToLessThan("20.31.00");
+
+    // Newer versions no longer use the old bold-icons flag for their action icons.
+    public static final boolean USE_BOLD_ACTION_ICONS = IS_21_12_OR_GREATER || USE_BOLD_ICONS;
 
     static {
         Utils.setAppIsUsingBoldIcons(USE_BOLD_ICONS);
@@ -60,6 +65,6 @@ public final class YouTubeActivityHook {
      * @return whether the extension flyout buttons should use the bold resources.
      */
     public static boolean useBoldFlyoutIcons() {
-        return IS_21_12_OR_GREATER || USE_BOLD_ICONS;
+        return USE_BOLD_ACTION_ICONS;
     }
 }

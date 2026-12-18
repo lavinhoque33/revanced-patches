@@ -6,6 +6,7 @@
  *
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -40,6 +41,7 @@ package app.morphe.extension.youtube.settings.icons;
 
 import android.graphics.drawable.Drawable;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 
@@ -91,7 +93,30 @@ public final class SettingsIcons {
         drawable = drawable.mutate();
         drawable.setTint(ui.getColors().onSurfaceVariant);
         image.setImageDrawable(drawable);
+        fitToSlot(image, drawable);
         image.setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * The regular and bold artwork has padding around its glyph in a box twice the size of the row's icon slot.
+     * Lay it out at the size of the box and shift it back, so the glyph is centred on the slot and the label
+     * stays where it is, like it does for the artwork that has the size of the slot.
+     */
+    private static void fitToSlot(ImageView image, Drawable drawable) {
+        if (!(image.getLayoutParams() instanceof ViewGroup.MarginLayoutParams params)) return;
+
+        int box = drawable.getIntrinsicWidth();
+        if (box != drawable.getIntrinsicHeight() || !SettingsIconFit.needsFit(box, params.width)) return;
+
+        SettingsIconFit.Geometry fit = SettingsIconFit.fit(
+                box, params.width, params.getMarginStart(), params.getMarginEnd(), params.topMargin,
+                params.bottomMargin);
+        params.width = fit.size();
+        params.height = fit.size();
+        params.setMargins(params.leftMargin, fit.marginTop(), params.rightMargin, fit.marginBottom());
+        params.setMarginStart(fit.marginStart());
+        params.setMarginEnd(fit.marginEnd());
+        image.setLayoutParams(params);
     }
 
     /** Music selects the style at patch time; compiled glyphs use the same slot as YouTube. */

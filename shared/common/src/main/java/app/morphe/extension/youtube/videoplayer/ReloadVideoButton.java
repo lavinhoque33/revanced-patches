@@ -1,3 +1,5 @@
+// Modified by lavin33, 2026-12-04
+
 package app.morphe.extension.youtube.videoplayer;
 
 import app.reseam.runtime.Export;
@@ -31,7 +33,7 @@ public class ReloadVideoButton {
                     v -> ReloadVideoPatch.reloadVideo(),
                     null
             );
-            instance.setIcon("morphe_reload_video");
+            instance.setTopActionIcon("morphe_reload_video");
         } catch (Exception ex) {
             Logger.printException(() -> "initialize failure", ex);
         }

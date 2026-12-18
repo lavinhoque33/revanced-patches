@@ -12,6 +12,7 @@ internal enum class PatchList(
     APP_REFRESH_RATE(MusicPatchStrings.appRefreshRate, MusicPatchStrings.appRefreshRateDescription),
     BITRATE_DEFAULT_VALUE(MusicPatchStrings.bitrateDefaultValue, MusicPatchStrings.bitrateDefaultValueDescription),
     BYPASS_IMAGE_REGION_RESTRICTIONS(MusicPatchStrings.bypassImageRegionRestrictions, MusicPatchStrings.bypassImageRegionRestrictionsDescription),
+    CASTING(MusicPatchStrings.casting, MusicPatchStrings.castingDescription),
     CERTIFICATE_SPOOF(MusicPatchStrings.certificateSpoof, MusicPatchStrings.certificateSpoofDescription),
     CHANGE_SHARE_SHEET(MusicPatchStrings.changeShareSheet, MusicPatchStrings.changeShareSheetDescription),
     CHANGE_START_PAGE(MusicPatchStrings.changeStartPage, MusicPatchStrings.changeStartPageDescription),

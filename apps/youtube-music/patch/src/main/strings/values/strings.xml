@@ -234,4 +234,6 @@
     <string name="ab_repeat_description">Adds optional Now Playing controls to repeat a section of a track.</string>
     <string name="scrobbling">Scrobbling</string>
     <string name="scrobbling_description">Adds options to add played tracks to Last.fm and ListenBrainz.</string>
+    <string name="casting">Casting</string>
+    <string name="casting_description">Adds an option to stream the music without ads to Wi-Fi speakers: Google Cast, Sonos and UPnP.</string>
 </resources>

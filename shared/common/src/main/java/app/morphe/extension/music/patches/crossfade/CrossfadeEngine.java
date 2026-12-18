@@ -6,6 +6,7 @@
  * Modified by lavinhoque33, 2026-12-03.
  * Written by lavinhoque33, 2026-11-12.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.music.patches.crossfade;
 
@@ -316,6 +317,15 @@ public final class CrossfadeEngine {
         settle();
     }
 
+    /** Keeps the selected player at unity and removes its outgoing tracks before PCM is shared. */
+    public void finishOverlap() {
+        own();
+        if (!transitioning() && !hasRetiredPlayers()) return;
+
+        reserved = false;
+        ordinaryTransition();
+    }
+
     public void modeSwitch() {
         own();
         generation++;
@@ -400,6 +410,8 @@ public final class CrossfadeEngine {
         }
         previous = null;
         current.gain = 1;
+        current.envelopeStarted = false;
+        current.fadeEndFrame = -1;
         output.anchor(current.identity, 1);
         role(current, Role.CURRENT);
         settle();

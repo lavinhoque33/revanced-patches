@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.patches.music.misc.androidauto
 
@@ -32,7 +33,11 @@ private const val RESPONSE = "${PREFIX}\$PhoneSearchResponse;"
 private const val REQUEST = "${PREFIX}\$SearchRequest;"
 private const val MESSAGE = "Lcom/google/protobuf/MessageLite;"
 
-/** Send catalog and uploaded searches along the phone's network route; preserve the native local Library path. */
+/**
+ * Send catalog and uploaded searches along the phone's network route; preserve the native local Library path.
+ * The result hook sees the delivered list, so a search without matches or a failed one can fall back to the songs
+ * downloaded to the device.
+ */
 internal fun PatchRuntime.prepareSearch(): () -> Unit {
     val describe = method("Phone search request fields") {
         returns(STRING)
@@ -148,6 +153,6 @@ internal fun PatchRuntime.prepareSearch(): () -> Unit {
         }
         handle.before { Search.onSearchRequest(param(0)) }
         network.before { whenTrue(Search.handleSearch(param(0))) { returnVoid() } }
-        delivery.before { whenFalse(Search.onSearchResult(thisObject)) { returnVoid() } }
+        delivery.before { whenFalse(Search.onSearchResult(thisObject, param(0))) { returnVoid() } }
     }
 }

@@ -1767,12 +1767,21 @@ public final class AndroidAutoPatch {
         void add(String mediaId, String title, String subtitle, String artworkUrl, boolean playable,
                 String groupTitle) {
             if (mediaId.length() > MAX_MEDIA_ID_LENGTH) return;
+            MediaDescriptionCompat description = new MediaDescriptionCompat(
+                    mediaId, title, subtitle, null, null,
+                    artworkUrl.isEmpty() ? null : Uri.parse(artworkUrl), extras(playable, groupTitle), null);
+            add(description, playable);
+        }
+
+        /** The hints a row carries, for a caller that builds its own description (to attach stored artwork). */
+        Bundle extras(boolean playable, String groupTitle) {
             Bundle extras = new Bundle();
             extras.putInt(CONTENT_STYLE_SINGLE_ITEM_HINT, playable ? playableStyle : CONTENT_STYLE_LIST);
             if (!groupTitle.isEmpty()) extras.putString(CONTENT_STYLE_GROUP_TITLE_HINT, groupTitle);
-            MediaDescriptionCompat description = new MediaDescriptionCompat(
-                    mediaId, title, subtitle, null, null,
-                    artworkUrl.isEmpty() ? null : Uri.parse(artworkUrl), extras, null);
+            return extras;
+        }
+
+        void add(MediaDescriptionCompat description, boolean playable) {
             add(new MediaBrowserCompat.MediaItem(description,
                     playable ? MediaBrowserCompat.MediaItem.FLAG_PLAYABLE
                             : MediaBrowserCompat.MediaItem.FLAG_BROWSABLE));

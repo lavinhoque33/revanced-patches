@@ -15,6 +15,11 @@
   newer a swipe down minimizes the player instead of closing it. The Cast buttons are shown by default when the
   patch applies. With GmsCore, Cast starts only where GmsCore provides it, and Play services Cast devices are
   no longer listed twice when GmsCore uses another package.
+* **YouTube – Settings and player icons:** YouTube 21.49.128 is the recommended version. On YouTube 21.29 and
+  newer, the Miniplayer type row explains that the Automotive miniplayer isn't available. Settings icons line up
+  in every icon style, and the Reload, Save to Watch later, Video delay and Ghost mode player buttons share one icon
+  weight.
+* **YouTube Music – Navigation bar:** "About replace button" is now a plain note.
 * **YouTube and YouTube Music – Backup:** Settings exports keep your settings search history. In YouTube Music,
   exports leave out the Last.fm and ListenBrainz logins unless you tick the box in the warning shown before the
   export.

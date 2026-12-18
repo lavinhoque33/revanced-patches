@@ -10,6 +10,7 @@ import app.morphe.extension.youtube.settings.AdsSettings
 import app.morphe.extension.youtube.settings.AisListSettings
 import app.morphe.extension.youtube.settings.AlternativeThumbnailsSettings
 import app.morphe.extension.youtube.settings.CaptionsSettings
+import app.morphe.extension.youtube.settings.CastingSettings
 import app.morphe.extension.youtube.settings.CoreSettings
 import app.morphe.extension.youtube.settings.ExploreMenuComponentsSettings
 import app.morphe.extension.youtube.settings.FeedChannelPageSettings
@@ -98,6 +99,8 @@ internal fun enableRowsLikeRvx() {
     enabledWhile(LiveChatTranslationSettings.spoofVideoStreamsClientType, YouTubeSharedSettings.spoofVideoStreams)
     enabledWhile(PlaylistsSettings.swapSaveAndQueueActions, PlaylistsSettings.saveToWatchLaterButton)
     enabledWhile(VoiceOverTranslationGoogleSettings.googleVotAutoTranslate, VoiceOverTranslationGoogleSettings.googleVotEnabled)
+    enabledWhile(CastingSettings.castAdFreeQuality, CastingSettings.castAdFreeCastMenu)
+    enabledWhile(CastingSettings.castAdFreeCodecs, CastingSettings.castAdFreeCastMenu)
     enabledWhile(VoiceOverTranslationGoogleSettings.googleVotCaptionLanguage, VoiceOverTranslationGoogleSettings.googleVotEnabled)
     enabledWhile(VoiceOverTranslationGoogleSettings.googleVotMaxSpeechRate, VoiceOverTranslationGoogleSettings.googleVotEnabled)
     enabledWhile(VoiceOverTranslationGoogleSettings.googleVotOriginalAudioVolume, VoiceOverTranslationGoogleSettings.googleVotEnabled)

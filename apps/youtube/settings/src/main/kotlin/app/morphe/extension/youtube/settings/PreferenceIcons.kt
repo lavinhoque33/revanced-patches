@@ -3116,6 +3116,9 @@ object PreferenceIcons {
     "morphe_restore_cast_play_queue" to "revanced_hide_player_cast_button",
     "rvx_restore_old_cast_behavior" to "revanced_hide_player_cast_button",
     "rvx_cast_screen" to "revanced_hide_player_cast_button",
+    "rvx_cast_ad_free_cast_menu" to "revanced_hide_video_ads",
+    "rvx_cast_ad_free_quality" to "video_quality_settings_key",
+    "rvx_cast_ad_free_codecs" to "revanced_disable_vp9_codec",
     "revanced_hide_toolbar_messages_button" to "revanced_hide_quick_actions_comment_button",
     "revanced_hide_transcript_section" to (
         "M 339.77 695.38 L 620.23 695.38 L 620.23 664.62 L 339.77 664.62 L 339.77 695.38 Z M 339.77 530.77 L " +

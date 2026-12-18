@@ -390,4 +390,6 @@
     <string name="casting_description">Adds an option to keep the Cast session connected when selecting a different video or, on YouTube 21.28 and newer, when closing the player.</string>
     <string name="settings_assistant">Settings assistant</string>
     <string name="settings_assistant_description">Adds optional on-device AI to settings search using Gemini Nano or a downloadable model. Install only.</string>
+    <string name="cast_without_ads">Casting without ads</string>
+    <string name="cast_without_ads_description">Adds a Cast menu entry marked (no ads) for each Cast device, which casts the video from this phone without ads, and options for its video quality and codecs. Requires YouTube 21.23 or newer. Install builds only: the foreground service it needs cannot be added to a mounted app.</string>
 </resources>

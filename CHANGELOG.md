@@ -15,6 +15,10 @@
   newer a swipe down minimizes the player instead of closing it. The Cast buttons are shown by default when the
   patch applies. With GmsCore, Cast starts only where GmsCore provides it, and Play services Cast devices are
   no longer listed twice when GmsCore uses another package.
+* **YouTube – Casting without ads (install builds only):** On YouTube 21.23 and newer, the Cast menu lists each
+  device a second time marked "(no ads)". Choosing it casts the video from your phone without ads, with the
+  quality and codec you pick in **RVX → Player → Casting**. The Cast device's authenticity is checked first.
+  Mount (root) builds keep the normal Cast menu.
 * **YouTube Music – Casting:** Turn on **Casting** in **RVX → Player** to play music without ads on Google Cast,
   Sonos and UPnP speakers on your local network; the Cast button then opens a speaker list. The Cast button is
   shown by default when the patch applies. Crossfade ends its overlap when a speaker connects. Requires YouTube

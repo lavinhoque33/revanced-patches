@@ -719,6 +719,12 @@ object YouTubeSettingsLayout {
             CastingSettings.restoreOldCastBehavior,
         ),
     )
+    val CAST_WITHOUT_ADS: Array<SettingsSection> = arrayOf(
+        section(
+            YouTubeSettingsPages.castScreen, YouTubeSettingsStrings.sectionRvxCastScreenTitle,
+            CastingSettings.castAdFreeCastMenu, CastingSettings.castAdFreeQuality, CastingSettings.castAdFreeCodecs,
+        ),
+    )
     val HOLD_GESTURE: Array<SettingsSection> = arrayOf(
         section(
             YouTubeSettingsPages.holdGestureScreen, YouTubeSettingsStrings.sectionMorpheHoldGestureScreenTitle,
@@ -1167,6 +1173,7 @@ object YouTubeSettingsLayout {
         "SETTINGS: DISABLE_HAPTIC_FEEDBACK" to DISABLE_HAPTIC_FEEDBACK,
         "SETTINGS: TRANSLATE_LIVE_CHAT" to TRANSLATE_LIVE_CHAT,
         "SETTINGS: CASTING" to CASTING,
+        "SETTINGS: CAST_WITHOUT_ADS" to CAST_WITHOUT_ADS,
         "SETTINGS: HOLD_GESTURE" to HOLD_GESTURE,
         "SETTINGS: MINIPLAYER_TYPE_19_14" to MINIPLAYER_TYPE_19_14,
         "SETTINGS: MINIPLAYER_TYPE_19_16" to MINIPLAYER_TYPE_19_16,

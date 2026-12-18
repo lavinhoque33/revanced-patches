@@ -57,7 +57,10 @@ fun PatchRuntime.supportsSettingsAssistant(appName: String, versions: Set<String
  * stock, so a mount build holds neither the assistant DEX nor its rows.
  */
 fun PatchRuntime.installSettingsAssistant() {
-    SettingsAssistants.attach.target.replace { AssistantEntry.attach() }
+    SettingsAssistants.attach.target.replace {
+        AssistantEntry.attach()
+        returnVoid()
+    }
 
     manifest.edit {
         for (permission in ASSISTANT_PERMISSIONS) {

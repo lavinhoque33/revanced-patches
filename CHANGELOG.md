@@ -19,6 +19,11 @@
   Sonos and UPnP speakers on your local network; the Cast button then opens a speaker list. The Cast button is
   shown by default when the patch applies. Crossfade ends its overlap when a speaker connects. Requires YouTube
   Music 8.12 or newer.
+* **YouTube and YouTube Music – Settings assistant (install builds only):** An optional patch, off by default,
+  adds on-device AI to settings search. Choose **On-device AI search** in **RVX → General**: Gemini Nano (Android
+  14 or newer with AICore) or the downloadable Gemma Embeddings model (about 186 MB, downloaded only after you
+  confirm). Describe what you want, and the best matching settings are suggested above the usual results.
+  Searches stay on your device; the model download is the only network use. Not part of mount (root) builds.
 * **YouTube – Miniplayer:** Turn on **Continue watching on startup** in **RVX → Player → Miniplayer** to reopen
   the last regular video you watched, paused at the position you left it, in the miniplayer when YouTube starts.
   It shows a play button and YouTube's "Continue watching" label until you play it; nothing starts playing by

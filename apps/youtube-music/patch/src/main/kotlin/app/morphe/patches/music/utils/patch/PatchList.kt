@@ -1,4 +1,5 @@
 // Modified by lavinhoque33, 2026-12-04
+// Modified by lavin33, 2026-12-04
 package app.morphe.patches.music.utils.patch
 
 import app.morphe.patches.music.MusicPatchStrings
@@ -59,7 +60,8 @@ internal enum class PatchList(
     TRANSLATIONS_FOR_YOUTUBE_MUSIC(MusicPatchStrings.translationsForYoutubeMusic, MusicPatchStrings.translationsForYoutubeMusicDescription),
     VIDEO_PLAYBACK(MusicPatchStrings.videoPlayback, MusicPatchStrings.videoPlaybackDescription),
     VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE_MUSIC(MusicPatchStrings.visualPreferencesIconsForYoutubeMusic, MusicPatchStrings.visualPreferencesIconsForYoutubeMusicDescription),
-    WATCH_HISTORY(MusicPatchStrings.watchHistory, MusicPatchStrings.watchHistoryDescription);
+    WATCH_HISTORY(MusicPatchStrings.watchHistory, MusicPatchStrings.watchHistoryDescription),
+    SETTINGS_ASSISTANT(MusicPatchStrings.settingsAssistant, MusicPatchStrings.settingsAssistantDescription);
 
     val included: Boolean
         get() = this in includedPatches.values

@@ -1,7 +1,10 @@
 // Modified by lavinhoque33, 2026-12-05.
+// Modified by lavin33, 2026-12-04.
 reseamStrings { objectName = "app.morphe.patches.shared.SharedPatchStrings" }
 
 dependencies {
+    // The Settings assistant extension is a DEX of its own; its bindings are used by the assistant patch support.
+    compileOnly(project(":shared:assistant:patch"))
     implementation("com.google.code.gson:gson:2.15.0")
 }
 

@@ -120,8 +120,7 @@ final class OfflinePlaylistPicker {
     }
 
     /**
-     * RVX dialog pills with wrapping labels and full-height touch targets, for the playlist picker and the
-     * confirm button of the downloader's choice sheet.
+     * RVX dialog pills with wrapping labels and full-height touch targets, for the playlist picker.
      */
     static Button actionButton(Context context, CharSequence label, boolean primary) {
         Button button = CustomDialog.createButton(context, null, label, null, primary, false);

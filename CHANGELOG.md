@@ -1,5 +1,18 @@
 ## Unreleased
 
+### Bug Fixes
+
+* **YouTube and YouTube Music – Spoof video streams:** Visitor data is fetched again when no visitor ID is
+  cached.
+* **YouTube – Media notification controls:** Previous and Next use your chosen rewind and fast-forward lengths.
+* **YouTube – Miniplayer:** The Minimal miniplayer announces Pause while playing and Play while paused.
+* **YouTube Music – Android Auto:** Search finds downloaded songs while offline, and falls back to them when
+  online search fails.
+* **YouTube Music – Android Auto:** Fully downloaded playlists no longer show as partially downloaded because of
+  private or deleted tracks.
+* **YouTube Music – Downloads:** Stream downloads no longer stall when the media server redirects to another
+  host, and an interrupted download reports its real error.
+
 ## [1.70.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.70.0...v1.70.1) (2026-12-18)
 
 ### Bug Fixes

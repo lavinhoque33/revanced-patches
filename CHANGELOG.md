@@ -15,6 +15,9 @@
   newer a swipe down minimizes the player instead of closing it. The Cast buttons are shown by default when the
   patch applies. With GmsCore, Cast starts only where GmsCore provides it, and Play services Cast devices are
   no longer listed twice when GmsCore uses another package.
+* **YouTube and YouTube Music – Backup:** Settings exports keep your settings search history. In YouTube Music,
+  exports leave out the Last.fm and ListenBrainz logins unless you tick the box in the warning shown before the
+  export.
 * **YouTube Music – Downloads:** After reconnecting while a downloaded song plays, the native Lyrics and Related
   tabs fill in again on YouTube Music 9.40 and newer.
 * **YouTube – Shorts:** Custom actions appear only in the Shorts player's own menu, not in feed, comment or

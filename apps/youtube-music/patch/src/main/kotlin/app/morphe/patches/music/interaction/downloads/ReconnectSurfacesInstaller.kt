@@ -173,7 +173,8 @@ private fun PatchRuntime.prepareSurfaces(abi: SurfacesAbi, watch: SavedWatchAbi,
 
         action.classDef.addInterface(MESSAGE)
         action.addMethod("rvxMessageBytes", "()[B") {
-            returnValue(thisObject.callVirtual(serializeAction.definingClass, serializeAction.name, serializeAction.proto))
+            returnValue(thisObject.callVirtual(serializeAction.definingClass, serializeAction.name,
+                serializeAction.proto))
         }
 
         controller.classDef.addInterface(CONTROLLER)
@@ -229,7 +230,8 @@ private fun installRelatedGetter(
 
 /**
  * Observe the actual direct and nested key lookups of the controller's panel resolver, without changing stock
- * dispatch. The resolver asks its registry three times; the third is a different endpoint family, not a show-panel path.
+ * dispatch. The resolver asks its registry three times; the third is a different endpoint family, not a show-panel
+ * path.
  */
 private fun PatchRuntime.prepareLookupTrace(
     trace: PanelTraceAbi,

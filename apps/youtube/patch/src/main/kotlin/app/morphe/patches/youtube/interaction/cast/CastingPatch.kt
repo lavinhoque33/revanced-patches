@@ -47,7 +47,7 @@ private val rows = SettingsRows()
  * The rows belong to the toolbar and player buttons patches, so the defaults are registered after every
  * selected patch has run, when both the rows and the Casting status are known.
  */
-private val castButtonDefaultsPatch: ReseamPatch = patch {
+internal val castButtonDefaultsPatch: ReseamPatch = patch {
     dependsOn(youtubeSettings)
 
     afterDependents {

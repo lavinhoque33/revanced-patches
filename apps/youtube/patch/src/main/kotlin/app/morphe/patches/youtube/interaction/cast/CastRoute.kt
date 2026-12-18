@@ -49,6 +49,9 @@ private const val FUTURE = "Lcom/google/common/util/concurrent/ListenableFuture;
 // Default the screen info constructor's list, two optional IDs and lounge token (parameters 4 to 7).
 private const val SCREEN_INFO_DEFAULTS_MASK = 0xF0
 
+/** The distance of a step that may follow its predecessor anywhere later in the method. */
+private const val ANYWHERE_AFTER = 5000
+
 /** Distance in instructions within which the two removals of a screen from the lists of the manager follow. */
 private const val REMOVE_CALLS_WITHIN = 6
 
@@ -161,7 +164,7 @@ internal fun PatchRuntime.resolveCastRoute(): CastRoute {
         string("YouTube")
         then(5) {
             opcode(Opcode.NEW_INSTANCE)
-            then(40) { invokeVirtual { returns("V"); params(STRING) } }
+            then(ANYWHERE_AFTER) { invokeVirtual { returns("V"); params(STRING) } }
         }
     }.captureArgumentAs(ROUTE_DESCRIPTION, 1)
     routeScreen.index
@@ -198,10 +201,17 @@ internal fun PatchRuntime.resolveCastRoute(): CastRoute {
     }.only("cloud channel disconnect")
 
     val sessionConnect = cloudSessionConnects(channel.descriptor).all.only("cloud session connect")
-    val connectParams = sessionConnect.points("Cloud channel connect parameters") {
-        opcode(Opcode.IPUT_OBJECT)
-        field { owner(channel.descriptor) }
-    }.all.lastOrNull()?.field()?.ref ?: error("cloud channel connect parameters: not found")
+    // The first write of a field of the channel after the two strings.
+    val connectParams = sessionConnect.point("Cloud channel connect parameters") {
+        string("setStatesParams")
+        then(ANYWHERE_AFTER) {
+            string("remotePlayabilityStatusParams")
+            then(ANYWHERE_AFTER) {
+                opcode(Opcode.IPUT_OBJECT)
+                field { owner(channel.descriptor) }
+            }
+        }
+    }.field().ref
     val connectParamsMap = classOf(connectParams.fieldType).fields.filter { it.fieldType == paramsType }
         .only("connect parameters map").ref
     val sessionChannelField = sessionConnect.method.classDef.fields.filter { it.fieldType == channel.descriptor }

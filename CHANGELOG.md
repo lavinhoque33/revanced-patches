@@ -4,13 +4,11 @@
 
 * **YouTube – Playback in feeds:** Videos can play inline on Home with the Classic feed layout
   ([#191](https://github.com/lavinhoque33/revanced-patches/issues/191)).
-
 * **YouTube and YouTube Music – Settings search:** The search field opens without waiting for Gemma Embeddings.
   Press Enter to save a query to recent searches in any mode when history is enabled
   ([#194](https://github.com/lavinhoque33/revanced-patches/issues/194)).
 * **YouTube – Ask about this video:** Keep the text box visible above the keyboard when typing a question
   ([#196](https://github.com/lavinhoque33/revanced-patches/issues/196)).
-
 * **YouTube – Feed flyout menu:** The filter hides Save to Watch later, and excluding the Save to Watch later
   patch no longer adds a replacement item ([#199](https://github.com/lavinhoque33/revanced-patches/issues/199)).
 * **YouTube Music – Stream downloads:** Pick a song in a downloaded playlist, then turn on Shuffle.

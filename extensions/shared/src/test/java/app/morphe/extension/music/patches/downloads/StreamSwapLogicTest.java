@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-28.
  * Written by lavinhoque33, 2026-11-07.
  * Modified by lavinhoque33, 2026-11-10
@@ -13,6 +14,7 @@ import org.junit.Test;
 
 import java.io.File;
 
+import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.AudioConfig;
 import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.ByteRange;
 import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.ExoPlayerConfig;
 import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.Format;
@@ -232,8 +234,8 @@ public class StreamSwapLogicTest {
                 .setVideoDetails(VideoDetails.newBuilder().setVideoId("clip"))
                 .setStreamingData(StreamingData.newBuilder().addAdaptiveFormats(video().clearUrl())
                         .addAdaptiveFormats(audio()))
-                .setPlayerConfig(OfflineResponseTrim.forExoPlayer(
-                        PlayerConfig.newBuilder().setExoPlayerConfig(exo).build())).build();
+                .setPlayerConfig(PlayerConfig.newBuilder().setExoPlayerConfig(exo)
+                        .setAudioConfig(AudioConfig.newBuilder().setExoAudioGate(true))).build();
 
         PlayerResponse swapped = StreamSwapLogic.replacePair(stored, video().build(), videoAudio().build());
 
@@ -241,10 +243,27 @@ public class StreamSwapLogicTest {
                 swapped.getStreamingData().getAdaptiveFormats(0).getUrl());
         assertEquals(0, swapped.getStreamingData().getFormatsCount());
         assertTrue(swapped.getPlayerConfig().getExoPlayerConfig().getUseExoPlayer());
-        assertTrue(swapped.getPlayerConfig().getAudioConfig().getExoAudioGate());
+        assertFalse(swapped.getPlayerConfig().getAudioConfig().getExoAudioGate());
         assertArrayEquals(new byte[]{8, 1, (byte) 0xd0, 12, 37},
                 swapped.getPlayerConfig().getExoPlayerConfig().toByteArray());
         assertArrayEquals(savingClientConfig, stored.getPlayerConfig().getExoPlayerConfig().toByteArray());
+    }
+
+    @Test public void theVideoPairClearsTheNativeAudioFilterButPreservesOtherLiveSettings() {
+        var nativeConfig = PlayerConfig.newBuilder()
+                .setAudioConfig(AudioConfig.newBuilder().setExoAudioGate(true).setMuteOnStart(true))
+                .setExoPlayerConfig(ExoPlayerConfig.newBuilder().setForceAudioOnly(true).setLowWatermarkMs(4000))
+                .build();
+        PlayerResponse online = sabrVideo().toBuilder().setPlayerConfig(nativeConfig).build();
+
+        PlayerConfig pair = StreamSwapLogic.replacePair(online, video().build(), videoAudio().build())
+                .getPlayerConfig();
+
+        assertFalse(pair.getAudioConfig().getExoAudioGate());
+        assertTrue(pair.getAudioConfig().getMuteOnStart());
+        assertTrue(pair.getExoPlayerConfig().getUseExoPlayer());
+        assertFalse(pair.getExoPlayerConfig().getForceAudioOnly());
+        assertEquals(4000, pair.getExoPlayerConfig().getLowWatermarkMs());
     }
 
     @Test public void theAudioSwapStillKeepsTheFormatsOutOfTheVideoField() {

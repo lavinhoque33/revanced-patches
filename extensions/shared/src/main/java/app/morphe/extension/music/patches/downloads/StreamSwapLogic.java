@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-28.
  * Written by lavinhoque33, 2026-11-07.
  * Modified by lavinhoque33, 2026-11-10
@@ -115,7 +116,27 @@ final class StreamSwapLogic {
         var streaming = online.getStreamingData().toBuilder().clearFormats().clearAdaptiveFormats()
                 .addAdaptiveFormats(video).addAdaptiveFormats(audio).clearHlsManifestUrl();
         streaming.clearServerAbrStreamingUrl();
-        return withDirectStreams(online, streaming, true);
+        return online.toBuilder().setStreamingData(streaming).setPlayerConfig(forVideoPair(online.getPlayerConfig()))
+                .build();
+    }
+
+    static PlayerConfig forVideoPair(PlayerConfig fetched) {
+        PlayerConfig config = directStreamConfig(fetched, true);
+        var audioConfig = config.getAudioConfig();
+        // The stock format filter skips all video candidates when this flag is true and it has an audio allowlist.
+        // Song mode controls the renderer separately: the clip must keep both tracks for the in-place switch.
+        var exo = config.getExoPlayerConfig();
+        if (!audioConfig.hasExoAudioGate() && exo.getUseExoPlayer()) return config;
+
+        var pairConfig = config.toBuilder();
+        if (audioConfig.hasExoAudioGate()) {
+            var unlocked = audioConfig.toBuilder().clearExoAudioGate().build();
+            if (unlocked.getSerializedSize() == 0) pairConfig.clearAudioConfig();
+            else pairConfig.setAudioConfig(unlocked);
+        }
+        if (!exo.getUseExoPlayer()) pairConfig.setExoPlayerConfig(exo.toBuilder().setUseExoPlayer(true));
+
+        return pairConfig.build();
     }
 
     /** Rebuild only a response with verified direct streams. Audio-only swaps keep the native modality lock. */

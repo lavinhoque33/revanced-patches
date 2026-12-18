@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-26.
  * Modified by lavinhoque33, 2026-11-12
  * Written by lavinhoque33, 2026-11-07.
@@ -266,7 +267,10 @@ public final class StreamSwap {
                 + " surface=" + surfaceOf(mode) + " formats=" + replacement.getStreamingData().getFormatsCount()
                 + " onlineUrl=" + (video.online != null) + " stored=" + stored
                 + " onlineAdaptive=" + online.getStreamingData().getAdaptiveFormatsCount()
-                + " onlineSabr=" + online.getStreamingData().hasServerAbrStreamingUrl());
+                + " onlineSabr=" + online.getStreamingData().hasServerAbrStreamingUrl()
+                + " inputAudioGate=" + online.getPlayerConfig().getAudioConfig().getExoAudioGate()
+                + " inputForceAudioOnly=" + online.getPlayerConfig().getExoPlayerConfig().getForceAudioOnly()
+                + " pairAudioGate=" + answer.getPlayerConfig().getAudioConfig().getExoAudioGate());
         if (!stored) Utils.runOnBackgroundThread(() -> {
             VideoCopyStore.keepLive(videoId, liveBytes);
             LiveTemplate.rememberFrom(videoId, liveBytes, online);

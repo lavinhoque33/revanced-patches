@@ -4,6 +4,12 @@
 
 ### Features
 
+* **YouTube and YouTube Music – RVX Runtime (root):** Mounted (root) builds can use RVX Runtime 1.1 for Ghost
+  share-target links, Music Discord Rich Presence, Music Jam through the official Jam Layer, the local PoToken
+  provider, YouTube video-delay automation and the Music button target. The new **RVX Runtime status** row in
+  **Miscellaneous** shows whether the Runtime is connected and what it offers. The manifest entries of the PoToken
+  service, the Jam bridge and the Music app lookup moved into install-only patches, so mount builds keep the
+  stock manifest.
 * **YouTube – Miniplayer:** Turn on **Continue watching on startup** in **RVX → Player → Miniplayer** to reopen
   the last regular video you watched, paused at the position you left it, in the miniplayer when YouTube starts.
   It shows a play button and YouTube's "Continue watching" label until you play it; nothing starts playing by

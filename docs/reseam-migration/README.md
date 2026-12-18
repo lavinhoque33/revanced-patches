@@ -1073,8 +1073,8 @@ closed (`parity-audit.md`, then `int/w2c`).
 
 **Settings and player presentation:**
 - **Settings search** resizes only the idle pill. Reseam's search bar has no hook for the one-time label highlight in
-  choice dialogs, no separate focus for an inline switch row, and no slot for the search tips row
-  (`result-S1SettingsSearch.md`, "Gaps against Morphe"). A long press on a greyed result reveals the parent toggle on
+  choice dialogs and no separate focus for an inline switch row (`result-S1SettingsSearch.md`, "Gaps against
+  Morphe"). The search tips card is ported (`q1t`). A long press on a greyed result reveals the parent toggle on
   YouTube (the slice's contract); Morphe reveals the dependent row.
 - **Minimal miniplayer** and **Ghost link chooser** are unchanged from the v1.62 port (see above).
 - **Music speakers:** the Cast transport is byte-identical to Morphe's. A speaker that belongs to a stereo pair
@@ -1086,10 +1086,13 @@ closed (`parity-audit.md`, then `int/w2c`).
   1.5 s past a known duration. It guards the stall Moto round K hit twice. In round L, five of five track ends
   advanced by themselves and the fallback line never appeared, so it is proven by host tests only
   (`int/moto-l/summary.md`).
-- **Translations:** tr, ja, ru and uk match Morphe where Morphe has a text. Typed coverage of 4,929 YouTube strings
-  after T1: tr 4,353 (was 3,288), ja 4,156, ru 4,382, uk 4,363; of 2,028 Music strings: tr 1,618, ja 1,263, ru 1,629,
-  uk 1,621. The rest are Reseam-only texts, texts Morphe lacks, or English that differs (`t1/coverage.md`,
-  `t1/untranslated-*.tsv`). Other languages were not touched.
+- **Translations:** tr, ja, ru and uk match Morphe where a Morphe text maps safely to the Reseam string. Typed
+  coverage after T1: tr 4,353 of 4,929 YouTube strings (was 3,288), ja 4,156, ru 4,382, uk 4,363. T1b and T1c added
+  the Q1 strings, placeholder-aware matches, the Ghost runtime strings for all four and the update notice (YouTube
+  after T1c: tr 4,381, ja 4,168, ru 4,403, uk 4,394; Music: tr 1,631, ja 1,264, ru 1,642, uk 1,634). The rest are
+  Reseam-only texts, texts Morphe lacks, or English that differs (`t1/`, `t1b/`, `t1c/`). Other languages were not
+  touched. As in Morphe, RVX → Language changes the settings screens only; the Ghost chooser follows the system
+  language (`int/emu-w2d/`, `t1d` finding).
 
 **Settings assistant and Casting without ads:** both are ported from Morphe and are install-only. The assistant
 (separate R8-built DEX, consent-gated 186 MB model download) ran on the x86_64 emulator only
@@ -1119,7 +1122,8 @@ account GmsCore knows without asking (`plan.md`, owner's carried-over note; no d
 - Production bugs found: visitor data is never fetched since v1.68.0, the media notification seek hook patches a
   feature flag on 21.49, the Minimal miniplayer Play/Pause label never updates, and bilingual captions skip ordinary
   auto-generated tracks with `variant=gemini`. Reseam has fixes for the first three and carries the last as in
-  production.
+  production. Downloads: a mid-download googlevideo redirect to another host stalls the song download (same in
+  both; not fixed), and a failed range download was reported as "Unbalanced enter/exit" (fixed in Reseam, `q1z`).
 
 ### Host verification
 
@@ -1132,15 +1136,18 @@ account GmsCore knows without asking (`plan.md`, owner's carried-over note; no d
 | `int/w2a` (+ AA search, VC, R1, C2) | 5,986 | 118 / 112 | 71 / 66 |
 | `int/w2b` (+ A1, C3, C4, R1 fixes) | 6,044 | 119 / 112 | 72 / 67 |
 | `int/w2c` (+ Q1 fixes, T1) | 6,118 | 119 / 112 | 72 / 67 |
+| `int/w2d` (+ q1x, q1t, t1c, q1z) | 6,119 | 119 / 112 | 72 / 67 |
 
   All cases 0 failed, mount manifests identical to stock. `int/w2c-m/matrix.md` also has YouTube 21.39.525
   118 / 111 and 20.05.46 118 / 113, Music 9.40.51 72 / 67. Binary XML checks of every output pass
-  (`int/w2c-axml.txt`, 0 failures). `int/w2b-ext-*` patch the other versions (YouTube 21.45.90 and 21.13.164: 118;
-  Music 9.45.51 72, 9.15.51 72, 8.30.54 and 8.28.54 and 8.12.54 71, 6.20.51 forced 72); 6.20.51's run exits 1 only on
-  the default `apksigner` floor (minSdk 21 wants a v1 signature) and verifies with the floor at 24
+  (`int/w2c-axml.txt`, `int/w2d-axml.txt`, 0 failures). `int/w2b-ext-*` patch the other versions (YouTube 21.45.90
+  and 21.13.164: 118; Music 9.45.51 72, 9.15.51 72, 8.30.54 and 8.28.54 and 8.12.54 71, 6.20.51 forced 72); 6.20.51's
+  run exits 1 only on the default `apksigner` floor (minSdk 21 wants a v1 signature) and verifies with the floor at 24
   (`int/w2b-ext-620/signature-minsdk24.txt`).
-- Final bundle (signed with the preview key, SHA-256 `<<BUNDLE_SHA256>>`): `<<TEST_COUNT>>` tests, signed smoke
-  matrix `<<SMOKE_MATRIX>>`, 0 failed, both mount manifests stock-identical.
+- Final bundle (signed with the preview key, SHA-256 `9123dc4e949678c9ad3db9f97d0888fd75bc90bf07cf6d603d48196a20e02994`,
+  `bundle list --trust` shows the signer trusted): 6,119 tests, signed smoke matrix (install / mount applied)
+  YouTube 21.49.128 119 / 112, 21.39.525 118 / 111, 20.05.46 118 / 113, Music 9.50.51 and 9.40.51 72 / 67, 0 failed,
+  every mount manifest stock-identical, binary XML checks pass (`release/final-smoke/`, `release/final-axml.txt`).
 - New warnings are only the intended version gates: Continue watching on startup needs 21.30, Hide watched videos 20.22,
   Interface ambient colors 21.30, Casting without ads 21.23, Music Casting 8.12, Music Lyrics and Related after
   reconnect 9.40, Feature flags double and long flags 21.35. On 20.05.46 the native Cast video selection decision is
@@ -1162,6 +1169,9 @@ Emulator rounds (x86_64 `rvxtest`, install builds, prefs restored after each rou
   missing and fixed), `int/emu-a1/` and `int/emu-w2b/` (assistant consent, download, suggestions, icons, guide card,
   C3 page), `int/emu-w2c-yt/` (Shorts menus and effects, downloader sheets, tablet counts, icons) and
   `int/emu-w2c-ytm/` (reconnect Lyrics and Related, backup opt-in 6 of 6, navigation note). All pass.
+- Final fixes: `int/emu-q1x/` (the Downloads chip lists new downloads without a restart; it found the "Unbalanced
+  enter/exit" failure) and `int/emu-w2d/` on the `w2d` build (6 of 6 first downloads stored, offline playback from
+  the file, search tips in both apps, Turkish and Japanese settings text).
 
 Moto rounds (Moto Edge+ 2023, Android 14, ARM64, USB; test packages `com.lavinhoque33.rvx.*` with the test account,
 root apps only for mount checks; each owner-approved; every APK put on the phone passed the root ART verify scan with
@@ -1194,9 +1204,8 @@ fallback, the Settings assistant on a phone (and Gemini Nano), features served t
 share, Discord, Jam, video delay, button target, PoToken), the Music button node in a mounted YouTube, Android 17, a
 network that drops IPv6, Force system font's visible effect (all seven hook sites are in the 21.49.128 dex; the
 emulator comparison was not conclusive), the Shorts overlay position bar, the Hype row, the in-app **Check now** on a
-physical phone, and the stream download failure and Downloads chip delay seen once on the emulator
-(`int/emu-w2c-ytm/summary.md`; slice `q1x`). The device rounds ran on earlier builds of this branch; the final bundle
-is checked on the host only.
+physical phone. The device rounds ran on builds of this branch up to `w2d`, which has the same code as the final
+bundle; the final bundle itself is checked on the host only.
 
 ## Engine 1.6.0
 

@@ -275,6 +275,10 @@
   without a connection, instead of spinning for half a minute and showing "No items". Offline it answers at once;
   online it uses the usual search and shows the downloaded songs only when that search fails. Playlists that hold a
   match are listed too, and a tap plays the downloaded copy.
+* **YouTube Music – Downloads:** Playlist stream downloads now also save the official music video of songs the
+  playlist lists as audio tracks, so those songs switch to Video offline too. The video is taken from YouTube
+  Music's own song and video link, or from a single search result with the same title, artist and length, and is
+  never guessed. A song whose video can't be found that way, or isn't offered for download, stays audio-only.
 * **YouTube – Shorts swipe controls:** The **Horizontal overlay (minimal - top)** bar of a Shorts swipe now sits
   below the status bar and the camera cutout instead of under them.
 * **YouTube – Feed video actions:** The Watch later button no longer appears on posts with multiple images.

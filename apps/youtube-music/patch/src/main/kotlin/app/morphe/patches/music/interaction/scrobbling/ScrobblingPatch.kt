@@ -7,11 +7,13 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.music.interaction.scrobbling
 
 import app.morphe.extension.music.patches.scrobbling.bindings.ScrobblePatch
+import app.morphe.extension.music.patches.scrobbling.bindings.ScrobblingExportOptIn
 import app.morphe.extension.music.patches.scrobbling.bindings.ScrobblingAvailability
 import app.morphe.extension.music.settings.MusicSettingsStrings
 import app.morphe.extension.music.settings.ScrobblingSettings
@@ -30,8 +32,10 @@ import app.morphe.patches.shared.misc.media.MediaSessionSetMetadataFingerprintMa
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprintMatch0
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
 import app.morphe.patches.shared.morpheOrderPatch
+import app.reseam.patch.ExtClass
 import app.reseam.patch.PatchRuntime
 import app.reseam.patch.after
+import app.reseam.patch.before
 import app.reseam.patch.invoke
 import app.reseam.patch.patch
 import app.reseam.patch.settings.StringRef
@@ -45,6 +49,12 @@ private const val LASTFM_PREFIX = "morphe_music_lastfm_"
 private const val SCROBBLING_PREFIX = "morphe_music_scrobbling_"
 
 private val rows = SettingsRows()
+
+// The Reseam settings export to a file and as text.
+private object SettingsTransfer : ExtClass("app.reseam.runtime.SettingsTransferKt") {
+    val exportSettings by static("Landroid/app/Activity;", "Lapp/reseam/runtime/ReseamBundle;")
+    val settingsAsText by static("Landroid/app/Activity;", "Lapp/reseam/runtime/ReseamBundle;")
+}
 
 @Suppress("unused")
 val scrobblingPatch = patch(MusicPatchStrings.scrobbling) {
@@ -64,6 +74,17 @@ val scrobblingPatch = patch(MusicPatchStrings.scrobbling) {
         addScrobblingRows(likesHooked)
         enableScrobblingRows()
         bindAccountRows()
+        offerLoginsInExports()
+    }
+}
+
+/** Exports leave the logins out; a prompt before the export lets the user include them. */
+private fun PatchRuntime.offerLoginsInExports() {
+    SettingsTransfer.exportSettings.target.before {
+        whenTrue(ScrobblingExportOptIn.holdExport(param(0), param(1), bool(false))) { returnVoid() }
+    }
+    SettingsTransfer.settingsAsText.target.before {
+        whenTrue(ScrobblingExportOptIn.holdExport(param(0), param(1), bool(true))) { returnVoid() }
     }
 }
 

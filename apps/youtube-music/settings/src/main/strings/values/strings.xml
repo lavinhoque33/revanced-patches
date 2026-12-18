@@ -1272,6 +1272,12 @@ Some features may not work properly in the old player layout"</string>
 To ensure scrobbling is synced during background playback, ensure that YouTube Music’s app battery usage is set to \"Unrestricted\""</string>
     <string name="scrobbling_custom_regex">Custom regex cleanup</string>
     <string name="scrobbling_custom_regex_summary">Enter a custom regular expression to remove additional text from song titles, artists, or albums. Example: (?i)\\s*\\((clean|explicit)\\)</string>
+    <string name="scrobbling_export_logins_title">Back up scrobbling logins?</string>
+    <string name="scrobbling_export_logins_warning">"Your settings contain a Last.fm or ListenBrainz login
+
+Settings are exported without these logins unless you tick the box below. A file that includes them holds login tokens, and anyone with the file can use them to scrobble to your accounts. Keep it private"</string>
+    <string name="scrobbling_export_logins_include">Include my scrobbling logins in the file</string>
+    <string name="scrobbling_export_logins_export">Export</string>
     <string name="scrobbling_guess_album">Fill in missing album</string>
     <string name="scrobbling_guess_album_summary">When the music does not include an album, look it up on Last.fm so your scrobble is complete</string>
     <string name="scrobbling_metadata_cleanup">Clean up metadata</string>

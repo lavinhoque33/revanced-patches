@@ -67,8 +67,9 @@ public class SettingsMigrationTest {
             zip.putNextEntry(new ZipEntry("assets/reseam/rvx-lavin" + youtubeStrings));
             Files.copy(Path.of("../../apps/youtube/settings/build/generated/reseam/strings/json/reseam" + youtubeStrings), zip);
             zip.putNextEntry(new ZipEntry("assets/reseam/runtime/strings/default.json"));
-            zip.write(("{\"engine\":\"Powered by %s\",\"back\":\"Back\",\"clear_search\":\"Clear search\"}")
-                    .getBytes(StandardCharsets.UTF_8));
+            try (var runtimeStrings = SettingsMigrationTest.class.getResourceAsStream("/reseam-runtime-strings.json")) {
+                zip.write(runtimeStrings.readAllBytes());
+            }
         }
         int cookie = callInstanceMethod(context.getAssets(), "addAssetPath",
                 from(String.class, assetArchive.toString()));

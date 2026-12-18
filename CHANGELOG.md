@@ -8,6 +8,9 @@
 * **YouTube and YouTube Music – Settings search:** The search field opens without waiting for Gemma Embeddings.
   Press Enter to save a query to recent searches in any mode when history is enabled
   ([#194](https://github.com/lavinhoque33/revanced-patches/issues/194)).
+* **YouTube – Ask about this video:** Keep the text box visible above the keyboard when typing a question
+  ([#196](https://github.com/lavinhoque33/revanced-patches/issues/196)).
+
 * **YouTube Music – Stream downloads:** Pick a song in a downloaded playlist, then turn on Shuffle.
   On your phone and in Android Auto, ordinary Shuffle keeps the other songs in the playlist, including
   those before your starting song, instead of switching to recommendations.

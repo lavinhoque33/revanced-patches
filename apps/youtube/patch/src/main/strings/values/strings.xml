@@ -382,4 +382,6 @@
     <string name="glass_thumbnail_badges_description">Adds an option to draw the badges on the thumbnails of feed videos as frosted glass.</string>
     <string name="ghost_share_target">Ghost mode share target</string>
     <string name="ghost_share_target_description">Adds an optional share target for YouTube video links.</string>
+    <string name="settings_assistant">Settings assistant</string>
+    <string name="settings_assistant_description">Adds optional on-device AI to settings search using Gemini Nano or a downloadable model. Install only.</string>
 </resources>

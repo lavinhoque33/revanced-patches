@@ -107,7 +107,8 @@ internal enum class PatchList(
     VOICE_OVER_TRANSLATION(YouTubePatchStrings.voiceOverTranslation, YouTubePatchStrings.voiceOverTranslationDescription),
     VISUAL_PREFERENCES_ICONS_FOR_YOUTUBE(YouTubePatchStrings.visualPreferencesIconsForYoutube, YouTubePatchStrings.visualPreferencesIconsForYoutubeDescription),
     WATCH_HISTORY(YouTubePatchStrings.watchHistory, YouTubePatchStrings.watchHistoryDescription),
-    WIDE_SEARCH_BAR(YouTubePatchStrings.wideSearchBar, YouTubePatchStrings.wideSearchBarDescription);
+    WIDE_SEARCH_BAR(YouTubePatchStrings.wideSearchBar, YouTubePatchStrings.wideSearchBarDescription),
+    SETTINGS_ASSISTANT(YouTubePatchStrings.settingsAssistant, YouTubePatchStrings.settingsAssistantDescription);
 
     val included: Boolean
         get() = this in includedPatches.values

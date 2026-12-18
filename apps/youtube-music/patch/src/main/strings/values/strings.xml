@@ -234,4 +234,6 @@
     <string name="ab_repeat_description">Adds optional Now Playing controls to repeat a section of a track.</string>
     <string name="scrobbling">Scrobbling</string>
     <string name="scrobbling_description">Adds options to add played tracks to Last.fm and ListenBrainz.</string>
+    <string name="settings_assistant">Settings assistant</string>
+    <string name="settings_assistant_description">Adds optional on-device AI to settings search using Gemini Nano or a downloadable model. Install only.</string>
 </resources>

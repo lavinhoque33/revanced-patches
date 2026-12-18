@@ -992,6 +992,212 @@ Bottom alignment on a 16:9 video; and Discord presence.
 Not proven on the device: Android Auto cached-file playback and the **Downloaded playlists** folder, which lists
 device-file downloads only (the test app uses Stream mode, as in production).
 
+## Production v1.70.0 port
+
+Ported from 2026-12-16 to 2026-12-18 on `reseam/p170` (from `4204b5fda`, preview 1), against Morphe `4e1fa25fb`:
+v1.70.0 (`aa2d51560`) plus one later Music fix, "Keep shuffled stream downloads in the selected playlist". The
+catch-up audit found production's head still at `4e1fa25fb`, so nothing arrived after the freeze. The release is
+`1.70.0-reseam-preview.1`. It needs Reseam engine 1.6.0 (next section).
+
+Parity here means: all app features of Morphe v1.70.0 plus that fix, except the differences listed under
+"Differences from Morphe v1.70.0" below. The plan, the parity audit and the receipts are in `work/reseam/p170/`
+(`plan.md`, `parity-audit.md`, `result-*.md`, `int/*/summary.md`). The re-audit (Q1) accounts for all 141 commits
+after v1.62.0.
+
+Ported, in four waves with fix slices after each:
+- **Wave 0, foundations:** engine 1.6.0, YouTube 21.49.128 and Music 9.50.51 (both listed first), and a shared HTTP
+  transport (IPv4 fallback, cancellation, Android 17 background playback). A POST body without `setDoOutput(true)`
+  copied from Morphe threw, so visitor data was never fetched; fixed here with two tests.
+- **Wave 1, YouTube:** Continue watching on startup and the Minimal miniplayer fixes, Hold gesture with the drag-up
+  launcher, live stream speed, overlay button order and Legacy speed list, Hide Chapters / In this video on old
+  versions, smooth seekbar in Shorts, the custom OpenAI-compatible provider, caption timing offset and generated
+  captions, voice over resume, feed filters and watched videos, Interface ambient colors, Glass thumbnail badges,
+  Shorts glow, swipe previews and rail buttons, wide search bar, Classic channel header and Force system font.
+- **Wave 1, Music and shared:** stream downloads, queue, shuffle and Android Auto startup, glass navigation bar,
+  album redirects, lyrics and Discord fixes, settings search from any page on the typed schema, and the Cast
+  transport.
+- **Wave 2:** YouTube native Cast (Restore old Cast behavior), Casting without ads, Music speakers (Cast, Sonos,
+  UPnP), the Settings assistant, the RVX Runtime 1.1 client for mount builds, video copies for stream downloads and
+  Android Auto search over downloads.
+- **Wave 3:** translation sync (tr, ja, ru, uk), then fixes from the re-audit: Music Lyrics and Related after
+  reconnect, Shorts menu scope and effects, downloader pickers and watch counts, the recommended YouTube version,
+  and the settings-export policy.
+
+### Differences from Morphe v1.70.0
+
+What remains comes from the engine, the root packaging or a deliberate choice. The re-audit's last open gaps are
+closed (`parity-audit.md`, then `int/w2c`).
+
+**Engine and Manager limits (engine 1.6.0):**
+- **Music Light theme** is not offered, and **Precompile legacy themes** is skipped with a warning: the engine can't
+  write the `mcc816` and MCC/MNC qualifiers yet (`engine16/`, `result-E0Engine16.md`). On Music 9.50.51 the light
+  comment composer and wordmark wait for the same support (`result-V2Music950.md`).
+- **YouTube Feature flags manager:** double and long flags are hooked only on 21.35 and newer (patch logs of
+  `int/w2c-m/yt2005-arm64-v8a-install` and `int/w2b-ext-arm/yt2113-arm64-v8a-install`).
+- **Experimental versions:** 21.45.90 and 9.45.51 are listed without the label; Reseam 1.6.0 can't mark a version
+  experimental.
+- **Custom player icons ZIP and Custom translations:** as for preview 1, the CLI takes the file and the Manager
+  picker takes folders. Manager 1.10.0 was not run.
+
+**Root (mount) installs.** Mount output keeps the stock manifest, so the patches that change it are left out
+(`int/w2c-m/*mount*/summary.json`, event `left out of mount`):
+- YouTube 21.49.128 and 21.39.525 (7): Casting without ads, Music client discovery, PoToken provider service,
+  Custom branding, GmsCore support, Video delay automation, Ghost mode share target. 20.05.46 (5): the same without
+  Casting without ads and Ghost mode share target.
+- Music 9.50.51 and 9.40.51 (5): Jam bridge service, PoToken provider service, Custom branding, GmsCore support,
+  Discord app visibility. Music 8.30.54 also leaves out Casting (`c4/m-old-arm/`), because its stock manifest lacks
+  `ACCESS_LOCAL_NETWORK`; so do 9.15.51 and the other 8.x. 9.40.51 and newer declare it
+  (`audit-casting.md`, "Manifest, Android permissions"), so Music Casting mounts there.
+- **RVX Runtime 1.1** replaces the manifest entries these patches added, for apps mounted over the stock package.
+  The client is in both apps. The Runtime serves Ghost share-target links, Music Discord Rich Presence, Music Jam
+  through the Jam Layer, the local PoToken provider, YouTube video delay automation and the Music button target. It
+  trusts only the stock package names with Google's signature, so it accepts a mount and never a renamed or
+  re-signed install. The test install reports "Not detected / Module not found" and logs nothing
+  (`int/moto-m/summary.md`, part D). The **RVX Runtime status** row in Miscellaneous shows the state. Moto round M
+  (module 1.1.0, signer `e3f986bc…`) showed Connected in both root apps with each feature available; none of the
+  features was exercised through the Runtime. The status sheet's "Get the Runtime" link points at the `runtime`
+  branch of this repository.
+- **Music button target:** the default stays `com.lavin33.rvx.youtube.music`, also in a mounted YouTube. A user with
+  Google's Music package mounted has to change it. The RVX Music button node was not present in the mounted
+  YouTube's player in round M, so this was not exercised.
+- Mount builds don't include the **Settings assistant** (install-only, off by default).
+- Round M cast from the mounted YouTube to "Living Room TV": with Restore old Cast behavior off, picking another
+  video ended the session; on, the session stayed, closing the player kept casting, and swiping down minimized it.
+  "Living Room TV 2" is not on the network any more.
+
+**Patch selection:**
+- Disable continue watching prompt and Hide Shorts dimming are part of their parent patches. Their in-app switches
+  stay.
+- Install-only separate patches: Video delay automation, Ghost mode share target, Discord app visibility, Casting
+  without ads, Jam bridge service, PoToken provider service, Music client discovery, and the Settings assistant.
+
+**Settings and player presentation:**
+- **Settings search** resizes only the idle pill. Reseam's search bar has no hook for the one-time label highlight in
+  choice dialogs, no separate focus for an inline switch row, and no slot for the search tips row
+  (`result-S1SettingsSearch.md`, "Gaps against Morphe"). A long press on a greyed result reveals the parent toggle on
+  YouTube (the slice's contract); Morphe reveals the dependent row.
+- **Minimal miniplayer** and **Ghost link chooser** are unchanged from the v1.62 port (see above).
+- **Music speakers:** the Cast transport is byte-identical to Morphe's. A speaker that belongs to a stereo pair
+  ("Living Room speaker" is a Nest Audio in "Living Room pair") answers the launch with `NOT_ALLOWED`. The app now
+  toasts "… refused the connection. If it is part of a speaker pair or group, choose the pair or group instead."
+  (`int/moto-k/summary.md`, `c4b`). The Cast button label keeps reading "Cast. Disconnected" while streaming; Morphe
+  does not update it either.
+- **Speaker track-end fallback:** `TrackEnd` plus `SpeakerManager.advancePastEnd()` skips once when a speaker plays
+  1.5 s past a known duration. It guards the stall Moto round K hit twice. In round L, five of five track ends
+  advanced by themselves and the fallback line never appeared, so it is proven by host tests only
+  (`int/moto-l/summary.md`).
+- **Translations:** tr, ja, ru and uk match Morphe where Morphe has a text. Typed coverage of 4,929 YouTube strings
+  after T1: tr 4,353 (was 3,288), ja 4,156, ru 4,382, uk 4,363; of 2,028 Music strings: tr 1,618, ja 1,263, ru 1,629,
+  uk 1,621. The rest are Reseam-only texts, texts Morphe lacks, or English that differs (`t1/coverage.md`,
+  `t1/untranslated-*.tsv`). Other languages were not touched.
+
+**Settings assistant and Casting without ads:** both are ported from Morphe and are install-only. The assistant
+(separate R8-built DEX, consent-gated 186 MB model download) ran on the x86_64 emulator only
+(`int/emu-a1/`, `int/emu-w2b/`). "(no ads)" casting (YouTube 21.23+) ran on the emulator without a receiver: the Cast
+menu lists the entries only for discovered devices and does not crash (`int/emu-w2b/`). It was not cast to a TV.
+
+**Updates, settings and data**, and **Distribution and platform** are as in the v1.62 port: one-way settings
+migration, local crash reports, Reseam-only extras, Android 7 or newer, and the same default package names with the
+**Legacy** preset. The backup policy changed: exports keep `revanced_settings_search_entries`, and Music asks before
+adding the Last.fm and ListenBrainz logins (unticked by default); exports with an OpenRouter or custom API key warn
+first (`int/w1-emu-b/summary.md`).
+
+**GmsCore and new package names (user note):** with GmsCore, a patched app with a new package name picks the first
+account GmsCore knows without asking (`plan.md`, owner's carried-over note; no device receipt in this port).
+
+**Findings that are production behavior, not Reseam regressions** (details in `plan.md`):
+- The Music Video pill on a downloaded song with an audio-only copy shows "Video not available" online. The
+  VC slice made more songs get a video copy (the C24 playlist download paired 5 of 8 and saved 5 video copies,
+  where it saved 2); two stay audio-only because the search is ambiguous (`int/moto-h/summary.md`).
+- The separate **Downloaded Playlists** list exists for device-file downloads only; stream copies join Library →
+  Playlists. No local search over stream copies exists in production; the port added one for Android Auto
+  (`int/moto-g/summary.md`).
+- A manual **Next** in the car never runs the radio restriction; the natural end of a shuffled downloaded playlist
+  does (`int/moto-f/summary.md`).
+- Album redirects keep Morphe's 45 s duration limit; the Thriller short film (13:42) vs the album song (5:58) isn't
+  matched.
+- Production bugs found: visitor data is never fetched since v1.68.0, the media notification seek hook patches a
+  feature flag on 21.49, the Minimal miniplayer Play/Pause label never updates, and bilingual captions skip ordinary
+  auto-generated tracks with `variant=gemini`. Reseam has fixes for the first three and carries the last as in
+  production.
+
+### Host verification
+
+- Integration builds, each on a merge of the slices so far (CLI 1.6.0, `--cli reseam/bin/reseam-1.6`):
+
+| Build | Tests | YouTube 21.49.128 install / mount | Music 9.50.51 install / mount |
+| --- | ---: | ---: | ---: |
+| `int/w0d` (wave 0) | 5,210 | 111 / 105 | 68 / 63 |
+| `int/w1d` (wave 1) | 5,901 | 115 / 109 | 69 / 64 |
+| `int/w2a` (+ AA search, VC, R1, C2) | 5,986 | 118 / 112 | 71 / 66 |
+| `int/w2b` (+ A1, C3, C4, R1 fixes) | 6,044 | 119 / 112 | 72 / 67 |
+| `int/w2c` (+ Q1 fixes, T1) | 6,118 | 119 / 112 | 72 / 67 |
+
+  All cases 0 failed, mount manifests identical to stock. `int/w2c-m/matrix.md` also has YouTube 21.39.525
+  118 / 111 and 20.05.46 118 / 113, Music 9.40.51 72 / 67. Binary XML checks of every output pass
+  (`int/w2c-axml.txt`, 0 failures). `int/w2b-ext-*` patch the other versions (YouTube 21.45.90 and 21.13.164: 118;
+  Music 9.45.51 72, 9.15.51 72, 8.30.54 and 8.28.54 and 8.12.54 71, 6.20.51 forced 72); 6.20.51's run exits 1 only on
+  the default `apksigner` floor (minSdk 21 wants a v1 signature) and verifies with the floor at 24
+  (`int/w2b-ext-620/signature-minsdk24.txt`).
+- Final bundle (signed with the preview key, SHA-256 `<<BUNDLE_SHA256>>`): `<<TEST_COUNT>>` tests, signed smoke
+  matrix `<<SMOKE_MATRIX>>`, 0 failed, both mount manifests stock-identical.
+- New warnings are only the intended version gates: Continue watching on startup needs 21.30, Hide watched videos 20.22,
+  Interface ambient colors 21.30, Casting without ads 21.23, Music Casting 8.12, Music Lyrics and Related after
+  reconnect 9.40, Feature flags double and long flags 21.35. On 20.05.46 the native Cast video selection decision is
+  not found, so Restore old Cast behavior warns and skips its part there.
+
+### Device verification
+
+Emulator rounds (x86_64 `rvxtest`, install builds, prefs restored after each round):
+- Wave 0: `int/w0b-device/` (11 settings steps, lyrics, Return YouTube Dislike, SponsorBlock, caption translation,
+  background playback and **Check now** against the preview 1 index), `int/w0c-device/` (YouTube 21.49.128 launch,
+  playback, fullscreen, Shorts, miniplayer, settings), `int/w0d-device/` (the media notification seek hook moves
+  +30 s / −10 s exactly, visitor data fetched in 139 ms, Music 9.45.51 plays and shows the bundle version).
+- Wave 1: `pa/device/`, `f1/device/`, `int/w1-emu-a` to `int/w1-emu-i` (Continue watching, Minimal bar, smooth Shorts
+  seekbar, custom provider, voice over, captions, feed filters, Shorts swipe, hold gesture, settings search,
+  live stream speed). They found a crash of YouTube 20.05.46 at every launch (a stale seekbar read after the engine
+  inserted an alignment NOP; fixed in `48927dc39`, then launched and played) and a crash when typing in settings
+  search (a row with no title); both were fixed.
+- Wave 2: `int/emu-w2a` (Casting page, row default off, restart prompt on panel close; the RVX Runtime row was
+  missing and fixed), `int/emu-a1/` and `int/emu-w2b/` (assistant consent, download, suggestions, icons, guide card,
+  C3 page), `int/emu-w2c-yt/` (Shorts menus and effects, downloader sheets, tablet counts, icons) and
+  `int/emu-w2c-ytm/` (reconnect Lyrics and Related, backup opt-in 6 of 6, navigation note). All pass.
+
+Moto rounds (Moto Edge+ 2023, Android 14, ARM64, USB; test packages `com.lavinhoque33.rvx.*` with the test account,
+root apps only for mount checks; each owner-approved; every APK put on the phone passed the root ART verify scan with
+0 hard failures):
+- `int/moto-a`: YouTube 21.49.128 and Music 9.50.51 install builds: playback, background playback, queue, shuffle
+  keeps the tapped song, Song/Video pill, seekbar position, lyrics, settings.
+- `int/moto-b`, `moto-f`, `moto-m`: root mounts of the wave 0, wave 1 and wave 2 builds over stock 21.49.128 / 9.50.51:
+  one bind per app, manifests identical to stock, both apps start, RVX settings open and show the bundle and engine
+  version, relaunch after `am kill` is fine. Round B saw an empty feed for about five minutes in the first process
+  after the stock update; round F's first and second cold process had the feed within 5 s. Round M added the Runtime
+  1.1.0 module: Connected in both apps; and the C2 cast check above.
+- `int/moto-n`: the Restore old Cast behavior switch on the mounted YouTube saves within 1 s and the "Restart to apply
+  changes?" prompt shows on leaving the settings, three of three times. Round M's apparent failure was a wrong key in
+  its restore step.
+- `int/moto-c`, `moto-e`, `moto-h`: Music 9.50.51 shuffle, undo, offline library, Downloads chip, instant offline
+  playback, queue tap, checkmark, crossfade, glass bar and dock, album redirects, video copies after the VC fix.
+  Round C found a crash opening Music settings (an icon row XML; fixed in `54eaba46e`). Its Song/Video pill failure
+  was a test error. Round E's Thriller redirect miss is the 45 s limit, as in production.
+- `int/moto-d`, `moto-g`: Android Auto on the desktop head unit: browse, playlist song list, Play all, downloaded
+  playlists online and offline, reconnect, Smart Shuffle Keep, and offline search (offline answers in about 1 s,
+  no match shows "No items" in about 3 s, online unchanged, server blocked: the downloaded song after about 30 s).
+- `int/moto-i`: YouTube Casting page and the duplicate filter pass (each receiver once). No session ever connected on
+  a GmsCore install, with the setting off or on.
+- `int/moto-j`, `moto-k`, `moto-l`: Music speakers: Casting row and the Cast button; "Living Room pair" connects,
+  pause, seek, Next, volume and disconnect work, and the phone continues at the same position; "Living Room speaker"
+  gives the new toast. Track ends: 5 of 5 advanced on the receiver.
+
+Not proven on a device: casting without ads to a receiver (C3), Sonos and UPnP speakers, the speaker track-end
+fallback, the Settings assistant on a phone (and Gemini Nano), features served through the RVX Runtime (Ghost
+share, Discord, Jam, video delay, button target, PoToken), the Music button node in a mounted YouTube, Android 17, a
+network that drops IPv6, Force system font's visible effect (all seven hook sites are in the 21.49.128 dex; the
+emulator comparison was not conclusive), the Shorts overlay position bar, the Hype row, the in-app **Check now** on a
+physical phone, and the stream download failure and Downloads chip delay seen once on the emulator
+(`int/emu-w2c-ytm/summary.md`; slice `q1x`). The device rounds ran on earlier builds of this branch; the final bundle
+is checked on the host only.
+
 ## Engine 1.6.0
 
 From the v1.70 port on, the bundle builds with Gradle plugin 1.6.0 and needs Reseam engine 1.6.0 or newer (Reseam
@@ -1009,19 +1215,25 @@ the experimental-version note above still apply. The bundle no longer patches co
 
 ## How to resume
 
-1. **Refresh the inputs.** Fetch anddea (`origin`), and look at what changed on `origin/dev` after `3c2620137` and in
-   the Reseam engine and Manager. Check whether anddea#1967 (mount) is fixed.
-2. **Rebase the plan, not the code.** This branch has no fork code yet. If anddea moved on, start a new branch from the
-   newer anddea release, or merge it here before any port work.
-3. **Get the stage 0 decisions** from the owner: bundle name, keys, crash collection, license notices.
-4. **Build.** You need JDK 17 (Gradle may run on 21) and `ANDROID_HOME`. The Gradle plugin `app.reseam.workspace`
+The current build is `1.70.0-reseam-preview.1` on `reseam/p170`, based on Morphe v1.70.0 plus `4e1fa25fb`. Preview 1
+(`1.62.0-reseam-preview.1`, `reseam/p162`) is published and stays in the index. The release documents are in
+`work/reseam/p170/release/` (`release-notes.md`, `publish-plan.md`).
+
+1. **Refresh the inputs.** Fetch the fork's production branch (`fork/rvx-latest`) and see what moved after
+   `4e1fa25fb`. Check the Reseam engine and Manager releases: Reseam 1.6.0 is the baseline, and MCC/MNC qualifiers
+   (Music Light theme, Precompile legacy themes) and an experimental-version label would close two differences.
+2. **Plan the next port like the last one.** Cut the production range into slices with a port map per area, run them
+   in waves from `reseam/p170`, and end with a catch-up and parity audit (`work/reseam/p170/plan.md` is the model).
+   Production changes after `4e1fa25fb` start the next `N.N.N-reseam-preview.N` number.
+3. **Build.** You need JDK 17 (Gradle may run on 21) and `ANDROID_HOME`. The Gradle plugin `app.reseam.workspace`
    comes from Reseam's Maven at `https://git.reseam.app/api/packages/reseam/maven`. `./gradlew unsignedBundle` packs
-   and loads the bundle; `./gradlew bundle` needs a matching `RESEAM_BIN` and a signing key.
-5. **Port stage 0.** Use `api-mapping.md` as the cookbook. The fork's code on `rvx-latest` is the reference for
-   behavior.
-6. **Root proof.** Test on the rooted Moto over wireless ADB with the fork's device rules. Mount the result, and
-   compare it with a normal install and with the Morphe build's root module.
-7. **Report go or no-go** to the owner before stage 1.
+   and loads the bundle; `./gradlew bundle` needs a matching `RESEAM_BIN` and a signing key. Run the matrix with
+   `--cli reseam/bin/reseam-1.6`.
+4. **Check the matrix and the mount manifests.** Every supported version, install and mount, with 0 failed and mount
+   manifests identical to stock; then a binary XML check of every output.
+5. **Device proof.** Emulator first; Moto rounds need the owner's approval each time (rooted Moto over USB, test
+   packages, test account, fork device rules). Root mounts also need the RVX Runtime 1.1 module.
+6. **Publish** only with the owner's approval, from `work/reseam/p170/release/publish-plan.md`.
 
 Rules that still apply on this branch:
 - Never push to `rvx-latest` from here.

@@ -1376,4 +1376,12 @@ To ensure scrobbling is synced during background playback, ensure that YouTube M
         (corner radius, opacity, rim and light glass), the larger blur of the two styles and the album art tint if
         either has it, and the bar is as wide as the miniplayer. Needs the glass navigation bar. Everywhere else the
         two stay separate</string>
+    <!-- RVX Runtime Jam. Modified by lavin33, 2026-12-04. -->
+    <string name="morphe_music_jam_open_layer">Open Jam Layer</string>
+    <string name="morphe_music_jam_pairing_denied">Pairing canceled. Tap Set up Jam Layer to try again.</string>
+    <string name="morphe_music_jam_root_official_layer">Mounted Music uses the official Jam Layer app.</string>
+    <string name="morphe_music_jam_runtime_layer_unavailable">Open Jam Layer and check its permissions.</string>
+    <string name="morphe_music_jam_runtime_operation_failed">Jam could not complete that action.</string>
+    <string name="morphe_music_jam_runtime_pairing_required">Set up Jam Layer again to reconnect.</string>
+    <string name="morphe_music_jam_runtime_unavailable">Install or update RVX Runtime to use Jam on root.</string>
 </resources>

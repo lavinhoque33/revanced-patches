@@ -8,6 +8,7 @@ package app.morphe.patches.youtube.utils.settings
 import app.morphe.extension.shared.settings.BaseAppSettings
 import app.morphe.extension.shared.settings.PatchesUpdateSettings
 import app.morphe.extension.shared.settings.TranslationSettings
+import app.morphe.extension.shared.settings.RuntimeSettings
 import app.morphe.extension.shared.settings.SharedSettingsStrings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 import app.morphe.extension.youtube.settings.AdsSettings
@@ -221,7 +222,7 @@ internal val YOUTUBE_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
         section(YouTubeSettingsPages.spoofVideoStreamsScreen, YouTubeSettingsStrings.sectionRevancedPreferenceCategoryJs, YouTubeSharedSettings.spoofVideoStreamsPlayerJsVariant),
         section(YouTubeSettingsPages.debugging, BaseAppSettings.debug, BaseAppSettings.debugProtobuffer, BaseAppSettings.debugSpannable, BaseAppSettings.debugToastOnError, MiscellaneousSettings.debugFeatureFlagsManager, MiscellaneousSettings.debugExportLogsToClipboard, MiscellaneousSettings.debugExportLogsToFile, MiscellaneousSettings.enableWatchNextProcessingDelay, MiscellaneousSettings.watchNextProcessingDelay, MiscellaneousSettings.debugLogsClearBuffer, MiscellaneousSettings.webview, LiveChatTranslationSettings.debugSavePushNotifications, MiscellaneousSettings.debugSavedPushNotifications),
         section(YouTubeSettingsPages.watchHistory, MiscellaneousSettings.watchHistoryManagement, BaseAppSettings.watchHistoryType, MiscellaneousSettings.watchHistoryAbout),
-        section(YouTubeSettingsPages.misc, YouTubeSharedSettings.appRefreshRateDialog, YouTubeSharedSettings.appRefreshRateType, MiscellaneousSettings.autoPauseOnLock, MiscellaneousSettings.bypassUrlRedirects, BaseAppSettings.disableQuicProtocol, MiscellaneousSettings.disableScrollingSpeed, MiscellaneousSettings.openLinksExternally, YouTubeSharedSettings.sanitizeSharingLinks, YouTubeSharedSettings.replaceLinksWithShortener, MiscellaneousSettings.backButtonAlwaysExitsFeed, BaseAppSettings.defaultAppSettings, BaseAppSettings.gmsCoreSettings, BaseAppSettings.gmsShowDialog, BaseAppSettings.revancedLanguage, YouTubeSharedSettings.settingsNewIndicatorDays),
+        section(YouTubeSettingsPages.misc, RuntimeSettings.status, YouTubeSharedSettings.appRefreshRateDialog, YouTubeSharedSettings.appRefreshRateType, MiscellaneousSettings.autoPauseOnLock, MiscellaneousSettings.bypassUrlRedirects, BaseAppSettings.disableQuicProtocol, MiscellaneousSettings.disableScrollingSpeed, MiscellaneousSettings.openLinksExternally, YouTubeSharedSettings.sanitizeSharingLinks, YouTubeSharedSettings.replaceLinksWithShortener, MiscellaneousSettings.backButtonAlwaysExitsFeed, BaseAppSettings.defaultAppSettings, BaseAppSettings.gmsCoreSettings, BaseAppSettings.gmsShowDialog, BaseAppSettings.revancedLanguage, YouTubeSharedSettings.settingsNewIndicatorDays),
         section(
             YouTubeSettingsPages.misc, TranslationSettings.translations,
             PatchesUpdateSettings.patchesUpdateNotice, PatchesUpdateSettings.patchesUpdateCheck,

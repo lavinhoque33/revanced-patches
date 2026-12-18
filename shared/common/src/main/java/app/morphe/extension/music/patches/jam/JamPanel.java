@@ -5,6 +5,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-12-05.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches.jam;
@@ -80,7 +81,7 @@ final class JamPanel {
                     ? STRINGS.getMorpheMusicJamConnectedBluetooth()
                     : STRINGS.getMorpheMusicJamReconnectingHost();
         }
-        return s == null && view.has("error")
+        return view.has("error")
             ? view.optString("error")
             : STRINGS.getMorpheMusicJamSharePrompt();
     }
@@ -249,6 +250,10 @@ final class JamPanel {
                     // switches to the start and join actions once pairing completes.
                     () -> JamUI.pair(activity)
                 );
+                if (JamUI.usesRuntime(activity)) {
+                    button(activity, actions, STRINGS.getMorpheMusicJamOpenLayer(), false, !busy,
+                            () -> JamUI.setup(activity));
+                }
             }
         };
         dialog.setOnDismissListener(d -> JamUI.unobserve(observer));

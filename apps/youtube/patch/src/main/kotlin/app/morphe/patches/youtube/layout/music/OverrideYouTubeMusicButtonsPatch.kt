@@ -4,16 +4,19 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-12-03
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.patches.youtube.layout.music
 
 import app.morphe.extension.youtube.patches.bindings.OverrideYouTubeMusicButtonsPatch
+import app.morphe.patches.youtube.YouTubePatchStrings
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.patch.PatchList.OVERRIDE_YOUTUBE_MUSIC_BUTTONS
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
 import app.morphe.patches.youtube.utils.settings.youtubeSettings
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.method
 import app.reseam.patch.patch
 import app.reseam.patch.point
@@ -43,6 +46,38 @@ val overrideYouTubeMusicButtonsPatch = patch(OVERRIDE_YOUTUBE_MUSIC_BUTTONS.titl
     settings(youtubeSettings) { rows.sections() }
 
     execute {
+        rows.addPreference(
+            arrayOf(
+                "PREFERENCE_SCREEN: GENERAL",
+                "SETTINGS: HOOK_BUTTONS",
+                "SETTINGS: OVERRIDE_YOUTUBE_MUSIC_BUTTONS"
+            )
+        )
+        OVERRIDE_YOUTUBE_MUSIC_BUTTONS.markIncluded()
+        OverrideYouTubeMusicButtonsPatch.isPatchIncluded.target.alwaysReturn(true)
+
+        val packageLookup = appDeepLink.point {
+            invoke { owner("Landroid/content/pm/PackageManager;"); name("getApplicationInfo"); params("Ljava/lang/String;", "I") }
+        }
+        packageLookup.redirectTo(OverrideYouTubeMusicButtonsPatch.getApplicationInfo)
+
+        bytecode.redirectCalls(INTENT, "setPackage", OverrideYouTubeMusicButtonsPatch.overrideSetPackage)
+        bytecode.redirectCalls(INTENT, "setData", OverrideYouTubeMusicButtonsPatch.overrideSetData)
+        bytecode.redirectCalls(INTENT, "setComponent", OverrideYouTubeMusicButtonsPatch.overrideSetComponent)
+    }
+}
+
+/**
+ * Install-only: discovering any launchable client without QUERY_ALL_PACKAGES needs a launcher query in the manifest.
+ * A mounted app keeps the manifest of the installed app and asks RVX Runtime to look the clients up instead.
+ */
+@Suppress("unused")
+val overrideYouTubeMusicButtonsLauncherQueryPatch = patch(YouTubePatchStrings.overrideYoutubeMusicButtonsLauncherQuery) {
+    description(YouTubePatchStrings.overrideYoutubeMusicButtonsLauncherQueryDescription)
+    dependsOn(overrideYouTubeMusicButtonsPatch)
+    compatibleWith(COMPATIBILITY_YOUTUBE)
+
+    execute {
         // Discover arbitrary launchable clients without QUERY_ALL_PACKAGES. The manifest change
         // makes this patch install-only, not the settings host or any other YouTube patch.
         manifest.edit {
@@ -63,22 +98,5 @@ val overrideYouTubeMusicButtonsPatch = patch(OVERRIDE_YOUTUBE_MUSIC_BUTTONS.titl
                 )
             }
         }
-        rows.addPreference(
-            arrayOf(
-                "PREFERENCE_SCREEN: GENERAL",
-                "SETTINGS: HOOK_BUTTONS",
-                "SETTINGS: OVERRIDE_YOUTUBE_MUSIC_BUTTONS"
-            )
-        )
-        OVERRIDE_YOUTUBE_MUSIC_BUTTONS.markIncluded()
-
-        val packageLookup = appDeepLink.point {
-            invoke { owner("Landroid/content/pm/PackageManager;"); name("getApplicationInfo"); params("Ljava/lang/String;", "I") }
-        }
-        packageLookup.redirectTo(OverrideYouTubeMusicButtonsPatch.getApplicationInfo)
-
-        bytecode.redirectCalls(INTENT, "setPackage", OverrideYouTubeMusicButtonsPatch.overrideSetPackage)
-        bytecode.redirectCalls(INTENT, "setData", OverrideYouTubeMusicButtonsPatch.overrideSetData)
-        bytecode.redirectCalls(INTENT, "setComponent", OverrideYouTubeMusicButtonsPatch.overrideSetComponent)
     }
 }

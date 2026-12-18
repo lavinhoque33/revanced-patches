@@ -32,6 +32,7 @@ import app.reseam.patch.PatchRuntime
 import app.reseam.patch.PointTarget
 import app.reseam.patch.XmlElement
 import app.reseam.patch.after
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.dex.Opcode
 import app.reseam.patch.method
 import app.reseam.patch.patch
@@ -39,6 +40,8 @@ import app.reseam.patch.point
 import app.reseam.patch.points
 import app.reseam.patch.resourceRef
 import app.reseam.patch.settings.onAction
+import app.reseam.patch.settings.onEnabled
+import app.reseam.patch.settings.onSummary
 
 private const val EXTENSION_PACKAGE = "app.morphe.extension.music.patches.jam"
 private const val ACCESS_WIFI_STATE = "android.permission.ACCESS_WIFI_STATE"
@@ -56,8 +59,9 @@ private var installed = false
 /**
  * Lets nearby devices share one queue through the Jam Layer companion app.
  *
- * Install only: it declares the bridge service and the companion package in the manifest and adds the
- * Jam bar to the player layout, so a mounted patch run skips it whole instead of half-installing it.
+ * The Jam bar and the player edits work in an installed and in a mounted app. An installed app reaches the Jam Layer
+ * directly, which needs the manifest entries of [jamBridgeManifestPatch]. A mounted app, which keeps the manifest of
+ * the installed app, reaches the official Jam Layer through RVX Runtime instead.
  * The native queue it routes is shared with other patches through [nativeQueueBridgePatch]. Playback routing, the time
  * bar, palette, artwork, labels and the autoplay section follow the shared session through [installJamUi].
  */
@@ -103,15 +107,32 @@ val jamQueueSharingPatch = patch(MusicPatchStrings.jamQueueSharing) {
         installJamRow(queue)
         installJamUi(ui, queue.currentItem.accessor)
         installPeekHeight(peekHeight)
-        addJamManifestEntries()
         addJamBar()
         addJamRows()
+        JamUI.isPatchIncluded.target.alwaysReturn(true)
         installed = true
     }
 
     // Registered once the patch has applied, so a patch that skipped or rolled back leaves no call behind.
     afterDependents {
         if (installed) injectOnCreateMethodCall(JamUI.install)
+    }
+}
+
+/**
+ * Install-only: the direct bridge needs a service, the WiFi permission and the companion package in the manifest.
+ * A mounted app keeps the manifest of the installed app and bridges through RVX Runtime.
+ */
+@Suppress("unused")
+val jamBridgeManifestPatch = patch(MusicPatchStrings.jamBridgeManifest) {
+    description(MusicPatchStrings.jamBridgeManifestDescription)
+    compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
+    dependsOn(jamQueueSharingPatch)
+
+    execute {
+        if (!installed) return@execute
+
+        addJamManifestEntries()
     }
 }
 
@@ -175,6 +196,9 @@ private fun PatchRuntime.addJamRows() {
     onAction(JamSettings.jamDownload) { JamUI.download(activity) }
     onAction(JamSettings.jamControls) { JamUI.open(activity) }
     onAction(JamSettings.jamCompanionPackage) { JamUI.configureCompanion(activity) }
+    // A mounted app pairs with the official Jam Layer through RVX Runtime, so there is no package to choose.
+    onSummary(JamSettings.jamCompanionPackage) { returnValue(JamUI.companionSummary()) }
+    onEnabled(JamSettings.jamCompanionPackage) { returnValue(JamUI.companionConfigurable()) }
 }
 
 // 9.50 removed the attribute before bottomSheetPeekHeight, which is now styleable index 2.

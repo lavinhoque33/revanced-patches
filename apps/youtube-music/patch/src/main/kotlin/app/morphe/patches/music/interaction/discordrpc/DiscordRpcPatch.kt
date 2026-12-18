@@ -6,6 +6,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  *
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  * Written by lavinhoque33, 2026-12-05.
  */
 
@@ -28,6 +29,7 @@ import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerpr
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
 import app.morphe.patches.shared.morpheOrderPatch
 import app.reseam.patch.PatchRuntime
+import app.reseam.patch.alwaysReturn
 import app.reseam.patch.patch
 import app.reseam.patch.settings.enabledWhile
 import app.reseam.patch.settings.onAction
@@ -100,6 +102,7 @@ val discordRpcPatch = patch(MusicPatchStrings.discordRichPresence) {
     execute {
         addDiscordRows()
         reactToSettings()
+        DiscordRpcPatch.isPatchIncluded.target.alwaysReturn(true)
     }
 
     afterDependents {

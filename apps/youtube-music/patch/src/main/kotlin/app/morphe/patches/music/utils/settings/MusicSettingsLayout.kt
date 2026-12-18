@@ -22,6 +22,7 @@ import app.morphe.extension.music.settings.ScrobblingSettings
 import app.morphe.extension.music.settings.SbSettings
 import app.morphe.extension.music.settings.VideoSettings
 import app.morphe.extension.shared.settings.BaseAppSettings
+import app.morphe.extension.shared.settings.RuntimeSettings
 import app.morphe.extension.shared.settings.SharedSettingsStrings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 
@@ -135,6 +136,7 @@ internal object MusicSettingsLayout {
         "morphe_oauth2_refresh_token" to YouTubeSharedSettings.oauth2RefreshToken,
         "morphe_spoof_video_streams_clent_id" to YouTubeSharedSettings.spoofVideoStreamsClientIds,
         "morphe_potoken_provider" to YouTubeSharedSettings.potokenProvider,
+        "rvx_runtime_status" to RuntimeSettings.status,
         "morphe_sanitize_sharing_links" to YouTubeSharedSettings.sanitizeSharingLinks,
         "morphe_replace_music_with_youtube" to YouTubeSharedSettings.replaceMusicLinksWithYoutube,
         "morphe_replace_links_with_shortener" to YouTubeSharedSettings.replaceLinksWithShortener,

@@ -25,6 +25,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.Nullable;
 
+import app.morphe.extension.shared.runtime.RuntimeClient;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.shared.settings.SettingValues;
@@ -162,7 +163,7 @@ public final class WebViewCheck {
      * Opens the Play Store page of the WebView, which can turn it on, install it and update it.
      * Without the Play Store, opens the app info, where it can be turned on.
      */
-    private static void openWebViewPage(Context context, String packageName) {
+    static void openWebViewPage(Context context, String packageName) {
         try {
             PackageManager packageManager = context.getPackageManager();
             Intent playStore = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + packageName))
@@ -172,12 +173,13 @@ public final class WebViewCheck {
             try {
                 context.startActivity(playStore);
                 return;
-            } catch (ActivityNotFoundException ignored) {
+            } catch (ActivityNotFoundException | SecurityException ignored) {
                 // Open app info on devices without the Play Store.
             }
 
             try {
-                packageManager.getApplicationInfo(packageName, 0);
+                // A mounted app keeps the stock manifest, which cannot query the WebView package.
+                if (!RuntimeClient.isMounted(context)) packageManager.getApplicationInfo(packageName, 0);
             } catch (PackageManager.NameNotFoundException ex) {
                 // The app info of a package that is not installed closes right away.
                 Logger.printInfo(() -> "No Play Store and WebView is not installed: " + packageName, ex);

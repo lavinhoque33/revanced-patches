@@ -112,3 +112,4 @@ morphe_ghost_play_external_links_remembered_toast	Saved. You can change this in 
 morphe_ghost_play_external_links_no_details	Could not load the video details
 morphe_ghost_play_share_label	Open YouTube link
 morphe_ghost_play_share_no_link_toast	No YouTube link found in the shared text
+morphe_ghost_play_external_links_unavailable	Could not ask how to open this link. It was not opened

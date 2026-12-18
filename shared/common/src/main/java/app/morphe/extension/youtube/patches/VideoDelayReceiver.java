@@ -4,6 +4,7 @@
  *
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches;
@@ -66,13 +67,21 @@ public class VideoDelayReceiver extends BroadcastReceiver {
         }
     }
 
+    /** Applies an already authenticated runtime request through the same range validation as a broadcast. */
+    public static void saveRuntimeDelay(int delayMs) {
+        VideoPlaybackSpeedSettings.videoDelay.setValue((double) clampDelayMs(delayMs));
+    }
+
     /**
      * Parses the extra of a broadcast, which may be negative, into the range of the setting.
      *
      * @throws NumberFormatException if the extra is not a whole number.
      */
     static int parseDelayMs(Object extra) {
-        final long parsedMs = Long.parseLong(extra.toString().trim());
+        return clampDelayMs(Long.parseLong(extra.toString().trim()));
+    }
+
+    private static int clampDelayMs(long parsedMs) {
         final SeekBarConfig range = SeekBarRanges.configFor(VideoPlaybackSpeedSettings.videoDelay);
 
         return (int) Math.max(range.min(), Math.min(range.max(), parsedMs));

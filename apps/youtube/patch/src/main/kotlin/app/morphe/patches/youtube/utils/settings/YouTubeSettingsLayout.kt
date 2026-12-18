@@ -13,6 +13,7 @@ import app.reseam.patch.settings.SettingsSection
 import app.reseam.patch.settings.section
 import app.reseam.patch.settings.stored
 import app.morphe.extension.shared.settings.BaseAppSettings
+import app.morphe.extension.shared.settings.RuntimeSettings
 import app.morphe.extension.shared.settings.SharedSettingsStrings
 import app.morphe.extension.shared.settings.YouTubeSharedSettings
 import app.morphe.extension.youtube.settings.AdsSettings
@@ -728,7 +729,7 @@ object YouTubeSettingsLayout {
         section(YouTubeSettingsPages.miniplayer, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiniplayerTitle, PlayerMiniplayerSettings.disableResumingMiniplayer),
         section(
             YouTubeSettingsPages.misc, YouTubeSettingsStrings.sectionRevancedPreferenceScreenMiscTitle,
-            MiscellaneousSettings.backButtonAlwaysExitsFeed, BaseAppSettings.defaultAppSettings,
+            RuntimeSettings.status, MiscellaneousSettings.backButtonAlwaysExitsFeed, BaseAppSettings.defaultAppSettings,
             BaseAppSettings.revancedLanguage.listing(
                 "DEFAULT", "AM", "AR", "AZ", "BE", "BG", "BN", "CA", "CS", "DA", "DE", "EL", "EN", "ES", "ET",
                 "FA", "FI", "FR", "GA", "GU", "HE", "HI", "HR", "HU", "ID", "IT", "JA", "KK", "KO", "LT", "LV",

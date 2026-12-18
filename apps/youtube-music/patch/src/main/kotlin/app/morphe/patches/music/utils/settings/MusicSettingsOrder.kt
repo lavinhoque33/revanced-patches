@@ -20,6 +20,7 @@ import app.morphe.extension.music.settings.ScrobblingSettings
 import app.morphe.extension.music.settings.SbSettings
 import app.morphe.extension.music.settings.VideoSettings
 import app.morphe.extension.youtube.settings.VideoEffectsSettings
+import app.morphe.extension.shared.settings.RuntimeSettings
 import app.morphe.extension.shared.settings.BaseAppSettings
 import app.morphe.extension.shared.settings.PatchesUpdateSettings
 import app.morphe.extension.shared.settings.TranslationSettings
@@ -134,7 +135,7 @@ internal val MUSIC_SETTINGS_ORDER: Array<SettingsContribution> = arrayOf(
         section(MusicSettingsPages.scrobbling, MusicSettingsStrings.sectionMorpheSettingsMusicScrobblingMetadataTitle, ScrobblingSettings.scrobblingMetadataCleanup, ScrobblingSettings.scrobblingCustomRegex, ScrobblingSettings.scrobblingParseTitle, ScrobblingSettings.scrobblingGuessAlbum),
         section(MusicSettingsPages.scrobbling, MusicSettingsStrings.sectionMorpheMusicCrossfadeAboutTitle, ScrobblingSettings.scrobblingAbout),
         section(
-            MusicSettingsPages.misc, YouTubeSharedSettings.settingsNewIndicatorDays,
+            MusicSettingsPages.misc, RuntimeSettings.status, YouTubeSharedSettings.settingsNewIndicatorDays,
             BaseAppSettings.settingsSearchHistory, BaseAppSettings.showSliderSummaries,
             YouTubeSharedSettings.appRefreshRateDialog, BaseAppSettings.bypassImageRegionRestrictions,
             MiscellaneousSettings.changeShareSheet, BaseAppSettings.disableQuicProtocol,

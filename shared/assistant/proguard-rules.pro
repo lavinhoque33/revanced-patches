@@ -33,6 +33,8 @@
 
 # Optional SDK build annotations and the Android/JVM-specific paths from the vendor rules.
 -dontwarn com.google.android.apps.common.proguard.**
+-dontwarn androidx.annotation.**
+-dontwarn com.google.android.gms.common.R$string
 -dontwarn com.google.android.gms.common.util.VisibleForTesting
 -dontwarn com.google.auto.value.AutoValue
 -dontwarn com.google.auto.value.AutoValue$Builder

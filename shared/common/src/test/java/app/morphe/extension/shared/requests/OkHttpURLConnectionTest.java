@@ -42,6 +42,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.SocketFactory;
@@ -130,6 +132,7 @@ public class OkHttpURLConnectionTest {
             case "/temporary-redirect" -> respond(socket, "307 Temporary Redirect", "Location: /ok\r\n", "");
             case "/permanent-redirect" -> respond(socket, "308 Permanent Redirect",
                     "Location: http://localhost:" + server.getLocalPort() + "/ok\r\n", "");
+            case "/stalled-body" -> stallBody(socket);
             case "/slow" -> {
                 try {
                     Thread.sleep(2000);
@@ -139,6 +142,20 @@ public class OkHttpURLConnectionTest {
             }
             default -> respond(socket, "200 OK",
                     "Content-Type: text/plain\r\nSet-Cookie: a=1\r\nSet-Cookie: b=2\r\n", "hello");
+        }
+    }
+
+    /** Sends the start of a long body, then sends nothing until the client closes the connection. */
+    private static void stallBody(Socket socket) throws IOException {
+        OutputStream out = socket.getOutputStream();
+        out.write(("HTTP/1.1 200 OK\r\nContent-Length: 100000\r\nConnection: close\r\n\r\nhello")
+                .getBytes(StandardCharsets.US_ASCII));
+        out.flush();
+        socket.setSoTimeout(10_000);
+        try {
+            socket.getInputStream().read();
+        } catch (IOException ignored) {
+            // The client closed the connection, or it never did.
         }
     }
 
@@ -462,6 +479,39 @@ public class OkHttpURLConnectionTest {
         } finally {
             CookieHandler.setDefault(previous);
         }
+    }
+
+    @Test
+    public void disconnectFromAnotherThreadEndsAReadWithoutDrainingTheBody() throws Exception {
+        HttpURLConnection connection = open("/stalled-body");
+        connection.setReadTimeout(30_000);
+        CountDownLatch started = new CountDownLatch(1);
+        CompletableFuture<Throwable> read = new CompletableFuture<>();
+        Thread reader = new Thread(() -> {
+            try {
+                InputStream body = connection.getInputStream();
+                assertEquals(5, body.readNBytes(new byte[5], 0, 5));
+                started.countDown();
+                body.read();
+                read.complete(null);
+            } catch (Throwable ex) {
+                read.complete(ex);
+            } finally {
+                connection.disconnect();
+            }
+        });
+        reader.setDaemon(true);
+        reader.start();
+        assertTrue(started.await(5, TimeUnit.SECONDS));
+        // The reader is blocked inside the read of the socket, with its timeout running.
+        Thread.sleep(300);
+
+        // Closing the response here would read the body on this thread too, and the timeout of the socket
+        // allows one reader at a time.
+        connection.disconnect();
+
+        Throwable failure = read.get(5, TimeUnit.SECONDS);
+        assertTrue(String.valueOf(failure), failure instanceof IOException);
     }
 
     @Test

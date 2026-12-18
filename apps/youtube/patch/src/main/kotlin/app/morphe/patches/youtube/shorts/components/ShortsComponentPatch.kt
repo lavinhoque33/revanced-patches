@@ -78,7 +78,7 @@ import app.morphe.patches.youtube.player.fullscreen.openVideosFullscreenHookPatc
 import app.morphe.patches.youtube.player.overlaybuttons.geminiButton
 import app.morphe.patches.youtube.utils.bottomSheetMenuItemBuilderFingerprint
 import app.morphe.patches.youtube.utils.indexOfSpannedCharSequenceInstruction
-import app.morphe.patches.youtube.utils.bottomsheet.bottomSheetFlyoutMenuPatch
+import app.morphe.patches.youtube.general.downloads.videoFlyoutMenuHookPatch
 import app.morphe.patches.youtube.utils.commandrouter.commandRouterHookPatch
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.patches.youtube.utils.engagement.engagementPanelHookPatch
@@ -93,8 +93,6 @@ import app.morphe.patches.youtube.utils.navigation.navigationBarHookPatch
 import app.morphe.patches.youtube.utils.patch.PatchList.SHORTS_COMPONENTS
 import app.morphe.patches.youtube.utils.playertype.playerTypeHookPatch
 import app.morphe.patches.youtube.utils.playservice.*
-import app.morphe.patches.youtube.utils.recyclerview.recyclerViewTreeObserverHook
-import app.morphe.patches.youtube.utils.recyclerview.recyclerViewTreeObserverPatch
 import app.morphe.patches.youtube.utils.resourceid.*
 import app.morphe.patches.youtube.utils.settings.SettingsRows
 import app.morphe.patches.youtube.utils.settings.settingsPatch
@@ -412,19 +410,53 @@ internal val shortsCustomActionsResourcesPatch = patch {
 
 private const val BOTTOM_SHEET_MENU_EMPTY = "Bottom Sheet Menu is empty. No menu items were supported."
 private const val LIVE_HEADER_RENDERER_NULL = "Header renderer is null, header cannot be presented."
+private const val RECYCLER_VIEW_TYPE = "Landroid/support/v7/widget/RecyclerView;"
+private const val MAP_TYPE = "Ljava/util/Map;"
+
+/** The static method that receives the sender map and builds the sheets of [sheetType]. */
+private fun shortsSheetController(sheetType: String) = methods("shortsSheetControllerFingerprint") {
+    returns("V")
+    flags(AccessFlags.STATIC)
+    calls { returns(sheetType) }
+    custom { parameterTypes.count { it == MAP_TYPE } == 1 }
+}.all.firstOrNull()
+
+/**
+ * Binds every sheet of [sheetType] to the sender of the menu that creates it, before either of the
+ * renderer paths shows it. Returns false, without changing any code, when this version has no such site.
+ */
+private fun bindShortsSheetOrigin(sheetType: String): Boolean {
+    val controller = shortsSheetController(sheetType) ?: return false
+    val mapParameter = controller.parameterTypes.indexOf(MAP_TYPE)
+
+    val factoryCalls = controller.points { invoke(Opcode.INVOKE_STATIC_RANGE) { returns(sheetType) } }.all
+    val factoryResults = controller.points {
+        invoke(Opcode.INVOKE_STATIC_RANGE) { returns(sheetType) }
+        then { resultOf() }
+    }.all
+    if (factoryResults.isEmpty() || factoryResults.size != factoryCalls.size) {
+        return false
+    }
+
+    factoryResults.forEach {
+        it.captureAs("sheet").after {
+            CustomActionsPatch.bindBottomSheetMenu(capture("sheet"), param(mapParameter))
+        }
+    }
+    return true
+}
 
 internal val shortsCustomActionsPatch = patch {
     dependsOn(
         lithoFilterPatch,
         lithoLayoutPatch,
         playerTypeHookPatch,
-        recyclerViewTreeObserverPatch,
         toolBarHookPatch,
         videoIdPatch,
         videoInformationPatch,
         versionCheckPatch,
-        // Custom actions are added to the bottom sheet menu.
-        bottomSheetFlyoutMenuPatch,
+        // Popup menus report their anchor, which tells the Shorts player menu from other menus.
+        videoFlyoutMenuHookPatch,
     )
 
     execute {
@@ -475,6 +507,10 @@ internal val shortsCustomActionsPatch = patch {
 
         val builder = bottomSheetMenuListBuilderFingerprint
         val bottomSheetMenuClass = builder.owner
+        if (!bindShortsSheetOrigin(bottomSheetMenuClass)) {
+            log.warn("Could not identify the sender of Shorts custom-action sheets on this YouTube version.")
+            return@execute
+        }
         val addToList = builder.point { invokeVirtual { name("add") } }
         val addReference = addToList.instruction.methodRef!!
         val listField = addToList.writer(0).field("bottom sheet menu list field")
@@ -499,7 +535,14 @@ internal val shortsCustomActionsPatch = patch {
                 opcode(Opcode.IGET_OBJECT)
                 field { owner(listField.owner); name(listField.name); type(listField.type) }
             }
-            .before { CustomActionsPatch.setFlyoutMenuObject(capture("menuObject"), capture("elementTransformer")) }
+            .captureArgumentAs("sheet", 0)
+            .before {
+                CustomActionsPatch.setFlyoutMenuObject(
+                    capture("sheet"),
+                    capture("menuObject"),
+                    capture("elementTransformer"),
+                )
+            }
 
         builder.point { string(BOTTOM_SHEET_MENU_EMPTY) }
             .previous {
@@ -537,8 +580,22 @@ internal val shortsCustomActionsPatch = patch {
         }
 
         if (is_19_11_or_greater) {
-            // The type of the Shorts flyout menu is RecyclerView.
-            recyclerViewTreeObserverHook(CustomActionsPatch.onFlyoutMenuCreate)
+            // The type of the Shorts flyout menu is RecyclerView; it is created while the sheet builds its list.
+            val menuListRead = builder.point { string(BOTTOM_SHEET_MENU_EMPTY) }.previous {
+                opcode(Opcode.IGET_OBJECT)
+                field { owner(listField.owner); name(listField.name); type(listField.type) }
+            }.index
+            val recyclerViewInit = builder.points {
+                invokeDirect { owner(RECYCLER_VIEW_TYPE); name("<init>") }
+            }.all.firstOrNull { it.index > menuListRead }
+
+            if (recyclerViewInit == null) {
+                log.warn("Could not find the Shorts flyout menu list view on this YouTube version.")
+            } else {
+                recyclerViewInit.captureArgumentAs("recyclerView", 0).after {
+                    CustomActionsPatch.onFlyoutMenuCreate(thisObject, capture("recyclerView"))
+                }
+            }
         } else {
             // The type of the Shorts flyout menu is ListView.
             val dismiss = bottomSheetMenuDismissFingerprint.point {
@@ -546,7 +603,7 @@ internal val shortsCustomActionsPatch = patch {
             }.instruction.methodRef!!
 
             bottomSheetMenuItemClickFingerprint.before {
-                whenTrue(CustomActionsPatch.onBottomSheetMenuItemClick(param(1))) {
+                whenTrue(CustomActionsPatch.onBottomSheetMenuItemClick(thisObject, param(0), param(1))) {
                     thisObject.callVirtual(dismiss.definingClass, dismiss.name, dismiss.proto)
                     returnVoid()
                 }

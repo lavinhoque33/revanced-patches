@@ -52,7 +52,6 @@ import app.morphe.extension.youtube.patches.general.bindings.NavigationButtonsPa
 import app.morphe.extension.youtube.patches.general.offline.bindings.OfflineScreens
 import app.morphe.extension.youtube.patches.ghostplay.bindings.GhostPlayToolbarButton
 import app.morphe.extension.youtube.patches.player.bindings.PlayerPatch
-import app.morphe.extension.youtube.patches.shorts.bindings.CustomActionsPatch
 import app.morphe.extension.youtube.patches.shorts.bindings.ShortsPatch
 import app.morphe.extension.youtube.patches.shorts.bindings.ShortsRepeatStatePatch
 import app.morphe.extension.youtube.patches.spoof.bindings.SpoofVideoStreamsPatch as YouTubeSpoofVideoStreamsPatch
@@ -139,7 +138,6 @@ private val placedOrder = listOf(
     FullscreenVideoScalePatch.attachPlayerOverlay,
     PlayerTypeHookPatch.setPlayerType,
     PlayerPatch.onVideoDescriptionCreate,
-    CustomActionsPatch.onFlyoutMenuCreate,
     CustomPlaybackSpeedPatch.onFlyoutMenuCreate,
     GeneralPatch.setSearchBarBackButtonActive,
     PlaylistPatch.clearBrowseId,

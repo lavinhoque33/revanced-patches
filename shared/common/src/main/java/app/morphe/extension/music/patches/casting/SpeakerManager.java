@@ -221,6 +221,11 @@ final class SpeakerManager {
     private static String playbackTrackKey;
     @Nullable
     private static volatile PlaybackState playbackState;
+    /**
+     * Only used on the polling executor.
+     */
+    @Nullable
+    private static String advancedTrackKey;
     // Serialize actual volume writes with route changes, not just the requested volume bookkeeping.
     private static final Object audioLock = new Object();
     @GuardedBy("audioLock")
@@ -945,10 +950,45 @@ final class SpeakerManager {
                 return;
             }
 
+            advancePastEnd();
             recoverMissingClient(route);
         } catch (Exception ex) {
             Logger.printException(() -> "Speaker poll failure", ex);
         }
+    }
+
+    /**
+     * Moves to the next queue item when the phone player has played the track to its end and stays there.
+     * The stream has no audio after the end of the track, and the stream restart that follows that gives up
+     * on the speaker. The track is advanced once, and again only after the playback was back inside its
+     * duration.
+     */
+    private static void advancePastEnd() {
+        final PlaybackState state = playbackState;
+        final MediaMetadata current = metadata;
+        final MediaSession session = mediaSession;
+        if (state == null || current == null || session == null) {
+            return;
+        }
+
+        final long position = TrackEnd.extrapolate(state.getPosition(), state.getLastPositionUpdateTime(),
+                SystemClock.elapsedRealtime(), state.getPlaybackSpeed());
+        final boolean playing = state.getState() == PlaybackState.STATE_PLAYING;
+        final long duration = current.getLong(MediaMetadata.METADATA_KEY_DURATION);
+        if (!TrackEnd.isPlayingPastEnd(playing, duration, position)) {
+            advancedTrackKey = null;
+            return;
+        }
+
+        final String track = playingTrackKey;
+        if (track == null || track.equals(advancedTrackKey)) {
+            return;
+        }
+
+        advancedTrackKey = track;
+        Logger.printInfo(() -> "Track ended while streaming at " + position + " ms of " + duration
+                + " ms, playing the next track");
+        Utils.runOnMainThread(() -> session.getController().getTransportControls().skipToNext());
     }
 
     private static boolean expectsAudio(@Nullable PlaybackState state) {

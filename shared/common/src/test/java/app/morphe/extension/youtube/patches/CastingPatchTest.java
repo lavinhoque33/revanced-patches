@@ -38,6 +38,8 @@ public class CastingPatchTest {
     @After
     public void disconnectRoute() {
         CastingPatch.registerDirectRoute(() -> false);
+        CastingSettings.restoreOldCastBehavior.reset();
+        VideoNativePlaybackSettings.restoreCastPlayQueue.reset();
         YouTubeTestApp.uninstall();
     }
 

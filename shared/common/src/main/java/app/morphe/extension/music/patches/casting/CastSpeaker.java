@@ -239,11 +239,17 @@ final class CastSpeaker implements Speaker {
                     current.close();
                 }
             }
-            endLoad(load, current, false);
+            boolean notAllowed = ex instanceof CastConnection.LaunchRejectedException rejected
+                    && rejected.isNotAllowed();
+            endLoad(load, current, false, notAllowed);
         }
     }
 
     private void endLoad(Load load, @Nullable CastConnection current, boolean pause) {
+        endLoad(load, current, pause, false);
+    }
+
+    private void endLoad(Load load, @Nullable CastConnection current, boolean pause, boolean notAllowed) {
         final boolean receiverTakenOver;
         synchronized (this) {
             receiverTakenOver = takenOver;
@@ -269,7 +275,8 @@ final class CastSpeaker implements Speaker {
                 desired = null;
             }
             if (!restoreAndPause) {
-                Utils.showToastLong(str("rvx_music_casting_connection_failed", name()));
+                Utils.showToastLong(str(notAllowed
+                        ? "rvx_music_casting_launch_not_allowed" : "rvx_music_casting_connection_failed", name()));
             }
             SpeakerManager.onSpeakerLost(this, restoreAndPause);
         });

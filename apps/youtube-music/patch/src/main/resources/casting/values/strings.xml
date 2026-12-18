@@ -14,6 +14,7 @@
     <string name="rvx_music_casting_disconnect_native_first">Disconnect Google Cast before connecting to a speaker.</string>
     <string name="rvx_music_casting_cast_device">Cast device, no ads</string>
     <string name="rvx_music_casting_connection_failed">Could not connect to %s</string>
+    <string name="rvx_music_casting_launch_not_allowed">%s refused the connection. If it is part of a speaker pair or group, choose the pair or group instead.</string>
     <string name="rvx_music_casting_permission_required">Allow local network access to find Wi-Fi speakers.</string>
     <string name="rvx_music_casting_permission_request">Allow local network access</string>
     <string name="rvx_music_casting_permission_settings">Open Android settings</string>

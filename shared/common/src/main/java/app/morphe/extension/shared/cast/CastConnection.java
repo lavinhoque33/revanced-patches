@@ -232,10 +232,7 @@ public final class CastConnection implements Closeable {
      */
     public void launch() throws IOException, JSONException {
         send(RECEIVER_ID, NAMESPACE_CONNECTION, new JSONObject().put("type", "CONNECT"));
-        send(RECEIVER_ID, NAMESPACE_RECEIVER, new JSONObject()
-                .put("type", "LAUNCH")
-                .put("appId", DEFAULT_MEDIA_RECEIVER_APP_ID)
-                .put("requestId", requestId.getAndIncrement()));
+        send(RECEIVER_ID, NAMESPACE_RECEIVER, launchRequest(requestId.getAndIncrement()));
 
         final long deadline = SystemClock.elapsedRealtime() + LAUNCH_TIMEOUT_MILLISECONDS;
         while (transportId() == null) {
@@ -248,12 +245,48 @@ public final class CastConnection implements Closeable {
                 continue;
             }
             JSONObject payload = new JSONObject(message.getPayloadUtf8());
-            if ("LAUNCH_ERROR".equals(payload.optString("type"))) {
-                throw new IOException("Launch failed: " + payload.optString("reason"));
+            LaunchRejectedException rejected = launchRejection(payload);
+            if (rejected != null) {
+                Logger.printInfo(() -> "Receiver rejected the launch: " + payload);
+                throw rejected;
             }
             readApp(payload);
         }
         send(transportId(), NAMESPACE_CONNECTION, new JSONObject().put("type", "CONNECT"));
+    }
+
+    /** The request that starts the Default Media Receiver. */
+    static JSONObject launchRequest(int requestId) throws JSONException {
+        return new JSONObject()
+                .put("type", "LAUNCH")
+                .put("appId", DEFAULT_MEDIA_RECEIVER_APP_ID)
+                .put("requestId", requestId);
+    }
+
+    /** The failure a receiver reports for its launch request, or null for any other message. */
+    @Nullable
+    static LaunchRejectedException launchRejection(JSONObject payload) {
+        if (!"LAUNCH_ERROR".equals(payload.optString("type"))) {
+            return null;
+        }
+        return new LaunchRejectedException(payload.optString("reason"));
+    }
+
+    /**
+     * The receiver refused to start the Default Media Receiver. A speaker that belongs to a stereo pair or a
+     * speaker group answers {@code NOT_ALLOWED}: only the pair or the group accepts a Cast session.
+     */
+    public static final class LaunchRejectedException extends IOException {
+        private final String reason;
+
+        LaunchRejectedException(String reason) {
+            super("Launch failed: " + reason);
+            this.reason = reason;
+        }
+
+        public boolean isNotAllowed() {
+            return "NOT_ALLOWED".equals(reason);
+        }
     }
 
     /**

@@ -351,9 +351,9 @@
     <string name="disable_landscape_mode_summary_off">Ориентация в полноэкранном режиме по настройкам устройства</string>
     <string name="disable_landscape_mode_summary_on">Портретная ориентация в полноэкранном режиме включена</string>
     <string name="disable_layout_updates">Отключить обновление макета</string>
-    <string name="disable_layout_updates_summary">Макет не будет обновляться сервером</string>
-    <string name="disable_layout_updates_summary_off">"Макет будет обновляться сервером"</string>
-    <string name="disable_layout_updates_summary_on">"Макет не будет обновляться сервером"</string>
+    <string name="disable_layout_updates_summary">Заголовки «горячей/холодной» конфигурации YouTube заблокированы</string>
+    <string name="disable_layout_updates_summary_off">YouTube может получать «горячие/холодные» обновления конфигурации</string>
+    <string name="disable_layout_updates_summary_on">Заголовки «горячей/холодной» конфигурации YouTube заблокированы</string>
     <string name="disable_like_dislike_glow">Отключить свечение кнопки \"Лайк\" и \"Дизлайк\"</string>
     <string name="disable_like_dislike_glow_summary">Кнопки \"Лайк\" и \"Дизлайк\" при упоминании не подсвечиваются</string>
     <string name="disable_like_dislike_glow_summary_off">Кнопки \"Лайк\" и \"Дизлайк\" при упоминании подсвечиваются</string>
@@ -818,7 +818,7 @@
     <string name="hide_comments_carousel_filter_strings_summary">Введите имена карусели комментариев для фильтрации, разделенные новыми строками</string>
     <string name="hide_comments_carousel_filter_type">Тип фильтра карусели комментариев</string>
     <string name="hide_comments_carousel_filter_type_summary">Фильтровать, если содержит.\n\nВведите community, чтобы скрыть все карусели, в названии которых содержится этот текст. Учитывается регистр. Подстановочные знаки не нужны</string>
-    <string name="hide_comments_carousel_filter_type_summary_off">"Фильтровать при совпадении.&lt;br&gt;&lt;br&gt;Введите полное название карусели, чтобы скрыть её"</string>
+    <string name="hide_comments_carousel_filter_type_summary_off">Фильтровать при точном совпадении.&lt;br&gt;&lt;br&gt;Введите полное название карусели, чтобы скрыть её. Учитывается регистр букв</string>
     <string name="hide_comments_carousel_filter_type_summary_on">Фильтровать при содержании текста.&lt;br&gt;&lt;br&gt;Введите &lt;b&gt;сообщество&lt;/b&gt;, чтобы скрыть все карусели, содержащие это слово. Учитывается регистр букв, спецсимволы не требуются</string>
     <string name="hide_comments_create_a_short_button">Скрыть кнопку \"Создать Short\"</string>
     <string name="hide_comments_create_a_short_button_summary">Кнопка \"Создать Short\" при ответе на комментарий скрыта</string>
@@ -2074,12 +2074,20 @@
     <string name="morphe_debug_feature_flags_manager_bisect_exhausted_multiple">"Не удалось найти один конкретный флаг функции.
 
 Поведение исчезло ранее в ходе поиска, поэтому может быть задействовано несколько флагов или один из ответов был ошибочным"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_found">"Флаг функции <xliff:g id="arg1">%1$s</xliff:g> вызывает это поведение.
+
+Теперь он заблокирован"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_in_progress">Выполняется поиск флага функции</string>
     <string name="morphe_debug_feature_flags_manager_bisect_no_candidates">"Нет флагов функций для поиска.
 
 В бинарном поиске могут участвовать только те флаги, к которым приложение уже обращалось и которые сейчас не включены принудительно"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_present">Поведение сохраняется</string>
     <string name="morphe_debug_feature_flags_manager_bisect_start_button">Начать</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_start_message">"Определяет, какой именно флаг функции вызывает определённое поведение приложения.
+
+Половина из <xliff:g id="arg1">%1$s</xliff:g> флагов будет заблокирована, а после каждого перезапуска вы указываете, сохраняется ли это поведение.
+
+Воспроизведите нужное поведение один раз перед началом, иначе флаги, к которым приложение ещё не обращалось, не попадут в поиск"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_status">"Шаг <xliff:g id="arg1">%1$s</xliff:g>
 
 Осталось флагов: <xliff:g id="arg2">%2$s</xliff:g>, из них заблокировано на этом шаге: <xliff:g id="arg3">%3$s</xliff:g>.
@@ -2088,10 +2096,15 @@
     <string name="morphe_debug_feature_flags_manager_bisect_title">Бинарный поиск</string>
     <string name="morphe_debug_feature_flags_manager_export_file_failed">Не удалось экспортировать флаги функций</string>
     <string name="morphe_debug_feature_flags_manager_export_file_success">Флаги функций успешно экспортированы</string>
+    <string name="morphe_debug_feature_flags_manager_filter_active">Активные (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_blocked">Заблокированные (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_forced">Принудительные (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_inactive">Неактивные (<xliff:g id="arg1">%1$s</xliff:g>)</string>
     <string name="morphe_debug_feature_flags_manager_import_export_title">Экспорт и импорт</string>
     <string name="morphe_debug_feature_flags_manager_import_failed">Флаги функций не найдены</string>
     <string name="morphe_debug_feature_flags_manager_import_file_failed">Не удалось прочитать файл</string>
     <string name="morphe_debug_feature_flags_manager_import_file_success">Флаги функций загружены, нажмите \"Сохранить\", чтобы применить</string>
+    <string name="morphe_debug_feature_flags_manager_import_success">Импортировано флагов функций: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_debug_feature_flags_manager_search_hint">Поиск флагов функций…</string>
     <string name="morphe_debug_feature_flags_manager_startup_reset">"Переопределения флагов функций сброшены из-за сбоя запуска приложения. Текущий бинарный поиск отменён"</string>
     <string name="morphe_debug_feature_flags_manager_toast_copied">Флаги функций скопированы в буфер обмена</string>
@@ -2178,16 +2191,22 @@
     <string name="morphe_vot_cost_free">Бесплатно</string>
     <string name="morphe_vot_cost_per_hour">"<xliff:g id="arg1">%1$s</xliff:g> за 100 часов видео"</string>
     <string name="morphe_vot_custom_base_url_invalid">Некорректный пользовательский базовый URL. Он должен начинаться с https:// или http://</string>
+    <string name="morphe_vot_custom_error">Сбой перевода пользовательского поставщика (HTTP <xliff:g id="arg1">%1$s</xliff:g>)</string>
     <string name="morphe_vot_custom_model_missing">Название пользовательской модели не указано</string>
     <string name="morphe_vot_custom_not_configured_message">Выберите \"Пользовательский\" в качестве поставщика перевода в настройках закадрового перевода, затем укажите там корректный базовый URL и название модели</string>
     <string name="morphe_vot_custom_not_configured_title">Пользовательский поставщик не настроен</string>
     <string name="morphe_vot_custom_test_dialog_title">Проверка подключения</string>
     <string name="morphe_vot_custom_test_empty">(пусто)</string>
     <string name="morphe_vot_custom_test_error">Ошибка:</string>
+    <string name="morphe_vot_custom_test_host">Хост: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="morphe_vot_custom_test_model">Модель: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_vot_custom_test_not_chat_completion">Сервер ответил, но не в формате chat completion</string>
+    <string name="morphe_vot_custom_test_provider_note">Для закадрового перевода используется <xliff:g id="arg1">%1$s</xliff:g>, а не пользовательский поставщик. Выберите \"Пользовательский (OpenAI-совместимый)\" в качестве поставщика перевода, чтобы применять к нему эти настройки</string>
     <string name="morphe_vot_custom_test_response">Ответ:</string>
     <string name="morphe_vot_custom_test_running">Проверка…</string>
+    <string name="morphe_vot_custom_test_status">HTTP-статус: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_vot_custom_test_status_none">HTTP-статус: отсутствует</string>
+    <string name="morphe_vot_custom_test_time">Время: <xliff:g id="arg1">%1$s</xliff:g> мс</string>
     <string name="morphe_vot_custom_test_unexpected">Проверка неожиданно завершилась ошибкой. Подробности смотрите в журнале отладки</string>
     <string name="morphe_vot_enabled_title">Перевод озвучивания</string>
     <string name="morphe_vot_export_api_key_warning">"В ваших настройках содержится ключ API поставщика перевода
@@ -2629,7 +2648,7 @@
     <string name="revanced_default_playback_speed_shorts_title">Скорость воспроизведения Shorts по умолчанию</string>
     <string name="revanced_default_playback_speed_title">Скорость по умолчанию</string>
     <string name="revanced_disable_auto_switch_mix_playlists_user_dialog_message">Включение этой функции отключит автоматическое переключение на YouTube Mix при воспроизведении музыки, если включено автовоспроизведение</string>
-    <string name="revanced_disable_layout_updates_user_dialog_message">"Интерфейс приложения возвращается к тому, который использовался при первой установке\n\nНекоторые серверные интерфейсы могут не восстановиться\n\nИзменения включают:\n• Полноэкранные рекомендации видео могут работать некорректно\n• Компоненты в раскрывающемся меню проигрывателя (или связанных настроек) могут не работать\n• Раздел Музыки в описании видео может не работать\n• Элементы всплывающего меню проигрывателя нельзя скрыть\n• Движущиеся числа не анимированы\n• Кнопка переключения аккаунта может не появиться на вкладке Библиотека"</string>
+    <string name="revanced_disable_layout_updates_user_dialog_message">"Блокирует заголовки «горячей/холодной» конфигурации YouTube, чтобы предотвратить некоторые обновления макета\n\nСервер по-прежнему передаёт панель навигации. Эта настройка не возвращает и не сохраняет старую вкладку «Библиотека»\n\nВозможные последствия:\n• Компоненты в раскрывающемся меню проигрывателя (или связанных настроек) могут не работать\n• Движущиеся числа могут не анимироваться\n• Раздел «Музыка» в описании видео может не работать\n• Кнопка переключения аккаунта может не появиться на вкладке «Вы». Используйте настройку «Широкая строка поиска во вкладке \"Вы\"»"</string>
     <string name="revanced_dismiss_player_not_available_toast">Идентификатор видео недоступен. Пожалуйста, вручную обновите видео</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Настройка принудительной задержки отображения пользовательского интерфейса
 
@@ -2677,7 +2696,7 @@
     <string name="revanced_gemini_transcription_parse_button">Субтитры</string>
     <string name="revanced_gemini_transcription_parse_success">Субтитры успешно проанализированы</string>
     <string name="revanced_gemini_transcription_result_title">Транскрибация видео Gemini</string>
-    <string name="revanced_hide_comments_carousel_user_dialog_message">"Примечание:\n\n• Убедитесь, что вы вводите точное название элемента карусели (например, Спросить, Продвигать это видео, Слушать на YouTube Music и т.д.)\n• Скрытие элементов карусели может иметь непредвиденные побочные эффекты\n• Если все элементы карусели скрыты, весь раздел комментариев также будет скрыт"</string>
+    <string name="revanced_hide_comments_carousel_user_dialog_message">"Примечание:\n• Введите полное название карусели для точного совпадения или часть названия для поиска по вхождению. Учитывается регистр букв\n• Скрытие элементов карусели может иметь непредвиденные побочные эффекты\n• Если скрыты все элементы карусели, весь раздел комментариев также будет скрыт"</string>
     <string name="revanced_hide_keyword_toast_invalid_broad">"Ключевое слово скроет все видео: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_hide_keyword_toast_invalid_length">"Ключевое слово слишком короткое и требует кавычки: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_hide_video_view_counts_multiplier_default_value">"Тыс. -&gt; 1 000
@@ -2730,7 +2749,7 @@
     <string name="revanced_offline_library_sort">Сортировка</string>
     <string name="revanced_offline_library_sort_newest">Сначала новые</string>
     <string name="revanced_offline_library_sort_oldest">Сначала старые</string>
-    <string name="revanced_offline_library_sort_size">Размер</string>
+    <string name="revanced_offline_library_sort_size">По размеру</string>
     <string name="revanced_offline_library_sort_title">По названию</string>
     <string name="revanced_offline_library_title">Скачанные</string>
     <string name="revanced_offline_loading_formats">Загрузка доступного качества…</string>
@@ -3421,10 +3440,22 @@
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary">Копирование URL с меткой времени отображено</string>
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary_off">Копирование URL с меткой времени скрыто</string>
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary_on">Копирование URL с меткой времени отображено</string>
-    <string name="shorts_custom_actions_external_downloader">Меню внешнего загрузчика</string>
-    <string name="shorts_custom_actions_external_downloader_summary">Меню внешнего загрузчика отображено</string>
-    <string name="shorts_custom_actions_external_downloader_summary_off">"Меню внешнего загрузчика скрыто"</string>
-    <string name="shorts_custom_actions_external_downloader_summary_on">"Меню внешнего загрузчика отображено"</string>
+    <string name="shorts_custom_actions_external_downloader">Показывать пункт загрузки</string>
+    <string name="shorts_custom_actions_external_downloader_summary">
+        Пункт загрузки отображается в меню Shorts.\n
+        RVX &gt; Основные настройки &gt; Настройки действий кнопок &gt; Встроенный загрузчик
+        выбирает встроенный или внешний загрузчик
+    </string>
+    <string name="shorts_custom_actions_external_downloader_summary_off">
+        Пункт загрузки скрыт в меню Shorts.\n
+        RVX &gt; Основные настройки &gt; Настройки действий кнопок &gt; Встроенный загрузчик
+        выбирает встроенный или внешний загрузчик
+    </string>
+    <string name="shorts_custom_actions_external_downloader_summary_on">
+        Пункт загрузки отображается в меню Shorts.\n
+        RVX &gt; Основные настройки &gt; Настройки действий кнопок &gt; Встроенный загрузчик
+        выбирает встроенный или внешний загрузчик
+    </string>
     <string name="shorts_custom_actions_gemini">Показать меню сводки Gemini</string>
     <string name="shorts_custom_actions_gemini_summary">Меню сводки Gemini показано</string>
     <string name="shorts_custom_actions_gemini_summary_off">Меню сводки Gemini скрыто</string>
@@ -3991,6 +4022,12 @@
     <string name="local_queue_sheet">Очередь</string>
     <string name="morphe_local_queue_title">Очередь в стиле Premium</string>
     <string name="local_queue">Очередь в стиле Premium</string>
+    <string name="local_queue_summary">
+        Заменяет очередь RVX локальной очередью, которая хранится на устройстве, воспроизводится автоматически
+        и позволяет менять порядок видео перетаскиванием\n\n
+        Имеет приоритет над настройкой «Разблокировать очередь»\n\n
+        Информация: следующее видео в очереди запускается только когда YouTube открыт на экране
+    </string>
     <string name="morphe_local_queue_unavailable">Не удалось добавить это видео в очередь</string>
     <string name="morphe_queue_add_flyout_menu_summary">Добавляет дополнительный пункт во всплывающее меню. Включите, если пункт \"Добавить в очередь\" не отображается</string>
     <string name="morphe_queue_add_flyout_menu_title">Добавить пункт очереди во всплывающее меню ленты</string>
@@ -4274,6 +4311,7 @@
     <string name="morphe_hold_gesture_dialog_title">Жест удержания включён</string>
     <string name="morphe_hold_gesture_dialog_turn_off">Отключить жест удержания</string>
     <string name="morphe_hold_gesture_lock_hint">Потяните вниз для фиксации</string>
+    <string name="morphe_hold_gesture_lock_release">Отпустите для фиксации <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_hold_gesture_launcher_action_screen_lock">Заблокировать экран</string>
     <string name="morphe_hold_gesture_launcher_action_loop">Постоянный повтор</string>
     <string name="morphe_hold_gesture_launcher_action_loop_off">Остановить повтор</string>
@@ -4282,6 +4320,7 @@
     <string name="morphe_hold_gesture_launcher_loop_toast_on">Постоянный повтор включён</string>
     <string name="morphe_hold_gesture_launcher_loop_toast_off">Постоянный повтор отключён</string>
     <string name="morphe_hold_gesture_screen_unlock">Нажмите, чтобы разблокировать</string>
+    <string name="morphe_hold_gesture_frame_saved">Кадр сохранён в <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_hold_gesture_frame_failed">Не удалось сохранить кадр</string>
     <string name="cast_ad_free_quality">Качество видео</string>
     <string name="cast_ad_free_pause">Пауза</string>

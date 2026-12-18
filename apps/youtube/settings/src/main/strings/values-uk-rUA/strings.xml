@@ -352,9 +352,9 @@
     <string name="disable_landscape_mode_summary_off">Орієнтація відео згідно налаштувань пристрою в повноекранному режимі</string>
     <string name="disable_landscape_mode_summary_on">Орієнтація відео портретна в повноекранному режимі</string>
     <string name="disable_layout_updates">Вимкнути оновлення макета</string>
-    <string name="disable_layout_updates_summary">Макет не буде оновлено сервером</string>
-    <string name="disable_layout_updates_summary_off">"Макет буде оновлено сервером"</string>
-    <string name="disable_layout_updates_summary_on">"Макет не буде оновлено сервером"</string>
+    <string name="disable_layout_updates_summary">Заголовки гарячої/холодної конфігурації YouTube заблоковано</string>
+    <string name="disable_layout_updates_summary_off">YouTube може отримувати гарячі/холодні оновлення конфігурації</string>
+    <string name="disable_layout_updates_summary_on">Заголовки гарячої/холодної конфігурації YouTube заблоковано</string>
     <string name="disable_like_dislike_glow">Вимкнути відблиск кнопки Подобається та Не подобається</string>
     <string name="disable_like_dislike_glow_summary">Кнопки Подобається та Не подобається не відблискуватимуть при згадуванні</string>
     <string name="disable_like_dislike_glow_summary_off">Кнопки Подобається та Не подобається відблискуватимуть при згадуванні</string>
@@ -815,6 +815,7 @@
     <string name="hide_comments_carousel_filter_strings">Фільтр каруселі коментарів</string>
     <string name="hide_comments_carousel_filter_strings_summary">Введіть назви елементів каруселі коментарів, які потрібно приховати, кожен з нового рядка</string>
     <string name="hide_comments_carousel_filter_type">Тип фільтра каруселі коментарів</string>
+    <string name="hide_comments_carousel_filter_type_summary_off">Фільтрувати за точним збігом.&lt;br&gt;&lt;br&gt;Введіть повну назву каруселі, щоб приховати її. Враховується регістр літер</string>
     <string name="hide_comments_carousel_filter_type_summary_on">Фільтрувати за вмістом тексту.&lt;br&gt;&lt;br&gt;Введіть &lt;b&gt;спільнота&lt;/b&gt;, щоб приховати всі каруселі, які містять це слово. Враховується регістр літер, спецсимволи не потрібні</string>
     <string name="hide_comments_create_a_short_button">Приховати кнопку \"Створити Short\"</string>
     <string name="hide_comments_create_a_short_button_summary">Кнопку \"Створити Short\" приховано</string>
@@ -2052,12 +2053,20 @@
     <string name="morphe_debug_feature_flags_manager_bisect_exhausted_multiple">"Не вдалося знайти один конкретний прапорець функції.
 
 Поведінка зникла раніше під час пошуку, тож може бути задіяно кілька прапорців або одна з відповідей була помилковою"</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_found">"Прапорець функції <xliff:g id="arg1">%1$s</xliff:g> викликає цю поведінку.
+
+Тепер його заблоковано"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_in_progress">Триває пошук прапорця функції</string>
     <string name="morphe_debug_feature_flags_manager_bisect_no_candidates">"Немає прапорців функцій для пошуку.
 
 У бінарному пошуку можуть брати участь лише ті прапорці, до яких застосунок уже звертався і які зараз не ввімкнено примусово"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_present">Поведінка зберігається</string>
     <string name="morphe_debug_feature_flags_manager_bisect_start_button">Почати</string>
+    <string name="morphe_debug_feature_flags_manager_bisect_start_message">"Визначає, який саме прапорець функції викликає певну поведінку застосунку.
+
+Половину з <xliff:g id="arg1">%1$s</xliff:g> прапорців буде заблоковано, а після кожного перезапуску ви вказуєте, чи зберігається ця поведінка.
+
+Відтворіть потрібну поведінку один раз перед початком, інакше прапорці, до яких застосунок ще не звертався, не потраплять у пошук"</string>
     <string name="morphe_debug_feature_flags_manager_bisect_status">"Крок <xliff:g id="arg1">%1$s</xliff:g>
 
 Залишилося прапорців: <xliff:g id="arg2">%2$s</xliff:g>, з них заблоковано на цьому кроці: <xliff:g id="arg3">%3$s</xliff:g>.
@@ -2066,10 +2075,15 @@
     <string name="morphe_debug_feature_flags_manager_bisect_title">Бінарний пошук</string>
     <string name="morphe_debug_feature_flags_manager_export_file_failed">Не вдалося експортувати прапорці функцій</string>
     <string name="morphe_debug_feature_flags_manager_export_file_success">Прапорці функцій успішно експортовано</string>
+    <string name="morphe_debug_feature_flags_manager_filter_active">Активні (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_blocked">Заблоковані (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_forced">Примусові (<xliff:g id="arg1">%1$s</xliff:g>)</string>
+    <string name="morphe_debug_feature_flags_manager_filter_inactive">Неактивні (<xliff:g id="arg1">%1$s</xliff:g>)</string>
     <string name="morphe_debug_feature_flags_manager_import_export_title">Експорт та імпорт</string>
     <string name="morphe_debug_feature_flags_manager_import_failed">Прапорців функцій не знайдено</string>
     <string name="morphe_debug_feature_flags_manager_import_file_failed">Не вдалося прочитати файл</string>
     <string name="morphe_debug_feature_flags_manager_import_file_success">Прапорці функцій завантажено, натисніть \"Зберегти\", щоб застосувати</string>
+    <string name="morphe_debug_feature_flags_manager_import_success">Імпортовано прапорців функцій: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_debug_feature_flags_manager_search_hint">Пошук прапорців функцій…</string>
     <string name="morphe_debug_feature_flags_manager_startup_reset">"Перевизначення прапорців функцій скинуто через збій запуску застосунку. Поточний бінарний пошук скасовано"</string>
     <string name="morphe_debug_feature_flags_manager_toast_copied">Прапорці функцій скопійовано до буфера обміну</string>
@@ -2156,16 +2170,22 @@
     <string name="morphe_vot_cost_free">Безплатно</string>
     <string name="morphe_vot_cost_per_hour">"<xliff:g id="arg1">%1$s</xliff:g> за 100 годин відео"</string>
     <string name="morphe_vot_custom_base_url_invalid">Некоректний власний базовий URL. Він має починатися з https:// або http://</string>
+    <string name="morphe_vot_custom_error">Переклад через власного постачальника не вдався (HTTP <xliff:g id="arg1">%1$s</xliff:g>)</string>
     <string name="morphe_vot_custom_model_missing">Назву власної моделі не вказано</string>
     <string name="morphe_vot_custom_not_configured_message">Виберіть \"Власний\" як постачальника перекладу в налаштуваннях голосового перекладу, а потім введіть там коректний базовий URL і назву моделі</string>
     <string name="morphe_vot_custom_not_configured_title">Власного постачальника не налаштовано</string>
     <string name="morphe_vot_custom_test_dialog_title">Перевірка підключення</string>
     <string name="morphe_vot_custom_test_empty">(порожньо)</string>
     <string name="morphe_vot_custom_test_error">Помилка:</string>
+    <string name="morphe_vot_custom_test_host">Хост: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="morphe_vot_custom_test_model">Модель: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_vot_custom_test_not_chat_completion">Сервер відповів, але не у форматі chat completion</string>
+    <string name="morphe_vot_custom_test_provider_note">Для голосового перекладу використовується <xliff:g id="arg1">%1$s</xliff:g>, а не власний постачальник. Виберіть \"Власний (OpenAI-сумісний)\" як постачальника перекладу, щоб застосовувати до нього ці налаштування</string>
     <string name="morphe_vot_custom_test_response">Відповідь:</string>
     <string name="morphe_vot_custom_test_running">Перевірка…</string>
+    <string name="morphe_vot_custom_test_status">HTTP-статус: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_vot_custom_test_status_none">HTTP-статус: відсутній</string>
+    <string name="morphe_vot_custom_test_time">Час: <xliff:g id="arg1">%1$s</xliff:g> мс</string>
     <string name="morphe_vot_custom_test_unexpected">Перевірка несподівано завершилася помилкою. Подробиці дивіться в журналі налагодження</string>
     <string name="morphe_vot_enabled_title">Голосовий переклад</string>
     <string name="morphe_vot_export_api_key_warning">"Ваші налаштування містять ключ API постачальника перекладу
@@ -2610,7 +2630,15 @@
     <string name="revanced_default_playback_speed_shorts_title">Типова швидкість відтворення Shorts</string>
     <string name="revanced_default_playback_speed_title">Типова швидкість відтворення</string>
     <string name="revanced_disable_auto_switch_mix_playlists_user_dialog_message">Вмикання цієї функції вимкне автоматичне перемикання на YouTube Mix коли музика відтворюється якщо автовідтворення увімкнене</string>
-    <string name="revanced_disable_layout_updates_user_dialog_message">"Макет застосунку повертається до того, який використовувався під час першого встановлення\n\nДеякі макети на стороні сервера можуть не повернутися\n\nЗміни включають:\n• Повноекранні рекомендації відео можуть працювати некоректно\n• Компоненти в спливному меню плеєра (або пов\'язані налаштування) можуть не працювати\n• Музичний розділ в описі відео може не працювати\n• Пункти спливного меню плеєра не можна приховати\n• Цифри, що прокручуються, не анімуються\n• Кнопка перемикання облікового запису може не з\'являтися на вкладці \"Бібліотека\""</string>
+    <string name="revanced_disable_layout_updates_user_dialog_message">"Блокує заголовки конфігурації YouTube, щоб запобігти деяким оновленням макета
+
+Сервер усе одно надсилає панель навігації. Це налаштування не відновлює стару вкладку \"Бібліотека\"
+
+Можливі побічні ефекти:
+• Елементи у висувному меню плеєра (або пов\'язані налаштування) можуть не працювати
+• Лічильники можуть не анімуватися
+• Розділ \"Музика\" в описі відео може не працювати
+• Кнопка перемикання облікового запису може не показуватися на вкладці \"Ви\". Скористайтеся налаштуванням \"Увімкнути широку панель пошуку у вкладці Ви\""</string>
     <string name="revanced_dismiss_player_not_available_toast">Ідентифікатор відео недоступний. Будь ласка, вручну повторно відкрийте відео</string>
     <string name="revanced_enable_watch_next_processing_delay_user_dialog_message">"Це налаштування спричиняє затримку перед завантаженням інтерфейсу плеєра
 
@@ -2659,7 +2687,10 @@
     <string name="revanced_gemini_transcription_parse_button">Субтитри</string>
     <string name="revanced_gemini_transcription_parse_success">Розбір субтитрів виконано успішно</string>
     <string name="revanced_gemini_transcription_result_title">Транскрибування відео Gemini</string>
-    <string name="revanced_hide_comments_carousel_user_dialog_message">"Примітка:\n• Обов’язково введіть точну назву елемента каруселі (наприклад, Запитати, Розрекламувати це відео, Слухати на YouTube Music тощо)\n• Приховування елементів каруселі може мати небажані побічні ефекти\n• Якщо всі елементи каруселі приховані, вся секція коментарів також буде прихована"</string>
+    <string name="revanced_hide_comments_carousel_user_dialog_message">"Примітка:
+• Введіть повну назву каруселі для точного збігу або частину назви для пошуку за входженням. Враховується регістр літер
+• Приховування елементів каруселі може мати непередбачувані побічні ефекти
+• Якщо приховати всі елементи каруселі, увесь розділ коментарів також буде приховано"</string>
     <string name="revanced_hide_keyword_toast_invalid_broad">"Ключове слово приховає всі відео: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_hide_keyword_toast_invalid_length">"Ключове слово занадто коротке і потребує лапок: <xliff:g id="arg1">%1$s</xliff:g>"</string>
     <string name="revanced_hide_video_view_counts_multiplier_default_value">"тис. -&gt; 1 000
@@ -2671,7 +2702,9 @@
     <string name="revanced_language_default">Мова застосунку</string>
     <string name="revanced_miniplayer_width_dip_invalid_toast">Розмір у пікселях повинен бути від <xliff:g id="arg1">%1$s</xliff:g> до <xliff:g id="arg2">%2$s</xliff:g></string>
     <string name="revanced_navigation_bar_order_drag_handle">Перетягніть для зміни порядку</string>
+    <string name="revanced_navigation_bar_order_hide">Приховати <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="revanced_navigation_bar_order_instructions">Натисніть на елемент, щоб показати або приховати його, і перетягніть маркер для зміни порядку. \"Створити\" та \"Сповіщення\" ділять один слот. \"Навігація\" доступна лише в підтримуваних макетах YouTube</string>
+    <string name="revanced_navigation_bar_order_show">Показати <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="revanced_navigation_bar_order_title">Порядок панелі навігації</string>
     <string name="revanced_navigation_bar_visibility_instructions">Натисніть на елемент, щоб показати або приховати його. \"Створити\" та \"Сповіщення\" ділять один слот. Зміни набувають чинності після перезапуску</string>
     <string name="revanced_offline_action_delete">Видалити</string>
@@ -2682,18 +2715,25 @@
     <string name="revanced_offline_already_downloading">Це відео вже завантажується</string>
     <string name="revanced_offline_av1_unplayable_toast">Цей пристрій може не підтримувати відтворення відео AV1. Зображення може не показуватися.</string>
     <string name="revanced_offline_close">Закрити</string>
+    <string name="revanced_offline_delete_message">Видалити \"<xliff:g id="arg1">%1$s</xliff:g>\" із цього пристрою?</string>
     <string name="revanced_offline_delete_title">Видалити завантаження</string>
     <string name="revanced_offline_download_complete">Завантаження завершено</string>
+    <string name="revanced_offline_download_complete_toast">Завантажено: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="revanced_offline_download_failed">Помилка завантаження: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="revanced_offline_download_merging">Об\'єднання відео та аудіо…</string>
     <string name="revanced_offline_download_preparing">Підготовка завантаження…</string>
+    <string name="revanced_offline_download_progress">Завантаження <xliff:g id="arg1">%1$d</xliff:g>%%</string>
     <string name="revanced_offline_download_queued">У черзі</string>
+    <string name="revanced_offline_download_queued_count">У черзі: <xliff:g id="arg1">%1$d</xliff:g></string>
     <string name="revanced_offline_download_started">Завантаження розпочато</string>
     <string name="revanced_offline_download_starting">Запуск…</string>
     <string name="revanced_offline_download_unavailable">Це відео неможливо завантажити</string>
     <string name="revanced_offline_error_forbidden">Сервер відео відхилив завантаження</string>
+    <string name="revanced_offline_error_space">Недостатньо вільного місця, потрібно <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="revanced_offline_error_time_limit">Досягнуто ліміту часу фонового завантаження Android</string>
     <string name="revanced_offline_library_empty">Завантажених відео ще немає</string>
     <string name="revanced_offline_library_no_results">За вашим запитом нічого не знайдено</string>
+    <string name="revanced_offline_library_resume">Продовжити з <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="revanced_offline_library_search">Пошук у завантаженнях</string>
     <string name="revanced_offline_library_sort">Сортування</string>
     <string name="revanced_offline_library_sort_newest">Спочатку найновіші</string>
@@ -3386,10 +3426,13 @@
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary">Меню копіювання URL з міткою часу показується</string>
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary_off">Меню копіювання URL з міткою часу приховано</string>
     <string name="shorts_custom_actions_copy_video_url_timestamp_summary_on">Меню копіювання URL з міткою часу показується</string>
-    <string name="shorts_custom_actions_external_downloader">Показувати меню зовнішнього завантажувача</string>
-    <string name="shorts_custom_actions_external_downloader_summary">Меню зовнішнього завантажувача показується</string>
-    <string name="shorts_custom_actions_external_downloader_summary_off">"Меню зовнішнього завантажувача приховано"</string>
-    <string name="shorts_custom_actions_external_downloader_summary_on">"Меню зовнішнього завантажувача показується"</string>
+    <string name="shorts_custom_actions_external_downloader">Показувати меню завантаження</string>
+    <string name="shorts_custom_actions_external_downloader_summary">"Пункт завантаження показується в меню Shorts.
+RVX &gt; Загальне &gt; Заміна кнопок &gt; Вбудований завантажувач вибирає вбудований або зовнішній завантажувач"</string>
+    <string name="shorts_custom_actions_external_downloader_summary_off">"Пункт завантаження приховано з меню Shorts.
+RVX &gt; Загальне &gt; Заміна кнопок &gt; Вбудований завантажувач вибирає вбудований або зовнішній завантажувач"</string>
+    <string name="shorts_custom_actions_external_downloader_summary_on">"Пункт завантаження показується в меню Shorts.
+RVX &gt; Загальне &gt; Заміна кнопок &gt; Вбудований завантажувач вибирає вбудований або зовнішній завантажувач"</string>
     <string name="shorts_custom_actions_gemini">Показувати Gemini в Shorts</string>
     <string name="shorts_custom_actions_gemini_summary">Меню Підсумок Gemini показується</string>
     <string name="shorts_custom_actions_gemini_summary_off">Меню Підсумок Gemini приховано</string>
@@ -3953,6 +3996,11 @@
     <string name="local_queue_sheet">Черга</string>
     <string name="morphe_local_queue_title">Черга в стилі Premium</string>
     <string name="local_queue">Черга в стилі Premium</string>
+    <string name="local_queue_summary">"Замінює чергу RVX на локальну, яка зберігається на пристрої, відтворюється автоматично та дозволяє змінювати порядок перетягуванням
+
+Має пріоритет над \"Розблокувати чергу\"
+
+Інформація: наступне відео в черзі запускається лише тоді, коли YouTube відкрито на екрані"</string>
     <string name="morphe_local_queue_unavailable">Не вдалося додати це відео до черги</string>
     <string name="morphe_queue_add_flyout_menu_summary">Додає додатковий пункт у спливне меню. Увімкніть, якщо пункт \"Додати до черги\" не показується</string>
     <string name="morphe_queue_add_flyout_menu_title">Додати пункт черги у спливне меню стрічки</string>
@@ -4236,6 +4284,7 @@
     <string name="morphe_hold_gesture_dialog_title">Жест утримання ввімкнено</string>
     <string name="morphe_hold_gesture_dialog_turn_off">Вимкнути жест утримання</string>
     <string name="morphe_hold_gesture_lock_hint">Потягніть униз для фіксації</string>
+    <string name="morphe_hold_gesture_lock_release">Відпустіть для фіксації <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_hold_gesture_launcher_action_screen_lock">Заблокувати екран</string>
     <string name="morphe_hold_gesture_launcher_action_loop">Постійне повторення</string>
     <string name="morphe_hold_gesture_launcher_action_loop_off">Зупинити повторення</string>
@@ -4244,6 +4293,7 @@
     <string name="morphe_hold_gesture_launcher_loop_toast_on">Постійне повторення ввімкнено</string>
     <string name="morphe_hold_gesture_launcher_loop_toast_off">Постійне повторення вимкнено</string>
     <string name="morphe_hold_gesture_screen_unlock">Натисніть, щоб розблокувати</string>
+    <string name="morphe_hold_gesture_frame_saved">Кадр збережено у <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_hold_gesture_frame_failed">Не вдалося зберегти кадр</string>
     <string name="cast_ad_free_quality">Якість відео</string>
     <string name="cast_ad_free_pause">Пауза</string>

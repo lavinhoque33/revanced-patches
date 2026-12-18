@@ -9,12 +9,14 @@
     <string name="revanced_patches_update_stable">Kararlı</string>
     <string name="revanced_patches_update_development">Geliştirme</string>
     <string name="revanced_patches_update_title">Yamalar güncellemesi mevcut</string>
+    <string name="revanced_patches_update_message">Yüklü yamalar: %1$s\nYeni yamalar: %2$s\n\nYamaları Reseam uyumlu yöneticinizde güncelleyin ve uygulamayı yeniden yamalayın. Bu bildirim APK indirmez veya kurmaz.</string>
     <string name="revanced_patches_update_manager">Manager\'ı aç</string>
     <string name="revanced_patches_update_later">Daha sonra</string>
     <string name="revanced_patches_update_skip">Bu sürümü atla</string>
     <string name="revanced_patches_update_checking">Yamalar güncellemeleri denetleniyor…</string>
     <string name="revanced_patches_update_current">Bu kanal için yamalarınız güncel.</string>
     <string name="revanced_patches_update_error">Yamalar güncellemeleri denetlenemedi. Daha sonra yeniden deneyin.</string>
+    <string name="revanced_patches_update_no_manager">Yamaları güncellemek için Reseam uyumlu yöneticinizi açın.</string>
     <string name="rvx_settings_section_content">İçerik</string>
     <string name="rvx_settings_section_playback">Oynatma</string>
     <string name="rvx_settings_section_integrations">Entegrasyonlar</string>
@@ -31,6 +33,7 @@
     <string name="rvx_settings_about">Hakkında</string>
     <string name="rvx_settings_search">Arama ayarları</string>
     <string name="rvx_settings_search_named">Ara %s</string>
+    <string name="settings_legacy_import_done">Morphe yedeği kaydedildi. Mevcut ayarlar korundu.</string>
     <string name="about_copied">Kopyalandı</string>
     <string name="about_copy_debug">Hata ayıklama bilgilerini kopyala</string>
     <string name="about_debug_format">RVX Yamaları: %1$s\nUygulama: %2$s %3$s\nYamalama: %4$s\nAndroid: %5$s (SDK %6$d)\nCihaz: %7$s %8$s</string>
@@ -414,6 +417,7 @@ YouTube Premium kullanıcısıysanız, bu ayar gerekli olmayabilir"</string>
     <string name="proxy_port">Vekil sunucu bağlantı noktası</string>
     <string name="proxy_port_summary">Vekil sunucunun bağlantı noktası</string>
     <string name="morphe_custom_branding_splash_icon_entry_same">Uygulama simgesiyle aynı</string>
+    <string name="morphe_custom_branding_splash_icon_entry_stock">Özgün (uygulama açılış ekranı)</string>
     <string name="morphe_custom_branding_splash_icon_title">Açılış ekranı simgesi</string>
     <string name="custom_branding_splash_icon">Açılış ekranı simgesi</string>
     <string name="glass_snackbars">Cam bilgi çubukları</string>

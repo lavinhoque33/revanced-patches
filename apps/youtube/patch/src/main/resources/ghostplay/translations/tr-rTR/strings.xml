@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 lavinhoque33
+    Licensed under the GNU General Public License v3.0 or later.
+    Modified by lavin33, 2026-12-04
+-->
+<resources>
+    <string name="morphe_ghost_play_channel_added_toast">\"%s\" otomatik hayalet kanallara eklendi</string>
+    <string name="morphe_ghost_play_channel_removed_toast">\"%s\" otomatik hayalet kanallardan kaldırıldı</string>
+    <string name="morphe_ghost_play_channels_add_button">Ekle</string>
+    <string name="morphe_ghost_play_channels_add_current">Oynatılıyor: %s</string>
+    <string name="morphe_ghost_play_channels_added_badge">Eklendi</string>
+    <string name="morphe_ghost_play_channels_delete_button">Kaldır</string>
+    <string name="morphe_ghost_play_channels_disable_here">Bu kanal için Hayalet modunu kullanmayı bırak</string>
+    <string name="morphe_ghost_play_channels_empty">Eklenmiş kanal yok. Ada, @kullanıcı adına veya URL\'ye göre kanal bulmak için \"Ara ve ekle\" seçeneğini kullanın.</string>
+    <string name="morphe_ghost_play_channels_enable_here">Bu kanal için Hayalet modunu kullan</string>
+    <string name="morphe_ghost_play_channels_filter_hint">Ada, @kullanıcı adına veya konuya göre süzün…</string>
+    <string name="morphe_ghost_play_channels_filter_no_match">Süzgecinizle eşleşen eklenmiş kanal yok</string>
+    <string name="morphe_ghost_play_channels_loading_details">Son videolar yükleniyor…</string>
+    <string name="morphe_ghost_play_channels_manager_title">Otomatik hayalet kanallar</string>
+    <string name="morphe_ghost_play_channels_no_recent_videos">Son video bulunamadı. Yeniden denemek için dokunun</string>
+    <string name="morphe_ghost_play_channels_recent_videos">Son videolar</string>
+    <string name="morphe_ghost_play_channels_search_button">Ara</string>
+    <string name="morphe_ghost_play_channels_search_count">%d kanal bulundu — otomatik hayaleti etkinleştirmek için Ekle\'ye dokunun</string>
+    <string name="morphe_ghost_play_channels_search_error">Arama başarısız oldu. Bağlantınızı denetleyip yeniden deneyin.</string>
+    <string name="morphe_ghost_play_channels_search_guide">Bir kanal adı, @kullanıcı adı veya YouTube kanal URL\'si girin ve Ara\'ya dokunun</string>
+    <string name="morphe_ghost_play_channels_search_hint">Kanal adı, @kullanıcı adı veya URL…</string>
+    <string name="morphe_ghost_play_channels_search_no_results">Kanal bulunamadı</string>
+    <string name="morphe_ghost_play_channels_searching">YouTube kanalları aranıyor…</string>
+    <string name="morphe_ghost_play_channels_tab_saved">Eklenen (%d)</string>
+    <string name="morphe_ghost_play_channels_tab_search">Ara ve ekle</string>
+    <string name="morphe_ghost_play_close">Kapat</string>
+    <string name="morphe_ghost_play_dialog_title">Hayalet modu</string>
+    <string name="morphe_ghost_play_external_links_entry_normal">Normal aç</string>
+    <string name="morphe_ghost_play_external_links_no_details">Video ayrıntıları yüklenemedi</string>
+    <string name="morphe_ghost_play_external_links_open_ghost">Hayalet modunda aç</string>
+    <string name="morphe_ghost_play_external_links_open_ghost_hint">İzleme geçmişinizi veya önerilerinizi etkilemez</string>
+    <string name="morphe_ghost_play_external_links_open_normally_hint">Her zamanki gibi izleme geçmişinize kaydedilir</string>
+    <string name="morphe_ghost_play_external_links_remember">Seçimimi hatırla</string>
+    <string name="morphe_ghost_play_external_links_remembered_toast">Kaydedildi. Bunu Hayalet modu ayarlarından değiştirebilirsiniz</string>
+    <string name="morphe_ghost_play_external_links_unavailable">Bu bağlantının nasıl açılacağı sorulamadı. Bağlantı açılmadı</string>
+    <string name="morphe_ghost_play_flyout_action">Hayalet modunda oynat</string>
+    <string name="morphe_ghost_play_history_clear_all">Tümünü temizle</string>
+    <string name="morphe_ghost_play_history_clear_confirm_message">Bu, kaydedilmiş tüm Hayalet geçmişini bu cihazdan kalıcı olarak kaldırır.</string>
+    <string name="morphe_ghost_play_history_clear_confirm_title">Yerel Hayalet geçmişi temizlensin mi?</string>
+    <string name="morphe_ghost_play_history_cleared_toast">Yerel Hayalet geçmişi temizlendi</string>
+    <string name="morphe_ghost_play_history_empty">Henüz yerel Hayalet geçmişi yok</string>
+    <string name="morphe_ghost_play_history_item_removed_toast">Yerel Hayalet geçmişinden kaldırıldı</string>
+    <string name="morphe_ghost_play_history_no_match">Yerel Hayalet geçmişinde eşleşen video yok</string>
+    <string name="morphe_ghost_play_history_search_hint">Video başlığı veya kanala göre süzün…</string>
+    <string name="morphe_ghost_play_history_subtitle_size">Videolar: %1$d (%2$s) · Hayalet modunda devam etmek için dokunun, kaldırmak için basılı tutun</string>
+    <string name="morphe_ghost_play_history_title">Yerel Hayalet geçmişi</string>
+    <string name="morphe_ghost_play_manage_channels_title">Otomatik hayalet kanallar</string>
+    <string name="morphe_ghost_play_mode_active_title">Hayalet modu etkin</string>
+    <string name="morphe_ghost_play_open_settings">Tüm ayarlar</string>
+    <string name="morphe_ghost_play_quick_channel_count">%d kanal yapılandırıldı</string>
+    <string name="morphe_ghost_play_quick_channel_manage_btn">Liste (%d)</string>
+    <string name="morphe_ghost_play_quick_channel_state_off">Bu kanal için Hayalet modu kapalı</string>
+    <string name="morphe_ghost_play_quick_channel_state_on">Bu kanal için Hayalet modu açık</string>
+    <string name="morphe_ghost_play_quick_power_hint">Hayalet modunu değiştirmek için dokunun</string>
+    <string name="morphe_ghost_play_quick_timer_cancel_keep_on">Zamanlayıcıyı temizle ve Hayalet modunu açık tut</string>
+    <string name="morphe_ghost_play_quick_timer_change">Süreyi değiştir</string>
+    <string name="morphe_ghost_play_quick_timer_running">Zamanlayıcı etkin · %d dk kaldı</string>
+    <string name="morphe_ghost_play_quick_timer_running_sub">Zamanlayıcı bittiğinde Hayalet modu kapanır</string>
+    <string name="morphe_ghost_play_quick_timer_sub">Bir süre seçmek için dokunun</string>
+    <string name="morphe_ghost_play_quick_timer_title">Süreli Hayalet modu</string>
+    <string name="morphe_ghost_play_session_off_toast">Hayalet modu kapalı</string>
+    <string name="morphe_ghost_play_session_on_toast">Hayalet modu açık</string>
+    <string name="morphe_ghost_play_share_label">YouTube bağlantısını aç</string>
+    <string name="morphe_ghost_play_share_no_link_toast">Paylaşılan metinde YouTube bağlantısı bulunamadı</string>
+    <string name="morphe_ghost_play_state_off">Kapalı</string>
+    <string name="morphe_ghost_play_state_on">Açık</string>
+    <string name="morphe_ghost_play_timer_cancelled_keep_on_toast">Zamanlayıcı temizlendi. Hayalet modu açık kalıyor</string>
+    <string name="morphe_ghost_play_timer_custom_hint">Özel süre (1–720 dakika)</string>
+    <string name="morphe_ghost_play_timer_custom_set">Ayarla</string>
+    <string name="morphe_ghost_play_timer_invalid_toast">1 ile 720 dakika arasında bir süre girin</string>
+    <string name="morphe_ghost_play_timer_minutes_chip">%d dk</string>
+    <string name="morphe_ghost_play_timer_set_toast">Hayalet modu %d dakika açık</string>
+    <string name="morphe_ghost_play_toolbar_timed_badge">%d dk</string>
+    <string name="morphe_ghost_play_video_active_toast">Bu video için Hayalet modu açık</string>
+    <string name="morphe_ghost_play_video_off_toast">Bu video için Hayalet modu kapalı</string>
+    <string name="morphe_ghost_play_view_history_summary_count">Cihazda %1$d video saklanıyor (%2$s) — görüntülemek veya devam etmek için dokunun</string>
+    <string name="morphe_ghost_play_view_history_summary_empty">Henüz kaydedilmiş video yok</string>
+</resources>

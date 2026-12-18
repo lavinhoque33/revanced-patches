@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 lavinhoque33
+    Licensed under the GNU General Public License v3.0 or later.
+    Modified by lavin33, 2026-12-04
+-->
+<resources>
+    <string name="morphe_ghost_play_channel_added_toast">Канал \"%s\" додано до автопривида</string>
+    <string name="morphe_ghost_play_channel_removed_toast">Канал \"%s\" видалено з автопривида</string>
+    <string name="morphe_ghost_play_channels_add_button">Додати</string>
+    <string name="morphe_ghost_play_channels_add_current">Відтворюється: %s</string>
+    <string name="morphe_ghost_play_channels_added_badge">Додано</string>
+    <string name="morphe_ghost_play_channels_delete_button">Видалити</string>
+    <string name="morphe_ghost_play_channels_disable_here">Вимкнути режим привида для цього каналу</string>
+    <string name="morphe_ghost_play_channels_empty">Каналів не додано. Скористайтеся вкладкою \"Пошук і додавання\", щоб знайти канали за назвою, @псевдонімом або посиланням.</string>
+    <string name="morphe_ghost_play_channels_enable_here">Використовувати режим привида для цього каналу</string>
+    <string name="morphe_ghost_play_channels_filter_hint">Фільтр за назвою, @псевдонімом або темою…</string>
+    <string name="morphe_ghost_play_channels_filter_no_match">Жоден із доданих каналів не відповідає фільтру</string>
+    <string name="morphe_ghost_play_channels_loading_details">Завантаження останніх відео…</string>
+    <string name="morphe_ghost_play_channels_manager_title">Канали для автопривида</string>
+    <string name="morphe_ghost_play_channels_no_recent_videos">Останніх відео не знайдено. Натисніть, щоб повторити</string>
+    <string name="morphe_ghost_play_channels_recent_videos">Останні відео</string>
+    <string name="morphe_ghost_play_channels_search_button">Пошук</string>
+    <string name="morphe_ghost_play_channels_search_count">Знайдено каналів: %d — натисніть \"Додати\", щоб увімкнути автопривид</string>
+    <string name="morphe_ghost_play_channels_search_error">Помилка пошуку. Перевірте з\'єднання та спробуйте ще раз.</string>
+    <string name="morphe_ghost_play_channels_search_guide">Введіть назву каналу, @псевдонім або посилання на канал YouTube і натисніть \"Пошук\"</string>
+    <string name="morphe_ghost_play_channels_search_hint">Назва каналу, @псевдонім або URL…</string>
+    <string name="morphe_ghost_play_channels_search_no_results">Каналів не знайдено</string>
+    <string name="morphe_ghost_play_channels_searching">Пошук каналів YouTube…</string>
+    <string name="morphe_ghost_play_channels_tab_saved">Додані (%d)</string>
+    <string name="morphe_ghost_play_channels_tab_search">Пошук і додавання</string>
+    <string name="morphe_ghost_play_close">Закрити</string>
+    <string name="morphe_ghost_play_dialog_title">Режим привида</string>
+    <string name="morphe_ghost_play_external_links_entry_normal">Відкривати як зазвичай</string>
+    <string name="morphe_ghost_play_external_links_no_details">Не вдалося завантажити відомості про відео</string>
+    <string name="morphe_ghost_play_external_links_open_ghost">Відкрити в режимі привида</string>
+    <string name="morphe_ghost_play_external_links_open_ghost_hint">Не впливає на історію перегляду та рекомендації</string>
+    <string name="morphe_ghost_play_external_links_open_normally_hint">Зберігається в історії перегляду як зазвичай</string>
+    <string name="morphe_ghost_play_external_links_remember">Запам\'ятати мій вибір</string>
+    <string name="morphe_ghost_play_external_links_remembered_toast">Збережено. Змінити це можна в налаштуваннях режиму привида</string>
+    <string name="morphe_ghost_play_external_links_unavailable">Не вдалося запитати, як відкрити це посилання. Посилання не було відкрито</string>
+    <string name="morphe_ghost_play_flyout_action">Дивитися в режимі привида</string>
+    <string name="morphe_ghost_play_history_clear_all">Очистити все</string>
+    <string name="morphe_ghost_play_history_clear_confirm_message">Усю збережену історію режиму привида буде назавжди видалено з цього пристрою.</string>
+    <string name="morphe_ghost_play_history_clear_confirm_title">Очистити локальну історію привида?</string>
+    <string name="morphe_ghost_play_history_cleared_toast">Локальну історію привида очищено</string>
+    <string name="morphe_ghost_play_history_empty">Локальна історія привида ще порожня</string>
+    <string name="morphe_ghost_play_history_item_removed_toast">Видалено з локальної історії привида</string>
+    <string name="morphe_ghost_play_history_no_match">У локальній історії привида немає відповідних відео</string>
+    <string name="morphe_ghost_play_history_search_hint">Фільтр за назвою відео або каналом…</string>
+    <string name="morphe_ghost_play_history_subtitle_size">Відео: %1$d (%2$s) · натисніть, щоб продовжити в режимі привида, утримуйте для видалення</string>
+    <string name="morphe_ghost_play_history_title">Локальна історія привида</string>
+    <string name="morphe_ghost_play_manage_channels_title">Канали для автопривида</string>
+    <string name="morphe_ghost_play_mode_active_title">Режим привида активний</string>
+    <string name="morphe_ghost_play_open_settings">Усі налаштування</string>
+    <string name="morphe_ghost_play_quick_channel_count">Налаштовано каналів: %d</string>
+    <string name="morphe_ghost_play_quick_channel_manage_btn">Список (%d)</string>
+    <string name="morphe_ghost_play_quick_channel_state_off">Режим привида вимкнено для цього каналу</string>
+    <string name="morphe_ghost_play_quick_channel_state_on">Режим привида увімкнено для цього каналу</string>
+    <string name="morphe_ghost_play_quick_power_hint">Натисніть, щоб перемкнути режим привида</string>
+    <string name="morphe_ghost_play_quick_timer_cancel_keep_on">Скинути таймер і залишити режим привида увімкненим</string>
+    <string name="morphe_ghost_play_quick_timer_change">Змінити час</string>
+    <string name="morphe_ghost_play_quick_timer_running">Таймер активний · залишилося %d хв</string>
+    <string name="morphe_ghost_play_quick_timer_running_sub">Режим привида вимкнеться після завершення таймера</string>
+    <string name="morphe_ghost_play_quick_timer_sub">Натисніть, щоб вибрати тривалість</string>
+    <string name="morphe_ghost_play_quick_timer_title">Режим привида за таймером</string>
+    <string name="morphe_ghost_play_session_off_toast">Режим привида вимкнено</string>
+    <string name="morphe_ghost_play_session_on_toast">Режим привида увімкнено</string>
+    <string name="morphe_ghost_play_share_label">Відкрити посилання YouTube</string>
+    <string name="morphe_ghost_play_share_no_link_toast">У переданому тексті не знайдено посилань YouTube</string>
+    <string name="morphe_ghost_play_state_off">Вимк</string>
+    <string name="morphe_ghost_play_state_on">Увімк</string>
+    <string name="morphe_ghost_play_timer_cancelled_keep_on_toast">Таймер скинуто. Режим привида залишається увімкненим</string>
+    <string name="morphe_ghost_play_timer_custom_hint">Власна тривалість (1–720 хвилин)</string>
+    <string name="morphe_ghost_play_timer_custom_set">Встановити</string>
+    <string name="morphe_ghost_play_timer_invalid_toast">Введіть тривалість від 1 до 720 хвилин</string>
+    <string name="morphe_ghost_play_timer_minutes_chip">%d хв</string>
+    <string name="morphe_ghost_play_timer_set_toast">Режим привида увімкнено на %d хв</string>
+    <string name="morphe_ghost_play_toolbar_timed_badge">%d хв</string>
+    <string name="morphe_ghost_play_video_active_toast">Режим привида увімкнено для цього відео</string>
+    <string name="morphe_ghost_play_video_off_toast">Режим привида вимкнено для цього відео</string>
+    <string name="morphe_ghost_play_view_history_summary_count">Збережено відео на пристрої: %1$d (%2$s) — натисніть для перегляду</string>
+    <string name="morphe_ghost_play_view_history_summary_empty">Записаних відео ще немає</string>
+</resources>

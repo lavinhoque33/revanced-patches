@@ -538,9 +538,11 @@ Adımlar:
     <string name="morphe_music_deezer_arl_toast_saved">Deezer: arl kaydedildi</string>
     <string name="morphe_music_discord_rpc_account_log_out">Oturumu Kapat</string>
     <string name="morphe_music_discord_rpc_account_logged_out_toast">Oturum kapatıldı</string>
+    <string name="morphe_music_discord_rpc_account_login_failed">Discord\'a oturum açılamadı: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_discord_rpc_account_login_unavailable">Discord oturum açma sayfası açılamadı. Android System WebView eksik veya devre dışı olabilir</string>
     <string name="morphe_music_discord_rpc_account_revoke_failed">Oturum kapatıldı ancak yetkilendirmeyi kaldırmak için Discord\'a ulaşılamadı. Yetkili Uygulamalar altında siz kaldırabilirsiniz</string>
     <string name="morphe_music_discord_rpc_account_summary_discord_app">Bu cihazdaki Discord uygulaması parçayı gösterir. Kendi hesabınızı kullanmak için oturum açmak üzere dokunun</string>
+    <string name="morphe_music_discord_rpc_account_summary_logged_in"><xliff:g id="arg1">%1$s</xliff:g> olarak oturum açıldı</string>
     <string name="morphe_music_discord_rpc_account_summary_logged_out">Oturum açılmadı. Oturum açmak için dokunun</string>
     <string name="morphe_music_downloads_already_running">İndirme zaten devam ediyor</string>
     <string name="morphe_music_downloads_already_saved">"Zaten indirildi"</string>
@@ -595,6 +597,7 @@ Adımlar:
     <string name="morphe_music_lyrics_ai_config_reasoning_effort">Muhakeme çabası</string>
     <string name="morphe_music_lyrics_ai_config_ruby_prompt_label">Ruby İstemi (Kana)</string>
     <string name="morphe_music_lyrics_ai_config_status_connected"><xliff:g id="arg1">%1$s</xliff:g>: Bağlandı! (<xliff:g id="arg2">%2$s</xliff:g>)</string>
+    <string name="morphe_music_lyrics_ai_config_status_failed_reason">Bağlantı başarısız oldu: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_lyrics_ai_config_status_invalid">Ayarlar eksik veya sağlayıcı tarafından reddedildi</string>
     <string name="morphe_music_lyrics_ai_config_status_invalid_url">Temel URL http:// veya https:// ile başlamalıdır</string>
     <string name="morphe_music_lyrics_ai_config_status_validating">Bağlantı doğrulanıyor…</string>
@@ -1131,15 +1134,20 @@ Lütfen web sitesinden <xliff:g id="arg2">%2$s</xliff:g> dosyasını indirin"</s
     <string name="morphe_music_lastfm_token_dialog_password_hint">Parola</string>
     <string name="morphe_music_lastfm_token_dialog_username_hint">Kullanıcı adı</string>
     <string name="morphe_music_lastfm_token_status_empty">Lütfen kullanıcı adı ve parola girin</string>
+    <string name="morphe_music_lastfm_token_status_failed">Oturum açılamadı: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_lastfm_token_status_logging_in">Oturum açılıyor…</string>
     <string name="morphe_music_lastfm_token_status_no_session">Last.fm\'den oturum alınamadı</string>
     <string name="morphe_music_lastfm_token_status_success">Oturum başarıyla açıldı!</string>
+    <string name="morphe_music_lastfm_token_summary_logged_in"><xliff:g id="arg1">%1$s</xliff:g> olarak oturum açıldı. Hesabı yönetmek için dokunun</string>
     <string name="morphe_music_lastfm_token_toast_saved">Last.fm kimlik bilgileri kaydedildi!</string>
     <string name="morphe_music_listenbrainz_token_dialog_hint">Belirteç</string>
     <string name="morphe_music_listenbrainz_token_dialog_instruction">Scrobbling\'i etkinleştirmek için ListenBrainz Kullanıcı Belirtecinizi girin</string>
     <string name="morphe_music_listenbrainz_token_dialog_verify">Doğrula</string>
     <string name="morphe_music_listenbrainz_token_status_empty">Lütfen bir belirteç girin</string>
+    <string name="morphe_music_listenbrainz_token_status_failed">Doğrulama başarısız oldu: <xliff:g id="arg1">%1$s</xliff:g></string>
+    <string name="morphe_music_listenbrainz_token_status_invalid">Geçersiz belirteç: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_listenbrainz_token_status_invalid_unknown">bilinmiyor</string>
+    <string name="morphe_music_listenbrainz_token_status_valid">Geçerli belirteç! Kullanıcı: <xliff:g id="arg1">%1$s</xliff:g></string>
     <string name="morphe_music_listenbrainz_token_status_validating">Doğrulanıyor…</string>
     <string name="morphe_music_listenbrainz_token_summary_logged_in">Oturum açıldı. Hesabı yönetmek için dokunun</string>
     <string name="morphe_music_listenbrainz_token_toast_cleared">Belirteç temizlendi</string>
@@ -1172,6 +1180,7 @@ Lütfen web sitesinden <xliff:g id="arg2">%2$s</xliff:g> dosyasını indirin"</s
     <string name="morphe_music_jam_cancelled">Katılma iptal edildi</string>
     <string name="morphe_music_jam_choose_playback">Nerede oynatılacağını seçin</string>
     <string name="morphe_music_jam_code_clip">Jam kodu</string>
+    <string name="morphe_music_jam_code_expires">Bu kodu yakındaki bir cihazda girin. Wi-Fi Aware, desteklendiğinde ayrı LAN\'lar arasında çalışır. Süresi <xliff:g id="arg1">%1$s</xliff:g> dakika içinde doluyor</string>
     <string name="morphe_music_jam_companion_package_title">Jam Layer paketi</string>
     <string name="morphe_music_jam_connected_aware">Wi-Fi Aware ile bağlandı</string>
     <string name="morphe_music_jam_connected_bluetooth">Bluetooth ile bağlandı</string>
@@ -1205,8 +1214,10 @@ Lütfen web sitesinden <xliff:g id="arg2">%2$s</xliff:g> dosyasını indirin"</s
     <string name="morphe_music_jam_listening_together">Birlikte dinleniyor</string>
     <string name="morphe_music_jam_loading_song_options">Şarkı seçenekleri yükleniyor…</string>
     <string name="morphe_music_jam_manage">Yönet</string>
+    <string name="morphe_music_jam_many_connected"><xliff:g id="arg1">%1$s</xliff:g> kişi bağlı</string>
     <string name="morphe_music_jam_move_host_here">Ev sahibini buraya taşı</string>
     <string name="morphe_music_jam_no_browser">Jam Layer\'ı indirmek için kullanılabilir tarayıcı yok</string>
+    <string name="morphe_music_jam_one_connected"><xliff:g id="arg1">%1$s</xliff:g> kişi bağlı</string>
     <string name="morphe_music_jam_open">Aç</string>
     <string name="morphe_music_jam_open_song_first">Önce YouTube Music\'te bir şarkı açın</string>
     <string name="morphe_music_jam_package_message">Yüklü bir eşlikçi paketi kullanın. Eşleştirme, onayınızı ve yerel bir yetenek belirteci gerektirir</string>
@@ -1221,6 +1232,7 @@ Lütfen web sitesinden <xliff:g id="arg2">%2$s</xliff:g> dosyasını indirin"</s
     <string name="morphe_music_jam_reconnecting_toast">Jam yeniden bağlanıyor; birazdan yeniden deneyin</string>
     <string name="morphe_music_jam_scan_qr">QR kodu tara</string>
     <string name="morphe_music_jam_seek_not_ready">Şarkı sarmaya hazır hale gelmedi</string>
+    <string name="morphe_music_jam_seek_to"><xliff:g id="arg1">%1$s</xliff:g> konumuna sarılsın mı?</string>
     <string name="morphe_music_jam_setup_layer">Jam Layer\'ı kur</string>
     <string name="morphe_music_jam_share_prompt">Bir kuyruk paylaşın. Herkes şarkı eklesin</string>
     <string name="morphe_music_jam_show_qr">QR kodunu göster</string>

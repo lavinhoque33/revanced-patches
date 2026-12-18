@@ -1144,7 +1144,7 @@ account GmsCore knows without asking (`plan.md`, owner's carried-over note; no d
   and 21.13.164: 118; Music 9.45.51 72, 9.15.51 72, 8.30.54 and 8.28.54 and 8.12.54 71, 6.20.51 forced 72); 6.20.51's
   run exits 1 only on the default `apksigner` floor (minSdk 21 wants a v1 signature) and verifies with the floor at 24
   (`int/w2b-ext-620/signature-minsdk24.txt`).
-- Final bundle (signed with the preview key, SHA-256 `9123dc4e949678c9ad3db9f97d0888fd75bc90bf07cf6d603d48196a20e02994`,
+- Final bundle (signed with the preview key, SHA-256 `9b8b22fcbfa76decd7138fe8a5b409e8e7b865078fccb2ba54d5366e3af5639f`,
   `bundle list --trust` shows the signer trusted): 6,119 tests, signed smoke matrix (install / mount applied)
   YouTube 21.49.128 119 / 112, 21.39.525 118 / 111, 20.05.46 118 / 113, Music 9.50.51 and 9.40.51 72 / 67, 0 failed,
   every mount manifest stock-identical, binary XML checks pass (`release/final-smoke/`, `release/final-axml.txt`).
@@ -1172,6 +1172,10 @@ Emulator rounds (x86_64 `rvxtest`, install builds, prefs restored after each rou
 - Final fixes: `int/emu-q1x/` (the Downloads chip lists new downloads without a restart; it found the "Unbalanced
   enter/exit" failure) and `int/emu-w2d/` on the `w2d` build (6 of 6 first downloads stored, offline playback from
   the file, search tips in both apps, Turkish and Japanese settings text).
+- `int/emu-q1w/` on the final bundle: the YouTube downloader saves an auto-generated SRT and a manual VTT subtitle
+  with their videos, both play with captions on the Downloads page. Before `q1w` the dependency shrink dropped enum
+  `values()` methods (commons-lang3, gson, okhttp, protobuf), so the subtitle step threw an
+  `ExceptionInInitializerError`; the root build now adds the standard enum keep rule.
 
 Moto rounds (Moto Edge+ 2023, Android 14, ARM64, USB; test packages `com.lavinhoque33.rvx.*` with the test account,
 root apps only for mount checks; each owner-approved; every APK put on the phone passed the root ART verify scan with
@@ -1186,6 +1190,9 @@ root apps only for mount checks; each owner-approved; every APK put on the phone
 - `int/moto-n`: the Restore old Cast behavior switch on the mounted YouTube saves within 1 s and the "Restart to apply
   changes?" prompt shows on leaving the settings, three of three times. Round M's apparent failure was a wrong key in
   its restore step.
+- `int/moto-o`, on the first final bundle (same code apart from `q1w`): both apps start and show
+  `1.70.0-reseam-preview.1 · Engine 1.6.0`; on Music 9.50.51 a song downloads on the first try, plays offline, and
+  after reconnecting Lyrics and Related fill in, twice. It found the downloader subtitle failure fixed in `q1w`.
 - `int/moto-c`, `moto-e`, `moto-h`: Music 9.50.51 shuffle, undo, offline library, Downloads chip, instant offline
   playback, queue tap, checkmark, crossfade, glass bar and dock, album redirects, video copies after the VC fix.
   Round C found a crash opening Music settings (an icon row XML; fixed in `54eaba46e`). Its Song/Video pill failure
@@ -1204,8 +1211,8 @@ fallback, the Settings assistant on a phone (and Gemini Nano), features served t
 share, Discord, Jam, video delay, button target, PoToken), the Music button node in a mounted YouTube, Android 17, a
 network that drops IPv6, Force system font's visible effect (all seven hook sites are in the 21.49.128 dex; the
 emulator comparison was not conclusive), the Shorts overlay position bar, the Hype row, the in-app **Check now** on a
-physical phone. The device rounds ran on builds of this branch up to `w2d`, which has the same code as the final
-bundle; the final bundle itself is checked on the host only.
+physical phone. The final bundle ran on the emulator (`int/emu-q1w/`); the Moto rounds ran on earlier builds of this
+branch, the last one on the first final bundle.
 
 ## Engine 1.6.0
 

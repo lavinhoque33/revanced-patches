@@ -5,6 +5,9 @@
 * **YouTube – Playback in feeds:** Videos can play inline on Home with the Classic feed layout
   ([#191](https://github.com/lavinhoque33/revanced-patches/issues/191)).
 
+* **YouTube and YouTube Music – Settings search:** The search field opens without waiting for Gemma Embeddings.
+  Press Enter to save a query to recent searches in any mode when history is enabled
+  ([#194](https://github.com/lavinhoque33/revanced-patches/issues/194)).
 * **YouTube Music – Stream downloads:** Pick a song in a downloaded playlist, then turn on Shuffle.
   On your phone and in Android Auto, ordinary Shuffle keeps the other songs in the playlist, including
   those before your starting song, instead of switching to recommendations.

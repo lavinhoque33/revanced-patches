@@ -114,6 +114,8 @@ import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupMet
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupMetadataViewModel;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupModel;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupPadding;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupPlaybackCommands;
+import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupPlaybackSource;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupViewModel;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupViewModelHolder;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.MetadataPart;
@@ -1432,7 +1434,7 @@ public class FeedCardLayoutPatch {
                     RendererContext rendererContext = lockupViewModel.getRendererContext();
                     String label = ThumbnailQueuePatch.markConvertedClassicLabel(
                             lockupViewModel, rendererContext.getAccessibilityContext().getLabel());
-                    ByteString inlinePlayback = lockupViewModel.getInlinePlayback().getInlinePlayback();
+                    ByteString inlinePlayback = inlinePlaybackForClassic(lockupViewModel);
                     VideoWithContextModel classic = VideoWithContextModel.newBuilder()
                             .setData(VideoWithContextData.newBuilder()
                                     .setCollectionStack(isPlaylist ? 1 : 0)
@@ -1484,6 +1486,20 @@ public class FeedCardLayoutPatch {
 
     private static boolean usesCards(FeedCardLayout layout) {
         return layout == FeedCardLayout.CARDS || layout == FeedCardLayout.CARDS_WITH_ACTION_BUTTONS;
+    }
+
+    private static ByteString inlinePlaybackForClassic(LockupViewModel video) throws InvalidProtocolBufferException {
+        ByteString source = video.getPlaybackSource();
+        if (!source.isEmpty()) {
+            // The native lockup presenter takes the newer start/stop commands from its playback source.
+            ByteString inline = LockupPlaybackSource.parseFrom(source).getInlinePlayback();
+            if (!inline.isEmpty()) {
+                LockupPlaybackCommands commands = LockupPlaybackCommands.parseFrom(inline);
+                return commands.getStart().isEmpty() || commands.getDisabled() ? ByteString.EMPTY : inline;
+            }
+        }
+
+        return video.getInlinePlayback().getInlinePlayback();
     }
 
     private static SubscriptionConfig classicSubscriptions(SubscriptionConfig source, ByteString inlinePlayback) {

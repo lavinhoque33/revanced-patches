@@ -36,10 +36,12 @@ public class CastingRestartPromptTest {
     @Before
     public void install() throws Exception {
         YouTubeTestApp.install();
+        CastingSettings.restoreOldCastBehavior.reset();
     }
 
     @After
     public void uninstall() {
+        CastingSettings.restoreOldCastBehavior.reset();
         YouTubeTestApp.uninstall();
     }
 

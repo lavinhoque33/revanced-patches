@@ -12,7 +12,6 @@ package app.morphe.patches.youtube.general.autocaptions
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.bytecodePatch
@@ -30,6 +29,8 @@ import app.morphe.util.findInstructionIndicesReversedOrThrow
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableField
 
 private const val EXTENSION_CLASS =
@@ -63,21 +64,22 @@ internal val autoTranslateCaptionsPatch = bytecodePatch(
         val setVssIdMethod = CaptionTrackBuilderSetterFingerprint("Null vssId").method
 
         val captionTrackType = CaptionTrackBuilderBuildFingerprint.method.returnType
-        val originalAudioId = "$captionTrackType->patch_originalAudioId:Ljava/lang/String;"
+        val originalAudioLanguage = "$captionTrackType->patch_originalAudioLanguage:Ljava/lang/String;"
 
         // Add interface and helper methods to allow extension code to call obfuscated code.
         mutableClassDefBy(captionTrackType).apply {
             interfaces.add(EXTENSION_CAPTION_TRACK_INTERFACE)
             instanceFields.add(
                 ImmutableField(
-                    type, "patch_originalAudioId", "Ljava/lang/String;", AccessFlags.PUBLIC.value, null, null, null
+                    type, "patch_originalAudioLanguage", "Ljava/lang/String;",
+                    AccessFlags.PUBLIC.value, null, null, null
                 ).toMutable()
             )
             addHelperMethod(
-                "patch_getOriginalAudioId",
+                "patch_getOriginalAudioLanguage",
                 "Ljava/lang/String;",
                 smali = """
-                    iget-object v0, p0, $originalAudioId
+                    iget-object v0, p0, $originalAudioLanguage
                     return-object v0
                 """
             )
@@ -117,7 +119,7 @@ internal val autoTranslateCaptionsPatch = bytecodePatch(
             )
         }
 
-        attachOriginalAudioId(originalAudioId)
+        attachOriginalAudioLanguage(captionTrackType, originalAudioLanguage)
 
         val directTracks = CaptionTracksManagerDirectTracksFingerprint.method
         val autoTracks = CaptionTracksManagerAutoTranslateTracksFingerprint.method
@@ -181,64 +183,104 @@ internal val autoTranslateCaptionsPatch = bytecodePatch(
 }
 
 /**
- * Bind the original audio to the converted direct caption. Look for YouTube's original-audio
- * ID suffix instead of trusting the selected or default audio; either can be a dub.
+ * Explicit original audio takes precedence. YouTube omits the ID for some single-audio videos;
+ * their sole audio group's default caption identifies the source language of that ASR track.
  */
 context(context: BytecodePatchContext)
-private fun attachOriginalAudioId(originalAudioId: String) {
+private fun attachOriginalAudioLanguage(captionTrackType: String, originalAudioLanguage: String) {
     val source = CaptionTracksManagerTranslationSourceFingerprint
     val metadata = source.instructionMatches[0].fieldReference
     val selectedAudio = source.instructionMatches[1].fieldReference
-    val audioTrackType = selectedAudio.type
+    val captionTracks = source.instructionMatches[10].fieldReference
     val convert = source.instructionMatches[12].methodReference
+    val nativeCaptionType = convert.parameterTypes.single()
+    val audioTrackType = selectedAudio.type
     val audioTracks = CaptionTracksManagerAudioListFingerprint(metadata.type, selectedAudio)
         .instructionMatches[0].fieldReference
     val audioId = context.classDefBy(audioTrackType).instanceFields.single { it.type == "Ljava/lang/String;" }
+
+    val defaultSource = CaptionTracksManagerDefaultSourceFingerprint(captionTrackType).originalMethod
+    val defaultFields = defaultSource.implementation!!.instructions
+        .mapNotNull { (it as? ReferenceInstruction)?.reference as? FieldReference }
+        .filter { it.definingClass == audioTrackType }
+        .distinct()
+    val hasDefaultCaption = defaultFields.single { it.type == "Z" }
+    val defaultCaptionIndex = defaultFields.single { it.type == "I" }
+
     val manager = source.classDef
-    val originalIdGetter = "${manager.type}->patch_originalAudioId()Ljava/lang/String;"
+    val getter = "patch_originalAudioLanguage"
+    val getterDescriptor = "($nativeCaptionType$captionTrackType)Ljava/lang/String;"
+    val resolver = "$EXTENSION_CLASS->originalAudioLanguage(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"
 
     manager.addHelperMethod(
-        "patch_originalAudioId",
+        getter,
         "Ljava/lang/String;",
-        freeRegisters = 4,
+        listOf(nativeCaptionType.toString(), captionTrackType),
+        freeRegisters = 5,
         smali = """
             iget-object v0, p0, $metadata
-            iget-object v0, v0, $audioTracks
-            invoke-interface { v0 }, Ljava/util/List;->iterator()Ljava/util/Iterator;
-            move-result-object v0
-            const-string v2, ".4"
+            iget-object v1, v0, $audioTracks
+            invoke-interface { v1 }, Ljava/util/List;->iterator()Ljava/util/Iterator;
+            move-result-object v2
+            const/4 v4, 0x0
             :next
-            invoke-interface { v0 }, Ljava/util/Iterator;->hasNext()Z
+            invoke-interface { v2 }, Ljava/util/Iterator;->hasNext()Z
             move-result v3
-            if-eqz v3, :missing
-            invoke-interface { v0 }, Ljava/util/Iterator;->next()Ljava/lang/Object;
+            if-eqz v3, :unnamed_default
+            invoke-interface { v2 }, Ljava/util/Iterator;->next()Ljava/lang/Object;
+            move-result-object v3
+            check-cast v3, $audioTrackType
+            iget-object v3, v3, $audioId
+            invoke-static { v3, v4 }, $resolver
+            move-result-object v3
+            if-eqz v3, :next
+            return-object v3
+
+            :unnamed_default
+            invoke-interface { v1 }, Ljava/util/List;->size()I
+            move-result v2
+            const/4 v3, 0x1
+            if-ne v2, v3, :missing
+            invoke-interface { v1, v4 }, Ljava/util/List;->get(I)Ljava/lang/Object;
             move-result-object v1
             check-cast v1, $audioTrackType
-            iget-object v1, v1, $audioId
-            invoke-virtual { v1, v2 }, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+            iget-boolean v2, v1, $hasDefaultCaption
+            if-eqz v2, :missing
+            iget v2, v1, $defaultCaptionIndex
+            if-ltz v2, :missing
+            iget-object v0, v0, $captionTracks
+            invoke-interface { v0 }, Ljava/util/List;->size()I
             move-result v3
-            if-eqz v3, :next
-            return-object v1
+            if-ge v2, v3, :missing
+            invoke-interface { v0, v2 }, Ljava/util/List;->get(I)Ljava/lang/Object;
+            move-result-object v0
+            if-ne v0, p1, :missing
+            iget-object v1, v1, $audioId
+            invoke-interface { p2 }, $PREFERRED_CAPTION_TRACK_INTERFACE->patch_getLanguageCode()Ljava/lang/String;
+            move-result-object v2
+            invoke-static { v1, v2 }, $resolver
+            move-result-object v4
             :missing
-            const/4 v0, 0x0
-            return-object v0
+            return-object v4
         """
     )
 
-    // Wrap the converter rather than borrowing a parameter register it may overwrite.
+    // The native converter may reuse its parameter registers. Keep both inputs in the wrapper.
     val converter = manager.methods.single { it.toString() == convert.toString() }
     val original = converter.cloneMutable(name = "patch_convertCaption")
-    manager.methods.add(original)
-    converter.removeInstructions(0, converter.implementation!!.instructions.size)
-    converter.addInstructions(
+    val wrapper = converter.cloneMutable(registerCount = 4, clearImplementation = true)
+    wrapper.addInstructions(
         0,
         """
             invoke-direct { p0, p1 }, $original
-            move-result-object p1
-            invoke-virtual { p0 }, $originalIdGetter
-            move-result-object p0
-            iput-object p0, p1, $originalAudioId
-            return-object p1
+            move-result-object v0
+            invoke-virtual { p0, p1, v0 }, ${manager.type}->$getter$getterDescriptor
+            move-result-object v1
+            iput-object v1, v0, $originalAudioLanguage
+            return-object v0
         """
     )
+    manager.methods.remove(converter)
+    manager.methods.add(original)
+    manager.methods.add(wrapper)
 }

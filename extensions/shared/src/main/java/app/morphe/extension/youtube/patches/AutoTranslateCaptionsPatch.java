@@ -40,9 +40,9 @@ public final class AutoTranslateCaptionsPatch {
 
         String patch_getUrl();
 
-        /** The video's original audio track ID (such as {@code en-US.4}), when the player supplies one. */
+        /** The language of the video's original audio, when the player metadata identifies it. */
         @Nullable
-        String patch_getOriginalAudioId();
+        String patch_getOriginalAudioLanguage();
 
         /**
          * @return A copy of this track with the given values.
@@ -328,15 +328,30 @@ public final class AutoTranslateCaptionsPatch {
         if (!"gemini".equals(variant)) return false;
 
         // Gemini can generate ASR for both original audio and dubs. The active audio can itself be a dub.
-        String originalId = track.patch_getOriginalAudioId();
+        String originalLanguage = track.patch_getOriginalAudioLanguage();
         String language = parameters.get("lang");
-        if (originalId == null || language == null || !"asr".equals(parameters.get("kind"))
-                || parameters.containsKey("tlang")) {
-            return true;
+        return originalLanguage == null || language == null || !"asr".equals(parameters.get("kind"))
+                || parameters.containsKey("tlang")
+                || !getLanguageKey(language).equals(getLanguageKey(originalLanguage));
+    }
+
+    /**
+     * Injection point. The default caption language is supplied only for the video's sole audio track, and only
+     * when resolving that track's native default caption. A named dub is never evidence of the original language.
+     */
+    @Nullable
+    public static String originalAudioLanguage(String audioId, @Nullable String defaultCaptionLanguage) {
+        final String language;
+        if (audioId.endsWith(".4")) {
+            language = audioId.substring(0, audioId.length() - 2);
+        } else if (audioId.isEmpty()) {
+            language = defaultCaptionLanguage;
+        } else {
+            return null;
         }
 
-        String originalLanguage = originalId.substring(0, originalId.lastIndexOf('.'));
-        return !getLanguageKey(language).equals(getLanguageKey(originalLanguage));
+        return language != null && LANGUAGE_CODE_PATTERN.matcher(language).matches() && !"und".equals(language)
+                ? language : null;
     }
 
     /** Native target-specific source identity, ignoring only the target value itself. */

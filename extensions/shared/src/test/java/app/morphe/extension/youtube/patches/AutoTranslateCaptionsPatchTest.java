@@ -28,7 +28,7 @@ public class AutoTranslateCaptionsPatchTest {
     private static final String URL = "https://www.youtube.com/api/timedtext?v=video&lang=en&sig=a%2Bb";
 
     private static final class Track implements CaptionTrackInterface {
-        final String code, url, vss, label, originalAudioId;
+        final String code, url, vss, label, originalAudioLanguage;
 
         Track(String code, String label) {
             this(code, URL + "&tlang=" + code, "ta.en." + code, label);
@@ -38,18 +38,18 @@ public class AutoTranslateCaptionsPatchTest {
             this(code, url, vss, label, null);
         }
 
-        Track(String code, String url, String vss, String label, String originalAudioId) {
+        Track(String code, String url, String vss, String label, String originalAudioLanguage) {
             this.code = code;
             this.url = url;
             this.vss = vss;
             this.label = label;
-            this.originalAudioId = originalAudioId;
+            this.originalAudioLanguage = originalAudioLanguage;
         }
 
         @Override public String patch_getLanguageCode() { return code; }
         @Override public String patch_getVssId() { return vss; }
         @Override public String patch_getUrl() { return url; }
-        @Override public String patch_getOriginalAudioId() { return originalAudioId; }
+        @Override public String patch_getOriginalAudioLanguage() { return originalAudioLanguage; }
         @Override public CaptionTrackInterface patch_copyTranslation(
                 String languageCode, String url, String vssId, CharSequence label) {
             return new Track(languageCode, url, vssId, label.toString());
@@ -299,7 +299,7 @@ public class AutoTranslateCaptionsPatchTest {
         Track english = new Track("en", base + "&lang=en&fmt=srv3", ".en", "English");
         Track spokenAsr = new Track("en", base + "&kind=asr&lang=en&variant=unified", "a.en", "English (auto)");
         Track dubbedKorean = new Track("ko", base + "&kind=asr&lang=ko&variant=timing-optimized", "a.ko", "Korean");
-        Track gemini = new Track("de", base + "&kind=asr&lang=de&variant=gemini", "a.de", "German", "en.4");
+        Track gemini = new Track("de", base + "&kind=asr&lang=de&variant=gemini", "a.de", "German", "en");
 
         assertTrue(AutoTranslateCaptionsPatch.isMachineTranslatedTrack(dubbedKorean));
         assertTrue(AutoTranslateCaptionsPatch.isMachineTranslatedTrack(gemini));
@@ -314,8 +314,10 @@ public class AutoTranslateCaptionsPatchTest {
 
     @Test public void originalGeminiAsrCanBeTranslatedButAGeminiDubCannot() {
         String base = "https://www.youtube.com/api/timedtext?v=D0IVZS7XQus&kind=asr&variant=gemini&lang=";
-        Track original = new Track("en", base + "en", "a.en", "English", "en-US.4");
-        Track dub = new Track("de", base + "de", "a.de", "German", "en-US.4");
+        // The only native audio group for this video has no audioTrackId and defaults to this ASR track.
+        String originalLanguage = AutoTranslateCaptionsPatch.originalAudioLanguage("", "en");
+        Track original = new Track("en", base + "en", "a.en", "English", originalLanguage);
+        Track dub = new Track("de", base + "de", "a.de", "German", originalLanguage);
         Track unknownAudio = new Track("en", base + "en", "a.en", "English");
         List<CaptionTrackInterface> direct = List.of(dub, original);
 
@@ -324,6 +326,12 @@ public class AutoTranslateCaptionsPatchTest {
         var menu = AutoTranslateCaptionsPatch.restoreTranslationTracks(List.of(), direct, dub, Locale.ENGLISH);
         assertEquals("ta.en.es", find(menu, "es").patch_getVssId());
         assertNull(AutoTranslateCaptionsPatch.findFallbackSource(List.of(unknownAudio), unknownAudio));
+    }
+
+    @Test public void namedAudioDubsCannotSupplyAnOriginalLanguageEvenWhenDefault() {
+        assertNull(AutoTranslateCaptionsPatch.originalAudioLanguage("de.10", "de"));
+        assertNull(AutoTranslateCaptionsPatch.originalAudioLanguage("", null));
+        assertEquals("en-US", AutoTranslateCaptionsPatch.originalAudioLanguage("en-US.4", "de"));
     }
 
     @Test public void menuAndPreferredFallbackUseTheSameNativeDefaultSource() {

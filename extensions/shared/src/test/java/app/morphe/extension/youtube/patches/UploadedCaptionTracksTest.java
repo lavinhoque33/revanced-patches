@@ -56,7 +56,7 @@ public class UploadedCaptionTracksTest {
         public String patch_getVssId() {
             return vss;
         }
-        public String patch_getOriginalAudioId() {
+        public String patch_getOriginalAudioLanguage() {
             return null;
         }
 

@@ -9,7 +9,7 @@ public class CaptionSourceIdentityTest {
         return new AutoTranslateCaptionsPatch.CaptionTrackInterface() {
             public String patch_getLanguageCode(){return code;}
             public String patch_getUrl(){return url;}
-            public String patch_getOriginalAudioId() { return null; }
+            public String patch_getOriginalAudioLanguage() { return null; }
             public String patch_getVssId(){return vss;}
             public AutoTranslateCaptionsPatch.CaptionTrackInterface patch_copyTranslation(String code,String url,String vss,CharSequence label){throw new AssertionError("Capture never creates a second native track");}
         };

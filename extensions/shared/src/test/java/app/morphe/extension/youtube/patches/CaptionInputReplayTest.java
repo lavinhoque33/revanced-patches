@@ -115,7 +115,7 @@ public class CaptionInputReplayTest {
         }
 
         @Override
-        public String patch_getOriginalAudioId() {
+        public String patch_getOriginalAudioLanguage() {
             return null;
         }
 

@@ -153,6 +153,7 @@ import app.morphe.extension.youtube.innertube.IconOuterClass.Icon;
 import app.morphe.extension.youtube.innertube.IconOuterClass.YTIconType;
 import app.morphe.extension.youtube.innertube.PlaylistEdit;
 import app.morphe.extension.youtube.innertube.queue.PlaylistQueueRenderer;
+import app.morphe.extension.youtube.patches.SaveToWatchLaterPatch;
 import app.morphe.extension.youtube.patches.components.FeedComponentsFilter;
 import app.morphe.extension.youtube.patches.components.PremiumExclusiveVideoFilter;
 import app.morphe.extension.youtube.patches.components.ShortsShelfFilter;
@@ -1388,18 +1389,25 @@ public class FeedCardLayoutPatch {
                             saveItemsIndex++;
                         }
 
-                        // The commands of the save items of the classic layout.
                         final String videoId = lockupViewModel.getContentId();
-                        var saveToWatchLater = PlaylistQueueRenderer.MenuServiceItem.newBuilder()
-                                .setText(PlaylistQueueRenderer.Text.newBuilder()
-                                        .setSimpleText(SAVE_TO_WATCH_LATER.toString()))
-                                .setIcon(Icon.newBuilder().setYtIconType(YTIconType.ADD_TO_WATCH_LATER))
-                                .setServiceEndpoint(PlaylistQueueRenderer.NavigationEndpoint.newBuilder()
-                                        .setPlaylistEditEndpoint(PlaylistQueueRenderer.PlaylistEditEndpoint.newBuilder()
-                                                .setPlaylistId(WATCH_LATER_PLAYLIST_ID)
-                                                .addActions(PlaylistQueueRenderer.PlaylistEditAction.newBuilder()
-                                                        .setAction(ACTION_ADD_VIDEO)
-                                                        .setAddedVideoId(videoId))));
+                        var menuWithSaveItems = menu.toBuilder();
+                        String watchLaterTitle = SAVE_TO_WATCH_LATER.toString();
+
+                        if (SaveToWatchLaterPatch.shouldAddFeedMenuItem(watchLaterTitle)) {
+                            var playlistEdit = PlaylistQueueRenderer.PlaylistEditEndpoint.newBuilder()
+                                    .setPlaylistId(WATCH_LATER_PLAYLIST_ID)
+                                    .addActions(PlaylistQueueRenderer.PlaylistEditAction.newBuilder()
+                                            .setAction(ACTION_ADD_VIDEO)
+                                            .setAddedVideoId(videoId));
+                            var saveToWatchLater = PlaylistQueueRenderer.MenuServiceItem.newBuilder()
+                                    .setText(PlaylistQueueRenderer.Text.newBuilder().setSimpleText(watchLaterTitle))
+                                    .setIcon(Icon.newBuilder().setYtIconType(YTIconType.ADD_TO_WATCH_LATER))
+                                    .setServiceEndpoint(PlaylistQueueRenderer.NavigationEndpoint.newBuilder()
+                                            .setPlaylistEditEndpoint(playlistEdit));
+                            menuWithSaveItems.addItems(saveItemsIndex++, PlaylistQueueRenderer.MenuItem.newBuilder()
+                                    .setMenuServiceItemRenderer(saveToWatchLater));
+                        }
+
                         var saveToPlaylist = PlaylistQueueRenderer.MenuNavigationItem.newBuilder()
                                 .setText(PlaylistQueueRenderer.Text.newBuilder()
                                         .setSimpleText(SAVE_TO_PLAYLIST.toString()))
@@ -1408,10 +1416,7 @@ public class FeedCardLayoutPatch {
                                         .setAddToPlaylistEndpoint(
                                                 PlaylistQueueRenderer.AddToPlaylistEndpoint.newBuilder()
                                                         .setVideoId(videoId)));
-                        menu = menu.toBuilder()
-                                .addItems(saveItemsIndex, PlaylistQueueRenderer.MenuItem.newBuilder()
-                                        .setMenuServiceItemRenderer(saveToWatchLater))
-                                .addItems(saveItemsIndex + 1, PlaylistQueueRenderer.MenuItem.newBuilder()
+                        menu = menuWithSaveItems.addItems(saveItemsIndex, PlaylistQueueRenderer.MenuItem.newBuilder()
                                         .setMenuNavigationItemRenderer(saveToPlaylist))
                                 .build();
 

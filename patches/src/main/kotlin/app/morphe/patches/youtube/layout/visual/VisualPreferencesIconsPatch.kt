@@ -1332,6 +1332,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_debug_feature_flags_manager" to "revanced_debug",
     "revanced_default_video_quality_mobile" to "revanced_default_video_quality_wifi",
     "revanced_default_video_quality_mobile_shorts" to "revanced_default_video_quality_wifi_shorts",
+    "revanced_disable_avatar_zoom_transition" to "morphe_open_channel_of_live_avatar",
     "revanced_disable_default_playback_speed_music_type" to "revanced_disable_default_playback_speed_music",
     "revanced_disable_like_dislike_glow" to "revanced_disable_rolling_number_animations",
     "revanced_disable_precise_seeking_gesture" to "revanced_disable_swipe_to_enter_fullscreen_mode_below_the_player",

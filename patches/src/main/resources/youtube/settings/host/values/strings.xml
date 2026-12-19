@@ -1440,6 +1440,8 @@ Settings → Autoplay / Playback → Autoplay next video"</string>
     <string name="revanced_disable_auto_switch_mix_playlists_summary_on">Auto switch mix playlists is disabled</string>
     <string name="revanced_disable_auto_switch_mix_playlists_title">Disable auto switch mix playlists</string>
     <string name="revanced_disable_auto_switch_mix_playlists_user_dialog_message">Enabling this feature will disable automatic switching to YouTube Mix when playing music while autoplay is turned on</string>
+    <string name="revanced_disable_avatar_zoom_transition_summary">Opens a channel from the avatar of a feed video without zooming the avatar into the channel page, and closes it without the reverse zoom. Other cards that zoom a picture into the page they open do the same</string>
+    <string name="revanced_disable_avatar_zoom_transition_title">Disable avatar zoom transition</string>
     <string name="revanced_disable_chapter_skip_double_tap_summary_off">Double tap can occasionally trigger a skip to the next / previous chapter</string>
     <string name="revanced_disable_chapter_skip_double_tap_summary_on">Double tap can never trigger a skip to the next / previous chapter</string>
     <string name="revanced_disable_chapter_skip_double_tap_title">Disable double tap chapter skip</string>

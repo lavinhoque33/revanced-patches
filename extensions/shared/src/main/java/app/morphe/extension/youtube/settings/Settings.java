@@ -362,6 +362,8 @@ public class Settings extends SharedYouTubeSettings {
             "morphe_feed_card_layout_corner_radius", 12, true, new SliderConfig(0, 28, 1, "dp"));
     public static final BooleanSetting FEED_CARD_LAYOUT_DYNAMIC_COLORS =
             new BooleanSetting("revanced_feed_card_layout_dynamic_colors", TRUE);
+    public static final BooleanSetting DISABLE_AVATAR_ZOOM_TRANSITION =
+            new BooleanSetting("revanced_disable_avatar_zoom_transition", FALSE);
     public static final BooleanSetting FEED_VIEW_COUNT = new BooleanSetting("morphe_feed_view_count", FALSE, true);
     public static final BooleanSetting FEED_GLASS_BADGES = new BooleanSetting(
             "morphe_feed_glass_badges", FALSE, true, new Availability() {

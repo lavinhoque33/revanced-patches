@@ -529,9 +529,14 @@
         <!-- SETTINGS: DISABLE_LAYOUT_UPDATES
         <SwitchPreference android:title="@string/revanced_disable_layout_updates_title" android:key="revanced_disable_layout_updates" android:summaryOn="@string/revanced_disable_layout_updates_summary_on" android:summaryOff="@string/revanced_disable_layout_updates_summary_off" />SETTINGS: DISABLE_LAYOUT_UPDATES -->
 
-        <!-- modified by lavinhoque33, 2026-10-15: Force system font preference. -->
         <!-- SETTINGS: FORCE_SYSTEM_FONT
-        <SwitchPreference android:title="@string/revanced_force_system_font_title" android:key="revanced_force_system_font" android:summary="@string/revanced_force_system_font_summary" />SETTINGS: FORCE_SYSTEM_FONT -->
+        <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:title="@string/revanced_font_source_title" android:key="revanced_font_source" android:entries="@array/revanced_font_source_entries" android:entryValues="@array/revanced_font_source_entry_values" android:defaultValue="DEFAULT" />SETTINGS: FORCE_SYSTEM_FONT -->
+
+        <!-- SETTINGS: CUSTOM_FONT_FILE
+        <app.morphe.extension.shared.settings.preference.CustomFontFilePreference android:title="@string/revanced_custom_font_file_title" android:key="revanced_custom_font_file" />SETTINGS: CUSTOM_FONT_FILE -->
+
+        <!-- SETTINGS: CUSTOM_FONT_RESET
+        <Preference android:title="@string/revanced_custom_font_reset_title" android:key="revanced_custom_font_reset" android:summary="@string/revanced_custom_font_reset_summary" android:persistent="false" />SETTINGS: CUSTOM_FONT_RESET -->
 
         <!-- SETTINGS: FORCE_ANIMATIONS
         <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:title="@string/morphe_force_animations_title" android:key="morphe_force_animations" android:entries="@array/morphe_force_animations_entries" android:entryValues="@array/morphe_force_animations_entry_values" android:defaultValue="DEFAULT" />SETTINGS: FORCE_ANIMATIONS -->

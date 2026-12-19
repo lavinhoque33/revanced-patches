@@ -3400,8 +3400,6 @@ Yapay zekadan daha kısa kod isteyin veya kodu parçalar halinde yapıştırın.
     <string name="revanced_enable_playback_audio_pitch_controls_summary_on">Ses perdesi kontrolleri etkin</string>
     <string name="revanced_feed_card_layout_dynamic_colors_summary">Akış kartlarının arka planını her videonun küçük resminden alınan bir renkle tonlandırır</string>
     <string name="revanced_feed_card_layout_dynamic_colors_title">Dinamik kart renkleri</string>
-    <string name="revanced_force_system_font_summary">Uygulamayı YouTube Sans yerine cihaz yazı tipiyle gösterir</string>
-    <string name="revanced_force_system_font_title">Sistem yazı tipini zorla</string>
     <string name="revanced_gemini_models_title">Model zinciri</string>
     <string name="revanced_gemini_models_summary">Yedek sırasına göre satır başına bir model kimliği girin. Sıradakine geçmeden önce her model için tüm API anahtarları denenir. Varsayılan zinciri kullanmak için boş bırakın ya da geri yüklemek için Sıfırla\'yı kullanın.</string>
     <string name="revanced_gemini_google_search_title">Google Arama ile temellendir</string>

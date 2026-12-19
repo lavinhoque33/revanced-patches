@@ -51,6 +51,16 @@
     <string name="morphe_glass_menus_video_rate_entry_2">Smooth (default)</string>
     <string name="morphe_glass_menus_video_rate_entry_3">Battery saver (every few seconds)</string>
     <string name="morphe_glass_menus_video_rate_entry_4">Static (once, when the menu opens)</string>
+    <string name="revanced_custom_font_failed_to_load">The custom font could not be loaded, so the app font is used</string>
+    <string name="revanced_custom_font_file_invalid">The selected file is not a TTF or OTF font that can be used</string>
+    <string name="revanced_custom_font_file_summary">Select a TTF or OTF font file from device storage</string>
+    <string name="revanced_custom_font_file_title">Font file</string>
+    <string name="revanced_custom_font_reset_summary">Shows the YouTube font again and removes the stored font file</string>
+    <string name="revanced_custom_font_reset_title">Reset font</string>
+    <string name="revanced_font_source_entry_custom">Custom font file</string>
+    <string name="revanced_font_source_entry_default">YouTube font</string>
+    <string name="revanced_font_source_entry_system">Device font</string>
+    <string name="revanced_font_source_title">Font</string>
     <string name="revanced_patches_update_notice_title">Patches update notice</string>
     <string name="revanced_patches_update_check_title">Check now</string>
     <string name="revanced_patches_update_check_summary">Check for newer patches now, including skipped versions. When notices are off, use the installed patches channel.</string>
@@ -1690,9 +1700,6 @@ Limitations:
 • Colors may look wrong if the display cannot actually show HDR
 • Playback may fail if the decoder cannot handle HDR
 • HDR still depends on the spoof video streams client"</string>
-    <!-- modified by lavinhoque33, 2026-10-15: Force system font strings. -->
-    <string name="revanced_force_system_font_summary">Shows the app with the device font instead of YouTube Sans</string>
-    <string name="revanced_force_system_font_title">Force system font</string>
     <string name="revanced_fullscreen_ads_closed_toast">Fullscreen ads are closed</string>
     <string name="revanced_gemini_cancelled">Canceled</string>
     <string name="revanced_gemini_chat_input_hint">Ask about this video</string>

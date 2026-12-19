@@ -6,6 +6,15 @@
     <string name="morphe_glass_menus_opacity_title">Glass opacity</string>
     <string name="morphe_glass_menus_blur_title">Background blur</string>
     <string name="morphe_glass_menus_dim_title">Dim behind the menu</string>
+    <string name="revanced_custom_font_failed_to_load">The custom font could not be loaded, so the app font is used</string>
+    <string name="revanced_custom_font_file_invalid">The selected file is not a TTF or OTF font that can be used</string>
+    <string name="revanced_custom_font_file_summary">Select a TTF or OTF font file from device storage</string>
+    <string name="revanced_custom_font_file_title">Font file</string>
+    <string name="revanced_custom_font_reset_summary">Shows the YouTube Music font again and removes the stored font file</string>
+    <string name="revanced_custom_font_reset_title">Reset font</string>
+    <string name="revanced_font_source_entry_custom">Custom font file</string>
+    <string name="revanced_font_source_entry_default">YouTube Music font</string>
+    <string name="revanced_font_source_title">Font</string>
     <string name="revanced_settings_shortcut_title">Show settings shortcut</string>
     <string name="revanced_settings_shortcut_summary">Show a settings button next to your profile. Tap for YouTube Music settings; touch and hold for RVX settings.</string>
     <string name="revanced_settings_shortcut_long_click">Open RVX settings</string>

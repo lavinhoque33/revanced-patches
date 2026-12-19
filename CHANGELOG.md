@@ -4,12 +4,17 @@
 
 * **YouTube and YouTube Music – Spoof video streams:** Visitor data is fetched again when no visitor ID is
   cached.
+* **YouTube – Captions:** Bilingual captions and auto-translation work with Gemini-generated captions in the
+  video's original language. Captions of dubbed audio tracks are still not treated as original.
 * **YouTube – Media notification controls:** Previous and Next use your chosen rewind and fast-forward lengths.
 * **YouTube – Miniplayer:** The Minimal miniplayer announces Pause while playing and Play while paused.
 * **YouTube Music – Android Auto:** Search finds downloaded songs while offline, and falls back to them when
   online search fails.
 * **YouTube Music – Android Auto:** Fully downloaded playlists no longer show as partially downloaded because of
   private or deleted tracks.
+* **YouTube Music – Downloads:** Playlist stream downloads save the official music video for songs even when the
+  playlist lists only the song version. Song and Video switch in place from that copy, online and offline,
+  and the tapped song keeps playing instead of jumping to another track.
 * **YouTube Music – Downloads:** Stream downloads no longer stall when the media server redirects to another
   host, and an interrupted download reports its real error.
 

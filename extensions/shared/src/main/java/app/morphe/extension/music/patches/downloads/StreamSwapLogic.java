@@ -16,6 +16,7 @@ import java.net.URISyntaxException;
 import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.Format;
 import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.PlayerConfig;
 import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.PlayerResponse;
+import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.Status;
 import app.morphe.extension.shared.innertube.PlayerResponseOuterClass.StreamingData;
 
 /** Pure admission and proto transformation used by playback and the host tests. */
@@ -105,6 +106,18 @@ final class StreamSwapLogic {
         return withDirectStreams(online, streaming, false);
     }
 
+    /** An exact video must describe the same cut. Its committed song may have a different timeline. */
+    static boolean matchesPair(PlayerResponse response, String requestedId, String copyId, String songId,
+                               long durationMs) {
+        var details = response.getVideoDetails();
+        if (!response.hasStreamingData() || !requestedId.equals(details.getVideoId()) || details.getIsLiveContent()
+                || response.getPlayabilityStatus().getStatus() != Status.OK) return false;
+
+        return requestedId.equals(copyId)
+                ? VideoCopyLogic.sameLength(details.getLengthSeconds(), durationMs)
+                : requestedId.equals(songId);
+    }
+
     /**
      * The response of a music video that has a video copy: its adaptive formats are exactly the copy's two streams,
      * played from their files, and it has no muxed formats. Any muxed format would make the app's player selection
@@ -112,12 +125,18 @@ final class StreamSwapLogic {
      * play the loopback tokens; the Video switch needs only the video mime of the adaptive format. No SABR route
      * and no HLS manifest remains that the player could prefer to the pair.
      */
-    static PlayerResponse replacePair(PlayerResponse online, Format video, Format audio) {
+    static PlayerResponse replacePair(PlayerResponse online, Format video, Format audio, long aliasDurationMs) {
         var streaming = online.getStreamingData().toBuilder().clearFormats().clearAdaptiveFormats()
                 .addAdaptiveFormats(video).addAdaptiveFormats(audio).clearHlsManifestUrl();
         streaming.clearServerAbrStreamingUrl();
-        return online.toBuilder().setStreamingData(streaming).setPlayerConfig(forVideoPair(online.getPlayerConfig()))
-                .build();
+        var response = online.toBuilder().setStreamingData(streaming)
+                .setPlayerConfig(forVideoPair(online.getPlayerConfig()));
+        if (aliasDurationMs > 0) {
+            // A music video may contain an intro/outro the recording did not. Seek on the local media's timeline.
+            int seconds = (int) (aliasDurationMs / 1000);
+            response.setVideoDetails(online.getVideoDetails().toBuilder().setLengthSeconds(seconds));
+        }
+        return response.build();
     }
 
     static PlayerConfig forVideoPair(PlayerConfig fetched) {

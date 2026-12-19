@@ -198,11 +198,30 @@ public class StreamSwapLogicTest {
         return audio().setUrl("http://127.0.0.1:1/rvx?v=clip&i=251&m=vaudio&t=b");
     }
 
+    @Test public void aCommittedSongAliasUsesTheVideoTimelineWithoutChangingTheOnlineSongIdentity() {
+        PlayerResponse song = sabrVideo().toBuilder().setVideoDetails(VideoDetails.newBuilder()
+                .setVideoId("song").setTitle("Beat It").setOwnerChannelName("Michael Jackson")
+                .setLengthSeconds(258).setMusicVideoType(1)).build();
+
+        assertTrue(StreamSwapLogic.matchesPair(song, "song", "clip", "song", 299_000));
+        assertFalse(StreamSwapLogic.matchesPair(song, "song", "clip", "other", 299_000));
+        assertFalse(StreamSwapLogic.matchesPair(song, "clip", "clip", "song", 299_000));
+        assertFalse(StreamSwapLogic.matchesPair(sabrVideo(), "clip", "clip", "song", 299_000));
+        assertTrue(StreamSwapLogic.matchesPair(sabrVideo(), "clip", "clip", "song", 213_000));
+
+        PlayerResponse swapped = StreamSwapLogic.replacePair(song, video().build(), videoAudio().build(), 299_000);
+
+        assertEquals(song.getVideoDetails().toBuilder().setLengthSeconds(299).build(), swapped.getVideoDetails());
+        assertEquals(java.util.List.of(video().build(), videoAudio().build()),
+                swapped.getStreamingData().getAdaptiveFormatsList());
+        assertFalse(swapped.getStreamingData().hasServerAbrStreamingUrl());
+    }
+
     @Test public void theVideoResponseExposesExactlyTheTwoStreamsOfTheCopyAndNoMuxedFormat() {
         PlayerResponse online = sabrVideo().toBuilder().setStreamingData(sabrVideo().getStreamingData().toBuilder()
                 .addFormats(muxed())).build();
 
-        PlayerResponse swapped = StreamSwapLogic.replacePair(online, video().build(), videoAudio().build());
+        PlayerResponse swapped = StreamSwapLogic.replacePair(online, video().build(), videoAudio().build(), 0);
 
         StreamingData streaming = swapped.getStreamingData();
         assertEquals(2, streaming.getAdaptiveFormatsCount());
@@ -216,7 +235,7 @@ public class StreamSwapLogicTest {
     }
 
     @Test public void theVideoResponseDropsTheRequestHintsThatForceSabrAndKeepsTheRest() {
-        PlayerResponse swapped = StreamSwapLogic.replacePair(sabrVideo(), video().build(), videoAudio().build());
+        PlayerResponse swapped = StreamSwapLogic.replacePair(sabrVideo(), video().build(), videoAudio().build(), 0);
 
         assertFalse(swapped.getPlayerConfig().hasMediaCommonConfig());
         assertFalse(swapped.getPlayerConfig().hasPlaybackRoutingConfig());
@@ -237,7 +256,7 @@ public class StreamSwapLogicTest {
                 .setPlayerConfig(PlayerConfig.newBuilder().setExoPlayerConfig(exo)
                         .setAudioConfig(AudioConfig.newBuilder().setExoAudioGate(true))).build();
 
-        PlayerResponse swapped = StreamSwapLogic.replacePair(stored, video().build(), videoAudio().build());
+        PlayerResponse swapped = StreamSwapLogic.replacePair(stored, video().build(), videoAudio().build(), 0);
 
         assertEquals("http://127.0.0.1:1/rvx?v=clip&i=134&m=video&t=a",
                 swapped.getStreamingData().getAdaptiveFormats(0).getUrl());
@@ -256,7 +275,7 @@ public class StreamSwapLogicTest {
                 .build();
         PlayerResponse online = sabrVideo().toBuilder().setPlayerConfig(nativeConfig).build();
 
-        PlayerConfig pair = StreamSwapLogic.replacePair(online, video().build(), videoAudio().build())
+        PlayerConfig pair = StreamSwapLogic.replacePair(online, video().build(), videoAudio().build(), 0)
                 .getPlayerConfig();
 
         assertFalse(pair.getAudioConfig().getExoAudioGate());

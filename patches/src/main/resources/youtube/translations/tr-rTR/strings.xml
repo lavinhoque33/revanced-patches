@@ -309,7 +309,7 @@ Bunu düzeltmek için 'Video akışlarını taklit et' seçeneğini aç ve 'Vars
     <string name="morphe_navigation_bar_glass_opacity_summary">Cam gezinme çubuğunun şeffaflık düzeyini ayarlayın (0 şeffaf, 100 opak)</string>
     <string name="morphe_navigation_bar_glass_opacity_title">Cam opaklığı</string>
     <string name="morphe_navigation_bar_glass_size_button_spacing">Düğme boşluğu</string>
-    <string name="morphe_navigation_bar_glass_size_buttons_shown">Gösterilen düğmeler: %2$s düğmeden %1$s tanesi</string>
+    <string name="morphe_navigation_bar_glass_size_buttons_shown">Gösterilen düğmeler: %2$d düğmeden %1$d tanesi</string>
     <string name="morphe_navigation_bar_glass_size_height">Yükseklik</string>
     <string name="morphe_navigation_bar_glass_size_summary">Cam gezinme çubuğunun yüksekliğini, genişliğini ve düğme boşluğunu bir önizleme ile ayarlayın. Ekran genişliğine sığmayan düğmeler gizlenir</string>
     <string name="morphe_navigation_bar_glass_size_title">Cam gezinme çubuğu boyutu</string>
@@ -324,7 +324,7 @@ Bunu düzeltmek için 'Video akışlarını taklit et' seçeneğini aç ve 'Vars
     <string name="morphe_oauth2_connection_failure_auth_error">VR oturumu açılamadı: %s</string>
     <string name="morphe_oauth2_connection_failure_auth_not_approved">VR oturumu açılamadı, web sitesi kimlik doğrulaması onaylanmadı</string>
     <string name="morphe_oauth2_connection_failure_generic">OAuth2 geçici olarak kullanılamıyor</string>
-    <string name="morphe_oauth2_connection_failure_status">OAuth2 geçici olarak kullanılamıyor (durum %s)</string>
+    <string name="morphe_oauth2_connection_failure_status">OAuth2 geçici olarak kullanılamıyor (durum %d)</string>
     <string name="morphe_oauth2_connection_failure_status_400">\'Android VR\' oturum süresi doldu, VR\'da tekrar oturum açmayı deneyin</string>
     <string name="morphe_oauth2_connection_failure_timeout">OAuth2 geçici olarak kullanılamıyor (API zaman aşımına uğradı)</string>
     <string name="morphe_oauth2_toast_invalid">Geçersiz VR oturum açma belirteci, VR\'da tekrar oturum açmayı deneyin</string>
@@ -372,7 +372,6 @@ Bunu düzeltmek için 'Video akışlarını taklit et' seçeneğini aç ve 'Vars
     <string name="morphe_post_image_download_started_single">Görsel indiriliyor…</string>
     <string name="morphe_post_image_download_summary">Görsel veya GIF içeren gönderilerin Paylaş düğmesinin yanında bir indirme düğmesi gösterilir ve menülerine bir indirme öğesi eklenir</string>
     <string name="morphe_post_image_download_title">Gönderi görsellerini indir</string>
-    <string name="morphe_potoken_provider_expired_dialog_turn_on">Aç</string>
     <string name="morphe_potoken_provider_title">PoToken sağlayıcısı</string>
     <string name="morphe_preferred_caption_language_summary">Her video için otomatik olarak bir altyazı dili seçer</string>
     <string name="morphe_preferred_caption_language_title">Tercih edilen altyazı dili</string>
@@ -402,10 +401,6 @@ Bunu düzeltmek için 'Video akışlarını taklit et' seçeneğini aç ve 'Vars
     <string name="morphe_save_to_watch_later_button_title">Daha sonra izle düğmesini göster</string>
     <string name="morphe_save_to_watch_later_error_toast">Bu video daha sonra izle listesine kaydedilemiyor</string>
     <string name="morphe_save_to_watch_later_flyout_title">Daha sonra izle</string>
-    <string name="morphe_save_to_watch_later_kids_flyout_button_summary">Açılır menüden çocuklarla ilgili videoları “Daha sonra izle” bölümüne kaydetmeye olanak tanır</string>
-    <string name="morphe_save_to_watch_later_kids_flyout_button_title">Çocuk videolarında daha sonra izle düğmesini göster</string>
-    <string name="morphe_save_to_watch_later_shorts_flyout_button_summary">Açılır menüden shorts videolarını “Daha sonra izle” bölümüne kaydetmeye olanak tanır</string>
-    <string name="morphe_save_to_watch_later_shorts_flyout_button_title">“Daha sonra izle” butonunu shorts açılır menüsünde göster</string>
     <string name="morphe_save_to_watch_later_success_toast">Video, daha sonra izle listesine başarıyla kaydedildi</string>
     <string name="morphe_search_comments_applied">Yorumları aramak için sıralamayı değiştirin veya yorumları tekrar açın</string>
     <string name="morphe_search_comments_clear">Temizle</string>
@@ -499,10 +494,6 @@ YouTube Premium kullanıcısıysanız, bu ayar gerekli olmayabilir"</string>
     <string name="morphe_stable_caption_blocks_title">Sabit altyazı blokları</string>
     <string name="morphe_swap_save_and_queue_actions_summary">Sıra seçenekleri için dokunun, \'Daha Sonra İzle\'ye kaydetmek için basılı tutun</string>
     <string name="morphe_swap_save_and_queue_actions_title">Kaydet ve Sıra eylemlerini değiştir</string>
-    <string name="morphe_tablet_layout_in_player_summary">"Eski oynatıcı düzenini geri yükler
-
-Sınırlamalar: 'Eski video eylem çubuğunu geri yükle' kapatılırsa, 'Daha fazla video' katmanı kullanılamayabilir"</string>
-    <string name="morphe_tablet_layout_in_player_title">Oynatıcıda tablet düzenini etkinleştir</string>
     <string name="morphe_theme_color_change_foreground_summary">Metin ve simgeler için tema rengini kullan</string>
     <string name="morphe_theme_color_change_foreground_title">Ön plan rengini değiştir</string>
     <string name="morphe_theme_entry_amoled_black">Amoled Siyah</string>
@@ -595,10 +586,6 @@ OpenRouter.ai'yi açmak için buraya dokunun"</string>
     <string name="morphe_vot_voice_gender_female_multilingual">Çok dilli kadın</string>
     <string name="morphe_vot_voice_gender_male">Erkek</string>
     <string name="morphe_vot_voice_gender_male_multilingual">Çok dilli erkek</string>
-    <string name="morphe_watch_later_hide_removal_snackbar_summary">Daha sonra izle\'den bir video kaldırıldığında onay bildirimi gösterilmez</string>
-    <string name="morphe_watch_later_hide_removal_snackbar_title">Daha sonra izle\'den kaldırma snackbarını gizle</string>
-    <string name="morphe_watch_later_wide_drag_handles_summary">Daha sonra izle videolarının sürükleme tutamaçlarını tutması daha kolaydır</string>
-    <string name="morphe_watch_later_wide_drag_handles_title">Daha sonra izle sürükleme tutamaçlarını genişlet</string>
     <string name="revanced_advanced_video_quality_menu_summary_off">Gelişmiş video kalitesi menüsü gösterilmez</string>
     <string name="revanced_advanced_video_quality_menu_summary_on">Gelişmiş video kalitesi menüsü gösterilir</string>
     <string name="revanced_advanced_video_quality_menu_title">Gelişmiş kalite menüsünü aç</string>
@@ -1071,17 +1058,6 @@ Sınırlamalar:
     <string name="revanced_hide_action_bar_summary_off">Eylem çubuğu gösteriliyor</string>
     <string name="revanced_hide_action_bar_summary_on">Eylem çubuğu gizli</string>
     <string name="revanced_hide_action_bar_title">Eylem çubuğunu gizle</string>
-    <string name="revanced_hide_action_button_index_summary_off">"Eylem düğmeleri tanımlayıcı filtresine göre gizlenir
-
-Bilgi:
-• Doğru eylem düğmeleri gizlenir
-• Eylem düğmelerini gizlemek boş alan bırakır"</string>
-    <string name="revanced_hide_action_button_index_summary_on">"Eylem düğmeleri dizine göre gizlenir
-
-Bilgi:
-• Yanlış eylem düğmeleri gizlenebilir veya eylem düğmeleri gizlenmeyebilir
-• Eylem düğmelerini gizlemek boş alan bırakmaz"</string>
-    <string name="revanced_hide_action_button_index_title">Eylem düğmesini dizine göre gizle</string>
     <string name="revanced_hide_ai_chat_summary_summary_off">Yapay zeka sohbet özeti gösteriliyor</string>
     <string name="revanced_hide_ai_chat_summary_summary_on">Yapay zeka sohbet özeti gizlendi</string>
     <string name="revanced_hide_ai_chat_summary_title">Yapay zeka sohbet özetini gizle</string>
@@ -1346,9 +1322,6 @@ Anahtar kelimeler, video başlıklarında gösterilen herhangi bir metin olabili
     <string name="revanced_hide_keyword_content_use_and_operator_summary_on">\'AND\' operatörü (\'&amp;\') etkin.&lt;br&gt;&lt;br&gt;Anahtar kelime olarak &lt;strong&gt;\"Mavi\" &amp; \"Kırmızı\"&lt;/strong&gt; kullanıldığında, &lt;strong&gt;\"Mavi\" &amp; \"Kırmızı\"&lt;/strong&gt; ifadesini içeren anahtar kelimeler filtrelenir</string>
     <string name="revanced_hide_keyword_content_use_and_operator_title">\'AND\' operatörünü (\'&amp;\') kullan</string>
     <string name="revanced_hide_keyword_toast_invalid_broad">Kelime bütün videoları gizler: %s</string>
-    <string name="revanced_hide_keyword_toast_invalid_common">Anahtar kelime kullanılamıyor: %s</string>
-    <string name="revanced_hide_keyword_toast_invalid_common_whole_word_required">Kullanmak için tırnak içine alın: %s</string>
-    <string name="revanced_hide_keyword_toast_invalid_conflicting">Anahtar kelimede çelişki var: %s</string>
     <string name="revanced_hide_keyword_toast_invalid_length">Kelime kısa, tırnak içine alın: %s</string>
     <string name="revanced_hide_latest_posts_summary_off">Son gönderiler görünür</string>
     <string name="revanced_hide_latest_posts_summary_on">Son gönderiler gizli</string>
@@ -2200,7 +2173,6 @@ Bilgi:
     <string name="revanced_remember_video_quality_toast">Varsayılan %1$s kalitesi, %2$s olarak ayarlandı</string>
     <string name="revanced_remember_video_quality_toast_shorts">Shorts %1$s kalitesi, %2$s olarak ayarlandı</string>
     <string name="revanced_remember_video_quality_wifi">Wi-Fi</string>
-    <string name="revanced_remix_button_index_title">Remix düğmesi dizini</string>
     <string name="revanced_remove_viewer_discretion_dialog_summary">Bu, yaş kısıtlamasını kaldırmaz. Sadece otomatik olarak kabul eder</string>
     <string name="revanced_remove_viewer_discretion_dialog_title">İzleyici uyarısı iletişim kutusunu kaldır</string>
     <string name="revanced_replace_channel_handle_summary_off">Kanal etiketi kullanılıyor</string>
@@ -2220,10 +2192,6 @@ Tıklayıp basılı tutarak YouTube ayarlarını aç"</string>
     <string name="revanced_restart_first_run">Kurulumu tamamlamak için yeniden başlatın</string>
     <string name="revanced_restart_title">Yeniden başlatma gerekli</string>
     <string name="revanced_restore_old_settings_menus_title">Eski YouTube ayarlar ekranını geri yükle</string>
-    <string name="revanced_restore_old_video_action_bar_summary">"Video eylem düğmelerinin gizlenememesi sorununu düzeltir
-
-Sınırlama: Eski stil 'Diğer videolar' katmanına geri döner"</string>
-    <string name="revanced_restore_old_video_action_bar_title">Eski video eylem çubuğunu geri yükle</string>
     <string name="revanced_restore_shorts_old_player_layout_summary_off">Eski oynatıcı düzeni kullanılmıyor</string>
     <string name="revanced_restore_shorts_old_player_layout_summary_on">"Eski oynatıcı düzeni kullanılıyor
 Oynatıcının üstünde ve altında boşluk yok"</string>
@@ -2263,7 +2231,7 @@ Bir API anahtarının nasıl alınacağını görmek için tıklayın"</string>
     <string name="revanced_ryd_estimated_like_summary_on">Beğenileri devre dışı bırakılan videolarda tahmini beğeni sayısı gösterilir</string>
     <string name="revanced_ryd_estimated_like_title">Tahmini beğenileri göster</string>
     <string name="revanced_ryd_failure_client_rate_limit_requested">Beğenilmemeler kullanılamıyor (istemci API sınırı)</string>
-    <string name="revanced_ryd_failure_connection_status_code">Beğenilmemeler kullanılamıyor (durum %s)</string>
+    <string name="revanced_ryd_failure_connection_status_code">Beğenilmemeler kullanılamıyor (durum %d)</string>
     <string name="revanced_ryd_failure_connection_timeout">Beğenmeme sayıları geçici olarak kullanılamıyor (API zaman aşımına uğradı)</string>
     <string name="revanced_ryd_failure_generic">Beğenilmemeler kullanılamıyor (%s)</string>
     <string name="revanced_ryd_toast_on_connection_error_summary_off">Return YouTube Dislike kullanılamadığında uyarı gösterilmez</string>
@@ -2434,7 +2402,7 @@ Kullanıcı kimliğiniz bir parola gibidir ve asla paylaşılmamalıdır
     <string name="revanced_sb_skipped_sponsor">Sponsor atlandı</string>
     <string name="revanced_sb_skipped_unsubmitted">Gönderilmemiş kısım atlandı</string>
     <string name="revanced_sb_sponsorblock_connection_failure_generic">SponsorBlock geçici olarak kullanılamıyor</string>
-    <string name="revanced_sb_sponsorblock_connection_failure_status">SponsorBlock geçici olarak kullanılamıyor (durum %s)</string>
+    <string name="revanced_sb_sponsorblock_connection_failure_status">SponsorBlock geçici olarak kullanılamıyor (durum %d)</string>
     <string name="revanced_sb_sponsorblock_connection_failure_timeout">SponsorBlock geçici olarak kullanılamıyor (API zaman aşımı)</string>
     <string name="revanced_sb_square_layout">Kare düzen kullan</string>
     <string name="revanced_sb_square_layout_sum_off">Düğmeler ve kontroller yuvarlatılmış şekilde</string>
@@ -2457,7 +2425,7 @@ Kullanıcı kimliğiniz bir parola gibidir ve asla paylaşılmamalıdır
     <string name="revanced_sb_stats_submissions_sum">Kısımlarınızı görüntülemek için buraya dokunun</string>
     <string name="revanced_sb_stats_username">Kullanıcı adınız: &lt;b&gt;%s&lt;/b&gt;</string>
     <string name="revanced_sb_stats_username_change">Kullanıcı adınızı değiştirmek için buraya dokunun</string>
-    <string name="revanced_sb_stats_username_change_unknown_error">Kullanıcı adı değiştirilemiyor: Durum: %1$s %2$s</string>
+    <string name="revanced_sb_stats_username_change_unknown_error">Kullanıcı adı değiştirilemiyor: Durum: %1$d %2$s</string>
     <string name="revanced_sb_stats_username_changed">Kullanıcı adı başarıyla değiştirildi</string>
     <string name="revanced_sb_submit_failed_duplicate">"Kısmı gönderilemiyor
 Aynısı mevcut"</string>
@@ -2465,7 +2433,7 @@ Aynısı mevcut"</string>
     <string name="revanced_sb_submit_failed_invalid">Kısım gönderilemedi: %s</string>
     <string name="revanced_sb_submit_failed_rate_limit">Segment gönderilemedi. Hız Sınırlı (aynı kullanıcıdan veya IP\'den çok fazla)</string>
     <string name="revanced_sb_submit_failed_timeout">SponsorBlock geçici olarak kapalı</string>
-    <string name="revanced_sb_submit_failed_unknown_error">Kısım gönderilemedi (durum: %1$s %2$s)</string>
+    <string name="revanced_sb_submit_failed_unknown_error">Kısım gönderilemedi (durum: %1$d %2$s)</string>
     <string name="revanced_sb_submit_succeeded">Kısım başarıyla gönderildi</string>
     <string name="revanced_sb_toast_on_connection_error">Bağlantı hatası uyarılarını göster</string>
     <string name="revanced_sb_toast_on_connection_error_sum_off">SponsorBlock kullanılamadığında bildirim gösterilmez</string>
@@ -2476,7 +2444,7 @@ Aynısı mevcut"</string>
     <string name="revanced_sb_vote_downvote">Olumsuz oy</string>
     <string name="revanced_sb_vote_failed_forbidden">Kısım oylanamıyor: %s</string>
     <string name="revanced_sb_vote_failed_timeout">Kısım oylanamıyor (API zaman aşımı)</string>
-    <string name="revanced_sb_vote_failed_unknown_error">Kısım oylanamıyor (durum %1$s %2$s)</string>
+    <string name="revanced_sb_vote_failed_unknown_error">Kısım oylanamıyor (durum %1$d %2$s)</string>
     <string name="revanced_sb_vote_no_segments">Oylanılacak kısım bulunmuyor</string>
     <string name="revanced_sb_vote_segment_time_to_from">%1$s - %2$s</string>
     <string name="revanced_sb_vote_upvote">Olumlu oy</string>

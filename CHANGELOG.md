@@ -18,6 +18,9 @@
 
 ### Bug Fixes
 
+* **YouTube – Feed card layout:** With the Classic layout, inline playback on Home no longer stops working after
+  you open a video and scroll its related videos. The related videos' version of the layout, which cannot play
+  previews, no longer replaces the Home one until the app restarts (#191).
 * **YouTube – Glass thumbnail badges:** While a Subscriptions feed video plays in the feed, the Watch later
   button stays in the top right corner. It only moves left where the inline player shows its mute and captions
   buttons, such as on Home (#191).

@@ -631,6 +631,10 @@ public class FeedCardLayoutPatch {
         @Nullable
         private volatile String lastSeenUri;
         /**
+         * Which versions of the template have the inline player wired, see {@link ClassicTemplateChoice}.
+         */
+        final ClassicTemplateChoice choice = new ClassicTemplateChoice();
+        /**
          * Whether the last lookup did not find the version of the uri in the cache,
          * which is replaced only if the next lookup does not find it either.
          */
@@ -734,7 +738,7 @@ public class FeedCardLayoutPatch {
                         }
                         missingInCache = false;
 
-                        String newest = cached.isEmpty() ? null : cached.get(cached.size() - 1);
+                        String newest = choice.chooseCached(cached);
                         // The version of an element is kept while it's cached, and while no version is cached,
                         // as the app can use it before it's written to the cache.
                         if (fromElement
@@ -1529,6 +1533,11 @@ public class FeedCardLayoutPatch {
         return video.getInlinePlayback().getInlinePlayback();
     }
 
+    private static boolean hasInlineCommands(ComponentType element) {
+        return element.getModel().hasVideoWithContextModel()
+                && !element.getModel().getVideoWithContextModel().getData().getInlinePlayback().isEmpty();
+    }
+
     private static SubscriptionConfig classicSubscriptions(SubscriptionConfig source, ByteString inlinePlayback) {
         SubscriptionConfig config = subscriptionConfig(source, CLASSIC);
         if (inlinePlayback.isEmpty()) {
@@ -1548,9 +1557,19 @@ public class FeedCardLayoutPatch {
             return;
         }
 
+        // Only the Classic versions of the feeds have the inline player wired; the other templates have no
+        // such difference.
+        final boolean wired = template != CLASSIC || hasInlineCommands(componentType);
+        template.choice.observe(uri, wired);
+        final boolean accepted = template.choice.accepts(template.uri, uri, wired);
         if (template == CLASSIC && !uri.equals(template.lastSeenUri)) {
             template.lastSeenUri = uri;
-            Logger.printDebug(() -> ClassicInlineDiagnostics.describeElement("element seen", uri, componentType));
+            Logger.printDebug(() -> ClassicInlineDiagnostics.describeElement(
+                    "element seen (inline wired=" + wired + ", " + (accepted ? "taken" : "left out, in use: "
+                            + template.uri) + ")", uri, componentType));
+        }
+        if (!accepted) {
+            return;
         }
 
         final long now = System.currentTimeMillis();

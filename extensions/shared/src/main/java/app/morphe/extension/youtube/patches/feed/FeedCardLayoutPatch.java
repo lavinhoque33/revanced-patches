@@ -58,6 +58,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -249,6 +250,16 @@ public class FeedCardLayoutPatch {
     private static final VideoTemplate CLASSIC = new VideoTemplate(CLASSIC_TEMPLATE, 232954548, 6, 29);
     private static final VideoTemplate CARD = new VideoTemplate(CARD_TEMPLATE, 413471385, 4, 6);
     private static final int CLASSIC_INLINE_PLAYBACK_RESULT_FIELD = 46;
+    /**
+     * Elements of a version of the Classic template to learn the key of its videos from, in case
+     * the first ones have none, such as the playlists.
+     */
+    private static final int VIEW_KEY_LEARN_ATTEMPTS = 3;
+    /**
+     * Size of the layout of the native and the converted elements that the debug log prints.
+     */
+    private static final int TREE_DEPTH = 10;
+    private static final int TREE_LINES = 450;
     /**
      * Bottom overlay of the thumbnails, with the same model of the cards.
      */
@@ -634,6 +645,14 @@ public class FeedCardLayoutPatch {
          * Which versions of the template have the inline player wired, see {@link ClassicTemplateChoice}.
          */
         final ClassicTemplateChoice choice = new ClassicTemplateChoice();
+        /**
+         * The keys of the native videos by version, see {@link ClassicViewKey}, and the last one learned.
+         */
+        final Map<String, ClassicViewKey.Sample> viewKeySamples = new ConcurrentHashMap<>();
+        final Map<String, Integer> viewKeyFailures = new ConcurrentHashMap<>();
+        final Set<String> treesLogged = ConcurrentHashMap.newKeySet();
+        @Nullable
+        volatile ClassicViewKey.Sample latestViewKeySample;
         /**
          * Whether the last lookup did not find the version of the uri in the cache,
          * which is replaced only if the next lookup does not find it either.
@@ -1485,6 +1504,14 @@ public class FeedCardLayoutPatch {
                             .setSubscriptionConfig(classicSubscriptions(
                                     componentType.getSubscriptionConfig(), inlinePlayback))
                             .build();
+                    if (!isPlaylist) {
+                        if (!ClassicInlineDiagnostics.isDisabled("fields")) {
+                            converted = ClassicNativeFields.apply(converted, CLASSIC.modelField);
+                        }
+                        if (!ClassicInlineDiagnostics.isDisabled("key")) {
+                            converted = wireViewKey(converted, templateUri, lockupViewModel.getContentId());
+                        }
+                    }
                 }
 
                 // The other cards, such as the posts, have no classic layout. The experiments of the card layout are
@@ -1533,6 +1560,80 @@ public class FeedCardLayoutPatch {
         return video.getInlinePlayback().getInlinePlayback();
     }
 
+    /**
+     * Gives the converted video the key of a native one, so that the inline player of the feed tells
+     * the converted videos apart, see {@link ClassicViewKey}.
+     */
+    private static ComponentType wireViewKey(ComponentType converted, String templateUri, String videoId) {
+        logTree("converted without key " + templateUri, converted, null);
+        ClassicViewKey.Sample sample = CLASSIC.viewKeySamples.get(templateUri);
+        final boolean ofTheVersion = sample != null;
+        if (sample == null) {
+            sample = CLASSIC.latestViewKeySample;
+        }
+        if (sample == null) {
+            Logger.printDebug(() -> ClassicInlineDiagnostics.PREFIX + "view key id=" + videoId
+                    + " none: no native element with a key was seen yet");
+            return converted;
+        }
+
+        ClassicViewKey.Wired wired = ClassicViewKey.wire(sample, converted, videoId);
+        if (wired.key != null) {
+            logTree("converted " + templateUri, wired.component, wired.key);
+        }
+        final ClassicViewKey.Sample used = sample;
+        Logger.printDebug(() -> ClassicInlineDiagnostics.PREFIX + "view key id=" + videoId + " key=" + wired.key
+                + " " + wired.note + " | sample of " + (ofTheVersion ? "the template" : "another version") + " "
+                + used.uri);
+
+        return wired.component;
+    }
+
+    /**
+     * Learns where the key of a native Classic video is, from the first elements of each version.
+     */
+    private static void learnViewKey(String uri, ComponentType nativeElement) {
+        if (CLASSIC.viewKeySamples.containsKey(uri)
+                || CLASSIC.viewKeyFailures.getOrDefault(uri, 0) >= VIEW_KEY_LEARN_ATTEMPTS) {
+            return;
+        }
+
+        ClassicViewKey.Sample sample = ClassicViewKey.learn(uri, nativeElement);
+        if (sample == null) {
+            CLASSIC.viewKeyFailures.merge(uri, 1, Integer::sum);
+            Logger.printDebug(() -> ClassicInlineDiagnostics.PREFIX + "view key not learned from " + uri
+                    + ": the native element has no key of its video");
+            return;
+        }
+
+        CLASSIC.viewKeySamples.put(uri, sample);
+        CLASSIC.latestViewKeySample = sample;
+        Logger.printDebug(() -> ClassicInlineDiagnostics.PREFIX + "view key learned " + sample.describe());
+        logTree("native " + uri, nativeElement, sample.key);
+    }
+
+    /**
+     * Logs the fields of the first element of each kind, to see how the native elements differ from the
+     * converted ones.
+     */
+    private static void logTree(String kind, ComponentType element, @Nullable String key) {
+        if (!CLASSIC.treesLogged.add(kind)) {
+            return;
+        }
+
+        Logger.printDebug(() -> {
+            for (String line : ClassicInlineDiagnostics.tree(element.toByteArray(), key, TREE_DEPTH, TREE_LINES)) {
+                Logger.printDebug(() -> ClassicInlineDiagnostics.PREFIX + "tree " + kind + " " + line);
+            }
+
+            for (String line : ClassicInlineDiagnostics.commandBlobs(element)) {
+                Logger.printDebug(() -> ClassicInlineDiagnostics.PREFIX + "tree " + kind + " " + line);
+            }
+
+            return ClassicInlineDiagnostics.PREFIX + "tree " + kind + " done, " + element.getSerializedSize() + "B";
+        });
+    }
+
     private static boolean hasInlineCommands(ComponentType element) {
         return element.getModel().hasVideoWithContextModel()
                 && !element.getModel().getVideoWithContextModel().getData().getInlinePlayback().isEmpty();
@@ -1562,11 +1663,14 @@ public class FeedCardLayoutPatch {
         final boolean wired = template != CLASSIC || hasInlineCommands(componentType);
         template.choice.observe(uri, wired);
         final boolean accepted = template.choice.accepts(template.uri, uri, wired);
-        if (template == CLASSIC && !uri.equals(template.lastSeenUri)) {
-            template.lastSeenUri = uri;
-            Logger.printDebug(() -> ClassicInlineDiagnostics.describeElement(
-                    "element seen (inline wired=" + wired + ", " + (accepted ? "taken" : "left out, in use: "
-                            + template.uri) + ")", uri, componentType));
+        if (template == CLASSIC) {
+            if (!uri.equals(template.lastSeenUri)) {
+                template.lastSeenUri = uri;
+                Logger.printDebug(() -> ClassicInlineDiagnostics.describeElement(
+                        "element seen (inline wired=" + wired + ", " + (accepted ? "taken" : "left out, in use: "
+                                + template.uri) + ")", uri, componentType));
+            }
+            learnViewKey(uri, componentType);
         }
         if (!accepted) {
             return;

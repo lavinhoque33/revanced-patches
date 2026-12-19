@@ -19,10 +19,10 @@ import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.Component
 
 /**
  * The model of every native Classic video has fields that the converted videos did not have: a block of flags,
- * the entity key of the app settings, three more flags and the client of the card. A converted video that is
- * scrolled into view did not start the inline player, which only the native elements and the first card did.
- * The flags are the likeliest difference seen on the device, as the keys of the videos did not change it
- * (issue #191); the layout of the native element, with the same values in every video, is copied here.
+ * the entity key of the app settings, three more flags and the client of the card. Without them a converted
+ * video that is scrolled into view did not start the inline player, which only the native elements and the
+ * first card did (issue #191). The layout of the native element, which has the same values in every video,
+ * is copied here.
  */
 final class ClassicNativeFields {
     /**

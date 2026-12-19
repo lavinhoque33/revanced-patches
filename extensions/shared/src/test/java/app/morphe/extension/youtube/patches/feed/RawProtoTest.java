@@ -13,35 +13,11 @@ import com.google.protobuf.ByteString;
 import com.google.protobuf.CodedOutputStream;
 
 import java.io.ByteArrayOutputStream;
-import java.util.List;
 
 import org.junit.Test;
 
 public class RawProtoTest {
     private static final byte[] KEY = bytes("key-1");
-
-    @Test
-    public void findsTheLeafInNestedMessagesAndNothingElse() throws Exception {
-        byte[] message = message(
-                field(1, bytes("other")),
-                field(2, message(field(3, KEY), field(4, message(field(5, KEY), varint(6, 7))))));
-
-        List<int[]> paths = RawProto.findLeaf(message, KEY);
-
-        assertEquals(2, paths.size());
-        assertArrayEquals(new int[] {2, 3}, paths.get(0));
-        assertArrayEquals(new int[] {2, 4, 5}, paths.get(1));
-    }
-
-    @Test
-    public void replacesTheLeafEverywhereAndKeepsTheOtherFieldsAsTheyAre() throws Exception {
-        byte[] message = message(varint(9, 300), field(2, message(field(3, KEY), field(4, bytes("a key-1 text")))));
-
-        byte[] replaced = RawProto.replaceLeaf(message, KEY, bytes("a-longer-key"));
-
-        assertArrayEquals(message(varint(9, 300),
-                field(2, message(field(3, bytes("a-longer-key")), field(4, bytes("a key-1 text"))))), replaced);
-    }
 
     @Test
     public void setsAFieldAtAPathAndCreatesTheMissingMessages() throws Exception {
@@ -50,10 +26,10 @@ public class RawProtoTest {
         byte[] existing = RawProto.setField(message, new int[] {2}, 3, KEY);
         byte[] created = RawProto.setField(message, new int[] {5, 6}, 7, KEY);
 
-        assertEquals(1, RawProto.findLeaf(existing, KEY).size());
-        assertEquals(0, RawProto.findLeaf(existing, bytes("old")).size());
-        assertEquals(1L, (long) RawProto.varint(RawProto.field(ByteString.copyFrom(existing), 2), 8));
-        assertArrayEquals(new int[] {5, 6, 7}, RawProto.findLeaf(created, KEY).get(0));
+        ByteString inner = RawProto.field(ByteString.copyFrom(existing), 2);
+        assertArrayEquals(KEY, RawProto.field(inner, 3).toByteArray());
+        assertEquals(1L, (long) RawProto.varint(inner, 8));
+        assertArrayEquals(KEY, RawProto.at(ByteString.copyFrom(created), 5, 6, 7).toByteArray());
         assertEquals(300L, (long) RawProto.varint(ByteString.copyFrom(created), 9));
     }
 

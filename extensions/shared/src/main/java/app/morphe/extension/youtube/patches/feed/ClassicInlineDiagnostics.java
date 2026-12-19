@@ -12,17 +12,12 @@ import com.google.protobuf.ByteString;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.WireFormat;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ComponentType;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.LockupViewModel;
-import app.morphe.extension.shared.utils.Utils;
-import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.NavigationBar;
 import app.morphe.extension.youtube.shared.PlayerType;
 
@@ -45,65 +40,8 @@ final class ClassicInlineDiagnostics {
     private static final int MAX_NESTED_DEPTH = 3;
     private static final int MAX_STRING_LENGTH = 48;
     private static final int MAX_LINE_LENGTH = 900;
-    private static final int MAX_TREE_STRING_LENGTH = 70;
-
-    /**
-     * File of the files folder of the app that lists the parts of the Classic conversion to leave out while
-     * the debug logging is on ("key", "fields"), to tell on a device which part changes the result.
-     */
-    private static final String DISABLED_PARTS_FILE = "classic191-off";
-    /**
-     * Fields of the model of the video that hold the blobs of the inline commands, from the component.
-     */
-    private static final int[][] COMMAND_BLOBS = {
-            {5, 232954548, 18, 6, 1, 217165905, 37, 1, 204158123, 501637953, 1},
-            {5, 232954548, 18, 6, 1, 217165905, 43, 1, 204158123, 501637953, 1},
-    };
 
     private ClassicInlineDiagnostics() {
-    }
-
-    /**
-     * @return True if the part is listed in the file of the parts to leave out. Always false when the debug
-     * logging is off.
-     */
-    static boolean isDisabled(String part) {
-        if (!Settings.DEBUG.get()) {
-            return false;
-        }
-
-        try {
-            File file = new File(Utils.getContext().getFilesDir(), DISABLED_PARTS_FILE);
-
-            return file.isFile() && new String(Files.readAllBytes(file.toPath()), StandardCharsets.US_ASCII)
-                    .contains(part);
-        } catch (IOException | RuntimeException ex) {
-            return false;
-        }
-    }
-
-    /**
-     * @return Lines with the bytes in hexadecimal of the blobs that the inline commands of the element hold,
-     * which are not messages and carry the key of the video.
-     */
-    static List<String> commandBlobs(ComponentType element) {
-        List<String> lines = new ArrayList<>();
-        for (int[] path : COMMAND_BLOBS) {
-            ByteString blob = RawProto.at(element.toByteString(), path);
-            StringBuilder line = new StringBuilder("blob ").append(path[path.length - 5]).append(" ");
-            if (blob == null) {
-                lines.add(line.append("absent").toString());
-                continue;
-            }
-
-            line.append(blob.size()).append("B hex=");
-            for (byte value : blob.toByteArray()) {
-                line.append(String.format("%02x", value));
-            }
-            lines.add(line.toString());
-        }
-
-        return lines;
     }
 
     /**
@@ -120,8 +58,8 @@ final class ClassicInlineDiagnostics {
                 .append(" type=").append(lockup.getContentType());
 
         ByteString playbackSource = lockup.getPlaybackSource();
-        ByteString newer = RawProto.field(playbackSource, 1);
-        line.append(" | 7 arms=").append(RawProto.fieldNumbers(playbackSource));
+        ByteString newer = field(playbackSource, 1);
+        line.append(" | 7 arms=").append(fieldNumbers(playbackSource));
         line.append(" 7.1=").append(newer == null ? "absent" : describeNewerCommands(newer));
 
         ByteString legacy = lockup.getInlinePlayback().getInlinePlayback();
@@ -185,11 +123,11 @@ final class ClassicInlineDiagnostics {
     }
 
     private static String describeNewerCommands(ByteString commands) {
-        ByteString start = RawProto.field(commands, 1);
-        ByteString stop = RawProto.field(commands, 2);
-        Long disabled = RawProto.varint(commands, 8);
+        ByteString start = field(commands, 1);
+        ByteString stop = field(commands, 2);
+        Long disabled = varint(commands, 8);
 
-        return "{fields=" + RawProto.fieldNumbers(commands)
+        return "{fields=" + fieldNumbers(commands)
                 + " has1(start)=" + (start != null) + (start != null ? "/" + start.size() + "B" : "")
                 + " has2(stop)=" + (stop != null) + (stop != null ? "/" + stop.size() + "B" : "")
                 + " f8(disabled)=" + (disabled == null ? "absent" : disabled) + "}";
@@ -207,95 +145,12 @@ final class ClassicInlineDiagnostics {
     }
 
     private static String describeSubscriptions(ByteString config) {
-        ByteString inline = RawProto.field(config, INLINE_SUBSCRIPTION);
-        ByteString settings = RawProto.field(config, SETTINGS_SUBSCRIPTION);
+        ByteString inline = field(config, INLINE_SUBSCRIPTION);
+        ByteString settings = field(config, SETTINGS_SUBSCRIPTION);
 
-        return "subs=" + RawProto.fieldNumbers(config)
+        return "subs=" + fieldNumbers(config)
                 + " 386334484=" + (inline == null ? "absent" : dump(inline))
                 + " 188490103=" + (settings == null ? "absent" : dump(settings));
-    }
-
-    /**
-     * Lays out a message field by field, one line each, for finding where the fields of the native Classic
-     * elements are. Texts that contain the marker, such as the key of the video, are flagged.
-     *
-     * @param marker Text to flag, or null.
-     * @return Lines of the form "path=value", with the field numbers from the message to the field as the path.
-     */
-    static List<String> tree(byte[] message, @Nullable String marker, int maxDepth, int maxLines) {
-        List<String> lines = new ArrayList<>();
-        appendTree(message, "", maxDepth, marker, maxLines, lines);
-        if (lines.size() >= maxLines) {
-            lines.add("... cut at " + maxLines + " lines");
-        }
-
-        return lines;
-    }
-
-    private static void appendTree(byte[] data, String path, int depth, @Nullable String marker, int maxLines,
-                                   List<String> lines) {
-        try {
-            CodedInputStream input = CodedInputStream.newInstance(data);
-            while (!input.isAtEnd() && lines.size() < maxLines) {
-                final int tag = input.readTag();
-                if (tag == 0) {
-                    return;
-                }
-
-                final String field = path + '.' + WireFormat.getTagFieldNumber(tag);
-                switch (WireFormat.getTagWireType(tag)) {
-                    case WireFormat.WIRETYPE_VARINT -> lines.add(field + "=" + input.readInt64());
-                    case WireFormat.WIRETYPE_FIXED32 -> lines.add(field + "=f32:" + input.readFixed32());
-                    case WireFormat.WIRETYPE_FIXED64 -> lines.add(field + "=f64:" + input.readFixed64());
-                    case WireFormat.WIRETYPE_LENGTH_DELIMITED ->
-                            appendTreeBytes(input.readByteArray(), field, depth, marker, maxLines, lines);
-                    default -> {
-                        lines.add(field + " unreadable");
-                        return;
-                    }
-                }
-            }
-        } catch (IOException ex) {
-            lines.add(path + " unparsable " + data.length + "B");
-        }
-    }
-
-    private static void appendTreeBytes(byte[] bytes, String field, int depth, @Nullable String marker,
-                                        int maxLines, List<String> lines) {
-        if (bytes.length == 0) {
-            lines.add(field + "={}");
-        } else if (isPrintable(bytes)) {
-            String text = new String(bytes, java.nio.charset.StandardCharsets.US_ASCII);
-            lines.add(field + "=\"" + text.substring(0, Math.min(text.length(), MAX_TREE_STRING_LENGTH))
-                    + (text.length() > MAX_TREE_STRING_LENGTH ? "..." : "") + "\" (" + bytes.length + "B)"
-                    + (marker != null && text.contains(marker) ? " <KEY>" : ""));
-        } else if (depth > 0 && isMessage(bytes)) {
-            lines.add(field + "={" + bytes.length + "B");
-            appendTree(bytes, field, depth - 1, marker, maxLines, lines);
-        } else {
-            lines.add(field + "=bytes[" + bytes.length + "]"
-                    + (marker != null && contains(bytes, marker) ? " <KEY inside>" : ""));
-        }
-    }
-
-    private static boolean isMessage(byte[] bytes) {
-        try {
-            CodedInputStream input = CodedInputStream.newInstance(bytes);
-            while (!input.isAtEnd()) {
-                final int tag = input.readTag();
-                if (tag == 0 || WireFormat.getTagFieldNumber(tag) == 0 || !input.skipField(tag)) {
-                    return false;
-                }
-            }
-        } catch (IOException ex) {
-            return false;
-        }
-
-        return true;
-    }
-
-    private static boolean contains(byte[] bytes, String text) {
-        return new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1).contains(text);
     }
 
     private static String limit(StringBuilder line) {
@@ -305,6 +160,84 @@ final class ClassicInlineDiagnostics {
         }
 
         return line.toString();
+    }
+
+    /**
+     * @return The bytes of the first length-delimited field with the number, or null if absent.
+     */
+    @Nullable
+    private static ByteString field(ByteString message, int number) {
+        try {
+            CodedInputStream input = message.newCodedInput();
+            while (!input.isAtEnd()) {
+                final int tag = input.readTag();
+                if (tag == 0) {
+                    return null;
+                }
+
+                if (WireFormat.getTagFieldNumber(tag) == number
+                        && WireFormat.getTagWireType(tag) == WireFormat.WIRETYPE_LENGTH_DELIMITED) {
+                    return input.readBytes();
+                }
+                input.skipField(tag);
+            }
+        } catch (IOException ex) {
+            // Not a message of the expected shape.
+        }
+
+        return null;
+    }
+
+    /**
+     * @return The value of the first varint field with the number, or null if absent.
+     */
+    @Nullable
+    private static Long varint(ByteString message, int number) {
+        try {
+            CodedInputStream input = message.newCodedInput();
+            while (!input.isAtEnd()) {
+                final int tag = input.readTag();
+                if (tag == 0) {
+                    return null;
+                }
+
+                if (WireFormat.getTagFieldNumber(tag) == number
+                        && WireFormat.getTagWireType(tag) == WireFormat.WIRETYPE_VARINT) {
+                    return input.readInt64();
+                }
+                input.skipField(tag);
+            }
+        } catch (IOException ex) {
+            // Not a message of the expected shape.
+        }
+
+        return null;
+    }
+
+    /**
+     * @return The numbers of the fields of the message, in order and without repeats.
+     */
+    private static List<Integer> fieldNumbers(ByteString message) {
+        List<Integer> numbers = new ArrayList<>();
+        try {
+            CodedInputStream input = message.newCodedInput();
+            while (!input.isAtEnd()) {
+                final int tag = input.readTag();
+                if (tag == 0) {
+                    break;
+                }
+
+                Integer number = WireFormat.getTagFieldNumber(tag);
+                if (!numbers.contains(number)) {
+                    numbers.add(number);
+                }
+                input.skipField(tag);
+            }
+        } catch (IOException ex) {
+            numbers.add(-1);
+        }
+
+        return numbers;
     }
 
     /**

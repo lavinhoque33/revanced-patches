@@ -22,11 +22,9 @@ import java.util.List;
 
 /**
  * Reads and rewrites the fields of messages whose schema the extension does not have,
- * by their field numbers, such as the subscriptions of the elements that the templates of the server define.
+ * by their field numbers, such as the fields that the native elements of the server have in their model.
  */
 final class RawProto {
-    private static final int MAX_NESTED_DEPTH = 12;
-
     private RawProto() {
     }
 
@@ -80,61 +78,6 @@ final class RawProto {
         }
 
         return null;
-    }
-
-    /**
-     * @return The numbers of the fields of the message, in order and without repeats.
-     */
-    static List<Integer> fieldNumbers(ByteString message) {
-        List<Integer> numbers = new ArrayList<>();
-        try {
-            CodedInputStream input = message.newCodedInput();
-            while (!input.isAtEnd()) {
-                final int tag = input.readTag();
-                if (tag == 0) {
-                    break;
-                }
-
-                Integer number = WireFormat.getTagFieldNumber(tag);
-                if (!numbers.contains(number)) {
-                    numbers.add(number);
-                }
-                input.skipField(tag);
-            }
-        } catch (IOException ex) {
-            numbers.add(-1);
-        }
-
-        return numbers;
-    }
-
-    /**
-     * @return The bytes of every length-delimited field of the message, or none if it is not a message.
-     */
-    static List<byte[]> lengthDelimitedFields(byte[] message) {
-        List<byte[]> payloads = new ArrayList<>();
-        try {
-            for (int[] field : scan(message)) {
-                if (field[1] == WireFormat.WIRETYPE_LENGTH_DELIMITED) {
-                    payloads.add(Arrays.copyOfRange(message, field[3], field[4]));
-                }
-            }
-        } catch (IOException ex) {
-            payloads.clear();
-        }
-
-        return payloads;
-    }
-
-    /**
-     * Finds the length-delimited fields whose bytes are the leaf, also in nested messages.
-     *
-     * @return The paths of field numbers from the message to each field, the last one being the leaf field.
-     */
-    static List<int[]> findLeaf(byte[] message, byte[] leaf) {
-        List<int[]> paths = new ArrayList<>();
-        collectLeaf(message, leaf, new int[0], paths);
-        return paths;
     }
 
     /**
@@ -194,45 +137,6 @@ final class RawProto {
     }
 
     /**
-     * Replaces every length-delimited field whose bytes are the old leaf, also in nested messages.
-     */
-    static byte[] replaceLeaf(byte[] message, byte[] oldLeaf, byte[] newLeaf) {
-        try {
-            return replaceLeaf(message, oldLeaf, newLeaf, 0);
-        } catch (IOException ex) {
-            return message;
-        }
-    }
-
-    private static void collectLeaf(byte[] message, byte[] leaf, int[] path, List<int[]> paths) {
-        if (path.length > MAX_NESTED_DEPTH) {
-            return;
-        }
-
-        List<int[]> fields;
-        try {
-            fields = scan(message);
-        } catch (IOException ex) {
-            return;
-        }
-
-        for (int[] field : fields) {
-            if (field[1] != WireFormat.WIRETYPE_LENGTH_DELIMITED) {
-                continue;
-            }
-
-            byte[] payload = Arrays.copyOfRange(message, field[3], field[4]);
-            int[] fieldPath = Arrays.copyOf(path, path.length + 1);
-            fieldPath[path.length] = field[0];
-            if (Arrays.equals(payload, leaf)) {
-                paths.add(fieldPath);
-            } else if (payload.length > leaf.length && indexOf(payload, leaf) >= 0) {
-                collectLeaf(payload, leaf, fieldPath, paths);
-            }
-        }
-    }
-
-    /**
      * Writes the value of the field that {@link #setField} sets.
      */
     private interface FieldWriter {
@@ -284,42 +188,6 @@ final class RawProto {
         }
     }
 
-    private static byte[] replaceLeaf(byte[] message, byte[] oldLeaf, byte[] newLeaf, int depth)
-            throws IOException {
-        if (depth > MAX_NESTED_DEPTH || indexOf(message, oldLeaf) < 0) {
-            return message;
-        }
-
-        List<int[]> fields = scan(message);
-        ByteArrayOutputStream out = new ByteArrayOutputStream(message.length + 16);
-        CodedOutputStream writer = CodedOutputStream.newInstance(out);
-        for (int[] field : fields) {
-            if (field[1] != WireFormat.WIRETYPE_LENGTH_DELIMITED) {
-                copy(message, field, out, writer);
-                continue;
-            }
-
-            byte[] payload = Arrays.copyOfRange(message, field[3], field[4]);
-            if (Arrays.equals(payload, oldLeaf)) {
-                writer.writeByteArray(field[0], newLeaf);
-                continue;
-            }
-
-            byte[] replaced = payload;
-            if (payload.length > oldLeaf.length && indexOf(payload, oldLeaf) >= 0) {
-                try {
-                    replaced = replaceLeaf(payload, oldLeaf, newLeaf, depth + 1);
-                } catch (InvalidProtocolBufferException ex) {
-                    // Text that contains the leaf, such as a longer string.
-                }
-            }
-            writer.writeByteArray(field[0], replaced);
-        }
-        writer.flush();
-
-        return out.toByteArray();
-    }
-
     /**
      * @return For each field of the message: number, wire type, start, start of the payload, end.
      */
@@ -353,23 +221,5 @@ final class RawProto {
             throws IOException {
         writer.flush();
         out.write(message, field[2], field[4] - field[2]);
-    }
-
-    private static int indexOf(byte[] array, byte[] sub) {
-        if (sub.length == 0) {
-            return 0;
-        }
-
-        outer:
-        for (int i = 0; i <= array.length - sub.length; i++) {
-            for (int j = 0; j < sub.length; j++) {
-                if (array[i + j] != sub[j]) {
-                    continue outer;
-                }
-            }
-            return i;
-        }
-
-        return -1;
     }
 }

@@ -6,6 +6,12 @@
   removes every new-setting dot at once. Settings added in later updates are still highlighted (#202).
 * **YouTube – Shorts:** On YouTube 21.39 and newer, **Show view count** in **RVX → Shorts → Shorts player →
   Action buttons** shows the Short's view count above the Like button. On by default (#201).
+* **YouTube – Force system font:** **Font** offers YouTube font, Device font, or a TTF/OTF font file you pick
+  from storage, with **Reset font**. An earlier **Force system font** choice becomes Device font (#203).
+* **YouTube Music – Custom font:** New patch, off by default, to show the app with a TTF/OTF font file you pick
+  from storage (#203).
+* **YouTube – Ghost mode:** The Ghost mode icon wobbles when turned on and shakes when turned off in the
+  toolbar, player button, channel page button and player menu, like Morphe (#188).
 * **YouTube – GmsCore support:** **Sign in to Google apps** lets the Android VR client use the account signed in
   to GmsCore, so you no longer sign in to Android VR again after reinstalling. On by default; needs a recent
   GmsCore (#200).

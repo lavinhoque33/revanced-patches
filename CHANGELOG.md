@@ -6,6 +6,10 @@
   covering the settings assistant, on-device AI search, RVX Runtime, casting, glass navigation bars, the
   voice-over connection test and settings search tips, and refreshed five strings whose English source or
   quoting style changed. Translation by BlackDamage-Plugin.
+* **YouTube and YouTube Music – Translations:** Added 23 YouTube and 13 YouTube Music Turkish strings
+  for the custom font picker, mark all settings as seen, Sign in to Google apps, the avatar zoom
+  transition toggle and Shorts view count. Translation by BlackDamage-Plugin.
+
 ## [1.71.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.70.1...v1.71.0) (2026-12-19)
 
 ### Features

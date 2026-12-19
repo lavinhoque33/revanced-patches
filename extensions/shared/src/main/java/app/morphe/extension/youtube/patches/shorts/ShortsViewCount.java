@@ -8,69 +8,84 @@
 
 package app.morphe.extension.youtube.patches.shorts;
 
+import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import java.util.List;
 import java.util.Map;
 
 import app.morphe.extension.shared.utils.Utils;
-import app.morphe.extension.youtube.patches.utils.requests.ChannelSearchVideoDetailsRequest;
+import app.morphe.extension.youtube.patches.utils.requests.ShortsViewCountRequest;
 import app.morphe.extension.youtube.returnyoutubedislike.ReturnYouTubeDislike;
 
 /**
- * The view count of a Short, shortened the same way as the other counts (such as 28M), fetched from the
- * player response of the Short once and kept for the Shorts that were seen last. Main thread only.
+ * The view count of a Short, shortened the same way as the other counts (such as 28M), fetched once and kept
+ * for the Shorts that were seen last. Main thread only.
  */
 final class ShortsViewCount {
     /** The count is being fetched. It is empty so the label of the button has no text yet. */
     static final String LOADING = "";
-    /** The count could not be fetched, or the Short has none. */
+    /** The Short has no view count. */
     static final String UNAVAILABLE = "unavailable";
 
     private static final int CACHE_SIZE = 100;
     /** The footer of a page has far fewer views, so a limit only stops a runaway tree. */
     private static final int MAX_FOOTER_VIEWS = 300;
 
+    /** A request that failed is tried again after this long. */
+    private static final long RETRY_DELAY_MILLISECONDS = 10 * 1000;
+
     /** Formatted counts by video id, or one of the two values above. */
     private static final Map<String, String> counts = Utils.createSizeRestrictedMap(CACHE_SIZE);
+    /** When a video whose request failed is fetched again, by video id. */
+    private static final Map<String, Long> retryTimes = Utils.createSizeRestrictedMap(CACHE_SIZE);
 
     private ShortsViewCount() {
     }
 
     /**
      * Called for each frame, so the count is fetched and formatted only once.
+     * A request that failed is not the answer that the Short has no view count, so it is tried again after a delay.
      *
-     * @param onFetched Called on the main thread when the count was fetched, or could not be.
-     * @return The formatted view count of the video, {@link #LOADING} while it is fetched, or
-     * {@link #UNAVAILABLE} if it could not be fetched.
+     * @param onFetched Called on the main thread when the request ended.
+     * @return The formatted view count of the video, {@link #LOADING} while it is fetched or waits to be fetched
+     * again, or {@link #UNAVAILABLE} if the Short has no view count.
      */
     static String get(String videoId, Runnable onFetched) {
         String viewCount = counts.get(videoId);
         if (viewCount != null) return viewCount;
 
+        Long retryTime = retryTimes.get(videoId);
+        if (retryTime != null && SystemClock.uptimeMillis() < retryTime) return LOADING;
+
         counts.put(videoId, LOADING);
-        ChannelSearchVideoDetailsRequest.fetch(List.of(videoId), () -> false, isComplete -> {
-            if (!isComplete) return;
+        Utils.runOnBackgroundThread(() -> {
+            Long count = ShortsViewCountRequest.fetch(videoId);
 
             Utils.runOnMainThread(() -> {
-                ChannelSearchVideoDetailsRequest.VideoDetails details = ChannelSearchVideoDetailsRequest.get(videoId);
-                counts.put(videoId, details == null || details.viewCount < 0
-                        ? UNAVAILABLE
-                        : ReturnYouTubeDislike.formatLikeCount(details.viewCount));
+                if (count == null) {
+                    counts.remove(videoId);
+                    retryTimes.put(videoId, SystemClock.uptimeMillis() + RETRY_DELAY_MILLISECONDS);
+                } else {
+                    retryTimes.remove(videoId);
+                    counts.put(videoId, count == ShortsViewCountRequest.NOT_AVAILABLE
+                            ? UNAVAILABLE
+                            : ReturnYouTubeDislike.formatLikeCount(count));
+                }
                 onFetched.run();
             });
         });
-        // The details can be known already, which completes the fetch before it returns.
-        return counts.get(videoId);
+        return LOADING;
     }
 
     /**
-     * Tries a failed request again, which is done each time the Short is shown.
+     * Tries a Short that has no count, or that could not be fetched, again, which is done each time the Short
+     * is shown.
      */
     static void retryIfUnavailable(String videoId) {
         counts.remove(videoId, UNAVAILABLE);
+        retryTimes.remove(videoId);
     }
 
     /**

@@ -5,8 +5,6 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  * Modified by lavinhoque33, 2026-10-24: renamed from VideoDetailsRequest, as the RVX extension
  * has an unrelated class of that name, and adapted to the RVX extension classes.
- * Modified by lavin33, 2026-12-04: the view count is -1 when not known, and the Short that plays
- * is fetched too (https://github.com/MorpheApp/morphe-patches/pull/6558).
  */
 
 package app.morphe.extension.youtube.patches.utils.requests;
@@ -34,14 +32,13 @@ import app.morphe.extension.shared.utils.Utils;
 
 /**
  * The exact publish date, view count, length, description and tags of videos, one request per video.
- * Used for search results that the uploads of the channel do not tell about, and the Short that plays.
+ * Only used for search results that the uploads of the channel do not tell about.
  */
 public final class ChannelSearchVideoDetailsRequest {
 
     public static final class VideoDetails {
         /** Seconds since the epoch. */
         public final long publishTimeSeconds;
-        /** -1 if not known. */
         public final long viewCount;
         public final long lengthSeconds;
         /** Description and tags. */
@@ -185,7 +182,7 @@ public final class ChannelSearchVideoDetailsRequest {
 
             return new VideoDetails(
                     OffsetDateTime.parse(publishDate).toEpochSecond(),
-                    videoDetails.optLong("viewCount", -1),
+                    videoDetails.optLong("viewCount"),
                     videoDetails.optLong("lengthSeconds"),
                     text.toString()
             );

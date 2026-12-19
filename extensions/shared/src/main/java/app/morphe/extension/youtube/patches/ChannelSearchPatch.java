@@ -6,7 +6,6 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavinhoque33, 2026-10-24: adapted to the RVX extension classes, and the button
  * opens the search box even when Toolbar components replaces the search button click.
- * Modified by lavin33, 2026-12-04: a details view count that is not known is skipped.
  */
 
 package app.morphe.extension.youtube.patches;
@@ -162,7 +161,7 @@ public final class ChannelSearchPatch {
                 }
                 case MOST_VIEWED, LEAST_VIEWED -> {
                     VideoDetails details = ChannelSearchVideoDetailsRequest.get(result.videoId);
-                    if (details != null && details.viewCount >= 0) return details.viewCount;
+                    if (details != null) return details.viewCount;
                     if (result.viewCount >= 0) return result.viewCount;
                     // The exact view count can be missing, such as when too many were fetched.
                     return uploads.roundedViewCounts.get(result.videoId);

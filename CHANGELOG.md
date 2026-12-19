@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [1.71.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.70.1...v1.71.0) (2026-12-19)
+
 ### Features
 
 * **YouTube and YouTube Music – Settings:** **Mark all settings as seen**, next to **Highlight new settings**,
@@ -15,6 +17,9 @@
 * **YouTube – GmsCore support:** **Sign in to Google apps** lets the Android VR client use the account signed in
   to GmsCore, so you no longer sign in to Android VR again after reinstalling. On by default; needs a recent
   GmsCore (#200).
+* **YouTube – Feed card layout:** **Disable avatar zoom transition** opens a channel from a feed video's avatar
+  without zooming the avatar into the channel page, and closes it without the reverse zoom. Off by default;
+  YouTube 21.39 and newer (#195).
 
 ### Bug Fixes
 
@@ -35,7 +40,9 @@
   cached.
 * **YouTube – GmsCore support:** Playback no longer overheats the device or drains the battery when GmsCore has
   no Cast framework module (e.g. MicroG RE). YouTube retried the failed Cast setup in a tight loop; it now waits
-  longer between retries.
+  longer between retries (#206).
+* **YouTube – Feed:** With **Community posts → Hide in Subscriptions feed** on, community post shelves without a
+  link, such as "Communities you may like", are hidden too, including their header (#186).
 * **YouTube – Captions:** Bilingual captions and auto-translation work with Gemini-generated captions in the
   video's original language. Captions of dubbed audio tracks are still not treated as original.
 * **YouTube – Media notification controls:** Previous and Next use your chosen rewind and fast-forward lengths.

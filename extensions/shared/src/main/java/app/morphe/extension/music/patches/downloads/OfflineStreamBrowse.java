@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-26
  * Modified by lavinhoque33, 2026-11-17.
  * Modified by lavinhoque33, 2026-11-14
@@ -61,7 +62,7 @@ public final class OfflineStreamBrowse {
 
             OfflineSourceStore.Source source = byId.get(row.sourceId());
             sources.add(new Source(row.sourceId(), row.title(), row.availableCount(), row.coverVideoId(),
-                    source.videoIds().size(), source.kind() == OfflineSourceStore.Kind.ALBUM,
+                    PlaylistPage.availableCount(source.videoIds()), source.kind() == OfflineSourceStore.Kind.ALBUM,
                     OfflineBrowsePages.sourceOf(row.sourceId())));
         }
         List<OfflineWatchNext.Item> songs = OfflineReplay.queueOf(SONGS);
@@ -130,8 +131,12 @@ public final class OfflineStreamBrowse {
         return OfflineWatchCommand.build(videoId, OfflineReplay.playlistId(sourceId), index);
     }
 
-    /** A new session selection cancels queued Play-next work from the previous one. No disk access. */
+    /** Starts worker-only cache loading for headless AA and cancels queued Play-next work from the previous selection. */
     public static void onPlaybackRequested() {
+        if (enabled()) {
+            OfflineCopyStore.warmUp();
+            DownloadedMarkers.warmUp();
+        }
         OfflineReplay.cancelQueuedSongs();
         AndroidAutoQueue.cancel();
     }

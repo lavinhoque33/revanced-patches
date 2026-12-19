@@ -3400,8 +3400,6 @@ Yapay zekadan daha kısa kod isteyin veya kodu parçalar halinde yapıştırın.
     <string name="revanced_enable_playback_audio_pitch_controls_summary_on">Ses perdesi kontrolleri etkin</string>
     <string name="revanced_feed_card_layout_dynamic_colors_summary">Akış kartlarının arka planını her videonun küçük resminden alınan bir renkle tonlandırır</string>
     <string name="revanced_feed_card_layout_dynamic_colors_title">Dinamik kart renkleri</string>
-    <string name="revanced_force_system_font_summary">Uygulamayı YouTube Sans yerine cihaz yazı tipiyle gösterir</string>
-    <string name="revanced_force_system_font_title">Sistem yazı tipini zorla</string>
     <string name="revanced_gemini_models_title">Model zinciri</string>
     <string name="revanced_gemini_models_summary">Yedek sırasına göre satır başına bir model kimliği girin. Sıradakine geçmeden önce her model için tüm API anahtarları denenir. Varsayılan zinciri kullanmak için boş bırakın ya da geri yüklemek için Sıfırla\'yı kullanın.</string>
     <string name="revanced_gemini_google_search_title">Google Arama ile temellendir</string>
@@ -4319,4 +4317,31 @@ Short’un açıklamasını açmak için buna dokunun; Shorts menüsündeki Aç�
     <string name="rvx_runtime_version">Kurulu sürüm: %1$s</string>
     <string name="rvx_runtime_version_unknown">Algılanamadı</string>
     <string name="rvx_runtime_video_delay">Video gecikmesi</string>
+    <string name="morphe_gms_core_remote_auth_not_available">MicroG-RE\'nin en son sürüme güncellenmesi gerekir</string>
+    <string name="morphe_gms_core_remote_auth_summary">GmsCore\'da oturum açılmış hesapla Android VR gibi diğer Google uygulamalarında oturum açmaya izin verir</string>
+    <string name="morphe_gms_core_remote_auth_title">Google uygulamalarında oturum aç</string>
+    <string name="morphe_settings_new_indicator_clear_dialog_message">Nokta tüm yeni ayar ve seçeneklerden kaldırılır. Gelecekteki güncellemelerle eklenen ayarlar yine de vurgulanır.</string>
+    <string name="morphe_settings_new_indicator_clear_dialog_title">Tüm ayarlar görüldü olarak işaretlensin mi?</string>
+    <string name="morphe_settings_new_indicator_clear_summary">Tüm yeni ayar ve seçeneklerden noktayı kaldır</string>
+    <string name="morphe_settings_new_indicator_clear_title">Tüm ayarları görüldü olarak işaretle</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_disabled_remote">"GmsCore tarafından kontrol edilir
+
+Cihaz kodu ile oturum açmayı kullanmak için \'Google uygulamalarında oturum aç\' seçeneğini kapatın"</string>
+    <string name="revanced_custom_font_failed_to_load">Özel yazı tipi yüklenemedi, bu nedenle uygulama yazı tipi kullanılıyor</string>
+    <string name="revanced_custom_font_file_invalid">Seçilen dosya kullanılabilecek bir TTF veya OTF yazı tipi değil</string>
+    <string name="revanced_custom_font_file_summary">Cihaz depolamasından bir TTF veya OTF yazı tipi dosyası seçin</string>
+    <string name="revanced_custom_font_file_title">Yazı tipi dosyası</string>
+    <string name="revanced_custom_font_reset_summary">YouTube yazı tipini yeniden gösterir ve kayıtlı yazı tipi dosyasını kaldırır</string>
+    <string name="revanced_custom_font_reset_title">Yazı tipini sıfırla</string>
+    <string name="revanced_disable_avatar_zoom_transition_summary">Akış videosunun avatarından, avatarı kanal sayfasına yakınlaştırmadan kanal açar ve ters yakınlaştırma olmadan kapatır. Açtıkları sayfaya resim büyüten diğer kartlar da aynı şekilde davranır</string>
+    <string name="revanced_disable_avatar_zoom_transition_title">Avatar yakınlaştırma geçişini devre dışı bırak</string>
+    <string name="revanced_font_source_entry_custom">Özel yazı tipi dosyası</string>
+    <string name="revanced_font_source_entry_default">YouTube yazı tipi</string>
+    <string name="revanced_font_source_entry_system">Cihaz yazı tipi</string>
+    <string name="revanced_font_source_title">Yazı tipi</string>
+    <string name="revanced_shorts_view_count_summary_off">İzlenme sayısı Shorts düğmelerinde gösterilmez</string>
+    <string name="revanced_shorts_view_count_summary_on">"Shorts videosunun izlenme sayısı Beğenme düğmesinin üzerinde gösterilir
+
+İzlenme sayısı olmayan bir Shorts için gösterilmez"</string>
+    <string name="revanced_shorts_view_count_title">İzlenme sayısını göster</string>
 </resources>

@@ -6,6 +6,83 @@
   covering the settings assistant, on-device AI search, RVX Runtime, casting, glass navigation bars, the
   voice-over connection test and settings search tips, and refreshed five strings whose English source or
   quoting style changed. Translation by BlackDamage-Plugin.
+## [1.71.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.70.1...v1.71.0) (2026-12-19)
+
+### Features
+
+* **YouTube and YouTube Music – Settings:** **Mark all settings as seen**, next to **Highlight new settings**,
+  removes every new-setting dot at once. Settings added in later updates are still highlighted (#202).
+* **YouTube – Shorts:** On YouTube 21.39 and newer, **Show view count** in **RVX → Shorts → Shorts player →
+  Action buttons** shows the Short's view count above the Like button. On by default (#201).
+* **YouTube – Force system font:** **Font** offers YouTube font, Device font, or a TTF/OTF font file you pick
+  from storage, with **Reset font**. An earlier **Force system font** choice becomes Device font (#203).
+* **YouTube Music – Custom font:** New patch, off by default, to show the app with a TTF/OTF font file you pick
+  from storage (#203).
+* **YouTube – Ghost mode:** The Ghost mode icon wobbles when turned on and shakes when turned off in the
+  toolbar, player button, channel page button and player menu, like Morphe (#188).
+* **YouTube – GmsCore support:** **Sign in to Google apps** lets the Android VR client use the account signed in
+  to GmsCore, so you no longer sign in to Android VR again after reinstalling. On by default; needs a recent
+  GmsCore (#200).
+* **YouTube – Feed card layout:** **Disable avatar zoom transition** opens a channel from a feed video's avatar
+  without zooming the avatar into the channel page, and closes it without the reverse zoom. Off by default;
+  YouTube 21.39 and newer (#195).
+
+### Bug Fixes
+
+* **YouTube – Feed card layout:** With the Classic layout, inline playback on Home no longer stops working after
+  you open a video and scroll its related videos. The related videos' version of the layout, which cannot play
+  previews, no longer replaces the Home one until the app restarts (#191).
+* **YouTube – Feed card layout:** With the Classic layout, Home videos that scroll into view start their inline
+  preview like the Subscriptions ones, instead of only the first card playing (#191).
+* **YouTube – Glass thumbnail badges:** While a Subscriptions feed video plays in the feed, the Watch later
+  button stays in the top right corner. It only moves left where the inline player shows its mute and captions
+  buttons, such as on Home (#191).
+* **YouTube and YouTube Music – GmsCore support:** The startup check works again. If GmsCore is missing, the app
+  says so and opens its download page; if battery optimization is on for GmsCore, it asks you to turn it off
+  (**Don't show again** hides this).
+* **YouTube – Spoof video streams:** The app no longer freezes while the Android VR sign-in waits on a slow
+  network.
+* **YouTube and YouTube Music – Spoof video streams:** Visitor data is fetched again when no visitor ID is
+  cached.
+* **YouTube – GmsCore support:** Playback no longer overheats the device or drains the battery when GmsCore has
+  no Cast framework module (e.g. MicroG RE). YouTube retried the failed Cast setup in a tight loop; it now waits
+  longer between retries (#206).
+* **YouTube – Feed:** With **Community posts → Hide in Subscriptions feed** on, community post shelves without a
+  link, such as "Communities you may like", are hidden too, including their header (#186).
+* **YouTube – Captions:** Bilingual captions and auto-translation work with Gemini-generated captions in the
+  video's original language. Captions of dubbed audio tracks are still not treated as original.
+* **YouTube – Media notification controls:** Previous and Next use your chosen rewind and fast-forward lengths.
+* **YouTube – Miniplayer:** The Minimal miniplayer announces Pause while playing and Play while paused.
+* **YouTube Music – Android Auto:** Search finds downloaded songs while offline, and falls back to them when
+  online search fails.
+* **YouTube Music – Android Auto:** Fully downloaded playlists no longer show as partially downloaded because of
+  private or deleted tracks.
+* **YouTube Music – Downloads:** Playlist stream downloads save the official music video for songs even when the
+  playlist lists only the song version. Song and Video switch in place from that copy, online and offline,
+  and the tapped song keeps playing instead of jumping to another track.
+* **YouTube Music – Downloads:** Stream downloads no longer stall when the media server redirects to another
+  host, and an interrupted download reports its real error.
+
+## [1.70.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.70.0...v1.70.1) (2026-12-18)
+
+### Bug Fixes
+
+* **YouTube and YouTube Music – Patches update notice:** New releases for your selected channel are shown
+  when you open the app. A failed check or tapping **Check now** no longer delays automatic notices (#193).
+* **YouTube and YouTube Music – Settings search:** The search field opens without waiting for Gemma Embeddings.
+  Press Enter to save a query to recent searches in any mode when history is enabled (#194).
+* **YouTube – Playback in feeds:** Videos can play inline on Home with the Classic feed layout (#191).
+* **YouTube – Ask about this video:** Keep the text box visible above the keyboard when typing a question (#196).
+* **YouTube – Feed flyout menu:** The filter hides Save to Watch later, and excluding the Save to Watch later
+  patch no longer adds a replacement item (#199).
+* **YouTube – Video action bar:** In Classic Two-Rows, align the first action with the channel and
+  comments, with either Like/Dislike pill style (#205).
+* **YouTube Music – Custom branding:** The Home header uses the selected icon's artwork and keeps the
+  Music wordmark visible in both themes on 9.50.51. Closing a fullscreen ad no longer shows a startup
+  toast (#192).
+* **YouTube Music – Stream downloads:** Pick a song in a downloaded playlist, then turn on Shuffle.
+  On your phone and in Android Auto, ordinary Shuffle keeps the other songs in the playlist, including
+  those before your starting song, instead of switching to recommendations.
 
 ## [1.70.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.69.2...v1.70.0) (2026-12-16)
 

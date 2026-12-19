@@ -7,7 +7,7 @@
  * Modified by lavinhoque33, 2026-11-13.
  * Modified by lavinhoque33, 2026-12-02.
  * Modified by lavinhoque33, 2026-12-03.
- * Modified by lavin33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.music.patches;
@@ -478,10 +478,10 @@ public class CrossfadeManager {
         if (engine.transitioning()) {
             return loadIssued && engine.kind() != CrossfadeEngine.Kind.MANUAL_SKIP;
         }
-        NextAvailability availability = QueueAdvanceBridge.availability();
+        if (!Settings.CROSSFADE_ON_AUTO_ADVANCE.get() || sleepTimerEndOfTrack) return false;
+        NextAvailability availability = QueueAdvanceBridge.automaticAvailability();
         engine.nextAvailability(availability);
         if (!engine.canAutoAdvance()) return false;
-        if (!Settings.CROSSFADE_ON_AUTO_ADVANCE.get() || sleepTimerEndOfTrack) return false;
         if (!startTransition(coordinator, CrossfadeEngine.Kind.AUTO_ADVANCE, availability)) return false;
         Object medialib = lastAtadRef.get();
         if (!(medialib instanceof MedialibPlayerAccess access)) {
@@ -644,12 +644,12 @@ public class CrossfadeManager {
         long remaining = duration - player.patch_getCurrentPosition();
         if (duration <= getCrossfadeDurationMs() || remaining <= 0 || remaining > getCrossfadeDurationMs()) return;
         if (RepeatSection.holdsAutomaticAdvance()) return;
-        NextAvailability availability = QueueAdvanceBridge.availability();
+        NextAvailability availability = QueueAdvanceBridge.automaticAvailability();
         engine.nextAvailability(availability);
         if (!engine.canAutoAdvance()) {
             if (CrossfadeTrace.isEnabled() && emptyQueueTrackGeneration != record.trackGeneration) {
                 emptyQueueTrackGeneration = record.trackGeneration;
-                CrossfadeTrace.event("QUEUE_END", player, () -> "source=MEDIA_NEXT next=" + availability
+                CrossfadeTrace.event("QUEUE_END", player, () -> "source=AUTOMATIC_NEXT next=" + availability
                         + " track=" + record.trackGeneration
                         + " position=" + player.patch_getCurrentPosition() + " duration=" + duration);
             }

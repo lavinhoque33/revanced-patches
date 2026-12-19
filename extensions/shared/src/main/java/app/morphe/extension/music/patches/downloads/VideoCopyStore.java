@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-26.
  * Written by lavinhoque33, 2026-11-09.
  * Modified by lavinhoque33, 2026-11-10
@@ -156,10 +157,25 @@ final class VideoCopyStore {
         return Storage.files.songOf(videoId);
     }
 
+    /** The already indexed counterpart, without scheduling a load or taking the file store monitor. */
+    @Nullable
+    static String songIfLoaded(String videoId) {
+        VideoCopyFiles files = index;
+        return files == null ? null : files.songOf(videoId);
+    }
+
     /** A saved row's artwork counterpart, without starting or waiting for a library-wide scan. Worker only. */
     @Nullable
     static String artworkPartner(String videoId, @Nullable String aliasSong) {
         return Storage.files.artworkPartner(videoId, aliasSong);
+    }
+
+    /** The committed counterpart for a song, without reading the index on the main thread. */
+    @Nullable
+    static String videoIfLoaded(String songId) {
+        warmUp();
+        VideoCopyFiles files = index;
+        return files == null ? null : files.videoOf(songId);
     }
 
     /** The committed pairs for the main thread: none until they are loaded, as {@link #has}. */
@@ -204,7 +220,9 @@ final class VideoCopyStore {
 
     static void delete(String videoId) {
         Utils.verifyOffMainThread();
-        StreamSwapSources.invalidate(videoId);
+        String songId = Storage.files.songOf(videoId);
+        StreamSwapSources.invalidateVideoPair(videoId);
+        if (songId != null && !songId.equals(videoId)) StreamSwapSources.invalidateVideoPair(songId);
         Storage.files.delete(videoId);
     }
 

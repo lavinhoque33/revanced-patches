@@ -33,7 +33,7 @@ public class CustomFontFileTest {
     public final TemporaryFolder folder = new TemporaryFolder();
 
     private static byte[] resource(String name) throws IOException {
-        try (InputStream in = CustomFontFileTest.class.getResourceAsStream("/fonts/" + name)) {
+        try (InputStream in = CustomFontFileTest.class.getResourceAsStream("/custom-font-fixtures/" + name)) {
             assertNotNull("Missing test font " + name, in);
             return in.readAllBytes();
         }

@@ -1,7 +1,19 @@
 ## Unreleased
 
+### Features
+
+* **YouTube and YouTube Music – Settings:** **Mark all settings as seen**, next to **Highlight new settings**,
+  removes every new-setting dot at once. Settings added in later updates are still highlighted (#202).
+* **YouTube – Shorts:** On YouTube 21.39 and newer, **Show view count** in **RVX → Shorts → Shorts player →
+  Action buttons** shows the Short's view count above the Like button. On by default (#201).
+* **YouTube – GmsCore support:** **Sign in to Google apps** lets the Android VR client use the account signed in
+  to GmsCore, so you no longer sign in to Android VR again after reinstalling. On by default; needs a recent
+  GmsCore (#200).
+
 ### Bug Fixes
 
+* **YouTube – Spoof video streams:** The app no longer freezes while the Android VR sign-in waits on a slow
+  network.
 * **YouTube and YouTube Music – Spoof video streams:** Visitor data is fetched again when no visitor ID is
   cached.
 * **YouTube – GmsCore support:** Playback no longer overheats the device or drains the battery when GmsCore has

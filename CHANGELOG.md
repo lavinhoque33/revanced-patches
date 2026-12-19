@@ -4,6 +4,9 @@
 
 * **YouTube and YouTube Music – Spoof video streams:** Visitor data is fetched again when no visitor ID is
   cached.
+* **YouTube – GmsCore support:** Playback no longer overheats the device or drains the battery when GmsCore has
+  no Cast framework module (e.g. MicroG RE). YouTube retried the failed Cast setup in a tight loop; it now waits
+  longer between retries.
 * **YouTube – Captions:** Bilingual captions and auto-translation work with Gemini-generated captions in the
   video's original language. Captions of dubbed audio tracks are still not treated as original.
 * **YouTube – Media notification controls:** Previous and Next use your chosen rewind and fast-forward lengths.

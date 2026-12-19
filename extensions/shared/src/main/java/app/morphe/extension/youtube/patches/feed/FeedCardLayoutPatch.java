@@ -618,6 +618,19 @@ public class FeedCardLayoutPatch {
          */
         private volatile boolean fromElement;
         /**
+         * Diagnostics of issue 191: the element, the tab and the player state that the uri was learned from,
+         * and the last uri of an element that was logged.
+         */
+        @Nullable
+        private volatile ComponentType learnedElement;
+        @Nullable
+        private volatile String learnedNav;
+        @Nullable
+        private volatile PlayerType learnedPlayer;
+        private volatile long learnedTime;
+        @Nullable
+        private volatile String lastSeenUri;
+        /**
          * Whether the last lookup did not find the version of the uri in the cache,
          * which is replaced only if the next lookup does not find it either.
          */
@@ -632,6 +645,14 @@ public class FeedCardLayoutPatch {
             this.themeField = themeField;
             this.capabilitiesField = capabilitiesField;
             this.search = new ByteTrieSearch(ByteTrieSearch.convertStringsToBytes(name));
+        }
+
+        /**
+         * Diagnostics of issue 191, built only when the debug logging is on.
+         */
+        String describeUriSource() {
+            return ClassicInlineDiagnostics.describeUriSource(fromElement, learnedElement, learnedNav,
+                    learnedPlayer, System.currentTimeMillis() - learnedTime);
         }
 
         @Nullable
@@ -722,8 +743,12 @@ public class FeedCardLayoutPatch {
                             return;
                         }
                         Logger.printDebug(() -> "Cached template: " + newest);
+                        if (name.equals(CLASSIC_TEMPLATE)) {
+                            Logger.printDebug(() -> ClassicInlineDiagnostics.describeCacheUri(current, newest));
+                        }
                         uri = newest;
                         fromElement = false;
+                        learnedElement = null;
                     }
                 };
                 if (synchronous) {
@@ -1435,6 +1460,8 @@ public class FeedCardLayoutPatch {
                     String label = ThumbnailQueuePatch.markConvertedClassicLabel(
                             lockupViewModel, rendererContext.getAccessibilityContext().getLabel());
                     ByteString inlinePlayback = inlinePlaybackForClassic(lockupViewModel);
+                    Logger.printDebug(() -> ClassicInlineDiagnostics.describeLockup(lockupViewModel, componentType,
+                            templateUri, CLASSIC.describeUriSource(), inlinePlayback));
                     VideoWithContextModel classic = VideoWithContextModel.newBuilder()
                             .setData(VideoWithContextData.newBuilder()
                                     .setCollectionStack(isPlaylist ? 1 : 0)
@@ -1517,9 +1544,17 @@ public class FeedCardLayoutPatch {
     }
 
     private static void rememberTemplate(ComponentType componentType, String uri, VideoTemplate template) {
+        if (!isTemplate(uri, template.name)) {
+            return;
+        }
+
+        if (template == CLASSIC && !uri.equals(template.lastSeenUri)) {
+            template.lastSeenUri = uri;
+            Logger.printDebug(() -> ClassicInlineDiagnostics.describeElement("element seen", uri, componentType));
+        }
+
         final long now = System.currentTimeMillis();
-        if ((template.fromElement && now - template.checkTime < TEMPLATE_CHECK_INTERVAL_MILLIS)
-                || !isTemplate(uri, template.name)) {
+        if (template.fromElement && now - template.checkTime < TEMPLATE_CHECK_INTERVAL_MILLIS) {
             return;
         }
         template.checkTime = now;
@@ -1538,12 +1573,23 @@ public class FeedCardLayoutPatch {
             }
         }
 
+        final boolean learnedNow = !uri.equals(template.uri) || !template.fromElement;
         if (!uri.equals(template.uri)) {
             Logger.printDebug(() -> "Template of an element: " + uri + " theme field: "
                     + template.themeField + " capabilities field: " + template.capabilitiesField);
         }
+        if (learnedNow && template == CLASSIC) {
+            Logger.printDebug(() -> ClassicInlineDiagnostics.describeElement("template uri learned", uri,
+                    componentType));
+        }
         // A lookup of the cache can replace the uri at the same time.
         synchronized (template) {
+            if (learnedNow) {
+                template.learnedElement = componentType;
+                template.learnedNav = NavigationBar.getLastAppNavigationEnum();
+                template.learnedPlayer = PlayerType.getCurrent();
+                template.learnedTime = now;
+            }
             template.uri = uri;
             template.fromElement = true;
             template.missingInCache = false;

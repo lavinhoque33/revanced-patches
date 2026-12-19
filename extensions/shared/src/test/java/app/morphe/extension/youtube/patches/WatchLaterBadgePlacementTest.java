@@ -159,6 +159,22 @@ public class WatchLaterBadgePlacementTest {
     }
 
     @Test
+    public void hidesDuringInlinePlaybackWithoutGlassAndReturnsWhenItStops() {
+        ImageView image = new ImageView(root.getContext());
+        mount(root, image, 0, 0, 400, 225);
+        card.bind(root, menu, true);
+        assertDrawnAt(358, 10, 392, 44);
+
+        playInline();
+        root.invalidate();
+        assertTrue(renderedBounds().isEmpty());
+
+        PlayerType.setFromString("NONE");
+        root.invalidate();
+        assertDrawnAt(358, 10, 392, 44);
+    }
+
+    @Test
     public void stopsFollowingTheLayoutOnceTheCardStopsPlaying() {
         playInline();
         card.badge.inlineOffset(root);

@@ -157,13 +157,15 @@ public class GmsCoreSupport {
     }
 
     /**
+     * Must not compare the vendor group id with {@link #GMS_CORE_ORIGINAL_VENDOR_GROUP_ID}: the GmsCore patch
+     * rewrites that inlined "com.google" string to the vendor group id, so the comparison is always equal.
+     *
      * @return If this is a YouTube app that is patched to run with GmsCore under a different package name.
      */
     private static boolean isYouTubeUsingGmsCore(Context context) {
         String packageName = context.getPackageName();
 
         return PatchStatus.GmsCoreSupport()
-                && !GMS_CORE_ORIGINAL_VENDOR_GROUP_ID.equals(getGmsCoreVendorGroupId())
                 && !PACKAGE_NAME_YOUTUBE.equals(packageName)
                 && packageName.equals(PatchStatus.PackageNameYouTube());
     }

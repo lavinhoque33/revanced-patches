@@ -18,6 +18,9 @@
 
 ### Bug Fixes
 
+* **YouTube – Glass thumbnail badges:** While a Subscriptions feed video plays in the feed, the Watch later
+  button stays in the top right corner. It only moves left where the inline player shows its mute and captions
+  buttons, such as on Home (#191).
 * **YouTube and YouTube Music – GmsCore support:** The startup check works again. If GmsCore is missing, the app
   says so and opens its download page; if battery optimization is on for GmsCore, it asks you to turn it off
   (**Don't show again** hides this).

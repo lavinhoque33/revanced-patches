@@ -74,7 +74,6 @@ public class PreferredCaptionRoutingTest {
         Source(String language, String url, String vss) { this.language=language; this.url=url; this.vss=vss; }
         public String patch_getLanguageCode() { return language; }
         public String patch_getUrl() { return url; }
-        public String patch_getOriginalAudioLanguage() { return null; }
         public String patch_getVssId() { return vss; }
         public AutoTranslateCaptionsPatch.CaptionTrackInterface patch_copyTranslation(String language, String url, String vss, CharSequence label) {
             return new Source(language, url, vss);

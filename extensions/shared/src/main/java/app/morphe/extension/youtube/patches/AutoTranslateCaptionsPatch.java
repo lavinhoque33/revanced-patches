@@ -40,10 +40,6 @@ public final class AutoTranslateCaptionsPatch {
 
         String patch_getUrl();
 
-        /** The language of the video's original audio, when the player metadata identifies it. */
-        @Nullable
-        String patch_getOriginalAudioLanguage();
-
         /**
          * @return A copy of this track with the given values.
          */
@@ -308,7 +304,7 @@ public final class AutoTranslateCaptionsPatch {
             }
             return fields;
         } catch (IllegalArgumentException | UnsupportedEncodingException ex) {
-            Logger.printDebug(() -> "Invalid caption url", ex);
+            Logger.printDebug(() -> "Invalid caption url");
             return null;
         }
     }
@@ -328,30 +324,21 @@ public final class AutoTranslateCaptionsPatch {
         if (!"gemini".equals(variant)) return false;
 
         // Gemini can generate ASR for both original audio and dubs. The active audio can itself be a dub.
-        String originalLanguage = track.patch_getOriginalAudioLanguage();
+        var origin = CaptionAudioMetadata.forVideo(parameters.get("v"));
+        String originalLanguage = origin == null ? null : origin.language();
         String language = parameters.get("lang");
-        return originalLanguage == null || language == null || !"asr".equals(parameters.get("kind"))
+        return originalLanguage == null || language == null || !track.patch_getVssId().startsWith("a.")
+                || !"asr".equals(parameters.get("kind"))
                 || parameters.containsKey("tlang")
                 || !getLanguageKey(language).equals(getLanguageKey(originalLanguage));
     }
 
-    /**
-     * Injection point. The default caption language is supplied only for the video's sole audio track, and only
-     * when resolving that track's native default caption. A named dub is never evidence of the original language.
-     */
-    @Nullable
-    public static String originalAudioLanguage(String audioId, @Nullable String defaultCaptionLanguage) {
-        final String language;
-        if (audioId.endsWith(".4")) {
-            language = audioId.substring(0, audioId.length() - 2);
-        } else if (audioId.isEmpty()) {
-            language = defaultCaptionLanguage;
-        } else {
-            return null;
-        }
+    static boolean isVideoId(@Nullable String value) {
+        return value != null && VIDEO_ID_PATTERN.matcher(value).matches();
+    }
 
-        return language != null && LANGUAGE_CODE_PATTERN.matcher(language).matches() && !"und".equals(language)
-                ? language : null;
+    static boolean isKnownLanguageCode(String value) {
+        return LANGUAGE_CODE_PATTERN.matcher(value).matches() && !"und".equals(value);
     }
 
     /** Native target-specific source identity, ignoring only the target value itself. */

@@ -313,13 +313,17 @@ public final class CaptionTracks {
     private static void logTrackDecision(AutoTranslateCaptionsPatch.CaptionTrackInterface track,
                                          @Nullable Map<String, String> fields, @Nullable String secondary,
                                          String decision) {
-        Logger.printDebug(() -> "Caption source decision=" + decision
-                + " video=" + (fields == null ? null : fields.get("v"))
-                + " vss=" + track.patch_getVssId()
-                + " variant=" + (fields == null ? null : fields.get("variant"))
-                + " language=" + (fields == null ? null : fields.get("lang"))
-                + " originalAudioLanguage=" + track.patch_getOriginalAudioLanguage()
-                + " secondary=" + secondary);
+        Logger.printDebug(() -> {
+            String video = fields == null ? null : fields.get("v");
+            var origin = CaptionAudioMetadata.forVideo(video);
+            return "Caption source decision=" + decision + " video=" + video
+                    + " vss=" + track.patch_getVssId()
+                    + " variant=" + (fields == null ? null : fields.get("variant"))
+                    + " language=" + (fields == null ? null : fields.get("lang"))
+                    + " originalAudioLanguage=" + (origin == null ? null : origin.language())
+                    + " secondary=" + secondary
+                    + " " + (origin == null ? "audioEvidence=no-catalogue" : origin.describe());
+        });
     }
 
     /**

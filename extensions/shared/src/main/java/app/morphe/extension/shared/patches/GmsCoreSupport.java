@@ -66,8 +66,9 @@ public class GmsCoreSupport {
             = getGmsCoreVendorGroupId() + ".android.gms";
     private static final Uri GMS_CORE_PROVIDER
             = Uri.parse("content://" + getGmsCoreVendorGroupId() + ".android.gsf.gservices/prefix");
-    private static final String GMS_CORE_ORIGINAL_VENDOR_GROUP_ID
-            = "com.google";
+    // Build at runtime: the GmsCore patch rewrites every "com.google" string to the vendor group id,
+    // which would make this equal to getGmsCoreVendorGroupId() in every patched app.
+    private static final String GMS_CORE_ORIGINAL_VENDOR_GROUP_ID = String.join(".", "com", "google");
     private static final String DONT_KILL_MY_APP_LINK
             = "https://dontkillmyapp.com";
 
@@ -157,9 +158,6 @@ public class GmsCoreSupport {
     }
 
     /**
-     * Must not compare the vendor group id with {@link #GMS_CORE_ORIGINAL_VENDOR_GROUP_ID}: the GmsCore patch
-     * rewrites that inlined "com.google" string to the vendor group id, so the comparison is always equal.
-     *
      * @return If this is a YouTube app that is patched to run with GmsCore under a different package name.
      */
     private static boolean isYouTubeUsingGmsCore(Context context) {

@@ -12,6 +12,9 @@
 
 ### Bug Fixes
 
+* **YouTube and YouTube Music – GmsCore support:** The startup check works again. If GmsCore is missing, the app
+  says so and opens its download page; if battery optimization is on for GmsCore, it asks you to turn it off
+  (**Don't show again** hides this).
 * **YouTube – Spoof video streams:** The app no longer freezes while the Android VR sign-in waits on a slow
   network.
 * **YouTube and YouTube Music – Spoof video streams:** Visitor data is fetched again when no visitor ID is

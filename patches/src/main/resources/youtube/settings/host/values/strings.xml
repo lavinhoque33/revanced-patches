@@ -884,6 +884,10 @@ Not used while Unlock queue or Premium-style queue is on"</string>
     <string name="morphe_enable_shorts_incognito_scrolling_summary">Shows more Shorts while incognito without
         using your watch history. Shorts ads may still appear even with Hide video ads on</string>
     <string name="morphe_enable_shorts_incognito_scrolling_title">Enable scrolling in incognito</string>
+    <string name="morphe_settings_new_indicator_clear_dialog_message">The dot is removed from all new settings and options. Settings added by future updates are still highlighted.</string>
+    <string name="morphe_settings_new_indicator_clear_dialog_title">Mark all settings as seen?</string>
+    <string name="morphe_settings_new_indicator_clear_summary">Remove the dot from all new settings and options</string>
+    <string name="morphe_settings_new_indicator_clear_title">Mark all settings as seen</string>
     <string name="morphe_settings_new_indicator_days_summary">Maximum number of days new settings and options are highlighted. Dots fade after viewing</string>
     <string name="morphe_settings_new_indicator_days_title">Highlight new settings</string>
     <string name="morphe_shorts_download_flyout_title">Download</string>

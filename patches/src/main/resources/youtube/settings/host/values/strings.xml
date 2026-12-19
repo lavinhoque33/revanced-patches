@@ -209,6 +209,9 @@ Tap the continue button and allow optimization changes"</string>
     <string name="gms_core_settings_summary">To receive notifications in RVX, enable Cloud Messaging</string>
     <string name="gms_core_settings_title">Open GmsCore settings</string>
     <string name="gms_core_toast_not_installed_message">GmsCore is not installed. Install it</string>
+    <string name="morphe_gms_core_remote_auth_not_available">Requires updating to the latest MicroG-RE</string>
+    <string name="morphe_gms_core_remote_auth_summary">Allows signing in to other Google apps, such as Android VR, with the account that is signed in to GmsCore</string>
+    <string name="morphe_gms_core_remote_auth_title">Sign in to Google apps</string>
     <string name="morphe_ads_channel_whitelist_title">Channel ad whitelist</string>
     <string name="morphe_aislist_submit_already_blocklisted">This channel is already on the AiSList blocklist</string>
     <string name="morphe_aislist_submit_already_warnlisted">This channel is already on the AiSList warnlist</string>
@@ -950,6 +953,9 @@ Install it to fix video playback</string>
     <string name="morphe_spoof_video_streams_screen_title">Spoof video streams</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary">Android VR requires a separate sign-in. Tap here to continue</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_disabled">To use this feature, change \'Default client\' to Android VR</string>
+    <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_disabled_remote">"Controlled by GmsCore
+
+To use the device code sign in, turn off \'Sign in to Google apps\'"</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_about_summary_signed_in">Currently signed into Android VR</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_about_title">Android VR sign in</string>
     <string name="morphe_spoof_video_streams_sign_in_android_vr_activation_code_dialog_message">"Activation code: %s

@@ -479,6 +479,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_enhanced_ambient_mode_smoothing" to "revanced_swipe_overlay_timeout",
     "morphe_enhanced_ambient_mode_strength" to "revanced_swipe_overlay_progress_brightness_color",
     "morphe_fix_status_bar_layout" to "revanced_hide_status_bar",
+    "morphe_gms_core_remote_auth" to "gms_core_settings",
     "revanced_swipe_navigation" to "revanced_swipe_horizontal_zone",
     "morphe_enhanced_ambient_mode_dim_duration" to "revanced_swipe_overlay_timeout",
     "morphe_enhanced_ambient_mode_dim_while_scrolling" to "revanced_swipe_overlay_progress_brightness_color",

@@ -10,13 +10,9 @@
 
 package app.morphe.patches.youtube.general.autocaptions
 
-import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.InstructionLocation.MatchAfterWithin
-import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
-import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.findFreeRegister
@@ -182,7 +178,8 @@ private fun hookCaptionAudioMetadata(
     urlSetter: MethodReference,
 ) {
     val source = CaptionTracksManagerTranslationSourceFingerprint
-    val metadataType = source.instructionMatches[0].fieldReference.type
+    val metadata = source.instructionMatches[0].fieldReference
+    val metadataType = metadata.type
     val selectedAudio = source.instructionMatches[1].fieldReference
     val captionTracks = source.instructionMatches[10].fieldReference
     val convert = source.instructionMatches[12].methodReference
@@ -228,11 +225,11 @@ private fun hookCaptionAudioMetadata(
     val toBuilder = manager.methods.single {
         it.returnType == builderType && it.parameterTypes == listOf(nativeCaptionType)
     }
-    fun fieldBeforeSetter(setter: MethodReference): FieldReference =
+    fun fieldBeforeSetter(setter: MethodReference, owner: String = nativeCaptionType): FieldReference =
         toBuilder.implementation!!.instructions.zipWithNext().firstNotNullOf { (load, call) ->
             val method = (call as? ReferenceInstruction)?.reference
             val field = (load as? ReferenceInstruction)?.reference as? FieldReference
-            field?.takeIf { it.definingClass == nativeCaptionType && method == setter }
+            field?.takeIf { it.definingClass == owner && method == setter }
         }
 
     context.mutableClassDefBy(nativeCaptionType).apply {
@@ -248,37 +245,27 @@ private fun hookCaptionAudioMetadata(
         addCaptionGetter("patch_getCaptionUrl", fieldBeforeSetter(urlSetter))
     }
 
-    val response = Fingerprint(
-        classFingerprint = DefaultCaptionTrackFingerprint,
-        returnType = "V",
-        parameters = listOf("L", metadataType, "Ljava/lang/String;"),
-        filters = listOf(
-            methodCall(opcode = Opcode.INVOKE_INTERFACE, parameters = emptyList(), returnType = "Ljava/lang/String;"),
-            methodCall(
-                opcode = Opcode.INVOKE_STATIC,
-                returnType = manager.type,
-                parameters = listOf("Ljava/lang/String;", metadataType, "Z", "Ljava/lang/String;", "Ljava/lang/String;"),
-                location = MatchAfterWithin(5)
-            )
-        )
-    )
-    val videoId = response.instructionMatches[0].methodReference
-    val responseType = response.originalMethod.parameterTypes.first().toString()
+    // Both the subtitle manager and the native menu can independently create a caption catalogue.
+    val videoIdSetter = CaptionTrackBuilderSetterFingerprint("Null videoId").method
+    val videoId = fieldBeforeSetter(videoIdSetter, manager.type)
+    val mutableManager = source.classDef
+    val constructor = mutableManager.methods.single { it.name == "<init>" && metadataType in it.parameterTypes }
+    val returns = constructor.findInstructionIndicesReversedOrThrow(Opcode.RETURN_VOID)
     val bridge = "patch_recordCaptionAudioMetadata"
-    response.classDef.addHelperMethod(
-        bridge, "V", listOf(responseType, metadataType), freeRegisters = 3,
+    mutableManager.addHelperMethod(
+        bridge, "V", freeRegisters = 3,
         smali = """
-            if-eqz p2, :done
-            invoke-interface { p1 }, $videoId
-            move-result-object v0
-            iget-object v1, p2, $audioTracks
-            iget-object v2, p2, $captionTracks
+            iget-object v0, p0, $videoId
+            iget-object v1, p0, $metadata
+            iget-object v2, v1, $captionTracks
+            iget-object v1, v1, $audioTracks
             invoke-static { v0, v1, v2 }, $CAPTION_AUDIO_METADATA->remember(Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
-            :done
             return-void
         """
     )
-    response.method.addInstruction(
-        0, "invoke-virtual/range { p0 .. p2 }, ${response.classDef.type}->$bridge($responseType$metadataType)V"
-    )
+    returns.forEach { index ->
+        constructor.addInstructionsAtControlFlowLabel(
+            index, "invoke-virtual/range { p0 .. p0 }, ${manager.type}->$bridge()V"
+        )
+    }
 }

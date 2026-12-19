@@ -3794,6 +3794,11 @@ Tap it to download the Short with the downloader chosen in the download settings
 
 Tap it to change the video quality of the Short, the same as Quality in the Shorts menu"</string>
     <string name="revanced_shorts_quality_button_title">Quality button</string>
+    <string name="revanced_shorts_view_count_summary_off">View count is not shown in the Shorts buttons</string>
+    <string name="revanced_shorts_view_count_summary_on">"View count of the Short is shown above the Like button
+
+It is not shown for a Short that has none"</string>
+    <string name="revanced_shorts_view_count_title">Show view count</string>
     <string name="revanced_show_search_button_summary_off">Search button is not shown</string>
     <string name="revanced_show_search_button_title">Show Search</string>
     <string name="revanced_show_settings_button_summary_off">Settings button is not shown</string>

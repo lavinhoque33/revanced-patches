@@ -1549,6 +1549,8 @@
             <SwitchPreference android:title="@string/revanced_shorts_description_button_title" android:key="revanced_shorts_description_button" android:summaryOn="@string/revanced_shorts_description_button_summary_on" android:summaryOff="@string/revanced_shorts_description_button_summary_off" />SETTINGS: SHORTS_DESCRIPTION_BUTTON -->
             <!-- SETTINGS: SHORTS_QUALITY_BUTTON
             <SwitchPreference android:title="@string/revanced_shorts_quality_button_title" android:key="revanced_shorts_quality_button" android:summaryOn="@string/revanced_shorts_quality_button_summary_on" android:summaryOff="@string/revanced_shorts_quality_button_summary_off" />SETTINGS: SHORTS_QUALITY_BUTTON -->
+            <!-- SETTINGS: SHORTS_VIEW_COUNT
+            <SwitchPreference android:title="@string/revanced_shorts_view_count_title" android:key="revanced_shorts_view_count" android:summaryOn="@string/revanced_shorts_view_count_summary_on" android:summaryOff="@string/revanced_shorts_view_count_summary_off" />SETTINGS: SHORTS_VIEW_COUNT -->
 
             <!-- SETTINGS: SHORTS_MENU_ITEMS
             <PreferenceCategory android:title="@string/revanced_preference_category_shorts_menu_items" android:layout="@layout/revanced_settings_preferences_category"/>

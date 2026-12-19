@@ -20,7 +20,6 @@ import app.morphe.patches.music.utils.settings.CategoryType
 import app.morphe.patches.music.utils.settings.ResourceUtils.updatePatchStatus
 import app.morphe.patches.music.utils.settings.addCustomPreference
 import app.morphe.patches.music.utils.settings.addListPreference
-import app.morphe.patches.music.utils.settings.addNonInteractivePreference
 import app.morphe.patches.music.utils.settings.settingsPatch
 import app.morphe.patches.shared.layout.font.CUSTOM_FONT_EXTENSION_CLASS
 import app.morphe.patches.shared.layout.font.FontEnumTypefaceFingerprint
@@ -68,7 +67,8 @@ val customFontPatch = bytecodePatch(
             setSummary = false,
         )
         addCustomPreference(CategoryType.GENERAL, "revanced_custom_font_file", FONT_FILE_TAG)
-        addNonInteractivePreference(CategoryType.GENERAL, "revanced_custom_font_reset")
+        // A plain Preference that stays selectable; CustomFontFilePreference.bind() handles the tap.
+        addCustomPreference(CategoryType.GENERAL, "revanced_custom_font_reset", "Preference")
 
         updatePatchStatus(CUSTOM_FONT)
     }

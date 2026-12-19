@@ -1,5 +1,11 @@
 ## Unreleased
 
+### Bug Fixes
+
+* **YouTube – Classic channel header:** The subscriber and video counts below the handle use YouTube's short
+  counts and a bullet, like `86.7K subscribers • 1.8K videos`, instead of `86.7 thousand subscribers, 1.8K videos`.
+  The labels follow the app language (#184).
+
 ### Translations
 
 * **YouTube and YouTube Music – Translations:** Added 139 YouTube and 115 YouTube Music Turkish strings

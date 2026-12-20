@@ -185,6 +185,7 @@ main/dev are Manager metadata mirrors, not source or release build branches.
 | `Translations for YouTube` | Add translations or remove string resources. | 21.49.128 ~ 20.05.46 |
 | `Ungroup notifications` | Adds an option to show each video in grouped uploads as a separate entry in YouTube's Notifications tab. | 21.49.128 ~ 20.05.46 |
 | `Unlock queue` | Adds an option to unlock YouTube’s video queue. | 21.49.128 ~ 20.05.46 |
+| `Video codec menu` | Adds a player menu option to change the video codec (AV1, VP9 or AVC) of the video that plays. | 21.49.128 ~ 20.05.46 |
 | `Video delay` | Adds an option to delay the video, to keep it in sync with laggy Bluetooth audio. | 21.49.128 ~ 20.05.46 |
 | `Video effects` | Adds an option to change the colors of videos or add visual effects, such as black and white. This patch works with YouTube 20.51 and newer. | 21.49.128 ~ 20.05.46 |
 | `Video playback` | Adds options to customize settings related to video playback, such as default video quality and playback speed. | 21.49.128 ~ 20.05.46 |

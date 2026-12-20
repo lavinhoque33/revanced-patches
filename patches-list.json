@@ -4996,6 +4996,31 @@
       "options": []
     },
     {
+      "name": "Video codec menu",
+      "description": "Adds a player menu option to change the video codec (AV1, VP9 or AVC) of the video that plays.",
+      "use": true,
+      "dependencies": [
+        "ResourcePatch",
+        "BytecodePatch",
+        "ResourcePatch",
+        "ResourcePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.youtube": [
+          "21.49.128",
+          "21.45.90",
+          "21.39.525",
+          "21.13.164",
+          "20.05.46"
+        ]
+      },
+      "options": []
+    },
+    {
       "name": "Video delay",
       "description": "Adds an option to delay the video, to keep it in sync with laggy Bluetooth audio.",
       "use": true,

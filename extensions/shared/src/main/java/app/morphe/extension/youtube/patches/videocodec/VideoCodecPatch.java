@@ -8,6 +8,7 @@ package app.morphe.extension.youtube.patches.videocodec;
 
 import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
+import android.os.Build;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,9 +20,12 @@ import java.util.List;
 import java.util.Map;
 
 import app.morphe.extension.shared.utils.Logger;
+import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.VideoFormat.FormatInterface;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.VideoInformation;
+import app.morphe.extension.youtube.videoplayer.VideoCodecFlyoutButton;
 
 /**
  * Lets the video codec of the video that plays be chosen. The choice is for that video only: the streams of
@@ -46,6 +50,11 @@ public final class VideoCodecPatch {
     private static final int MAX_REMEMBERED_VIDEOS = 8;
 
     /**
+     * Time the chosen codec has to start playing, from when the formats of the video are filtered.
+     */
+    private static final long CODEC_START_TIMEOUT_MILLIS = 12_000;
+
+    /**
      * Formats are requested for the videos that are queued as well as for the one that plays.
      */
     private static final Map<String, OfferedCodecs> offeredByVideoId = new LinkedHashMap<>(16, 0.75f, true) {
@@ -55,12 +64,15 @@ public final class VideoCodecPatch {
         }
     };
 
-    private static final Map<VideoCodec, Boolean> decoderAvailable = new EnumMap<>(VideoCodec.class);
+    private static final Map<VideoCodec, Boolean> decoderSupported = new EnumMap<>(VideoCodec.class);
+
+    private static final VideoCodecWatchdog watchdog = new VideoCodecWatchdog();
 
     @Nullable
     private static volatile String overrideVideoId;
     @Nullable
     private static volatile VideoCodec overrideCodec;
+    private static volatile long overridePositionSeconds;
     private static volatile int playingItag;
 
     static {
@@ -91,6 +103,7 @@ public final class VideoCodecPatch {
                     FormatInterface::patch_getMimeType, FormatInterface::patch_getItag);
             Logger.printDebug(() -> "Video " + videoId + " limited to " + wanted + ": " + kept.size()
                     + " of " + formats.size() + " formats kept");
+            startWatchdog(videoId);
             return kept;
         } catch (Exception ex) {
             Logger.printException(() -> "filterFormats failure", ex);
@@ -104,6 +117,37 @@ public final class VideoCodecPatch {
     public static void onPlayingVideoFormat(@Nullable Object format) {
         playingItag = format instanceof PlayingFormat playing ? playing.patch_getPlayingItag() : 0;
         Logger.printDebug(() -> "Playing video itag: " + playingItag);
+
+        watchdog.onPlayingCodec(getPlayingCodec(VideoInformation.getVideoId()));
+    }
+
+    private static void startWatchdog(String videoId) {
+        int generation = watchdog.start(videoId);
+        if (generation != 0) {
+            Utils.runOnMainThreadDelayed(() -> onWatchdogExpired(generation), CODEC_START_TIMEOUT_MILLIS);
+        }
+    }
+
+    /**
+     * The chosen codec did not start in time: the choice is given up and the video loads again without it.
+     */
+    private static void onWatchdogExpired(int generation) {
+        try {
+            boolean expired = watchdog.expire(generation, VideoInformation.getVideoId());
+            if (!expired || PlayerType.getCurrent().isNoneOrHidden()) {
+                return;
+            }
+
+            VideoCodec failedCodec = overrideCodec;
+            long position = overridePositionSeconds;
+            clearOverride();
+            Logger.printDebug(() -> "Video codec " + failedCodec + " did not play, loading the video again without it");
+            if (failedCodec != null) {
+                VideoCodecFlyoutButton.onChoiceFailed(failedCodec, position);
+            }
+        } catch (Exception ex) {
+            Logger.printException(() -> "onWatchdogExpired failure", ex);
+        }
     }
 
     private static void rememberOffered(String videoId, List<FormatInterface> formats) {
@@ -152,12 +196,18 @@ public final class VideoCodecPatch {
         return videoId.equals(overrideVideoId) ? overrideCodec : null;
     }
 
-    public static void setOverride(String videoId, VideoCodec codec) {
+    /**
+     * @param positionSeconds Position the video is at, which it is loaded from again if the codec does not play.
+     */
+    public static void setOverride(String videoId, VideoCodec codec, long positionSeconds) {
+        overridePositionSeconds = positionSeconds;
         overrideCodec = codec;
         overrideVideoId = videoId;
+        watchdog.request(videoId, codec);
     }
 
     public static void clearOverride() {
+        watchdog.cancel();
         overrideVideoId = null;
         overrideCodec = null;
     }
@@ -178,13 +228,15 @@ public final class VideoCodecPatch {
     }
 
     private static boolean isDecoderAvailable(VideoCodec codec) {
-        synchronized (decoderAvailable) {
-            Boolean available = decoderAvailable.get(codec);
-            if (available == null) {
-                available = findDecoder(getDecoderMimeType(codec));
-                decoderAvailable.put(codec, available);
+        synchronized (decoderSupported) {
+            Boolean supported = decoderSupported.get(codec);
+            if (supported == null) {
+                String mimeType = getDecoderMimeType(codec);
+                supported = VideoCodecs.isSupportedByApp(
+                        codec, hasDecoder(mimeType, false), hasDecoder(mimeType, true));
+                decoderSupported.put(codec, supported);
             }
-            return available;
+            return supported;
         }
     }
 
@@ -196,10 +248,13 @@ public final class VideoCodecPatch {
         };
     }
 
-    private static boolean findDecoder(String mimeType) {
+    /**
+     * @param hardwareOnly If only decoders that are hardware accelerated count.
+     */
+    private static boolean hasDecoder(String mimeType, boolean hardwareOnly) {
         try {
             for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
-                if (info.isEncoder()) continue;
+                if (info.isEncoder() || (hardwareOnly && !isHardwareAccelerated(info))) continue;
                 for (String type : info.getSupportedTypes()) {
                     if (type.equalsIgnoreCase(mimeType)) {
                         return true;
@@ -208,9 +263,15 @@ public final class VideoCodecPatch {
             }
         } catch (Exception ex) {
             Logger.printException(() -> "Could not list the decoders", ex);
-            // Better to offer a codec than to hide every one.
-            return true;
         }
         return false;
+    }
+
+    private static boolean isHardwareAccelerated(MediaCodecInfo info) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return info.isHardwareAccelerated() && !info.isSoftwareOnly();
+        }
+        String name = info.getName();
+        return !name.startsWith("OMX.google.") && !name.startsWith("c2.android.");
     }
 }

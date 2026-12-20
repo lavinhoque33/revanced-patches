@@ -192,10 +192,19 @@ public class VideoCodecFlyoutButton {
         if (chosen == null) {
             VideoCodecPatch.clearOverride();
         } else {
-            VideoCodecPatch.setOverride(videoId, chosen);
+            VideoCodecPatch.setOverride(videoId, chosen, VideoInformation.getVideoTimeInSeconds());
         }
         Logger.printDebug(() -> "Reloading " + videoId + " with video codec " + chosen);
 
         VideoEffectFlyoutButton.reloadVideo(dialog);
+    }
+
+    /**
+     * Called when the codec that was chosen did not play. The video is loaded again, without the choice,
+     * from where it was.
+     */
+    public static void onChoiceFailed(VideoCodec codec, long positionSeconds) {
+        Utils.showToastLong(str("morphe_video_codec_failed_toast", str("morphe_video_codec_entry_" + codec.key)));
+        VideoEffectFlyoutButton.reloadVideo(null, positionSeconds);
     }
 }

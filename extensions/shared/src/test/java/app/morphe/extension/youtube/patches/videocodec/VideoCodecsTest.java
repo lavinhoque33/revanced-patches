@@ -7,8 +7,10 @@
 package app.morphe.extension.youtube.patches.videocodec;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -163,5 +165,16 @@ public class VideoCodecsTest {
         List<Format> result = filter(formats, VideoCodec.AVC);
 
         assertEquals(List.of(144, 360, 720, 1080), result.stream().map(Format::height).toList());
+    }
+
+    @Test
+    public void av1NeedsAHardwareDecoderButTheOtherCodecsDoNot() {
+        // Software decoder only, like an emulator: the app never selects AV1 there.
+        assertFalse(VideoCodecs.isSupportedByApp(VideoCodec.AV1, true, false));
+        assertFalse(VideoCodecs.isSupportedByApp(VideoCodec.AV1_HDR, true, false));
+        assertTrue(VideoCodecs.isSupportedByApp(VideoCodec.AV1, true, true));
+        assertTrue(VideoCodecs.isSupportedByApp(VideoCodec.VP9, true, false));
+        assertTrue(VideoCodecs.isSupportedByApp(VideoCodec.AVC, true, false));
+        assertFalse(VideoCodecs.isSupportedByApp(VideoCodec.VP9, false, false));
     }
 }

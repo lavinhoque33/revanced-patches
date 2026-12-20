@@ -146,6 +146,21 @@ public final class VideoCodecs {
     }
 
     /**
+     * Mirrors what the app accepts: AVC and VP9 play with any decoder, software included, but the app only
+     * selects AV1 when the device has a hardware AV1 decoder. An AV1 stream the app does not select leaves the
+     * player without a video format, so it must not be offered.
+     *
+     * @param decoderFound         If the device has a decoder of the codec.
+     * @param hardwareDecoderFound If the device has a hardware accelerated decoder of the codec.
+     */
+    public static boolean isSupportedByApp(VideoCodec codec, boolean decoderFound, boolean hardwareDecoderFound) {
+        return switch (codec) {
+            case AV1, AV1_HDR -> hardwareDecoderFound;
+            default -> decoderFound;
+        };
+    }
+
+    /**
      * @return The highest resolution each codec is offered in, in the order of {@link VideoCodec}.
      */
     public static <T> Map<VideoCodec, Integer> summarize(List<T> formats, Function<T, String> mimeType,

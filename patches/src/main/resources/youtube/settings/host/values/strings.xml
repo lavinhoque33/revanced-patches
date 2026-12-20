@@ -1090,6 +1090,7 @@ The toolbar toggle reloads the page. After changing the filter here, refresh or 
     <string name="morphe_video_codec_entry_vp9_hdr">VP9 HDR</string>
     <string name="morphe_video_codec_entry_av1_hdr">AV1 HDR</string>
     <string name="morphe_video_codec_entry_with_height">%1$s (up to %2$dp)</string>
+    <string name="morphe_video_codec_failed_toast">%1$s can\'t play on this device</string>
     <string name="morphe_video_codec_unavailable_toast">The video codecs are not known yet. Try again when the video plays.</string>
     <string name="morphe_video_effects_category_title">Video effects</string>
     <string name="morphe_video_effects_custom_title">Edit video effects</string>

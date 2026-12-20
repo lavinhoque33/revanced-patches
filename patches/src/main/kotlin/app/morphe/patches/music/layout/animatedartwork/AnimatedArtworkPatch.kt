@@ -50,6 +50,8 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import org.w3c.dom.Element
 
 private const val EXTENSION = "Lapp/morphe/extension/music/patches/animatedartwork/AnimatedArtworkPatch;"
+private const val SPOTIFY = "morphe_music_spotify_canvas"
+private const val SPOTIFY_TOKEN = "morphe_music_animated_artwork_spotify_token"
 private const val APPLE = "morphe_music_apple_music_artwork"
 private const val YANDEX = "morphe_music_yandex_music_video_shot"
 private const val PREFERRED = "morphe_music_animated_artwork_priority"
@@ -65,7 +67,8 @@ private const val SCREEN = "morphe_music_animated_artwork_screen"
 @Suppress("unused")
 val animatedArtworkPatch = bytecodePatch(
     "Animated artwork",
-    "Shows Apple Music or Yandex Music animated artwork in the player, with an optional full-screen mode. " +
+    "Shows Spotify Canvas, Apple Music artwork or Yandex Music video shots in the player, " +
+        "with an optional full-screen mode. " +
         "Supports YouTube Music 6.20.51 through 9.50.51 where the player hooks are available.",
 ) {
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
@@ -183,6 +186,11 @@ private fun addArtworkPreferences(thumbnail: Boolean, metadata: Boolean, playbac
 
     val player = CategoryType.PLAYER
     if (metadata) {
+        addSwitchPreference(player, SPOTIFY, "false")
+        addCustomPreference(
+            player, SPOTIFY_TOKEN, "app.morphe.extension.music.settings.preference.SpotifyTokenPreference",
+            dependencyKey = SPOTIFY
+        )
         addSwitchPreference(player, APPLE, "false")
         addSwitchPreference(player, YANDEX, "false")
         addListPreference(player, PREFERRED, setSummary = false)
@@ -205,7 +213,7 @@ private fun addArtworkPreferences(thumbnail: Boolean, metadata: Boolean, playbac
             setAttribute("android:key", SCREEN)
             setAttribute("android:title", "@string/${SCREEN}_title")
             setAttribute("android:summary", "@string/${SCREEN}_summary")
-            appendArtworkCategory(preferences, "sources", APPLE, YANDEX, PREFERRED)
+            appendArtworkCategory(preferences, "sources", SPOTIFY, SPOTIFY_TOKEN, APPLE, YANDEX, PREFERRED)
             appendArtworkCategory(preferences, "fullscreen", FULLSCREEN, EXCLUDE_APPLE, STATUS_BAR)
             listOf(BRIGHTNESS, GLASS, CORNERS).forEach { preferences[it]?.let(::appendChild) }
             adoptChild("Preference") {

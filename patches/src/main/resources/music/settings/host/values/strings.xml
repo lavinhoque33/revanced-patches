@@ -2,14 +2,20 @@
 <!-- Modified by lavin33, 2026-12-04 -->
 <resources>
     <string name="morphe_music_animated_artwork_screen_title">Animated artwork</string>
-    <string name="morphe_music_animated_artwork_screen_summary">Show motion artwork in Now Playing</string>
+    <string name="morphe_music_animated_artwork_screen_summary">Show Spotify Canvas, Apple Music artwork or Yandex Music video shots in Now Playing</string>
     <string name="morphe_music_animated_artwork_sources_category_title">Sources</string>
     <string name="morphe_music_animated_artwork_fullscreen_category_title">Full screen</string>
+    <string name="morphe_music_spotify_canvas_title">Spotify Canvas</string>
+    <string name="morphe_music_spotify_canvas_summary">Show a looping video in the player background when available. Requires a Spotify token.</string>
+    <string name="morphe_music_animated_artwork_spotify_token_title">Spotify token</string>
+    <string name="morphe_music_animated_artwork_spotify_token_summary">Spotify Canvas and Spotify lyrics use the same sp_dc cookie.</string>
+    <string name="morphe_music_animated_artwork_spotify_token_summary_rejected">Spotify no longer accepts this token. Tap to paste a new sp_dc cookie.</string>
     <string name="morphe_music_apple_music_artwork_title">Apple Music animated artwork</string>
     <string name="morphe_music_apple_music_artwork_summary">Show animated album art when the album has it.</string>
     <string name="morphe_music_yandex_music_video_shot_title">Yandex Music video shots</string>
     <string name="morphe_music_yandex_music_video_shot_summary">Show looping track videos where available.</string>
     <string name="morphe_music_animated_artwork_priority_title">Preferred artwork</string>
+    <string name="morphe_music_animated_artwork_priority_entry_spotify_canvas">Spotify Canvas</string>
     <string name="morphe_music_animated_artwork_priority_entry_apple_music">Apple Music</string>
     <string name="morphe_music_animated_artwork_priority_entry_yandex_music">Yandex Music</string>
     <string name="morphe_music_artwork_background_brightness_title">Background video brightness</string>
@@ -18,12 +24,12 @@
     <string name="morphe_music_sharp_album_art_corners_title">Sharp album art corners</string>
     <string name="morphe_music_sharp_album_art_corners_summary">Show square corners instead of rounded corners.</string>
     <string name="morphe_music_fullscreen_animated_player_title">Full-screen player</string>
-    <string name="morphe_music_fullscreen_animated_player_summary">Fill Now Playing with motion artwork. Controls hide after 5 seconds; tap anywhere to show them again.</string>
+    <string name="morphe_music_fullscreen_animated_player_summary">Fill Now Playing with Spotify Canvas, Apple Music artwork or Yandex Music video shots. Controls hide after 5 seconds; tap anywhere to show them again.</string>
     <string name="morphe_music_fullscreen_exclude_apple_artwork_title">Exclude Apple Music artwork from full screen</string>
-    <string name="morphe_music_fullscreen_exclude_apple_artwork_summary">Apple Music artwork stays in the normal player. Full-screen mode is used only for Yandex Music video shots.</string>
+    <string name="morphe_music_fullscreen_exclude_apple_artwork_summary">Keep Apple Music artwork in the normal player. Only Spotify Canvas and Yandex Music video shots use full screen.</string>
     <string name="morphe_music_fullscreen_hide_status_bar_title">Hide status bar in full-screen player</string>
     <string name="morphe_music_fullscreen_hide_status_bar_summary">Hide the status bar with the player controls.</string>
-    <string name="morphe_music_animated_artwork_about_summary">Animated artwork shares the song title and artist with enabled sources. No sign-in is needed. Yandex Music is not available in every country. For a live lyrics preview, enable third-party lyrics and select a source with synced lyrics.</string>
+    <string name="morphe_music_animated_artwork_about_summary">Animated artwork shares the song title and artist with enabled sources, starting with your preferred source. Spotify Canvas requires the same Spotify token as Spotify lyrics. Apple Music artwork and Yandex Music video shots need no sign-in. Yandex Music is not available in every country. For a live lyrics preview, enable third-party lyrics and select a source with synced lyrics.</string>
     <string name="morphe_glass_menus_screen_title">Glass menus</string>
     <string name="morphe_glass_menus_title">Enable glass menus</string>
     <string name="morphe_glass_menus_summary">Show frosted menus on Android 12+ devices. The system blurs the picture behind a menu in real time when window blur is on, and the app blurs a copy of it when window blur is off. With Battery saver on, menus keep a plain, readable tint without blur.</string>
@@ -901,12 +907,22 @@ To ensure scrobbling is synced during background playback, ensure that YouTube M
     <string name="morphe_music_scrobbling_parse_title_title">Parse artist and track from title</string>
     <string name="morphe_music_scrobbling_summary_logged_out">Not logged in. Tap to configure</string>
     <string name="morphe_music_spotify_token_dialog_hint" translatable="false">sp_dc</string>
-    <string name="morphe_music_spotify_token_dialog_instruction">"Paste the sp_dc cookie from Spotify.\n\nSteps:\n1. Sign in at open.spotify.com\n2. Open DevTools → Application → Cookies → open.spotify.com\n3. Copy the value of \"sp_dc\""</string>
+    <string name="morphe_music_spotify_token_dialog_instruction">"Tap Log in to log in to Spotify, or paste the sp_dc cookie from Spotify.\n\nSteps to paste the cookie:\n1. Sign in at open.spotify.com\n2. Open DevTools → Application → Cookies → open.spotify.com\n3. Copy the value of \"sp_dc\""</string>
+    <string name="morphe_music_spotify_login_title">Log in to Spotify</string>
+    <string name="morphe_music_spotify_login_confirm">"The Spotify login page opens in this app, and the sp_dc cookie is saved once you have logged in.
+
+Using a Spotify account this way is not endorsed by Spotify terms of use, and Spotify may block or disable the account.
+
+Log in with an email and password or a login code. Logging in with Google, Facebook or Apple may not work here."</string>
     <string name="morphe_music_spotify_token_title">Spotify SpDc</string>
     <string name="morphe_music_spotify_token_toast_cleared">Spotify: sp_dc cleared</string>
     <string name="morphe_music_spotify_token_toast_invalid">Spotify: invalid sp_dc — please check and try again</string>
+    <string name="morphe_music_spotify_token_toast_rejected">Spotify: sp_dc no longer works. Paste a new one in settings</string>
     <string name="morphe_music_spotify_token_toast_saved">Spotify: sp_dc saved</string>
     <string name="morphe_music_token_dialog_get_token">Get token</string>
+    <string name="morphe_music_token_dialog_log_in">Log in</string>
+    <string name="morphe_music_cookie_login_continue">Continue</string>
+    <string name="morphe_music_cookie_login_no_webview">Android System WebView is not available. Install or enable it to log in</string>
     <string name="morphe_music_youtube_cookies_dialog_hint" translatable="false">SID=...; HSID=...; SSID=...; SAPISID=...</string>
     <string name="morphe_music_youtube_cookies_dialog_instruction">"Paste your YouTube cookies to query captions and timetext from YouTube.\n\nSteps:\n1. Open youtube.com in a browser and sign in\n2. Open DevTools (F12) → Application → Cookies → youtube.com\n3. Copy the full cookie string (key=value pairs separated by semicolons)\n\nRequired cookies: SID, HSID, SSID, SAPISID, __Secure-3PAPISID, __Secure-1PAPISID, LOGIN_INFO"</string>
     <string name="morphe_music_youtube_cookies_title">YouTube Cookies</string>

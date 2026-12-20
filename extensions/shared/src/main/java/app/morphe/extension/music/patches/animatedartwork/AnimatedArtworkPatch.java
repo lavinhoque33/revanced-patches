@@ -44,6 +44,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import app.morphe.extension.music.patches.lyrics.requests.SpotifyProvider;
 import app.morphe.extension.music.settings.Settings;
 import app.morphe.extension.music.shared.VideoInformation;
 import app.morphe.extension.shared.utils.Logger;
@@ -52,7 +53,7 @@ import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 
 /**
- * Shows the Yandex Music video shot of a song as the background of the player,
+ * Shows Spotify Canvas or a Yandex Music video shot as the background of the player,
  * or the animated album artwork of Apple Music over the player artwork.
  */
 @SuppressWarnings("unused")
@@ -63,6 +64,7 @@ public final class AnimatedArtworkPatch {
      * Yandex Music is last, as it blocks the search in some countries.
      */
     public enum ArtworkSource {
+        SPOTIFY_CANVAS("_spotify"),
         APPLE_MUSIC(""),
         YANDEX_MUSIC("_yandex");
 
@@ -78,6 +80,7 @@ public final class AnimatedArtworkPatch {
 
         boolean isEnabled() {
             return switch (this) {
+                case SPOTIFY_CANVAS -> Settings.SPOTIFY_CANVAS.get();
                 case APPLE_MUSIC -> Settings.APPLE_MUSIC_ARTWORK.get();
                 case YANDEX_MUSIC -> Settings.YANDEX_MUSIC_VIDEO_SHOT.get();
             };
@@ -92,7 +95,9 @@ public final class AnimatedArtworkPatch {
         }
     }
 
-    private static final boolean ENABLED = Settings.APPLE_MUSIC_ARTWORK.get() || Settings.YANDEX_MUSIC_VIDEO_SHOT.get();
+    private static final boolean ENABLED = Settings.SPOTIFY_CANVAS.get()
+            || Settings.APPLE_MUSIC_ARTWORK.get()
+            || Settings.YANDEX_MUSIC_VIDEO_SHOT.get();
 
     /**
      * Shows all artwork as the player background, and hides the player controls while it plays.
@@ -506,8 +511,10 @@ public final class AnimatedArtworkPatch {
         String title = song.identity.title();
         String artist = song.identity.artist();
         List<String> variantUrls;
-        if (source == ArtworkSource.YANDEX_MUSIC) {
-            String url = YandexMusicCatalog.findVideoShot(title, artist, song.durationMs);
+        if (source.isPlayerBackground()) {
+            String url = source == ArtworkSource.SPOTIFY_CANVAS
+                    ? new SpotifyProvider().findCanvasUrl(title, artist, song.durationMs)
+                    : YandexMusicCatalog.findVideoShot(title, artist, song.durationMs);
             variantUrls = url == null ? List.of() : List.of(url);
         } else {
             String playlist = AppleMusicCatalog.findMotionArtwork(title, artist, song.durationMs);

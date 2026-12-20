@@ -373,13 +373,15 @@ public class Settings extends SharedYouTubeSettings {
 
 
     // PreferenceScreen: Player
+    public static final BooleanSetting SPOTIFY_CANVAS = new BooleanSetting(
+            "morphe_music_spotify_canvas", FALSE, true);
     public static final BooleanSetting APPLE_MUSIC_ARTWORK = new BooleanSetting(
             "morphe_music_apple_music_artwork", FALSE, true);
     public static final BooleanSetting YANDEX_MUSIC_VIDEO_SHOT = new BooleanSetting(
             "morphe_music_yandex_music_video_shot", FALSE, true);
     public static final BooleanSetting FULLSCREEN_ANIMATED_PLAYER = new BooleanSetting(
             "morphe_music_fullscreen_animated_player", FALSE, true,
-            parentsAny(APPLE_MUSIC_ARTWORK, YANDEX_MUSIC_VIDEO_SHOT));
+            parentsAny(SPOTIFY_CANVAS, APPLE_MUSIC_ARTWORK, YANDEX_MUSIC_VIDEO_SHOT));
     public static final BooleanSetting FULLSCREEN_EXCLUDE_APPLE_ARTWORK = new BooleanSetting(
             "morphe_music_fullscreen_exclude_apple_artwork", FALSE, true,
             parentsAll(parent(FULLSCREEN_ANIMATED_PLAYER), parent(APPLE_MUSIC_ARTWORK)));
@@ -390,11 +392,11 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SHARP_ALBUM_ART_CORNERS = new BooleanSetting(
             "morphe_music_sharp_album_art_corners", FALSE, true);
     public static final EnumSetting<ArtworkSource> ANIMATED_ARTWORK_PRIORITY = new EnumSetting<>(
-            "morphe_music_animated_artwork_priority", ArtworkSource.APPLE_MUSIC, true,
-            parentsAny(APPLE_MUSIC_ARTWORK, YANDEX_MUSIC_VIDEO_SHOT));
+            "morphe_music_animated_artwork_priority", ArtworkSource.SPOTIFY_CANVAS, true,
+            parentsAny(SPOTIFY_CANVAS, APPLE_MUSIC_ARTWORK, YANDEX_MUSIC_VIDEO_SHOT));
     public static final IntegerSetting ARTWORK_BACKGROUND_BRIGHTNESS = new IntegerSetting(
             "morphe_music_artwork_background_brightness", 65, false, new Setting.SliderConfig(5, 100, 5, "%"),
-            parentsAny(YANDEX_MUSIC_VIDEO_SHOT, FULLSCREEN_ANIMATED_PLAYER));
+            parentsAny(SPOTIFY_CANVAS, YANDEX_MUSIC_VIDEO_SHOT, FULLSCREEN_ANIMATED_PLAYER));
 
     static {
         app.morphe.extension.shared.settings.preference.SeekBarPreference.register(

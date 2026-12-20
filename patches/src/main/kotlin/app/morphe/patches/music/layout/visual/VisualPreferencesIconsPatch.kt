@@ -470,6 +470,8 @@ private val rvxPreferenceKey = mapOf(
     "morphe_music_miniplayer_glass_hide_progress_bar" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_screen" to "revanced_preference_screen_player",
     "morphe_music_animated_artwork_screen" to "revanced_preference_screen_player",
+    "morphe_music_spotify_canvas" to "revanced_change_player_background_color",
+    "morphe_music_animated_artwork_spotify_token" to "morphe_potoken_provider",
     "morphe_music_apple_music_artwork" to "revanced_change_player_background_color",
     "morphe_music_yandex_music_video_shot" to "revanced_change_player_background_color",
     "morphe_music_animated_artwork_priority" to "revanced_change_player_background_color",

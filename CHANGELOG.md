@@ -25,6 +25,10 @@
 
 * **YouTube – Show view count:** The play icon above the Like button of Shorts is as large as the Like and Comment
   icons, with the same line weight, instead of about two thirds of their size (#201).
+* **YouTube – Thumbnail buttons:** With **Show Watch later button on thumbnails** and **Show Add to queue on
+  thumbnails** both on, the two buttons no longer sit on top of each other in right-to-left languages such as
+  Arabic. Add to queue takes the opposite corner from Watch later, as it does in left-to-right languages, on every
+  feed layout, including while a video plays inline in the feed (#213).
 * **YouTube – Built-in downloader:** The check boxes and radio buttons of the **SponsorBlock**, **Audio language**,
   **Auto-translated**, **Subtitle languages** and **Subtitle format** panels start where the panel title starts,
   instead of touching the left edge of the panel (#209).

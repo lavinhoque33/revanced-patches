@@ -1718,6 +1718,8 @@
       "description": "Adds an option for debugging.",
       "use": true,
       "dependencies": [
+        "ResourcePatch",
+        "BytecodePatch",
         "ResourcePatch"
       ],
       "compatiblePackages": {

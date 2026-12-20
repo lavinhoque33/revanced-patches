@@ -142,49 +142,35 @@ final class AppleMusicCatalog {
      * @return The HLS playlist url of the motion artwork of the album of a song, or null if there is none.
      */
     @Nullable
-    static String findMotionArtwork(String title, String artist, @Nullable String album,
-                                    long expectedDurationMs)
+    static String findMotionArtwork(String title, String artist, long expectedDurationMs)
             throws IOException, JSONException {
         Set<String> storefronts = new LinkedHashSet<>(Arrays.asList(getStorefront(), DEFAULT_STOREFRONT));
-        List<String> albums = album == null
-                ? Arrays.asList((String) null)
-                : Arrays.asList(album, null);
-        Set<String> checkedAlbums = new HashSet<>();
-
         for (String storefront : storefronts) {
-            for (String searchAlbum : albums) {
-                String url = findMotionArtwork(
-                        storefront, title, artist, searchAlbum, expectedDurationMs, checkedAlbums);
-                if (url != null) return url;
-            }
+            String url = findMotionArtwork(storefront, title, artist, expectedDurationMs);
+            if (url != null) return url;
         }
         return null;
     }
 
     @Nullable
-    private static String findMotionArtwork(String storefront, String title, String artist,
-                                            @Nullable String album, long expectedDurationMs,
-                                            Set<String> checkedAlbums)
+    private static String findMotionArtwork(String storefront, String title, String artist, long expectedDurationMs)
             throws IOException, JSONException {
-        String titleQuery = toLowerCase(title).contains(toLowerCase(artist)) ? title : artist + " " + title;
-        String query = album != null && !toLowerCase(titleQuery).contains(toLowerCase(album))
-                ? titleQuery + " " + album
-                : titleQuery;
-
+        String query = toLowerCase(title).contains(toLowerCase(artist)) ? title : artist + " " + title;
         JSONObject root = requestCatalog(storefront + "/search",
                 "term", query,
                 "types", "songs",
                 "limit", SEARCH_RESULT_LIMIT,
                 "extend", "editorialVideo",
                 "include", "albums");
-        List<Candidate> candidates = parseCandidates(root, title, artist, album, expectedDurationMs);
+        List<Candidate> candidates = parseCandidates(root, title, artist, expectedDurationMs);
+        Set<String> checkedAlbums = new HashSet<>();
         for (Candidate candidate : candidates) {
             JSONObject attributes = candidate.song.getJSONObject("attributes");
             String url = getMotionArtworkUrl(attributes.optJSONObject("editorialVideo"));
             if (url != null) return url;
 
             String albumId = getAlbumId(candidate.song);
-            if (albumId != null && checkedAlbums.add(storefront + "/" + albumId)) {
+            if (albumId != null && checkedAlbums.add(albumId)) {
                 url = getAlbumMotionArtwork(storefront, albumId);
                 if (url != null) return url;
             }
@@ -192,8 +178,7 @@ final class AppleMusicCatalog {
         return null;
     }
 
-    static List<Candidate> parseCandidates(JSONObject root, String title, String artist,
-                                           @Nullable String album, long expectedDurationMs) {
+    static List<Candidate> parseCandidates(JSONObject root, String title, String artist, long expectedDurationMs) {
         JSONObject results = root.optJSONObject("results");
         JSONObject songs = results == null ? null : results.optJSONObject("songs");
         JSONArray data = songs == null ? null : songs.optJSONArray("data");
@@ -205,7 +190,7 @@ final class AppleMusicCatalog {
             JSONObject attributes = song == null ? null : song.optJSONObject("attributes");
             if (attributes == null) continue;
 
-            final int score = getScore(attributes, title, artist, album);
+            final int score = getScore(attributes, title, artist);
             if (score >= MINIMUM_SCORE
                     && ArtworkDuration.matches(expectedDurationMs, attributes.optLong("durationInMillis"))) {
                 candidates.add(new Candidate(song, score));
@@ -218,7 +203,7 @@ final class AppleMusicCatalog {
     /**
      * @return How well a search result matches the played song, or 0 if it is another artist or a compilation.
      */
-    static int getScore(JSONObject attributes, String title, String artist, @Nullable String album) {
+    private static int getScore(JSONObject attributes, String title, String artist) {
         String name = attributes.optString("name");
         String albumName = attributes.optString("albumName", attributes.optString("collectionName"));
         if (isCompilation(name) || isCompilation(albumName)
@@ -248,16 +233,6 @@ final class AppleMusicCatalog {
                 score += 5;
             } else if (inName) {
                 score -= 3;
-            }
-        }
-
-        if (album != null && !albumName.isEmpty()) {
-            String normalizedAlbum = normalize(album);
-            String normalizedAlbumName = normalize(albumName);
-            if (normalizedAlbumName.equals(normalizedAlbum)) {
-                score += 20;
-            } else if (normalizedAlbumName.contains(normalizedAlbum) || normalizedAlbum.contains(normalizedAlbumName)) {
-                score += 10;
             }
         }
 

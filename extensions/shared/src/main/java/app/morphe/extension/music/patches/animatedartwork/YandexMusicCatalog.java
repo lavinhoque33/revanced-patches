@@ -53,7 +53,6 @@ final class YandexMusicCatalog {
 
     private static final int SCORE_EXACT_TITLE = 20;
     private static final int SCORE_PARTIAL_TITLE = 8;
-    private static final int SCORE_ALBUM = 10;
 
     private static final Pattern ARTIST_SEPARATOR_PATTERN = Pattern.compile(
             "(?i)\\s*,\\s*|\\s*&\\s*|\\s+×\\s+|\\s+x\\s+|\\bfeat\\.?\\b|\\bft\\.?\\b|\\bfeaturing\\b|\\bwith\\b");
@@ -75,8 +74,7 @@ final class YandexMusicCatalog {
      * @return The MP4 url of the video shot of a song, or null if it has none.
      */
     @Nullable
-    static String findVideoShot(String title, String artist, @Nullable String album,
-                                long expectedDurationMs)
+    static String findVideoShot(String title, String artist, long expectedDurationMs)
             throws IOException, JSONException {
         if (searchBlocked) return null;
 
@@ -99,12 +97,11 @@ final class YandexMusicCatalog {
         }
 
         return parseVideoShot(new JSONObject(Requester.parseStringAndDisconnect(connection)),
-                title, artist, album, expectedDurationMs);
+                title, artist, expectedDurationMs);
     }
 
     @Nullable
-    static String parseVideoShot(JSONObject response, String title, String artist, @Nullable String album,
-                                 long expectedDurationMs) throws JSONException {
+    static String parseVideoShot(JSONObject response, String title, String artist, long expectedDurationMs) {
         JSONObject result = response.optJSONObject("result");
         JSONObject tracks = result == null ? null : result.optJSONObject("tracks");
         JSONArray results = tracks == null ? null : tracks.optJSONArray("results");
@@ -119,7 +116,7 @@ final class YandexMusicCatalog {
             JSONObject track = results.optJSONObject(i);
             if (track == null || !ArtworkDuration.matches(expectedDurationMs, track.optLong("durationMs"))) continue;
 
-            final int score = getScore(track, title, artist, album);
+            final int score = getScore(track, title, artist);
             if (score <= bestScore) continue;
 
             // The best match decides, even if it has no video shot. Another version
@@ -135,7 +132,7 @@ final class YandexMusicCatalog {
     /**
      * @return How well a search result matches the played song, or 0 if it is another song or artist.
      */
-    private static int getScore(JSONObject track, String title, String artist, @Nullable String album) {
+    private static int getScore(JSONObject track, String title, String artist) {
         if (!track.optBoolean("available", true) || !artistMatches(artist, track.optJSONArray("artists"))) {
             return 0;
         }
@@ -146,24 +143,10 @@ final class YandexMusicCatalog {
         String normalizedName = normalize(name);
         String normalizedFullName = version.isEmpty() ? normalizedName : normalize(name + " " + version);
 
-        int score;
-        if (normalizedFullName.equals(normalizedTitle)) {
-            score = SCORE_EXACT_TITLE;
-        } else if (!normalizedName.isEmpty() && (normalizedTitle.contains(normalizedName)
-                || normalizedName.contains(normalizedTitle))) {
-            score = SCORE_PARTIAL_TITLE;
-        } else {
-            return 0;
-        }
-
-        if (album != null) {
-            JSONArray albums = track.optJSONArray("albums");
-            JSONObject firstAlbum = albums == null ? null : albums.optJSONObject(0);
-            if (firstAlbum != null && normalize(firstAlbum.optString("title")).equals(normalize(album))) {
-                score += SCORE_ALBUM;
-            }
-        }
-        return score;
+        if (normalizedFullName.equals(normalizedTitle)) return SCORE_EXACT_TITLE;
+        if (!normalizedName.isEmpty() && (normalizedTitle.contains(normalizedName)
+                || normalizedName.contains(normalizedTitle))) return SCORE_PARTIAL_TITLE;
+        return 0;
     }
 
     private static boolean artistMatches(String requested, @Nullable JSONArray artists) {

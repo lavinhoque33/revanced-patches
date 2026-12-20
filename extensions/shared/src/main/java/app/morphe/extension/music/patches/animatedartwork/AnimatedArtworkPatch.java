@@ -45,6 +45,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import app.morphe.extension.music.settings.Settings;
+import app.morphe.extension.music.shared.VideoInformation;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
@@ -126,44 +127,18 @@ public final class AnimatedArtworkPatch {
      */
     private static final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    private static final class Song {
-        final String title;
-        final String artist;
-        /**
-         * The app first sets the metadata of a song without the album, or with the album of the
-         * previous song, and sets the album shortly after. A change of only the album updates this
-         * field and does not start another search.
-         */
-        @Nullable
-        volatile String album;
-        /**
-         * Identifies the song, without the album.
-         */
-        final String key;
-        /**
-         * Duration of the played song in milliseconds, or 0 if the metadata has none.
-         * A podcast episode and a song can share title and artist, but not duration.
-         */
-        final long durationMs;
-        /**
-         * If Apple Music was searched before the album was set and had no artwork.
-         * The album makes the search more exact, so it is searched again once the album is set.
-         */
-        volatile boolean appleSearchedWithoutAlbum;
-
-        Song(String title, String artist, @Nullable String album, long durationMs) {
-            this.title = title;
-            this.artist = artist;
-            this.album = album;
-            this.key = title + '|' + artist;
-            this.durationMs = durationMs;
-        }
-
+    private record Song(ArtworkTrackIdentity identity, long durationMs) {
         @NonNull
         @Override
         public String toString() {
-            return key + '|' + album;
+            return identity.title() + " | " + identity.artist();
         }
+    }
+
+    private record PendingMetadata(String videoId, MediaMetadata metadata) {}
+
+    static {
+        if (ENABLED) VideoInformation.addVideoIdListener(AnimatedArtworkPatch::onVideoIdChanged);
     }
 
     /**
@@ -190,6 +165,11 @@ public final class AnimatedArtworkPatch {
     private static volatile PlaybackState currentPlaybackState;
 
     // Main thread only.
+
+    @Nullable
+    private static ArtworkTrackIdentity lastTrack;
+    @Nullable
+    private static PendingMetadata pendingMetadata;
 
     /**
      * Downloaded artwork of the current song, or null if it has none or it is still searched.
@@ -234,31 +214,60 @@ public final class AnimatedArtworkPatch {
     public static void onSetMetadata(@Nullable MediaMetadata metadata) {
         if (!ENABLED || metadata == null) return;
 
-        try {
-            String title = getMetadataString(metadata, MediaMetadata.METADATA_KEY_TITLE);
-            String artist = getMetadataString(metadata, MediaMetadata.METADATA_KEY_ARTIST);
-            // The app also sets the metadata without the artist while a song plays.
-            if (title == null || artist == null) return;
-
-            final long durationMs = Math.max(0, metadata.getLong(MediaMetadata.METADATA_KEY_DURATION));
-            Song song = new Song(title, artist,
-                    getMetadataString(metadata, MediaMetadata.METADATA_KEY_ALBUM), durationMs);
-            if (FULLSCREEN_PLAYER) {
-                Song previous = currentSong;
-                if (durationMs > 0 || previous == null || !previous.key.equals(song.key)) {
-                    currentDurationMs = durationMs;
-                }
-                Bitmap cover = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
-                if (cover == null) cover = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART);
-                // Keep the cover of the song if the app sets its metadata again without it.
-                if (cover != null || previous == null || !previous.key.equals(song.key)) {
-                    currentCover = cover;
-                }
+        String observedVideoId = VideoInformation.getVideoId();
+        Utils.runOnMainThreadNowOrLater(() -> {
+            try {
+                acceptMetadata(metadata, observedVideoId);
+            } catch (Exception ex) {
+                Logger.printException(() -> "onSetMetadata failure", ex);
             }
-            Utils.runOnMainThreadNowOrLater(() -> setCurrentSong(song));
-        } catch (Exception ex) {
-            Logger.printException(() -> "onSetMetadata failure", ex);
+        });
+    }
+
+    private static void onVideoIdChanged(String videoId) {
+        Utils.runOnMainThreadNowOrLater(() -> {
+            if (!videoId.equals(VideoInformation.getVideoId())) return;
+            Song song = currentSong;
+            if (song != null && !song.identity.videoId().equals(videoId)) {
+                currentCover = null;
+                currentDurationMs = 0;
+                setCurrentSong(null);
+            }
+
+            PendingMetadata pending = pendingMetadata;
+            pendingMetadata = null;
+            if (pending != null && pending.videoId.equals(videoId)) acceptMetadata(pending.metadata, videoId);
+        });
+    }
+
+    private static void acceptMetadata(MediaMetadata metadata, String observedVideoId) {
+        String title = getMetadataString(metadata, MediaMetadata.METADATA_KEY_TITLE);
+        String artist = getMetadataString(metadata, MediaMetadata.METADATA_KEY_ARTIST);
+        if (title == null || artist == null) return;
+
+        String videoId = VideoInformation.getVideoId();
+        String mediaId = getMetadataString(metadata, MediaMetadata.METADATA_KEY_MEDIA_ID);
+        String metadataVideoId = ArtworkTrackIdentity.videoIdFromMediaId(mediaId);
+        ArtworkTrackIdentity identity = new ArtworkTrackIdentity(videoId, title, artist);
+        if (!identity.matchesMetadata(metadataVideoId, observedVideoId, lastTrack)) {
+            if (metadataVideoId != null) pendingMetadata = new PendingMetadata(metadataVideoId, metadata);
+            return;
         }
+
+        long durationMs = Math.max(0, metadata.getLong(MediaMetadata.METADATA_KEY_DURATION));
+        Song previous = currentSong;
+        boolean sameTrack = previous != null && identity.equals(previous.identity);
+        if (FULLSCREEN_PLAYER) {
+            if (durationMs > 0 || !sameTrack) currentDurationMs = durationMs;
+            Bitmap cover = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+            if (cover == null) cover = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART);
+            if (cover != null || !sameTrack) currentCover = cover;
+        }
+
+        if (sameTrack && (durationMs == 0 || previous.durationMs > 0
+                && ArtworkDuration.matches(previous.durationMs, durationMs))) return;
+        lastTrack = identity;
+        setCurrentSong(new Song(identity, durationMs));
     }
 
     /**
@@ -296,13 +305,13 @@ public final class AnimatedArtworkPatch {
     @Nullable
     static String getCurrentTitle() {
         Song song = currentSong;
-        return song != null ? song.title : null;
+        return song != null ? song.identity.title() : null;
     }
 
     @Nullable
     static String getCurrentArtist() {
         Song song = currentSong;
-        return song != null ? song.artist : null;
+        return song != null ? song.identity.artist() : null;
     }
 
     @Nullable
@@ -336,29 +345,19 @@ public final class AnimatedArtworkPatch {
         return value.isEmpty() ? null : value;
     }
 
-    private static void setCurrentSong(Song song) {
-        Song previousSong = currentSong;
-        if (previousSong != null && previousSong.key.equals(song.key)
-                && (song.durationMs == 0 || previousSong.durationMs > 0
-                    && ArtworkDuration.matches(previousSong.durationMs, song.durationMs))) {
-            String album = song.album;
-            if (album != null && !album.equals(previousSong.album)) {
-                Logger.printDebug(() -> "Album changed: " + album + " for: " + previousSong.key);
-                previousSong.album = album;
-                if (previousSong.appleSearchedWithoutAlbum && artworkFile == null) {
-                    previousSong.appleSearchedWithoutAlbum = false;
-                    executor.execute(() -> findArtwork(previousSong, List.of(ArtworkSource.APPLE_MUSIC)));
-                }
-            }
-            return;
-        }
-
-        Logger.printDebug(() -> "Song changed: " + song);
+    private static void setCurrentSong(@Nullable Song song) {
         currentSong = song;
         artworkFile = null;
         artworkRetried = false;
         updateArtworkView();
-        executor.execute(() -> findArtwork(song));
+        if (song != null) {
+            Logger.printDebug(() -> "Song changed: " + song);
+            executor.execute(() -> findArtwork(song));
+        }
+    }
+
+    private static boolean isCurrentSong(Song song) {
+        return song == currentSong && song.identity.videoId().equals(VideoInformation.getVideoId());
     }
 
     /**
@@ -439,16 +438,13 @@ public final class AnimatedArtworkPatch {
     }
 
     private static void findArtwork(Song song) {
-        findArtwork(song, getEnabledSources());
-    }
-
-    private static void findArtwork(Song song, List<ArtworkSource> sources) {
+        if (!isCurrentSong(song)) return;
         try {
             String songId = getSongId(song);
             File folder = new File(Utils.getContext().getCacheDir(), CACHE_FOLDER_NAME);
 
-            for (ArtworkSource source : sources) {
-                if (song != currentSong) return;
+            for (ArtworkSource source : getEnabledSources()) {
+                if (!isCurrentSong(song)) return;
 
                 File file;
                 try {
@@ -461,7 +457,7 @@ public final class AnimatedArtworkPatch {
                 if (file == null) continue;
 
                 Utils.runOnMainThreadNowOrLater(() -> {
-                    if (song != currentSong) return;
+                    if (!isCurrentSong(song)) return;
                     artworkFile = file;
                     artworkSource = source;
                     updateArtworkView();
@@ -469,7 +465,7 @@ public final class AnimatedArtworkPatch {
                 return;
             }
 
-            Logger.printDebug(() -> "No animated artwork for: " + song);
+            if (isCurrentSong(song)) Logger.printDebug(() -> "No animated artwork for: " + song);
         } catch (Exception ex) {
             Logger.printException(() -> "findArtwork failure", ex);
         }
@@ -505,34 +501,36 @@ public final class AnimatedArtworkPatch {
             return file;
         }
 
+        // MediaSession can combine the new title with the previous album. Use the album of the
+        // catalog's matched track instead of a field that has no independent playback identity.
+        String title = song.identity.title();
+        String artist = song.identity.artist();
         List<String> variantUrls;
         if (source == ArtworkSource.YANDEX_MUSIC) {
-            String url = YandexMusicCatalog.findVideoShot(song.title, song.artist, song.album, song.durationMs);
+            String url = YandexMusicCatalog.findVideoShot(title, artist, song.durationMs);
             variantUrls = url == null ? List.of() : List.of(url);
         } else {
-            String album = song.album;
-            String playlistUrl = AppleMusicCatalog.findMotionArtwork(song.title, song.artist, album, song.durationMs);
-            if (playlistUrl == null && album == null) {
-                album = song.album;
-                if (album == null) {
-                    song.appleSearchedWithoutAlbum = true;
-                } else if (song == currentSong) {
-                    // The album was set during the search.
-                    playlistUrl = AppleMusicCatalog.findMotionArtwork(song.title, song.artist, album, song.durationMs);
-                }
-            }
-            variantUrls = playlistUrl == null ? List.of() : HlsDownloader.getVariantUrls(playlistUrl);
+            String playlist = AppleMusicCatalog.findMotionArtwork(title, artist, song.durationMs);
+            if (playlist == null || !isCurrentSong(song)) return null;
+            variantUrls = HlsDownloader.getVariantUrls(playlist);
         }
-        if (variant >= variantUrls.size() || song != currentSong) return null;
+        if (variant >= variantUrls.size() || !isCurrentSong(song)) return null;
 
         if (!folder.isDirectory() && !folder.mkdirs()) {
             throw new IOException("Could not create folder: " + folder);
         }
         String url = variantUrls.get(variant);
-        if (source.isPlayerBackground()) {
-            HlsDownloader.downloadVideo(url, file);
-        } else {
-            HlsDownloader.download(url, file);
+        File incoming = new File(folder, file.getName() + ".incoming");
+        try {
+            if (source.isPlayerBackground()) {
+                HlsDownloader.downloadVideo(url, incoming);
+            } else {
+                HlsDownloader.download(url, incoming);
+            }
+            if (!isCurrentSong(song)) return null;
+            if (!incoming.renameTo(file)) throw new IOException("Could not publish cached artwork");
+        } finally {
+            deleteCachedFile(incoming);
         }
         Logger.printDebug(() -> "Downloaded " + source + " artwork variant " + variant + " of "
                 + variantUrls.size() + " (" + file.length() + " bytes) for: " + song);
@@ -561,7 +559,9 @@ public final class AnimatedArtworkPatch {
     private static String getSongId(Song song) throws NoSuchAlgorithmException {
         // The duration is part of the id, so the artwork cached for a song is never
         // served for a podcast episode with the same title and artist.
-        String idInput = song.key + '|' + song.durationMs / 1000;
+        ArtworkTrackIdentity identity = song.identity;
+        String idInput = identity.videoId() + '\0' + identity.title() + '\0' + identity.artist()
+                + '\0' + song.durationMs / 1000;
         byte[] digest = MessageDigest.getInstance("MD5").digest(idInput.getBytes(StandardCharsets.UTF_8));
         StringBuilder builder = new StringBuilder(digest.length * 2);
         for (byte b : digest) {

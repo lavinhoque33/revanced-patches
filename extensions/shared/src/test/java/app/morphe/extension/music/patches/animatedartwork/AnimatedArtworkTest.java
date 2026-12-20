@@ -23,10 +23,33 @@ public class AnimatedArtworkTest {
     private static final String PLAYLIST = "https://example.test/art/list.m3u8";
 
     @Test
-    public void appleCatalogRanksAlbumAndRejectsPodcastLengthAndWrongArtist() throws Exception {
+    public void sessionVideoIdMustMatchLoadedVideoEvenWithIdenticalTitles() {
+        ArtworkTrackIdentity previous = new ArtworkTrackIdentity("aaaaaaaaaaa", "Same title", "Luna");
+        ArtworkTrackIdentity next = new ArtworkTrackIdentity("bbbbbbbbbbb", "Same title", "Luna");
+
+        assertFalse(next.matchesMetadata("aaaaaaaaaaa", "bbbbbbbbbbb", previous));
+        assertTrue(next.matchesMetadata("bbbbbbbbbbb", "aaaaaaaaaaa", previous));
+        assertFalse(next.matchesMetadata(null, "bbbbbbbbbbb", previous));
+    }
+
+    @Test
+    public void sessionWithoutVideoIdWaitsForTheNewVideoAndTitle() {
+        ArtworkTrackIdentity previous = new ArtworkTrackIdentity("aaaaaaaaaaa", "First", "Luna");
+        ArtworkTrackIdentity oldVideoNewTitle = new ArtworkTrackIdentity("aaaaaaaaaaa", "Second", "Luna");
+        ArtworkTrackIdentity newVideoOldTitle = new ArtworkTrackIdentity("bbbbbbbbbbb", "First", "Luna");
+        ArtworkTrackIdentity next = new ArtworkTrackIdentity("bbbbbbbbbbb", "Second", "Luna");
+
+        assertFalse(oldVideoNewTitle.matchesMetadata(null, "aaaaaaaaaaa", previous));
+        assertFalse(newVideoOldTitle.matchesMetadata(null, "bbbbbbbbbbb", previous));
+        assertFalse(next.matchesMetadata(null, "aaaaaaaaaaa", previous));
+        assertTrue(next.matchesMetadata(null, "bbbbbbbbbbb", previous));
+    }
+
+    @Test
+    public void appleCatalogRanksExactTitleAndRejectsPodcastLengthAndWrongArtist() throws Exception {
         JSONObject response = new JSONObject("""
                 {"results":{"songs":{"data":[
-                  {"id":"single", "attributes":{"name":"Étoile", "artistName":"Luna",
+                  {"id":"single", "attributes":{"name":"Étoile (Live)", "artistName":"Luna",
                     "albumName":"Étoile - Single", "durationInMillis":184000}},
                   {"id":"wrong-artist", "attributes":{"name":"Étoile", "artistName":"Mira",
                     "albumName":"Minuit", "durationInMillis":184000}},
@@ -38,7 +61,7 @@ public class AnimatedArtworkTest {
                 ]}}}
                 """);
         assertEquals(List.of("album", "single"),
-                AppleMusicCatalog.parseCandidates(response, "Etoile", "Luna", "Minuit", 180000).stream()
+                AppleMusicCatalog.parseCandidates(response, "Etoile", "Luna", 180000).stream()
                         .map(candidate -> candidate.song().optString("id"))
                         .toList());
     }
@@ -71,11 +94,11 @@ public class AnimatedArtworkTest {
                   "artists":[{"name":"Луна"}], "albums":[{"title":"Ночь"}]}
                 ]}}}
                 """);
-        assertNull(YandexMusicCatalog.parseVideoShot(response, "Звезда", "Луна", "Ночь", 182000));
+        assertNull(YandexMusicCatalog.parseVideoShot(response, "Звезда", "Луна", 182000));
         response.getJSONObject("result").getJSONObject("tracks").getJSONArray("results").getJSONObject(2)
                 .put("backgroundVideoUri", "https://example.test/album.mp4");
         assertEquals("https://example.test/album.mp4",
-                YandexMusicCatalog.parseVideoShot(response, "Звезда", "Луна", "Ночь", 182000));
+                YandexMusicCatalog.parseVideoShot(response, "Звезда", "Луна", 182000));
     }
 
     @Test

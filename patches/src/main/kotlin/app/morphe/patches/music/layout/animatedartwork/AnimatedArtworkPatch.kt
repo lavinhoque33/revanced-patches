@@ -33,6 +33,7 @@ import app.morphe.patches.music.utils.settings.addCustomPreference
 import app.morphe.patches.music.utils.settings.addListPreference
 import app.morphe.patches.music.utils.settings.addSwitchPreference
 import app.morphe.patches.music.utils.settings.settingsPatch
+import app.morphe.patches.music.video.information.videoInformationPatch
 import app.morphe.patches.shared.misc.media.MediaSessionSetMetadataFingerprint
 import app.morphe.patches.shared.misc.media.MediaSessionSetPlaybackStateFingerprint
 import app.morphe.patches.shared.misc.media.hookMediaSessionArgument
@@ -68,7 +69,7 @@ val animatedArtworkPatch = bytecodePatch(
         "Supports YouTube Music 6.20.51 through 9.50.51 where the player hooks are available.",
 ) {
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
-    dependsOn(sharedExtensionPatch, settingsPatch)
+    dependsOn(sharedExtensionPatch, settingsPatch, videoInformationPatch)
 
     var playerCorners: MutableMethod? = null
     var swipeCorners: MutableMethod? = null

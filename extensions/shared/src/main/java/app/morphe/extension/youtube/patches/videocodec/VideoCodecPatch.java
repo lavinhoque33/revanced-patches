@@ -73,7 +73,7 @@ public final class VideoCodecPatch {
     @Nullable
     private static volatile VideoCodec overrideCodec;
     private static volatile long overridePositionSeconds;
-    private static volatile int playingItag;
+    private static final PlayingItag playingItag = new PlayingItag();
 
     static {
         VideoInformation.addOnVideoChangeListener(VideoCodecPatch::onVideoChanged);
@@ -115,10 +115,13 @@ public final class VideoCodecPatch {
      * Injection point. Called with the video stream the player uses, which is null when there is only audio.
      */
     public static void onPlayingVideoFormat(@Nullable Object format) {
-        playingItag = format instanceof PlayingFormat playing ? playing.patch_getPlayingItag() : 0;
-        Logger.printDebug(() -> "Playing video itag: " + playingItag);
+        int reported = format instanceof PlayingFormat playing ? playing.patch_getPlayingItag() : 0;
+        Logger.printDebug(() -> "Playing video itag: " + reported);
 
-        watchdog.onPlayingCodec(getPlayingCodec(VideoInformation.getVideoId()));
+        // A report without a video format is not a codec, it does not change what plays.
+        if (playingItag.onReported(reported)) {
+            watchdog.onPlayingCodec(getPlayingCodec(VideoInformation.getVideoId()));
+        }
     }
 
     private static void startWatchdog(String videoId) {
@@ -169,6 +172,8 @@ public final class VideoCodecPatch {
     }
 
     private static void onVideoChanged() {
+        playingItag.reset();
+
         String id = overrideVideoId;
         if (id != null && !id.equals(VideoInformation.getVideoId())) {
             clearOverride();
@@ -188,7 +193,7 @@ public final class VideoCodecPatch {
     @Nullable
     public static VideoCodec getPlayingCodec(String videoId) {
         OfferedCodecs offered = getOffered(videoId);
-        return offered == null ? null : offered.itagCodecs().get(playingItag);
+        return offered == null ? null : offered.itagCodecs().get(playingItag.get());
     }
 
     @Nullable
@@ -200,6 +205,8 @@ public final class VideoCodecPatch {
      * @param positionSeconds Position the video is at, which it is loaded from again if the codec does not play.
      */
     public static void setOverride(String videoId, VideoCodec codec, long positionSeconds) {
+        // The video loads again, so what plays now is not what will play.
+        playingItag.reset();
         overridePositionSeconds = positionSeconds;
         overrideCodec = codec;
         overrideVideoId = videoId;
@@ -208,6 +215,7 @@ public final class VideoCodecPatch {
 
     public static void clearOverride() {
         watchdog.cancel();
+        playingItag.reset();
         overrideVideoId = null;
         overrideCodec = null;
     }

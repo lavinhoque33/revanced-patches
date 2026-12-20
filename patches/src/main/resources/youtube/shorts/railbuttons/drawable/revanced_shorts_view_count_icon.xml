@@ -4,6 +4,7 @@
     Licensed under the GNU General Public License v3.0.
     Written by lavinhoque33, 2026-12-20.
 
+    Fallback of the view count icon for YouTube versions before 21.13, which lack the play icon of the app.
     A play outline that fills the 24dp icon like the heart and comment icons of the Shorts buttons: the triangle
     is 17dp wide and tall with a 2dp rounded stroke, the same extent and weight as the outline icons of the app.
     It has a soft shadow like the shadow of the other Shorts buttons.

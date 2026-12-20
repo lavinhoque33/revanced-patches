@@ -2,6 +2,11 @@
 
 ### Features
 
+* **YouTube Music – Animated artwork:** In **RVX → Player → Animated artwork**, show motion artwork from Apple Music
+  or Yandex Music. Full-screen mode hides the player controls after five seconds and shows a compact track, progress
+  and live lyrics preview when available. Tap anywhere to bring the controls back. You can also hide the status bar
+  while the controls are hidden. Spotify Canvas is not included (#177).
+
 * **YouTube – Video codec menu:** The player menu has a **Video codec** entry that lists the codecs of the video
   (AV1, VP9, AVC and the HDR variants) with the highest resolution of each, and marks the one that plays. Choosing
   another codec reloads the video at the same position and plays it only with that codec until the next video, so

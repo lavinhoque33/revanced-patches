@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified by lavin33, 2026-12-04 -->
 <resources>
+    <string name="morphe_music_animated_artwork_screen_title">Animated artwork</string>
+    <string name="morphe_music_animated_artwork_screen_summary">Show motion artwork in Now Playing</string>
+    <string name="morphe_music_animated_artwork_sources_category_title">Sources</string>
+    <string name="morphe_music_animated_artwork_fullscreen_category_title">Full screen</string>
+    <string name="morphe_music_apple_music_artwork_title">Apple Music animated artwork</string>
+    <string name="morphe_music_apple_music_artwork_summary">Show animated album art when the album has it.</string>
+    <string name="morphe_music_yandex_music_video_shot_title">Yandex Music video shots</string>
+    <string name="morphe_music_yandex_music_video_shot_summary">Show looping track videos where available.</string>
+    <string name="morphe_music_animated_artwork_priority_title">Preferred artwork</string>
+    <string name="morphe_music_animated_artwork_priority_entry_apple_music">Apple Music</string>
+    <string name="morphe_music_animated_artwork_priority_entry_yandex_music">Yandex Music</string>
+    <string name="morphe_music_artwork_background_brightness_title">Background video brightness</string>
+    <string name="morphe_music_glass_action_buttons_title">Glass action buttons</string>
+    <string name="morphe_music_glass_action_buttons_summary">Give the Now Playing action buttons a glass style.</string>
+    <string name="morphe_music_sharp_album_art_corners_title">Sharp album art corners</string>
+    <string name="morphe_music_sharp_album_art_corners_summary">Show square corners instead of rounded corners.</string>
+    <string name="morphe_music_fullscreen_animated_player_title">Full-screen player</string>
+    <string name="morphe_music_fullscreen_animated_player_summary">
+        Fill Now Playing with motion artwork. Controls hide after 5 seconds; tap anywhere to show them again.
+    </string>
+    <string name="morphe_music_fullscreen_exclude_apple_artwork_title">Keep Apple Music artwork square</string>
+    <string name="morphe_music_fullscreen_exclude_apple_artwork_summary">
+        Keep Apple Music artwork in the album art frame instead of cropping it to fill the screen.
+    </string>
+    <string name="morphe_music_fullscreen_hide_status_bar_title">Hide status bar in full-screen player</string>
+    <string name="morphe_music_fullscreen_hide_status_bar_summary">Hide the status bar with the player controls.</string>
+    <string name="morphe_music_animated_artwork_about_summary">
+        Animated artwork shares the song title, artist and, for Apple Music, album name with enabled sources.
+        No sign-in is needed. Yandex Music is not available in every country. For a live lyrics preview, enable
+        third-party lyrics and select a source with synced lyrics.
+    </string>
     <string name="morphe_glass_menus_screen_title">Glass menus</string>
     <string name="morphe_glass_menus_title">Enable glass menus</string>
     <string name="morphe_glass_menus_summary">Show frosted menus on Android 12+ devices. The system blurs the picture behind a menu in real time when window blur is on, and the app blurs a copy of it when window blur is off. With Battery saver on, menus keep a plain, readable tint without blur.</string>

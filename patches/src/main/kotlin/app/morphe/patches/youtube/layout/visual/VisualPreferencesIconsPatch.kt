@@ -14,6 +14,7 @@
  * Modified by lavinhoque33, 2026-12-08.
  * Modified by lavinhoque33, 2026-12-10.
  * Modified by lavinhoque33, 2026-12-11.
+ * Modified by lavinhoque33, 2026-12-20.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -1301,6 +1302,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_stable_caption_blocks" to "captions_key",
     "morphe_swap_save_and_queue_actions" to "revanced_override_play_next_in_queue",
     "morphe_theme_color_change_foreground" to "revanced_enable_custom_seekbar_color",
+    "morphe_local_queue_autoplay" to "revanced_overlay_button_play_all",
     "morphe_unlock_queue" to "morphe_local_queue",
     "morphe_video_quality_prioritize" to "video_quality_settings_key",
     "morphe_volume_boost" to "vot_translation_volume",

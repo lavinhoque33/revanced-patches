@@ -2,6 +2,13 @@
 
 ### Features
 
+* **YouTube – Add to queue:** With **Premium-style queue** on, the new **Automatically play the next queued video**
+  setting (on by default, same as before) decides whether the queue starts its next video when a video ends. Turn it
+  off to stop at the end of a video the queue started: the rest of the queue is kept, and YouTube's own autoplay does
+  not replace it with a recommendation while videos are left in it. **Next**, **Play next in queue**, reordering and
+  picking a queued video keep working. YouTube's autoplay of recommendations and playlists is unchanged after videos
+  the queue did not start and once the queue is empty (#212).
+
 * **YouTube Music – Animated artwork:** In **RVX → Player → Animated artwork**, choose Spotify Canvas, Apple Music
   or Yandex Music and set your preferred source. Canvas requires the same Spotify token as Spotify lyrics.
   Tap **Spotify token → Log in** to sign in to Spotify inside the app and save the `sp_dc` cookie automatically,

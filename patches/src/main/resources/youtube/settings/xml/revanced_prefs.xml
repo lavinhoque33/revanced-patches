@@ -618,6 +618,7 @@
     <PreferenceScreen android:title="@string/revanced_preference_screen_feed_title" android:key="revanced_preference_screen_feed">PREFERENCE_SCREEN: FEED -->
         <!-- SETTINGS: ADD_TO_QUEUE
         <SwitchPreference android:title="@string/morphe_local_queue_title" android:key="morphe_local_queue" android:summary="@string/morphe_local_queue_summary" />
+        <SwitchPreference android:title="@string/morphe_local_queue_autoplay_title" android:key="morphe_local_queue_autoplay" android:summary="@string/morphe_local_queue_autoplay_summary" android:dependency="morphe_local_queue" />
         <SwitchPreference android:title="@string/morphe_queue_override_flyout_menu_title" android:key="morphe_queue_override_flyout_menu" android:summary="@string/morphe_queue_override_flyout_menu_summary" />
         <SwitchPreference android:title="@string/morphe_queue_add_flyout_menu_title" android:key="morphe_queue_add_flyout_menu" android:summary="@string/morphe_queue_add_flyout_menu_summary" />SETTINGS: ADD_TO_QUEUE -->
 

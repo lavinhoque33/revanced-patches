@@ -12,6 +12,9 @@
 * **YouTube – Classic channel header:** The subscriber and video counts below the handle use YouTube's short
   counts and a bullet, like `86.7K subscribers • 1.8K videos`, instead of `86.7 thousand subscribers, 1.8K videos`.
   The labels follow the app language (#184).
+* **YouTube Music – Mini-player after relaunch:** After restarting the app, the mini-player keeps the restored
+  track, its cover and a working Play button instead of going empty a second later. Restoring a queue of several
+  songs no longer fails because of the stream shuffle bookkeeping (#207).
 
 ### Translations
 

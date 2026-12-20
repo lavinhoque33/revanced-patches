@@ -113,6 +113,28 @@
       ]
     },
     {
+      "name": "Animated artwork",
+      "description": "Shows Apple Music or Yandex Music animated artwork in the player, with an optional full-screen mode. Supports YouTube Music 6.20.51 through 9.50.51 where the player hooks are available.",
+      "use": true,
+      "dependencies": [
+        "BytecodePatch",
+        "ResourcePatch",
+        "BytecodePatch"
+      ],
+      "compatiblePackages": {
+        "com.google.android.apps.youtube.music": [
+          "9.50.51",
+          "9.45.51",
+          "9.40.51",
+          "9.15.51",
+          "8.30.54",
+          "8.28.54",
+          "8.12.54"
+        ]
+      },
+      "options": []
+    },
+    {
       "name": "App refresh rate",
       "description": "Adds an option to change the app refresh rate.",
       "use": true,

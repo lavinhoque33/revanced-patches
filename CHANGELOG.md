@@ -1,5 +1,12 @@
 ## Unreleased
 
+### Features
+
+* **YouTube Music – Enable debug logging:** With **Enable debug logging** on, **Feature flags manager** in
+  **RVX → Miscellaneous** lists the feature flags the app reads. You can block or force flags, export and import
+  them, and run a **Binary search** that blocks half of the flags after each restart until it finds the flag behind
+  a behavior, like on YouTube (#208).
+
 ### Bug Fixes
 
 * **YouTube – Classic channel header:** The subscriber and video counts below the handle use YouTube's short

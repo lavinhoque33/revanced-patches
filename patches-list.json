@@ -114,7 +114,7 @@
     },
     {
       "name": "Animated artwork",
-      "description": "Shows Apple Music or Yandex Music animated artwork in the player, with an optional full-screen mode. Supports YouTube Music 6.20.51 through 9.50.51 where the player hooks are available.",
+      "description": "Shows Spotify Canvas, Apple Music artwork or Yandex Music video shots in the player, with an optional full-screen mode. Supports YouTube Music 6.20.51 through 9.50.51 where the player hooks are available.",
       "use": true,
       "dependencies": [
         "BytecodePatch",

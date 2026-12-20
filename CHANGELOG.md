@@ -9,6 +9,9 @@
 
 ### Bug Fixes
 
+* **YouTube – Built-in downloader:** The check boxes and radio buttons of the **SponsorBlock**, **Audio language**,
+  **Auto-translated**, **Subtitle languages** and **Subtitle format** panels start where the panel title starts,
+  instead of touching the left edge of the panel (#209).
 * **YouTube – Classic channel header:** The subscriber and video counts below the handle use YouTube's short
   counts and a bullet, like `86.7K subscribers • 1.8K videos`, instead of `86.7 thousand subscribers, 1.8K videos`.
   The labels follow the app language (#184).

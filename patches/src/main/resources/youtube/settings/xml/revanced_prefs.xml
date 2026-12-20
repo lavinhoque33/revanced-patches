@@ -239,6 +239,12 @@
                         android:summary="@string/revanced_offline_show_option_icons_summary" />
                 </PreferenceCategory>
                 <PreferenceCategory android:title="@string/revanced_offline_category_quality" android:layout="@layout/revanced_settings_preferences_category">
+                    <app.morphe.extension.shared.settings.preference.ResettableEditTextPreference
+                        android:title="@string/revanced_offline_speed_limit_title"
+                        android:key="revanced_offline_speed_limit"
+                        android:summary="@string/revanced_offline_speed_limit_summary"
+                        android:defaultValue="0"
+                        android:inputType="number" />
                     <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:title="@string/revanced_offline_min_height_title" android:key="revanced_offline_min_height" android:entries="@array/revanced_offline_height_entries" android:entryValues="@array/revanced_offline_height_entry_values" />
                     <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:title="@string/revanced_offline_max_height_title" android:key="revanced_offline_max_height" android:entries="@array/revanced_offline_height_entries" android:entryValues="@array/revanced_offline_height_entry_values" />
                 </PreferenceCategory>

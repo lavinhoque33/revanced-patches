@@ -1,3 +1,4 @@
+// Modified by lavin33, 2026-12-04.
 package app.morphe.extension.youtube.settings;
 
 import app.morphe.extension.youtube.cast.CastCodecs;
@@ -739,6 +740,8 @@ public class Settings extends SharedYouTubeSettings {
             "revanced_offline_show_format_ids", FALSE, parent(IN_APP_DOWNLOADER));
     public static final BooleanSetting OFFLINE_SHOW_OPTION_ICONS = new BooleanSetting(
             "revanced_offline_show_option_icons", FALSE, parent(IN_APP_DOWNLOADER));
+    public static final IntegerSetting OFFLINE_SPEED_LIMIT = new IntegerSetting(
+            "revanced_offline_speed_limit", 0, parent(IN_APP_DOWNLOADER));
     public static final IntegerSetting OFFLINE_MIN_HEIGHT = new IntegerSetting(
             "revanced_offline_min_height", 144, parent(IN_APP_DOWNLOADER));
     public static final IntegerSetting OFFLINE_MAX_HEIGHT = new IntegerSetting(

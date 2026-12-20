@@ -1,3 +1,21 @@
+## [1.72.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.0...v1.72.1) (2026-12-20)
+
+**Android users:** Refresh the RVX patch source in your manager. If you imported the bundle manually, replace
+`patches-1.72.0.mpp` with `patches-1.72.1.mpp`. The loading error does not affect apps already patched successfully.
+
+### Features
+
+* **YouTube – Built-in downloader:** The notification and Downloads list show downloaded size and speed, plus
+  percentage and estimated time remaining when the size is known. Change **Download speed limit (KB/s)** in
+  the download options during a transfer without restarting it. Enter 0 to remove the limit (#84).
+
+### Bug Fixes
+
+* **Android patch managers:** Fixed a v1.72.0 error that made Morphe Manager and UP Manager report a corrupt
+  bundle or show zero patches for both YouTube and YouTube Music (#214, #215). Thanks to MahmoudAl-Zohry.
+* **YouTube – Feed:** Fixed a crash when YouTube uses CSS to style an item and selects RenderNext in its
+  configuration (Morphe `8d12c51a6`).
+
 ## [1.72.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.71.0...v1.72.0) (2026-12-20)
 
 ### Features

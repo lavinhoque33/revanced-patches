@@ -32,7 +32,7 @@ import org.w3c.dom.Element
 val networkProxyPatch = bytecodePatch(
     NETWORK_PROXY.title,
     NETWORK_PROXY.summary,
-    default = false
+    default = true
 ) {
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
 

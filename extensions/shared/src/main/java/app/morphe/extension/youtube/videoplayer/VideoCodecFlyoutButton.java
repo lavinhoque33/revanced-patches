@@ -80,9 +80,12 @@ public class VideoCodecFlyoutButton {
             }
 
             VideoCodec overridden = VideoCodecPatch.getOverrideCodec(videoId);
-            VideoCodec selected = overridden != null ? overridden : VideoCodecPatch.getPlayingCodec(videoId);
+            VideoCodec playing = VideoCodecPatch.getPlayingCodec(videoId);
+            // The check mark is the codec that plays, which is not the chosen one if the player could not use it.
+            VideoCodec marked = playing != null ? playing : overridden;
 
-            SheetBottomDialog.SlideDialog dialog = createDialog(context, videoId, codecs, selected, overridden != null);
+            SheetBottomDialog.SlideDialog dialog = createDialog(
+                    context, videoId, codecs, marked, overridden, overridden != null);
             PipDismissHelper.dismissOnPip(dialog);
             dialog.show();
         } catch (Exception ex) {
@@ -110,7 +113,8 @@ public class VideoCodecFlyoutButton {
 
     private static SheetBottomDialog.SlideDialog createDialog(Context context, String videoId,
                                                               List<VideoCodec> codecs,
-                                                              @Nullable VideoCodec selected,
+                                                              @Nullable VideoCodec marked,
+                                                              @Nullable VideoCodec overridden,
                                                               boolean hasOverride) {
         SheetBottomDialog.DraggableLinearLayout mainLayout = SheetBottomDialog.createMainLayout(
                 context, BaseThemeUtils.getDialogBackgroundColor());
@@ -126,7 +130,7 @@ public class VideoCodecFlyoutButton {
             }
         };
         listView.setDivider(null);
-        listView.setAdapter(createAdapter(context, videoId, codecs, selected, hasOverride));
+        listView.setAdapter(createAdapter(context, videoId, codecs, marked, hasOverride));
         mainLayout.addView(listView);
 
         SheetBottomDialog.SlideDialog dialog = SheetBottomDialog.createSlideDialog(
@@ -135,7 +139,7 @@ public class VideoCodecFlyoutButton {
         listView.setOnItemClickListener((parent, view, position, id) -> {
             try {
                 ListPreferenceArrayAdapter adapter = (ListPreferenceArrayAdapter) parent.getAdapter();
-                onEntrySelected(dialog, videoId, adapter.getEntryValue(position).toString(), selected);
+                onEntrySelected(dialog, videoId, adapter.getEntryValue(position).toString(), marked, overridden);
             } catch (Exception ex) {
                 Logger.printException(() -> "Video codec selection failure", ex);
             }
@@ -146,7 +150,7 @@ public class VideoCodecFlyoutButton {
 
     private static ListPreferenceArrayAdapter createAdapter(Context context, String videoId,
                                                             List<VideoCodec> codecs,
-                                                            @Nullable VideoCodec selected,
+                                                            @Nullable VideoCodec marked,
                                                             boolean hasOverride) {
         OfferedCodecs offered = VideoCodecPatch.getOffered(videoId);
 
@@ -165,7 +169,7 @@ public class VideoCodecFlyoutButton {
                 CustomDialogListPreference.LAYOUT_REVANCED_CUSTOM_LIST_ITEM_CHECKED,
                 entries.toArray(new CharSequence[0]),
                 values.toArray(new CharSequence[0]),
-                selected == null ? "" : selected.key);
+                marked == null ? "" : marked.key);
     }
 
     private static String getEntryText(VideoCodec codec, @Nullable OfferedCodecs offered) {
@@ -177,9 +181,10 @@ public class VideoCodecFlyoutButton {
     }
 
     private static void onEntrySelected(SheetBottomDialog.SlideDialog dialog, String videoId, String value,
-                                        @Nullable VideoCodec current) {
+                                        @Nullable VideoCodec playing, @Nullable VideoCodec overridden) {
         VideoCodec chosen = VideoCodec.fromKey(value);
-        if (chosen == current && chosen != null) {
+        // Nothing to reload when the video already uses the codec, by choice or by default.
+        if (chosen != null && (overridden != null ? chosen == overridden : chosen == playing)) {
             dialog.dismiss();
             return;
         }

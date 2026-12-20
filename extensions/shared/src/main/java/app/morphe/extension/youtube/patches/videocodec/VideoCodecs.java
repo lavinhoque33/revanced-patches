@@ -8,11 +8,9 @@ package app.morphe.extension.youtube.patches.videocodec;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
@@ -163,40 +161,36 @@ public final class VideoCodecs {
     }
 
     /**
-     * Removes the video streams that are not of the wanted codec. Streams of another dynamic range are not touched,
-     * and a resolution the wanted codec is not offered in keeps its streams, so no quality is lost.
+     * Removes every video stream that is not of the wanted codec, so the player can only play the wanted codec.
+     * The player drops a codec it ranks lower as soon as a better one is offered, even at other resolutions, so
+     * any stream left of another codec would take the place of the wanted one. The highest resolution is
+     * therefore the one of the wanted codec. Audio and other streams are kept. A dynamic range is a codec of its
+     * own: choosing a standard dynamic range codec also removes the HDR streams.
      *
-     * @return The same list if nothing is removed, otherwise a new list.
+     * @return The same list if the video has no stream of the wanted codec or nothing is removed,
+     *         otherwise a new list.
      */
     public static <T> List<T> keepCodec(List<T> formats, VideoCodec wanted, Function<T, String> mimeType,
-                                        ToIntFunction<T> itag, ToIntFunction<T> height) {
+                                        ToIntFunction<T> itag) {
         int size = formats.size();
         VideoCodec[] codecs = new VideoCodec[size];
-        Set<Long> tiersWithWanted = new HashSet<>();
+        boolean hasWanted = false;
         for (int i = 0; i < size; i++) {
             T format = formats.get(i);
             codecs[i] = classify(mimeType.apply(format), itag.applyAsInt(format));
-            if (codecs[i] != null && codecs[i] == wanted) {
-                tiersWithWanted.add(tier(height.applyAsInt(format), wanted.hdr));
-            }
+            hasWanted |= codecs[i] == wanted;
+        }
+        if (!hasWanted) {
+            return formats;
         }
 
         List<T> kept = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            T format = formats.get(i);
-            if (isKept(codecs[i], wanted) || !tiersWithWanted.contains(tier(height.applyAsInt(format), wanted.hdr))) {
-                kept.add(format);
+            if (codecs[i] == null || codecs[i] == wanted) {
+                kept.add(formats.get(i));
             }
         }
 
         return kept.size() == size ? formats : kept;
-    }
-
-    private static boolean isKept(VideoCodec codec, VideoCodec wanted) {
-        return codec == null || codec.hdr != wanted.hdr || codec.isSameFamily(wanted);
-    }
-
-    private static long tier(int height, boolean hdr) {
-        return ((long) height << 1) | (hdr ? 1 : 0);
     }
 }

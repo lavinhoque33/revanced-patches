@@ -9,7 +9,6 @@ package app.morphe.extension.youtube.patches.videocodec;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +29,7 @@ public class VideoCodecsTest {
     }
 
     private static List<Format> filter(List<Format> formats, VideoCodec wanted) {
-        return VideoCodecs.keepCodec(formats, wanted, Format::mime, Format::itag, Format::height);
+        return VideoCodecs.keepCodec(formats, wanted, Format::mime, Format::itag);
     }
 
     @Test
@@ -97,27 +96,30 @@ public class VideoCodecsTest {
     }
 
     @Test
-    public void choosingAvcRemovesVp9OfTheResolutionsAvcHas() {
+    public void choosingACodecRemovesEveryVideoStreamOfTheOthers() {
         Format avc1080 = new Format(AVC_MIME, 299, 1080);
-        Format vp91080 = new Format(VP9_MIME, 303, 1080);
-        Format vp9720 = new Format(VP9_MIME, 302, 720);
         Format avc720 = new Format(AVC_MIME, 298, 720);
+        Format vp92160 = new Format(VP9_MIME, 315, 2160);
+        Format vp91440 = new Format(VP9_MIME, 308, 1440);
+        Format vp91080 = new Format(VP9_MIME, 303, 1080);
+        Format av12160 = new Format(AV1_MIME, 401, 2160);
         Format audio = new Format(AUDIO_MIME, 140, 0);
 
-        List<Format> result = filter(List.of(vp91080, vp9720, avc1080, avc720, audio), VideoCodec.AVC);
+        List<Format> result = filter(List.of(vp92160, vp91440, vp91080, av12160, avc1080, avc720, audio),
+                VideoCodec.AVC);
 
+        // The 1440p and 2160p streams of the other codecs go too, or the player would prefer them.
         assertEquals(List.of(avc1080, avc720, audio), result);
     }
 
     @Test
-    public void aResolutionTheWantedCodecLacksKeepsTheOtherCodec() {
-        Format avc1080 = new Format(AVC_MIME, 299, 1080);
-        Format vp91080 = new Format(VP9_MIME, 303, 1080);
-        Format vp92160 = new Format(VP9_MIME, 315, 2160);
+    public void audioStreamsAreAlwaysKept() {
+        Format audioOpus = new Format("audio/webm; codecs=\"opus\"", 251, 0);
+        Format audioAac = new Format(AUDIO_MIME, 140, 0);
+        Format vp9 = new Format(VP9_MIME, 303, 1080);
+        Format avc = new Format(AVC_MIME, 299, 1080);
 
-        List<Format> result = filter(List.of(avc1080, vp91080, vp92160), VideoCodec.AVC);
-
-        assertEquals(List.of(avc1080, vp92160), result);
+        assertEquals(List.of(audioOpus, audioAac, vp9), filter(List.of(audioOpus, audioAac, vp9, avc), VideoCodec.VP9));
     }
 
     @Test
@@ -128,22 +130,28 @@ public class VideoCodecsTest {
     }
 
     @Test
-    public void highDynamicRangeAndStandardDynamicRangeAreChosenSeparately() {
+    public void aListThatIsAlreadyOnlyTheWantedCodecIsNotCopied() {
+        List<Format> formats = List.of(new Format(AVC_MIME, 299, 1080), new Format(AUDIO_MIME, 140, 0));
+
+        assertSame(formats, filter(formats, VideoCodec.AVC));
+    }
+
+    @Test
+    public void highDynamicRangeAndStandardDynamicRangeAreSeparateCodecs() {
         Format sdrVp9 = new Format(VP9_MIME, 303, 2160);
         Format hdrVp9 = new Format(VP9_HDR_MIME, 337, 2160);
         Format sdrAvc = new Format(AVC_MIME, 266, 2160);
         Format hdrAv1 = new Format(AV1_HDR_MIME, 702, 2160);
+        List<Format> formats = List.of(sdrVp9, hdrVp9, sdrAvc, hdrAv1);
 
-        // The standard dynamic range choice leaves the HDR streams alone.
-        assertEquals(List.of(hdrVp9, sdrAvc, hdrAv1), filter(List.of(sdrVp9, hdrVp9, sdrAvc, hdrAv1), VideoCodec.AVC));
-
-        // The HDR choice leaves the SDR streams alone.
-        assertEquals(List.of(sdrVp9, sdrAvc, hdrAv1),
-                filter(List.of(sdrVp9, hdrVp9, sdrAvc, hdrAv1), VideoCodec.AV1_HDR));
+        assertEquals(List.of(sdrAvc), filter(formats, VideoCodec.AVC));
+        assertEquals(List.of(sdrVp9), filter(formats, VideoCodec.VP9));
+        assertEquals(List.of(hdrVp9), filter(formats, VideoCodec.VP9_HDR));
+        assertEquals(List.of(hdrAv1), filter(formats, VideoCodec.AV1_HDR));
     }
 
     @Test
-    public void wantedCodecAlwaysLeavesAVideoStreamForEveryResolution() {
+    public void thePlayerAlwaysKeepsTheResolutionsOfTheWantedCodec() {
         List<Format> formats = new ArrayList<>();
         for (int height : new int[]{144, 360, 720, 1080, 1440, 2160}) {
             formats.add(new Format(VP9_MIME, 242, height));
@@ -152,12 +160,8 @@ public class VideoCodecsTest {
             }
         }
 
-        for (VideoCodec wanted : VideoCodec.values()) {
-            List<Format> result = filter(formats, wanted);
-            for (Format format : formats) {
-                boolean hasStreamOfResolution = result.stream().anyMatch(it -> it.height() == format.height());
-                assertTrue("resolution " + format.height() + " for " + wanted, hasStreamOfResolution);
-            }
-        }
+        List<Format> result = filter(formats, VideoCodec.AVC);
+
+        assertEquals(List.of(144, 360, 720, 1080), result.stream().map(Format::height).toList());
     }
 }

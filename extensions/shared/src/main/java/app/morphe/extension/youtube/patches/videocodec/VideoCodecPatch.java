@@ -25,7 +25,7 @@ import app.morphe.extension.youtube.shared.VideoInformation;
 
 /**
  * Lets the video codec of the video that plays be chosen. The choice is for that video only: the streams of
- * the other codecs are removed from the formats of the video, so the player picks one of the wanted codec.
+ * the other codecs are removed from the formats of the video, so the player can only play the wanted codec.
  */
 @SuppressWarnings("unused")
 public final class VideoCodecPatch {
@@ -87,8 +87,8 @@ public final class VideoCodecPatch {
                 return formats;
             }
 
-            List<FormatInterface> kept = VideoCodecs.keepCodec(formats, wanted, FormatInterface::patch_getMimeType,
-                    FormatInterface::patch_getItag, FormatInterface::patch_getHeight);
+            List<FormatInterface> kept = VideoCodecs.keepCodec(formats, wanted,
+                    FormatInterface::patch_getMimeType, FormatInterface::patch_getItag);
             Logger.printDebug(() -> "Video " + videoId + " limited to " + wanted + ": " + kept.size()
                     + " of " + formats.size() + " formats kept");
             return kept;

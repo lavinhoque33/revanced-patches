@@ -29,21 +29,6 @@ public enum VideoCodec {
     }
 
     /**
-     * @return If both are the same codec, whatever their dynamic range is.
-     */
-    public boolean isSameFamily(VideoCodec other) {
-        return family() == other.family();
-    }
-
-    private VideoCodec family() {
-        return switch (this) {
-            case VP9_HDR -> VP9;
-            case AV1_HDR -> AV1;
-            default -> this;
-        };
-    }
-
-    /**
      * @return The codec with this key, or null.
      */
     public static VideoCodec fromKey(String key) {

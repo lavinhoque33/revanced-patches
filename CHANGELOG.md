@@ -4,9 +4,9 @@
 
 * **YouTube – Video codec menu:** The player menu has a **Video codec** entry that lists the codecs of the video
   (AV1, VP9, AVC and the HDR variants) with the highest resolution of each, and marks the one that plays. Choosing
-  another codec reloads the video at the same position and plays it with that codec until the next video. Resolutions
-  the chosen codec does not have keep their stream, so no quality is lost. Turn it off with **Show Video codec menu**
-  in **Player → Flyout menu** (#175).
+  another codec reloads the video at the same position and plays it only with that codec until the next video, so
+  the quality list is the one of that codec. **Automatic** goes back to the codec YouTube picks. Turn the entry off
+  with **Show Video codec menu** in **Player → Flyout menu** (#175).
 * **YouTube Music – Enable debug logging:** With **Enable debug logging** on, **Feature flags manager** in
   **RVX → Miscellaneous** lists the feature flags the app reads. You can block or force flags, export and import
   them, and run a **Binary search** that blocks half of the flags after each restart until it finds the flag behind

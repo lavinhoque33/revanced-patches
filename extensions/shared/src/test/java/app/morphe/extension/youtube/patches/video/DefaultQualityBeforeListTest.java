@@ -8,7 +8,6 @@ package app.morphe.extension.youtube.patches.video;
 
 import static app.morphe.extension.youtube.patches.video.VideoQualityPatch.AUTOMATIC_VIDEO_QUALITY_VALUE;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;
@@ -137,27 +136,6 @@ public class DefaultQualityBeforeListTest {
         VideoQualityPatch.userChangedQualityInNewFlyout(720);
 
         assertEquals(-1, VideoQualityPatch.getLastSelectedVideoQuality());
-    }
-
-    @Test
-    public void initialQualityAboveTheVideoIsLoweredForThatVideoOnly() {
-        AvailableVideoResolutions.remember(VIDEO_ID, new int[]{1080, 720, 480});
-        AvailableVideoResolutions.remember("initialQualityBigVideo", new int[]{2160, 1440, 1080});
-
-        assertEquals(Integer.valueOf(1080), VideoQualityPatch.fitPlaybackStartVideoQuality(1440, VIDEO_ID));
-        assertEquals(Integer.valueOf(1440),
-                VideoQualityPatch.fitPlaybackStartVideoQuality(1440, "initialQualityBigVideo"));
-        assertEquals(Integer.valueOf(720), VideoQualityPatch.fitPlaybackStartVideoQuality(900, VIDEO_ID));
-    }
-
-    @Test
-    public void initialQualityIsLeftAloneWhenThereIsNothingToFitItTo() {
-        AvailableVideoResolutions.remember(VIDEO_ID, new int[]{1080, 720});
-
-        assertNull(VideoQualityPatch.fitPlaybackStartVideoQuality(null, VIDEO_ID));
-        assertEquals(Integer.valueOf(1440), VideoQualityPatch.fitPlaybackStartVideoQuality(1440, null));
-        assertEquals(Integer.valueOf(1440),
-                VideoQualityPatch.fitPlaybackStartVideoQuality(1440, "initialQualityUnseen"));
     }
 
     private static void setNetwork(int type) {

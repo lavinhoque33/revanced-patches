@@ -104,6 +104,9 @@ public class VideoQualityPatch {
     @Nullable
     private static volatile VideoQualityInterface overlayQualityChoice;
 
+    @Nullable
+    private static volatile String lastOfferedQualityFitLog;
+
     // Native preset dispatch is synchronous even when its playback work is queued.
     @Nullable
     private static volatile Thread overlayAutoDispatchThread;
@@ -463,43 +466,6 @@ public class VideoQualityPatch {
     /**
      * Injection point.
      * <p>
-     * The player reads the initial video quality from the playback start parameters once the video formats
-     * are known, and chooses the formats with it. With a quality the video does not have (1440p for a 1080p
-     * video) the SABR server chooses the quality automatically (such as 480p) until the next request, which has
-     * the quality last selected. So the quality is lowered to the best quality the video offers.
-     *
-     * @param resolution Initial video quality, or null if YouTube chooses the quality.
-     * @param videoId    Video the player loads, or null if not known.
-     * @return The initial video quality to use.
-     */
-    @Nullable
-    public static Integer fitPlaybackStartVideoQuality(@Nullable Integer resolution, @Nullable String videoId) {
-        try {
-            if (resolution == null || resolution <= 0 || videoId == null) {
-                return resolution;
-            }
-
-            // Without the formats of the video the quality is used as it is.
-            int[] offered = AvailableVideoResolutions.get(videoId);
-            if (offered == null) {
-                return resolution;
-            }
-
-            final int fitted = AvailableVideoResolutions.fit(offered, resolution);
-            if (fitted != resolution) {
-                Logger.printDebug(() -> "Initial video quality " + resolution
-                        + " is not offered by " + videoId + ", using: " + fitted);
-            }
-            return fitted == resolution ? resolution : Integer.valueOf(fitted);
-        } catch (Exception ex) {
-            Logger.printException(() -> "fitPlaybackStartVideoQuality failure", ex);
-            return resolution;
-        }
-    }
-
-    /**
-     * Injection point.
-     * <p>
      * The initial video quality is only used when the video starts. While the video plays,
      * the player and the SABR requests use the quality last selected in the quality menu,
      * and without one the quality is chosen automatically (such as 720p for the size of the player).
@@ -642,9 +608,21 @@ public class VideoQualityPatch {
 
         final int fitted = AvailableVideoResolutions.fit(offered, preferredQuality);
         if (fitted != preferredQuality) {
-            Logger.printDebug(() -> "Default quality " + preferredQuality + " is not offered, using: " + fitted);
+            logOfferedQualityFit(preferredQuality, fitted);
         }
         return fitted;
+    }
+
+    /**
+     * The quality last selected is asked for many times while a video loads, so each decision is logged once.
+     */
+    private static void logOfferedQualityFit(int preferredQuality, int fitted) {
+        final String message = "Default quality " + preferredQuality + " is not offered by "
+                + VideoInformation.getPlayerResponseVideoId() + ", using: " + fitted;
+        if (!message.equals(lastOfferedQualityFitLog)) {
+            lastOfferedQualityFitLog = message;
+            Logger.printDebug(() -> message);
+        }
     }
 
     /**

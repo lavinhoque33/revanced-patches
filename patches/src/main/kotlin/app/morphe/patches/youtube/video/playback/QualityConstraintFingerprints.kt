@@ -23,7 +23,6 @@ import app.morphe.patcher.opcode
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
 /**
  * 'Video quality preferences' setting of YouTube settings
@@ -129,45 +128,6 @@ internal fun getVideoQualityConstraintFingerprint(
     filters = listOf(
         methodCall(returnType = lastSelectedVideoQualityType),
         methodCall(smali = videoQualitySettingMethod)
-    )
-) {}
-
-/**
- * The method that returns the initial video quality of the playback start parameters, which the player
- * reads each time it loads the video, after the video formats are known.
- */
-internal fun getPlaybackStartInitialResolutionFingerprint(
-    initialResolutionField: FieldReference
-) = object : Fingerprint(
-    returnType = "Ljava/lang/Integer;",
-    parameters = listOf(),
-    filters = listOf(
-        fieldAccess(
-            opcode = Opcode.IGET_OBJECT,
-            reference = initialResolutionField
-        ),
-        methodCall(smali = "Lj\$/util/Optional;->orElse(Ljava/lang/Object;)Ljava/lang/Object;"),
-        checkCast("Ljava/lang/Integer;")
-    )
-) {}
-
-/**
- * A method of the playback start parameters that gets the playback start descriptor of its player,
- * which has the video the player loads.
- */
-internal fun getPlayerPlaybackStartDescriptorFingerprint(
-    descriptorType: String
-) = object : Fingerprint(
-    filters = listOf(
-        fieldAccess(
-            opcode = Opcode.IGET_OBJECT,
-            definingClass = "this"
-        ),
-        methodCall(
-            returnType = descriptorType,
-            parameters = listOf(),
-            location = MatchAfterImmediately()
-        )
     )
 ) {}
 

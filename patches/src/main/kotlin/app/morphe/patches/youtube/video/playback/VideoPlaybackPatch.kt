@@ -30,13 +30,6 @@ import app.morphe.util.indexOfFirstInstructionReversedOrThrow
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import app.morphe.patches.youtube.video.playbackstart.playbackStartDescriptorPatch
 import app.morphe.patches.youtube.video.playbackstart.playbackStartVideoIdReference
-import app.morphe.patches.youtube.video.playbackstart.PLAYBACK_START_DESCRIPTOR_CLASS_DESCRIPTOR
-import app.morphe.patches.youtube.video.playbackstart.PlaybackStartDescriptorToStringFingerprint
-import app.morphe.patches.shared.FIXED_RESOLUTION_STRING
-import app.morphe.patches.shared.playbackStartParametersToStringFingerprint
-import app.morphe.util.addFreeRegisters
-import app.morphe.util.findFieldFromToString
-import app.morphe.util.findMutableClassOrThrow
 import app.morphe.patches.youtube.layout.livering.clientSettingEndpointFingerprint
 import app.morphe.patches.youtube.layout.livering.ShortsPlaybackIntentFingerprint
 import app.morphe.patches.youtube.layout.livering.ShortsPlaybackIntentFingerprintLegacy
@@ -113,72 +106,6 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 
 private const val PLAYBACK_SPEED_MENU_FILTER_CLASS_DESCRIPTOR =
     "$COMPONENTS_PATH/PlaybackSpeedMenuFilter;"
-
-/**
- * Passes the initial video quality that the player reads from the playback start parameters, and the video
- * the player loads, to the extension, which lowers a quality the video does not have.
- * Skipped with a warning if the getter of the initial video quality is not found.
- */
-context(_: BytecodePatchContext)
-private fun fitInitialVideoQualityToVideo() {
-    val parametersToString = playbackStartParametersToStringFingerprint.originalMethod
-    val initialResolutionField = parametersToString.findFieldFromToString(FIXED_RESOLUTION_STRING)
-
-    val descriptorType = if (is_20_40_or_greater) {
-        PlaybackStartDescriptorToStringFingerprint.originalClassDef.type
-    } else {
-        PLAYBACK_START_DESCRIPTOR_CLASS_DESCRIPTOR
-    }
-
-    // The getter is in the class of the player that holds the playback start parameters.
-    val getterMatch = getPlaybackStartInitialResolutionFingerprint(initialResolutionField).matchOrNull()
-    val descriptorMatch = getterMatch?.let {
-        getPlayerPlaybackStartDescriptorFingerprint(descriptorType).matchOrNull(it.classDef)
-    }
-    if (getterMatch == null || descriptorMatch == null) {
-        printWarn("Default video quality: the initial video quality getter was not found." +
-                " A default quality above the video can start in a lower quality.")
-        return
-    }
-
-    val playerField = descriptorMatch.instructionMatches[0].instruction.getReference<FieldReference>()!!
-    val descriptorMethod = descriptorMatch.instructionMatches[1].instruction.getReference<MethodReference>()!!
-    val invokeDescriptor = if (AccessFlags.INTERFACE.isSet(findMutableClassOrThrow(playerField.type).accessFlags)) {
-        "invoke-interface"
-    } else {
-        "invoke-virtual"
-    }
-    val videoIdMethod = playbackStartVideoIdReference as MethodReference
-
-    // The clone has three more registers: two are free to use, and the last one is `this` that follows them.
-    val (getter, _) = getterMatch.method.addFreeRegisters(3)
-    val videoIdRegister = getter.implementation!!.registerCount - 3
-    val descriptorRegister = getter.implementation!!.registerCount - 2
-
-    getter.findInstructionIndicesReversedOrThrow(Opcode.RETURN_OBJECT).forEach { index ->
-        val resultRegister = getter.getInstruction<OneRegisterInstruction>(index).registerA
-
-        getter.addInstructionsAtControlFlowLabel(
-            index,
-            """
-                iget-object v$descriptorRegister, p0, $playerField
-                if-eqz v$descriptorRegister, :no_video_id_$index
-                $invokeDescriptor { v$descriptorRegister }, $descriptorMethod
-                move-result-object v$descriptorRegister
-                if-eqz v$descriptorRegister, :no_video_id_$index
-                invoke-virtual { v$descriptorRegister }, $videoIdMethod
-                move-result-object v$videoIdRegister
-                goto :fit_$index
-                :no_video_id_$index
-                const/4 v$videoIdRegister, 0x0
-                :fit_$index
-                invoke-static { v$resultRegister, v$videoIdRegister }, $EXTENSION_VIDEO_QUALITY_CLASS_DESCRIPTOR->fitPlaybackStartVideoQuality(Ljava/lang/Integer;Ljava/lang/String;)Ljava/lang/Integer;
-                move-result-object v$resultRegister
-            """
-        )
-    }
-}
-
 private const val EXTENSION_ADVANCED_VIDEO_QUALITY_MENU_CLASS_DESCRIPTOR =
     "$VIDEO_PATH/AdvancedVideoQualityMenuPatch;"
 private const val EXTENSION_QUALITY_MENU_INTERFACE =
@@ -619,11 +546,6 @@ val videoPlaybackPatch = bytecodePatch(
                 )
             }
         }
-
-        // The player reads the initial video quality once the video formats are known. A quality the video
-        // does not have (1440p for a 1080p video) leaves the SABR server to choose the quality automatically
-        // until the next request, so it is lowered to the best quality of the video here.
-        fitInitialVideoQualityToVideo()
 
         // A quality selected by the user is used again if YouTube reloads the video,
         // until another video is opened. Reuse the existing playback-start descriptor hooks.

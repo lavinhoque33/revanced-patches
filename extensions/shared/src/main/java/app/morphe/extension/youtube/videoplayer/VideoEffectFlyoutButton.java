@@ -64,7 +64,7 @@ public class VideoEffectFlyoutButton {
                     context,
                     BaseThemeUtils.getDialogBackgroundColor(),
                     DIALOG_ANIMATION_DURATION,
-                    VideoEffectFlyoutButton::reloadWithEffect
+                    VideoEffectFlyoutButton::reloadVideo
             );
             PipDismissHelper.dismissOnPip(dialog);
             dialog.show();
@@ -73,8 +73,11 @@ public class VideoEffectFlyoutButton {
         }
     }
 
+    /**
+     * Opens the video that plays again at the same position, which makes it use what changed before it starts.
+     */
     @SuppressWarnings("deprecation")
-    private static void reloadWithEffect(SheetBottomDialog.SlideDialog dialog) {
+    static void reloadVideo(SheetBottomDialog.SlideDialog dialog) {
         Activity activity = Utils.getActivity();
         // A Short opened in the regular player must stay in that player.
         boolean shorts = RootView.isShortsActive();

@@ -1081,6 +1081,16 @@ The toolbar toggle reloads the page. After changing the filter here, refresh or 
     <string name="morphe_video_effect_title">Video effect</string>
     <string name="morphe_video_effect_entry_none">Off</string>
     <string name="morphe_video_effect_button_flyout_title">Show Video effect menu</string>
+    <string name="morphe_video_codec_title">Video codec</string>
+    <string name="morphe_video_codec_button_flyout_title">Show Video codec menu</string>
+    <string name="morphe_video_codec_entry_automatic">Automatic</string>
+    <string name="morphe_video_codec_entry_avc">AVC (H.264)</string>
+    <string name="morphe_video_codec_entry_vp9">VP9</string>
+    <string name="morphe_video_codec_entry_av1">AV1</string>
+    <string name="morphe_video_codec_entry_vp9_hdr">VP9 HDR</string>
+    <string name="morphe_video_codec_entry_av1_hdr">AV1 HDR</string>
+    <string name="morphe_video_codec_entry_with_height">%1$s (up to %2$dp)</string>
+    <string name="morphe_video_codec_unavailable_toast">The video codecs are not known yet. Try again when the video plays.</string>
     <string name="morphe_video_effects_category_title">Video effects</string>
     <string name="morphe_video_effects_custom_title">Edit video effects</string>
     <string name="morphe_video_effects_custom_summary">Change, rename, delete or add video effects. Effects are shader code, so an AI chatbot can write new ones</string>

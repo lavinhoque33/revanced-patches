@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavin33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavin33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.patches.videocodec;
@@ -22,6 +23,7 @@ import java.util.Map;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.VideoFormat.FormatInterface;
+import app.morphe.extension.youtube.patches.video.AvailableVideoResolutions;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.VideoInformation;
@@ -103,6 +105,7 @@ public final class VideoCodecPatch {
                     FormatInterface::patch_getMimeType, FormatInterface::patch_getItag);
             Logger.printDebug(() -> "Video " + videoId + " limited to " + wanted + ": " + kept.size()
                     + " of " + formats.size() + " formats kept");
+            rememberAvailableResolutions(videoId, kept);
             startWatchdog(videoId);
             return kept;
         } catch (Exception ex) {
@@ -122,6 +125,15 @@ public final class VideoCodecPatch {
         if (playingItag.onReported(reported)) {
             watchdog.onPlayingCodec(getPlayingCodec(VideoInformation.getVideoId()));
         }
+    }
+
+    /**
+     * The default quality is fitted to what the video offers, which is only the chosen codec now.
+     */
+    private static void rememberAvailableResolutions(String videoId, List<FormatInterface> kept) {
+        AvailableVideoResolutions.remember(videoId, AvailableVideoResolutions.collect(kept,
+                FormatInterface::patch_getMimeType, format -> null, FormatInterface::patch_getWidth,
+                FormatInterface::patch_getHeight, VideoCodecPatch::isSelectable));
     }
 
     private static void startWatchdog(String videoId) {

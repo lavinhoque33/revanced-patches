@@ -29,6 +29,9 @@
   thumbnails** both on, the two buttons no longer sit on top of each other in right-to-left languages such as
   Arabic. Add to queue takes the opposite corner from Watch later, as it does in left-to-right languages, on every
   feed layout, including while a video plays inline in the feed (#213).
+* **YouTube – Default video quality:** A default quality above what a video offers, such as 1440p on a video that
+  has 1080p at most, is lowered to the best quality of the video before the video starts. The video no longer starts
+  in 720p and switches to the default quality a few seconds later (#211).
 * **YouTube – Built-in downloader:** The check boxes and radio buttons of the **SponsorBlock**, **Audio language**,
   **Auto-translated**, **Subtitle languages** and **Subtitle format** panels start where the panel title starts,
   instead of touching the left edge of the panel (#209).

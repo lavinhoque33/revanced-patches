@@ -10,6 +10,7 @@
  * Modified by lavinhoque33, 2026-11-23
  * Modified by lavinhoque33, 2026-11-28
  * Modified by lavinhoque33, 2026-11-29
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches.video;
@@ -462,6 +463,43 @@ public class VideoQualityPatch {
     /**
      * Injection point.
      * <p>
+     * The player reads the initial video quality from the playback start parameters once the video formats
+     * are known, and chooses the formats with it. With a quality the video does not have (1440p for a 1080p
+     * video) the SABR server chooses the quality automatically (such as 480p) until the next request, which has
+     * the quality last selected. So the quality is lowered to the best quality the video offers.
+     *
+     * @param resolution Initial video quality, or null if YouTube chooses the quality.
+     * @param videoId    Video the player loads, or null if not known.
+     * @return The initial video quality to use.
+     */
+    @Nullable
+    public static Integer fitPlaybackStartVideoQuality(@Nullable Integer resolution, @Nullable String videoId) {
+        try {
+            if (resolution == null || resolution <= 0 || videoId == null) {
+                return resolution;
+            }
+
+            // Without the formats of the video the quality is used as it is.
+            int[] offered = AvailableVideoResolutions.get(videoId);
+            if (offered == null) {
+                return resolution;
+            }
+
+            final int fitted = AvailableVideoResolutions.fit(offered, resolution);
+            if (fitted != resolution) {
+                Logger.printDebug(() -> "Initial video quality " + resolution
+                        + " is not offered by " + videoId + ", using: " + fitted);
+            }
+            return fitted == resolution ? resolution : Integer.valueOf(fitted);
+        } catch (Exception ex) {
+            Logger.printException(() -> "fitPlaybackStartVideoQuality failure", ex);
+            return resolution;
+        }
+    }
+
+    /**
+     * Injection point.
+     * <p>
      * The initial video quality is only used when the video starts. While the video plays,
      * the player and the SABR requests use the quality last selected in the quality menu,
      * and without one the quality is chosen automatically (such as 720p for the size of the player).
@@ -562,9 +600,14 @@ public class VideoQualityPatch {
      * The quality last selected is used as the only quality allowed by the player.
      * If the video does not have it, all lower qualities are allowed and
      * the player chooses one of them automatically, such as 720p for the size of the player.
+     * <p>
+     * The player lists the qualities of the video only after it chose the first formats, which it chooses
+     * with the quality last selected. Until then the video formats tell what the video offers, otherwise a
+     * default quality above the video (1440p for a 1080p video) is used as is, and the video starts in
+     * the quality the player chooses automatically until the next request.
      *
      * @return The highest quality of the current video that is not above the preferred quality,
-     *         or the preferred quality if the qualities of the video are not known yet
+     *         or the preferred quality if the qualities of the video are not known at all
      *         or all of them are above it (the player then uses the lowest quality).
      */
     private static int getAvailableQualityResolution(int preferredQuality) {
@@ -577,9 +620,31 @@ public class VideoQualityPatch {
                     return resolution;
                 }
             }
+            return preferredQuality;
         }
 
-        return preferredQuality;
+        return getOfferedQualityResolution(preferredQuality);
+    }
+
+    /**
+     * @return The highest quality the video formats of the video that is loading offer that is not above
+     *         the preferred quality, or the preferred quality if the formats were not seen.
+     */
+    private static int getOfferedQualityResolution(int preferredQuality) {
+        // The video ID of the player is updated only once the video starts.
+        int[] offered = AvailableVideoResolutions.get(VideoInformation.getPlayerResponseVideoId());
+        if (offered == null) {
+            offered = AvailableVideoResolutions.get(VideoInformation.getVideoId());
+        }
+        if (offered == null) {
+            return preferredQuality;
+        }
+
+        final int fitted = AvailableVideoResolutions.fit(offered, preferredQuality);
+        if (fitted != preferredQuality) {
+            Logger.printDebug(() -> "Default quality " + preferredQuality + " is not offered, using: " + fitted);
+        }
+        return fitted;
     }
 
     /**

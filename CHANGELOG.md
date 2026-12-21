@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [1.73.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.1...v1.73.0) (2026-12-21)
+
 ### Features
 
 * **YouTube Music – Player:** Turn on **Apple Music player** to show song artwork edge to edge in portrait,

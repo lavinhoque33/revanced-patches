@@ -982,6 +982,15 @@ Applies to both limits. At 1.75, four full-width characters count as 7"</string>
     <string name="morphe_music_ab_repeat_invalid_start">Set A earlier in the track, leaving room for B.</string>
     <string name="morphe_music_ab_repeat_invalid_end">Set B at least 0.25 seconds after A and 0.5 seconds before the end.</string>
     <string name="morphe_music_ab_repeat_unavailable">A–B repeat is unavailable for the current playback.</string>
+    <string name="morphe_music_save_start_time_title">Save start time</string>
+    <string name="morphe_music_save_start_time_summary">Adds Set start time to the player menu, so songs start at a saved position</string>
+    <string name="morphe_music_set_start_time_title">Set start time</string>
+    <string name="morphe_music_start_time_dialog_message">Enter a timestamp in m:ss or h:mm:ss, such as 1:23</string>
+    <string name="morphe_music_start_time_dialog_hint">1:23</string>
+    <string name="morphe_music_start_time_save">Save</string>
+    <string name="morphe_music_start_time_clear">Clear</string>
+    <string name="morphe_music_start_time_saved">Start time set to %s</string>
+    <string name="morphe_music_start_time_cleared">Start time cleared</string>
     <string name="morphe_music_playback_source_inspector_title">Playback source inspector</string>
     <string name="morphe_music_playback_source_inspector_summary">View confirmed audio and video sources for the current playback</string>
     <string name="morphe_music_playback_source_inspector_now_playing_summary">View the current playback. In Now Playing, touch and hold the three-dot Menu to inspect video without leaving the player.</string>

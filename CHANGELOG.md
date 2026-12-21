@@ -13,6 +13,9 @@
   for an earlier download the next time it plays online. They stay when you clear stored lyrics and go when the
   download is removed. **Save translations for downloads** also keeps a translation from Google or DeepL.
   **Clear downloaded lyrics** deletes them without touching your downloads. Off by default (Music 9.00 and newer).
+* **YouTube Music – Player:** **Set start time** in the player menu saves a position for the playing song, such
+  as `1:23` to skip a long intro. The song starts there every time it plays again, and **Clear** removes it.
+  Turn the menu item off with **RVX → Player → Save start time** (Music 9.40.51 and newer).
 
 ### Bug Fixes
 

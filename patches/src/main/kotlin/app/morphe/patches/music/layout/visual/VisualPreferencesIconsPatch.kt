@@ -2181,6 +2181,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_music_fifo_add_to_queue" to "revanced_hide_flyout_menu_add_to_queue",
     "morphe_music_playback_source_inspector" to "revanced_hide_flyout_menu_stats_for_nerds",
     "morphe_music_ab_repeat" to "revanced_remember_repeat_state",
+    "morphe_music_save_start_time" to "morphe_music_fade_in_duration",
     "morphe_music_prefer_original_audio_stream" to "revanced_disable_drc_audio",
 
     // Preferences present only on older versions or added during settings finalization.

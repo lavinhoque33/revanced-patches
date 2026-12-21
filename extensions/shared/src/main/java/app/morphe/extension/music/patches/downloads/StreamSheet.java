@@ -59,6 +59,16 @@ public final class StreamSheet {
                 str("morphe_music_transfer_wait"), () -> start.accept(true), true).first.show();
     }
 
+    static void song(String id) {
+        var activity = Utils.getActivity();
+        if (activity == null || activity.isFinishing()) return;
+        var sheet = new StreamSheet(activity, str("morphe_music_transfer_manage"), "");
+        sheet.button(str("queue_play_next"), () -> OfflineReplay.dispatchCommand(OnlineQueueCommand.insert(id, true)));
+        sheet.button(str("queue_add"), () -> OfflineReplay.dispatchCommand(OnlineQueueCommand.insert(id, false)));
+        sheet.button(str("morphe_music_transfer_manage"), () -> single(id));
+        sheet.dialog.show();
+    }
+
     static void single(String id) {
         var activity = Utils.getActivity();
         if (activity == null) return;

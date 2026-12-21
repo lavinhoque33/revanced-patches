@@ -9,11 +9,14 @@
 * **YouTube Music – Library:** Tap a downloaded playlist or album check to update, retry missing copies,
   apply the selected download quality or remove the download. In **No Playlist**, search or sort songs, play all,
   shuffle, or hold a song to select several and queue them together.
+* **YouTube Music – Library:** Filter by **Songs** offline to play saved tracks from albums and playlists.
+  Shared tracks appear once. Separate downloads stay grouped under **No Playlist**.
 
 ### Bug Fixes
 
 * **YouTube Music – Library:** Clearing the Downloads chip offline now keeps saved playlists and albums visible
   on 9.40.51 without restarting Music.
+* **YouTube Music – Home:** Fixed an error loading Home when Music goes offline.
 
 ## [1.72.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.0...v1.72.1) (2026-12-20)
 

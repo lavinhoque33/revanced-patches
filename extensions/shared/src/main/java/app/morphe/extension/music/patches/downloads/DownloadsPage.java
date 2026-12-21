@@ -284,7 +284,8 @@ public final class DownloadsPage {
         private List<byte[]> copySections() {
             // This response was built by the stock local Downloads service, not returned by YouTube.
             boolean online = PlaybackConnectivity.reachable();
-            List<byte[]> items = sectionsOf(layout, online).items();
+            List<byte[]> items = layout == Layout.SONGS ? LibraryLanding.songRows(copiesGeneration())
+                    : sectionsOf(layout, online).items();
             Logger.printDebug(() -> "DownloadsPage: online=" + online + " sections=" + items.size());
             return items;
         }
@@ -301,6 +302,11 @@ public final class DownloadsPage {
         return DownloadsPageLogic.sections(layout, online, rows,
                 layout == Layout.ALBUMS ? null : noPlaylistRow(), labels(library), TAPS, OfflineCopyStore::coverUrl,
                 DownloadsPage::ownsStreamSource);
+    }
+
+    static DownloadsPageLogic.Sections songSections() {
+        return DownloadsPageLogic.songSections(OfflineReplay.queueOf(OfflineReplay.LIBRARY_SONGS),
+                noPlaylistRow(), labels(new StreamLibrary()), TAPS, OfflineCopyStore::coverUrl);
     }
 
     /** The revision of the stream copies; every change of them counts it up. */

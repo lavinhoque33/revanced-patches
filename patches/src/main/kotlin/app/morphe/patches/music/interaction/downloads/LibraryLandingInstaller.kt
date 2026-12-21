@@ -548,6 +548,55 @@ private fun BytecodePatchContext.prepareModelChanging(field: FieldReference): ()
     }
 }
 
+/** Offline Home hands its raw section to a renderer whose erased bridge expects the native section holder. */
+private fun BytecodePatchContext.prepareOfflineHome(abi: LandingAbi, token: String): (() -> Unit)? {
+    val section = landingHolderShape(abi.holderType).type
+    val bridges = mutableListOf<Method>()
+    classDefForEach { cls ->
+        if (cls.superclass != abi.adapterBase) return@classDefForEach
+        for (method in cls.methods) {
+            if (!AccessFlags.BRIDGE.isSet(method.accessFlags) || method.parameterTypes != listOf(OBJECT, token) ||
+                method.returnType != "V" || method.implementation?.registerCount != 3
+            ) continue
+            val code = method.implementation!!.instructions.toList()
+            if (code.size != 3 || code[0].opcode != Opcode.CHECK_CAST ||
+                code[0].getReference<TypeReference>()?.type != abi.holderType ||
+                (code[0] as OneRegisterInstruction).registerA != 1 || code[1].opcode != Opcode.INVOKE_VIRTUAL ||
+                code[2].opcode != Opcode.RETURN_VOID
+            ) continue
+            val target = code[1].getReference<MethodReference>() ?: continue
+            if (target.definingClass == abi.adapterBase && target.parameterTypes == listOf(abi.holderType, token) &&
+                target.returnType == "V"
+            ) bridges.add(method)
+        }
+    }
+    if (bridges.isEmpty()) {
+        printWarn("LibraryLanding: no raw offline Home reply bridge on ${packageMetadata.versionName}")
+        return null
+    }
+    return {
+        for (bridge in bridges) {
+            val cls = mutableClassDefBy(bridge.definingClass)
+            cls.addDownloadsBridge("rvxHomeSection", listOf(OBJECT), OBJECT, 3, """
+                instance-of v0, p1, $section
+                if-eqz v0, :unchanged
+                check-cast p1, $section
+                new-instance v0, ${abi.holderType}
+                invoke-direct {v0, p1}, ${abi.holderType}-><init>($section)V
+                invoke-static {}, $LANDING->homeSectionWrapped()V
+                return-object v0
+                :unchanged
+                return-object p1
+            """)
+            cls.findMutableMethodOf(bridge).addInstructions(0, """
+                invoke-virtual {p0, p1}, ${cls.type}->rvxHomeSection($OBJECT)$OBJECT
+                move-result-object p1
+            """)
+            printInfo("LibraryLanding: offline Home $section -> ${abi.holderType} at $bridge")
+        }
+    }
+}
+
 private fun BytecodePatchContext.prepareReloadRevocation(
     abi: LandingAbi,
     commandType: String,
@@ -591,6 +640,7 @@ private fun BytecodePatchContext.prepareReloadRevocation(
         val register = (code[load] as TwoRegisterInstruction).registerA
         constructor + 1 to "invoke-virtual {p0, v$register}, $hook"
     }
+    val repairHome = prepareOfflineHome(abi, tokenType)
     val acceptReload = if (commit != null) {
         prepareRetainedLandingReload(abi, tokenType, reload, commit)
     } else {
@@ -598,6 +648,7 @@ private fun BytecodePatchContext.prepareReloadRevocation(
         null
     }
     return {
+        repairHome?.invoke()
         val cls = mutableClassDefBy(owner)
         cls.addDownloadsBridge("rvxLandingReloadRequested", listOf(tokenType), "V", 4, """
             if-eqz p1, :done
@@ -758,7 +809,30 @@ private fun BytecodePatchContext.prepareRetainedLandingReload(
             "landing: retained section apply registers"
         }
         return {
-            val target = mutableClassDefBy(adapter.type).findMutableMethodOf(receive)
+            val renderer = mutableClassDefBy(adapter.type)
+            val section = landingHolderShape(abi.holderType).type
+            val default = classDefByOrNull(section)!!.fields.single {
+                it.type == section && AccessFlags.STATIC.isSet(it.accessFlags)
+            }
+            val parserOwner = checkNotNull(parseByteArrayMethodRef.get()).definingClass
+            val parser = mutableClassDefBy(parserOwner).methods.single {
+                it.name == "parseFrom" && it.parameterTypes == listOf(parserOwner, "[B", REGISTRY)
+            }
+            renderer.interfaces.add(LANDING.removeSuffix(";") + "\$LocalSection;")
+            renderer.addDownloadsBridge("rvxApplyLibrarySection", listOf("[B"), "V", 5, """
+                sget-object v0, $default
+                invoke-static {}, $REGISTRY->getGeneratedRegistry()$REGISTRY
+                move-result-object v1
+                invoke-static {v0, p1, v1}, $parser
+                move-result-object v0
+                check-cast v0, $section
+                new-instance v1, ${abi.holderType}
+                invoke-direct {v1, v0}, ${abi.holderType}-><init>($section)V
+                const/4 v2, 0x1
+                invoke-virtual {p0, v1, v2}, $apply
+                return-void
+            """)
+            val target = renderer.findMutableMethodOf(receive)
             target.addInstructions(site + 1,
                 "invoke-static/range {p0 .. p1}, $LANDING->reloadContentAccepted($OBJECT$OBJECT)V")
             printInfo("LibraryLanding: ${adapter.type}->${receive.name} retained reload commit")
@@ -928,6 +1002,58 @@ private fun BytecodePatchContext.prepareLandingChipHeader(
                 return-object v0
             """)
             val loadingCallback = mutableClassDefBy(loadingOwner).findMutableMethodOf(loading)
+            // The offline loading row builds its root, Downloads and Device files together. Extend only this model.
+            val lastChip = loadingCode.indexOfLast {
+                it.getReference<StringReference>()?.string == "loading_state_chip_sideloaded"
+            }
+            val lastAdd = loadingCode.indices.lastOrNull { index ->
+                if (lastChip < 0 || index <= lastChip || loadingCode[index].opcode != Opcode.INVOKE_VIRTUAL) {
+                    return@lastOrNull false
+                }
+                val add = loadingCode[index].getReference<MethodReference>() ?: return@lastOrNull false
+                add.returnType == "V" && add.parameterTypes.size == 1 &&
+                    loadingCode.count { it.getReference<MethodReference>() == add } == 3
+            }
+            val row = lastAdd?.let { add ->
+                (add + 1 until minOf(add + 7, loadingCode.size)).firstOrNull {
+                    loadingCode[it].opcode == Opcode.CHECK_CAST
+                }
+            }
+            val rowType = row?.let { loadingCode[it].getReference<TypeReference>()?.type }
+            val rowDefault = rowType?.let { type ->
+                classDefByOrNull(type)?.fields?.singleOrNull { it.type == type && AccessFlags.STATIC.isSet(it.accessFlags) }
+            }
+            if (row != null && row > countIndex && rowDefault != null && rowType != null &&
+                !AccessFlags.STATIC.isSet(loading.accessFlags) && loading.implementation!!.registerCount <= 16
+            ) {
+                val register = (loadingCode[row] as OneRegisterInstruction).registerA
+                val parserOwner = checkNotNull(parseByteArrayMethodRef.get()).definingClass
+                val parser = mutableClassDefBy(parserOwner).methods.single {
+                    it.name == "parseFrom" && it.parameterTypes == listOf(parserOwner, "[B", REGISTRY)
+                }
+                val loadingClass = mutableClassDefBy(loadingOwner)
+                loadingClass.addDownloadsBridge("rvxSongsChip", listOf(rowType), rowType, 5, """
+                    invoke-virtual {p1}, ${serializerOf(rowType)}
+                    move-result-object v1
+                    invoke-static {v1}, $LANDING->loadingSongs([B)[B
+                    move-result-object v0
+                    if-eqz v0, :unchanged
+                    invoke-static {}, $REGISTRY->getGeneratedRegistry()$REGISTRY
+                    move-result-object v1
+                    sget-object v2, $rowDefault
+                    invoke-static {v2, v0, v1}, $parser
+                    move-result-object v0
+                    check-cast v0, $rowType
+                    return-object v0
+                    :unchanged
+                    return-object p1
+                """)
+                loadingCallback.addInstructions(row + 1, """
+                    invoke-virtual {p0, v$register}, $loadingOwner->rvxSongsChip($rowType)$rowType
+                    move-result-object v$register
+                """)
+                printInfo("LibraryLanding: offline loading Songs chip")
+            }
             loadingCallback.addInstructions(countIndex + 2, """
                 invoke-static {v$groupRegister, v$countRegister}, $LANDING->loadingHeaderChildCount(${OBJECT}I)I
                 move-result v$countRegister

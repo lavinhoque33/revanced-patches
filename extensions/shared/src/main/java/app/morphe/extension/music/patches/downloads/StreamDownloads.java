@@ -238,6 +238,7 @@ public final class StreamDownloads {
                 }
             }
             StreamTransfers.played.remove(videoId);
+            MixHistory.forget(videoId);
             RawAudioStore.delete(videoId);
             readinessChanged();
         }

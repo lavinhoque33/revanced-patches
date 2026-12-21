@@ -1,5 +1,19 @@
 ## Unreleased
 
+### Features
+
+* **YouTube Music – Offline mixes:** Open **Library → Downloads → Offline mixes** to play radio and mixes made
+  from your stream downloads, online or offline. Start an offline radio from any downloaded song, or pick
+  **Fresh rotation**, **Rediscover an artist**, **Album shuffle** or a **Road trip** mix that fits your journey.
+  Save your own smart mixes by artist, playlist, song length, plays and download date. Nothing is downloaded
+  automatically. **Never played** and **Forgotten favorites** use an optional listening history that stays on
+  the device, skips incognito and can be cleared at any time. Hide the row with **RVX → Downloads → Offline mixes**.
+
+### Bug Fixes
+
+* **YouTube Music – Library:** Online, the songs of **No Playlist** join Up next together and in the order shown,
+  in front of the started song's radio (Music 9.15.51 and newer).
+
 ## [1.73.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.1...v1.73.0) (2026-12-21)
 
 ### Features

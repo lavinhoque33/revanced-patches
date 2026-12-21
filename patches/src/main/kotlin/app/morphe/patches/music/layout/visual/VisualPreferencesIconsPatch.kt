@@ -2036,6 +2036,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_music_download_video_quality" to "morphe_music_jam_download",
     "morphe_music_downloaded_checkmarks" to "morphe_music_jam_download",
     "morphe_music_start_downloaded_in_audio" to "morphe_music_jam_download",
+    "morphe_music_offline_mixes" to "morphe_music_jam_download",
     "morphe_music_open_downloads" to "morphe_music_jam_download",
     "morphe_music_export_device_files" to "revanced_hide_action_button_share",
     // Stream downloads: the trash icon of Delete playlist, as for Clear stored lyrics.

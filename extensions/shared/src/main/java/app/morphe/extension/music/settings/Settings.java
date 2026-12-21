@@ -667,6 +667,10 @@ public class Settings extends SharedYouTubeSettings {
             "morphe_music_downloaded_checkmarks", TRUE, false, downloadMethodIs(DownloadMethod.STREAM));
     public static final BooleanSetting START_DOWNLOADED_IN_AUDIO = new BooleanSetting(
             "morphe_music_start_downloaded_in_audio", TRUE, false, downloadMethodIs(DownloadMethod.STREAM));
+    public static final BooleanSetting OFFLINE_MIXES = new BooleanSetting(
+            "morphe_music_offline_mixes", TRUE, false, downloadMethodIs(DownloadMethod.STREAM));
+    public static final BooleanSetting MIX_HISTORY = new BooleanSetting(
+            "morphe_music_mix_history", FALSE, false, downloadMethodIs(DownloadMethod.STREAM));
     public static final BooleanSetting ANDROID_AUTO_DOWNLOADED_PLAYLISTS = new BooleanSetting(
             "morphe_music_android_auto_downloaded_playlists", TRUE, false, downloadsKept());
     private static final BooleanSetting DOWNLOAD_METHOD_MIGRATED =

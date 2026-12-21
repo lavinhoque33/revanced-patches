@@ -469,6 +469,19 @@ private val rvxPreferenceKey = mapOf(
     "morphe_music_miniplayer_glass_spinning_artwork" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_glass_hide_progress_bar" to "revanced_enable_custom_navigation_bar_color",
     "morphe_music_miniplayer_screen" to "revanced_preference_screen_player",
+    "morphe_music_animated_artwork_screen" to "revanced_preference_screen_player",
+    "morphe_music_spotify_canvas" to "revanced_change_player_background_color",
+    "morphe_music_animated_artwork_spotify_token" to "morphe_potoken_provider",
+    "morphe_music_apple_music_artwork" to "revanced_change_player_background_color",
+    "morphe_music_yandex_music_video_shot" to "revanced_change_player_background_color",
+    "morphe_music_animated_artwork_priority" to "revanced_change_player_background_color",
+    "morphe_music_artwork_background_brightness" to "revanced_change_player_background_color",
+    "morphe_music_glass_action_buttons" to "revanced_preference_screen_player",
+    "morphe_music_sharp_album_art_corners" to "revanced_change_player_background_color",
+    "morphe_music_fullscreen_animated_player" to "revanced_preference_screen_player",
+    "morphe_music_fullscreen_exclude_apple_artwork" to "revanced_change_player_background_color",
+    "morphe_music_fullscreen_hide_status_bar" to "revanced_preference_screen_player",
+    "morphe_music_animated_artwork_about" to "morphe_music_lyrics_hide_info",
     "revanced_swipe_navigation" to "revanced_enable_swipe_to_dismiss_miniplayer",
     "morphe_spoof_video_streams_sign_in_mweb_about" to "morphe_spoof_video_streams_sign_in_android_vr_about",
     // Internal RVX settings
@@ -697,6 +710,7 @@ private val rvxPreferenceKey = mapOf(
     "revanced_watch_history_type" to "M 477 800 Q 350.308 800 259 714.116 Q 167.692 628.231 160 501.308 L 190.769 501.308 Q 200 614 281.385 691.615 Q 362.769 769.231 477 769.231 Q 598.615 769.231 683.154 684.077 Q 767.692 598.923 767.692 477.308 Q 767.692 357.154 682.923 273.961 Q 598.154 190.769 477 190.769 Q 415.923 190.769 361.038 216.385 Q 306.154 242 263.692 286.077 L 360.231 286.077 L 360.231 316.846 L 208.923 316.846 L 208.923 165 L 239.692 165 L 239.692 266.385 Q 286.307 216.923 347.808 188.461 Q 409.308 160 477 160 Q 543.539 160 601.846 184.923 Q 660.154 209.846 703.885 253.346 Q 747.616 296.846 773.039 354.923 Q 798.462 413 798.462 478.769 Q 798.462 545.308 773.039 604 Q 747.616 662.692 703.885 705.923 Q 660.154 749.154 601.846 774.577 Q 543.539 800 477 800 Z M 612.692 631.462 L 465.615 485.615 L 465.615 278.538 L 496.385 278.538 L 496.385 472.923 L 634.923 609.231 L 612.692 631.462 Z",
     "revanced_translations" to "M 557.85 719.92 L 513.69 830.23 Q 512.23 834.38 507.81 837.19 Q 503.38 840 499 840 Q 490.69 840 485.92 832.77 Q 481.15 825.54 484.85 818.23 L 647.15 411.69 Q 648.85 406.08 653.35 403.04 Q 657.85 400 663.46 400 L 677.85 400 Q 682.69 400 687.58 403.04 Q 692.46 406.08 694.15 411.69 L 856.46 817.46 Q 860.15 825.54 855.38 832.77 Q 850.62 840 842.31 840 Q 836.92 840 832.5 837.19 Q 828.08 834.38 826.62 830 L 782.46 719.92 L 557.85 719.92 Z M 356.85 528.23 L 173 713.38 Q 167.85 717.54 161.62 717.65 Q 155.38 717.77 151 713.38 Q 145.85 708.23 145.85 702.38 Q 145.85 696.54 151 691.38 L 335.62 506 Q 293.85 463 257.04 407.35 Q 220.23 351.69 206.85 310.77 L 241.08 310.77 Q 254 346.08 286.88 395.77 Q 319.77 445.46 357.85 483.77 Q 416.15 424.23 458.23 355.88 Q 500.31 287.54 512.69 230.77 L 110.77 230.77 Q 103.92 230.77 99.65 226.5 Q 95.38 222.23 95.38 215.38 Q 95.38 208.54 99.65 204.27 Q 103.92 200 110.77 200 L 344.62 200 L 344.62 166.15 Q 344.62 159.31 348.88 155.04 Q 353.15 150.77 360 150.77 Q 366.85 150.77 371.12 155.04 Q 375.38 159.31 375.38 166.15 L 375.38 200 L 609.23 200 Q 616.08 200 620.35 204.27 Q 624.62 208.54 624.62 215.38 Q 624.62 222.23 620.35 226.5 Q 616.08 230.77 609.23 230.77 L 546.23 230.77 Q 530 296.46 485.5 370.27 Q 441 444.08 379.08 506.23 L 483.38 613.31 L 470.92 645.54 L 356.85 528.23 Z M 569.62 691.08 L 770.69 691.08 L 670.54 438.46 L 569.62 691.08 Z",
 
+    "morphe_debug_feature_flags_manager" to "revanced_debug",
     "revanced_debug_export_logs_to_file" to "settings_header_downloads_and_storage",
     "morphe_music_disable_audio_ducking" to "morphe_music_fade_in_enabled",
 

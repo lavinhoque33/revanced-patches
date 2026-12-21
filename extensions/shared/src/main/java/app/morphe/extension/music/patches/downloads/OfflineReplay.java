@@ -1813,11 +1813,9 @@ public final class OfflineReplay {
         }
 
         var artwork = OfflinePlaybackArtwork.items(items);
-        byte[] response = LIBRARY_SONGS.equals(sourceId)
-                ? OfflineWatchNext.buildSongs(queueId, artwork, current,
-                        str("morphe_music_android_auto_downloaded_songs"))
-                : mix ? OfflineWatchNext.buildSongs(queueId, artwork, current, mixTitle())
-                : OfflineWatchNext.build(queueId, artwork, current);
+        String title = songOnly ? null : queueTitle(sourceId, source, mix);
+        byte[] response = title == null ? OfflineWatchNext.build(queueId, artwork, current)
+                : OfflineWatchNext.buildSongs(queueId, artwork, current, title);
         int queued = items.size();
         long shown = items.stream().filter(item -> item.musicVideoType() == CommandRewrite.TYPE_OMV).count();
         List<String> queueIds = items.stream().map(OfflineWatchNext.Item::videoId).collect(Collectors.toList());
@@ -1826,6 +1824,21 @@ public final class OfflineReplay {
                 + " current=" + committedIndex + " ids=" + queueIds
                 + " videos=" + shown + " bytes=" + response.length);
         return new QueueAnswer(response, songOnly);
+    }
+
+    /**
+     * The name the header above Up next shows for the queue, or null to leave the header as it is. A reply without
+     * a name keeps the name of the queue that played before.
+     */
+    @Nullable
+    private static String queueTitle(@Nullable String sourceId, @Nullable OfflineSourceStore.Source source,
+                                     boolean mix) {
+        if (mix) return mixTitle();
+        if (LIBRARY_SONGS.equals(sourceId)) return str("morphe_music_android_auto_downloaded_songs");
+        if (SONGS.equals(sourceId)) return str("morphe_music_downloads_no_playlist");
+        if (source == null) return null;
+
+        return source.title().isEmpty() ? str("morphe_music_offline_library_untitled") : source.title();
     }
 
     private static String mixTitle() {

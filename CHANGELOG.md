@@ -17,6 +17,8 @@
   restored paused after reopening.
 * **YouTube Music – Stream downloads:** Reopening Music offline keeps the whole restored queue. Before, only the
   song it stopped on was left and Next was disabled.
+* **YouTube Music – Stream downloads:** Offline, the header above **Up next** names the album or playlist that
+  plays instead of keeping the name of the queue before it.
 
 ## [1.73.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.1...v1.73.0) (2026-12-21)
 

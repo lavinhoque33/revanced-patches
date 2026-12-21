@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Modified by lavin33, 2026-12-04 -->
 <resources>
+    <string name="morphe_music_apple_music_player_title">Apple Music player</string>
+    <string name="morphe_music_apple_music_player_summary">Show song artwork edge to edge in portrait.</string>
     <string name="morphe_music_animated_artwork_screen_title">Animated artwork</string>
     <string name="morphe_music_animated_artwork_screen_summary">Show Spotify Canvas, Apple Music artwork or Yandex Music video shots in Now Playing</string>
     <string name="morphe_music_animated_artwork_sources_category_title">Sources</string>

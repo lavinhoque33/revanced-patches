@@ -2,6 +2,8 @@
 
 ### Features
 
+* **YouTube Music – Player:** Turn on **Apple Music player** to show song artwork edge to edge in portrait,
+  fading into the player background. Music videos keep their usual layout (#217).
 * **YouTube Music – Stream downloads:** Tap the progress ring to pause or resume. Hold it to manage the download.
   Song downloads can resume from verified ranges. See progress, speed and estimated time for the current file.
   In **RVX → Downloads → Stream downloads**, set a shared speed limit, choose how many downloads
@@ -17,6 +19,8 @@
 * **YouTube Music – Library:** Clearing the Downloads chip offline now keeps saved playlists and albums visible
   on 9.40.51 without restarting Music.
 * **YouTube Music – Home:** Fixed an error loading Home when Music goes offline.
+* **YouTube – Built-in downloader:** The quality picker opens again after returning from a separate
+  Search activity (#216).
 
 ## [1.72.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.0...v1.72.1) (2026-12-20)
 

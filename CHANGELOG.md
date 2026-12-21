@@ -15,6 +15,8 @@
   in front of the started song's radio (Music 9.15.51 and newer).
 * **YouTube Music – Stream downloads:** Fixed Music closing when you press play on a downloaded song that Music
   restored paused after reopening.
+* **YouTube Music – Stream downloads:** Reopening Music offline keeps the whole restored queue. Before, only the
+  song it stopped on was left and Next was disabled.
 
 ## [1.73.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.1...v1.73.0) (2026-12-21)
 

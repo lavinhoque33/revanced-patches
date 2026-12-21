@@ -1747,21 +1747,29 @@ public final class OfflineReplay {
                         target.playlistId(), target.videoId(), commandBytes);
             }
 
-            byte[] bytes = nextBytes(target.playlistId(), target.videoId(), target.index(), true, commandBytes);
-            return bytes == null ? null : next.rvxNextResponse(bytes, false, null);
+            QueueAnswer answer = nextAnswer(target.playlistId(), target.videoId(), target.index(), true,
+                    commandBytes);
+            if (answer == null) return null;
+
+            // A song that names no list of ours must not empty the queue the app restored around it.
+            Object songOnly = answer.songOnly() ? new OfflineQueueActions.SongOnly(target.videoId()) : null;
+            return next.rvxNextResponse(answer.bytes(), false, songOnly);
         } catch (Exception failure) {
             Logger.printException(() -> "OfflineReplay: could not answer the native queue", failure);
             return null;
         }
     }
 
+    /** A watch-next response, and whether it holds only the requested song: its request names no list of ours. */
+    private record QueueAnswer(byte[] bytes, boolean songOnly) {}
+
     /**
      * The watch-next response of the queue the request belongs to, or null to let the stock failure stand. A request
      * that names no list of ours but a song with stored data gets that song as a queue of one. Off the main thread.
      */
     @Nullable
-    private static byte[] nextBytes(String playlistId, String videoId, int index, boolean offlineRequest,
-                                    byte[] command) {
+    private static QueueAnswer nextAnswer(String playlistId, String videoId, int index, boolean offlineRequest,
+                                          byte[] command) {
         String reason = OfflineReplayLogic.skipReason(enabled(), offlineRequest, true, true);
         if (reason != null) {
             logSkip(HOOK_NEXT, reason);
@@ -1784,7 +1792,8 @@ public final class OfflineReplay {
                 : source != null && syntheticSource == null
                 ? PlaylistSyncPlan.readyIndex(source.videoIds(), items, songId, index, OfflineReplay::canonicalCopyId)
                 : OfflineReplayLogic.currentIndex(items, songId, index);
-        if (current < 0) {
+        boolean songOnly = current < 0;
+        if (songOnly) {
             if (videoId.isEmpty()) return null;
             OfflineCopyFiles.Stored stored = OfflineCopyStore.find(videoId);
             if (stored == null && !videoId.equals(pairedSong)) stored = OfflineCopyStore.find(pairedSong);
@@ -1816,7 +1825,7 @@ public final class OfflineReplay {
         Logger.printWarn(() -> "OfflineReplay: next v=" + videoId + " playlist=" + queueId + " items=" + queued
                 + " current=" + committedIndex + " ids=" + queueIds
                 + " videos=" + shown + " bytes=" + response.length);
-        return response;
+        return new QueueAnswer(response, songOnly);
     }
 
     private static String mixTitle() {

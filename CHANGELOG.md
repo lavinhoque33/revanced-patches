@@ -8,6 +8,11 @@
   Save your own smart mixes by artist, playlist, song length, plays and download date. Nothing is downloaded
   automatically. **Never played** and **Forgotten favorites** use an optional listening history that stays on
   the device, skips incognito and can be cleared at any time. Hide the row with **RVX → Downloads → Offline mixes**.
+* **YouTube Music – Lyrics:** Turn on **RVX → Lyrics → Save lyrics for downloads** to keep the lyrics of songs you
+  download with Stream download, so they show without a connection. They are saved when a download finishes, and
+  for an earlier download the next time it plays online. They stay when you clear stored lyrics and go when the
+  download is removed. **Save translations for downloads** also keeps a translation from Google or DeepL.
+  **Clear downloaded lyrics** deletes them without touching your downloads. Off by default (Music 9.00 and newer).
 
 ### Bug Fixes
 

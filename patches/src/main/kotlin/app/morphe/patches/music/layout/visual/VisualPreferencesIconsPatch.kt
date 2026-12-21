@@ -1500,6 +1500,10 @@ private val rvxPreferenceKey = mapOf(
     "morphe_music_lyrics_player_live" to "morphe_music_lyrics_enabled",
     // Clear lyrics cache: the trash icon of Delete playlist.
     "morphe_music_lyrics_clear_cache" to "revanced_hide_flyout_menu_delete_playlist",
+    "morphe_music_lyrics_clear_downloaded" to "revanced_hide_flyout_menu_delete_playlist",
+    "morphe_music_lyrics_auto_fetch_downloads" to "morphe_music_jam_download",
+    "morphe_music_lyrics_auto_translate_downloads" to "morphe_music_lyrics_translation_language",
+    "morphe_music_lyrics_download_translation_source" to "morphe_music_lyrics_translation_language",
     "morphe_music_lyrics_allow_transliteration" to "morphe_music_lyrics_romanize_language",
     "morphe_music_lyrics_force_capitalize" to "morphe_music_lyrics_text_size",
     "morphe_music_lyrics_force_center" to "morphe_music_lyrics_text_size",

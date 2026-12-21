@@ -612,6 +612,13 @@ public class Settings extends SharedYouTubeSettings {
             new Setting.SliderConfig(-2000, 2000, 100, "ms"), parentsAll(parent(LYRICS_ENABLED), parentsAny(LYRICS_MINIPLAYER, LYRICS_MEDIASESSION)));
     public static final BooleanSetting LYRICS_USE_EMBEDDED = new BooleanSetting("morphe_music_lyrics_use_embedded", TRUE, true, parent(LYRICS_ENABLED));
     public static final StringSetting LYRICS_CAPTION_COOKIES = new StringSetting("morphe_music_lyrics_caption_cookies", "", false, parent(LYRICS_ENABLED));
+    public static final BooleanSetting LYRICS_AUTO_FETCH_DOWNLOADS = new BooleanSetting(
+            "morphe_music_lyrics_auto_fetch_downloads", FALSE, false, parent(LYRICS_ENABLED));
+    public static final BooleanSetting LYRICS_AUTO_TRANSLATE_DOWNLOADS = new BooleanSetting(
+            "morphe_music_lyrics_auto_translate_downloads", FALSE, false, parent(LYRICS_AUTO_FETCH_DOWNLOADS));
+    public static final StringSetting LYRICS_DOWNLOAD_TRANSLATION_SOURCE = new StringSetting(
+            "morphe_music_lyrics_download_translation_source", "follow", false,
+            parent(LYRICS_AUTO_TRANSLATE_DOWNLOADS));
 
     public static final String DEFAULT_LYRICS_REGEX = LyricsFilterDefaults.DEFAULT_LYRICS_REGEX;
     public static final StringSetting LYRICS_CUSTOM_REGEX = LyricsFilterDefaults.LYRICS_CUSTOM_REGEX;

@@ -320,6 +320,7 @@ val downloadsPatch = bytecodePatch(
             return-void
         """)
         installOfflineReplay()
+        installStatsClientGuard()
         installMixHistoryIdentity()
         try {
             injectOnCreateMethodCall("$DOWNLOADS_PATH/OfflineReplayHooks;", "warmPlayback")

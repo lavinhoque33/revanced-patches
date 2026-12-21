@@ -13,6 +13,8 @@
 
 * **YouTube Music – Library:** Online, the songs of **No Playlist** join Up next together and in the order shown,
   in front of the started song's radio (Music 9.15.51 and newer).
+* **YouTube Music – Stream downloads:** Fixed Music closing when you press play on a downloaded song that Music
+  restored paused after reopening.
 
 ## [1.73.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.1...v1.73.0) (2026-12-21)
 

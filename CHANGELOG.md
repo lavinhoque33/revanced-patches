@@ -16,6 +16,10 @@
 * **YouTube Music – Player:** **Set start time** in the player menu saves a position for the playing song, such
   as `1:23` to skip a long intro. The song starts there every time it plays again, and **Clear** removes it.
   Turn the menu item off with **RVX → Player → Save start time** (Music 9.40.51 and newer).
+* **YouTube Music – Share:** The system share sheet of a song has an **External player** button that copies the
+  song's Spotify, Apple Music, Deezer or TIDAL link, or a search link when the song is not found there. The title
+  and artist are sent to Apple Music or Deezer to find their link, and to ListenBrainz to find the Spotify link.
+  Exclude the **Share links of other music services** patch to leave the button out.
 
 ### Bug Fixes
 

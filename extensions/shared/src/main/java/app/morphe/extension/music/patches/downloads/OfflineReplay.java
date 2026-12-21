@@ -354,7 +354,13 @@ public final class OfflineReplay {
      *
      * @return false when no command was seen yet to run one with: nothing was started.
      */
+    private static volatile List<String> looseOrder = List.of();
+
     static boolean playLooseSong(String songId) {
+        return playLooseSong(songId, List.of());
+    }
+
+    static boolean playLooseSong(String songId, List<String> order) {
         Start start = claimStart();
         if (start == null) return false;
         boolean replayingUnansweredTap = PlaybackConnectivity.replayingUnansweredTap();
@@ -367,13 +373,15 @@ public final class OfflineReplay {
             if (!currentStart(start)) return;
 
             try {
-                List<OfflineWatchNext.Item> items = queueOf(SONGS);
+                List<OfflineWatchNext.Item> items = LooseSelection.order(queueOf(SONGS), order);
                 int index = OfflineReplayLogic.currentIndex(items, songId, -1);
                 if (index < 0) {
                     dispatchStart(start, null);
                     return;
                 }
                 boolean online = !replayingUnansweredTap && PlaybackConnectivity.reachable();
+                if (!currentStart(start)) return;
+                looseOrder = order;
                 byte[] command = online ? onlineCommand(SONGS, songId) : startCommand(SONGS, items, index);
                 Runnable following = online ? () -> {
                     watchLooseSong(start, songId);
@@ -425,7 +433,7 @@ public final class OfflineReplay {
         }
     }
 
-    private static boolean playSavedSource(String sourceId) {
+    static boolean playSavedSource(String sourceId) {
         Start start = claimStart();
         if (start == null) return false;
         Utils.runOnBackgroundThread(() -> {
@@ -757,7 +765,7 @@ public final class OfflineReplay {
     /** {@link #watchOnlineStart} for a loose song, started without a new navigation: its songs tell it apart. */
     private static void watchLooseSong(Start start, String songId) {
         PlaybackConnectivity.watchStart("loose-song", List.of(songId), () -> currentStart(start), () -> {
-            if (PlaybackConnectivity.replayingUnansweredTap()) playLooseSong(songId);
+            if (PlaybackConnectivity.replayingUnansweredTap()) playLooseSong(songId, looseOrder);
         });
     }
 
@@ -1679,7 +1687,7 @@ public final class OfflineReplay {
         OfflineSourceStore.Source source = sourceId == null || SONGS.equals(sourceId)
                 ? null : OfflineCopyStore.sourceForOpening(sourceId);
         List<OfflineWatchNext.Item> items = sourceId == null ? List.of()
-                : source != null ? queueOf(source) : queueOf(sourceId);
+                : source != null ? queueOf(source) : LooseSelection.order(queueOf(sourceId), looseOrder);
         String songId = OfflineReplayLogic.queueIdOf(items, videoId, pairedSong, index);
         int current = videoId.isEmpty() ? firstVerified(items)
                 : source != null && syntheticSource == null

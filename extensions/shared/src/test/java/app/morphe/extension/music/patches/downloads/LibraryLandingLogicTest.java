@@ -1,4 +1,5 @@
 /*
+ * Modified by lavin33, 2026-12-04.
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-27.
@@ -32,7 +33,7 @@ public class LibraryLandingLogicTest {
     private static final String LANDING = "FEmusic_library_landing";
 
     private static final DownloadsPageLogic.Labels LABELS = new DownloadsPageLogic.Labels("Albums and playlists",
-            "No Playlist", "Playlist", count -> count + " songs");
+            "No Playlist", "Playlist", count -> count + " songs", (row, count) -> count);
     private static final DownloadsPageLogic.Taps TAPS = new DownloadsPageLogic.Taps() {
         @Override public byte[] source(SourceRow row) {
             return ("source:" + row.sourceId()).getBytes(StandardCharsets.UTF_8);

@@ -1,4 +1,5 @@
 /*
+ * Modified by lavin33, 2026-12-04.
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-12-01.
@@ -66,7 +67,8 @@ final class DownloadsPageLogic {
     }
 
     /** The texts of the shelf and rows; {@code songCount} formats a count of songs. */
-    record Labels(String sources, String noPlaylist, String untitled, IntFunction<String> songCount) {}
+    record Labels(String sources, String noPlaylist, String untitled, IntFunction<String> songCount,
+                  java.util.function.BiFunction<SourceRow, String, String> subtitle) {}
 
     /** The same rendered entries serve both surfaces; retained but unplayable entries do not open Library. */
     record Sections(List<byte[]> items, boolean playable) {}
@@ -202,7 +204,7 @@ final class DownloadsPageLogic {
             if (!listsSource(layout, id)) continue;
             boolean owned = ownsStreamSource.test(id);
             if (online || source.availableCount() > 0 || owned) {
-                boolean playlist = OfflineBrowsePagesLogic.isPlaylistId(id);
+                boolean playlist = OfflineBrowsePagesLogic.isPlaylistId(id) || isAlbum(id) && owned;
                 byte[] row = sourceRow(source, labels, taps, covers, playlist, playlist && owned);
                 if (row != null) {
                     sourceRows.add(row);
@@ -250,7 +252,7 @@ final class DownloadsPageLogic {
         if (tap == null) return null;
 
         String title = source.title().isEmpty() ? labels.untitled() : source.title();
-        String subtitle = labels.songCount().apply(source.songCount());
+        String subtitle = labels.subtitle().apply(source, labels.songCount().apply(source.songCount()));
         String coverUrl = covers.of(source.coverVideoId(), source.thumbnailUrl());
 
         ProtoWriter row = new ProtoWriter();
@@ -258,7 +260,10 @@ final class DownloadsPageLogic {
         row.message(ROW_TITLE, text(title));
         if (!subtitle.isEmpty()) row.message(ROW_SUBTITLE, text(subtitle));
         row.message(ROW_TAP, tap);
-        if (playlistCard) row.bool(ROW_PLAYLIST_CARD, ownedStream);
+        if (playlistCard) {
+            if (ownedStream && isAlbum(source.sourceId())) row.string(ROW_PLAYLIST_CARD - 1, source.sourceId());
+            row.bool(ROW_PLAYLIST_CARD, ownedStream);
+        }
         return row.toByteArray();
     }
 
@@ -291,6 +296,9 @@ final class DownloadsPageLogic {
                     sourceId = playlistTapSourceId(input);
                     input.skipRawBytes(input.getBytesUntilLimit());
                     input.popLimit(limit);
+                } else if (markerValue == 1 && tag == lengthDelimitedTag(ROW_PLAYLIST_CARD - 1)) {
+                    String id = input.readStringRequireUtf8();
+                    if (isAlbum(id)) sourceId = id;
                 } else if (!input.skipField(tag)) {
                     break;
                 }

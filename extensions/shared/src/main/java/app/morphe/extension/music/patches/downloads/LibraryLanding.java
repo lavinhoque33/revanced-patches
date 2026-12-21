@@ -1,4 +1,5 @@
 /*
+ * Modified by lavin33, 2026-12-04.
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-27.
@@ -10,6 +11,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -63,6 +65,10 @@ public final class LibraryLanding {
         Object rvxLandingAdapter();
     }
 
+    public interface ErrorPanel {
+        void rvxDismissLandingError();
+    }
+
     public interface ChipHost extends Host {
         @Nullable ViewGroup rvxLandingHeaderContainer();
 
@@ -84,6 +90,9 @@ public final class LibraryLanding {
     private static final AtomicLong contentEpoch = new AtomicLong();
     private static final AtomicLong requestEpoch = new AtomicLong();
     private static long pageEpoch;
+    // The page service forgets the chip on request, before the observer reports success or failure.
+    private static WeakReference<ChipHost> downloadsHost = new WeakReference<>(null);
+    private static WeakReference<Object> downloadsAdapter = new WeakReference<>(null);
     @Nullable
     private static volatile LibraryLandingLogic.Ownership pending;
 
@@ -98,6 +107,7 @@ public final class LibraryLanding {
     public static void pageStarted() {
         if (!Utils.isCurrentlyOnMainThread()) return;
         pageEpoch++;
+        downloadsAdapter.clear();
         pending = null;
     }
 
@@ -112,8 +122,15 @@ public final class LibraryLanding {
         adapterChanging(adapter);
     }
 
-    /** Diagnostics from the native continuation observer, with no dependency on its result. */
+    /** Failed online continuations do not run the ordinary native section commit hook. */
     public static void reloadObserved(Object host, @Nullable String token, @Nullable Object nativeCommand) {
+        if (!Utils.isCurrentlyOnMainThread() || !(host instanceof ChipHost owner)) return;
+        downloadsAdapter.clear();
+        if (DownloadsPageLogic.layoutOf(token) == Layout.ALL && nativeCommand != null && streamModeEnabled()) {
+            downloadsHost = new WeakReference<>(owner);
+            downloadsAdapter = new WeakReference<>(owner.rvxLandingAdapter());
+            buildRows(DownloadsPage.copiesGeneration());
+        }
         Logger.printDebug(() -> {
             var chipHost = (ChipHost) host;
             byte[] command = nativeCommand == null ? null : chipHost.rvxLandingObservedCommandWire(nativeCommand);
@@ -125,6 +142,38 @@ public final class LibraryLanding {
                     + " command-wire=" + LibraryLandingLogic.wireShape(command)
                     + " reload-wire=" + LibraryLandingLogic.reloadShape(command, elements);
         });
+    }
+
+    /** Answer only a failed reload away from Downloads, before native error observers replace the adapter. */
+    @Nullable
+    public static byte[] disconnectedSection(Object adapter, String token) {
+        if (!Utils.isCurrentlyOnMainThread() || downloadsAdapter.get() != adapter) return null;
+        downloadsAdapter.clear();
+        ChipHost host = downloadsHost.get();
+        if (!(host instanceof ErrorPanel panel) || !host.rvxLive() || host.rvxLandingAdapter() != adapter
+                || DownloadsPageLogic.isLibraryToken(token) || !streamModeOffline() || host.rvxLandingSelected()
+                || !(host.rvxLandingModel() instanceof Page page)
+                || !LibraryLandingLogic.isPlainCommand(page.rvxLandingCommand())) return null;
+        ViewGroup chips = host.rvxLandingHeaderContainer();
+        if (chips == null || chips.getChildCount() == 0 || selected(chips)) return null;
+        byte[] rows = cache.rowsFor(DownloadsPage.copiesGeneration());
+        if (rows == null || rows.length == 0) return null;
+        byte[] section = DownloadsPageLogic.merge(LibraryLandingLogic.NO_ROWS, List.of(rows));
+        if (section == null) return null;
+        panel.rvxDismissLandingError();
+        DownloadsPage.plainLibraryShown();
+        debug("local-reload", host, adapter);
+        return section;
+    }
+
+    private static boolean selected(ViewGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            var view = group.getChildAt(i);
+            if (view.isSelected() || view.isActivated() || view instanceof ViewGroup child && selected(child)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean ownsPendingAdapter(Object adapter) {
@@ -436,6 +485,7 @@ public final class LibraryLanding {
             if (pending == waiting) pending = null;
         }
     }
+
 
     private static void debugBind(String branch, Host host, Page page, Adapter adapter) {
         Logger.printDebug(() -> "LibraryLanding: " + branch + " host=" + System.identityHashCode(host)

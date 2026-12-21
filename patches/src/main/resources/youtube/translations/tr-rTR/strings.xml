@@ -4312,4 +4312,22 @@ Cihaz kodu ile oturum açmayı kullanmak için \'Google uygulamalarında oturum 
 
 İzlenme sayısı olmayan bir Shorts için gösterilmez"</string>
     <string name="revanced_shorts_view_count_title">İzlenme sayısını göster</string>
+    <string name="morphe_local_queue_autoplay_summary">"Bir video bittiğinde sıradaki kuyruk videosunu başlatır
+
+Kapalıyken oynatma, kuyruğun başlattığı bir videonun sonunda durur ve kuyruğun geri kalanı korunur. Sıradaki, Sonrakini oynat, yeniden sıralama ve kuyruktan video seçme çalışmaya devam eder. YouTube\'un kendi otomatik oynatması ancak o zaman iptal edilir"</string>
+    <string name="morphe_local_queue_autoplay_title">Sıradaki kuyruk videosunu otomatik oynat</string>
+    <string name="morphe_video_codec_button_flyout_title">Video kodek menüsünü göster</string>
+    <string name="morphe_video_codec_entry_automatic">Otomatik</string>
+    <string name="morphe_video_codec_entry_av1">AV1</string>
+    <string name="morphe_video_codec_entry_av1_hdr">AV1 HDR</string>
+    <string name="morphe_video_codec_entry_avc">AVC (H.264)</string>
+    <string name="morphe_video_codec_entry_vp9">VP9</string>
+    <string name="morphe_video_codec_entry_vp9_hdr">VP9 HDR</string>
+    <string name="morphe_video_codec_entry_with_height">%1$s (%2$dp\'ye kadar)</string>
+    <string name="morphe_video_codec_failed_toast">%1$s bu cihazda oynatılamaz</string>
+    <string name="morphe_video_codec_title">Video kodek</string>
+    <string name="morphe_video_codec_unavailable_toast">Video kodekleri henüz bilinmiyor. Video oynarken tekrar deneyin.</string>
+    <string name="revanced_offline_eta">Kalan süre</string>
+    <string name="revanced_offline_speed_limit_summary">Devam eden indirmeleri etkiler. Sınırsız hız için 0 girin.</string>
+    <string name="revanced_offline_speed_limit_title">İndirme hızı sınırı (KB/s)</string>
 </resources>

@@ -447,6 +447,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting CHANGE_SEEK_BAR_POSITION = new BooleanSetting("revanced_change_seekbar_position", FALSE, true);
     public static final BooleanSetting AB_REPEAT = new BooleanSetting("morphe_music_ab_repeat", FALSE);
     public static final BooleanSetting SAVE_START_TIME = new BooleanSetting("morphe_music_save_start_time", TRUE);
+    public static final BooleanSetting PLAYER_VIEW_COUNT = new BooleanSetting(
+            "morphe_music_player_view_count", FALSE, true);
     public static final BooleanSetting DISABLE_MINIPLAYER_GESTURE = new BooleanSetting("revanced_disable_miniplayer_gesture", FALSE, true);
     public static final BooleanSetting DISABLE_NOTIFICATION_MEDIA_SEEKBAR = new BooleanSetting("revanced_disable_notification_media_seekbar", FALSE, true);
     public static final BooleanSetting HIDE_NOTIFICATION_MEDIA_PREV_NEXT = new BooleanSetting("revanced_hide_notification_media_prev_next", FALSE, true);

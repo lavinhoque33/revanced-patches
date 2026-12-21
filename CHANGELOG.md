@@ -20,6 +20,8 @@
   song's Spotify, Apple Music, Deezer or TIDAL link, or a search link when the song is not found there. The title
   and artist are sent to Apple Music or Deezer to find their link, and to ListenBrainz to find the Spotify link.
   Exclude the **Share links of other music services** patch to leave the button out.
+* **YouTube Music – Player:** **RVX → Player → Show view count** shows how many times the playing song or video
+  was played, before the like button of the player. It is off by default (Music 8.12.54 and newer).
 
 ### Bug Fixes
 

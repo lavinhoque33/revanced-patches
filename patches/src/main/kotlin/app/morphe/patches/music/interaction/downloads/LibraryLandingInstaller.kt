@@ -618,8 +618,88 @@ private fun BytecodePatchContext.prepareReloadRevocation(
         cls.findMutableMethodOf(dispatch).addInstructions(index, invocation)
         acceptReload?.invoke()
         if (acceptReload != null) {
-            // Temporary shape-only evidence from the request that the native observer actually receives.
+            // Deliver the offline section through the same holder and success path as a native reload.
             val host = mutableClassDefBy(abi.host)
+            val methods = classDefByOrNull(abi.host)!!.methods
+            val error = methods.singleOrNull { method ->
+                method.parameterTypes.lastOrNull() == tokenType && method.implementation?.instructions?.any {
+                    it.getReference<StringReference>()?.string == "onContinuationError"
+                } == true
+            }
+            val panels = error?.implementation?.instructions?.mapNotNull { it.getReference<FieldReference>() }
+                ?.filter { it.definingClass == abi.host }?.toSet().orEmpty()
+            val clear = methods.mapNotNull { method ->
+                if (method.parameterTypes.size != 2 || method.parameterTypes.last() != reload.type) {
+                    return@mapNotNull null
+                }
+                val body = method.implementation?.instructions?.take(3) ?: return@mapNotNull null
+                val panel = body.firstOrNull()?.getReference<FieldReference>() ?: return@mapNotNull null
+                val hide = body.last()?.getReference<MethodReference>() ?: return@mapNotNull null
+                if (panel in panels && hide.definingClass == panel.type && hide.parameterTypes.isEmpty()
+                    && hide.returnType == "V" && body.last().opcode == Opcode.INVOKE_VIRTUAL
+                ) panel to hide else null
+            }.singleOrNull()
+            val failure = classDefByOrNull(abi.adapterBase)!!.methods.singleOrNull { method ->
+                method.parameterTypes.size == 2 && method.parameterTypes.last() == tokenType &&
+                    method.returnType == "V" && method.implementation?.instructions?.firstOrNull()?.opcode ==
+                    Opcode.INVOKE_SUPER && method.parameterTypes.first() != abi.holderType
+            }
+            if (clear != null && failure != null && failure.implementation!!.registerCount <= 16) {
+                val renderer = mutableClassDefBy(abi.adapterBase)
+                val receive = renderer.methods.single {
+                    it.parameterTypes == listOf(abi.holderType, tokenType) && it.returnType == "V"
+                }
+                val section = landingHolderShape(abi.holderType).type
+                val default = classDefByOrNull(section)!!.fields.single {
+                    it.type == section && AccessFlags.STATIC.isSet(it.accessFlags)
+                }
+                val parserOwner = checkNotNull(parseByteArrayMethodRef.get()).definingClass
+                val parser = mutableClassDefBy(parserOwner).methods.single {
+                    it.name == "parseFrom" && it.parameterTypes == listOf(parserOwner, "[B", REGISTRY)
+                }
+                val exception = failure.parameterTypes.first()
+                val bridge = "${renderer.type}->rvxRecoverReload($exception$tokenType)$exception"
+                renderer.addDownloadsBridge("rvxRecoverReload", listOf(exception.toString(), tokenType),
+                    exception.toString(), 6, """
+                    invoke-interface {p2}, $kind
+                    move-result-object v0
+                    sget-object v1, $reload
+                    if-ne v0, v1, :original
+                    invoke-interface {p2}, $tokenString
+                    move-result-object v0
+                    invoke-static {p0, v0}, $LANDING->disconnectedSection($OBJECT$STRING)[B
+                    move-result-object v0
+                    if-eqz v0, :original
+                    sget-object v1, $default
+                    invoke-static {}, $REGISTRY->getGeneratedRegistry()$REGISTRY
+                    move-result-object v2
+                    invoke-static {v1, v0, v2}, $parser
+                    move-result-object v0
+                    check-cast v0, $section
+                    new-instance v1, ${abi.holderType}
+                    invoke-direct {v1, v0}, ${abi.holderType}-><init>($section)V
+                    invoke-virtual {p0, v1, p2}, $receive
+                    const/4 p1, 0x0
+                    :original
+                    return-object p1
+                """)
+                val onFailure = renderer.findMutableMethodOf(failure)
+                onFailure.addInstructionsWithLabels(0, """
+                    invoke-virtual {p0, p1, p2}, $bridge
+                    move-result-object p1
+                    if-nez p1, :stock_failure
+                    return-void
+                """, ExternalLabel("stock_failure", onFailure.getInstruction<Instruction>(0)))
+                host.interfaces.add(LANDING.removeSuffix(";") + "\$ErrorPanel;")
+                host.addDownloadsBridge("rvxDismissLandingError", emptyList(), "V", 2, """
+                    iget-object v0, p0, ${clear.first}
+                    if-eqz v0, :done
+                    invoke-virtual {v0}, ${clear.second}
+                    :done
+                    return-void
+                """)
+                printInfo("LibraryLanding: ${abi.host} native continuation error panel")
+            }
             val serialize = serializerOf(commandType)
             host.addDownloadsBridge("rvxLandingObservedCommandWire", listOf(OBJECT), "[B", 2, """
                 check-cast p1, $commandType

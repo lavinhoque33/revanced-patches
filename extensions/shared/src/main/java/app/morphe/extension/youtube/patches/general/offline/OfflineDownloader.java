@@ -17,6 +17,8 @@
 
 package app.morphe.extension.youtube.patches.general.offline;
 
+import app.morphe.extension.shared.utils.OfflineProgress;
+
 import static app.morphe.extension.shared.utils.StringRef.str;
 
 import android.annotation.SuppressLint;

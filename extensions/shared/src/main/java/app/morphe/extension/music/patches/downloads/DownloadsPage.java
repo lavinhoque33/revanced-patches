@@ -1,4 +1,5 @@
 /*
+ * Modified by lavin33, 2026-12-04.
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-11-27.
@@ -79,6 +80,10 @@ public final class DownloadsPage {
     /** Whether the binder can encounter a generated Downloads row before the marker registry finishes loading. */
     static boolean hasBuilt() {
         return generation.hasBuilt();
+    }
+
+    static void plainLibraryShown() {
+        hosts.libraryRequested();
     }
 
     /** Whether the Library page on screen shows the Downloads chip. */
@@ -290,8 +295,11 @@ public final class DownloadsPage {
      * Library landing offline both show them. Never on the main thread.
      */
     static DownloadsPageLogic.Sections sectionsOf(Layout layout, boolean online) {
-        return DownloadsPageLogic.sections(layout, online, sourceRows(layout),
-                layout == Layout.ALBUMS ? null : noPlaylistRow(), labels(), TAPS, OfflineCopyStore::coverUrl,
+        List<SourceRow> rows = sourceRows(layout);
+        StreamLibrary library = new StreamLibrary();
+        library.sort(rows);
+        return DownloadsPageLogic.sections(layout, online, rows,
+                layout == Layout.ALBUMS ? null : noPlaylistRow(), labels(library), TAPS, OfflineCopyStore::coverUrl,
                 DownloadsPage::ownsStreamSource);
     }
 
@@ -316,11 +324,11 @@ public final class DownloadsPage {
                 OfflineReplay.queueOf(OfflineReplay.SONGS));
     }
 
-    private static DownloadsPageLogic.Labels labels() {
-        return new DownloadsPageLogic.Labels(str("morphe_music_offline_library_albums"),
+    private static DownloadsPageLogic.Labels labels(StreamLibrary library) {
+        return new DownloadsPageLogic.Labels(library.shelf(str("morphe_music_offline_library_albums")),
                 str("morphe_music_downloads_no_playlist"), str("morphe_music_offline_library_untitled"),
                 count -> count == 1
                         ? str("morphe_music_offline_library_song_one")
-                        : str("morphe_music_offline_library_songs_count", count));
+                        : str("morphe_music_offline_library_songs_count", count), library::subtitle);
     }
 }

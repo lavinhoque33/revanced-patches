@@ -1,5 +1,20 @@
 ## Unreleased
 
+### Features
+
+* **YouTube Music – Stream downloads:** Tap the progress ring to pause or resume. Hold it to manage the download.
+  Song downloads can resume from verified ranges. See progress, speed and estimated time for the current file.
+  In **RVX → Downloads → Stream downloads**, set a shared speed limit, choose how many downloads
+  run together, restrict transfers to unmetered Wi-Fi, sort downloads and check storage use.
+* **YouTube Music – Library:** Tap a downloaded playlist or album check to update, retry missing copies,
+  apply the selected download quality or remove the download. In **No Playlist**, search or sort songs, play all,
+  shuffle, or hold a song to select several and queue them together.
+
+### Bug Fixes
+
+* **YouTube Music – Library:** Clearing the Downloads chip offline now keeps saved playlists and albums visible
+  on 9.40.51 without restarting Music.
+
 ## [1.72.1](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.0...v1.72.1) (2026-12-20)
 
 **Android users:** Refresh the RVX patch source in your manager. If you imported the bundle manually, replace

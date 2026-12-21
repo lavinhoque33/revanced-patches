@@ -4,6 +4,8 @@
  */
 package app.morphe.extension.youtube.patches.general.offline;
 
+import app.morphe.extension.shared.utils.OfflineProgress;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 

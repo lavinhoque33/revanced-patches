@@ -2,12 +2,15 @@
  * Copyright (C) 2026 lavin33
  * Licensed under the GNU General Public License v3.0 or later.
  * Written by lavin33, 2026-12-22.
+ * Modified by lavin33, 2026-12-04.
  */
 package app.morphe.extension.shared.patches.components;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import android.content.pm.PackageInfo;
 
@@ -21,10 +24,15 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
+import java.nio.charset.StandardCharsets;
+
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.Element;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ElementIdentifierProperties;
 import app.morphe.extension.youtube.innertube.FeedCardLayoutOuterClass.ElementProperties;
+import app.morphe.extension.youtube.patches.components.FeedComponentsFilter;
+import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.shared.PlayerType;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 28)
@@ -52,6 +60,38 @@ public class RenderNextRootTest {
             assertEquals(ROOT, LithoFilterPatch.renderNextIdentifier(bytes));
             assertSame(bytes, LithoFilterPatch.filterRenderNextRoot(bytes));
         }
+    }
+
+    @Test
+    public void subscriptionsHidesTheWholeRenderNextShelfButNotOrdinaryVideos() {
+        Filter filter = new FeedComponentsFilter();
+        boolean previous = Settings.HIDE_COMMUNITY_POSTS_SUBSCRIPTIONS.get();
+        PlayerType.setFromString("NONE");
+        FeedComponentsFilter.setBrowseId("FEsubscriptions");
+        try {
+            Settings.HIDE_COMMUNITY_POSTS_SUBSCRIPTIONS.save(true);
+            assertTrue(hidesShelf(filter, "post_base_wrapper_slim.eml-fe|1"));
+            assertTrue(hidesShelf(filter, "lockup.eml-fe|1 FEpost_home"));
+            assertFalse(hidesShelf(filter, "video_card.eml-fe|1"));
+
+            Settings.HIDE_COMMUNITY_POSTS_SUBSCRIPTIONS.save(false);
+            assertFalse(hidesShelf(filter, "post_base_wrapper_slim.eml-fe|1"));
+        } finally {
+            Settings.HIDE_COMMUNITY_POSTS_SUBSCRIPTIONS.save(previous);
+            FeedComponentsFilter.clearBrowseId();
+        }
+    }
+
+    private static boolean hidesShelf(Filter filter, String card) {
+        String identifier = "horizontal_shelf.eml-fe|285712ab5887a1d3";
+        String path = LithoFilterPatch.renderNextRootPath(identifier);
+        byte[] buffer = card.getBytes(StandardCharsets.US_ASCII);
+        for (StringFilterGroup group : filter.pathCallbacks) {
+            var match = group.check(path);
+            if (match.isFiltered() && filter.isFiltered(path, identifier, "", buffer, group,
+                    Filter.FilterContentType.PATH, match.getMatchedIndex())) return true;
+        }
+        return false;
     }
 
     @Test

@@ -558,7 +558,7 @@ public final class LithoFilterPatch {
         try {
             String identifier = renderNextIdentifier(element);
             if (identifier != null && !identifier.isEmpty()) {
-                StringBuilder path = new StringBuilder(identifier).append('|');
+                String path = renderNextRootPath(identifier);
                 if (filter(identifier, null, null, path, null, null, element)) return EMPTY_BYTE_ARRAY;
             }
         } catch (IOException ignored) {
@@ -567,6 +567,12 @@ public final class LithoFilterPatch {
             Logger.printException(() -> "filterRenderNextRoot failure", ex);
         }
         return element;
+    }
+
+    static String renderNextRootPath(String identifier) {
+        // Whole-item filters distinguish the first cell from its children. RenderNext never visits
+        // the Litho cell, so supply the same root path here, including the template hash.
+        return identifier + "|CellType|";
     }
 
     @Nullable
@@ -597,7 +603,7 @@ public final class LithoFilterPatch {
     }
 
     private static boolean filter(String identifier, @Nullable String accessibilityId,
-                                  @Nullable String accessibilityText, StringBuilder pathBuilder,
+                                  @Nullable String accessibilityText, CharSequence pathBuilder,
                                   Object contextSource, @Nullable Object element, @Nullable byte[] buffer) {
         String path = pathBuilder.toString();
         String accessibility = "";

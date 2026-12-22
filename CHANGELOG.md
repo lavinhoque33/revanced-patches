@@ -38,6 +38,8 @@
 ### Bug Fixes
 
 * **YouTube – Startup:** Fixed a crash on startup after YouTube switched to a new layout on 21.49.128.
+* **YouTube – Subscriptions:** Hiding community posts also removes the shelf heading and **Create a post**
+  card on YouTube 21.49.128.
 * **YouTube Music – Mini-player:** After reopening Music, resuming the last song uses the saved playback
   position instead of starting at 0:00 when the server has no progress (Music 9.40.51 and newer).
 * **YouTube – Description:** Hiding shopping links no longer leaves the top of the description with square corners.

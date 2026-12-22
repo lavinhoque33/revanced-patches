@@ -1323,6 +1323,8 @@ Tap and hold to toggle the appended information type"</string>
     <string name="revanced_auto_captions_style_entry_3">Show when unmuted</string>
     <string name="revanced_auto_captions_style_entry_4">Show when muted</string>
     <string name="revanced_auto_captions_style_title">Auto captions visibility</string>
+    <string name="morphe_shorts_auto_captions_style_entry_inherit">Same as regular videos</string>
+    <string name="morphe_shorts_auto_captions_style_title">Auto captions visibility in Shorts</string>
     <string name="revanced_back_button_always_exits_feed_summary_off">Pressing back scrolls to the top of the feed</string>
     <string name="revanced_back_button_always_exits_feed_summary_on">Pressing back always exits the feed/app</string>
     <string name="revanced_back_button_always_exits_feed_title">Back press in feed</string>

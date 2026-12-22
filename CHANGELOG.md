@@ -32,6 +32,8 @@
 * **YouTube – Home:** **RVX → Feed → Restore Home feed** shows an undo button in the toolbar after Home is
   refreshed. It brings back the feed the refresh replaced, as far as it was scrolled, and then becomes a redo
   button. It is off by default.
+* **YouTube – Shorts:** **RVX → Captions → Auto captions visibility in Shorts** sets when captions are shown in
+  Shorts, apart from the setting of the regular videos. By default it is the same as for regular videos.
 
 ### Bug Fixes
 

@@ -19,6 +19,7 @@ import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 import static app.morphe.extension.shared.patches.AutoCaptionsPatch.AutoCaptionsStyle.BOTH_DISABLED;
 import static app.morphe.extension.shared.patches.AutoCaptionsPatch.AutoCaptionsStyle.BOTH_ENABLED;
+import static app.morphe.extension.shared.patches.AutoCaptionsPatch.AutoCaptionsStyle.INHERIT;
 import static app.morphe.extension.shared.patches.PatchStatus.PackageNameYouTubeMusic;
 import static app.morphe.extension.shared.settings.Setting.migrateFromOldPreferences;
 import static app.morphe.extension.shared.settings.Setting.migrateOldSettingToNew;
@@ -247,6 +248,8 @@ public class Settings extends SharedYouTubeSettings {
             BOTH_ENABLED,
             true
     );
+    public static final EnumSetting<AutoCaptionsStyle> SHORTS_AUTO_CAPTIONS_STYLE =
+            new EnumSetting<>("morphe_shorts_auto_captions_style", INHERIT);
     /**
      * Ensures the legacy disable-auto-captions switch is migrated only once without changing the
      * permanent default or overriding an explicitly selected auto-captions style.

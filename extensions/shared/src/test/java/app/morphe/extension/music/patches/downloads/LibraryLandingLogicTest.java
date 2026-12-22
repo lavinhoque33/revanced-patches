@@ -22,6 +22,15 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 
 public class LibraryLandingLogicTest {
+    @Test public void clearingAFilterCanRestoreTheLibraryOnANewAdapter() {
+        assertTrue(LibraryLandingLogic.plainHeader(5, false));
+        assertTrue(LibraryLandingLogic.plainHeader(3, false));
+        assertFalse(LibraryLandingLogic.plainHeader(0, false));
+        assertFalse(LibraryLandingLogic.plainHeader(2, false));
+        assertFalse(LibraryLandingLogic.plainHeader(2, true));
+        assertFalse(LibraryLandingLogic.plainHeader(5, true));
+    }
+
     @Test public void onlyTheSingleSelectedSongsFilterTakesTheLocalQueue() {
         assertTrue(LibraryLandingLogic.songsFilter(2, true, "Show songs", "Songs"));
         assertTrue(LibraryLandingLogic.songsFilter(2, true, "Mostrar músicas", "Músicas"));

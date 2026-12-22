@@ -37,6 +37,8 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Library:** Clearing a filter offline brings back saved albums and playlists, even after
+  opening a playlist and returning to the Library.
 * **YouTube Music – Downloads:** Checking downloaded playlists in the background no longer scrolls the list
   back to the top when nothing has changed.
 * **YouTube – Startup:** Fixed a crash on startup after YouTube switched to a new layout on 21.49.128.

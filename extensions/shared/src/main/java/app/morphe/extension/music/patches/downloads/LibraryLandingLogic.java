@@ -52,6 +52,11 @@ final class LibraryLandingLogic {
 
     enum Target { OTHER, PLAIN, ELEMENTS_PLAIN }
 
+    /** A lone selected filter has two actions: clear and the filter itself. */
+    static boolean plainHeader(int buttons, boolean clearIcon) {
+        return buttons > 2 && !clearIcon;
+    }
+
     /** Elements exposes the clear icon followed by one named chip when Songs alone is selected. */
     static boolean songsFilter(int buttons, boolean clearIcon, @Nullable CharSequence description, String songs) {
         return buttons == 2 && clearIcon && description != null && songLabel(description, songs);

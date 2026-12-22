@@ -44,6 +44,7 @@
   card on YouTube 21.49.128.
 * **YouTube Music – Mini-player:** After reopening Music, resuming the last song uses the saved playback
   position instead of starting at 0:00 when the server has no progress (Music 9.40.51 and newer).
+  Music 9.50.51 and newer also keep saving your position when the app would otherwise save only the queue.
 * **YouTube – Description:** Hiding shopping links no longer leaves the top of the description with square corners.
 * **YouTube – Channel search:** Sorting a search with thousands of results no longer freezes the app. The first
   50 videos show, and **Show more** adds more of them.

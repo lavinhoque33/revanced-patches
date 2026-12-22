@@ -10,6 +10,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.literal
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.util.findFreeRegister
 import app.morphe.patcher.util.getReference
@@ -18,7 +19,9 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.music.utils.playservice.is_9_39_or_greater
+import app.morphe.patches.music.utils.playservice.is_9_50_or_greater
 import app.morphe.util.Utils.printInfo
+import app.morphe.util.insertLiteralOverride
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
@@ -43,6 +46,7 @@ private const val FINISHED = "onWarmStartResumeQueueFinished"
 private const val INLINE_EMPTY_CHECK = "rvxIsServerQueueEmpty"
 private const val FINISH_WITH_RESTORE = "rvxFinishWithRestore"
 private const val WARM_START_ENTRY = "warmStartResumeQueueFromOtherDevice"
+private const val SKIP_QUEUE_TIMESTAMP_FLAG = 45895552L
 private const val MAX_FOUR_BIT_REGISTER = 15
 
 /**
@@ -115,6 +119,18 @@ internal fun BytecodePatchContext.installWarmStartQueueGuard() {
 
     printInfo("WarmStartQueueGuard: failed or empty warm start restores from the device in ${callback.type}")
     if (is_9_39_or_greater) entry.restoreColdStart(localRestore)
+
+    if (is_9_50_or_greater) {
+        // Music 9.50 can skip both the initial and periodic timestamp writes when offline progress tracking
+        // is enabled. The queue still saves, but the paused restore then reads zero for the current song.
+        val skipTimestamp = Fingerprint(
+            returnType = "Z",
+            parameters = emptyList(),
+            filters = listOf(literal(SKIP_QUEUE_TIMESTAMP_FLAG)),
+        ).method
+        skipTimestamp.insertLiteralOverride(SKIP_QUEUE_TIMESTAMP_FLAG, false)
+        printInfo("WarmStartQueueGuard: keeping local playback timestamps in ${skipTimestamp.definingClass}")
+    }
 }
 
 /** The stock helper that logs the end of the restore: (response, abandoned) -> void. */

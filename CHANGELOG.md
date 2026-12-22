@@ -37,6 +37,8 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Library:** The **Playlists** filter now shows downloaded playlists and **No Playlist**
+  without a connection, even after scrolling through Downloads.
 * **YouTube Music – Library:** Clearing a filter offline brings back saved albums and playlists, even after
   opening a playlist and returning to the Library.
 * **YouTube Music – Downloads:** Checking downloaded playlists in the background no longer scrolls the list

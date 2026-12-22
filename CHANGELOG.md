@@ -37,6 +37,7 @@
 
 ### Bug Fixes
 
+* **YouTube – Startup:** Fixed a crash on startup after YouTube switched to a new layout on 21.49.128.
 * **YouTube Music – Mini-player:** After reopening Music, resuming the last song uses the saved playback
   position instead of starting at 0:00 when the server has no progress (Music 9.40.51 and newer).
 * **YouTube – Channel search:** Sorting a search with thousands of results no longer freezes the app. The first

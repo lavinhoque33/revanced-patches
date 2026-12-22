@@ -784,6 +784,14 @@
         <!-- SETTINGS: DISABLE_AUTO_FEED_REFRESH
         <SwitchPreference android:title="@string/morphe_disable_auto_feed_refresh_title" android:key="morphe_disable_auto_feed_refresh" android:summary="@string/morphe_disable_auto_feed_refresh_summary" />SETTINGS: DISABLE_AUTO_FEED_REFRESH -->
 
+        <!-- SETTINGS: RESTORE_HOME_FEED
+        <SwitchPreference android:key="morphe_restore_home_feed"
+            android:title="@string/morphe_restore_home_feed_title"
+            android:summary="@string/morphe_restore_home_feed_summary" />
+        <SwitchPreference android:key="morphe_restore_home_feed_redo"
+            android:title="@string/morphe_restore_home_feed_redo_title"
+            android:summary="@string/morphe_restore_home_feed_redo_summary" />SETTINGS: RESTORE_HOME_FEED -->
+
         <!-- SETTINGS: HIDE_FEED_COMPONENTS
         <SwitchPreference android:title="@string/revanced_hide_album_card_title" android:key="revanced_hide_album_card" android:summaryOn="@string/revanced_hide_album_card_summary_on" android:summaryOff="@string/revanced_hide_album_card_summary_off" />
         <SwitchPreference android:title="@string/revanced_hide_feed_captions_button_title" android:key="revanced_hide_feed_captions_button" android:summaryOn="@string/revanced_hide_feed_captions_button_on" android:summaryOff="@string/revanced_hide_feed_captions_button_off" />

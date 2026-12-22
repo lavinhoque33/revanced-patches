@@ -355,6 +355,9 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_SECTION_HEADER_IN_FEED = new BooleanSetting("revanced_hide_section_header_in_feed", FALSE, true);
     public static final BooleanSetting UNGROUP_NOTIFICATIONS = new BooleanSetting("morphe_ungroup_notifications", FALSE);
     public static final BooleanSetting DISABLE_AUTO_FEED_REFRESH = new BooleanSetting("morphe_disable_auto_feed_refresh", FALSE);
+    public static final BooleanSetting RESTORE_HOME_FEED = new BooleanSetting("morphe_restore_home_feed", FALSE, true);
+    public static final BooleanSetting RESTORE_HOME_FEED_REDO =
+            new BooleanSetting("morphe_restore_home_feed_redo", TRUE, parent(RESTORE_HOME_FEED));
     public static final IntegerSetting PLAYBACK_IN_FEEDS = new IntegerSetting("morphe_playback_in_feeds", PlaybackInFeedsPatch.MODE_ALWAYS_ON, true);
     public static final BooleanSetting PLAYBACK_IN_FEEDS_IMPORTED =
             new BooleanSetting("morphe_playback_in_feeds_imported", FALSE, false, false);

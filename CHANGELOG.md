@@ -29,6 +29,9 @@
   show as pins on the seekbar, and a small bar on the player jumps between them. The transcript panel also gets
   buttons to copy the transcript or save it as TXT, SRT or WebVTT, in any language the video has, or translated
   to the language of the app. Both are off by default.
+* **YouTube – Home:** **RVX → Feed → Restore Home feed** shows an undo button in the toolbar after Home is
+  refreshed. It brings back the feed the refresh replaced, as far as it was scrolled, and then becomes a redo
+  button. It is off by default.
 
 ### Bug Fixes
 

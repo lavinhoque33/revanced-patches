@@ -1,3 +1,4 @@
+// Modified by lavin33, 2026-12-04.
 package app.morphe.patches.youtube.utils.patch
 
 import app.morphe.patches.shared.misc.assistant.SETTINGS_ASSISTANT_DESCRIPTION
@@ -379,6 +380,11 @@ internal enum class PatchList(
         "Playlist improvements",
         "Adds options to widen playlist drag handles, reorder videos by long press, " +
                 "hide removal confirmations, and restore the old button that opens the playlist below the player."
+    ),
+    PLAYLIST_SEARCH(
+        "Playlist search",
+        "Adds options to search the videos of a playlist from its page, " +
+                "and to find a playlist by its name in the Save to playlist menu."
     ),
     SAVE_TO_WATCH_LATER(
         "Save to Watch later",

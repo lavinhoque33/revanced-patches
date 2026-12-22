@@ -851,6 +851,14 @@
             android:title="@string/morphe_restore_old_playlist_button_title"
             android:summary="@string/morphe_restore_old_playlist_button_summary" />SETTINGS: PLAYLIST_RESTORE_OLD_BUTTON -->
 
+        <!-- SETTINGS: PLAYLIST_SEARCH
+        <SwitchPreference android:key="morphe_playlist_search"
+            android:title="@string/morphe_playlist_search_title"
+            android:summary="@string/morphe_playlist_search_summary" />
+        <SwitchPreference android:key="morphe_save_to_playlist_search"
+            android:title="@string/morphe_save_to_playlist_search_title"
+            android:summary="@string/morphe_save_to_playlist_search_summary" />SETTINGS: PLAYLIST_SEARCH -->
+
     <!-- PREFERENCE_SCREEN: FEED
     </PreferenceScreen>PREFERENCE_SCREEN: FEED -->
 

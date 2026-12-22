@@ -22,9 +22,14 @@
   Exclude the **Share links of other music services** patch to leave the button out.
 * **YouTube Music – Player:** **RVX → Player → Show view count** shows how many times the playing song or video
   was played, before the like button of the player. It is off by default (Music 8.12.54 and newer).
+* **YouTube – Playlists:** **RVX → Feed → Search within playlist** adds a second search button to playlist pages
+  that searches only that playlist, including Watch later and private playlists. **Search in Save to playlist menu**
+  adds a search field to the Save to playlist menu to find a playlist by its name. Both are off by default.
 
 ### Bug Fixes
 
+* **YouTube – Channel search:** Sorting a search with thousands of results no longer freezes the app. The first
+  50 videos show, and **Show more** adds more of them.
 * **YouTube Music – Library:** Online, the songs of **No Playlist** join Up next together and in the order shown,
   in front of the started song's radio (Music 9.15.51 and newer).
 * **YouTube Music – Stream downloads:** Fixed Music closing when you press play on a downloaded song that Music

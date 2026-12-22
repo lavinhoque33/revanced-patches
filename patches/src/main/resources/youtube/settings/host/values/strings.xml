@@ -1218,6 +1218,16 @@ Tap here to open OpenRouter.ai"</string>
     <string name="morphe_vot_voice_gender_female_multilingual">Multilingual female</string>
     <string name="morphe_vot_voice_gender_male">Male</string>
     <string name="morphe_vot_voice_gender_male_multilingual">Multilingual male</string>
+    <string name="morphe_playlist_search_failed">Could not search this playlist</string>
+    <string name="morphe_playlist_search_hint">Search playlist</string>
+    <string name="morphe_playlist_search_no_results">Nothing found in this playlist</string>
+    <string name="morphe_playlist_search_results">Playlist search results</string>
+    <string name="morphe_playlist_search_summary">Adds a second search button on playlist pages to search only that playlist</string>
+    <string name="morphe_playlist_search_title">Search within playlist</string>
+    <string name="morphe_save_to_playlist_search_hint">Search playlists</string>
+    <string name="morphe_save_to_playlist_search_summary">Adds a search field to the Save to playlist menu to find a playlist by its name</string>
+    <string name="morphe_save_to_playlist_search_title">Search in Save to playlist menu</string>
+    <string name="morphe_search_results_show_more">Show more</string>
     <string name="morphe_playlist_wide_drag_handles_title">Widen playlist drag handles</string>
     <string name="morphe_playlist_wide_drag_handles_summary">Playlist drag handles are easier to grab</string>
     <string name="morphe_playlist_hide_removal_snackbar_title">Hide playlist removal snackbar</string>

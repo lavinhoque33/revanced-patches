@@ -542,6 +542,16 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting SET_TRANSCRIPT_COOKIES = new BooleanSetting("revanced_set_transcript_cookies", FALSE, true, "revanced_set_transcript_cookies_user_dialog_message");
     public static final BooleanSetting SET_TRANSCRIPT_COOKIES_ALL = new BooleanSetting("revanced_set_transcript_cookies_all", FALSE, true, parent(SET_TRANSCRIPT_COOKIES));
     public static final StringSetting TRANSCRIPT_COOKIES = new StringSetting("revanced_transcript_cookies", "", true, parent(SET_TRANSCRIPT_COOKIES));
+    public static final BooleanSetting TRANSCRIPT_SEARCH = new BooleanSetting("morphe_transcript_search", FALSE, true);
+    public static final BooleanSetting TRANSCRIPT_SEARCH_FLYOUT =
+            new BooleanSetting("morphe_transcript_search_flyout", TRUE, parent(TRANSCRIPT_SEARCH));
+    public static final BooleanSetting COPY_TRANSCRIPT = new BooleanSetting("morphe_transcript_copy", FALSE);
+    public static final BooleanSetting COPY_TRANSCRIPT_TIMESTAMPS =
+            new BooleanSetting("morphe_transcript_copy_timestamps", FALSE, parent(COPY_TRANSCRIPT));
+    public static final BooleanSetting COPY_TRANSCRIPT_CHAPTERS =
+            new BooleanSetting("morphe_transcript_copy_chapters", FALSE, parent(COPY_TRANSCRIPT));
+    public static final BooleanSetting COPY_TRANSCRIPT_SHORTS_FLYOUT =
+            new BooleanSetting("morphe_transcript_copy_shorts_flyout", FALSE, parent(COPY_TRANSCRIPT));
 
     public static final EnumSetting<FormFactor> CHANGE_FORM_FACTOR = new EnumSetting<>("revanced_change_form_factor", FormFactor.DEFAULT, true, "revanced_change_form_factor_user_dialog_message");
     private static final BooleanSetting DEPRECATED_TABLET_LAYOUT_IN_PLAYER =

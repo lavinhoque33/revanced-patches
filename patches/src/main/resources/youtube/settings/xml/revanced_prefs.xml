@@ -1079,6 +1079,16 @@
             <SwitchPreference android:key="morphe_caption_timing_apply_all" android:title="@string/morphe_caption_timing_apply_all_title" android:summary="@string/morphe_caption_timing_apply_all_summary" />
         </PreferenceScreen>SETTINGS: BILINGUAL_CAPTIONS -->
 
+        <!-- SETTINGS: TRANSCRIPT_TOOLS
+        <PreferenceScreen android:key="morphe_transcript_screen" android:title="@string/morphe_transcript_screen_title" android:summary="@string/morphe_transcript_screen_summary">
+            <SwitchPreference android:key="morphe_transcript_search" android:title="@string/morphe_transcript_search_title" android:summary="@string/morphe_transcript_search_summary" />
+            <SwitchPreference android:key="morphe_transcript_search_flyout" android:title="@string/morphe_transcript_search_flyout_title" android:summary="@string/morphe_transcript_search_flyout_summary" />
+            <SwitchPreference android:key="morphe_transcript_copy" android:title="@string/morphe_transcript_copy_setting_title" android:summary="@string/morphe_transcript_copy_setting_summary" />
+            <SwitchPreference android:key="morphe_transcript_copy_timestamps" android:title="@string/morphe_transcript_copy_timestamps_title" android:summary="@string/morphe_transcript_copy_timestamps_summary" />
+            <SwitchPreference android:key="morphe_transcript_copy_chapters" android:title="@string/morphe_transcript_copy_chapters_title" android:summary="@string/morphe_transcript_copy_chapters_summary" />
+            <SwitchPreference android:key="morphe_transcript_copy_shorts_flyout" android:title="@string/morphe_transcript_copy_shorts_flyout_title" android:summary="@string/morphe_transcript_copy_shorts_flyout_summary" />
+        </PreferenceScreen>SETTINGS: TRANSCRIPT_TOOLS -->
+
         <!-- SETTINGS: HOLD_GESTURE
         <PreferenceScreen android:key="morphe_hold_gesture_screen" android:title="@string/morphe_hold_gesture_screen_title" android:summary="@string/morphe_hold_gesture_screen_summary">
             <app.morphe.extension.youtube.settings.preference.HoldGestureSwitchPreference android:key="morphe_hold_gesture" android:title="@string/morphe_hold_gesture_title" android:summary="@string/morphe_hold_gesture_summary" />

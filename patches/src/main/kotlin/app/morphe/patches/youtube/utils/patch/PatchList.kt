@@ -454,6 +454,10 @@ internal enum class PatchList(
         "Toolbar components",
         "Adds options to hide or change components located on the toolbar, such as the search bar, header, and toolbar buttons."
     ),
+    TRANSCRIPT_TOOLS(
+        "Transcript tools",
+        "Adds options to search the transcript of a video, and to copy it or save it to a file."
+    ),
     TRANSLATE_LIVE_CHAT(
         "Translate live chat",
         "Adds an option to translate live chat and live chat replay messages."

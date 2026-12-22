@@ -25,6 +25,10 @@
 * **YouTube – Playlists:** **RVX → Feed → Search within playlist** adds a second search button to playlist pages
   that searches only that playlist, including Watch later and private playlists. **Search in Save to playlist menu**
   adds a search field to the Save to playlist menu to find a playlist by its name. Both are off by default.
+* **YouTube – Transcript:** **RVX → Captions → Transcript** finds spoken words in the transcript of a video. Matches
+  show as pins on the seekbar, and a small bar on the player jumps between them. The transcript panel also gets
+  buttons to copy the transcript or save it as TXT, SRT or WebVTT, in any language the video has, or translated
+  to the language of the app. Both are off by default.
 
 ### Bug Fixes
 

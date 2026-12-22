@@ -42,6 +42,8 @@
   position instead of starting at 0:00 when the server has no progress (Music 9.40.51 and newer).
 * **YouTube – Channel search:** Sorting a search with thousands of results no longer freezes the app. The first
   50 videos show, and **Show more** adds more of them.
+* **YouTube and YouTube Music – Settings:** Opening settings with debug alerts enabled no longer reports an
+  error for the custom font picker.
 * **YouTube Music – Library:** Online, the songs of **No Playlist** join Up next together and in the order shown,
   in front of the started song's radio (Music 9.15.51 and newer).
 * **YouTube Music – Stream downloads:** Fixed Music closing when you press play on a downloaded song that Music

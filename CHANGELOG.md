@@ -47,6 +47,7 @@
   error for the custom font picker.
 * **YouTube Music – Library:** Online, the songs of **No Playlist** join Up next together and in the order shown,
   in front of the started song's radio (Music 9.15.51 and newer).
+* **YouTube Music – Settings:** The monochrome RVX icon now follows the text color in the light theme.
 * **YouTube Music – Stream downloads:** Fixed Music closing when you press play on a downloaded song that Music
   restored paused after reopening.
 * **YouTube Music – Stream downloads:** Reopening Music offline keeps the whole restored queue. Before, only the

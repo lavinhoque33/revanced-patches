@@ -51,6 +51,8 @@
   restored paused after reopening.
 * **YouTube Music – Stream downloads:** Reopening Music offline keeps the whole restored queue. Before, only the
   song it stopped on was left and Next was disabled.
+* **YouTube – Comments:** Enhanced ambient mode now lights the comments list even if you go fullscreen before
+  opening comments.
 * **YouTube Music – Stream downloads:** Offline, the header above **Up next** names the album or playlist that
   plays instead of keeping the name of the queue before it.
 

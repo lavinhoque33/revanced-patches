@@ -56,6 +56,8 @@
   opening comments.
 * **YouTube Music – Stream downloads:** Offline, the header above **Up next** names the album or playlist that
   plays instead of keeping the name of the queue before it.
+* **YouTube Music – Animated artwork:** Removed the oval behind the lyrics and seekbar when the fullscreen
+  player controls fade out.
 
 ## [1.73.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.1...v1.73.0) (2026-12-21)
 

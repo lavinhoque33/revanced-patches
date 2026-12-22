@@ -50,6 +50,9 @@
 * **YouTube Music – Settings:** The monochrome RVX icon now follows the text color in the light theme.
 * **YouTube Music – Stream downloads:** Fixed Music closing when you press play on a downloaded song that Music
   restored paused after reopening.
+* **YouTube – Shopping:** Hiding tagged products in Shorts or the banner in the player no longer removes items
+  from regular videos' product cards. **View products** opens the list even when popup ads are hidden.
+  Use **Hide shopping links** for the description.
 * **YouTube Music – Stream downloads:** Reopening Music offline keeps the whole restored queue. Before, only the
   song it stopped on was left and Next was disabled.
 * **YouTube – Comments:** Enhanced ambient mode now lights the comments list even if you go fullscreen before

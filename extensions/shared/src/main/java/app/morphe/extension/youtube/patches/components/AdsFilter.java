@@ -125,6 +125,7 @@ public final class AdsFilter extends LazyBufferFilter {
 
     private final ByteArrayFilterGroup creatorStoreShelfBuffer;
     private final StringFilterGroup creatorStoreShelf;
+    private final StringFilterGroup merchandise;
 
     public AdsFilter() {
         // Identifiers.
@@ -171,10 +172,10 @@ public final class AdsFilter extends LazyBufferFilter {
                 "watch_metadata_app_promo"
         );
 
-        final StringFilterGroup merchandise = new StringFilterGroup(
+        merchandise = new StringFilterGroup(
                 Settings.HIDE_MERCHANDISE_SHELF,
-                "product_carousel",
-                "shopping_carousel"
+                "product_carousel.",
+                "shopping_carousel."
         );
 
         final StringFilterGroup promotionBanner = new StringFilterGroup(
@@ -192,9 +193,10 @@ public final class AdsFilter extends LazyBufferFilter {
                 "shopping_description_shelf"
         );
 
+        // Only the player banner. The same product items also populate the expandable card
+        // and the list opened from the description.
         final StringFilterGroup viewProducts = new StringFilterGroup(
                 Settings.HIDE_VIEW_PRODUCTS,
-                "product_item",
                 "products_in_video",
                 "shopping_overlay"
         );
@@ -245,6 +247,10 @@ public final class AdsFilter extends LazyBufferFilter {
     @Override
     public boolean isFilteredLazy(String path, String identifier, String allValue, Buffer buffer,
                               StringFilterGroup matchedGroup, FilterContentType contentType, int contentIndex) {
+        if (matchedGroup == merchandise) {
+            // styled_product_carousel is part of a video's expandable product card, not a store shelf.
+            return contentIndex == 0;
+        }
         if (matchedGroup == creatorStoreShelf) {
             return contentIndex == 0 && creatorStoreShelfBuffer.check(buffer.get()).isFiltered();
         }

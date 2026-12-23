@@ -41,6 +41,8 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Light theme:** Playback speed choices are readable again, including the option to skip
+  silence in podcasts.
 * **YouTube Music – Downloads:** After reopening Music offline, downloaded songs respect **Start downloaded
   songs in audio mode**. If the video is saved, you can switch between Song and Video without restarting playback.
 * **YouTube Music – Player:** Fixed a blank album cover after switching back to Song offline and a previous

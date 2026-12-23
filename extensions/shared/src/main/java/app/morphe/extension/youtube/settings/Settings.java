@@ -147,6 +147,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting DUAL_CAPTIONS_ENABLED = new BooleanSetting("morphe_dual_captions_enabled", TRUE);
     public static final StringSetting SECONDARY_CAPTION_LANGUAGE = new StringSetting("morphe_secondary_caption_language", "off", true,
             () -> android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q);
+    public static final BooleanSetting RESTORE_OLD_YOUTUBE_FONT =
+            new BooleanSetting("morphe_restore_old_youtube_font", FALSE, true);
     public static final IntegerSetting CAPTION_SCALE = new IntegerSetting("morphe_caption_scale", 100, true);
     public static final IntegerSetting CAPTION_TIMING_OFFSET =
             new IntegerSetting("morphe_caption_timing_offset", 0, true);

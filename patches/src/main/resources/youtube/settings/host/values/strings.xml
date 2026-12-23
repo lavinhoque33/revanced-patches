@@ -60,6 +60,8 @@
     <string name="revanced_font_source_entry_custom">Custom font file</string>
     <string name="revanced_font_source_entry_default">YouTube font</string>
     <string name="revanced_font_source_entry_system">Device font</string>
+    <string name="morphe_restore_old_youtube_font_title">Old YouTube font</string>
+    <string name="morphe_restore_old_youtube_font_summary">Use the previous font instead of YouTube Marquee</string>
     <string name="revanced_font_source_title">Font</string>
     <string name="revanced_patches_update_notice_title">Patches update notice</string>
     <string name="revanced_patches_update_check_title">Check now</string>

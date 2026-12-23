@@ -536,6 +536,10 @@
         <!-- SETTINGS: DISABLE_LAYOUT_UPDATES
         <SwitchPreference android:title="@string/revanced_disable_layout_updates_title" android:key="revanced_disable_layout_updates" android:summaryOn="@string/revanced_disable_layout_updates_summary_on" android:summaryOff="@string/revanced_disable_layout_updates_summary_off" />SETTINGS: DISABLE_LAYOUT_UPDATES -->
 
+        <!-- SETTINGS: RESTORE_OLD_YOUTUBE_FONT
+        <SwitchPreference android:key="morphe_restore_old_youtube_font"
+            android:title="@string/morphe_restore_old_youtube_font_title"
+            android:summary="@string/morphe_restore_old_youtube_font_summary" />SETTINGS: RESTORE_OLD_YOUTUBE_FONT -->
         <!-- SETTINGS: FORCE_SYSTEM_FONT
         <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:title="@string/revanced_font_source_title" android:key="revanced_font_source" android:entries="@array/revanced_font_source_entries" android:entryValues="@array/revanced_font_source_entry_values" android:defaultValue="DEFAULT" />SETTINGS: FORCE_SYSTEM_FONT -->
 

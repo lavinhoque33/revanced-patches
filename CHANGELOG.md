@@ -41,6 +41,7 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Android Auto:** Avoid the Premium-required session error when connecting by Bluetooth.
 * **YouTube Music – Light theme:** Playback speed choices are readable again, including the option to skip
   silence in podcasts.
 * **YouTube – Voice-over translation:** Switching videos now stops the previous translation immediately.

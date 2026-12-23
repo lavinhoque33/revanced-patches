@@ -874,6 +874,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting DISABLE_AUTO_PLAYER_POPUP_PANELS = new BooleanSetting("revanced_disable_auto_player_popup_panels", TRUE, true);
     public static final BooleanSetting DISABLE_CONTINUE_WATCHING_PROMPT = new BooleanSetting("revanced_disable_continue_watching_prompt", FALSE);
     public static final BooleanSetting DISABLE_PLAYLIST_AUTOPLAY = new BooleanSetting("revanced_disable_playlist_autoplay", FALSE, true);
+    public static final BooleanSetting DISABLE_DOUBLE_TAP_SEEK_PILL =
+            new BooleanSetting("morphe_disable_double_tap_seek_pill", FALSE, true);
     public static final BooleanSetting DISABLE_CHAPTER_SKIP_DOUBLE_TAP = new BooleanSetting("revanced_disable_chapter_skip_double_tap", FALSE);
     public static final IntegerSetting DOUBLE_TAP_SEEK_BACKWARD =
             new IntegerSetting("revanced_double_tap_seek_backward", 0);

@@ -1504,6 +1504,7 @@ private val rvxPreferenceKey = mapOf(
         "M 740 220 L 310 460 L 740 700 Z M 709 273 L 709 647 L 373 460 Z " +
         "M 220 220 L 251 220 L 251 700 L 220 700 Z " +
         "M 180 780 L 780 780 L 780 811 L 180 811 Z M 449 720 L 480 720 L 480 840 L 449 840 Z",
+    "morphe_disable_double_tap_seek_pill" to "morphe_seek_notification_media_fast_forward_length",
     "revanced_double_tap_seek_backward" to "morphe_seek_notification_media_rewind_length",
     "revanced_double_tap_seek_forward" to "morphe_seek_notification_media_fast_forward_length",
     "morphe_vot_mymemory_email" to

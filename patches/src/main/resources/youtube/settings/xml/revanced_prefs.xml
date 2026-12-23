@@ -1478,6 +1478,11 @@
         <!-- SETTINGS: DISABLE_PLAYLIST_AUTOPLAY
         <SwitchPreference android:title="@string/revanced_disable_playlist_autoplay_title" android:key="revanced_disable_playlist_autoplay" android:summaryOn="@string/revanced_disable_playlist_autoplay_summary_on" android:summaryOff="@string/revanced_disable_playlist_autoplay_summary_off" />SETTINGS: DISABLE_PLAYLIST_AUTOPLAY -->
 
+        <!-- SETTINGS: DOUBLE_TAP_SEEK_PILL
+        <SwitchPreference android:key="morphe_disable_double_tap_seek_pill"
+            android:title="@string/morphe_disable_double_tap_seek_pill_title"
+            android:summary="@string/morphe_disable_double_tap_seek_pill_summary" />SETTINGS: DOUBLE_TAP_SEEK_PILL -->
+
         <!-- SETTINGS: DIRECTIONAL_DOUBLE_TAP_SEEK
         <ListPreference android:title="@string/revanced_double_tap_seek_backward_title"
             android:key="revanced_double_tap_seek_backward"

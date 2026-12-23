@@ -291,6 +291,9 @@ Reports are public and are reviewed before a channel is added to a list. Removal
     <string name="morphe_caption_custom_provider_summary">Translate stable and bilingual captions with the custom provider above, instead of Google Translate. Takes effect for the next video. Needs a base URL and a model name</string>
     <string name="morphe_caption_custom_provider_title">Translate captions with the custom provider</string>
     <string name="morphe_caption_scale_summary">Applies to single-language and bilingual captions</string>
+    <string name="morphe_hide_captions_on_fullscreen_drag_title">Hide captions while dragging</string>
+    <string name="morphe_hide_captions_on_fullscreen_drag_summary">Hide captions while dragging the fullscreen<!--
+    --> player without changing the selected track</string>
     <string name="morphe_caption_scale_title">Caption size</string>
     <string name="morphe_caption_timing_apply_all_summary">Also move the captions that the creator uploaded. Off: only automatic captions and their translations move, uploaded captions keep their own timing. Restart the app after changing it</string>
     <string name="morphe_caption_timing_apply_all_title">Apply timing offset to all captions</string>

@@ -1099,7 +1099,15 @@
 
         <!-- SETTINGS: BILINGUAL_CAPTIONS
         <PreferenceScreen android:key="morphe_captions_screen" android:title="@string/morphe_captions_screen_title" android:summary="@string/morphe_captions_screen_summary">
-            <app.morphe.extension.youtube.settings.preference.CaptionLanguagePreference android:key="morphe_secondary_caption_language" android:title="@string/morphe_secondary_caption_language_title" />
+            <app.morphe.extension.youtube.settings.preference.CaptionLanguagePreference
+                android:key="morphe_secondary_caption_language"
+                android:title="@string/morphe_secondary_caption_language_title" />SETTINGS: BILINGUAL_CAPTIONS -->
+            <!-- SETTINGS: HIDE_CAPTIONS_ON_FULLSCREEN_DRAG
+            <SwitchPreference android:key="morphe_hide_captions_on_fullscreen_drag"
+                android:title="@string/morphe_hide_captions_on_fullscreen_drag_title"
+                android:summary="@string/morphe_hide_captions_on_fullscreen_drag_summary" />
+            SETTINGS: HIDE_CAPTIONS_ON_FULLSCREEN_DRAG -->
+            <!-- SETTINGS: BILINGUAL_CAPTIONS
             <app.morphe.extension.shared.settings.preference.SeekBarPreference android:key="morphe_caption_scale" android:title="@string/morphe_caption_scale_title" android:summary="@string/morphe_caption_scale_summary" />
             <SwitchPreference android:key="morphe_stable_caption_blocks" android:title="@string/morphe_stable_caption_blocks_title" android:summary="@string/morphe_stable_caption_blocks_summary" />
             <app.morphe.extension.shared.settings.preference.SeekBarPreference android:key="morphe_caption_timing_offset" android:title="@string/morphe_caption_timing_offset_title" android:summary="@string/morphe_caption_timing_offset_summary" />

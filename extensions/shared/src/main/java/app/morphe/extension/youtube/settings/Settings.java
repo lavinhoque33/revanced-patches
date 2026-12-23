@@ -150,6 +150,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting RESTORE_OLD_YOUTUBE_FONT =
             new BooleanSetting("morphe_restore_old_youtube_font", FALSE, true);
     public static final IntegerSetting CAPTION_SCALE = new IntegerSetting("morphe_caption_scale", 100, true);
+    public static final BooleanSetting HIDE_CAPTIONS_ON_FULLSCREEN_DRAG =
+            new BooleanSetting("morphe_hide_captions_on_fullscreen_drag", FALSE, true);
     public static final IntegerSetting CAPTION_TIMING_OFFSET =
             new IntegerSetting("morphe_caption_timing_offset", 0, true);
     public static final BooleanSetting CAPTION_TIMING_APPLY_ALL = new BooleanSetting(

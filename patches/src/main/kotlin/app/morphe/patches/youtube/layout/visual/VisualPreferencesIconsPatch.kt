@@ -1176,6 +1176,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_aislist_submit_username" to "account_switcher_key",
     "morphe_app_refresh_rate_type" to "morphe_app_refresh_rate",
     "morphe_auto_translate_additional_languages" to "vot_source_language",
+    "morphe_hide_captions_on_fullscreen_drag" to "captions_key",
     "morphe_caption_scale" to "captions_key",
     "morphe_caption_timing_apply_all" to "captions_key",
     "morphe_caption_timing_offset" to "captions_key",

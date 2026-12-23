@@ -673,6 +673,8 @@ Logging out also removes the authorization from the authorized apps of your Disc
     <!-- modified by lavinhoque33, 2026-10-17: Scrobbling (Last.fm and ListenBrainz), ported from Morphe -->
     <string name="morphe_music_lastfm_love_on_like_summary">Automatically love tracks on Last.fm when you like them on YouTube Music (and remove love when unliked or disliked)</string>
     <string name="morphe_music_lastfm_love_on_like_title">Love liked tracks</string>
+    <string name="morphe_music_lastfm_love_unavailable_toast">Last.fm cannot update loved tracks. Scrobbling still<!--
+    --> works.</string>
     <string name="morphe_music_lastfm_title" translatable="false">Last.fm</string>
     <string name="morphe_music_lastfm_token_dialog_instruction">Enter your Last.fm credentials to log in</string>
     <string name="morphe_music_lastfm_token_dialog_login">Log in</string>

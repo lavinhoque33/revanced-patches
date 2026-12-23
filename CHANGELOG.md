@@ -41,6 +41,10 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Downloads:** After reopening Music offline, downloaded songs respect **Start downloaded
+  songs in audio mode**. If the video is saved, you can switch between Song and Video without restarting playback.
+* **YouTube Music – Player:** Fixed a blank album cover after switching back to Song offline and a previous
+  song's title lingering on the full-screen player.
 * **YouTube Music – Library:** The **Playlists** filter now shows downloaded playlists and **No Playlist**
   without a connection, even after scrolling through Downloads.
 * **YouTube Music – Library:** Clearing a filter offline brings back saved albums and playlists, even after

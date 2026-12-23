@@ -41,6 +41,7 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Lyrics:** Read synced PetitLyrics timings even when the binary data contains no zero bytes.
 * **YouTube Music – Android Auto:** Avoid the Premium-required session error when connecting by Bluetooth.
 * **YouTube Music – Light theme:** Playback speed choices are readable again, including the option to skip
   silence in podcasts.

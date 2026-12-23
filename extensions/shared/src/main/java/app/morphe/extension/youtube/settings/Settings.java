@@ -1461,6 +1461,8 @@ public class Settings extends SharedYouTubeSettings {
     // Playlists
     public static final BooleanSetting PLAYLIST_WIDE_DRAG_HANDLES =
             new BooleanSetting("morphe_playlist_wide_drag_handles", TRUE);
+    public static final BooleanSetting KEEP_PLAYLIST_PANEL_POSITION =
+            new BooleanSetting("morphe_keep_playlist_panel_position", FALSE);
     public static final BooleanSetting PLAYLIST_HIDE_REMOVAL_SNACKBAR =
             new BooleanSetting("morphe_playlist_hide_removal_snackbar", FALSE);
     public static final BooleanSetting PLAYLIST_LONG_PRESS_DRAG =

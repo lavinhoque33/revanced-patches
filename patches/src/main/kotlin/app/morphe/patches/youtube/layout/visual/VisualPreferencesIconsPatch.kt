@@ -1294,6 +1294,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_ryd_feed_counts_position" to "morphe_ryd_feed_like_count",
     "morphe_save_to_watch_later_shorts_flyout_button" to "morphe_save_to_watch_later_button",
     "morphe_playlist_wide_drag_handles" to "morphe_save_to_watch_later_button",
+    "morphe_keep_playlist_panel_position" to "morphe_save_to_watch_later_button",
     "morphe_playlist_hide_removal_snackbar" to "morphe_save_to_watch_later_button",
     "morphe_playlist_long_press_drag" to "morphe_save_to_watch_later_button",
     "morphe_restore_old_playlist_button" to "morphe_save_to_watch_later_button",

@@ -850,6 +850,11 @@
         <SwitchPreference android:title="@string/morphe_feed_watch_later_button_title" android:key="morphe_feed_watch_later_button" android:summary="@string/morphe_feed_watch_later_button_summary" />
         <SwitchPreference android:title="@string/morphe_mark_as_watched_flyout_button_title" android:key="morphe_mark_as_watched_flyout_button" android:summary="@string/morphe_mark_as_watched_flyout_button_summary" />SETTINGS: FEED_VIDEO_ACTIONS -->
 
+        <!-- SETTINGS: KEEP_PLAYLIST_PANEL_POSITION
+        <SwitchPreference android:key="morphe_keep_playlist_panel_position"
+            android:title="@string/morphe_keep_playlist_panel_position_title"
+            android:summary="@string/morphe_keep_playlist_panel_position_summary" />SETTINGS: KEEP_PLAYLIST_PANEL_POSITION -->
+
         <!-- SETTINGS: PLAYLIST_IMPROVEMENTS
         <SwitchPreference android:key="morphe_playlist_wide_drag_handles"
             android:title="@string/morphe_playlist_wide_drag_handles_title"

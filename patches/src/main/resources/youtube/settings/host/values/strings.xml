@@ -1279,6 +1279,9 @@ Tap here to open OpenRouter.ai"</string>
     <string name="morphe_transcript_translation">%1$s (translated from %2$s)</string>
     <string name="morphe_playlist_wide_drag_handles_title">Widen playlist drag handles</string>
     <string name="morphe_playlist_wide_drag_handles_summary">Playlist drag handles are easier to grab</string>
+    <string name="morphe_keep_playlist_panel_position_title">Keep playlist panel position</string>
+    <string name="morphe_keep_playlist_panel_position_summary">Keep the list in place when you tap a visible video<!--
+    --> in the playlist below the player.</string>
     <string name="morphe_playlist_hide_removal_snackbar_title">Hide playlist removal snackbar</string>
     <string name="morphe_playlist_hide_removal_snackbar_summary">The confirmation is not shown after a video is removed from a playlist</string>
     <string name="morphe_playlist_long_press_drag_title">Long press to reorder playlist videos</string>

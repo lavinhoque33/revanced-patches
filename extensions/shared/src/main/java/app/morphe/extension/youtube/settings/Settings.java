@@ -641,9 +641,12 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting HIDE_NAVIGATION_BAR = new BooleanSetting("revanced_hide_navigation_bar", FALSE, true);
     public static final BooleanSetting SWIPE_NAVIGATION =
             new BooleanSetting("revanced_swipe_navigation", FALSE, true, parentInverted(HIDE_NAVIGATION_BAR));
+    public static final BooleanSetting MOVE_YOU_BUTTON_TO_TOOLBAR =
+            new BooleanSetting("morphe_move_you_button_to_toolbar", FALSE, true);
     public static final BooleanSetting YOU_BUTTON_ACCOUNT_SWITCHER = new BooleanSetting(
             "morphe_you_button_account_switcher", FALSE, true,
-            parentsAll(parentInverted(HIDE_NAVIGATION_BAR), parentInverted(HIDE_NAVIGATION_LIBRARY_BUTTON)));
+            parentsAll(parentInverted(HIDE_NAVIGATION_LIBRARY_BUTTON),
+                    parentsAny(parentInverted(HIDE_NAVIGATION_BAR), parent(MOVE_YOU_BUTTON_TO_TOOLBAR))));
     public static final EnumSetting<NavigationBarStyle> NAVIGATION_BAR_STYLE = new EnumSetting<>("morphe_navigation_bar_style", NavigationBarStyle.DEFAULT, true, "morphe_navigation_bar_style_user_dialog_message", parentInverted(HIDE_NAVIGATION_BAR));
     public static final BooleanSetting OPAQUE_SYSTEM_NAVIGATION_BAR_LIGHT = new BooleanSetting(
             "morphe_opaque_system_navigation_bar_light", FALSE, true,

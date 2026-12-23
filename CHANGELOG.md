@@ -2,6 +2,7 @@
 
 ### Features
 
+* **YouTube – Toolbar:** Move You to the toolbar, with optional long press to switch accounts.
 * **YouTube – Navigation:** Add Downloads and History to the navigation bar and place them in any order.
 * **YouTube – Playlists:** Keep the current scroll position when the next video is already visible in the panel.
 * **YouTube – Feed:** Show long video titles on additional lines without expanding subtitles and comments.

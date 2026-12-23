@@ -4329,6 +4329,9 @@ Authorization is required to request translation with live voices for videos tha
     <string name="revanced_yandex_transcribe_subtitles_language_title">Yandex language</string>
     <string name="revanced_yandex_transcribe_subtitles_summary">Use Yandex transcription instead of Gemini. Yandex is faster and more reliable. No API key is required</string>
     <string name="revanced_yandex_transcribe_subtitles_title">Yandex transcription</string>
+    <string name="morphe_move_you_button_to_toolbar_title">Move You to the toolbar</string>
+    <string name="morphe_move_you_button_to_toolbar_summary">Show You in the toolbar instead of the navigation<!--
+    --> bar</string>
     <string name="morphe_you_button_account_switcher_title">Account switcher shortcut</string>
     <string name="morphe_you_button_account_switcher_summary">Long press the You tab to open YouTube’s account switcher</string>
 

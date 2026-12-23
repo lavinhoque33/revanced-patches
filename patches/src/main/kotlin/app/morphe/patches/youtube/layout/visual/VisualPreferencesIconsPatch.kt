@@ -1288,6 +1288,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_hide_post_comments_preview" to "morphe_post_buttons_screen",
     "morphe_hide_post_share_button" to "morphe_post_buttons_screen",
     "morphe_proxy_auth_username" to "account_switcher_key",
+    "morphe_move_you_button_to_toolbar" to "account_switcher_key",
     "morphe_you_button_account_switcher" to "account_switcher_key",
     "morphe_proxy_host" to "sb_api_url",
     "morphe_replace_links_with_shortener" to "revanced_bypass_url_redirects",

@@ -453,6 +453,11 @@
             <SwitchPreference android:title="@string/revanced_hide_search_bar_back_button_title" android:key="revanced_hide_search_bar_back_button" android:summaryOn="@string/revanced_hide_search_bar_back_button_summary_on" android:summaryOff="@string/revanced_hide_search_bar_back_button_summary_off" />
             <SwitchPreference android:title="@string/revanced_hide_voice_search_button_title" android:key="revanced_hide_voice_search_button" android:summaryOn="@string/revanced_hide_voice_search_button_summary_on" android:summaryOff="@string/revanced_hide_voice_search_button_summary_off" />SETTINGS: TOOLBAR_COMPONENTS -->
 
+            <!-- SETTINGS: MOVE_YOU_BUTTON_TO_TOOLBAR
+            <SwitchPreference android:key="morphe_move_you_button_to_toolbar"
+                android:title="@string/morphe_move_you_button_to_toolbar_title"
+                android:summary="@string/morphe_move_you_button_to_toolbar_summary" />
+            SETTINGS: MOVE_YOU_BUTTON_TO_TOOLBAR -->
             <!-- SETTINGS: SHOW_TOOLBAR_SETTINGS_BUTTON
             <SwitchPreference android:title="@string/revanced_show_toolbar_settings_button_title" android:key="revanced_show_toolbar_settings_button" android:summaryOn="@string/revanced_show_toolbar_settings_button_summary_on" android:summaryOff="@string/revanced_show_toolbar_settings_button_summary_off" />
             <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/revanced_show_toolbar_settings_button_index_entries" android:title="@string/revanced_show_toolbar_settings_button_index_title" android:key="revanced_show_toolbar_settings_button_index" android:entryValues="@array/revanced_show_toolbar_settings_button_index_entry_values" />

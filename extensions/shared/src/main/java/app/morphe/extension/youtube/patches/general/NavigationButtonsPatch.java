@@ -200,9 +200,11 @@ public final class NavigationButtonsPatch {
 
     private static final boolean SHOW_SETTINGS_BUTTON = Settings.SHOW_SETTINGS_BUTTON.get();
     private static final boolean SHOW_SETTINGS_BUTTON_TYPE = Settings.SHOW_SETTINGS_BUTTON_TYPE.get();
+    private static final boolean MOVE_YOU = Settings.MOVE_YOU_BUTTON_TO_TOOLBAR.get()
+            && !Settings.HIDE_NAVIGATION_LIBRARY_BUTTON.get();
     private static final int ACCOUNT_SWITCHER_MODE = accountSwitcherMode();
     private static final boolean ACCOUNT_SWITCHER_ENABLED = ACCOUNT_SWITCHER_MODE != 0
-            && !HIDE_NAVIGATION_BAR && !Settings.HIDE_NAVIGATION_LIBRARY_BUTTON.get()
+            && (!HIDE_NAVIGATION_BAR || MOVE_YOU) && !Settings.HIDE_NAVIGATION_LIBRARY_BUTTON.get()
             && Settings.YOU_BUTTON_ACCOUNT_SWITCHER.get();
     private static final boolean SHOW_WATCH_LATER_BUTTON = Settings.SHOW_WATCH_LATER_BUTTON.get();
     private static final String SEARCH_PIVOT_IDENTIFIER = "morphe_search";
@@ -1418,6 +1420,8 @@ public final class NavigationButtonsPatch {
         if (rawButtonList == null || rawButtonList.isEmpty()) return;
 
         try {
+            boolean addYou = MOVE_YOU;
+            MessageLite template = rawButtonList.get(0);
             for (int i = rawButtonList.size() - 1; i >= 0; i--) {
                 MessageLite msg = rawButtonList.get(i);
                 Buttons buttons = Buttons.parseFrom(msg.toByteArray());
@@ -1425,6 +1429,8 @@ public final class NavigationButtonsPatch {
                 if (buttons.hasButtonRenderer() && buttons.getButtonRenderer().hasIcon()) {
                     String iconName = buttons.getButtonRenderer().getIcon().getYtIconType().name();
 
+                    if (addYou && "FElibrary".equals(buttons.getButtonRenderer().getNavigationEndpoint()
+                            .getBrowseEndpoint().getBrowseId())) addYou = false;
                     boolean isCreate = StringUtils.equalsAny(iconName, CREATE_BUTTON_ENUMS);
                     boolean isNotification = StringUtils.equalsAny(iconName, NOTIFICATION_BUTTON_ENUMS);
                     boolean isSearch = NavigationButton.SEARCH.ytEnumNames.contains(iconName);
@@ -1435,6 +1441,19 @@ public final class NavigationButtonsPatch {
                         rawButtonList.remove(i);
                     }
                 }
+            }
+            if (addYou) {
+                var label = ButtonRendererAccessibilityData.newBuilder()
+                        .setLabel(str("revanced_navigation_bar_order_you")).build();
+                Buttons you = Buttons.newBuilder().setButtonRenderer(ButtonRenderer.newBuilder()
+                        .setIcon(Icon.newBuilder().setYtIconType(YTIconType.ACCOUNT_CIRCLE))
+                        .setNavigationEndpoint(NavigationEndpoint.newBuilder().setBrowseEndpoint(
+                                BrowseEndpoint.newBuilder().setBrowseId("FElibrary")))
+                        .setButtonRendererAccessibilityData(label)
+                        .setRendererAccessibilityData(RendererAccessibilityData.newBuilder()
+                                .setButtonRendererAccessibilityData(label))).build();
+                MessageLite parsed = parseWithRegistry(template, you.toByteArray(), getGeneratedRegistry());
+                if (parsed != null) rawButtonList.add(parsed);
             }
         } catch (Exception ex) {
             Logger.printException(() -> "Failed to modify toolbar buttons", ex);
@@ -1588,6 +1607,13 @@ public final class NavigationButtonsPatch {
      * Replaces the cloned native listener after YouTube finishes binding the toolbar button.
      */
     public static void setToolbarSettingsOnClickListener(String enumName, View toolbarView) {
+        if (MOVE_YOU && ACCOUNT_SWITCHER_ENABLED && YTIconType.ACCOUNT_CIRCLE.name().equals(enumName)
+                && toolbarView instanceof ViewGroup group) {
+            ImageView icon = Utils.getChildView(group, child -> child instanceof ImageView);
+            if (icon != null) Utils.runOnMainThread(() ->
+                    icon.setOnLongClickListener(AccountSwitcherShortcut::openAccountSwitcher));
+            return;
+        }
         if (!SHOW_TOOLBAR_SETTINGS_BUTTON || !SETTINGS_BUTTON_ENUM_NAME.equals(enumName)
                 || !(toolbarView instanceof ViewGroup viewGroup)) {
             return;
@@ -1642,7 +1668,7 @@ public final class NavigationButtonsPatch {
                     put(NavigationButton.SUBSCRIPTIONS, Settings.HIDE_NAVIGATION_SUBSCRIPTIONS_BUTTON.get());
                     put(NavigationButton.CREATE, Settings.HIDE_NAVIGATION_CREATE_BUTTON.get());
                     put(NavigationButton.NOTIFICATIONS, Settings.HIDE_NAVIGATION_NOTIFICATIONS_BUTTON.get());
-                    put(NavigationButton.LIBRARY, Settings.HIDE_NAVIGATION_LIBRARY_BUTTON.get());
+                    put(NavigationButton.LIBRARY, MOVE_YOU || Settings.HIDE_NAVIGATION_LIBRARY_BUTTON.get());
                 }
             };
         }

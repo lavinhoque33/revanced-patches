@@ -41,6 +41,8 @@
 
 ### Bug Fixes
 
+* **YouTube – Player:** In Classic Two-Rows, the like and dislike pill lines up with the channel and comments
+  again, with both the original and Morphe dislike buttons (#205).
 * **YouTube Music – Last.fm:** If Last.fm refuses likes, show one notice and keep scrobbling normally.
 * **YouTube Music – Lyrics:** Keep searching NetEase when sign-in fails without repeatedly trying to sign in.
 * **YouTube Music – Lyrics:** Read synced PetitLyrics timings even when the binary data contains no zero bytes.

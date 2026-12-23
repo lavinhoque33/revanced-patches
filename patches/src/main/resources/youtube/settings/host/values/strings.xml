@@ -455,7 +455,8 @@ To fix this, turn on \'Spoof video streams\' and change the \'Default client\' t
     <string name="morphe_home_feed_channel_names_summary">Shows channel display names instead of @handles below video titles on Home when YouTube provides the name.</string>
     <string name="morphe_feed_long_press_menu_summary">Tapping and holding anywhere on a feed video opens its menu</string>
     <string name="morphe_feed_long_press_menu_title">Tap and hold to open video menu</string>
-    <string name="morphe_feed_watch_later_button_summary">A Watch later button is shown on the thumbnails of feed videos. Tapping and holding it opens Save to playlist</string>
+    <string name="morphe_feed_watch_later_button_summary">A check mark shows saved videos. Tap to add or remove a<!--
+    --> video from Watch later. Touch and hold to choose a playlist.</string>
     <string name="morphe_feed_watch_later_button_title">Show Watch later button on thumbnails</string>
     <string name="morphe_mark_as_watched_done">Marked as watched</string>
     <string name="morphe_mark_as_watched_failed">Could not mark as watched</string>

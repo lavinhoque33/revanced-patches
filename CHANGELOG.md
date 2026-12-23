@@ -2,6 +2,8 @@
 
 ### Features
 
+* **YouTube – Feed:** Watch later shows a check mark for saved videos. Tap to add or remove a video, or
+  touch and hold to choose another playlist (#229).
 * **YouTube – Overlay buttons:** Tap a button in **Button order** to switch rows, or drag it into position.
   This includes Reload and Watch later. Existing orders and individual visibility settings are preserved (#228).
 * **YouTube Music – Downloads:** **Prefer official song audio** uses the saved song in both Song and Video

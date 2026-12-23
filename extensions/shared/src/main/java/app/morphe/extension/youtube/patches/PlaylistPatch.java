@@ -5,6 +5,7 @@
  * See the included NOTICE file for GPLv3 Section 7 terms that apply to Morphe contributions.
  *
  * Modified by lavinhoque33, 2026-12-04.
+ * Modified by lavin33, 2026-12-04
  */
 
 package app.morphe.extension.youtube.patches;
@@ -424,6 +425,9 @@ public final class PlaylistPatch {
                                                      @Nullable String playlistId,
                                                      List<? extends MessageLite> actions,
                                                      MessageLite response) {
+        if (SaveToWatchLaterPatch.WATCH_LATER_PLAYLIST_ID.equals(playlistId)) {
+            FeedVideoActionsPatch.onSavedPlaylistEdited(actions);
+        }
         if (!Settings.PLAYLIST_HIDE_REMOVAL_SNACKBAR.get()) return response;
 
         try {

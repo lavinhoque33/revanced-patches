@@ -41,6 +41,7 @@
 
 ### Bug Fixes
 
+* **YouTube – Shorts:** Hide selected buttons, labels and panels on the native player overlay in 21.49.
 * **YouTube – Player:** In Classic Two-Rows, the like and dislike pill lines up with the channel and comments
   again, with both the original and Morphe dislike buttons (#205).
 * **YouTube Music – Last.fm:** If Last.fm refuses likes, show one notice and keep scrobbling normally.

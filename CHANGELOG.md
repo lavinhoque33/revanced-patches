@@ -2,6 +2,7 @@
 
 ### Features
 
+* **YouTube – Navigation:** Add Downloads and History to the navigation bar and place them in any order.
 * **YouTube – Playlists:** Keep the current scroll position when the next video is already visible in the panel.
 * **YouTube – Feed:** Show long video titles on additional lines without expanding subtitles and comments.
 * **YouTube – Appearance:** Use the previous YouTube font instead of Marquee on supported versions.

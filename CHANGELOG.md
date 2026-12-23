@@ -43,6 +43,8 @@
 
 * **YouTube Music – Light theme:** Playback speed choices are readable again, including the option to skip
   silence in podcasts.
+* **YouTube – Voice-over translation:** Switching videos now stops the previous translation immediately.
+  Automatic translation waits for the new video’s details. Thanks to TorinoSM (#225).
 * **YouTube Music – Player:** When Music opens the playback speed menu without any speeds, it now shows
   the default speeds or your custom list. This can happen after reopening Music or playing a downloaded song.
 * **YouTube Music – Downloads:** After reopening Music offline, downloaded songs respect **Start downloaded

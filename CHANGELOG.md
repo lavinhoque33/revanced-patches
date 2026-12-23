@@ -2,6 +2,7 @@
 
 ### Features
 
+* **YouTube Music – Player:** Type `123` for `1:23` in **Set start time**, even on keyboards without a colon.
 * **YouTube – Player:** Hide the double-tap seek pill independently of directional seeking on supported
   versions (#229).
 * **YouTube – Feed:** Watch later shows a check mark for saved videos. Tap to add or remove a video, or

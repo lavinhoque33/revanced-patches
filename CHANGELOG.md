@@ -2,6 +2,10 @@
 
 ### Features
 
+* **YouTube Music – Downloads:** **Prefer official song audio** uses the saved song in both Song and Video
+  when their timing matches, so switching stays instant. For different cuts, **Save SponsorBlock skips for
+  downloads** can skip marked non-music sections, intros and credits even offline. It sends new and existing
+  stream download IDs to your SponsorBlock server. Both options are off by default (Music 7.25 and newer).
 * **YouTube Music – Offline mixes:** Open **Library → Downloads → Offline mixes** to play radio and mixes made
   from your stream downloads, online or offline. Start an offline radio from any downloaded song, or pick
   **Fresh rotation**, **Rediscover an artist**, **Album shuffle** or a **Road trip** mix that fits your journey.

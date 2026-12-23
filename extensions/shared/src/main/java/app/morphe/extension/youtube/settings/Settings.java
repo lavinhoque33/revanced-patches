@@ -1194,6 +1194,8 @@ public class Settings extends SharedYouTubeSettings {
 
     // Feed video actions
     public static final BooleanSetting FEED_LONG_PRESS_MENU = new BooleanSetting("morphe_feed_long_press_menu", FALSE, true);
+    public static final BooleanSetting SHOW_FULL_FEED_TITLES =
+            new BooleanSetting("morphe_show_full_feed_titles", FALSE, true);
     public static final BooleanSetting FEED_WATCH_LATER_BUTTON = new BooleanSetting("morphe_feed_watch_later_button", FALSE, true);
     public static final StringSetting FEED_MENU_BUTTON_DESCRIPTION = new StringSetting("morphe_feed_menu_button_description", "", false, false);
     public static final BooleanSetting MARK_AS_WATCHED_FLYOUT_BUTTON = new BooleanSetting(

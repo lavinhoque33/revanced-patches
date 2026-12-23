@@ -41,6 +41,7 @@
 
 ### Bug Fixes
 
+* **YouTube and YouTube Music – Appearance:** Avoid loading menu settings too early during startup.
 * **YouTube and YouTube Music – Playback:** Try another YouTube host when the player script is unavailable.
 * **YouTube – Shorts:** Hide selected buttons, labels and panels on the native player overlay in 21.49.
 * **YouTube – Player:** In Classic Two-Rows, the like and dislike pill lines up with the channel and comments

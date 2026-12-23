@@ -2,6 +2,8 @@
 
 ### Features
 
+* **YouTube – Overlay buttons:** Tap a button in **Button order** to switch rows, or drag it into position.
+  This includes Reload and Watch later. Existing orders and individual visibility settings are preserved (#228).
 * **YouTube Music – Downloads:** **Prefer official song audio** uses the saved song in both Song and Video
   when their timing matches, so switching stays instant. For different cuts, **Save SponsorBlock skips for
   downloads** can skip marked non-music sections, intros and credits even offline. It sends new and existing

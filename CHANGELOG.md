@@ -87,6 +87,11 @@
 * **YouTube Music – Animated artwork:** Removed the oval behind the lyrics and seekbar when the fullscreen
   player controls fade out.
 
+### Translations
+
+* **YouTube and YouTube Music – Turkish:** Translated the new player, download and settings controls.
+  Thanks to BlackDamage-Plugin (#218).
+
 ## [1.73.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.72.1...v1.73.0) (2026-12-21)
 
 ### Features

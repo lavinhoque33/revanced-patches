@@ -2,6 +2,7 @@
 
 ### Bug Fixes
 
+* **YouTube – Overlay buttons:** Match the background to the new row when moving or resetting a button.
 * **YouTube – Queue:** Keep rows translucent while dragging and allow dropping a video at the end.
 * **YouTube and YouTube Music – Settings:** Clear the pressed row highlight after switching a setting.
 

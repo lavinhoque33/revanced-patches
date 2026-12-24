@@ -1,5 +1,10 @@
 ## Unreleased
 
+### Features
+
+* **YouTube and YouTube Music – GmsCore support:** Choose Morphe MicroG 8 or newer when patching.
+  ReVanced MicroG stays the default.
+
 ### Bug Fixes
 
 * **Settings:** Remove stray comment tags and line breaks from descriptions in both apps.

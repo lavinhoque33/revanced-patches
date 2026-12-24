@@ -7,6 +7,7 @@
 
 ### Bug Fixes
 
+* **YouTube – Theme:** Use the selected background color on Home video cards, including AMOLED black.
 * **YouTube – Feed:** Show Mark as watched in the menu of the video you selected on Home.
 * **YouTube – Home:** Open the video menu instead of playing the video on a long press.
 * **YouTube – Home:** Restore Watch later, playlist and queue controls, ratings and glass badges on 21.49.

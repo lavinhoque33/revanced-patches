@@ -7,6 +7,7 @@
 
 ### Bug Fixes
 
+* **YouTube – Home:** Restore Watch later, playlist and queue controls, ratings and glass badges on 21.49.
 * **Settings:** Remove stray comment tags and line breaks from descriptions in both apps.
 * **YouTube – Overlay buttons:** Match the background to the new row when moving or resetting a button.
 * **YouTube – Queue:** Keep rows translucent while dragging and allow dropping a video at the end.

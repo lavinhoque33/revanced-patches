@@ -2,6 +2,7 @@
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-11-24
+ * Modified by lavin33, 2026-12-04
  */
 package app.morphe.extension.youtube.patches.queue;
 
@@ -64,6 +65,21 @@ public class ThumbnailQueuePatchTest {
         assertEquals(new ThumbnailQueuePatch.Binding(VIDEO_ID, false), ThumbnailQueuePatch.binding(marked));
         assertSame(converted, ThumbnailQueuePatch.markCard(converted, true, false));
         assertEquals(WRAPPED_WATCH, modelOf(converted).getVideoWithContextModel().getData().getOnTap());
+    }
+
+    @Test
+    public void nativeCardsWithIdenticalTitlesKeepTheirOwnVideoAndRejectNonVideoRows() {
+        byte[] first = element(CLASSIC, classicModel(classic(watch(VIDEO_ID), "").build()));
+        byte[] second = element(CLASSIC, classicModel(classic(watch(OTHER_ID), "").build()));
+        assertEquals(VIDEO_ID, ThumbnailQueuePatch.nativeModel(first).id());
+        assertEquals(OTHER_ID, ThumbnailQueuePatch.nativeModel(second).id());
+        assertEquals(VIDEO_ID, ThumbnailQueuePatch.nativeModel(element(LOCKUP, model(lockup(LABEL, 1)))).id());
+        assertNull(ThumbnailQueuePatch.nativeModel(element(LOCKUP, model(lockup(LABEL, 2)))));
+        assertNull(ThumbnailQueuePatch.nativeModel(element(LOCKUP, model(lockup(LABEL, 3)))));
+        assertNull(ThumbnailQueuePatch.nativeModel(element(CLASSIC,
+                classicModel(classic(watch(VIDEO_ID), "").setCompact(true).build()))));
+        assertNull(ThumbnailQueuePatch.nativeModel(element(CLASSIC,
+                classicModel(classic(watch(VIDEO_ID), "https://www.youtube.com/watch?v=" + OTHER_ID).build()))));
     }
 
     @Test

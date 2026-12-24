@@ -148,7 +148,7 @@ public final class FeedVideoCardsPatch {
             .createSizeRestrictedMap(MAX_TEXTS, true);
 
     /** Root host -> video of the card, of the cards laid out last. Used only on the main thread. */
-    private static final Map<ComponentHost, String> cardVideoIds = Collections.synchronizedMap(
+    private static final Map<ViewGroup, String> cardVideoIds = Collections.synchronizedMap(
             new WeakHashMap<>());
 
     static {
@@ -166,7 +166,7 @@ public final class FeedVideoCardsPatch {
      * @return The video of a card that was laid out, or null if it is not known.
      */
     @Nullable
-    public static String getCardVideoId(ComponentHost host) {
+    public static String getCardVideoId(ViewGroup host) {
         String videoId = cardVideoIds.get(host);
         return PLAYLIST.equals(videoId) ? null : videoId;
     }
@@ -186,22 +186,27 @@ public final class FeedVideoCardsPatch {
     /**
      * @return If what is drawn on the thumbnail of the card is hidden now.
      */
-    public static boolean isCardPlayingInline(ComponentHost host) {
+    public static boolean isCardPlayingInline(ViewGroup host) {
         return isPlayingInline(getCardVideoId(host));
     }
 
     /**
      * @return If the card is a playlist or a mix, which nothing is drawn on.
      */
-    public static boolean isPlaylistCard(ComponentHost host) {
+    public static boolean isPlaylistCard(ViewGroup host) {
         return PLAYLIST.equals(cardVideoIds.get(host));
+    }
+
+    static void bindVideo(ViewGroup root, @Nullable String videoId) {
+        String previous = videoId == null ? cardVideoIds.remove(root) : cardVideoIds.put(root, videoId);
+        if (previous != null && !previous.equals(videoId)) GlassThumbnailBadgesPatch.releaseInlineEffects(root);
     }
 
     private static void redrawCards() {
         Utils.runOnMainThread(() -> {
             try {
                 GlassThumbnailBadgesPatch.releaseInlineEffects(null);
-                for (ComponentHost host : cardVideoIds.keySet()) {
+                for (ViewGroup host : cardVideoIds.keySet()) {
                     if (host != null) {
                         host.invalidate();
                         FeedVideoActionsPatch.invalidateInlineQueueButton(host);
@@ -403,7 +408,7 @@ public final class FeedVideoCardsPatch {
         }
     }
 
-    public static boolean isVideoShaped(ComponentHost host) {
+    public static boolean isVideoShaped(ViewGroup host) {
         return isVideoShaped(host, MIN_WIDTH_OF_SCREEN);
     }
 
@@ -411,7 +416,7 @@ public final class FeedVideoCardsPatch {
      * @param minWidthOfScreen Smallest width of the card, relative to the width of the screen.
      *                         Cards of a grid, such as in landscape, are narrower than the screen.
      */
-    public static boolean isVideoShaped(ComponentHost host, float minWidthOfScreen) {
+    public static boolean isVideoShaped(ViewGroup host, float minWidthOfScreen) {
         final int width = host.getWidth();
         final float density = host.getResources().getDisplayMetrics().density;
         final int screenWidth = host.getResources().getDisplayMetrics().widthPixels;
@@ -435,7 +440,7 @@ public final class FeedVideoCardsPatch {
      *         The thumbnail is the smallest view at the top of the card that is as wide as
      *         the card and at least as tall as a 16:9 thumbnail.
      */
-    public static int getThumbnailBottom(ComponentHost root) {
+    public static int getThumbnailBottom(ViewGroup root) {
         final int width = root.getWidth();
         final int minHeight = Math.round(width * THUMBNAIL_RATIO);
         final int bottom = findThumbnailBottom(root, 0, 0, width, minHeight, MAX_THUMBNAIL_SEARCH_DEPTH);
@@ -552,7 +557,7 @@ public final class FeedVideoCardsPatch {
      * The share sheet and other bottom sheets are dialogs that can show the thumbnail and the texts
      * of the opened video, so they look like a card. Feeds are in the window of the activity.
      */
-    public static boolean isInDialog(ComponentHost host) {
+    public static boolean isInDialog(ViewGroup host) {
         Activity activity = findActivity(host.getContext());
         if (activity != null && activity.getWindow() != null) {
             View decorView = activity.getWindow().peekDecorView();
@@ -725,25 +730,25 @@ public final class FeedVideoCardsPatch {
      * The root host is a LithoView, which may not call the layout method of its super class,
      * so the layout of any host schedules its root host.
      */
-    private static final Map<ComponentHost, Boolean> rootsToUpdate = Collections.synchronizedMap(
+    private static final Map<ViewGroup, Boolean> rootsToUpdate = Collections.synchronizedMap(
             new WeakHashMap<>());
     private static volatile boolean rootsUpdateScheduled;
 
     /** Root host -> number of checks since its last layout. Used only on the main thread. */
-    private static final Map<ComponentHost, Integer> retries = new WeakHashMap<>();
+    private static final Map<ViewGroup, Integer> retries = new WeakHashMap<>();
 
     /**
      * Partly visible roots whose content may mount without another layout.
      * All scroll state is used only on the main thread, and does not keep views or windows alive.
      */
-    private static final Set<ComponentHost> scrollChecks = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<ViewGroup> scrollChecks = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<ViewTreeObserver, Boolean> scrollObservers = new WeakHashMap<>();
     private static final Rect visibleRect = new Rect();
     private static boolean scrollCheckScheduled;
 
     private static final Runnable scrollCheckRunnable = () -> {
         scrollCheckScheduled = false;
-        for (ComponentHost root : scrollChecks.toArray(new ComponentHost[0])) {
+        for (ViewGroup root : scrollChecks.toArray(new ViewGroup[0])) {
             if (root != null) {
                 scheduleUpdate(root);
             }
@@ -757,7 +762,7 @@ public final class FeedVideoCardsPatch {
         }
     };
 
-    private static void scheduleUpdate(ComponentHost root) {
+    private static void scheduleUpdate(ViewGroup root) {
         rootsToUpdate.put(root, Boolean.TRUE);
         if (!rootsUpdateScheduled) {
             rootsUpdateScheduled = true;
@@ -769,7 +774,7 @@ public final class FeedVideoCardsPatch {
      * Checks a partly visible card again when the feed scrolls and Litho mounts more of its content.
      * Must be called on the main thread.
      */
-    public static void scheduleScrollCheck(ComponentHost root) {
+    public static void scheduleScrollCheck(ViewGroup root) {
         if (!root.isAttachedToWindow()
                 || (root.getLocalVisibleRect(visibleRect) && visibleRect.height() >= root.getHeight())) {
             return;
@@ -785,7 +790,7 @@ public final class FeedVideoCardsPatch {
     /**
      * Checks a card again after a delay, and on scroll while only part of it is mounted.
      */
-    public static void scheduleRetry(ComponentHost root) {
+    public static void scheduleRetry(ViewGroup root) {
         scheduleScrollCheck(root);
         Integer count = retries.get(root);
         final int attempt = count == null ? 0 : count;
@@ -803,10 +808,13 @@ public final class FeedVideoCardsPatch {
     private static final Runnable updateRootsRunnable = () -> {
         rootsUpdateScheduled = false;
         try {
-            ComponentHost[] roots = rootsToUpdate.keySet().toArray(new ComponentHost[0]);
+            ViewGroup[] roots = rootsToUpdate.keySet().toArray(new ViewGroup[0]);
             rootsToUpdate.clear();
-            for (ComponentHost root : roots) {
-                if (root == null) {
+            for (ViewGroup view : roots) {
+                if (view == null) continue;
+                if (!(view instanceof ComponentHost root)) {
+                    scrollChecks.remove(view);
+                    if (view.isAttachedToWindow()) NativeFeedCard.bind(view);
                     continue;
                 }
                 // Re-added below only while mounted content still needs another check.
@@ -828,10 +836,7 @@ public final class FeedVideoCardsPatch {
                 if (NOT_READY.equals(videoId)) {
                     continue;
                 }
-                String previousId = videoId == null ? cardVideoIds.remove(root) : cardVideoIds.put(root, videoId);
-                if (previousId != null && !previousId.equals(videoId)) {
-                    GlassThumbnailBadgesPatch.releaseInlineEffects(root);
-                }
+                bindVideo(root, videoId);
                 final String cardVideoId = PLAYLIST.equals(videoId) ? null : videoId;
                 GlassThumbnailBadgesPatch.onRootLaidOut(root);
                 FeedViewCountPatch.onCardLaidOut(root, cardVideoId);
@@ -867,7 +872,7 @@ public final class FeedVideoCardsPatch {
      * Checks the root host once the layout pass is done, such as after it was attached again.
      * Must be called on the main thread.
      */
-    public static void requestUpdate(ComponentHost root) {
+    public static void requestUpdate(ViewGroup root) {
         // A new layout can show another video, which is checked again as many times.
         retries.remove(root);
         scheduleUpdate(root);

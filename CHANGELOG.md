@@ -54,6 +54,8 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Downloads:** Reopening Music keeps a downloaded song in Song mode when **Start downloaded
+  songs in audio mode** is on, even if the queue saved the music video ID.
 * **YouTube Music – Light theme:** Keep the player’s rating, Lyrics and other buttons readable over dark artwork.
 * **YouTube Music – Downloads:** Select a saved song directly on its album page without an internet connection.
 * **YouTube and YouTube Music – Downloads:** Use the video or song title instead of its ID when a title is

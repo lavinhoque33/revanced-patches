@@ -1207,7 +1207,18 @@ public final class FeedVideoActionsPatch {
             cancelChildrenTouch(host);
 
             host.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-            menuButton.performClick();
+            if (host instanceof NativeFeedCard.Owner) {
+                NativeFeedCard nativeCard = NativeFeedCard.get(host);
+                if (nativeCard == null) return;
+                dispatchingCancel = true;
+                try {
+                    nativeCard.openMenu(host);
+                } finally {
+                    dispatchingCancel = false;
+                }
+            } else {
+                menuButton.performClick();
+            }
         } catch (Exception ex) {
             Logger.printException(() -> "onLongPressTimeout failure", ex);
             resetGesture();

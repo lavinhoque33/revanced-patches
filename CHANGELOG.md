@@ -54,6 +54,7 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Light theme:** Keep the player’s rating, Lyrics and other buttons readable over dark artwork.
 * **YouTube Music – Downloads:** Select a saved song directly on its album page without an internet connection.
 * **YouTube and YouTube Music – Downloads:** Use the video or song title instead of its ID when a title is
   available from another source.

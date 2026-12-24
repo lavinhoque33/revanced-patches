@@ -54,6 +54,8 @@
 
 ### Bug Fixes
 
+* **YouTube Music – Animated artwork:** When full-screen controls are hidden, tapping the lyrics preview
+  brings the controls back without opening the Lyrics panel.
 * **YouTube Music – Downloads:** Reopening Music keeps a downloaded song in Song mode when **Start downloaded
   songs in audio mode** is on, even if the queue saved the music video ID.
 * **YouTube Music – Light theme:** Keep the player’s rating, Lyrics and other buttons readable over dark artwork.

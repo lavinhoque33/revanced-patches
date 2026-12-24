@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Bug Fixes
+
+* **YouTube and YouTube Music – Settings:** Clear the pressed row highlight after switching a setting.
+
 ## [1.74.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.73.0...v1.74.0) (2026-12-24)
 
 ### Features

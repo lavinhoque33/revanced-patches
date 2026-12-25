@@ -62,7 +62,13 @@ internal val nativeFeedCardPatch = bytecodePatch {
         mutableClassDefBy(PAINT_UNIT_CLASS).apply {
             val bounds = methods.single { it.returnType == "Landroid/graphics/Rect;" && it.parameters.isEmpty() }
             val draw = PaintUnitDrawFingerprint.method
+            val owner = methods.single { it.returnType == PAINT_UNIT_OWNER_CLASS && it.parameters.isEmpty() }
             interfaces.add("$CARD\$Unit;")
+            addBridge("rvxOwner", emptyList(), "Ljava/lang/Object;", 2, """
+                invoke-interface { p0 }, $owner
+                move-result-object v0
+                return-object v0
+            """, AccessFlags.PUBLIC.value)
             addBridge("rvxBounds", emptyList(), bounds.returnType, 2, """
                 invoke-interface { p0 }, $bounds
                 move-result-object v0

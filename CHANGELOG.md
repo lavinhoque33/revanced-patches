@@ -4,6 +4,7 @@
 
 * **YouTube and YouTube Music – GmsCore support:** Explain which MicroG to install, and offer its download page,
   instead of closing when the MicroG the app was patched for is not installed.
+* **YouTube – Theme:** Use the selected background color on every Home video card, not only the first one.
 
 ## [1.75.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.74.0...v1.75.0) (2026-12-24)
 

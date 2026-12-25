@@ -40,6 +40,8 @@ public final class NativeFeedCard {
     public interface Single { @Nullable Object rvxSingle(); }
     public interface Unit {
         @Nullable Rect rvxBounds();
+        /** The view or the layer that draws the paint unit. A layer is a paint unit of its own owner. */
+        @Nullable Object rvxOwner();
         void rvxDraw(Canvas canvas);
     }
     public interface Image {}
@@ -63,20 +65,38 @@ public final class NativeFeedCard {
     @Nullable public String durationText;
     private WeakReference<Unit> photo;
     private WeakReference<Unit> timer;
-    private WeakReference<Unit> backdrop;
-    private static final Map<Object, WeakReference<View>> backdrops = new WeakHashMap<>();
-
-    /** The image can belong to a nested paint layer, not to the view that bound it. */
-    public static boolean hideBackdrop(Object image) {
-        if (!THEME_CARDS || backdrops.isEmpty()) return false;
-        WeakReference<View> ref = backdrops.get(image);
-        View root = ref == null ? null : ref.get();
-        if (root == null) return false;
-        NativeFeedCard card = get(root);
-        return card != null && card.backdrop != null && image == card.backdrop.get()
-                && BaseThemeUtils.isDarkModeEnabled();
-    }
     private int photoX, photoY, timerX, timerY;
+
+    /**
+     * Injection point, before an image paint unit draws.
+     * <p>
+     * Modern Home draws an image made from the thumbnail below the title of a video. A layer keeps what its
+     * paint units drew until the app changes them, and a card is bound after the frame that first draws it.
+     * So the image is recognized while it draws, by its place in the card, and not by what was bound.
+     *
+     * @return If the image is the backdrop of a video card, which is not drawn with a custom dark theme.
+     */
+    public static boolean hideBackdrop(Object image) {
+        if (!THEME_CARDS || !(image instanceof Unit unit) || !BaseThemeUtils.isDarkModeEnabled()) return false;
+        Rect bounds = unit.rvxBounds();
+        // Thumbnails, avatars and icons are not as flat.
+        if (bounds == null || bounds.height() > bounds.width() * .3f) return false;
+
+        // The paint units of a layer are placed in the view that draws the layer, like its own paint units.
+        Object owner = unit.rvxOwner();
+        while (owner instanceof Unit layer) owner = layer.rvxOwner();
+        if (!(owner instanceof View view)) return false;
+        int top = bounds.top;
+        while (!processors.containsKey(view)) {
+            if (!(view.getParent() instanceof View parent) || !(parent instanceof Owner)) return false;
+            top += view.getTop();
+            view = parent;
+        }
+        return view instanceof ViewGroup root && model(root) != null
+                && bounds.width() >= root.getWidth() * .85f && bounds.height() >= root.getHeight() * .05f
+                && top >= root.getWidth() * FeedVideoCardsPatch.THUMBNAIL_RATIO
+                && FeedVideoCardsPatch.isVideoShaped(root) && !FeedVideoCardsPatch.hasHorizontalList(root);
+    }
 
     private NativeFeedCard(Model model) {
         this.model = model;
@@ -142,15 +162,8 @@ public final class NativeFeedCard {
                 card = null;
             }
         }
-        NativeFeedCard previous = card == null ? cards.remove(root) : cards.put(root, card);
-        Unit before = previous == null || previous.backdrop == null ? null : previous.backdrop.get();
-        Unit after = card == null || card.backdrop == null ? null : card.backdrop.get();
-        if (before != after) {
-            if (before != null) backdrops.remove(before);
-            if (after != null) backdrops.put(after, new WeakReference<>(root));
-            // Binding can complete after the first recorded display list.
-            root.invalidate();
-        }
+        if (card == null) cards.remove(root);
+        else cards.put(root, card);
         String videoId = card == null ? null : card.model.id;
         FeedVideoCardsPatch.bindVideo(root, videoId);
         if (GlassThumbnailBadgesPatch.ENABLED) GlassThumbnailBadgesPatch.bindNative(root, card);
@@ -204,9 +217,6 @@ public final class NativeFeedCard {
             photo = new WeakReference<>(unit);
             photoX = x;
             photoY = y;
-        } else if (THEME_CARDS && width >= root.getWidth() * .85f && height <= width * .3f
-                && height >= root.getHeight() * .05f && top >= root.getWidth() * FeedVideoCardsPatch.THUMBNAIL_RATIO) {
-            backdrop = new WeakReference<>(unit);
         } else if (width >= 16 * density && width <= 72 * density && height >= 16 * density
                 && height <= 72 * density
                 && top >= root.getWidth() * FeedVideoCardsPatch.THUMBNAIL_RATIO - 8 * density) {

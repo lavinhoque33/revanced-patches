@@ -44,6 +44,7 @@ import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.utils.ElementTemplates;
 import app.morphe.extension.shared.utils.Logger;
+import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.FeedVideoActionsPatch;
 import app.morphe.extension.youtube.patches.GlassThumbnailBadgesPatch;
@@ -483,8 +484,17 @@ public final class FeedVideoCardsPatch {
             Pattern.compile("(?:^|[^\\p{L}\\p{N}])\\d{1,2}(?:[:.]\\d{2}){1,2}$");
     private static final int MAX_DURATION_TEXT_LENGTH = 12;
 
-    /** A short badge in capital letters, such as the live badge. */
     private static final Pattern BADGE_PATTERN = Pattern.compile("^\\p{Lu}{2,12}$");
+
+    private static final class LiveLabels {
+        static final String LIVE = label("live_badge_text");
+        static final String STREAM = label("lc_live_icon_text");
+
+        private static String label(String key) {
+            int id = ResourceUtils.getStringIdentifier(key);
+            return id == 0 ? "" : ResourceUtils.getString(key);
+        }
+    }
 
     /**
      * @return If the text is a duration, such as 4:05, which is not a badge such as the live badge.
@@ -497,7 +507,13 @@ public final class FeedVideoCardsPatch {
      * @return If the text is a duration, such as 4:05, or a badge such as the live badge.
      */
     public static boolean isVideoBadgeText(String text) {
-        return isDurationText(text) || BADGE_PATTERN.matcher(text).matches();
+        if (isDurationText(text) || BADGE_PATTERN.matcher(text).matches()) return true;
+        // Server-supplied badges can differ from the app translation and contain bidi controls.
+        if (text.isEmpty() || text.length() > 32) return false;
+        String label = normalizeText(text);
+        if (label.isEmpty()) return false;
+        return label.equals("قائم") || label.equals("مباشر") || label.equals("بث مباشر")
+                || label.equals(LiveLabels.LIVE) || label.equals(LiveLabels.STREAM);
     }
 
     /**

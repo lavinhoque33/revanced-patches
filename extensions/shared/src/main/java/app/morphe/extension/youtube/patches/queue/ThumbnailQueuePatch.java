@@ -61,6 +61,7 @@ public final class ThumbnailQueuePatch {
             ByteTrieSearch.convertStringsToBytes(CLASSIC, CLASSIC_WITHOUT_ATTACHMENT, LOCKUP));
     private static final Pattern VIDEO_ID = Pattern.compile("[A-Za-z0-9_-]{11}");
     private static final int VIDEO_CONTENT_TYPE = 1;
+    private static final int LIVE_BADGE_STYLE = 2;
 
     private enum Queue { LOCAL, YOUTUBE, RVX, UNAVAILABLE }
 
@@ -175,7 +176,8 @@ public final class ThumbnailQueuePatch {
         var data = classic.getData();
         var thumbnail = data.getVideoData().getThumbnail();
         if (data.getCompact() || data.getHorizontal() || thumbnail.getIsPlaylist() || thumbnail.getIsMix()
-                || data.getCollectionStack() != 0 || !data.getAttachment().isEmpty() || thumbnail.getImage().isEmpty()
+                || data.getCollectionStack() != 0 || thumbnail.getImage().isEmpty()
+                || (!data.getAttachment().isEmpty() && thumbnail.getBadgeStyle() != LIVE_BADGE_STYLE)
                 || hasNativeQueueButton(thumbnail.getOverlaysList())) {
             return component;
         }

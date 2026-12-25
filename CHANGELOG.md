@@ -8,6 +8,7 @@
 
 ### Bug Fixes
 
+* **YouTube – Home:** Show thumbnail actions on live cards with localized badges and attached details.
 * **YouTube – Theme:** Use the selected background color on Home video cards, including AMOLED black.
 * **YouTube – Feed:** Show Mark as watched in the menu of the video you selected on Home.
 * **YouTube – Home:** Open the video menu instead of playing the video on a long press.

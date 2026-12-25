@@ -143,8 +143,6 @@ public final class FeedVideoActionsPatch {
 
     /** Duration of a video, such as 4:05 or 1:02:33. */
     private static final Pattern DURATION_PATTERN = Pattern.compile("^\\d{1,2}([:.]\\d{2}){1,2}$");
-    /** A short badge in capital letters, such as the live badge. */
-    private static final Pattern BADGE_PATTERN = Pattern.compile("^\\p{Lu}{2,12}$");
     private static final Pattern NOT_LETTERS_PATTERN = Pattern.compile("[^\\p{L}]+");
 
     private static final Pattern LETTERS_PATTERN = Pattern.compile("\\p{L}{2,}");
@@ -592,7 +590,7 @@ public final class FeedVideoActionsPatch {
                 }
                 String item = text.toString().trim();
                 if (DURATION_PATTERN.matcher(item).matches()
-                        || (inThumbnail && BADGE_PATTERN.matcher(item).matches())) {
+                        || (inThumbnail && FeedVideoCardsPatch.isVideoBadgeText(item))) {
                     return true;
                 }
             }

@@ -83,6 +83,22 @@ public class ThumbnailQueuePatchTest {
     }
 
     @Test
+    public void attachedLiveCardBindsWithoutADurationButNotAsAMovieOrPlaylist() throws Exception {
+        var source = classic(watch(VIDEO_ID), "").setAttachment(ByteString.copyFromUtf8("attachment"));
+        assertUnchanged(CLASSIC, classicModel(source.build()));
+        var live = VideoThumbnail.newBuilder().setImage(IMAGE).setBadgeStyle(2).setTimestampText("قائم");
+        source.setVideoData(VideoData.newBuilder().setThumbnail(live));
+        byte[] original = element(CLASSIC, classicModel(source.build()));
+        byte[] marked = ThumbnailQueuePatch.markCard(original, true, false);
+        var data = modelOf(marked).getVideoWithContextModel().getData();
+        assertEquals(VIDEO_ID, ThumbnailQueuePatch.binding(data.getAccessibilityText()).videoId());
+        assertEquals(VIDEO_ID, ThumbnailQueuePatch.nativeModel(marked).id());
+        assertEquals(source.build(), data.toBuilder().setAccessibilityText(LABEL).build());
+        source.setVideoData(VideoData.newBuilder().setThumbnail(live.setIsPlaylist(true)));
+        assertUnchanged(CLASSIC, classicModel(source.build()));
+    }
+
+    @Test
     public void nativeClassicCardAddsOnlyAnExactVideoBinding() throws Exception {
         var source = classic(watch(VIDEO_ID), "").build();
         byte[] original = element(CLASSIC, classicModel(source));

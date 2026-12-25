@@ -2,6 +2,7 @@
 
 ### Features
 
+* **YouTube – Feed:** Optionally hide hashtags in playlist Shorts without leaving a title blank.
 * **YouTube and YouTube Music – GmsCore support:** Choose Morphe MicroG 8 or newer when patching.
   ReVanced MicroG stays the default.
 

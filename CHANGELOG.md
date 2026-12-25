@@ -7,6 +7,8 @@
 * **YouTube – Theme:** Use the selected background color on every Home video card, not only the first one.
 * **YouTube – Home:** Keep the Add to queue button, the glass badges and "Tap & hold to open video menu" working
   on the video cards that lost them while the feed was scrolled.
+* **YouTube – Feed:** "Tap & hold to open video menu" also opens the menu of a video whose title is below the
+  screen edge, such as in Subscriptions and Search, instead of playing the video.
 * **YouTube – Player menu:** Scroll the whole menu in fullscreen, so every item can be reached when RVX items
   are in it.
 * **YouTube – Video quality:** In fullscreen, show the old quality menu as a panel instead of covering the player,

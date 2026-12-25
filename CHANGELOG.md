@@ -9,6 +9,7 @@
   are in it.
 * **YouTube – Video quality:** In fullscreen, show the old quality menu as a panel instead of covering the player,
   and keep the RVX quality dialog inside the screen.
+* **YouTube and YouTube Music – Settings:** Fade the row highlight after a tap on devices where it stayed lit.
 
 ## [1.75.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.74.0...v1.75.0) (2026-12-24)
 

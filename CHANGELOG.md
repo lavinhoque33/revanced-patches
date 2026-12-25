@@ -1,3 +1,23 @@
+## [1.75.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.74.0...v1.75.0) (2026-12-24)
+
+### Features
+
+* **YouTube – Feed:** Optionally hide hashtags in playlist Shorts without leaving a title blank.
+* **YouTube and YouTube Music – GmsCore support:** Choose Morphe MicroG 8 or newer when patching.
+  ReVanced MicroG stays the default.
+
+### Bug Fixes
+
+* **YouTube – Home:** Show thumbnail actions on live cards with localized badges and attached details.
+* **YouTube – Theme:** Use the selected background color on Home video cards, including AMOLED black.
+* **YouTube – Feed:** Show Mark as watched in the menu of the video you selected on Home.
+* **YouTube – Home:** Open the video menu instead of playing the video on a long press.
+* **YouTube – Home:** Restore Watch later, playlist and queue controls, ratings and glass badges on 21.49.
+* **Settings:** Remove stray comment tags and line breaks from descriptions in both apps.
+* **YouTube – Overlay buttons:** Match the background to the new row when moving or resetting a button.
+* **YouTube – Queue:** Keep rows translucent while dragging and allow dropping a video at the end.
+* **YouTube and YouTube Music – Settings:** Clear the pressed row highlight after switching a setting.
+
 ## [1.74.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.73.0...v1.74.0) (2026-12-24)
 
 ### Features

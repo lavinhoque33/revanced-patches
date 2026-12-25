@@ -1,5 +1,5 @@
 {
-  "version": "v1.74.0",
+  "version": "v1.75.0",
   "patches": [
     {
       "name": "Add to queue",
@@ -2288,6 +2288,7 @@
           "default": "app.revanced",
           "values": {
             "ReVanced MicroG": "app.revanced",
+            "Morphe MicroG (8 or newer)": "app.morphe",
             "Original MicroG": "com.google",
             "Vanced MicroG": "com.mgoogle",
             "Reseam GmsCore": "app.reseam"
@@ -2374,6 +2375,7 @@
           "default": "app.revanced",
           "values": {
             "ReVanced MicroG": "app.revanced",
+            "Morphe MicroG (8 or newer)": "app.morphe",
             "Original MicroG": "com.google",
             "Vanced MicroG": "com.mgoogle",
             "Reseam GmsCore": "app.reseam"
@@ -2637,6 +2639,7 @@
         "BytecodePatch",
         "ResourcePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch",

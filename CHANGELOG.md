@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [1.75.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.74.0...v1.75.0) (2026-12-24)
+
 ### Features
 
 * **YouTube – Feed:** Optionally hide hashtags in playlist Shorts without leaving a title blank.

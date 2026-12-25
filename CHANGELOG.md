@@ -5,6 +5,8 @@
 * **YouTube and YouTube Music – GmsCore support:** Explain which MicroG to install, and offer its download page,
   instead of closing when the MicroG the app was patched for is not installed.
 * **YouTube – Theme:** Use the selected background color on every Home video card, not only the first one.
+* **YouTube – Home:** Keep the Add to queue button, the glass badges and "Tap & hold to open video menu" working
+  on the video cards that lost them while the feed was scrolled.
 * **YouTube – Player menu:** Scroll the whole menu in fullscreen, so every item can be reached when RVX items
   are in it.
 * **YouTube – Video quality:** In fullscreen, show the old quality menu as a panel instead of covering the player,

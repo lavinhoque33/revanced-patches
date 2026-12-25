@@ -53,6 +53,7 @@ import java.util.WeakHashMap;
 import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.innertube.utils.AuthUtils;
+import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceUtils;
 import app.morphe.extension.shared.utils.StringRef;
@@ -1062,6 +1063,7 @@ public final class FeedVideoActionsPatch {
                     if (gestureEnded) {
                         resetGesture();
                     } else if (action == MotionEvent.ACTION_MOVE && hasMoved(host, event)) {
+                        Logger.printDebug(() -> "Long press cancelled: the finger or the card moved");
                         resetGesture();
                     }
                     return false;
@@ -1102,6 +1104,7 @@ public final class FeedVideoActionsPatch {
             // The host may show another video since its last layout.
             card = updateCard(host);
             if (card == null) {
+                logNoVideoActions(host);
                 return false;
             }
         }
@@ -1121,6 +1124,22 @@ public final class FeedVideoActionsPatch {
             handler.postDelayed(longPressRunnable, LONG_PRESS_TIMEOUT_MS);
         }
         return false;
+    }
+
+    /**
+     * A card of a video that has no actions is the first thing to know for a report, so the debug log says why.
+     */
+    private static void logNoVideoActions(ViewGroup host) {
+        if (!BaseSettings.DEBUG.get()) return;
+        if (host instanceof NativeFeedCard.Owner) {
+            NativeFeedCard.log(host, "No video actions");
+        } else if (isVideoShaped((ComponentHost) host) && !FeedVideoCardsPatch.hasHorizontalList(host)) {
+            String learned = getLearnedPattern(host);
+            // Litho draws the menu button only while the row below the thumbnail is on screen.
+            Logger.printDebug(() -> "No video actions: no menu button is drawn in the card "
+                    + host.getWidth() + "x" + host.getHeight() + ", learned description '" + learned
+                    + "', video badge " + hasVideoBadge((ComponentHost) host));
+        }
     }
 
     private static void recordTouchDown(ViewGroup host, MotionEvent event) {
@@ -1195,8 +1214,21 @@ public final class FeedVideoActionsPatch {
             View menuButton = card == null ? null : card.getMenuButton();
             // The feed can still move without new touch events, such as after a fling.
             if (menuButton == null || hasHostMoved(host)) {
+                Logger.printDebug(() -> "Long press cancelled: "
+                        + (menuButton == null ? "the menu button is gone" : "the card moved"));
                 resetGesture();
                 return;
+            }
+            NativeFeedCard nativeCard = null;
+            if (host instanceof NativeFeedCard.Owner) {
+                nativeCard = NativeFeedCard.get(host);
+                // The card has the Watch later button, but no menu was found in it.
+                // The touch stays with the app, as nothing would open.
+                if (nativeCard == null || !nativeCard.hasMenu()) {
+                    NativeFeedCard.log(host, "No menu to open");
+                    resetGesture();
+                    return;
+                }
             }
 
             // The rest of the gesture is not given to the children,
@@ -1205,9 +1237,9 @@ public final class FeedVideoActionsPatch {
             cancelChildrenTouch(host);
 
             host.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-            if (host instanceof NativeFeedCard.Owner) {
-                NativeFeedCard nativeCard = NativeFeedCard.get(host);
-                if (nativeCard == null) return;
+            Logger.printDebug(() -> "Opening the menu of the card: " + (host instanceof NativeFeedCard.Owner
+                    ? NativeFeedCard.id(host) : menuButton.getContentDescription()));
+            if (nativeCard != null) {
                 dispatchingCancel = true;
                 try {
                     nativeCard.openMenu(host);

@@ -175,10 +175,16 @@ public final class ThumbnailQueuePatch {
         var classic = model.getVideoWithContextModel();
         var data = classic.getData();
         var thumbnail = data.getVideoData().getThumbnail();
-        if (data.getCompact() || data.getHorizontal() || thumbnail.getIsPlaylist() || thumbnail.getIsMix()
-                || data.getCollectionStack() != 0 || thumbnail.getImage().isEmpty()
+        if (data.getCompact() || data.getHorizontal() || thumbnail.getIsPlaylist() || thumbnail.getIsMix()) {
+            return component;
+        }
+        if (data.getCollectionStack() != 0 || thumbnail.getImage().isEmpty()
                 || (!data.getAttachment().isEmpty() && thumbnail.getBadgeStyle() != LIVE_BADGE_STYLE)
                 || hasNativeQueueButton(thumbnail.getOverlaysList())) {
+            Logger.printDebug(() -> "No queue button on a video: stack " + data.getCollectionStack() + ", image "
+                    + thumbnail.getImage().size() + ", attachment " + data.getAttachment().size() + ", badge "
+                    + thumbnail.getBadgeStyle() + ", own button " + hasNativeQueueButton(thumbnail.getOverlaysList())
+                    + ": " + data.getAccessibilityText());
             return component;
         }
 
@@ -234,8 +240,11 @@ public final class ThumbnailQueuePatch {
 
     static String markLockupLabel(LockupViewModel video, String label, boolean queueAvailable, boolean checkStockQueue) {
         var image = video.getContentImage();
-        if (video.getContentType() != VIDEO_CONTENT_TYPE || image.hasCollectionThumbnailViewModel()
-                || image.getThumbnailViewModel().getImage().isEmpty()) {
+        if (video.getContentType() != VIDEO_CONTENT_TYPE || image.hasCollectionThumbnailViewModel()) {
+            return label;
+        }
+        if (image.getThumbnailViewModel().getImage().isEmpty()) {
+            Logger.printDebug(() -> "No queue button on a video without a thumbnail image: " + label);
             return label;
         }
 

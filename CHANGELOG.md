@@ -1,5 +1,7 @@
 ## Unreleased
 
+## [1.76.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.75.0...v1.76.0) (2026-12-25)
+
 ### Bug Fixes
 
 * **YouTube and YouTube Music – GmsCore support:** Explain which MicroG to install, and offer its download page,

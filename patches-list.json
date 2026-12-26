@@ -2285,7 +2285,7 @@
           "description": "The vendor's group ID for GmsCore. Do not change this option, if you do not know what you are doing.",
           "required": true,
           "type": "kotlin.String",
-          "default": "app.revanced",
+          "default": "app.morphe",
           "values": {
             "ReVanced MicroG": "app.revanced",
             "Morphe MicroG (8 or newer)": "app.morphe",
@@ -2372,7 +2372,7 @@
           "description": "The vendor's group ID for GmsCore. Do not change this option, if you do not know what you are doing.",
           "required": true,
           "type": "kotlin.String",
-          "default": "app.revanced",
+          "default": "app.morphe",
           "values": {
             "ReVanced MicroG": "app.revanced",
             "Morphe MicroG (8 or newer)": "app.morphe",

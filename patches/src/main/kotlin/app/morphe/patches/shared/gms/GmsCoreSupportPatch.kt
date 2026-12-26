@@ -234,7 +234,7 @@ fun gmsCoreSupportPatch(
 ) {
     val gmsCoreVendorGroupIdOption = stringOption(
         key = "gmsCoreVendorGroupId",
-        default = GMS_CORE_REVANCED_VENDOR_GROUP_ID,
+        default = GMS_CORE_MORPHE_VENDOR_GROUP_ID,
         values =
             mapOf(
                 "ReVanced MicroG" to GMS_CORE_REVANCED_VENDOR_GROUP_ID,

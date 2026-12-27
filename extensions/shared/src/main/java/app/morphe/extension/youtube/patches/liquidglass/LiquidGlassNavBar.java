@@ -54,7 +54,7 @@ public final class LiquidGlassNavBar {
             View bar = drawable.getView();
             LiquidGlassCapsule glass = CAPSULES.get(bar);
             if (glass == null) {
-                glass = new LiquidGlassCapsule(bar, LiquidGlassSettings.HOLD_DRAG_TABS);
+                glass = new LiquidGlassCapsule(bar, LiquidGlassCapsule.Kind.NAVIGATION);
                 CAPSULES.put(bar, glass);
             }
             glass.draw(drawable, host, canvas, capsule);

@@ -30,10 +30,11 @@ import app.morphe.extension.youtube.patches.liquidglass.LiquidGlassEngine.Params
 import app.morphe.extension.youtube.patches.liquidglass.LiquidGlassEngine.Surface;
 
 /**
- * The liquid glass of a navigation bar. It is drawn again only when it changes by itself or when the copy of the page
+ * A liquid navigation bar or miniplayer. It redraws when it changes or when the copy of the page
  * behind it is outdated, as the pages move in that copy by themselves.
  */
-final class LiquidGlassCapsule {
+public final class LiquidGlassCapsule {
+    public enum Kind { NAVIGATION, MINIPLAYER }
 
     static final int TINT_DARK = 0xFF1A1C22;
     static final int TINT_LIGHT = 0xFFFFFFFF;
@@ -79,9 +80,12 @@ final class LiquidGlassCapsule {
     }
 
     private final Surface surface = new Surface();
-    private final Surface searchSurface = new Surface();
-    private final LiquidGlassBubble bubble = new LiquidGlassBubble();
-    private final RectF bubbleBounds = new RectF();
+    private final Surface searchSurface;
+    private final LiquidGlassBubble bubble;
+    private final RectF bubbleBounds;
+    private final boolean navigation;
+    private ViewTreeObserver observer;
+    private ViewTreeObserver.OnPreDrawListener listener;
     /**
      * The page behind the glass, or null before Android 13.
      */
@@ -114,9 +118,30 @@ final class LiquidGlassCapsule {
      */
     private boolean overDarkPlayer;
 
-    LiquidGlassCapsule(View bar, boolean holdDragTabs) {
-        lens = new LiquidGlassTabLens(this, holdDragTabs);
-        backdrop = LiquidGlassEngine.SUPPORTED ? new LiquidGlassBackdrop() : null;
+    public LiquidGlassCapsule(View view, Kind kind) {
+        this(view, kind, kind == Kind.NAVIGATION && LiquidGlassSettings.HOLD_DRAG_TABS);
+    }
+
+    LiquidGlassCapsule(View bar, Kind kind, boolean holdDragTabs) {
+        navigation = kind == Kind.NAVIGATION;
+        searchSurface = navigation ? new Surface() : null;
+        bubble = navigation ? new LiquidGlassBubble() : null;
+        bubbleBounds = navigation ? new RectF() : null;
+        lens = navigation ? new LiquidGlassTabLens(this, holdDragTabs) : null;
+        backdrop = LiquidGlassEngine.SUPPORTED ? new LiquidGlassBackdrop(kind) : null;
+
+        // The transient shells own the listener only between first draw and deactivation or detach.
+        if (!navigation) {
+            if (backdrop != null) {
+                observer = bar.getViewTreeObserver();
+                listener = () -> {
+                    onPreDraw(bar);
+                    return true;
+                };
+                observer.addOnPreDrawListener(listener);
+            }
+            return;
+        }
 
         ViewTreeObserver.OnPreDrawListener preDrawListener = () -> {
             onPreDraw(bar);
@@ -131,12 +156,20 @@ final class LiquidGlassCapsule {
                 });
     }
 
+    /** Called by the transient shell when it stops displaying the glass. */
+    public void release() {
+        if (observer != null && observer.isAlive()) observer.removeOnPreDrawListener(listener);
+        observer = null;
+        listener = null;
+        clearBackdrop();
+    }
+
     /**
      * A view that is invalidated here is still drawn in the same frame.
      */
     private void onPreDraw(View bar) {
         try {
-            if (!(bar.getBackground() instanceof GlassCapsuleDrawable)) {
+            if (navigation && !(bar.getBackground() instanceof GlassCapsuleDrawable)) {
                 removeGlass(bar);
             } else if (LiquidGlassEngine.SUPPORTED && backdrop != null && showsBackdrop && bar.isShown()
                     && backdrop.isOutdated(bar)) {
@@ -170,7 +203,7 @@ final class LiquidGlassCapsule {
     /**
      * @param bounds The capsule, where the buttons were last placed.
      */
-    void draw(GlassCapsuleDrawable drawable, GlassCapsuleDrawable.Host host, Canvas canvas, RectF bounds) {
+    public void draw(GlassCapsuleDrawable drawable, GlassCapsuleDrawable.Host host, Canvas canvas, RectF bounds) {
         View bar = drawable.getView();
         final float density = bar.getResources().getDisplayMetrics().density;
         overDarkPlayer = host.isOverDarkPlayer();
@@ -178,10 +211,20 @@ final class LiquidGlassCapsule {
         rimScale = drawable.getRimScale();
 
         capsule.set(bounds);
-        placeSearch(bar, density);
+        if (navigation) placeSearch(bar, density);
         cornerRadius = LiquidGlassEngine.clamp(host.getCornerRadius(capsule), 0,
                 Math.min(capsule.width(), capsule.height()) / 2);
 
+        if (host.isOverVideo()) {
+            // Video is on another surface. Keep it visible instead of refracting the page underneath it.
+            clearBackdrop();
+            float tint = Math.max(LiquidGlassSettings.BAR_TINT, 0.30f * LiquidGlassSettings.BAR_READABILITY_TINT);
+            FILL.setColor(LiquidGlassEngine.withAlpha(TINT_DARK_PLAYER, tint));
+            canvas.drawRoundRect(capsule, cornerRadius, cornerRadius, FILL);
+            LiquidGlassEngine.drawFinish(canvas, capsule, cornerRadius, true, false,
+                    LiquidGlassSettings.GLOSS_PERCENT / 100f, rimScale, 1, density);
+            return;
+        }
         if (overDarkPlayer) {
             host.drawDarkPlayerBar(canvas, drawable.getBounds());
         }
@@ -192,19 +235,20 @@ final class LiquidGlassCapsule {
             updateBackdrop(bar);
         }
 
-        final boolean hasBubble = placeBubble(host, bar, density);
+        final boolean hasBubble = navigation && placeBubble(host, bar, density);
         setLook(PARAMS, capsule.height(), isDark, rimScale, density);
+        if (!navigation) PARAMS.frostPx = 5 * density;
         if (overDarkPlayer) {
             PARAMS.tintColor = TINT_DARK_PLAYER;
-            PARAMS.tintAlpha = Math.max(PARAMS.tintAlpha, DARK_PLAYER_TINT * LiquidGlassSettings.READABILITY_TINT);
+            PARAMS.tintAlpha = Math.max(PARAMS.tintAlpha, DARK_PLAYER_TINT * LiquidGlassSettings.BAR_READABILITY_TINT);
         }
-        PARAMS.radius = cornerRadius;
+        PARAMS.setRadius(cornerRadius);
         if (hasBubble) {
             PARAMS.indicator = bubbleBounds;
             PARAMS.indRadius = GlassCapsuleDrawable.getIndicatorRadius(cornerRadius, bubbleBounds.height());
             PARAMS.stretchHint = bubble.getStretch();
         }
-        if (lens.isPressed() && capsule.contains(lens.getTouchX(), lens.getTouchY())) {
+        if (navigation && lens.isPressed() && capsule.contains(lens.getTouchX(), lens.getTouchY())) {
             PARAMS.touchX = lens.getTouchX();
             PARAMS.touchY = lens.getTouchY();
             PARAMS.touchGlow = TOUCH_GLOW;
@@ -229,16 +273,24 @@ final class LiquidGlassCapsule {
      * Sets the look of the glass of the navigation bar over a page.
      */
     static void setLook(Params params, float height, boolean isDark, float rimScale, float density) {
-        params.setLook(height, density);
+        params.setLook(LiquidGlassEngine.Style.BAR, height, density);
+        params.lensMode = true;
+        params.indZoom = true;
         params.isDark = isDark;
         params.rimScale = rimScale;
         params.tintColor = isDark ? TINT_DARK : TINT_LIGHT;
-        params.tintAlpha = LiquidGlassSettings.TINT;
-        params.contrastTint = CONTRAST_TINT * LiquidGlassSettings.READABILITY_TINT;
+        params.tintAlpha = LiquidGlassSettings.BAR_TINT;
+        params.contrastTint = CONTRAST_TINT * LiquidGlassSettings.BAR_READABILITY_TINT;
         // The shadow is small enough to not be drawn over the shadow of the search button in the gap between them.
         params.shadowAlpha = isDark ? 0.22f : 0.09f;
         params.shadowBlurPx = 10.5f * density;
         params.shadowOffsetY = 3 * density;
+    }
+
+    static void setPreviewLook(Params params, float height, boolean isDark, float rimScale, float density) {
+        setLook(params, height, isDark, rimScale, density);
+        params.tintAlpha = LiquidGlassSettings.previewTint();
+        params.contrastTint = CONTRAST_TINT * LiquidGlassSettings.previewReadabilityTint();
     }
 
     private void drawGlass(Canvas canvas, Surface glass, RectF shape, GlassCapsuleDrawable drawable,
@@ -246,7 +298,7 @@ final class LiquidGlassCapsule {
         PARAMS.getArea(shape, density, AREA);
         if (!glass.render(canvas, shape, AREA, density, PARAMS,
                 LiquidGlassEngine.SUPPORTED && showsBackdrop && backdrop != null ? backdrop::draw : null)) {
-            drawFallback(canvas, shape, PARAMS.radius, drawable, host, density);
+            drawFallback(canvas, shape, PARAMS.topRadius, drawable, host, density);
         }
     }
 
@@ -375,25 +427,26 @@ final class LiquidGlassCapsule {
         if (searchPressed) {
             canvas.scale(PRESSED_SCALE, PRESSED_SCALE, search.centerX(), search.centerY());
         }
-        PARAMS.radius = search.height() / 2;
+        PARAMS.setRadius(search.height() / 2);
         PARAMS.indicator = null;
         PARAMS.stretchHint = 0;
         PARAMS.touchGlow = 0;
         drawGlass(canvas, searchSurface, search, drawable, host, density);
-        drawSearchIcon(canvas, density);
+        drawSearchIcon(canvas, ICON, search.centerX(), search.centerY(), search.height() * 0.165f,
+                2.25f * density, isDark);
         canvas.restoreToCount(saveCount);
     }
 
-    private void drawSearchIcon(Canvas canvas, float density) {
-        ICON.setColor(isDark ? ICON_COLOR_DARK : ICON_COLOR_LIGHT);
-        ICON.setStrokeWidth(2.25f * density);
+    static void drawSearchIcon(Canvas canvas, Paint paint, float centerX, float centerY, float radius,
+                               float stroke, boolean isDark) {
+        paint.setColor(isDark ? ICON_COLOR_DARK : ICON_COLOR_LIGHT);
+        paint.setStrokeWidth(stroke);
         // The handle at the bottom right, with both together in the middle.
-        final float radius = search.height() * 0.165f;
-        final float circleX = search.centerX() - radius * 0.22f;
-        final float circleY = search.centerY() - radius * 0.22f;
-        canvas.drawCircle(circleX, circleY, radius, ICON);
+        final float circleX = centerX - radius * 0.22f;
+        final float circleY = centerY - radius * 0.22f;
+        canvas.drawCircle(circleX, circleY, radius, paint);
         canvas.drawLine(circleX + radius * 0.72f, circleY + radius * 0.72f,
-                circleX + radius * 1.50f, circleY + radius * 1.50f, ICON);
+                circleX + radius * 1.50f, circleY + radius * 1.50f, paint);
     }
 
     /**
@@ -428,7 +481,7 @@ final class LiquidGlassCapsule {
         // Without a blur behind it, the tint hides enough of the page for the buttons to be readable.
         final float alpha = appBackground != null
                 ? PARAMS.tintAlpha * 0.65f
-                : Math.max(PARAMS.tintAlpha, (isDark ? 0.52f : 0.68f) * LiquidGlassSettings.READABILITY_TINT);
+                : Math.max(PARAMS.tintAlpha, (isDark ? 0.52f : 0.68f) * LiquidGlassSettings.BAR_READABILITY_TINT);
         FILL.setColor(LiquidGlassEngine.withAlpha(PARAMS.tintColor, alpha));
         canvas.drawRoundRect(shape, radius, radius, FILL);
 
@@ -439,6 +492,6 @@ final class LiquidGlassCapsule {
             LiquidGlassEngine.drawRim(canvas, indicator, PARAMS.indRadius, isDark, density,
                     PARAMS.glossScale * rimScale);
         }
-        LiquidGlassEngine.drawFinish(canvas, shape, radius, isDark, PARAMS.glossScale, rimScale, 1, density);
+        LiquidGlassEngine.drawFinish(canvas, shape, radius, isDark, false, PARAMS.glossScale, rimScale, 1, density);
     }
 }

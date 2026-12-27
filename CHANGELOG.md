@@ -7,7 +7,10 @@
 * **YouTube – Overlay buttons:** Optionally show the current speed, such as 1.25x, instead of the speed icon.
 * **YouTube – Search:** Animate the cursor in YouTube and RVX settings search on Android 10 and newer.
 * **YouTube – Shorts:** Adjust the seekbar height and side margins with a draggable preview.
-* **YouTube – Navigation bar:** Choose Liquid Glass alongside the existing glass appearance.
+* **YouTube – Liquid Glass:** Choose where to use Liquid Glass and adjust its tint. Options include the
+  navigation bar, minimal miniplayer, menus and popups, thumbnail badges, player controls and snack bars.
+  The full effect requires Android 13 or newer. Frosted glass stays the default.
+* **YouTube – Player:** Add a glass background to player buttons and the heatmap shown while seeking.
 * **YouTube and YouTube Music – Translate comments:** Optionally translate comments as you read them.
 
 ### Bug Fixes

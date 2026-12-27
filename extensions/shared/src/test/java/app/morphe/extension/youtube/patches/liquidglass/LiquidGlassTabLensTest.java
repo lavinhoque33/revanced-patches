@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Written by lavin33, 2026-12-04.
  */
 
@@ -63,7 +64,7 @@ public class LiquidGlassTabLensTest {
         assertTrue(bar.isShown());
         assertTrue(buttons.getWidth() > 0);
 
-        LiquidGlassCapsule glass = new LiquidGlassCapsule(bar, true);
+        LiquidGlassCapsule glass = new LiquidGlassCapsule(bar, LiquidGlassCapsule.Kind.NAVIGATION, true);
         glass.capsule.set(0, 0, bar.getWidth(), bar.getHeight());
         lens = glass.lens;
         y = bar.getHeight() / 2f;

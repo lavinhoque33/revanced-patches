@@ -709,9 +709,41 @@ Info: The next queued video only starts while YouTube is on screen"</string>
     <string name="morphe_navigation_bar_glass_size_title">Glass navigation bar size</string>
     <string name="morphe_navigation_bar_glass_size_width">Maximum width</string>
     <string name="morphe_navigation_bar_glass_summary">Shows the navigation bar as a floating, rounded, translucent capsule. Not available with the Opaque navigation bar style</string>
-    <string name="morphe_navigation_bar_glass_style_entry_frosted">Frosted</string>
-    <string name="morphe_navigation_bar_glass_style_entry_liquid">Liquid (full effect on Android 13 and later)</string>
-    <string name="morphe_navigation_bar_glass_style_title">Glass navigation bar look</string>
+    <string name="morphe_liquid_glass_title">Liquid glass</string>
+    <string name="morphe_liquid_glass_screen_summary"
+        >Choose where to use liquid glass instead of frosted glass</string>
+    <string name="morphe_liquid_glass_summary"
+        >Enable glass for each item in its own settings first. Android 13 and later support the full effect.</string>
+    <string name="morphe_liquid_glass_tint_opacity_title">Liquid glass tint</string>
+    <string name="morphe_liquid_glass_tint_opacity_summary"
+        >Increase the tint to make text and icons easier to read</string>
+    <string name="morphe_liquid_glass_navigation_bar_title">Navigation bar</string>
+    <string name="morphe_liquid_glass_navigation_bar_summary">Requires the glass navigation bar</string>
+    <string name="morphe_liquid_glass_surfaces_title">Where to use it</string>
+    <string name="morphe_liquid_glass_studio_preview_tab_subscriptions">Subs</string>
+    <string name="morphe_liquid_glass_miniplayer_title">Miniplayer</string>
+    <string name="morphe_liquid_glass_miniplayer_summary"
+        >Requires the glass miniplayer and glass navigation bar</string>
+    <string name="morphe_liquid_glass_menus_title">Menus and pop-ups</string>
+    <string name="morphe_liquid_glass_menus_summary">Requires Glass menus</string>
+    <string name="morphe_liquid_glass_snackbar_summary">Requires Glass snack bars in Glass menus</string>
+    <string name="morphe_liquid_glass_badges_title">Thumbnail badges</string>
+    <string name="morphe_liquid_glass_badges_summary">Requires Glass thumbnail badges in Feed</string>
+    <string name="morphe_liquid_glass_player_buttons_title">Player controls and seek heatmap</string>
+    <string name="morphe_liquid_glass_player_buttons_summary"
+        >Requires Glass player controls in Player buttons. Includes miniplayer buttons.</string>
+    <string name="morphe_glass_player_control_buttons_title">Glass player controls</string>
+    <string name="morphe_glass_player_control_buttons_summary"
+        >Show glass behind player and miniplayer buttons and the heatmap while seeking</string>
+    <string name="morphe_glass_player_control_buttons_edge_title">Highlight glass edges</string>
+    <string name="morphe_glass_player_control_buttons_tint_title">Control tint</string>
+    <string name="morphe_glass_player_control_buttons_tint_custom_color_title">Custom control tint</string>
+    <string name="morphe_glass_player_control_buttons_tint_intensity_title">Control tint strength</string>
+    <string name="morphe_glass_tint_ambient">Match video colors</string>
+    <string name="morphe_glass_tint_blue">Blue</string>
+    <string name="morphe_glass_tint_red">Red</string>
+    <string name="morphe_glass_tint_green">Green</string>
+    <string name="morphe_glass_tint_purple">Purple</string>
     <string name="morphe_navigation_bar_glass_title">Enable glass navigation bar</string>
     <string name="morphe_navigation_bar_liquid_glass_hold_drag_summary"
         >Hold or drag to lift the lens. Release to open the tab under it</string>

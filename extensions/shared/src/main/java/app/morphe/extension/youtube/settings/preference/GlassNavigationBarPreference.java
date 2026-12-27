@@ -268,7 +268,7 @@ public class GlassNavigationBarPreference extends Preference {
          */
         @Nullable
         private final LiquidGlassPreview liquidGlass =
-                Settings.NAVIGATION_BAR_GLASS_STYLE.get() == GlassNavigationBar.GlassStyle.LIQUID
+                Settings.LIQUID_GLASS.get() && Settings.LIQUID_GLASS_NAVIGATION_BAR.get()
                         ? new LiquidGlassPreview()
                         : null;
         private final RectF indicator = new RectF();

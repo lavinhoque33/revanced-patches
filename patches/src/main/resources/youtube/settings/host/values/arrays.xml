@@ -1507,13 +1507,23 @@
         <item>CLASSIC_TWO_ROWS</item>
         <item>MINIMAL</item>
     </string-array>
-    <string-array name="morphe_navigation_bar_glass_style_entries">
-        <item>@string/morphe_navigation_bar_glass_style_entry_frosted</item>
-        <item>@string/morphe_navigation_bar_glass_style_entry_liquid</item>
+    <string-array name="morphe_glass_player_control_buttons_tint_entries">
+        <item>@string/morphe_video_effect_entry_none</item>
+        <item>@string/morphe_glass_tint_ambient</item>
+        <item>@string/morphe_glass_tint_blue</item>
+        <item>@string/morphe_glass_tint_red</item>
+        <item>@string/morphe_glass_tint_green</item>
+        <item>@string/morphe_glass_tint_purple</item>
+        <item>@string/morphe_player_icon_style_entry_custom</item>
     </string-array>
-    <string-array name="morphe_navigation_bar_glass_style_entry_values">
-        <item>FROSTED</item>
-        <item>LIQUID</item>
+    <string-array name="morphe_glass_player_control_buttons_tint_entry_values" translatable="false">
+        <item>none</item>
+        <item>ambient</item>
+        <item>#3EA6FF</item>
+        <item>#FF4040</item>
+        <item>#32C76E</item>
+        <item>#AC74FF</item>
+        <item>custom</item>
     </string-array>
     <string-array name="morphe_navigation_bar_style_entries">
         <item>@string/morphe_app_refresh_rate_default</item>

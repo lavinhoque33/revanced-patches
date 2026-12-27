@@ -273,6 +273,24 @@ public class GlassThumbnailBadgesTest {
     }
 
     @Test
+    public void joinedCountsKeepOnlyTheOuterRimsWithoutMovingTheirText() {
+        RectF left = new RectF(16, 40, 80, 60);
+        RectF right = new RectF(80, 40, 128, 60);
+        RectF lens = new RectF();
+
+        assertEquals(6, GlassThumbnailBadgesPatch.extendJoinedBadge(lens, left, 6, 0), 0);
+        assertEquals(new RectF(16, 40, 86, 60), lens);
+        assertEquals(6, GlassThumbnailBadgesPatch.extendJoinedBadge(lens, right, 0, 6), 0);
+        assertEquals(new RectF(74, 40, 128, 60), lens);
+        assertEquals(80, left.right, 0);
+        assertEquals(80, right.left, 0);
+
+        // The same card can lose its likes when rebound; its remaining badge needs both rounded edges.
+        GlassThumbnailBadgesPatch.extendJoinedBadge(lens, left, 6, 6);
+        assertEquals(left, lens);
+    }
+
+    @Test
     public void repeatedDrawsAndCardHandoffRestoreTheInitialTimerAlpha() {
         View firstCard = newView();
         View secondCard = newView();

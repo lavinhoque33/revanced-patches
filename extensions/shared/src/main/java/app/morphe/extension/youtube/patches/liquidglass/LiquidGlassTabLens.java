@@ -500,7 +500,7 @@ final class LiquidGlassTabLens extends TranslucentDrawable {
         final float alpha = Math.min(1, lift * 1.35f);
 
         setLook(params, height, isDark, glass.rimScale > 0, density);
-        params.radius = radius;
+        params.setRadius(radius);
         params.alphaMul = alpha;
         params.stretchHint = stretch;
         params.getArea(bounds, density, area);
@@ -510,7 +510,7 @@ final class LiquidGlassTabLens extends TranslucentDrawable {
             // so the optical droplet refracts clean icons instead of a raw un-tinted page cutout.
             backdrop.drawColor(LiquidGlassEngine.withAlpha(
                     isDark ? LiquidGlassCapsule.TINT_DARK : LiquidGlassCapsule.TINT_LIGHT,
-                    (isDark ? 0.48f : 0.68f) * LiquidGlassSettings.READABILITY_TINT));
+                    (isDark ? 0.48f : 0.68f) * LiquidGlassSettings.BAR_READABILITY_TINT));
             ViewGroup group = LiquidGlassCapsule.getButtons(touchedBar);
             if (LiquidGlassEngine.SUPPORTED && group != null) LiquidGlassLiveViews.draw(backdrop, group);
         });
@@ -518,7 +518,7 @@ final class LiquidGlassTabLens extends TranslucentDrawable {
             paint.setShader(null);
             paint.setColor(LiquidGlassEngine.withAlpha(params.tintColor, (isDark ? 0.36f : 0.72f) * alpha));
             canvas.drawRoundRect(bounds, radius, radius, paint);
-            LiquidGlassEngine.drawFinish(canvas, bounds, radius, isDark, 0.85f, params.rimScale, alpha, density);
+            LiquidGlassEngine.drawFinish(canvas, bounds, radius, isDark, false, 0.85f, params.rimScale, alpha, density);
         }
     }
 
@@ -527,11 +527,12 @@ final class LiquidGlassTabLens extends TranslucentDrawable {
      * that bends and mirrors the live icons/labels beneath it, crisp 5-tap dispersion on letter edges,
      * specular Fresnel catchlights, and a delicate floating shadow.
      */
-    private static void setLook(Params params, float height, boolean isDark, boolean hasEdge, float density) {
-        params.setLook(height, density);
+    static void setLook(Params params, float height, boolean isDark, boolean hasEdge, float density) {
+        params.setLook(LiquidGlassEngine.Style.BAR, height, density);
+        params.lensMode = true;
         params.isDark = isDark;
         params.tintColor = isDark ? LiquidGlassCapsule.TINT_DARK : LiquidGlassCapsule.TINT_LIGHT;
-        params.tintAlpha = (isDark ? 0.09f : 0.05f) * LiquidGlassSettings.READABILITY_TINT;
+        params.tintAlpha = (isDark ? 0.09f : 0.05f) * LiquidGlassSettings.BAR_READABILITY_TINT;
         params.glossScale = 0.92f;
         params.rimScale = hasEdge ? 1.0f : 0;
         params.shadowAlpha = isDark ? 0.34f : 0.16f;

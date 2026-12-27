@@ -600,16 +600,6 @@ public final class GlassNavigationBar {
     }
 
     /**
-     * How the glass is drawn.
-     */
-    public enum GlassStyle {
-        /** A tint over the page, blurred where the app blurs it. */
-        FROSTED,
-        /** The page, bent at the edges of the glass. */
-        LIQUID
-    }
-
-    /**
      * The settings of what the liquid glass does when it is touched.
      */
     public static final class LiquidGlassTouchAvailability implements Setting.Availability {
@@ -620,12 +610,12 @@ public final class GlassNavigationBar {
 
         @Override
         public boolean isAvailable() {
-            return isVisible() && Settings.NAVIGATION_BAR_GLASS_STYLE.get() == GlassStyle.LIQUID;
+            return isVisible() && Settings.LIQUID_GLASS.get() && Settings.LIQUID_GLASS_NAVIGATION_BAR.get();
         }
 
         @Override
         public List<Setting<?>> getParentSettings() {
-            return Collections.singletonList(Settings.NAVIGATION_BAR_GLASS_STYLE);
+            return List.of(Settings.LIQUID_GLASS, Settings.LIQUID_GLASS_NAVIGATION_BAR);
         }
     }
 

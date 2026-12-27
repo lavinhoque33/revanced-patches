@@ -2,8 +2,8 @@
  * Copyright 2026 Morphe.
  * https://github.com/MorpheApp/morphe-patches/pull/6768
  *
- * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  * Modified by lavin33, 2026-12-04.
+ * See the included NOTICE file for GPLv3 Section 7 terms that apply to this code.
  */
 
 package app.morphe.extension.youtube.patches.liquidglass;
@@ -34,8 +34,7 @@ import app.morphe.extension.shared.utils.Logger;
 
 /**
  * Draws liquid glass: what is behind the glass, bent near its edges, with a rim and highlights. It is drawn by a
- * shader, which needs Android 13. Before that, only {@link #drawFinish} is drawn, over the background of the app or
- * a tint.
+ * shader, which needs Android 13. Before that, only {@link #drawFinish} is drawn, over a blur or a tint.
  */
 public final class LiquidGlassEngine {
 
@@ -247,8 +246,8 @@ public final class LiquidGlassEngine {
                 }
 
                 // Very subtle inner thickness depth along curved glass edges (none on clear lens).
-                float innerShade = (1.0 - smoothstep(0.0, 5.5 * density, -d))
-                        * smoothstep(-0.5 * density, 1.5 * density, -d);
+                float innerShade = (1.0 - smoothstep(0.0, 5.5 * density, -d)) * smoothstep(-0.5 * density, 1.5 *
+                        density, -d);
                 float shadeAmt = mix(0.015, 0.045, localDark) * innerShade * (1.0 - 0.5 * badgeMode) * (1.0 - lensMode);
                 glassRgb = mix(glassRgb, half3(0.0), half(shadeAmt));
 
@@ -312,20 +311,20 @@ public final class LiquidGlassEngine {
                         // Crisp diagonal Fresnel specular catchlights matching the lifted droplet lens.
                         float indTopRel = clamp((coord.y - indRect.y) / max(indSize.y, 1.0), 0.0, 1.0);
                         float bDome = 1.0 - smoothstep(0.0, 0.38, indTopRel);
-                        bubbleRgb = mix(bubbleRgb, half3(1.0),
-                                half(bDome * bDome * mix(0.22, 0.14, localDark) * gloss));
+                        bubbleRgb = mix(bubbleRgb, half3(1.0), half(bDome * bDome * mix(0.22, 0.14, localDark) *
+                                gloss));
 
                         float bContour = 1.0 - smoothstep(0.0, 0.90 * density, abs(id + 0.50 * density));
-                        bubbleRgb = mix(bubbleRgb, half3(0.08, 0.10, 0.14),
-                                half(bContour * mix(0.09, 0.0, localDark) * rimScale));
+                        bubbleRgb = mix(bubbleRgb, half3(0.08, 0.10, 0.14), half(bContour * mix(0.09, 0.0, localDark) *
+                                rimScale));
 
                         float bSpecW = 1.25 * density;
                         float bSpecMask = 1.0 - smoothstep(0.0, bSpecW, abs(id + 0.85 * density));
                         float bTopArc = clamp(dot(inorm, float2(-0.34, -0.94)), 0.0, 1.0);
                         float bBotArc = clamp(dot(inorm, float2(0.32, 0.95)), 0.0, 1.0);
                         float bEnd = abs(inorm.x);
-                        float bSpecInt = (0.14 + 0.62 * bTopArc * bTopArc + 0.44 * bBotArc * bBotArc
-                                + 0.18 * bEnd * bEnd)
+                        float bSpecInt = (0.14 + 0.62 * bTopArc * bTopArc + 0.44 * bBotArc * bBotArc + 0.18 * bEnd *
+                                bEnd)
                                 * mix(0.76, 0.54, localDark) * gloss * rimScale;
                         bubbleRgb = mix(bubbleRgb, half3(1.0), half(clamp(bSpecMask * bSpecInt, 0.0, 0.72)));
 
@@ -368,8 +367,8 @@ public final class LiquidGlassEngine {
                     float endDir = abs(n.x);
 
                     // Subtle inner contour definition so clear glass reads cleanly on bright backgrounds.
-                    float edgeLine = 1.0
-                            - smoothstep(0.0, mix(0.95, 0.75, badgeMode) * density, abs(d + 0.55 * density));
+                    float edgeLine = 1.0 - smoothstep(0.0, mix(0.95, 0.75, badgeMode) * density, abs(d + 0.55 *
+                            density));
                     float darkEdgeAlpha = mix(0.09, 0.0, localDark) * (1.0 - 0.35 * badgeMode) * rimScale;
                     glassRgb = mix(glassRgb, half3(0.08, 0.10, 0.14), half(edgeLine * darkEdgeAlpha));
 
@@ -387,11 +386,11 @@ public final class LiquidGlassEngine {
                     // Grazing Fresnel internal reflection & delicate caustic glow gathering in the curved glass edge.
                     float caustic = botArc * botArc * fresnel * mix(0.28, 0.18, localDark) * gloss * rimScale;
                     float innerW = mix(4.2, 2.4, badgeMode) * density;
-                    float innerGlass = (1.0 - smoothstep(0.0, innerW, -d))
-                            * (0.10 + 0.34 * topDir + 0.24 * botDir + fresnel * 0.45);
+                    float innerGlass = (1.0 - smoothstep(0.0, innerW, -d)) * (0.10 + 0.34 * topDir + 0.24 * botDir +
+                            fresnel * 0.45);
                     glassRgb = mix(glassRgb, half3(0.98, 0.99, 1.0),
-                            half(clamp(innerGlass * mix(mix(0.18, 0.12, localDark), 0.10, badgeMode)
-                                    * gloss * rimScale + caustic, 0.0, 0.28)));
+                            half(clamp(innerGlass * mix(mix(0.18, 0.12, localDark), 0.10, badgeMode) * gloss * rimScale
+                                    + caustic, 0.0, 0.28)));
                     rimGlowContrib = max(rimBlend, topGlow * 0.45);
                 }
 
@@ -425,27 +424,62 @@ public final class LiquidGlassEngine {
     public static final boolean SUPPORTED = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU;
 
     /**
+     * How strong the glass of a kind of view is. The distances are in dp.
+     *
+     * @param minShift      How far the edges bend what is behind them with the least refraction.
+     * @param shiftRange    How much further with the full refraction.
+     * @param minBand       How wide the bent edges are with the least refraction.
+     * @param bandRange     How much wider with the full refraction.
+     * @param maxBand       The most width of the bent edges, in parts of the height of the glass.
+     * @param dispersion    How far the colors are split at the edges with the full dispersion.
+     * @param gloss         How bright the highlights are, in parts of the setting.
+     */
+    public record Style(float minShift, float shiftRange, float minBand, float bandRange, float maxBand,
+                        float dispersion, float gloss) {
+        public static final Style BAR = new Style(5.5f, 15.0f, 20, 12, 0.44f, 3.55f, 0.95f);
+        public static final Style MENU = new Style(4.5f, 12.0f, 20, 12, 0.30f, 2.8f, 0.88f);
+        public static final Style BUTTON = new Style(4.0f, 9.0f, 12, 6, 0.44f, 2.6f, 0.90f);
+        public static final Style BADGE = new Style(2.2f, 5.5f, 8, 4, 0.44f, 1.8f, 0.88f);
+    }
+
+    /**
      * How a glass is drawn. Reused for each drawing.
      */
     public static final class Params {
         private static final float MARGIN_DP = 4;
 
-        public float radius;
+        public float topRadius;
+        public float bottomRadius;
+        /**
+         * If the glass goes on below its bottom edge, so that edge is not lit.
+         */
+        public boolean dockedBottom;
         public boolean isDark;
+        public boolean badgeMode;
+        /**
+         * If the glass is drawn as a crystal-clear optical sliding lens with spherical rim inversion and dispersion.
+         */
+        public boolean lensMode;
         public int tintColor;
         public float tintAlpha;
         /**
          * The tint over what is as bright as the text on the glass, or 0 if the tint is the same everywhere.
          */
         public float contrastTint;
+        /**
+         * The radius of the blur, in pixels, or 0 if what is behind the glass is drawn blurred already.
+         */
+        public float frostPx;
         public float glossScale;
         public float rimScale;
+        public float vibrance;
         public float shiftPx;
         public float bandPx;
         public float dispPx;
         public float shadowAlpha;
         public float shadowBlurPx;
         public float shadowOffsetY;
+        public float dimAmount;
         public float alphaMul;
         /**
          * The bubble of the selected button, or null.
@@ -453,6 +487,7 @@ public final class LiquidGlassEngine {
         @Nullable
         public RectF indicator;
         public float indRadius;
+        public boolean indZoom;
         /**
          * How much the bubble is stretched while it moves, from 0 to 1.
          */
@@ -465,25 +500,37 @@ public final class LiquidGlassEngine {
         public float touchGlow;
 
         /**
-         * Sets the look of the glass, without a tint, a shadow, a bubble or a touch.
+         * Sets the look from the settings, without a shadow, a bubble or a touch.
          *
          * @param height The height of the glass.
          */
-        public void setLook(float height, float density) {
-            shiftPx = 19 * density;
-            bandPx = Math.min(height * 0.44f, 30.8f * density);
-            dispPx = 3.195f * density;
-            glossScale = 0.874f;
+        public void setLook(Style style, float height, float density) {
+            final float refraction = LiquidGlassSettings.REFRACTION_PERCENT / 100f;
+            shiftPx = (style.minShift + style.shiftRange * refraction) * density;
+            bandPx = Math.min(height * style.maxBand, (style.minBand + style.bandRange * refraction) * density);
+            dispPx = style.dispersion * LiquidGlassSettings.DISPERSION_PERCENT / 100f * density;
+            frostPx = 0;
+            glossScale = LiquidGlassSettings.GLOSS_PERCENT / 100f * style.gloss;
+            vibrance = LiquidGlassSettings.VIBRANCE_PERCENT / 100f;
             rimScale = 1;
-            tintAlpha = 0;
+            dockedBottom = false;
+            badgeMode = false;
+            lensMode = false;
             contrastTint = 0;
             shadowAlpha = 0;
             shadowBlurPx = 0;
             shadowOffsetY = 0;
+            dimAmount = 0;
             alphaMul = 1;
             indicator = null;
+            indZoom = false;
             stretchHint = 0;
             touchGlow = 0;
+        }
+
+        public void setRadius(float radius) {
+            topRadius = radius;
+            bottomRadius = radius;
         }
 
         /**
@@ -491,7 +538,7 @@ public final class LiquidGlassEngine {
          */
         public void getArea(RectF shape, float density, Rect out) {
             final int margin = (int) Math.ceil(MARGIN_DP * density
-                    + Math.max(shiftPx + dispPx, shadowBlurPx + shadowOffsetY));
+                    + Math.max(shiftPx + dispPx + frostPx, shadowBlurPx + shadowOffsetY));
             shape.roundOut(out);
             out.inset(-margin, -margin);
         }
@@ -506,11 +553,6 @@ public final class LiquidGlassEngine {
          */
         void draw(Canvas canvas);
     }
-
-    /**
-     * How vivid what is behind the glass is.
-     */
-    private static final float VIBRANCE = 1.24f;
 
     /**
      * The uniforms of the shader, and how many values each has, in the order {@link Surface#setValues} sets them.
@@ -537,9 +579,9 @@ public final class LiquidGlassEngine {
 
         @Nullable
         private Nodes nodes;
-        private float[] shownValues = new float[UNIFORM_VALUES];
-        private float[] values = new float[UNIFORM_VALUES];
-        private boolean hasEffect;
+        private FloatBuffer shownValues = FloatBuffer.allocate(UNIFORM_VALUES);
+        private FloatBuffer values = FloatBuffer.allocate(UNIFORM_VALUES);
+        private float shownFrost = Float.NaN;
 
         /**
          * Draws the glass.
@@ -572,10 +614,12 @@ public final class LiquidGlassEngine {
             RenderNode renderNode = nodes.glass;
 
             setValues(shape, area, density, params, backdrop != null);
-            if (!hasEffect || !Arrays.equals(values, shownValues)) {
-                renderNode.setRenderEffect(Shaders.createEffect(values));
-                hasEffect = true;
-                float[] drawn = values;
+            // Without something behind the glass there is nothing to blur.
+            final float frost = backdrop == null ? 0 : params.frostPx;
+            if (frost != shownFrost || !Arrays.equals(values.array(), shownValues.array())) {
+                renderNode.setRenderEffect(Shaders.createEffect(values.array(), frost));
+                shownFrost = frost;
+                FloatBuffer drawn = values;
                 values = shownValues;
                 shownValues = drawn;
             }
@@ -607,12 +651,13 @@ public final class LiquidGlassEngine {
 
         private void setValues(RectF shape, Rect area, float density, Params params, boolean hasBackdrop) {
             final float maxRadius = Math.min(shape.width(), shape.height()) / 2;
-            FloatBuffer buffer = FloatBuffer.wrap(values)
+            values.rewind();
+            FloatBuffer buffer = values
                     .put(area.width()).put(area.height())
                     .put(shape.left - area.left).put(shape.top - area.top)
                     .put(shape.width()).put(shape.height())
-                    .put(clamp(params.radius, 0, maxRadius)).put(clamp(params.radius, 0, maxRadius))
-                    .put(0) // dockedBottom: The bottom edge is always lit.
+                    .put(clamp(params.topRadius, 0, maxRadius)).put(clamp(params.bottomRadius, 0, maxRadius))
+                    .put(toFloat(params.dockedBottom))
                     .put(params.shiftPx)
                     .put(params.bandPx)
                     .put(params.dispPx)
@@ -623,13 +668,14 @@ public final class LiquidGlassEngine {
                     .put(Color.green(params.tintColor) / 255f)
                     .put(Color.blue(params.tintColor) / 255f)
                     .put(params.rimScale)
-                    .put(VIBRANCE);
+                    .put(params.vibrance);
             RectF indicator = params.indicator;
             if (indicator != null && !indicator.isEmpty()) {
                 buffer.put(indicator.left - area.left).put(indicator.top - area.top)
                         .put(indicator.right - area.left).put(indicator.bottom - area.top)
                         .put(params.indRadius)
-                        .put(1).put(1);
+                        .put(1)
+                        .put(toFloat(params.indZoom));
             } else {
                 buffer.put(0).put(0).put(0).put(0).put(0).put(0).put(0);
             }
@@ -639,17 +685,16 @@ public final class LiquidGlassEngine {
                     .put(density)
                     .put(toFloat(hasBackdrop))
                     .put(params.stretchHint)
-                    .put(0) // dimAmount: What is behind the glass is never darkened.
+                    .put(params.dimAmount)
                     .put(clamp(params.alphaMul, 0, 1))
-                    .put(0) // badgeMode: No glass is as small as a badge.
+                    .put(toFloat(params.badgeMode))
                     .put(params.contrastTint);
             if (params.touchGlow > 0) {
                 buffer.put(params.touchX - area.left).put(params.touchY - area.top).put(clamp(params.touchGlow, 0, 1));
             } else {
                 buffer.put(0).put(0).put(0);
             }
-            // lensMode: Every glass is as clear as the lens.
-            buffer.put(1);
+            buffer.put(toFloat(params.lensMode));
         }
 
         private static float toFloat(boolean value) {
@@ -684,7 +729,7 @@ public final class LiquidGlassEngine {
         @Nullable
         private static RuntimeShader shader;
 
-        static RenderEffect createEffect(float[] values) {
+        static RenderEffect createEffect(float[] values, float blurRadius) {
             RuntimeShader liquid = shader;
             if (liquid == null) {
                 try {
@@ -698,11 +743,19 @@ public final class LiquidGlassEngine {
             }
             int offset = 0;
             for (int i = 0; i < UNIFORMS.length; i++) {
-                final int end = offset + UNIFORM_SIZES[i];
-                liquid.setFloatUniform(UNIFORMS[i], Arrays.copyOfRange(values, offset, end));
-                offset = end;
+                String name = UNIFORMS[i];
+                switch (UNIFORM_SIZES[i]) {
+                    case 1 -> liquid.setFloatUniform(name, values[offset]);
+                    case 2 -> liquid.setFloatUniform(name, values[offset], values[offset + 1]);
+                    case 3 -> liquid.setFloatUniform(name, values[offset], values[offset + 1], values[offset + 2]);
+                    case 4 -> liquid.setFloatUniform(name, values[offset], values[offset + 1], values[offset + 2],
+                            values[offset + 3]);
+                }
+                offset += UNIFORM_SIZES[i];
             }
-            return RenderEffect.createRuntimeShaderEffect(liquid, "content");
+            RenderEffect effect = RenderEffect.createRuntimeShaderEffect(liquid, "content");
+            return blurRadius <= 0 ? effect : RenderEffect.createChainEffect(effect,
+                    RenderEffect.createBlurEffect(blurRadius, blurRadius, Shader.TileMode.CLAMP));
         }
     }
 
@@ -731,8 +784,8 @@ public final class LiquidGlassEngine {
      * Draws the highlight at the top and the lit rim over a shape whose background is already drawn, for glass that
      * the shader does not draw.
      */
-    public static void drawFinish(Canvas canvas, RectF shape, float radius, boolean isDark, float glossScale,
-                                  float rimScale, float alpha, float density) {
+    public static void drawFinish(Canvas canvas, RectF shape, float radius, boolean isDark, boolean badgeMode,
+                                  float glossScale, float rimScale, float alpha, float density) {
         if (shape.isEmpty() || glossScale <= 0) return;
 
         final int saveCount = canvas.save();
@@ -741,16 +794,16 @@ public final class LiquidGlassEngine {
         canvas.clipPath(FINISH_PATH);
 
         final float insetX = Math.min(radius * 0.45f, shape.width() * 0.14f);
-        final float top = shape.top + 2.2f * density;
-        final float height = Math.min(shape.height() * 0.42f, 26 * density);
+        final float top = shape.top + (badgeMode ? 1.2f : 2.2f) * density;
+        final float height = Math.min(shape.height() * (badgeMode ? 0.34f : 0.42f), (badgeMode ? 7 : 26) * density);
         FINISH_BOUNDS.set(shape.left + insetX, top, shape.right - insetX, top + height);
         FINISH_PAINT.setStyle(Paint.Style.FILL);
         setFadeDown(FINISH_BOUNDS.top, FINISH_BOUNDS.bottom,
-                (isDark ? 0.11f : 0.24f) * glossScale * alpha);
+                (badgeMode ? 0.14f : isDark ? 0.11f : 0.24f) * glossScale * alpha);
         canvas.drawRoundRect(FINISH_BOUNDS, height / 2, height / 2, FINISH_PAINT);
 
         if (rimScale > 0) {
-            drawRim(canvas, shape, radius, isDark, 1.1f * density, glossScale * rimScale * alpha);
+            drawRim(canvas, shape, radius, isDark, (badgeMode ? 0.9f : 1.1f) * density, glossScale * rimScale * alpha);
         }
         canvas.restoreToCount(saveCount);
     }
@@ -788,11 +841,11 @@ public final class LiquidGlassEngine {
         return Math.round(clamp(alpha, 0, 1) * 255);
     }
 
-    static int withAlpha(int color, float alpha) {
+    public static int withAlpha(int color, float alpha) {
         return (color & 0x00FFFFFF) | (toAlpha(alpha) << 24);
     }
 
-    static float clamp(float val, float min, float max) {
+    public static float clamp(float val, float min, float max) {
         return Math.max(min, Math.min(max, val));
     }
 

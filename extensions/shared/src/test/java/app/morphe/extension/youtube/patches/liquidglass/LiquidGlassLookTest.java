@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Written by lavin33, 2026-12-04.
  */
 
@@ -23,6 +24,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import app.morphe.extension.youtube.settings.Settings;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 28)
@@ -65,6 +68,33 @@ public class LiquidGlassLookTest {
             set.put(LiquidGlassEngine.UNIFORMS[i], LiquidGlassEngine.UNIFORM_SIZES[i]);
         }
         assertEquals(declared, set);
+    }
+
+    @Test
+    public void previewFollowsBothSlidersWithoutRestarting() {
+        int opacity = Settings.NAVIGATION_BAR_GLASS_OPACITY.get();
+        int tint = Settings.LIQUID_GLASS_TINT_OPACITY.get();
+        try {
+            var params = new LiquidGlassEngine.Params();
+            Settings.NAVIGATION_BAR_GLASS_OPACITY.save(50);
+            Settings.LIQUID_GLASS_TINT_OPACITY.save(44);
+            LiquidGlassCapsule.setPreviewLook(params, CAPSULE_HEIGHT, true, 1, 1);
+            assertEquals(0.44f, params.tintAlpha, DELTA);
+
+            Settings.NAVIGATION_BAR_GLASS_OPACITY.save(0);
+            LiquidGlassCapsule.setPreviewLook(params, CAPSULE_HEIGHT, true, 1, 1);
+            assertEquals(0, params.tintAlpha, DELTA);
+            assertEquals(0, params.contrastTint, DELTA);
+
+            Settings.NAVIGATION_BAR_GLASS_OPACITY.save(100);
+            Settings.LIQUID_GLASS_TINT_OPACITY.save(0);
+            LiquidGlassCapsule.setPreviewLook(params, CAPSULE_HEIGHT, true, 1, 1);
+            assertEquals(0, params.tintAlpha, DELTA);
+            assertEquals(0, params.contrastTint, DELTA);
+        } finally {
+            Settings.NAVIGATION_BAR_GLASS_OPACITY.save(opacity);
+            Settings.LIQUID_GLASS_TINT_OPACITY.save(tint);
+        }
     }
 
     @Test

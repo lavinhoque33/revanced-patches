@@ -33,8 +33,8 @@ public final class LiquidGlassPreview {
      */
     public boolean draw(Canvas canvas, RectF capsule, float radius, RectF indicator, float indicatorRadius,
                         boolean isDark, float rimScale, float density, Backdrop page) {
-        LiquidGlassCapsule.setLook(params, capsule.height(), isDark, rimScale, density);
-        params.radius = radius;
+        LiquidGlassCapsule.setPreviewLook(params, capsule.height(), isDark, rimScale, density);
+        params.setRadius(radius);
         params.indicator = indicator;
         params.indRadius = indicatorRadius;
         params.getArea(capsule, density, area);

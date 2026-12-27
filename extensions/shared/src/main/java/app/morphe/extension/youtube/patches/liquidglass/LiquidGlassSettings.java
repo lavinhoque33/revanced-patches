@@ -10,27 +10,32 @@ package app.morphe.extension.youtube.patches.liquidglass;
 
 import app.morphe.extension.shared.settings.preference.SeekBarPreference;
 import app.morphe.extension.youtube.patches.general.GlassNavigationBar;
-import app.morphe.extension.youtube.patches.general.GlassNavigationBar.GlassStyle;
 import app.morphe.extension.youtube.settings.Settings;
 
 /**
- * How the liquid glass navigation bar looks and what it does. The settings need a restart, so they are read once.
+ * Liquid glass styling is independent of whether each surface is shown. The hosts still decide when to draw glass,
+ * including changes to the ordinary menu setting that take effect without restarting the app.
  */
 public final class LiquidGlassSettings {
 
-    /**
-     * The tint with the default opacity, and the most tint.
-     */
-    static final float DEFAULT_TINT = 0.22f;
+    static final int REFRACTION_PERCENT = 90;
+    static final int DISPERSION_PERCENT = 90;
+    public static final int GLOSS_PERCENT = 92;
+    static final int VIBRANCE_PERCENT = 124;
+
+    static final float DEFAULT_TINT = Settings.LIQUID_GLASS_TINT_OPACITY.defaultValue / 100f;
     static final float MAX_TINT = 0.78f;
     private static final int DEFAULT_OPACITY = Settings.NAVIGATION_BAR_GLASS_OPACITY.defaultValue;
     private static final int MAX_OPACITY = 100;
 
-    /**
-     * If the glass navigation bar is drawn as liquid glass.
-     */
-    public static final boolean ACTIVE = GlassNavigationBar.isEnabled()
-            && Settings.NAVIGATION_BAR_GLASS_STYLE.get() == GlassStyle.LIQUID;
+    private static final boolean ENABLED = Settings.LIQUID_GLASS.get();
+    public static final boolean ACTIVE = ENABLED && Settings.LIQUID_GLASS_NAVIGATION_BAR.get()
+            && Settings.NAVIGATION_BAR_GLASS.get() && GlassNavigationBar.isEnabled();
+    public static final boolean MINIPLAYER = ENABLED && Settings.LIQUID_GLASS_MINIPLAYER.get();
+    public static final boolean MENUS = ENABLED && Settings.LIQUID_GLASS_MENUS.get();
+    public static final boolean BADGES = ENABLED && Settings.LIQUID_GLASS_BADGES.get();
+    public static final boolean CONTROLS = ENABLED && Settings.LIQUID_GLASS_PLAYER_BUTTONS.get();
+    public static final boolean SNACKBAR = ENABLED && Settings.LIQUID_GLASS_SNACKBAR.get();
 
     public static final boolean DETACHED_SEARCH = ACTIVE && LiquidGlassNavBar.isTouchSupported()
             && Settings.NAVIGATION_BAR_LIQUID_GLASS_SEARCH.get();
@@ -38,16 +43,29 @@ public final class LiquidGlassSettings {
     static final boolean HOLD_DRAG_TABS = ACTIVE && LiquidGlassNavBar.isTouchSupported()
             && Settings.NAVIGATION_BAR_LIQUID_GLASS_HOLD_DRAG.get();
 
-    static final float TINT;
-    static final float READABILITY_TINT;
+    public static final float TINT = currentTint();
+    public static final float READABILITY_TINT = Math.min(1, TINT / DEFAULT_TINT);
 
-    static {
-        final int opacity = SeekBarPreference.clampToRange(Settings.NAVIGATION_BAR_GLASS_OPACITY);
-        TINT = tint(opacity);
-        READABILITY_TINT = readabilityTint(opacity);
-    }
+    // Only the bar and its matching miniplayer follow the navigation opacity slider.
+    static final float BAR_TINT = previewTint();
+    static final float BAR_READABILITY_TINT = previewReadabilityTint();
 
     private LiquidGlassSettings() {
+    }
+
+    // A preview must follow changes immediately, even when the player still uses its startup settings.
+    static float currentTint() {
+        return SeekBarPreference.clampToRange(Settings.LIQUID_GLASS_TINT_OPACITY) / 100f;
+    }
+
+    static float previewTint() {
+        int opacity = SeekBarPreference.clampToRange(Settings.NAVIGATION_BAR_GLASS_OPACITY);
+        return Math.min(MAX_TINT, tint(opacity) * currentTint() / DEFAULT_TINT);
+    }
+
+    static float previewReadabilityTint() {
+        int opacity = SeekBarPreference.clampToRange(Settings.NAVIGATION_BAR_GLASS_OPACITY);
+        return readabilityTint(opacity) * Math.min(1, currentTint() / DEFAULT_TINT);
     }
 
     /**

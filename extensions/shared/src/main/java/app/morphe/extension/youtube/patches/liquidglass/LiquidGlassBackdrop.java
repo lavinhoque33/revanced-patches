@@ -53,17 +53,22 @@ final class LiquidGlassBackdrop {
     private final int[] parentLocation = new int[2];
     private WeakReference<View> playerRef = new WeakReference<>(null);
     private int recordedHash;
+    private final LiquidGlassCapsule.Kind kind;
+
+    LiquidGlassBackdrop(LiquidGlassCapsule.Kind kind) {
+        this.kind = kind;
+    }
 
     /**
-     * Finds the views behind the target, without the player and what is drawn over it. The page is not shown darkened
-     * while the player slides over it, as the player does not slide over the glass, which would otherwise turn black.
+     * Exclude the player behind both capsules. The sliding player darkens the page behind the miniplayer but not
+     * the navigation bar, which would otherwise turn black.
      *
      * @return A hash of everything that is copied from them.
      */
     private int collectViews(View target) {
         views.clear();
         LiquidGlassLiveViews.collectViewsBehind(target, findPlayer(target), views);
-        if (SCRIM != 0) {
+        if (kind == LiquidGlassCapsule.Kind.NAVIGATION && SCRIM != 0) {
             views.removeIf(view -> view.getId() == SCRIM);
         }
 

@@ -233,6 +233,9 @@ Restart the app, check if the behavior is present, then answer below"</string>
 
 It runs on auto-advance (when a song ends on its own) and on manual skips - each has its own toggle above. On auto-advance the blend starts a few seconds before the song ends
 
+No particular stream client or spoofing setting is required. If the next song is not ready after 10 seconds,
+it plays normally without a crossfade.
+
 Requires YouTube Music 9.x or newer"</string>
     <string name="morphe_music_crossfade_about_how_title">How it works</string>
     <string name="morphe_music_crossfade_about_known_summary">The PCM engine requires a supported decoded audio output. Casting and unsupported outputs keep ordinary playback rather than using native-volume fades.</string>

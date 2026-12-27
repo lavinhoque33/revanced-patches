@@ -334,6 +334,17 @@
 
             <!-- SETTINGS: NAVIGATION_BAR_GLASS
             <SwitchPreference android:title="@string/morphe_navigation_bar_glass_title" android:key="morphe_navigation_bar_glass" android:summary="@string/morphe_navigation_bar_glass_summary" />
+            <app.morphe.extension.shared.settings.preference.CustomDialogListPreference
+                android:title="@string/morphe_navigation_bar_glass_style_title"
+                android:key="morphe_navigation_bar_glass_style"
+                android:entries="@array/morphe_navigation_bar_glass_style_entries"
+                android:entryValues="@array/morphe_navigation_bar_glass_style_entry_values" />
+            <SwitchPreference android:title="@string/morphe_navigation_bar_liquid_glass_search_title"
+                android:key="morphe_navigation_bar_liquid_glass_search"
+                android:summary="@string/morphe_navigation_bar_liquid_glass_search_summary" />
+            <SwitchPreference android:title="@string/morphe_navigation_bar_liquid_glass_hold_drag_title"
+                android:key="morphe_navigation_bar_liquid_glass_hold_drag"
+                android:summary="@string/morphe_navigation_bar_liquid_glass_hold_drag_summary" />
             <app.morphe.extension.shared.settings.preference.SliderPreference android:title="@string/morphe_navigation_bar_glass_opacity_title" android:key="morphe_navigation_bar_glass_opacity" android:summary="@string/morphe_navigation_bar_glass_opacity_summary" android:inputType="number" />
             <SwitchPreference android:title="@string/morphe_navigation_bar_glass_round_title" android:key="morphe_navigation_bar_glass_round" android:summary="@string/morphe_navigation_bar_glass_round_summary" />
             <SwitchPreference android:title="@string/morphe_navigation_bar_glass_edge_title" android:key="morphe_navigation_bar_glass_edge" android:summary="@string/morphe_navigation_bar_glass_edge_summary" />
@@ -555,7 +566,13 @@
         <Preference android:title="@string/revanced_custom_font_reset_title" android:key="revanced_custom_font_reset" android:summary="@string/revanced_custom_font_reset_summary" android:persistent="false" />SETTINGS: CUSTOM_FONT_RESET -->
 
         <!-- SETTINGS: FORCE_ANIMATIONS
-        <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:title="@string/morphe_force_animations_title" android:key="morphe_force_animations" android:entries="@array/morphe_force_animations_entries" android:entryValues="@array/morphe_force_animations_entry_values" android:defaultValue="DEFAULT" />SETTINGS: FORCE_ANIMATIONS -->
+        <app.morphe.extension.shared.settings.preference.CustomDialogListPreference
+            android:title="@string/morphe_force_animations_title" android:key="morphe_force_animations"
+            android:entries="@array/morphe_force_animations_entries"
+            android:entryValues="@array/morphe_force_animations_entry_values" android:defaultValue="DEFAULT" />
+        <SwitchPreference android:title="@string/morphe_animate_search_cursor_title"
+            android:key="morphe_animate_search_cursor" android:summary="@string/morphe_animate_search_cursor_summary"
+            />SETTINGS: FORCE_ANIMATIONS -->
 
         <!-- modified by lavinhoque33, 2026-10-16: Hide status bar preference. -->
         <!-- SETTINGS: HIDE_STATUS_BAR
@@ -978,6 +995,9 @@
             <!-- SETTINGS: OVERLAY_BUTTONS
             <PreferenceCategory android:title="@string/revanced_overlay_button" android:layout="@layout/revanced_settings_preferences_category" />
             <SwitchPreference android:title="@string/revanced_overlay_button_speed_dialog_title" android:key="revanced_overlay_button_speed_dialog" android:summary="@string/revanced_overlay_button_speed_dialog_summary" />
+            <SwitchPreference android:key="revanced_overlay_button_speed_label"
+                android:title="@string/revanced_overlay_button_speed_label_title"
+                android:summary="@string/revanced_overlay_button_speed_label_summary" />
             <app.morphe.extension.shared.settings.preference.CustomDialogListPreference android:entries="@array/revanced_custom_playback_speed_menu_type_entries" android:title="@string/revanced_overlay_button_speed_dialog_type_title" android:key="revanced_overlay_button_speed_dialog_type" android:entryValues="@array/revanced_custom_playback_speed_menu_type_entry_values" />
             <SwitchPreference android:title="@string/revanced_overlay_button_copy_video_url_title" android:key="revanced_overlay_button_copy_video_url" android:summary="@string/revanced_overlay_button_copy_video_url_summary" />
             <SwitchPreference android:title="@string/revanced_overlay_button_copy_video_url_timestamp_title" android:key="revanced_overlay_button_copy_video_url_timestamp" android:summary="@string/revanced_overlay_button_copy_video_url_timestamp_summary" />
@@ -1189,6 +1209,43 @@
 
             <!-- SETTINGS: SEARCH_COMMENTS
             <SwitchPreference android:title="@string/morphe_search_comments_title" android:key="morphe_search_comments" android:summary="@string/morphe_search_comments_summary" />SETTINGS: SEARCH_COMMENTS -->
+
+            <!-- SETTINGS: TRANSLATE_COMMENTS
+            <PreferenceScreen android:key="morphe_comment_translate_screen"
+                android:title="@string/morphe_comment_translate_screen_title"
+                android:summary="@string/morphe_comment_translate_screen_summary">
+                <SwitchPreference android:key="morphe_comment_translate"
+                    android:title="@string/morphe_comment_translate_title"
+                    android:summary="@string/morphe_comment_translate_summary" />
+                <app.morphe.extension.shared.settings.preference.CustomDialogListPreference
+                    android:key="morphe_comment_translate_style"
+                    android:title="@string/morphe_live_chat_translate_style_title"
+                    android:entries="@array/morphe_comment_translate_style_entries"
+                    android:entryValues="@array/morphe_comment_translate_style_entry_values"
+                    android:dependency="morphe_comment_translate" />
+                <app.morphe.extension.shared.settings.preference.CustomDialogListPreference
+                    android:key="morphe_comment_translate_language"
+                    android:title="@string/morphe_live_chat_translate_language_title"
+                    android:entries="@array/morphe_post_translate_language_entries"
+                    android:entryValues="@array/morphe_post_translate_language_entry_values"
+                    android:dependency="morphe_comment_translate" />
+                <app.morphe.extension.shared.settings.preference.ResettableEditTextPreference
+                    android:key="morphe_comment_translate_exclude"
+                    android:title="@string/morphe_live_chat_translate_exclude_title"
+                    android:summary="@string/morphe_comment_translate_exclude_summary"
+                    android:inputType="text" android:dependency="morphe_comment_translate" />
+                <app.morphe.extension.shared.settings.preference.CustomDialogListPreference
+                    android:key="morphe_comment_translate_provider"
+                    android:title="@string/morphe_vot_translation_service_title"
+                    android:entries="@array/morphe_live_chat_translate_provider_entries"
+                    android:entryValues="@array/morphe_live_chat_translate_provider_entry_values"
+                    android:dependency="morphe_comment_translate" />
+                <app.morphe.extension.shared.settings.preference.ResettableEditTextPreference
+                    android:key="morphe_comment_translate_deepl_api_key"
+                    android:title="@string/morphe_live_chat_translate_deepl_api_key_title"
+                    android:summary="@string/morphe_live_chat_translate_deepl_api_key_summary"
+                    android:inputType="textPassword" />
+            </PreferenceScreen>SETTINGS: TRANSLATE_COMMENTS -->
 
         <!-- SETTINGS: HIDE_COMMENTS_COMPONENTS
         </PreferenceScreen>SETTINGS: HIDE_COMMENTS_COMPONENTS -->
@@ -1559,6 +1616,11 @@
             android:key="revanced_hide_shorts_dimming"
             android:summaryOn="@string/revanced_hide_shorts_dimming_summary_on"
             android:summaryOff="@string/revanced_hide_shorts_dimming_summary_off" />SETTINGS: HIDE_SHORTS_DIMMING -->
+
+        <!-- SETTINGS: SHORTS_SEEKBAR_POSITION
+        <app.morphe.extension.youtube.settings.preference.ShortsSeekbarPositionPreference
+            android:title="@string/morphe_shorts_seekbar_position_title"
+            android:key="morphe_shorts_seekbar_position" />SETTINGS: SHORTS_SEEKBAR_POSITION -->
 
         <!-- SETTINGS: SHORTS_OVERLAY_OPACITY
         <app.morphe.extension.shared.settings.preference.SliderPreference

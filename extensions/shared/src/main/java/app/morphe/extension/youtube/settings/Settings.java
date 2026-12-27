@@ -58,11 +58,11 @@ import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch.GlassMenus
 import app.morphe.extension.shared.patches.spoof.SpoofStreamingDataPatch.HideAudioFlyoutMenuAvailability;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.BooleanSetting;
+import app.morphe.extension.shared.translation.ChatTranslator.TranslationProvider;
 import app.morphe.extension.shared.utils.StringRef;
 import app.morphe.extension.youtube.patches.CaptionTimingPatch;
 import app.morphe.extension.youtube.patches.CaptionTimingPolicy;
 import app.morphe.extension.youtube.patches.LiveChatTranslatePatch.DeepLAvailability;
-import app.morphe.extension.youtube.patches.LiveChatTranslatePatch.TranslationProvider;
 import app.morphe.extension.youtube.patches.LiveChatTranslatePatch.TranslationStyle;
 import app.morphe.extension.shared.settings.EnumSetting;
 import app.morphe.extension.shared.settings.search.AiSearchAvailability;
@@ -390,7 +390,6 @@ public class Settings extends SharedYouTubeSettings {
             return isAvailable();
         }
     });
-    public static final StringSetting FEED_VIEW_COUNT_PATHS = new StringSetting("morphe_feed_view_count_paths", "", false, false);
     public static final BooleanSetting HIDE_FEED_SUBTITLE_VIEWS =
             new BooleanSetting("morphe_hide_feed_subtitle_views", FALSE, true);
     public static final BooleanSetting HIDE_FEED_SUBTITLE_AGE =
@@ -568,6 +567,23 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_tablet_layout_in_player", FALSE, false, false);
     public static final BooleanSetting DISABLE_LAYOUT_UPDATES = new BooleanSetting("revanced_disable_layout_updates", FALSE, true, "revanced_disable_layout_updates_user_dialog_message");
     public static final EnumSetting<AnimationsMode> FORCE_ANIMATIONS = new EnumSetting<>("morphe_force_animations", AnimationsMode.DEFAULT);
+    public static final BooleanSetting ANIMATE_SEARCH_CURSOR = new BooleanSetting(
+            "morphe_animate_search_cursor", TRUE, new Availability() {
+                @Override
+                public boolean isVisible() {
+                    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+                }
+
+                @Override
+                public boolean isAvailable() {
+                    return isVisible() && FORCE_ANIMATIONS.get() != AnimationsMode.ALWAYS_OFF;
+                }
+
+                @Override
+                public java.util.List<Setting<?>> getParentSettings() {
+                    return java.util.Collections.singletonList(FORCE_ANIMATIONS);
+                }
+            });
     public static final BooleanSetting HIDE_STATUS_BAR = new BooleanSetting("revanced_hide_status_bar", FALSE, true);
     public static final BooleanSetting FIX_STATUS_BAR_LAYOUT =
             new BooleanSetting("morphe_fix_status_bar_layout", TRUE, true);
@@ -659,6 +675,23 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting NAVIGATION_BAR_GLASS = new BooleanSetting(
             "morphe_navigation_bar_glass", FALSE, true,
             parentsAll(parentInverted(HIDE_NAVIGATION_BAR), new GlassNavigationBar.GlassAvailability()));
+
+    public static final EnumSetting<GlassNavigationBar.GlassStyle> NAVIGATION_BAR_GLASS_STYLE = new EnumSetting<>(
+            "morphe_navigation_bar_glass_style", GlassNavigationBar.GlassStyle.FROSTED, true,
+            parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR),
+                    new GlassNavigationBar.GlassAvailability()));
+
+    public static final BooleanSetting NAVIGATION_BAR_LIQUID_GLASS_SEARCH = new BooleanSetting(
+            "morphe_navigation_bar_liquid_glass_search", TRUE, true,
+            parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR),
+                    new GlassNavigationBar.GlassAvailability(),
+                    new GlassNavigationBar.LiquidGlassTouchAvailability()));
+
+    public static final BooleanSetting NAVIGATION_BAR_LIQUID_GLASS_HOLD_DRAG = new BooleanSetting(
+            "morphe_navigation_bar_liquid_glass_hold_drag", TRUE, true,
+            parentsAll(parent(NAVIGATION_BAR_GLASS), parentInverted(HIDE_NAVIGATION_BAR),
+                    new GlassNavigationBar.GlassAvailability(),
+                    new GlassNavigationBar.LiquidGlassTouchAvailability()));
 
     public static final IntegerSetting NAVIGATION_BAR_GLASS_OPACITY = new IntegerSetting(
             "morphe_navigation_bar_glass_opacity", 50, true, new SliderConfig(0, 100, 1, "%"),
@@ -1247,6 +1280,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final BooleanSetting FULLSCREEN_VIDEO_ALIGNMENT_BUTTON = new BooleanSetting("morphe_fullscreen_video_alignment_button", FALSE, true);
 
     public static final BooleanSetting OVERLAY_BUTTON_SPEED_DIALOG = new BooleanSetting("revanced_overlay_button_speed_dialog", FALSE);
+    public static final BooleanSetting OVERLAY_BUTTON_SPEED_LABEL = new BooleanSetting(
+            "revanced_overlay_button_speed_label", FALSE, parent(OVERLAY_BUTTON_SPEED_DIALOG));
     public static final EnumSetting<PlaybackSpeedMenuType> OVERLAY_BUTTON_SPEED_DIALOG_TYPE = new EnumSetting<>("revanced_overlay_button_speed_dialog_type", PlaybackSpeedMenuType.CUSTOM_MODERN, parent(OVERLAY_BUTTON_SPEED_DIALOG));
     public static final BooleanSetting OVERLAY_BUTTON_VIDEO_QUALITY =
             new BooleanSetting("revanced_overlay_button_video_quality", FALSE);
@@ -1381,6 +1416,10 @@ public class Settings extends SharedYouTubeSettings {
             new BooleanSetting("morphe_enable_shorts_incognito_scrolling", FALSE, true);
     public static final BooleanSetting HIDE_SHORTS_DIMMING =
             new BooleanSetting("revanced_hide_shorts_dimming", FALSE);
+    public static final IntegerSetting SHORTS_SEEKBAR_POSITION =
+            new IntegerSetting("morphe_shorts_seekbar_position_percent", 0);
+    public static final IntegerSetting SHORTS_SEEKBAR_SIDE_MARGIN =
+            new IntegerSetting("morphe_shorts_seekbar_side_margin", 0);
     public static final IntegerSetting SHORTS_OVERLAY_OPACITY =
             new IntegerSetting("revanced_shorts_overlay_opacity", 100, true, new SliderConfig(0, 100, 1, "%"));
     public static final BooleanSetting SHORTS_IMMERSIVE_STATUS_BAR =

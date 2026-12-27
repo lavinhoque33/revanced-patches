@@ -27,6 +27,7 @@ import android.graphics.RenderNode;
 import android.graphics.drawable.ColorDrawable;
 import android.view.SurfaceView;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -111,10 +112,10 @@ public class GlassThumbnailBadgesTest {
             Class<?> type = ReflectionHelpers.loadClass(getClass().getClassLoader(),
                     FeedViewCountPatch.class.getName() + "$ViewCountBadge");
             Drawable count = (Drawable) ReflectionHelpers.callConstructor(type,
-                    ReflectionHelpers.ClassParameter.from(ComponentHost.class, card));
+                    ReflectionHelpers.ClassParameter.from(ViewGroup.class, card));
             ReflectionHelpers.setField(count, "glass", new GlassThumbnailBadgesPatch.Glass());
             ReflectionHelpers.callInstanceMethod(count, "bind",
-                    ReflectionHelpers.ClassParameter.from(ComponentHost.class, card),
+                    ReflectionHelpers.ClassParameter.from(ViewGroup.class, card),
                     ReflectionHelpers.ClassParameter.from(String.class, "843 K"),
                     ReflectionHelpers.ClassParameter.from(Rect.class, null),
                     ReflectionHelpers.ClassParameter.from(Rect.class, frame));

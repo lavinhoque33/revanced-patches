@@ -3127,10 +3127,8 @@ Oturum açmak için aşağıdan devam'a basın"</string>
     <string name="morphe_feed_card_layout_entry_2">Kartlar</string>
     <string name="morphe_feed_card_layout_entry_3">Beğeni, yorum ve kaydet düğmeli kartlar</string>
     <string name="morphe_feed_card_layout_title">Akış kartı düzeni</string>
-    <string name="morphe_feed_view_count_summary">
-        Akış küçük resimlerinin sol altında izlenme sayılarını gösterir. Bazı kartlar sayıyı başlığın altında da tutar.
-        Raf küçük resimlerinde sayı görünmeyebilir.
-    </string>
+    <string name="morphe_feed_view_count_summary"
+        >Akış küçük resimlerinin sol altında izlenme sayılarını gösterir. Bazı raflarda sayı görünmeyebilir.</string>
     <string name="morphe_feed_view_count_title">İzlenme sayılarını küçük resimlerde göster</string>
     <string name="morphe_hide_feed_subtitle_views_title">Akış videolarının altındaki izlenme sayılarını gizle</string>
     <string name="morphe_hide_feed_subtitle_views_summary">Videoları süzmeden veya küçük resim rozetini gizlemeden video başlıklarının altındaki tanınan izlenme sayılarını gizler.</string>

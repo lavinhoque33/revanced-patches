@@ -83,6 +83,7 @@ internal fun arrangeYouTubeSettings(root: Element) {
         "morphe_glass_menus_screen", "revanced_enable_gradient_loading_screen", "revanced_hide_visual_spacer",
         "${SETTINGS_SCREEN_PREFIX}snack_bar", "revanced_settings_disable_bold_icons", "revanced_font_source",
         "revanced_custom_font_file", "revanced_custom_font_reset", "morphe_force_animations",
+        "morphe_animate_search_cursor",
         "revanced_hide_status_bar", "morphe_fix_status_bar_layout",
         "revanced_fix_hype_button_icon", "revanced_change_form_factor",
     )

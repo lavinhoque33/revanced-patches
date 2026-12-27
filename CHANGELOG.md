@@ -20,6 +20,8 @@
 * **YouTube – Player icon style:** Apply the selected style to Play and Pause in the main player on 21.49.
 * **YouTube – Playback speed:** Align the Normal button with the other speed presets.
 * **YouTube – Settings:** Keep the row highlight and switch animation visible when changing a setting.
+* **YouTube – Playback:** On 20.05.46, show a playback error instead of buffering indefinitely when
+  YouTube refuses the next part of a video.
 
 ### Translations
 

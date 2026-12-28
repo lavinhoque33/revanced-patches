@@ -24,6 +24,7 @@
 * **YouTube – Playback speed:** Align the Normal button with the other speed presets.
 * **YouTube – Settings:** Keep the row highlight and switch animation visible when changing a setting.
 * **YouTube – Ghost mode:** Keep anonymous searches and playback requests from asking YouTube to sign in.
+  Open the playlist picker instead of the account switcher when saving a video while signed in.
 * **YouTube Music – Crossfade:** Keep the outgoing song playing through the fade on native and SABR streams.
   If the next song takes more than ten seconds to load, switch tracks without a fade.
 * **YouTube – Playback:** On 20.05.46, show a playback error instead of buffering indefinitely when

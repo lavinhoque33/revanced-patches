@@ -77,7 +77,8 @@ Adımlar:
     <string name="morphe_music_crossfade_about_credit_title">Takdir</string>
     <string name="morphe_music_crossfade_about_how_summary">"Crossfade, bir şarkının sonunu sonrakinin başlangıcıyla üst üste bindirir, sürenizi ve eğrinizi kullanır
 
-Otomatik ilerlemede (şarkı kendi kendine bittiğinde) ve manuel atlamalarda çalışır, her birinin yukarıda kendi anahtarı vardır. Otomatik ilerlemede karışım, şarkı bitmeden birkaç saniye önce başlar
+Otomatik ilerlemede (şarkı kendi kendine bittiğinde) ve manuel atlamalarda çalışır, her birinin yukarıda kendi<!--
+    --> anahtarı vardır. Otomatik ilerlemede karışım, şarkı bitmeden birkaç saniye önce başlar
 
 Belirli bir akış istemcisi veya sahtecilik ayarı gerekmez. Sonraki şarkı 10 saniye sonra hazır değilse,
 çapraz geçiş olmadan normal şekilde çalar.

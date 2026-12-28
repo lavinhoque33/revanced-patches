@@ -29,6 +29,8 @@
   If the next song takes more than ten seconds to load, switch tracks without a fade.
 * **YouTube – Playback:** On 20.05.46, show a playback error instead of buffering indefinitely when
   YouTube refuses the next part of a video.
+* **YouTube Music – Playback:** Let Music retry a stalled song instead of buffering indefinitely
+  when stream replacement is off and the server stops sending media.
 
 ### Translations
 

@@ -55,6 +55,15 @@ import app.morphe.extension.shared.utils.Utils;
 public final class GlassMenusPatch {
     @Nullable private static WeakHashMap<View, Boolean> landscapePlayerSheetRoots;
 
+    /** Implemented by YouTube's ComponentHost when its mounted drawable iterator is available. */
+    public interface SheetDrawableHost {
+        void rvxVisitSheetDrawables(Consumer<Drawable> visitor);
+    }
+
+    static int sheetListId(View sheet) {
+        return Utils.getResourceIdentifier(sheet.getContext(), "bottom_sheet_list", "id");
+    }
+
     /** Only an app with its own glass style registers a renderer. Each attached panel has its own lens. */
     public interface RendererFactory {
         @Nullable PanelRenderer create(boolean snackbar);

@@ -313,25 +313,6 @@ class PlayerControlButton(
         isVisible = false
     }
 
-    private fun prepareButton(
-        imageView: ImageView,
-        onClickListener: View.OnClickListener,
-        onLongClickListener: View.OnLongClickListener?,
-    ) {
-        imageView.visibility = View.GONE
-
-        if (Settings.HIDE_PLAYER_CONTROL_BUTTONS_BACKGROUND.get()) {
-            imageView.background = null
-        } else {
-            PlayerPatch.styleOverlayButtonBackground(imageView)
-        }
-        applyIconShadow(imageView)
-        imageView.setOnClickListener(onClickListener)
-        if (onLongClickListener != null) {
-            imageView.setOnLongClickListener(onLongClickListener)
-        }
-    }
-
     // Both player styles share the same scrollable row and animation placeholders.
     private fun activeButton(): ImageView? = buttonRef.get()
 
@@ -421,6 +402,26 @@ class PlayerControlButton(
             iconShadowOffsetY = offsetY
             iconShadowBlurRadius = blurRadius
             iconShadowColor = color
+        }
+
+        @JvmStatic
+        fun prepareButton(
+            imageView: ImageView,
+            onClickListener: View.OnClickListener,
+            onLongClickListener: View.OnLongClickListener?,
+        ) {
+            imageView.visibility = View.GONE
+
+            if (Settings.HIDE_PLAYER_CONTROL_BUTTONS_BACKGROUND.get()) {
+                imageView.background = null
+            } else {
+                PlayerPatch.styleOverlayButtonBackground(imageView)
+            }
+            applyIconShadow(imageView)
+            imageView.setOnClickListener(onClickListener)
+            if (onLongClickListener != null) {
+                imageView.setOnLongClickListener(onLongClickListener)
+            }
         }
 
         @JvmStatic

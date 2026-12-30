@@ -21,6 +21,7 @@ import android.os.Build;
 import java.util.function.Consumer;
 
 import app.morphe.extension.shared.patches.glassmenus.GlassMenusPatch;
+import app.morphe.extension.shared.patches.glassmenus.GlassVideoSnapshot;
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.youtube.shared.PlayerType;
@@ -28,7 +29,15 @@ import app.morphe.extension.youtube.shared.ShortsPlayerState;
 
 /** A lens per attached panel, using the existing menu capture rather than copying the window or video twice. */
 public final class LiquidGlassMenus implements GlassMenusPatch.PanelRenderer, LiquidGlassEngine.Backdrop {
-    private final LiquidGlassEngine.Surface surface = new LiquidGlassEngine.Surface();
+    private LiquidGlassEngine.Surface surface = new LiquidGlassEngine.Surface();
+    private LiquidGlassEngine.Surface outgoing;
+    private final Frames frames = new Frames();
+    private final Rect cachedPanel = new Rect();
+    private float cachedRadius;
+    private float cachedDensity;
+    private boolean cachedRoundBottom;
+    private boolean cachedDark;
+    private float cachedDim;
     private final LiquidGlassEngine.Params params = new LiquidGlassEngine.Params();
     private final RectF shape = new RectF();
     private final Rect area = new Rect();
@@ -73,8 +82,7 @@ public final class LiquidGlassMenus implements GlassMenusPatch.PanelRenderer, Li
         return normal + (1 - normal) * extra;
     }
 
-    // A video crossfade and its tint glide redraw the entire lens on each frame. Bound both offscreen layers
-    // to the snapshot's detail, keeping at least one pixel per dp for the rim. Text and icons stay full size.
+    // Bound both offscreen layers to the snapshot's detail. Text and icons stay full size.
     static float lensScale(boolean videoMenu, float density, int longestEdge) {
         if (!videoMenu || longestEdge <= 768 || density <= 1f) return 1f;
 
@@ -86,6 +94,18 @@ public final class LiquidGlassMenus implements GlassMenusPatch.PanelRenderer, Li
                         int videoTint, float opacity, int alpha, float dim, boolean liveVideo,
                         Consumer<Canvas> backdrop) {
         float density = Dim.getMetrics().density;
+        GlassVideoSnapshot snapshot = backdrop instanceof GlassVideoSnapshot video ? video : null;
+        if (snapshot == null || !cachedPanel.equals(panel) || cachedRadius != radius || cachedDensity != density
+                || cachedRoundBottom != roundBottom || cachedDark != dark || cachedDim != dim) {
+            frames.clear();
+            outgoing = null;
+            cachedPanel.set(panel);
+            cachedRadius = radius;
+            cachedDensity = density;
+            cachedRoundBottom = roundBottom;
+            cachedDark = dark;
+            cachedDim = dim;
+        }
         scale = lensScale(!snackbar && (overVideo || liveVideo), density, Math.max(panel.width(), panel.height()));
         density *= scale;
         shape.set(panel.left * scale, panel.top * scale, panel.right * scale, panel.bottom * scale);
@@ -115,10 +135,65 @@ public final class LiquidGlassMenus implements GlassMenusPatch.PanelRenderer, Li
         try {
             canvas.clipRect(panel);
             canvas.scale(1f / scale, 1f / scale);
-            return surface.render(canvas, shape, area, density, params, this);
+            if (snapshot == null) return surface.render(canvas, shape, area, density, params, this);
+
+            return drawSnapshot(canvas, density, snapshot);
         } finally {
             source = null;
             canvas.restoreToCount(save);
+        }
+    }
+
+    // Render each endpoint once. The incoming lens is opaque inside its shape, so drawing the old lens
+    // over it with decreasing layer alpha blends both the refracted picture and its readability tint.
+    private boolean drawSnapshot(Canvas canvas, float density, GlassVideoSnapshot snapshot) {
+        Frames.Action action = frames.advance(snapshot.picture(), snapshot.previousPicture(),
+                snapshot.left(), snapshot.top(), params.tintColor, params.tintAlpha);
+        if (action == Frames.Action.ROTATE) {
+            LiquidGlassEngine.Surface next = outgoing;
+            outgoing = surface;
+            surface = next == null ? new LiquidGlassEngine.Surface() : next;
+        }
+
+        if (action != Frames.Action.REPLAY || !surface.replay(canvas, 1f)) {
+            if (!surface.render(canvas, shape, area, density, params, this)) {
+                frames.clear();
+                return false;
+            }
+        }
+        if (frames.blending) outgoing.replay(canvas, snapshot.previousAlpha());
+        return true;
+    }
+
+    static final class Frames {
+        private Object current;
+        private int left;
+        private int top;
+        private int tint;
+        private float opacity;
+        boolean blending;
+
+        enum Action { RENDER, ROTATE, REPLAY }
+
+        void clear() {
+            current = null;
+            blending = false;
+        }
+
+        /** Rotate only for the direct predecessor, in the same panel coordinates. */
+        Action advance(Object picture, Object previous, int x, int y, int color, float alpha) {
+            boolean moved = left != x || top != y;
+            boolean changed = current != picture;
+            boolean rotate = changed && current != null && !moved && current == previous;
+            if (changed || moved || previous == null) blending = rotate;
+            if (!changed && !moved && tint == color && opacity == alpha) return Action.REPLAY;
+
+            current = picture;
+            left = x;
+            top = y;
+            tint = color;
+            opacity = alpha;
+            return rotate ? Action.ROTATE : Action.RENDER;
         }
     }
 

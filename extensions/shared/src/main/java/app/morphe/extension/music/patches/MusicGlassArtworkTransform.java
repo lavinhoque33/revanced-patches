@@ -17,25 +17,63 @@ final class MusicGlassArtworkTransform {
     private final MusicGlassTranslationShift scaleY = new MusicGlassTranslationShift();
 
     void fit(View artwork, int[] card, int[] parent, int cardWidth, int cardHeight, int inset,
-             int imageSize, boolean rtl, float alpha) {
-        // Keep the image in its slot while the card dominates. Hand it back continuously as the player takes over.
-        float fraction = Math.min(1f, alpha * 2f);
-        float weight = fraction * fraction * (3f - 2f * fraction);
+             int imageSize, boolean rtl, float weight) {
+        // The outline crops the middle square of a potentially wide video container.
         int width = artwork.getWidth();
         int height = artwork.getHeight();
-        float scale = Math.min(1f, (float) imageSize / height);
-        float left = rtl ? cardWidth - inset - width * scale : inset;
-        float top = (cardHeight - height * scale) / 2f;
+        int side = Math.min(width, height);
+        float scale = Math.min(1f, (float) Math.min(imageSize, cardHeight) / side);
+        float center = inset + side * scale / 2f;
+        float pivotX = artwork.getPivotX();
+        float pivotY = artwork.getPivotY();
+        float dx = (width / 2f - pivotX) * scale;
+        float dy = (height / 2f - pivotY) * scale;
 
-        // Use the layout origin, not the previous frame's transformed bounds. The cover is outside the card
-        // on some layouts, so its center moves independently even while the card is still fully visible.
-        float targetX = card[0] - parent[0] + left - artwork.getLeft() - artwork.getPivotX() * (1f - scale);
-        float targetY = card[1] - parent[1] + top - artwork.getTop() - artwork.getPivotY() * (1f - scale);
+        // A pivot supplied by Music need not follow the center as the spinning container grows.
+        if (artwork.getRotation() != 0 && (dx != 0 || dy != 0)) {
+            double radians = Math.toRadians(artwork.getRotation());
+            double cos = Math.cos(radians);
+            double sin = Math.sin(radians);
+            float rotatedX = (float) (dx * cos - dy * sin);
+            dy = (float) (dx * sin + dy * cos);
+            dx = rotatedX;
+        }
+
+        float targetX = card[0] - parent[0] + (rtl ? cardWidth - center : center) - artwork.getLeft() - pivotX - dx;
+        float targetY = card[1] - parent[1] + cardHeight / 2f - artwork.getTop() - pivotY - dy;
 
         artwork.setScaleX(blend(scaleX, artwork.getScaleX(), scale, weight));
         artwork.setScaleY(blend(scaleY, artwork.getScaleY(), scale, weight));
         artwork.setTranslationX(blend(x, artwork.getTranslationX(), targetX, weight));
         artwork.setTranslationY(blend(y, artwork.getTranslationY(), targetY, weight));
+    }
+
+    /** Alpha describes the card, not the motion of the shared cover. Release only after the fade ends. */
+    static final class Handoff {
+        private int lastVisibleTop;
+        private int lastPageTop;
+        private boolean fading;
+
+        void reset() {
+            fading = false;
+        }
+
+        float weight(int[] card, int pageTop, int height, boolean visible, boolean bottomFade) {
+            if (visible) {
+                fading = bottomFade;
+                lastVisibleTop = card[1];
+                lastPageTop = pageTop;
+                return 1f;
+            }
+            if (!fading || height <= 0) return 0f;
+
+            // Keep the same origin on reversal, even if the player already reached its native geometry.
+            // Music can stop laying out the hidden row while the player page continues up.
+            card[1] = Math.min(card[1], lastVisibleTop + pageTop - lastPageTop);
+            float travel = Math.max(0, lastVisibleTop - card[1]);
+            float remaining = Math.max(0f, 1f - travel / (3f * height));
+            return remaining * remaining * (3f - 2f * remaining);
+        }
     }
 
     private static float blend(MusicGlassTranslationShift shift, float current, float target, float weight) {

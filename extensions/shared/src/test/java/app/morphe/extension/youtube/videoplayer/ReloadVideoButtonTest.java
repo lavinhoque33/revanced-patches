@@ -9,16 +9,19 @@ package app.morphe.extension.youtube.videoplayer;
 import static org.junit.Assert.assertEquals;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.Activity;
 import android.content.ContextWrapper;
 import android.content.pm.PackageInfo;
 import android.content.res.Resources;
 import android.os.Looper;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -29,12 +32,16 @@ import java.time.Duration;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.shared.PlayerControlsVisibility;
+import app.morphe.extension.youtube.shared.RootView;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 34)
 @LooperMode(LooperMode.Mode.PAUSED)
 public class ReloadVideoButtonTest {
     private ImageView reload;
+    private ImageView settings;
+    private FrameLayout controls;
+    private View stub;
 
     @Before
     @SuppressWarnings("deprecation")
@@ -58,6 +65,10 @@ public class ReloadVideoButtonTest {
                 }
                 if ("layout".equals(type) && "revanced_settings_with_toolbar".equals(name)) return 0x7f020001;
                 if (name.equals("morphe_reload_video_button")) return android.R.id.button1;
+                if (name.equals("player_overflow_button")) return android.R.id.button2;
+                if (name.equals("player_overflow_button_container")) return android.R.id.content;
+                if (name.equals("player_overflow_button_container_stub")) return android.R.id.text1;
+                if (name.equals("new_player_overflow_button")) return android.R.id.button3;
                 if (name.startsWith("morphe_reload_video")) return android.R.drawable.ic_menu_rotate;
                 if (name.startsWith("fade_duration_")) return android.R.integer.config_longAnimTime;
                 if (name.startsWith("shadow_icon_")) return android.R.integer.config_shortAnimTime;
@@ -79,44 +90,81 @@ public class ReloadVideoButtonTest {
         Settings.RELOAD_VIDEO.save(true);
         reload = new ImageView(context);
         reload.setId(android.R.id.button1);
-        ReloadVideoButton.initializeButton(reload);
-        PlayerControlsVisibility.setFromString("PLAYER_CONTROLS_VISIBILITY_SHOWN");
+        settings = new ImageView(context);
+        settings.setId(android.R.id.button2);
+        controls = new FrameLayout(context);
+        controls.addView(settings);
+        stub = new View(context);
+        stub.setId(android.R.id.text1);
+        controls.addView(stub);
+        controls.addView(reload);
+        ReloadVideoButton.initializeButton(controls);
+        Robolectric.buildActivity(Activity.class).setup().get().setContentView(controls);
     }
 
-    private void show() {
-        ReloadVideoButton.setVisibilityImmediate(true);
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(View.VISIBLE, reload.getVisibility());
+    private void assertFrame(int visibility, float alpha) {
+        controls.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(visibility, reload.getVisibility());
+        if (visibility == View.VISIBLE) assertEquals(alpha, reload.getAlpha(), 0f);
     }
 
     @Test
-    public void hostHiddenFinishesScheduledFadeWithoutWaitingForFullscreenLayout() {
-        show();
-        ReloadVideoButton.setVisibility(false, true);
+    public void portraitFirstFrameNeedsNoFullscreenVisibilityTransition() {
+        assertFrame(View.VISIBLE, 1f);
+        settings.setVisibility(View.INVISIBLE);
+        assertFrame(View.INVISIBLE, 0f);
+        settings.setVisibility(View.VISIBLE);
+        assertFrame(View.VISIBLE, 1f);
+    }
+
+    @Test
+    public void earlyHideSignalDoesNotCutOffSettingsFadeOrReviveItAfterReopen() {
+        PlayerControlsVisibility.setFromString("PLAYER_CONTROLS_VISIBILITY_SHOWN");
+        assertFrame(View.VISIBLE, 1f);
+        PlayerControlsVisibility.setFromString("PLAYER_CONTROLS_VISIBILITY_WILL_HIDE");
         PlayerControlsVisibility.setFromString("PLAYER_CONTROLS_VISIBILITY_HIDDEN");
-        assertEquals(View.GONE, reload.getVisibility());
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+        assertFrame(View.VISIBLE, 1f);
 
-        PlayerControlsVisibility.setFromString("PLAYER_CONTROLS_VISIBILITY_SHOWN");
-        show();
+        settings.setAlpha(0.4f);
+        assertFrame(View.VISIBLE, 0.4f);
+        settings.setAlpha(0f);
+        assertFrame(View.INVISIBLE, 0f);
+        settings.setAlpha(0.7f);
+        assertFrame(View.VISIBLE, 0.7f);
+        settings.setAlpha(1f);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
-        assertEquals(View.VISIBLE, reload.getVisibility());
-        assertEquals(1f, reload.getAlpha(), 0f);
+        assertFrame(View.VISIBLE, 1f);
     }
 
     @Test
-    public void hideCancelsQueuedFullscreenShowEvenWhenAlreadyHidden() {
-        ReloadVideoButton.setVisibilityImmediate(true);
-        ReloadVideoButton.setVisibilityImmediate(false);
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(View.GONE, reload.getVisibility());
-        show();
+    public void disabledAndAdStatesOverrideVisibleSettings() {
+        Settings.RELOAD_VIDEO.save(false);
+        assertFrame(View.GONE, 0f);
+        Settings.RELOAD_VIDEO.save(true);
+        RootView.setAdProgressTextVisibility(View.VISIBLE);
+        assertFrame(View.GONE, 0f);
+        RootView.setAdProgressTextVisibility(View.GONE);
+        assertFrame(View.VISIBLE, 1f);
     }
 
     @Test
-    public void immediateHideInterruptsFadeEvenWithoutVisibilityModelChange() {
-        show();
-        ReloadVideoButton.setVisibility(false, true);
-        ReloadVideoButton.setVisibilityImmediate(false);
-        assertEquals(View.GONE, reload.getVisibility());
+    public void followsInflatedSettingsAndStaysHiddenDuringSeekPreview() {
+        settings.setVisibility(View.GONE);
+        assertFrame(View.INVISIBLE, 0f);
+
+        var container = new FrameLayout(controls.getContext());
+        container.setId(android.R.id.content);
+        container.setAlpha(0.5f);
+        var icon = new ImageView(controls.getContext());
+        icon.setId(android.R.id.button3);
+        icon.setAlpha(0.5f);
+        container.addView(icon);
+        controls.removeView(stub);
+        controls.addView(container);
+        assertFrame(View.VISIBLE, 0.25f);
+
+        icon.setVisibility(View.INVISIBLE);
+        assertFrame(View.INVISIBLE, 0f);
     }
 }

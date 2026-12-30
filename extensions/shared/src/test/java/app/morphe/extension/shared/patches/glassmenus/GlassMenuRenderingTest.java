@@ -27,12 +27,14 @@ import android.graphics.drawable.ColorStateListDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -41,7 +43,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.function.Consumer;
 
 import app.morphe.extension.shared.settings.SharedYouTubeSettings;
 import app.morphe.extension.shared.utils.Utils;
@@ -252,6 +256,95 @@ public class GlassMenuRenderingTest {
         assertNull(GlassSurface.rowFill(GlassSurface.Shape.POPUP, row));
         assertNull(GlassSurface.rowFill(GlassSurface.Shape.BOTTOM_SHEET,
                 new RippleDrawable(pressed, null, new ColorDrawable(Color.BLACK))));
+    }
+
+    @Test
+    public void notificationListClearsMountedRowsAndUnderlayEvenWhenTheLastRowIsClipped() {
+        Context context = RuntimeEnvironment.getApplication();
+        ScrollView viewport = new ScrollView(context);
+        FrameLayout list = new FrameLayout(context);
+        viewport.addView(list);
+        viewport.layout(21, 1616, 1059, 2316);
+        list.layout(0, 0, 1038, 784);
+
+        ColorDrawable underlay = new ColorDrawable(Color.WHITE);
+        list.setBackground(underlay);
+        ColorDrawable pressed = new ColorDrawable(Color.GRAY);
+        ColorDrawable resting = new ColorDrawable(Color.WHITE);
+        ColorDrawable mask = new ColorDrawable(Color.WHITE);
+        StateListDrawable selector = new StateListDrawable();
+        selector.addState(new int[]{android.R.attr.state_pressed}, pressed);
+        selector.addState(new int[0], resting);
+        RippleDrawable ripple = new RippleDrawable(ColorStateList.valueOf(Color.GRAY), selector, mask);
+        ripple.setBounds(0, 0, 1038, 126);
+        ripple.setState(new int[]{android.R.attr.state_pressed});
+
+        class MountedRow extends FrameLayout implements GlassMenusPatch.SheetDrawableHost {
+            MountedRow(Context context) {
+                super(context);
+            }
+
+            @Override
+            public void rvxVisitSheetDrawables(Consumer<Drawable> visitor) {
+                visitor.accept(ripple);
+            }
+        }
+        View row = new MountedRow(context);
+        list.addView(row);
+        row.layout(0, 655, 1038, 781);
+        View divider = new View(context);
+        list.addView(divider);
+        divider.layout(0, 652, 1038, 655);
+        divider.setBackgroundColor(Color.WHITE);
+        View checkmark = new View(context);
+        list.addView(checkmark);
+        checkmark.layout(933, 432, 996, 495);
+        checkmark.setBackgroundColor(Color.WHITE);
+
+        GlassSurface.SheetRows rows = new GlassSurface.SheetRows(new int[]{Color.WHITE}, 63);
+        rows.list = list;
+        rows.collect();
+        IdentityHashMap<Drawable, View> wanted = new IdentityHashMap<>();
+        rows.addWanted(wanted);
+        assertSame(list, wanted.get(underlay));
+        assertSame(row, wanted.get(resting));
+        assertSame(pressed, selector.getCurrent());
+        assertFalse(wanted.containsKey(pressed));
+        assertFalse(wanted.containsKey(mask));
+        assertFalse(wanted.containsKey(divider.getBackground()));
+        assertFalse(wanted.containsKey(checkmark.getBackground()));
+
+        list.removeView(row);
+        rows.collect();
+        wanted.clear();
+        rows.addWanted(wanted);
+        assertFalse(wanted.containsKey(resting));
+    }
+
+    @Test
+    public void selectedRowColorIsRestoredWithoutWaitingForAnotherLayout() {
+        Context context = RuntimeEnvironment.getApplication();
+        FrameLayout list = new FrameLayout(context);
+        list.layout(0, 0, 320, 96);
+        ColorStateListDrawable fill = new ColorStateListDrawable(new ColorStateList(
+                new int[][]{{android.R.attr.state_selected}, {}}, new int[]{Color.GRAY, Color.WHITE}));
+        list.setBackground(fill);
+
+        GlassSurface.SheetRows rows = new GlassSurface.SheetRows(new int[]{Color.WHITE, Color.GRAY}, 24);
+        rows.list = list;
+        rows.collect();
+        IdentityHashMap<Drawable, View> wanted = new IdentityHashMap<>();
+        rows.addWanted(wanted);
+        assertSame(list, wanted.get(fill));
+
+        list.setSelected(true);
+        wanted.clear();
+        rows.addWanted(wanted);
+        assertFalse(wanted.containsKey(fill));
+        list.setSelected(false);
+        assertTrue(rows.stateChanged(new IdentityHashMap<>()));
+        rows.addWanted(wanted);
+        assertSame(list, wanted.get(fill));
     }
 
     @Test

@@ -799,6 +799,9 @@ Info: The next queued video only starts while YouTube is on screen"</string>
     <string name="morphe_player_transport_background_opacity_title">Playback buttons background opacity</string>
     <string name="morphe_player_other_overlay_background_opacity_summary">Adjust the opacity of the backgrounds behind the other player buttons and the timestamp</string>
     <string name="morphe_player_other_overlay_background_opacity_title">Other overlay background opacity</string>
+    <string name="morphe_player_top_buttons_background_title">Top player button backgrounds</string>
+    <string name="morphe_player_top_buttons_background_summary"
+        >Use the other overlay background opacity for buttons at the top of the player</string>
     <string name="morphe_player_icon_style_entry_auto">Automatic</string>
     <string name="morphe_player_icon_style_entry_bold">Bold</string>
     <string name="morphe_player_icon_style_entry_custom">Custom</string>

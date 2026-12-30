@@ -1308,6 +1308,7 @@ private val rvxPreferenceKey = mapOf(
     "morphe_notification_dot_color" to "revanced_enable_custom_seekbar_color",
     "morphe_center_playback_button_size" to "revanced_disable_resuming_miniplayer",
     "morphe_player_transport_background_opacity" to "revanced_swipe_overlay_background_opacity",
+    "morphe_player_top_buttons_background" to "revanced_preference_screen_player_buttons",
     "morphe_player_other_overlay_background_opacity" to "revanced_swipe_overlay_background_opacity",
     "morphe_post_image_download" to "revanced_overlay_button_external_downloader",
     "morphe_post_buttons_layout" to "morphe_post_buttons_screen",

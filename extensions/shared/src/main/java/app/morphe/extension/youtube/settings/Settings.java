@@ -1249,6 +1249,8 @@ public class Settings extends SharedYouTubeSettings {
     public static final IntegerSetting PLAYER_TRANSPORT_BACKGROUND_OPACITY = new IntegerSetting(
             "morphe_player_transport_background_opacity", STOCK_CONTROL_BACKGROUND_OPACITY, true,
             CONTROL_BACKGROUND_OPACITY_RANGE, parentInverted(HIDE_PLAYER_CONTROL_BUTTONS_BACKGROUND));
+    public static final BooleanSetting PLAYER_TOP_BUTTONS_BACKGROUND = new BooleanSetting(
+            "morphe_player_top_buttons_background", FALSE, true, parentInverted(HIDE_PLAYER_CONTROL_BUTTONS_BACKGROUND));
     public static final IntegerSetting PLAYER_OTHER_OVERLAY_BACKGROUND_OPACITY = new IntegerSetting(
             "morphe_player_other_overlay_background_opacity", STOCK_CONTROL_BACKGROUND_OPACITY, true,
             CONTROL_BACKGROUND_OPACITY_RANGE, parentInverted(HIDE_PLAYER_CONTROL_BUTTONS_BACKGROUND));

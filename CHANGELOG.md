@@ -1,5 +1,10 @@
 ## Unreleased
 
+### Translations
+
+* **YouTube – Translations:** Added 2 YouTube Turkish strings for the top player button backgrounds
+  setting. Translation by BlackDamage-Plugin.
+
 ### Features
 
 * **YouTube – Player buttons:** Optionally add backgrounds to the top buttons. Adjust their opacity with

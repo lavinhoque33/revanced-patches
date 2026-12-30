@@ -4506,4 +4506,6 @@ Short’un açıklamasını açmak için buna dokunun; Shorts menüsündeki Aç�
     <string name="revanced_overlay_button_speed_label_current">Oynatma hızı: %s</string>
     <string name="revanced_overlay_button_speed_label_summary">Hız simgesini geçerli hızla değiştirir</string>
     <string name="revanced_overlay_button_speed_label_title">Kesin oynatma hızını göster</string>
+    <string name="morphe_player_top_buttons_background_summary">Oynatıcının üstündeki düğmeler için diğer yer paylaşımı arka plan opaklığını kullanın</string>
+    <string name="morphe_player_top_buttons_background_title">Üst oynatıcı düğmesi arka planları</string>
 </resources>

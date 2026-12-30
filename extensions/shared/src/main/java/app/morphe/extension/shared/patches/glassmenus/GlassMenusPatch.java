@@ -60,6 +60,11 @@ public final class GlassMenusPatch {
         void rvxVisitSheetDrawables(Consumer<Drawable> visitor);
     }
 
+    /** The optional paint behind YouTube's touch effect, not the animated feedback itself. */
+    public interface SheetRowFeedback {
+        @Nullable Drawable rvxRowBackground();
+    }
+
     static int sheetListId(View sheet) {
         return Utils.getResourceIdentifier(sheet.getContext(), "bottom_sheet_list", "id");
     }

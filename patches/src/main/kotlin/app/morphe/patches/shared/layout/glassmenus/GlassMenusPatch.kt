@@ -24,6 +24,7 @@ import app.morphe.patches.shared.drawable.addDrawableDrawnColorHook
 import app.morphe.patches.shared.litho.relayout.COMPONENT_HOST_CLASS
 import app.morphe.patches.shared.mapping.ResourceType.LAYOUT
 import app.morphe.patches.shared.mapping.resourceLiteral
+import app.morphe.patches.shared.misc.bridge.addBridge
 import app.morphe.patches.youtube.utils.compatibility.Constants.COMPATIBILITY_YOUTUBE
 import app.morphe.util.Utils.printWarn
 import app.morphe.util.addInstructionsAtControlFlowLabel
@@ -32,6 +33,7 @@ import app.morphe.util.getReference
 import app.morphe.util.setExtensionIsPatchIncluded
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
@@ -139,6 +141,31 @@ private fun BytecodePatchContext.installSheetDrawableVisitor(): Boolean {
     return true
 }
 
+// The feedback effect draws a separate background without setting a callback on it. Read the
+// background directly; the ambient mode patch can already have replaced the Drawable.draw call.
+private fun BytecodePatchContext.installSheetFeedbackGetter() {
+    val type = "Lcom/google/android/libraries/youtube/rendering/ui/spec/motion/TouchFeedbackDrawable;"
+    val feedback = classDefByOrNull(type) ?: return
+    val drawable = "Landroid/graphics/drawable/Drawable;"
+    val draw = feedback.methods.singleOrNull {
+        it.name == "draw" && it.parameterTypes == listOf("Landroid/graphics/Canvas;") && it.returnType == "V"
+    }
+    val paint = draw?.implementation?.instructions
+        ?.filter { it.opcode == Opcode.IGET_OBJECT }
+        ?.mapNotNull { it.getReference<FieldReference>() }
+        ?.filter { it.definingClass == type && it.type == drawable }
+        ?.distinctBy { it.name }
+        ?.singleOrNull()
+    if (paint == null) {
+        printWarn("Glass menus: cannot identify the sheet row background; keeping stock touch feedback.")
+        return
+    }
+
+    val owner = mutableClassDefBy(type)
+    owner.interfaces.add(GLASS_MENUS_EXTENSION.removeSuffix(";") + "\$SheetRowFeedback;")
+    owner.addBridge("rvxRowBackground", emptyList(), drawable, 2, "iget-object v0, p0, $paint\nreturn-object v0")
+}
+
 internal fun BytecodePatchContext.installGlassMenus(): Boolean {
     val bottomSheetClass = MaterialBottomSheetFingerprint.matchAllOrNull()?.singleOrNull()?.classDef
         ?: return unavailableHook("Material bottom sheet")
@@ -154,8 +181,12 @@ internal fun BytecodePatchContext.installGlassMenus(): Boolean {
         return unavailableHook("Litho background")
     }
 
-    if (packageMetadata.packageName == COMPATIBILITY_YOUTUBE.packageName && !installSheetDrawableVisitor()) {
-        printWarn("Glass menus: mounted sheet drawable iteration unavailable; keeping the standard fill hooks.")
+    if (packageMetadata.packageName == COMPATIBILITY_YOUTUBE.packageName) {
+        if (installSheetDrawableVisitor()) {
+            installSheetFeedbackGetter()
+        } else {
+            printWarn("Glass menus: mounted sheet drawable iteration unavailable; keeping the standard fill hooks.")
+        }
     }
 
     if (bottomSheetStart == null) {

@@ -50,7 +50,10 @@ final class SolidColors {
 
     /** Only the resting paint of a sheet row, never a selector's pressed branch or a ripple mask. */
     static void visitRowPaint(Drawable drawable, Consumer<Drawable> visitor) {
-        if (drawable instanceof DrawableWrapper wrapper) {
+        if (drawable instanceof GlassMenusPatch.SheetRowFeedback feedback) {
+            Drawable background = feedback.rvxRowBackground();
+            if (background != null) visitRowPaint(background, visitor);
+        } else if (drawable instanceof DrawableWrapper wrapper) {
             Drawable child = wrapper.getDrawable();
             if (child != null) visitRowPaint(child, visitor);
         } else if (drawable instanceof StateListDrawable states) {

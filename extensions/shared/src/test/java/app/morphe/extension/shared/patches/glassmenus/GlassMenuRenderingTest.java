@@ -328,12 +328,21 @@ public class GlassMenuRenderingTest {
         Context context = RuntimeEnvironment.getApplication();
         Drawable direct = new BitmapDrawable(context.getResources());
         Drawable nested = new BitmapDrawable(context.getResources());
-        Drawable mask = new ColorDrawable(Color.BLACK);
-        RippleDrawable ripple = new RippleDrawable(ColorStateList.valueOf(Color.GRAY), nested, mask);
+        class Feedback extends ColorDrawable implements GlassMenusPatch.SheetRowFeedback {
+            Feedback() {
+                super(Color.BLACK);
+            }
+
+            @Override
+            public Drawable rvxRowBackground() {
+                return nested;
+            }
+        }
+        Feedback feedback = new Feedback();
         Drawable mounted = new DrawableContainer() {
             @Override
             public Drawable getCurrent() {
-                return ripple;
+                return feedback;
             }
         };
         FrameLayout list = new FrameLayout(context);
@@ -354,7 +363,8 @@ public class GlassMenuRenderingTest {
         row.layout(0, 0, 1040, 240);
         direct.setBounds(0, 0, 1040, 120);
         mounted.setBounds(0, 120, 1040, 240);
-        ripple.setBounds(0, 0, 1040, 120);
+        feedback.setBounds(0, 0, 1040, 120);
+        nested.setBounds(feedback.getBounds());
         GlassSurface.SheetRows rows = new GlassSurface.SheetRows(new int[]{Color.BLACK}, 60);
         rows.list = list;
         rows.collect();
@@ -367,8 +377,8 @@ public class GlassMenuRenderingTest {
         rows.addWanted(wanted);
         assertSame(row, wanted.get(direct));
         assertSame(row, wanted.get(nested));
-        assertFalse(wanted.containsKey(mask));
-        assertFalse(wanted.containsKey(ripple));
+        assertFalse(wanted.containsKey(feedback));
+        assertFalse(wanted.containsKey(mounted));
 
         LithoFills.onColor(direct, Color.TRANSPARENT);
         LithoFills.onColor(nested, Color.TRANSPARENT);

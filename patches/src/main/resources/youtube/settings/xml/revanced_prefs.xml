@@ -1021,6 +1021,10 @@
                 android:key="morphe_player_transport_background_opacity"
                 android:summary="@string/morphe_player_transport_background_opacity_summary"
                 android:inputType="number" />
+            <SwitchPreference
+                android:key="morphe_player_top_buttons_background"
+                android:title="@string/morphe_player_top_buttons_background_title"
+                android:summary="@string/morphe_player_top_buttons_background_summary" />
             <app.morphe.extension.shared.settings.preference.SliderPreference
                 android:title="@string/morphe_player_other_overlay_background_opacity_title"
                 android:key="morphe_player_other_overlay_background_opacity"

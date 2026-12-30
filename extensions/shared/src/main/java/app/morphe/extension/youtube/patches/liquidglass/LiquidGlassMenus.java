@@ -35,6 +35,7 @@ public final class LiquidGlassMenus implements GlassMenusPatch.PanelRenderer, Li
     private final boolean snackbar;
     private final boolean overVideo;
     private Consumer<Canvas> source;
+    private float scale;
 
     /** Injection point. Do not load settings until a glass panel is actually attached. */
     @SuppressWarnings("unused")
@@ -72,13 +73,25 @@ public final class LiquidGlassMenus implements GlassMenusPatch.PanelRenderer, Li
         return normal + (1 - normal) * extra;
     }
 
+    // A video crossfade and its tint glide redraw the entire lens on each frame. Bound both offscreen layers
+    // to the snapshot's detail, keeping at least one pixel per dp for the rim. Text and icons stay full size.
+    static float lensScale(boolean videoMenu, float density, int longestEdge) {
+        if (!videoMenu || longestEdge <= 768 || density <= 1f) return 1f;
+
+        return Math.max(1f / density, 768f / longestEdge);
+    }
+
     @Override
     public boolean draw(Canvas canvas, Rect panel, float radius, boolean roundBottom, boolean dark,
-                        int videoTint, float opacity, int alpha, float dim, Consumer<Canvas> backdrop) {
+                        int videoTint, float opacity, int alpha, float dim, boolean liveVideo,
+                        Consumer<Canvas> backdrop) {
         float density = Dim.getMetrics().density;
-        params.setLook(snackbar ? LiquidGlassEngine.Style.BAR : LiquidGlassEngine.Style.MENU, panel.height(), density);
-        params.topRadius = radius;
-        params.bottomRadius = roundBottom ? radius : 0;
+        scale = lensScale(!snackbar && (overVideo || liveVideo), density, Math.max(panel.width(), panel.height()));
+        density *= scale;
+        shape.set(panel.left * scale, panel.top * scale, panel.right * scale, panel.bottom * scale);
+        params.setLook(snackbar ? LiquidGlassEngine.Style.BAR : LiquidGlassEngine.Style.MENU, shape.height(), density);
+        params.topRadius = radius * scale;
+        params.bottomRadius = roundBottom ? params.topRadius : 0;
         params.dockedBottom = !roundBottom;
         params.isDark = dark || overVideo;
         params.frostPx = 0; // The capture already applies the scaled blur once, before the lens.
@@ -95,13 +108,13 @@ public final class LiquidGlassMenus implements GlassMenusPatch.PanelRenderer, Li
         }
         params.tintAlpha = tintAlpha(LiquidGlassSettings.TINT, LiquidGlassSettings.READABILITY_TINT, opacity,
                 SharedYouTubeSettings.GLASS_MENUS_OPACITY.defaultValue / 100f, params.isDark, snackbar);
-        shape.set(panel);
         params.getArea(shape, density, area);
 
         int save = canvas.save();
         source = backdrop;
         try {
             canvas.clipRect(panel);
+            canvas.scale(1f / scale, 1f / scale);
             return surface.render(canvas, shape, area, density, params, this);
         } finally {
             source = null;
@@ -111,6 +124,8 @@ public final class LiquidGlassMenus implements GlassMenusPatch.PanelRenderer, Li
 
     @Override
     public void draw(Canvas canvas) {
+        // The capture is in the original panel coordinates, including any sheet translation.
+        canvas.scale(scale, scale);
         source.accept(canvas);
     }
 }

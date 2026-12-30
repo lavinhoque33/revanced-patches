@@ -30,6 +30,7 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -908,7 +909,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
     private Drawable largestFill(List<Fill> fills, @Nullable Drawable largest) {
         long area = (long) panel.width() * panel.height();
         for (Fill fill : fills) {
-            if (!boundsOf(fill) || !isPanelWide() || fillBounds.height() < Dim.dp8) continue;
+            if (!isPanelFill(fill) || fillBounds.height() < Dim.dp8) continue;
 
             long candidate = (long) fillBounds.width() * fillBounds.height();
             if (candidate > area) {
@@ -920,9 +921,16 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         return largest;
     }
 
+    private boolean isPanelFill(Fill fill) {
+        // Actionable rows sit on the sheet. Their press targets must not define its outline.
+        if (!fill.litho && fill.host.getBackground() instanceof RippleDrawable) return false;
+
+        return boundsOf(fill) && isPanelWide();
+    }
+
     private void extendPanel(List<Fill> fills) {
         for (Fill fill : fills) {
-            if (boundsOf(fill) && isPanelWide()) extendJoinedPanel(panel, fillBounds);
+            if (isPanelFill(fill)) extendJoinedPanel(panel, fillBounds);
         }
     }
 
@@ -940,7 +948,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         Drawable drawable = fill.drawable;
         if (!host.isShown() || !LithoFills.isInside(host, view)
                 || (fill.litho ? LithoFills.hostOf(drawable) != host
-                        : SolidColors.leafOf(host.getBackground()) != drawable)) return false;
+                        : rowFill(shape, host.getBackground()) != drawable)) return false;
 
         if (!fill.litho) sizeBackground(host);
 
@@ -964,8 +972,19 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
      * keeps its fill.
      */
     private boolean isHiddenBehindGlass(Fill fill) {
-        return boundsOf(fill) && panel.contains(fillBounds)
+        return boundsOf(fill) && coversFill(shape, panel, fillBounds, view.getWidth())
                 && hidesFill(fillBounds.width(), view.getWidth(), colorOf(fill), panelColor);
+    }
+
+    static boolean coversFill(Shape shape, Rect panel, Rect fill, int hostWidth) {
+        if (panel.contains(fill)) return true;
+
+        // Notification options can paint through one side inset up to the window edge. Remove the row's
+        // paint without growing the lens into that margin or swallowing separate decorations.
+        if (shape != Shape.BOTTOM_SHEET || fill.top < panel.top || fill.bottom > panel.bottom) return false;
+
+        return (fill.left == panel.left && fill.right == hostWidth)
+                || (fill.right == panel.right && fill.left == 0);
     }
 
     static boolean hidesFill(int fillWidth, int viewWidth, int fillColor, int panelColor) {
@@ -993,6 +1012,23 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
         }
     }
 
+    /** A clickable sheet row can carry its own solid paint underneath the press effect. Never clear the mask. */
+    @Nullable
+    static Drawable rowFill(Shape shape, @Nullable Drawable background) {
+        if (shape != Shape.BOTTOM_SHEET || !(background instanceof RippleDrawable ripple)) {
+            return SolidColors.leafOf(background);
+        }
+
+        Drawable content = null;
+        for (int index = 0; index < ripple.getNumberOfLayers(); index++) {
+            if (ripple.getId(index) == android.R.id.mask) continue;
+            if (content != null) return null;
+
+            content = ripple.getDrawable(index);
+        }
+        return SolidColors.leafOf(content);
+    }
+
     private void collectViewFills(View parent) {
         if (!(parent instanceof ViewGroup group)) return;
 
@@ -1000,7 +1036,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             View child = group.getChildAt(index);
             if (child.getVisibility() != View.VISIBLE) continue;
 
-            Drawable leaf = SolidColors.leafOf(child.getBackground());
+            Drawable leaf = rowFill(shape, child.getBackground());
             if (leaf != null && isMenuColor(SolidColors.leafColor(leaf))) {
                 viewFills.add(new Fill(child, leaf, false));
             }

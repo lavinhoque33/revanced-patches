@@ -14,6 +14,15 @@ import org.junit.Test;
 
 public class LiquidGlassMenusTest {
     @Test
+    public void videoLensBoundsItsPixelCostButRetainsTheRimOnLowDensityScreens() {
+        assertEquals(768f, 1440 * LiquidGlassMenus.lensScale(true, 3f, 1440), 0.001f);
+        assertEquals(1f, 2 * LiquidGlassMenus.lensScale(true, 2f, 2400), 0);
+        assertEquals(1f, LiquidGlassMenus.lensScale(true, 0.75f, 1080), 0);
+        assertEquals(1f, LiquidGlassMenus.lensScale(true, 3f, 640), 0);
+        assertEquals(1f, LiquidGlassMenus.lensScale(false, 3f, 2400), 0);
+    }
+
+    @Test
     public void independentMenuOpacityCanClearOrStrengthenTheLiquidTint() {
         float regular = LiquidGlassMenus.tintAlpha(0.22f, 1, 0.3f, 0.3f, true, false);
         float overBrightVideo = LiquidGlassMenus.tintAlpha(0.22f, 1, 0.7f, 0.3f, true, false);

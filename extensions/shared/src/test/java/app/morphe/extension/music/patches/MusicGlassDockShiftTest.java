@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Written by lavinhoque33, 2026-12-08.
  */
 
@@ -49,6 +50,7 @@ public class MusicGlassDockShiftTest {
     private static final float ARTWORK_TRANSLATION = 5;
 
     private final MusicGlassDockShift shift = new MusicGlassDockShift();
+    private final MusicGlassArtworkTransform transform = new MusicGlassArtworkTransform();
 
     private ActivityController<Activity> controller;
     private FrameLayout layer;
@@ -115,13 +117,13 @@ public class MusicGlassDockShiftTest {
     public void layoutOfTheAppReadsTheSameSlotWhileTheMiniplayerIsMovedDown() {
         final float undocked = readSlotLikeTheApp();
 
-        shift.apply(miniplayer, artwork, OFFSET);
+        position(OFFSET, 1f);
 
         assertEquals(undocked, readSlotLikeTheApp(), 0f);
         assertEquals(0f, miniplayer.getTranslationY(), 0f);
         assertEquals(OFFSET, shift.getApplied(miniplayer), 0f);
 
-        shift.restore();
+        restore();
 
         assertEquals(undocked, readSlotLikeTheApp(), 0f);
         assertEquals(0f, shift.getApplied(miniplayer), 0f);
@@ -131,16 +133,16 @@ public class MusicGlassDockShiftTest {
     public void artworkStaysOnItsSlotThroughLayoutsAndRepeatedCollapses() {
         for (int collapse = 0; collapse < 3; collapse++) {
             // The player opens, which puts everything back, and collapses again.
-            shift.apply(miniplayer, artwork, 0);
+            restore();
             placeArtworkLikeTheApp();
-            shift.apply(miniplayer, artwork, OFFSET);
+            position(OFFSET, 1f);
             assertArtworkOnSlot();
 
             // Layouts of the app while docked, from a touch or the pager, read the miniplayer and place the
             // artwork again, and the move is made again before the next frame.
             for (int layout = 0; layout < 3; layout++) {
                 placeArtworkLikeTheApp();
-                shift.apply(miniplayer, artwork, OFFSET);
+                position(OFFSET, 1f);
                 assertArtworkOnSlot();
             }
         }
@@ -152,8 +154,8 @@ public class MusicGlassDockShiftTest {
         final int timeBarBefore = windowTop(timeBar);
         final int pagerBefore = windowTop(pager);
 
-        shift.apply(miniplayer, artwork, OFFSET);
-        shift.apply(miniplayer, artwork, OFFSET);
+        position(OFFSET, 1f);
+        position(OFFSET, 1f);
 
         assertEquals(miniplayerBefore + OFFSET, windowTop(miniplayer), 0f);
         assertEquals(timeBarBefore + OFFSET, windowTop(timeBar), 0f);
@@ -169,11 +171,13 @@ public class MusicGlassDockShiftTest {
     @Test
     public void artworkInsideTheMovedSectionIsNotMovedAgain() {
         ((ViewGroup) artwork.getParent()).removeView(artwork);
-        pager.addView(artwork, new FrameLayout.LayoutParams(SLOT_SIZE, SLOT_SIZE));
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(SLOT_SIZE, SLOT_SIZE);
+        params.topMargin = SLOT_TOP - (int) ARTWORK_TRANSLATION;
+        pager.addView(artwork, params);
         shadowOf(Looper.getMainLooper()).idle();
         final int before = windowTop(artwork);
 
-        shift.apply(miniplayer, artwork, OFFSET);
+        position(OFFSET, 1f);
 
         assertEquals(before + OFFSET, windowTop(artwork), 0f);
         assertEquals(ARTWORK_TRANSLATION, artwork.getTranslationY(), 0f);
@@ -181,16 +185,16 @@ public class MusicGlassDockShiftTest {
 
     @Test
     public void restoreGivesBackTheTranslationOfTheAppToEveryView() {
-        shift.apply(miniplayer, artwork, OFFSET);
+        position(OFFSET, 1f);
 
-        shift.restore();
+        restore();
 
         assertEquals(0f, section.getTranslationY(), 0f);
         assertEquals(ARTWORK_TRANSLATION, artwork.getTranslationY(), 0f);
         assertEquals(LAYER_TRANSLATION, layer.getTranslationY(), 0f);
 
         // Nothing is left to move again.
-        shift.restore();
+        restore();
         assertEquals(ARTWORK_TRANSLATION, artwork.getTranslationY(), 0f);
     }
 
@@ -208,6 +212,56 @@ public class MusicGlassDockShiftTest {
     private void placeArtworkLikeTheApp() {
         final float target = layer.getTop() + layer.getTranslationY() + readSlotLikeTheApp();
         if (artwork.getY() != target) artwork.setY(target);
+    }
+
+    @Test
+    public void growingCoverStaysCenteredThroughDragReversalAcrossDockThreshold() {
+        artwork.layout(0, 1050, 96, 1146);
+        artwork.setPivotY(48);
+        artwork.setTranslationY(12f);
+
+        for (float alpha : new float[]{1f, 0.86f, 0.84f, 0.65f, 0.84f, 0.86f, 1f}) {
+            layer.setTranslationY(LAYER_TRANSLATION * alpha);
+            position(alpha == 1f ? OFFSET : 0, alpha);
+            assertEquals(SLOT_SIZE, artwork.getHeight() * artwork.getScaleY(), 0.01f);
+            assertArtworkOnSlot();
+        }
+
+        restore();
+        assertEquals(12f, artwork.getTranslationY(), 0f);
+        assertEquals(1f, artwork.getScaleY(), 0f);
+    }
+
+    @Test
+    public void fadingCardHandsBackLatestNativeTransformWithoutAccumulatingCorrections() {
+        position(OFFSET, 1f);
+        artwork.setTranslationY(90f);
+        artwork.setScaleX(1.5f);
+        position(0, 0.25f);
+        assertEquals(1.25f, artwork.getScaleX(), 0f);
+        float halfway = artwork.getTranslationY();
+
+        position(0, 0.25f);
+        assertEquals(halfway, artwork.getTranslationY(), 0f);
+        artwork.setTranslationX(33f);
+        restore();
+        assertEquals(90f, artwork.getTranslationY(), 0f);
+        assertEquals(33f, artwork.getTranslationX(), 0f);
+        assertEquals(1.5f, artwork.getScaleX(), 0f);
+    }
+
+    private void position(float offset, float alpha) {
+        shift.apply(miniplayer, offset);
+        int[] card = new int[2];
+        int[] parent = new int[2];
+        miniplayer.getLocationInWindow(card);
+        ((View) artwork.getParent()).getLocationInWindow(parent);
+        transform.fit(artwork, card, parent, WIDTH, MINIPLAYER_HEIGHT, 0, SLOT_SIZE, false, alpha);
+    }
+
+    private void restore() {
+        shift.restore();
+        transform.restore(artwork);
     }
 
     private void assertArtworkOnSlot() {

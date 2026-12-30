@@ -13,7 +13,7 @@
  * Modified by lavinhoque33, 2026-11-30.
  * Modified by lavinhoque33, 2026-12-01.
  * Modified by lavinhoque33, 2026-12-05.
- * Modified by lavin33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.shared.patches.glassmenus;
@@ -64,7 +64,7 @@ public final class GlassMenusPatch {
         int blurRadius(int frostedRadius);
 
         boolean draw(Canvas canvas, Rect panel, float radius, boolean roundBottom, boolean dark,
-                     int videoTint, float opacity, int alpha, float dim, Consumer<Canvas> backdrop);
+                     int videoTint, float opacity, int alpha, float dim, boolean liveVideo, Consumer<Canvas> backdrop);
     }
 
     @Nullable static RendererFactory rendererFactory;

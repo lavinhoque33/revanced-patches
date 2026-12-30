@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2026 lavinhoque33
  * Licensed under the GNU General Public License v3.0.
+ * Modified by lavin33, 2026-12-04.
  * Modified by lavinhoque33, 2026-11-25.
  * Modified by lavinhoque33, 2026-11-29.
  * Modified by lavinhoque33, 2026-11-30.
@@ -223,6 +224,34 @@ public class GlassMenuRenderingTest {
         GlassSurface.extendJoinedPanel(panel, new Rect(0, 10, 300, 55));
         GlassSurface.extendJoinedPanel(panel, new Rect(0, 160, 300, 180));
         assertEquals(new Rect(18, 60, 282, 400), panel);
+    }
+
+    @Test
+    public void notificationRowsCanOverpaintEitherSideInsetWithoutEnlargingTheSheet() {
+        Rect panel = new Rect(23, 44, 1197, 958);
+        Rect options = new Rect(23, 394, 1220, 734);
+        Rect unsubscribe = new Rect(0, 800, 1197, 936);
+        GlassSurface.Shape sheet = GlassSurface.Shape.BOTTOM_SHEET;
+
+        assertTrue(GlassSurface.coversFill(sheet, panel, options, 1220));
+        assertTrue(GlassSurface.coversFill(sheet, panel, unsubscribe, 1220));
+        assertFalse(GlassSurface.coversFill(GlassSurface.Shape.POPUP, panel, options, 1220));
+        assertFalse(GlassSurface.coversFill(sheet, panel, new Rect(0, 400, 1220, 450), 1220));
+        assertFalse(GlassSurface.coversFill(sheet, panel, new Rect(23, 900, 1220, 980), 1220));
+        assertEquals(new Rect(23, 44, 1197, 958), panel);
+    }
+
+    @Test
+    public void clickableSheetRowsExposeOnlyTheSolidContentNotTheRippleOrMask() {
+        ColorStateList pressed = ColorStateList.valueOf(Color.GRAY);
+        ColorDrawable paint = new ColorDrawable(Color.BLACK);
+        ColorDrawable mask = new ColorDrawable(Color.WHITE);
+        RippleDrawable row = new RippleDrawable(pressed, paint, mask);
+
+        assertSame(paint, GlassSurface.rowFill(GlassSurface.Shape.BOTTOM_SHEET, row));
+        assertNull(GlassSurface.rowFill(GlassSurface.Shape.POPUP, row));
+        assertNull(GlassSurface.rowFill(GlassSurface.Shape.BOTTOM_SHEET,
+                new RippleDrawable(pressed, null, new ColorDrawable(Color.BLACK))));
     }
 
     @Test

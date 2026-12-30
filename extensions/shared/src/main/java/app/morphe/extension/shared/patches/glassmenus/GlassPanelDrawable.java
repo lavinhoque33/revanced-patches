@@ -246,7 +246,7 @@ final class GlassPanelDrawable extends Drawable implements Drawable.Callback {
             fading = false;
             int videoTint = shownColor == baseColor ? Color.TRANSPARENT : shownColor;
             if (renderer.draw(canvas, panel, radius, roundBottom, dark, videoTint, shownOpacity, alpha, dim,
-                    drawSource)) {
+                    backdrop.hasLiveVideo(), drawSource)) {
                 if (animating || fading) invalidateSelf();
                 return;
             }

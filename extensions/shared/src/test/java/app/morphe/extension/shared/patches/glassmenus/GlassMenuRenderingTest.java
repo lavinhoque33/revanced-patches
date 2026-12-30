@@ -22,9 +22,11 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.ColorStateListDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.DrawableContainer;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -319,6 +321,61 @@ public class GlassMenuRenderingTest {
         wanted.clear();
         rows.addWanted(wanted);
         assertFalse(wanted.containsKey(resting));
+    }
+
+    @Test
+    public void notificationRowUsesItsMountedHostWhenElementsReportsTheColorBeforeAttachment() {
+        Context context = RuntimeEnvironment.getApplication();
+        Drawable direct = new BitmapDrawable(context.getResources());
+        Drawable nested = new BitmapDrawable(context.getResources());
+        Drawable mask = new ColorDrawable(Color.BLACK);
+        RippleDrawable ripple = new RippleDrawable(ColorStateList.valueOf(Color.GRAY), nested, mask);
+        Drawable mounted = new DrawableContainer() {
+            @Override
+            public Drawable getCurrent() {
+                return ripple;
+            }
+        };
+        FrameLayout list = new FrameLayout(context);
+        class Row extends FrameLayout implements GlassMenusPatch.SheetDrawableHost {
+            Row(Context context) {
+                super(context);
+            }
+
+            @Override
+            public void rvxVisitSheetDrawables(Consumer<Drawable> visitor) {
+                visitor.accept(direct);
+                visitor.accept(mounted);
+            }
+        }
+        Row row = new Row(context);
+        list.addView(row);
+        list.layout(0, 0, 1040, 240);
+        row.layout(0, 0, 1040, 240);
+        direct.setBounds(0, 0, 1040, 120);
+        mounted.setBounds(0, 120, 1040, 240);
+        ripple.setBounds(0, 0, 1040, 120);
+        GlassSurface.SheetRows rows = new GlassSurface.SheetRows(new int[]{Color.BLACK}, 60);
+        rows.list = list;
+        rows.collect();
+        LithoFills.onColor(direct, Color.BLACK);
+        LithoFills.onColor(nested, Color.BLACK);
+        assertNull(LithoFills.hostOf(direct));
+        assertNull(LithoFills.hostOf(nested));
+        rows.collect();
+        IdentityHashMap<Drawable, View> wanted = new IdentityHashMap<>();
+        rows.addWanted(wanted);
+        assertSame(row, wanted.get(direct));
+        assertSame(row, wanted.get(nested));
+        assertFalse(wanted.containsKey(mask));
+        assertFalse(wanted.containsKey(ripple));
+
+        LithoFills.onColor(direct, Color.TRANSPARENT);
+        LithoFills.onColor(nested, Color.TRANSPARENT);
+        rows.collect();
+        wanted.clear();
+        rows.addWanted(wanted);
+        assertTrue(wanted.isEmpty());
     }
 
     @Test

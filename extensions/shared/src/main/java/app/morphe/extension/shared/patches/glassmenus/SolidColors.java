@@ -64,7 +64,19 @@ final class SolidColors {
                 if (child != null) visitRowPaint(child, visitor);
             }
         } else {
-            visitor.accept(drawable);
+            // Litho's matrix wrapper is not a framework DrawableWrapper. It forwards getCurrent()
+            // to its content, including the layer list that holds the row's paint and ripple.
+            Drawable current = drawable instanceof Drawable.Callback && !(drawable instanceof ColorStateListDrawable)
+                    ? drawable.getCurrent() : drawable;
+            if (current == drawable) {
+                visitor.accept(drawable);
+            } else if (current != null) {
+                if (current.getCallback() instanceof StateListDrawable selector) {
+                    visitRowPaint(selector, visitor);
+                } else {
+                    visitRowPaint(current, visitor);
+                }
+            }
         }
     }
 

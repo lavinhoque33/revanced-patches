@@ -632,11 +632,11 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             if (sheetRows != null) sheetRows.list = null;
             collectViewFills(view);
         }
-        if (sheetRows != null && (layout || lithoChanged)) sheetRows.collect();
-
         int version = LithoFills.changes();
         boolean newLitho = layout || lithoChanged || lithoChanges != version;
         if (newLitho) {
+            // Elements can report the row color before it has a callback linking it to this window.
+            if (sheetRows != null) sheetRows.collect();
             lithoChanged = false;
             // A new mounted fill is reconciled before draw, even if the host did not request layout.
             lithoChanges = version;
@@ -1136,10 +1136,7 @@ final class GlassSurface implements View.OnAttachStateChangeListener, ViewTreeOb
             Rect bounds = drawable.getBounds().isEmpty() ? root.getBounds() : drawable.getBounds();
             if (!isRowSize(bounds.width(), bounds.height())) return;
 
-            // A directly mounted custom paint is already tracked by the Elements color hook. Nested
-            // paints need the visitor to distinguish content from the selector and mask around it.
-            if (drawable == root && LithoFills.colorOf(drawable) != Color.TRANSPARENT) return;
-
+            // The mounted item gives us the host even for paints that have no Drawable.Callback.
             int color = SolidColors.restingColor(drawable);
             if (!matchesThemeColor(menuColors, color)) return;
 

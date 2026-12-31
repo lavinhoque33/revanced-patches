@@ -2038,6 +2038,12 @@
         <!-- SETTINGS: VIDEO_EFFECTS
         <PreferenceCategory android:title="@string/morphe_video_effects_category_title" android:layout="@layout/revanced_settings_preferences_category"/>
         <app.morphe.extension.shared.settings.preference.VideoEffectListPreference android:title="@string/morphe_video_effect_title" android:key="morphe_video_effect" />
+        <SwitchPreference android:key="morphe_video_effect_preload"
+            android:title="@string/morphe_video_effect_preload_title"
+            android:summary="@string/morphe_video_effect_preload_summary" />
+        <SwitchPreference android:key="morphe_video_effect_remember"
+            android:title="@string/morphe_video_effect_remember_title"
+            android:summary="@string/morphe_video_effect_remember_summary" />
         <app.morphe.extension.shared.settings.preference.VideoEffectCustomEffectsPreference android:title="@string/morphe_video_effects_custom_title" android:key="morphe_video_effects_custom_editor" android:summary="@string/morphe_video_effects_custom_summary" />SETTINGS: VIDEO_EFFECTS -->
 
     <!-- PREFERENCE_SCREEN: VIDEO

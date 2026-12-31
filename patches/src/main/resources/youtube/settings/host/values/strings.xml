@@ -1160,6 +1160,12 @@ The toolbar toggle reloads the page. After changing the filter here, refresh or 
     <string name="morphe_video_delay_title">Video delay</string>
     <string name="morphe_video_effect_title">Video effect</string>
     <string name="morphe_video_effect_entry_none">Off</string>
+    <string name="morphe_video_effect_preload_title">Preload video effects pipeline</string>
+    <string name="morphe_video_effect_preload_summary">Prepare effects when a video starts so you can turn them on
+        without reloading. This may use more battery even when effects are off.</string>
+    <string name="morphe_video_effect_remember_title">Remember video effect changes</string>
+    <string name="morphe_video_effect_remember_summary">Save the effect you choose in the player as the default.
+        When off, the choice applies only to the current video.</string>
     <string name="morphe_video_effect_button_flyout_title">Show Video effect menu</string>
     <string name="morphe_video_codec_title">Video codec</string>
     <string name="morphe_video_codec_button_flyout_title">Show Video codec menu</string>

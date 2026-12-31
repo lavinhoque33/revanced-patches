@@ -1327,6 +1327,21 @@ Tap here to open OpenRouter.ai"</string>
     <string name="morphe_transcript_empty">No transcript available for this video</string>
     <string name="morphe_transcript_error">Could not load transcript</string>
     <string name="morphe_transcript_language_title">Language</string>
+    <string name="morphe_transcript_playlist_busy">A playlist download is already running</string>
+    <string name="morphe_transcript_playlist_cancelled">Playlist download cancelled</string>
+    <string name="morphe_transcript_playlist_default">Default language of each video</string>
+    <string name="morphe_transcript_playlist_empty">No transcripts to save</string>
+    <string name="morphe_transcript_playlist_error">Could not download playlist transcripts</string>
+    <string name="morphe_transcript_playlist_incomplete"
+        >Incomplete export\nSaved: %1$s · Skipped: %2$s\nFailed: %3$s · Not attempted: %4$s</string>
+    <string name="morphe_transcript_playlist_language">Prefer %s, otherwise use the video default</string>
+    <string name="morphe_transcript_playlist_limit">Too many requests. Try again later</string>
+    <string name="morphe_transcript_playlist_listing">Reading playlist… %s videos</string>
+    <string name="morphe_transcript_playlist_progress">%1$s / %2$s videos · %3$s transcripts</string>
+    <string name="morphe_transcript_playlist_saved">Saved %1$s transcripts · Skipped %2$s\n%3$s</string>
+    <string name="morphe_transcript_playlist_title">Download playlist transcripts (ZIP)</string>
+    <string name="morphe_transcript_playlist_translate"
+        >Send captions to Google Translate when the app language is unavailable</string>
     <string name="morphe_transcript_save_error">Could not save transcript</string>
     <string name="morphe_transcript_save_title">Save transcript</string>
     <string name="morphe_transcript_saved">Saved to %s</string>

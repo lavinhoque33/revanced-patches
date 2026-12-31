@@ -4387,6 +4387,22 @@ Short’un açıklamasını açmak için buna dokunun; Shorts menüsündeki Aç�
     <string name="morphe_transcript_empty">Bu video için transkript yok</string>
     <string name="morphe_transcript_error">Transkript yüklenemedi</string>
     <string name="morphe_transcript_language_title">Dil</string>
+    <string name="morphe_transcript_playlist_busy">Oynatma listesi zaten indiriliyor</string>
+    <string name="morphe_transcript_playlist_cancelled">Oynatma listesi indirme işlemi iptal edildi</string>
+    <string name="morphe_transcript_playlist_default">Her videonun varsayılan dili</string>
+    <string name="morphe_transcript_playlist_empty">Kaydedilecek transkript yok</string>
+    <string name="morphe_transcript_playlist_error">Oynatma listesi transkriptleri indirilemedi</string>
+    <string name="morphe_transcript_playlist_incomplete"
+        >Eksik indirme\nKaydedilen: %1$s · Atlanan: %2$s\nBaşarısız: %3$s · Denenmeyen: %4$s</string>
+    <string name="morphe_transcript_playlist_language"
+        >Tercih edilen dil: %s. Yoksa videonun varsayılan dili kullanılır</string>
+    <string name="morphe_transcript_playlist_limit">Çok fazla istek gönderildi. Daha sonra tekrar deneyin</string>
+    <string name="morphe_transcript_playlist_listing">Oynatma listesi okunuyor… %s video</string>
+    <string name="morphe_transcript_playlist_progress">%1$s / %2$s video · %3$s transkript</string>
+    <string name="morphe_transcript_playlist_saved">%1$s transkript kaydedildi · %2$s atlandı\n%3$s</string>
+    <string name="morphe_transcript_playlist_title">Liste transkriptlerini indir (ZIP)</string>
+    <string name="morphe_transcript_playlist_translate"
+        >Uygulama dilinde altyazı yoksa altyazıları Google Çeviri’ye gönder</string>
     <string name="morphe_transcript_save_error">Transkript kaydedilemedi</string>
     <string name="morphe_transcript_save_title">Transkripti kaydet</string>
     <string name="morphe_transcript_saved">%s konumuna kaydedildi</string>

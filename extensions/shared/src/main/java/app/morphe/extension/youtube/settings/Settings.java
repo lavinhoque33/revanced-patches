@@ -242,6 +242,8 @@ public class Settings extends SharedYouTubeSettings {
     );
     public static final BooleanSetting VIDEO_QUALITY_PRIORITIZE = new BooleanSetting("morphe_video_quality_prioritize", TRUE, true, "morphe_video_quality_prioritize_dialog");
 
+    public static final BooleanSetting HIDE_ACCESSIBILITY_CONTROLS_DIALOG =
+            new BooleanSetting("revanced_hide_accessibility_controls_dialog", FALSE, true);
     public static final BooleanSetting DEBUG_SAVE_PUSH_NOTIFICATIONS = new BooleanSetting("morphe_debug_save_push_notifications", FALSE);
 
     // Captions.
@@ -1013,6 +1015,10 @@ public class Settings extends SharedYouTubeSettings {
             parentsAll(ENHANCED_AMBIENT_MODE, ENHANCED_AMBIENT_MODE_DIM_WHILE_SCROLLING));
     public static final BooleanSetting INTERFACE_AMBIENT_COLORS =
             new BooleanSetting("morphe_interface_ambient_colors", FALSE, true);
+    public static final BooleanSetting DISABLE_YOU_TAB_AMBIENT =
+            new BooleanSetting("morphe_disable_you_tab_ambient", FALSE, true);
+    public static final BooleanSetting DISABLE_CHANNEL_PAGE_AMBIENT =
+            new BooleanSetting("morphe_disable_channel_page_ambient", FALSE, true);
     public static final BooleanSetting DISABLE_AMBIENT_MODE = new BooleanSetting(
             "revanced_disable_ambient_mode", FALSE, true, parentInverted(ENHANCED_AMBIENT_MODE));
     public static final BooleanSetting BYPASS_AMBIENT_MODE_RESTRICTIONS = new BooleanSetting(

@@ -70,6 +70,16 @@ internal enum class PatchList(
         "Adds options to route supported network requests through an HTTP or HTTPS proxy. " +
                 "Including this patch may cause connectivity problems on certain devices."
     ),
+    WIFI_SPOOFING_OPTION(
+        "Wi-Fi spoofing option",
+        "Adds a switch to treat the current connection as Wi-Fi. Off by default. " +
+                "Replaces the generic 'Spoof Wi-Fi connection' patch for YouTube Music."
+    ),
+    INSTALLER_PACKAGE_NAME_OPTION(
+        "Installer package name option",
+        "Adds a switch to report Google Play as the installer to YouTube Music only. Off by default. " +
+                "Replaces the generic 'Change installer package name' patch for YouTube Music."
+    ),
     DARK_THEME(
         "Theme",
         "Adds an in-app appearance selector with light and dark presets. Includes dark splash color options."

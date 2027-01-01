@@ -29,8 +29,8 @@ internal enum class PatchList(
     ),
     AMBIENT_MODE_CONTROL(
         "Ambient mode control",
-        "Adds Enhanced Ambient mode, ambient colors for Home, Subscriptions and channel pages, and controls for " +
-                "stock Ambient mode, including power saving and fullscreen."
+        "Adds Enhanced Ambient mode and interface ambient colors. Choose plain backgrounds for the You tab " +
+                "and channel pages, and control stock Ambient mode in power saving and fullscreen."
     ),
     BYPASS_IMAGE_REGION_RESTRICTIONS(
         "Bypass image region restrictions",
@@ -228,7 +228,7 @@ internal enum class PatchList(
     ),
     HIDE_ACCESSIBILITY_CONTROLS_DIALOG(
         "Hide accessibility controls dialog",
-        "Removes, at compile time, accessibility controls dialog 'Turn on accessibility controls for the video player?'."
+        "Adds an option to hide the prompt to turn on accessibility controls for the video player on YouTube 20.05."
     ),
     HIDE_SHORTS_DIMMING(
         "Hide Shorts dimming",
@@ -297,6 +297,11 @@ internal enum class PatchList(
     NAVIGATION_BAR_COMPONENTS(
         "Navigation bar components",
         "Adds options to hide or change components related to the navigation bar."
+    ),
+    INSTALLER_PACKAGE_NAME_OPTION(
+        "Installer package name option",
+        "Adds a switch to report Google Play as the installer to YouTube only. Off by default. " +
+                "Replaces the generic 'Change installer package name' patch for YouTube."
     ),
     NETWORK_PROXY(
         "Network proxy",
@@ -530,6 +535,11 @@ internal enum class PatchList(
     WATCH_HISTORY(
         "Spoof watch history",
         "Adds an option to change the domain of the watch history or check its status."
+    ),
+    WIFI_SPOOFING_OPTION(
+        "Wi-Fi spoofing option",
+        "Adds a switch to treat the current connection as Wi-Fi. Off by default. " +
+                "Replaces the generic 'Spoof Wi-Fi connection' patch for YouTube."
     ),
     WIDE_SEARCH_BAR(
         "Wide search bar",

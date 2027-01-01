@@ -90,7 +90,6 @@ public final class PageAmbientColors {
     private static final String[] FEED_BROWSE_IDS = {
             "FEwhat_to_watch", "FEsubscriptions", "FEtrending", "FEexplore"
     };
-    private static final int CHANNEL_ID_LENGTH = 24;
 
     /** Images load after the page, so the first color is taken again a few times. */
     private static final long[] FIRST_SAMPLES_MS = {300, 900, 1800, 3200, 5000};
@@ -474,7 +473,9 @@ public final class PageAmbientColors {
         for (String id : FEED_BROWSE_IDS) {
             if (id.equals(browseId)) return Page.FEED;
         }
-        if (browseId.length() == CHANNEL_ID_LENGTH && browseId.startsWith("UC")) return Page.CHANNEL;
+        if (PageAmbientBackground.isChannelPage(browseId) && !Settings.DISABLE_CHANNEL_PAGE_AMBIENT.get()) {
+            return Page.CHANNEL;
+        }
         return Page.NONE;
     }
 

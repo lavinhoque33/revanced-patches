@@ -434,6 +434,12 @@ Tap here to open DeArrow.ajay.app"</string>
     <string name="morphe_enhanced_ambient_mode_title">Enhanced Ambient mode</string>
     <string name="morphe_interface_ambient_colors_summary">Colors the top of the Home, Subscriptions and channel pages with a soft glow from their thumbnails, banner or avatar</string>
     <string name="morphe_interface_ambient_colors_title">Interface ambient colors</string>
+    <string name="morphe_disable_you_tab_ambient_title">Plain background on the You tab</string>
+    <string name="morphe_disable_you_tab_ambient_summary"
+        >Uses the theme background instead of the ambient glow on the You tab</string>
+    <string name="morphe_disable_channel_page_ambient_title">Plain background on channel pages</string>
+    <string name="morphe_disable_channel_page_ambient_summary"
+        >Uses the theme background instead of the ambient glow on channel pages</string>
     <string name="morphe_expand_livestream_dvr_duration_not_available">"\'Expand livestream DVR duration\' may not be available
 
 To fix this, turn on \'Spoof video streams\' and change the \'Default client\' to \'TV Simply\' or \'visionOS\'"</string>
@@ -891,6 +897,15 @@ To use this feature, turn off \'Spoof video streams\'"</string>
     <string name="morphe_proxy_port_title">Proxy port</string>
     <string name="morphe_proxy_screen_summary">Route supported network requests through a proxy</string>
     <string name="morphe_proxy_screen_title">Network proxy</string>
+    <string name="morphe_spoof_wifi_title">Spoof Wi-Fi connection</string>
+    <string name="morphe_spoof_wifi_summary">Treats the current connection as Wi-Fi, including mobile data</string>
+    <string name="morphe_spoof_wifi_user_dialog_message"
+        >YouTube may use mobile data without warning, even for Wi-Fi-only tasks. Data charges may apply.</string>
+    <string name="morphe_spoof_installer_title">Change installer package name</string>
+    <string name="morphe_spoof_installer_summary">Reports Google Play as the installer to YouTube only</string>
+    <string name="revanced_hide_accessibility_controls_dialog_title">Hide accessibility controls dialog</string>
+    <string name="revanced_hide_accessibility_controls_dialog_summary"
+        >Hides the prompt to turn on accessibility controls for the video player</string>
     <string name="morphe_queue_add_flyout_menu_summary">Adds an additional flyout item. Enable this if \"Add to queue\" is not shown</string>
     <string name="morphe_queue_add_flyout_menu_title">Add feed flyout queue menu item</string>
     <string name="morphe_queue_flyout_title">Add to RVX queue</string>

@@ -1,3 +1,20 @@
+## Unreleased
+
+### Features
+
+* **YouTube – Ambient mode:** On 21.39 and later, choose a plain theme background on the You tab and on
+  channel pages independently.
+* **YouTube and YouTube Music – Network and installer:** Choose whether the app treats your connection as
+  Wi-Fi or sees Google Play as its installer. Both switches start off. Wi-Fi spoofing can use mobile data
+  without warning.
+* **YouTube – Accessibility:** On 20.05.46, optionally hide the prompt to turn on player accessibility controls.
+
+### Bug fixes
+
+* **YouTube – Custom DPI:** Fixed narrow thumbnails and an empty strip beside the Videos grid on channel pages
+  when using a lower DPI in tablet layout.
+* **YouTube – Ghost mode:** Fixed a patching error when Ambient mode control was deselected.
+
 ## [1.78.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.77.0...v1.78.0) (2027-01-01)
 
 ### Features

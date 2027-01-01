@@ -2,6 +2,13 @@
 
 ### Features
 
+* **YouTube and YouTube Music – Ignore audio focus:** Play alongside other apps that play or record sound.
+  This is off by default. Turning it on can also keep playback going during calls and alarms.
+* **YouTube – Media controls:** On Android 16 and earlier, optionally show the media notification only
+  when YouTube is in the background. Android 17 and later keep the normal playback handoff.
+* **YouTube – Shorts:** Show the duration on Shorts thumbnails in feeds.
+* **YouTube – Glass:** On YouTube 21.49 and later, show the Home feed behind a frosted or Liquid Glass top bar.
+  Choose glass for the refresh indicator and the tab of a miniplayer hidden at the edge of the screen.
 * **YouTube and YouTube Music – Default patches:** Include Settings assistant and Network proxy on supported
   versions. YouTube Music also includes Custom font. No model, proxy or font file is selected for you.
 * **YouTube – Player buttons:** Drag enabled overlay buttons between rows and set separate top-row limits
@@ -24,6 +31,8 @@
 
 ### Bug Fixes
 
+* **YouTube – Feed:** Keep like counts and percentages on recommendations below the player when the
+  view count below each video is hidden.
 * **YouTube – Quality menu:** Scroll long quality lists in landscape fullscreen. Hiding the footer no longer
   leaves an empty row at the bottom.
 * **YouTube – Feed:** Keep view counts on thumbnails under the player when counts below videos are hidden.

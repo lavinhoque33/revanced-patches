@@ -7,6 +7,7 @@
  * Copyright (C) 2026 lavinhoque33.
  * Licensed under the GNU General Public License v3.0.
  * Written by lavinhoque33, 2026-12-10 (adapted port).
+ * Modified by lavin33, 2026-12-04.
  */
 
 package app.morphe.extension.youtube.ambientlight;
@@ -58,6 +59,7 @@ import app.morphe.extension.shared.utils.BaseThemeUtils;
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.ResourceType;
 import app.morphe.extension.shared.utils.ResourceUtils;
+import app.morphe.extension.youtube.patches.GlassTopBarPatch;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.patches.feed.FeedCardLayoutPatch;
 import app.morphe.extension.youtube.settings.Settings;
@@ -1252,8 +1254,12 @@ public final class PageAmbientColors {
             if (depth > MAX_PAGE_DEPTH) return;
             final boolean overlay = isOverlay(view);
             if (view != root && overlay) {
-                // Also while hidden, as it is shown when the page starts to scroll.
-                wrapBackground(view, pageColor, minWidth);
+                // A backdrop can start with no background and receive the glass on the first scroll.
+                if (view.getBackground() == null && GlassTopBarPatch.isEnabled()) {
+                    overlayViews.put(view, Boolean.TRUE);
+                } else {
+                    wrapBackground(view, pageColor, minWidth);
+                }
             }
             if (view.getVisibility() != View.VISIBLE) return;
             if (view != root && hasId(view, PARENT_CONTAINER_ID) && view.getWidth() > 0) {
@@ -2107,6 +2113,17 @@ public final class PageAmbientColors {
         }
         view.getLocationInWindow(overlayLocation);
         drawnLocations.put(view, packLocation(overlayLocation));
+        if (original instanceof GlassTopBarPatch.GlassTopBarDrawable glass) {
+            // Recording the feed can draw another overlay. Snapshot the location before it does.
+            final int x = overlayLocation[0];
+            final int y = overlayLocation[1];
+            glass.draw(canvas, (target, area) -> light.drawGlow(target, area, x, y, false));
+            return;
+        }
+        if (opaque && hasId(view, FILTER_CONTAINER_ID) && GlassTopBarPatch.isTopBarGlass()) {
+            // The Home backdrop already draws the page light beneath the chips.
+            return;
+        }
         if (outsidePage) {
             View root = light.rootRef.get();
             if (root == null) return;

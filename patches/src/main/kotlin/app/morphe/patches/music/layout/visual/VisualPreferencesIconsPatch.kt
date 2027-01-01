@@ -715,6 +715,7 @@ private val rvxPreferenceKey = mapOf(
 
     "morphe_debug_feature_flags_manager" to "revanced_debug",
     "revanced_debug_export_logs_to_file" to "settings_header_downloads_and_storage",
+    "morphe_ignore_audio_focus" to "morphe_music_fade_in_enabled",
     "morphe_music_disable_audio_ducking" to "morphe_music_fade_in_enabled",
 
     // Shared YouTube concepts retain their original 960-unit path data.

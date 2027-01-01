@@ -3,6 +3,8 @@ package app.morphe.patches.youtube.utils.patch
 
 import app.morphe.patches.shared.misc.assistant.SETTINGS_ASSISTANT_DESCRIPTION
 import app.morphe.patches.shared.misc.assistant.SETTINGS_ASSISTANT_TITLE
+import app.morphe.patches.shared.misc.audio.focus.IGNORE_FOCUS_SUMMARY
+import app.morphe.patches.shared.misc.audio.focus.IGNORE_FOCUS_TITLE
 
 internal enum class PatchList(
     val title: String,
@@ -174,6 +176,18 @@ internal enum class PatchList(
         "Feed view count",
         "Adds options to hide view counts or upload dates below feed videos and show view counts on thumbnails."
     ),
+    SHORTS_DURATION(
+        "Shorts duration",
+        "Adds an option to show the duration of Shorts on their thumbnails in feeds."
+    ),
+    GLASS_REFRESH_INDICATOR(
+        "Glass refresh indicator",
+        "Adds an option to blur the feed behind the pull-to-refresh circle. Requires Android 12 or later."
+    ),
+    GLASS_TOP_BAR(
+        "Glass top bar",
+        "Adds options to blur the Home feed behind the top bar. Requires YouTube 21.49 and Android 12 or later."
+    ),
     GLASS_THUMBNAIL_BADGES(
         "Glass thumbnail badges",
         "Adds an option to draw the badges on the thumbnails of feed videos as frosted glass."
@@ -269,6 +283,7 @@ internal enum class PatchList(
         "Hook download actions",
         "Adds support to download videos with the built-in downloader or an external downloader app, and an offline library for downloaded videos."
     ),
+    IGNORE_AUDIO_FOCUS(IGNORE_FOCUS_TITLE, IGNORE_FOCUS_SUMMARY),
     // modified by lavinhoque33, 2026-10-24: Media notification controls patch entry.
     MEDIA_NOTIFICATION_CONTROLS(
         "Media notification controls",

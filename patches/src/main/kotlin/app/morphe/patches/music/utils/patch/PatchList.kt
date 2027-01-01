@@ -1,7 +1,10 @@
+// Modified by lavin33, 2026-12-04.
 package app.morphe.patches.music.utils.patch
 
 import app.morphe.patches.shared.misc.assistant.SETTINGS_ASSISTANT_DESCRIPTION
 import app.morphe.patches.shared.misc.assistant.SETTINGS_ASSISTANT_TITLE
+import app.morphe.patches.shared.misc.audio.focus.IGNORE_FOCUS_SUMMARY
+import app.morphe.patches.shared.misc.audio.focus.IGNORE_FOCUS_TITLE
 
 internal enum class PatchList(
     val title: String,
@@ -139,6 +142,7 @@ internal enum class PatchList(
         "Hide player overlay filter",
         "Adds an option to hide the dark overlay behind the player controls."
     ),
+    IGNORE_AUDIO_FOCUS(IGNORE_FOCUS_TITLE, IGNORE_FOCUS_SUMMARY),
     NAVIGATION_BAR_COMPONENTS(
         "Navigation bar components",
         "Adds options to hide or change components related to the navigation bar."

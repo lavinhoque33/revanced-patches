@@ -1338,6 +1338,12 @@ Use a dark color to keep player controls readable with a dark theme"</string>
     <string name="rvx_music_casting_permission_required">Allow local network access to find Wi-Fi speakers.</string>
     <string name="rvx_music_casting_permission_request">Allow local network access</string>
     <string name="rvx_music_casting_permission_settings">Open Android settings</string>
+    <string name="morphe_ignore_audio_focus_title">Ignore audio focus</string>
+    <string name="morphe_ignore_audio_focus_summary"
+        >Play alongside other apps. Warning: playback may continue during phone calls and alarms.</string>
+    <string name="morphe_ignore_audio_focus_dialog"
+        >Other apps can play or record sound without pausing Music. You may miss calls or alarms.
+        Restart Music to release any audio focus it already holds.</string>
     <string name="morphe_music_disable_audio_ducking_title">Disable audio ducking</string>
     <string name="morphe_music_disable_audio_ducking_summary">Volume is not lowered when another app plays a short sound, such as a notification</string>
     <string name="revanced_debug_export_logs_to_file_summary">Export RVX debug logs to a file</string>

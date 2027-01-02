@@ -1,5 +1,13 @@
 ## Unreleased
 
+### Translations
+
+* **YouTube and YouTube Music – Translations:** Added 43 YouTube and 12 YouTube Music Turkish strings
+  for ambient backgrounds, Shorts duration thumbnails, fullscreen video scaling, audio focus, glass
+  top bar and miniplayer tab surfaces, media notification background display, the settings checkmark
+  shortcut, installer and Wi-Fi spoofing, preload video effects, Quick actions opacity and top player
+  button backgrounds. Translation by BlackDamage-Plugin.
+
 ### Features
 
 * **YouTube – Ambient mode:** On 21.39 and later, choose a plain theme background on the You tab and on

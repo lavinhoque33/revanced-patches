@@ -4529,4 +4529,51 @@ Short’un açıklamasını açmak için buna dokunun; Shorts menüsündeki Aç�
     <string name="revanced_overlay_button_speed_label_current">Oynatma hızı: %s</string>
     <string name="revanced_overlay_button_speed_label_summary">Hız simgesini geçerli hızla değiştirir</string>
     <string name="revanced_overlay_button_speed_label_title">Kesin oynatma hızını göster</string>
+    <string name="morphe_player_top_buttons_background_summary">Oynatıcının üstündeki düğmeler için diğer yer paylaşımı arka plan opaklığını kullanın</string>
+    <string name="morphe_player_top_buttons_background_title">Üst oynatıcı düğmesi arka planları</string>
+    <string name="morphe_disable_channel_page_ambient_summary">Kanal sayfalarında ortam ışıması yerine tema arka planını kullanır</string>
+    <string name="morphe_disable_channel_page_ambient_title">Kanal sayfalarında sade arka plan</string>
+    <string name="morphe_disable_you_tab_ambient_summary">Sen sekmesinde ortam ışıması yerine tema arka planını kullanır</string>
+    <string name="morphe_disable_you_tab_ambient_title">Sen sekmesinde sade arka plan</string>
+    <string name="morphe_feed_shorts_duration_summary">Akışta süre bilgisi yoksa her görünen Short için süre alınır</string>
+    <string name="morphe_feed_shorts_duration_title">Shorts küçük resimlerinde süreyi göster</string>
+    <string name="morphe_fullscreen_video_scale_invalid">0 ile 100 arasında bir tam sayı girin</string>
+    <string name="morphe_fullscreen_video_scale_preview">Video önizlemesi: kaynak %1$.2f:1, yatayda %2$.2f:1 ve dikeyde %3$.2f:1</string>
+    <string name="morphe_ignore_audio_focus_dialog">Diğer uygulamalar YouTube\'u duraklatmadan ses çalabilir veya kaydedebilir. Aramaları veya alarmları kaçırabilirsiniz.
+        Halihazırda tuttuğu ses odağını bırakması için YouTube\'u yeniden başlatın.</string>
+    <string name="morphe_ignore_audio_focus_summary">Diğer uygulamalarla birlikte oynatın. Uyarı: oynatma telefon görüşmeleri ve alarmlar sırasında sürebilir.</string>
+    <string name="morphe_ignore_audio_focus_title">Ses odağını yok say</string>
+    <string name="morphe_liquid_glass_miniplayer_tab_summary">Mini oynatıcıda buzlu cam gizli mini oynatıcı sekmesi gerektirir</string>
+    <string name="morphe_liquid_glass_refresh_indicator_summary">Buzlu cam yenileme göstergesi gerektirir</string>
+    <string name="morphe_liquid_glass_top_bar_summary">Kenarı soldurmak yerine bükün. Buzlu cam üst çubuğu ve Android 13 veya üzeri gerektirir.</string>
+    <string name="morphe_media_notification_only_in_background_summary">Medya bildirimini yalnızca YouTube\'dan ayrıldıktan sonra gösterin;
+        böylece başka bir müzik uygulamasının kontrolleri video izlerken görünür kalır</string>
+    <string name="morphe_media_notification_only_in_background_title">Medya bildirimi yalnızca arka planda</string>
+    <string name="morphe_miniplayer_tab_glass_summary">Mini oynatıcıyı ekran dışına kaydırdığınızda sekmenin arkasındaki sayfayı bulanıklaştırır. Android 12 veya üzeri gerekir.</string>
+    <string name="morphe_miniplayer_tab_glass_title">Buzlu cam gizli mini oynatıcı sekmesi</string>
+    <string name="morphe_refresh_indicator_glass_summary">Yenilemek için aşağı çektiğinizde akışı dairenin arkasında bulanıklaştırır. Android 12 veya üzeri gerekir.</string>
+    <string name="morphe_refresh_indicator_glass_title">Buzlu cam yenileme göstergesi</string>
+    <string name="morphe_settings_new_indicator_shortcut_summary">Dil düğmesini, tüm ayarları tek dokunuşla görüldü işaretleyen bir onay işaretiyle değiştirir</string>
+    <string name="morphe_settings_new_indicator_shortcut_title">Ayarlar ana sayfasında onay işaretini göster</string>
+    <string name="morphe_spoof_installer_summary">YouTube\'a yalnızca Google Play\'i yükleyici olarak bildirir</string>
+    <string name="morphe_spoof_installer_title">Yükleyici paket adını değiştir</string>
+    <string name="morphe_spoof_wifi_summary">Mobil veriyi de kapsayacak şekilde geçerli bağlantıyı Wi-Fi gibi gösterir</string>
+    <string name="morphe_spoof_wifi_title">Wi-Fi bağlantısını taklit et</string>
+    <string name="morphe_spoof_wifi_user_dialog_message">YouTube, yalnızca Wi-Fi gerektiren işler için bile uyarı vermeden mobil veri kullanabilir. Veri ücretleri uygulanabilir.</string>
+    <string name="morphe_top_bar_glass_fade_summary">Üst çubuğun altındaki bulanıklığı giderek soldurur</string>
+    <string name="morphe_top_bar_glass_fade_title">Buzlu cam üst çubuğunu soldur</string>
+    <string name="morphe_top_bar_glass_opacity_summary">Bulanıklığın üzerindeki tonu şeffaftan (%0) tam opaklığa (%100) kadar ayarlayın. Sıvı cam kendi tonunu kullanır.</string>
+    <string name="morphe_top_bar_glass_opacity_title">Buzlu cam opaklığı</string>
+    <string name="morphe_top_bar_glass_summary">Ana sayfa akışını üst çubuğun ve durum çubuğunun arkasında kayarken bulanıklaştırır. Android 12 veya üzeri gerekir.</string>
+    <string name="morphe_top_bar_glass_title">Buzlu cam üst çubuğu</string>
+    <string name="morphe_video_effect_preload_summary">Efektleri video başladığında hazırlar; böylece
+        yeniden yüklemeden açabilirsiniz. Bu, efektler kapalıyken bile daha fazla pil tüketebilir.</string>
+    <string name="morphe_video_effect_preload_title">Video efektlerini önceden yükle</string>
+    <string name="morphe_video_effect_remember_summary">Oynatıcıda seçtiğiniz efekti varsayılan olarak kaydeder.
+        Kapalıyken seçim yalnızca geçerli videoya uygulanır.</string>
+    <string name="morphe_video_effect_remember_title">Video efekti değişikliklerini hatırla</string>
+    <string name="revanced_hide_accessibility_controls_dialog_summary">Video oynatıcı için erişilebilirlik kontrollerini açma istemini gizler</string>
+    <string name="revanced_hide_accessibility_controls_dialog_title">Erişilebilirlik kontrolleri iletişim kutusunu gizle</string>
+    <string name="revanced_quick_actions_background_opacity_summary">Tam ekranda hızlı eylemler ve Daha fazla video arka planlarını soldurur. %100 özgün görünümü korur.</string>
+    <string name="revanced_quick_actions_background_opacity_title">Hızlı eylemler arka plan opaklığı</string>
 </resources>

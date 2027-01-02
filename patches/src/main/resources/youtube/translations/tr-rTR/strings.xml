@@ -4574,6 +4574,6 @@ Short’un açıklamasını açmak için buna dokunun; Shorts menüsündeki Aç�
     <string name="morphe_video_effect_remember_title">Video efekti değişikliklerini hatırla</string>
     <string name="revanced_hide_accessibility_controls_dialog_summary">Video oynatıcı için erişilebilirlik kontrollerini açma istemini gizler</string>
     <string name="revanced_hide_accessibility_controls_dialog_title">Erişilebilirlik kontrolleri iletişim kutusunu gizle</string>
-    <string name="revanced_quick_actions_background_opacity_summary">Tam ekranda Hızlı işlemler ve Daha fazla video arka planlarını soldurur. %100 özgün görünümü korur.</string>
-    <string name="revanced_quick_actions_background_opacity_title">Hızlı işlemler arka plan opaklığı</string>
+    <string name="revanced_quick_actions_background_opacity_summary">Tam ekranda hızlı eylemler ve Daha fazla video arka planlarını soldurur. %100 özgün görünümü korur.</string>
+    <string name="revanced_quick_actions_background_opacity_title">Hızlı eylemler arka plan opaklığı</string>
 </resources>

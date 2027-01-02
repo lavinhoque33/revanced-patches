@@ -2128,4 +2128,19 @@ Uygulamayı yeniden başlatın, davranışın mevcut olup olmadığına bakın, 
     <string name="morphe_comment_translate_style_translated_only">Yalnızca çevrilmiş</string>
     <string name="morphe_comment_translate_summary">Görünen yorumların metnini Google Çeviri\'ye gönderir</string>
     <string name="morphe_comment_translate_title">Yorumları çevir</string>
+    <string name="morphe_ignore_audio_focus_dialog">Diğer uygulamalar Music\'i duraklatmadan ses çalabilir veya kaydedebilir. Aramaları veya alarmları kaçırabilirsiniz.
+        Halihazırda tuttuğu ses odağını bırakması için Music\'i yeniden başlatın.</string>
+    <string name="morphe_ignore_audio_focus_summary">Diğer uygulamalarla birlikte oynatın. Uyarı: oynatma telefon görüşmeleri ve alarmlar sırasında sürebilir.</string>
+    <string name="morphe_ignore_audio_focus_title">Ses odağını yok say</string>
+    <string name="morphe_music_navigation_bar_bottom_spacing_summary">Gezinme düğmelerinin altına boşluk ekleyin</string>
+    <string name="morphe_music_navigation_bar_bottom_spacing_title">Gezinme çubuğu alt boşluğu</string>
+    <string name="morphe_music_navigation_bar_miniplayer_gap_summary">Gezinme düğmelerinin üstüne boşluk ekleyin.
+        Birleşik cam mini oynatıcıyı bağlı tutar</string>
+    <string name="morphe_music_navigation_bar_miniplayer_gap_title">Mini oynatıcı aralığı</string>
+    <string name="morphe_spoof_installer_summary">YouTube Music\'e yalnızca Google Play\'i yükleyici olarak bildirir</string>
+    <string name="morphe_spoof_installer_title">Yükleyici paket adını değiştir</string>
+    <string name="morphe_spoof_wifi_summary">Mobil veriyi de kapsayacak şekilde geçerli bağlantıyı Wi-Fi gibi gösterir</string>
+    <string name="morphe_spoof_wifi_title">Wi-Fi bağlantısını taklit et</string>
+    <string name="morphe_spoof_wifi_user_dialog_message">YouTube Music uyarı vermeden veya Wi-Fi\'ya özel sınırları uygulamadan mobil veri kullanabilir.
+        Operatörünüz sizden ücret alabilir.</string>
 </resources>

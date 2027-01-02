@@ -2,8 +2,11 @@
 
 ### Translations
 
-* **YouTube – Translations:** Added 2 YouTube Turkish strings for the top player button backgrounds
-  setting. Translation by BlackDamage-Plugin.
+* **YouTube and YouTube Music – Translations:** Added 43 YouTube and 12 YouTube Music Turkish strings
+  for ambient backgrounds, Shorts duration thumbnails, fullscreen video scaling, audio focus, glass
+  top bar and miniplayer tab surfaces, media notification background display, the settings checkmark
+  shortcut, installer and Wi-Fi spoofing, preload video effects, Quick actions opacity and top player
+  button backgrounds. Translation by BlackDamage-Plugin.
 
 ### Features
 

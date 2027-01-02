@@ -11,6 +11,7 @@
  * Licensed under the GNU General Public License v3.0.
  * Modified by lavinhoque33, 2026-10-24
  * Modified by lavinhoque33, 2026-12-04
+ * Modified by lavin33, 2026-12-04.
  *
  * ------------------------------------------------------------------------
  * GPLv3 Section 7 – Additional Terms & Attribution Requirements
@@ -96,7 +97,6 @@ import app.morphe.extension.shared.returnyoutubedislike.requests.ReturnYouTubeDi
 import app.morphe.extension.shared.utils.Logger;
 import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.settings.Settings;
-import app.morphe.extension.youtube.shared.PlayerType;
 import app.morphe.extension.youtube.shared.VideoInformation;
 import app.morphe.extension.youtube.utils.ThemeUtils;
 
@@ -710,8 +710,7 @@ public class ReturnYouTubeDislike {
     public synchronized Spanned getSegmentedCountSpan(
             @NonNull Spanned original, boolean isRollingNumber, @NonNull Object watchSession) {
         RYDVoteData votes = fetchedVotes;
-        // Fullscreen descriptions can use the same rolling-number component for a view count.
-        if (votes == null || PlayerType.getCurrent().isFullScreenOrSlidingFullScreen()) {
+        if (votes == null) {
             return original;
         }
         return createSegmentedCountSpan(original, isRollingNumber, votes, watchSession, userVote);
@@ -735,10 +734,6 @@ public class ReturnYouTubeDislike {
 
     @NonNull
     private synchronized Spanned updateRegularActionButtonSpan(@NonNull Spanned original, boolean spanIsForLikes) {
-        if (PlayerType.getCurrent().isFullScreenOrSlidingFullScreen()) {
-            return original;
-        }
-
         RYDVoteData votes = fetchedVotes;
         Long originalLikeCount = spanIsForLikes ? getOriginalLikeCount(userVote) : null;
         if (votes == null) {

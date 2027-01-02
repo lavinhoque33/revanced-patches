@@ -32,6 +32,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -179,6 +180,7 @@ public class OverlayPlayerRuntimeTest {
         Settings.OVERLAY_BUTTONS_ORDER.save("");
         Settings.OVERLAY_BUTTONS_TOP_MAX_PORTRAIT.save(2);
         Settings.OVERLAY_BUTTONS_MAX_PORTRAIT.save(2);
+        Settings.OVERLAY_BUTTONS_WIDER_SPACE.resetToDefault();
     }
 
     @After
@@ -456,6 +458,101 @@ public class OverlayPlayerRuntimeTest {
     }
 
     @Test
+    public void movedButtonsShareTheCenterAndSpacingOfTheRowTheyAreIn() {
+        for (boolean wider : new boolean[]{false, true}) {
+            Settings.OVERLAY_BUTTONS_WIDER_SPACE.save(wider);
+            int slot = wider ? 56 : 48;
+            player = new FrameLayout(context);
+            inflateTop();
+            // YouTube's top actions sit 2px down, and Reload brings a 4px gap of its own there.
+            View nativeAction = top.findViewById(NATIVE);
+            for (View action : List.of(top.findViewById(MUSIC), reload, nativeAction)) {
+                ((RelativeLayout.LayoutParams) action.getLayoutParams()).topMargin = 2;
+            }
+            inflateBottom(false);
+            // The shipped bottom row is taller than its buttons and centers them.
+            bottom.getLayoutParams().height = 60;
+            ((LinearLayout) bottom.getChildAt(0)).setGravity(Gravity.CENTER_VERTICAL);
+
+            for (int pass = 0; pass < 2; pass++) {
+                Settings.OVERLAY_BUTTONS_ORDER.save("|reload,mute_volume");
+                OverlayButtonsLayout.refreshButtonOrder();
+                layout(480);
+                assertEquals(slot, mute.getHeight());
+                assertEquals(centerY(reload), centerY(mute));
+                assertEquals(reload.getRight(), mute.getLeft());
+
+                Settings.OVERLAY_BUTTONS_ORDER.save("mute_volume,reload|");
+                OverlayButtonsLayout.refreshButtonOrder();
+                layout(480);
+                var row = (View) mute.getParent();
+                var viewport = (View) row.getParent();
+                for (View button : List.of(mute, reload)) {
+                    assertEquals(centerY(nativeAction), viewport.getTop() + row.getTop() + centerY(button));
+                    assertTrue(button.getTop() >= 0);
+                    assertTrue(button.getBottom() <= viewport.getHeight());
+                }
+                assertEquals(slot, mute.getWidth());
+                assertEquals(mute.getRight(), reload.getLeft());
+                assertEquals(slot + 48 + 4, row.getWidth());
+            }
+        }
+    }
+
+    private static int centerY(View view) {
+        return view.getTop() + view.getHeight() / 2;
+    }
+
+    @Test
+    public void tapsBesideTheSharedEdgesReachTheButtonOnThatSide() {
+        Settings.OVERLAY_BUTTONS_ORDER.save("|reload,mute_volume");
+        // Layouts list the fullscreen button before the row (a stub) or after it.
+        for (boolean fullscreenLast : new boolean[]{false, true}) {
+            try (var activity = Robolectric.buildActivity(Activity.class).setup().visible()) {
+                ImageView fullscreen = constrainedBottom(activity.get());
+                // YouTube keeps the bottom controls left to right in right to left locales.
+                player.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+                ((View) bottom.getParent()).setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+                if (fullscreenLast) fullscreen.bringToFront();
+                View nativeMute = player.findViewById(NATIVE_MUTE);
+                for (View view : List.of(fullscreen, nativeMute)) {
+                    view.setOnClickListener(clicked -> clicked.setSelected(!clicked.isSelected()));
+                }
+                settleBottom(384);
+                assertEquals(fullscreen.getX() + 6, bottom.getX() + bottom.getWidth(), 0f);
+
+                assertTapSelects(true, -1, mute);
+                assertTapSelects(true, 1, fullscreen);
+                assertTapSelects(false, 1, reload);
+                assertTapSelects(false, -1, nativeMute);
+            }
+        }
+    }
+
+    /** Taps beside the end or the start of the row and expects that to click the target. */
+    private void assertTapSelects(boolean rowEnd, int offset, View target) {
+        // The looper also lays the window out at the screen size, so restore the tested width before each tap.
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        settleBottom(384);
+
+        float x = bottom.getX() + (rowEnd ? bottom.getWidth() : 0) + offset;
+        float y = bottom.getY() + bottom.getHeight() / 2f;
+        String layout = "tap " + x + "," + y + " in player " + player.getWidth() + "x" + player.getHeight()
+                + ", row " + bottom.getX() + "+" + bottom.getWidth()
+                + ", target " + target.getX() + "+" + target.getWidth();
+
+        boolean selected = target.isSelected();
+        long now = SystemClock.uptimeMillis();
+        for (int action : new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
+            var event = MotionEvent.obtain(now, now, action, x, y, 0);
+            player.dispatchTouchEvent(event);
+            event.recycle();
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(layout, !selected, target.isSelected());
+    }
+
+    @Test
     public void legacyBottomOnlyOrderSurvivesUpgradeAndMatchesReadOnlyPreview() {
         Settings.OVERLAY_BUTTON_COPY_VIDEO_URL.save(true);
         Settings.OVERLAY_BUTTONS_ORDER.save("mute_volume,copy_video_url");
@@ -530,7 +627,7 @@ public class OverlayPlayerRuntimeTest {
             assertTrue(hiddenY < 0);
             assertSame(fullscreen, PlayerPatch.hideFullscreenButton(fullscreen));
             assertEquals(hiddenY, fullscreen.getTranslationY(), 0f);
-            settleBottom(256);
+            settleBottom(224);
             assertEquals(60, fullscreen.getHeight());
             assertEquals(60, bottom.getHeight());
             TextView timestamp = player.findViewById(TIME);
@@ -663,6 +760,9 @@ public class OverlayPlayerRuntimeTest {
         Settings.OVERLAY_BUTTONS_ORDER.save("|reload");
         for (boolean hidden : new boolean[]{false, true}) {
             Settings.HIDE_PLAYER_FULLSCREEN_BUTTON.save(hidden);
+            // A visible fullscreen icon is one slot from the last button, so the row reaches 6px into
+            // fullscreen's wider slot. A hidden icon gives the row that whole slot.
+            float reach = hidden ? 60 : 6;
             try (var activity = Robolectric.buildActivity(Activity.class).setup().visible()) {
                 var fullscreen = new ImageView(context);
                 fullscreen.setId(FULLSCREEN);
@@ -722,13 +822,12 @@ public class OverlayPlayerRuntimeTest {
                 build.addAll(EXTRA);
                 var draft = new OverlayButtonOrderPreference.PendingOrder(build);
                 var preview = new OverlayButtonOrderPreference.Preview(context, draft, false);
-                fitBottom(384, 6, preview);
-                assertEquals(324, bottom.getRight());
-                assertEquals(0f, bottom.getTranslationX(), 0f);
+                fitBottom(384, hidden ? 8 : 6, preview);
+                assertEquals(324 + reach, bottom.getX() + bottom.getWidth(), 0f);
                 fitBottom(444, 8, preview);
                 timestamp.setVisibility(View.VISIBLE);
                 nativeMute.setVisibility(View.VISIBLE);
-                fitBottom(444, 4, preview);
+                fitBottom(444, hidden ? 5 : 4, preview);
                 assertTrue(nativeMute.getLeft() >= timestamp.getRight());
                 int naturalWidth = timestamp.getWidth();
                 assertEquals(120, naturalWidth);
@@ -736,19 +835,30 @@ public class OverlayPlayerRuntimeTest {
                 assertNativeText(timestamp, naturalWidth);
                 assertTrue(nativeMute.getLeft() >= timestamp.getRight());
                 assertEquals(fullscreen.getLeft(), nativeMute.getRight());
-                assertRaised(reservation, seekBar);
+                if (hidden) {
+                    // The slot of the hidden icon still has room for the button beside the native actions.
+                    assertEquals(0f, bottom.getTranslationY(), 0f);
+                    assertTrue(bottom.getX() >= nativeMute.getRight());
+                } else {
+                    assertRaised(reservation, seekBar);
+                }
                 nativeMute.setVisibility(View.GONE);
-                fitBottom(208, 1, preview);
+                fitBottom(176, 1, preview);
                 assertNativeText(timestamp, naturalWidth);
                 assertRaised(reservation, seekBar);
                 nativeMute.setVisibility(View.VISIBLE);
-                fitBottom(444, 4, preview);
+                fitBottom(444, hidden ? 5 : 4, preview);
                 assertNativeText(timestamp, naturalWidth);
                 assertEquals(0, reservation.getHeight());
                 assertEquals(0f, bottom.getTranslationY(), 0f);
-                assertEquals(0f, bottom.getTranslationX(), 0f);
-                assertEquals(bottom.getLeft(), nativeMute.getRight());
+                assertEquals(reach, bottom.getTranslationX(), 0f);
+                assertEquals(bottom.getX(), nativeMute.getRight(), 0f);
                 assertTrue(nativeMute.getLeft() >= timestamp.getRight());
+                if (!hidden) {
+                    // The last button is scrolled to the end of the row, one slot before fullscreen's center.
+                    float lastCenter = bottom.getX() + bottom.getWidth() - 48 / 2f;
+                    assertEquals(48f, fullscreen.getX() + fullscreen.getWidth() / 2f - lastCenter, 0f);
+                }
             }
         }
     }
@@ -794,7 +904,7 @@ public class OverlayPlayerRuntimeTest {
     private void fitBottom(int width, int capacity, OverlayButtonOrderPreference.Preview preview) {
         settleBottom(width);
         assertEquals(48 * capacity, bottom.getWidth());
-        assertTrue(bottom.getLeft() >= player.getPaddingLeft());
+        assertTrue(bottom.getX() >= player.getPaddingLeft());
         var strip = (LinearLayout) bottom.getChildAt(0);
         assertSame(reload, strip.getChildAt(0));
         assertEquals(384, strip.getWidth());

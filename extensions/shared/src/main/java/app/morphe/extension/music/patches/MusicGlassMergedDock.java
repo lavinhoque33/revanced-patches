@@ -24,7 +24,6 @@ import androidx.annotation.Nullable;
 import java.lang.ref.WeakReference;
 
 import app.morphe.extension.music.settings.Settings;
-import app.morphe.extension.music.utils.ExtendedUtils;
 import app.morphe.extension.shared.ui.Dim;
 import app.morphe.extension.shared.ui.glass.GlassBackdrop;
 import app.morphe.extension.shared.ui.glass.GlassCapsuleDrawable;
@@ -50,7 +49,7 @@ import app.morphe.extension.shared.utils.Utils;
  * art if either style has it.
  */
 final class MusicGlassMergedDock {
-    private static final boolean SUPPORTED = ExtendedUtils.IS_9_39_OR_GREATER;
+    private static final boolean SUPPORTED = MusicGlassMiniplayer.isMergeSupported();
 
     private static final int PLAYER_PAGE = ResourceUtils.getIdentifier(ResourceType.ID, "player_page");
 

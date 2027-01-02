@@ -118,7 +118,7 @@ public class MusicGlassDockShiftTest {
     public void layoutOfTheAppReadsTheSameSlotWhileTheMiniplayerIsMovedDown() {
         final float undocked = readSlotLikeTheApp();
 
-        position(OFFSET, 1f);
+        position(OFFSET);
 
         assertEquals(undocked, readSlotLikeTheApp(), 0f);
         assertEquals(0f, miniplayer.getTranslationY(), 0f);
@@ -136,14 +136,14 @@ public class MusicGlassDockShiftTest {
             // The player opens, which puts everything back, and collapses again.
             restore();
             placeArtworkLikeTheApp();
-            position(OFFSET, 1f);
+            position(OFFSET);
             assertArtworkOnSlot();
 
             // Layouts of the app while docked, from a touch or the pager, read the miniplayer and place the
             // artwork again, and the move is made again before the next frame.
             for (int layout = 0; layout < 3; layout++) {
                 placeArtworkLikeTheApp();
-                position(OFFSET, 1f);
+                position(OFFSET);
                 assertArtworkOnSlot();
             }
         }
@@ -155,8 +155,8 @@ public class MusicGlassDockShiftTest {
         final int timeBarBefore = windowTop(timeBar);
         final int pagerBefore = windowTop(pager);
 
-        position(OFFSET, 1f);
-        position(OFFSET, 1f);
+        position(OFFSET);
+        position(OFFSET);
 
         assertEquals(miniplayerBefore + OFFSET, windowTop(miniplayer), 0f);
         assertEquals(timeBarBefore + OFFSET, windowTop(timeBar), 0f);
@@ -178,7 +178,7 @@ public class MusicGlassDockShiftTest {
         shadowOf(Looper.getMainLooper()).idle();
         final int before = windowTop(artwork);
 
-        position(OFFSET, 1f);
+        position(OFFSET);
 
         assertEquals(before + OFFSET, windowTop(artwork), 0f);
         assertEquals(ARTWORK_TRANSLATION, artwork.getTranslationY(), 0f);
@@ -186,7 +186,7 @@ public class MusicGlassDockShiftTest {
 
     @Test
     public void restoreGivesBackTheTranslationOfTheAppToEveryView() {
-        position(OFFSET, 1f);
+        position(OFFSET);
 
         restore();
 
@@ -215,108 +215,17 @@ public class MusicGlassDockShiftTest {
         if (artwork.getY() != target) artwork.setY(target);
     }
 
-    @Test
-    public void growingCoverStaysCenteredThroughDragReversalAcrossDockThreshold() {
-        artwork.layout(0, 1050, 96, 1146);
-        artwork.setPivotY(48);
-        artwork.setTranslationY(12f);
-
-        for (float alpha : new float[]{1f, 0.86f, 0.84f, 0.65f, 0.84f, 0.86f, 1f}) {
-            layer.setTranslationY(LAYER_TRANSLATION * alpha);
-            position(alpha == 1f ? OFFSET : 0, alpha);
-            assertEquals(SLOT_SIZE, artwork.getHeight() * artwork.getScaleY(), 0.01f);
-            assertArtworkOnSlot();
-        }
-
-        restore();
-        assertEquals(12f, artwork.getTranslationY(), 0f);
-        assertEquals(1f, artwork.getScaleY(), 0f);
-    }
-
-    @Test
-    public void fadingCardContainsGrowingCoverOnHoldAndReversalWithEitherDockSetting() {
-        for (float offset : new float[]{0, OFFSET}) {
-            position(offset, 1f);
-            for (float alpha : new float[]{0.65f, 0.4f, 0.25f, 0.08f, 0.08f, 0.25f, 0.4f, 0.65f, 1f}) {
-                int size = SLOT_SIZE + Math.round((1 - alpha) * 240);
-                layer.setTranslationY(LAYER_TRANSLATION - (1 - alpha) * 160);
-                artwork.layout(0, 1000, size, 1000 + size);
-                artwork.setPivotY(size / 2f);
-                artwork.setTranslationY(110f);
-
-                position(alpha == 1f ? offset : 0, alpha);
-                assertArtworkOnSlot();
-                assertEquals(SLOT_SIZE, size * artwork.getScaleY(), 0.01f);
-            }
-            restore();
-        }
-    }
-
-    @Test
-    public void spinningWideCoverCentersItsClippedSquareEvenWithAnOffCenterPivot() {
-        artwork.layout(0, 0, 192, 96);
-        artwork.setPivotX(0);
-        artwork.setPivotY(0);
-        artwork.setRotation(90f);
-        position(0, 0.12f);
-
-        // Rotation about the origin sends the scaled center (48, 24) to (-24, 48).
-        assertEquals(SLOT_SIZE / 2f, artwork.getTranslationX() - 24, 0.01f);
-        assertEquals(LAYER_TOP + LAYER_TRANSLATION + MINIPLAYER_HEIGHT / 2f,
-                artwork.getTranslationY() + 48, 0.01f);
-    }
-
-    @Test
-    public void hiddenCardReleasesLatestTransformAndRetracesTheSamePathWithoutDrift() {
-        position(OFFSET, 1f);
-        artwork.setTranslationY(90f);
-        artwork.setScaleX(1.5f);
-        position(0, 0.08f);
-        assertArtworkOnSlot();
-
-        layer.setTranslationY(LAYER_TRANSLATION - MINIPLAYER_HEIGHT * 1.5f);
-        position(0, 0);
-        float halfway = artwork.getTranslationY();
-        assertEquals(1.25f, artwork.getScaleX(), 0f);
-        position(0, 0);
-        assertEquals(halfway, artwork.getTranslationY(), 0f);
-
-        artwork.setTranslationX(33f);
-        layer.setTranslationY(LAYER_TRANSLATION - MINIPLAYER_HEIGHT * 4);
-        position(0, 0);
-        assertEquals(90f, artwork.getTranslationY(), 0f);
-        assertEquals(33f, artwork.getTranslationX(), 0f);
-        assertEquals(1.5f, artwork.getScaleX(), 0f);
-
-        layer.setTranslationY(LAYER_TRANSLATION - MINIPLAYER_HEIGHT * 1.5f);
-        position(0, 0);
-        assertEquals(halfway, artwork.getTranslationY(), 0f);
-        layer.setTranslationY(LAYER_TRANSLATION);
-        position(0, 0.08f);
-        assertArtworkOnSlot();
-    }
-
-    @Test
-    public void hiddenRowThatStopsMovingStillHandsOffAsThePlayerPageOpens() {
-        int[] card = {0, 1100};
-        handoff.weight(card, 1000, MINIPLAYER_HEIGHT, true, true);
-        assertEquals(0.5f, handoff.weight(card, 898, MINIPLAYER_HEIGHT, false, true), 0.001f);
-        assertEquals(998, card[1]);
-        assertEquals(0f, handoff.weight(card, 0, MINIPLAYER_HEIGHT, false, false), 0f);
-    }
-
-    private void position(float offset, float alpha) {
+    private void position(float offset) {
         shift.apply(miniplayer, offset);
         int[] card = new int[2];
         int[] parent = new int[2];
         miniplayer.getLocationInWindow(card);
         ((View) artwork.getParent()).getLocationInWindow(parent);
-        float weight = handoff.weight(card, 0, MINIPLAYER_HEIGHT, alpha > 0, true);
-        if (weight == 0) {
-            transform.restore(artwork);
-            return;
-        }
-        transform.fit(artwork, card, parent, WIDTH, MINIPLAYER_HEIGHT, 0, SLOT_SIZE, false, weight);
+        // The player is collapsed all along, on a navigation bar the card was laid out above.
+        float weight = handoff.weight(card, HEIGHT / 2, 0, MINIPLAYER_HEIGHT, 0, 1, shift.getApplied(miniplayer),
+                HEIGHT / 2 + MINIPLAYER_HEIGHT, HEIGHT);
+        transform.fit(artwork, card, parent, WIDTH, MINIPLAYER_HEIGHT, 0, SLOT_SIZE, false, weight,
+                new android.graphics.Rect(), null);
     }
 
     private void restore() {

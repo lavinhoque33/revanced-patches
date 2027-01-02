@@ -175,8 +175,8 @@ public final class OverlayButtonsLayout {
         for (OverlayButton button : buttons) {
             View view = upper == null ? null : findView(upper, button.getViewIdName());
             if (view == null && lower != null) view = findView(lower, button.getViewIdName());
-            int slot = view == null ? 0 : ScrollableOverlayButtonsContainer.slotWidth(view);
-            if (slot <= 0) slot = defaultSlot(resources, button);
+            int slot = view == null ? 0 : slotIn(view, above);
+            if (slot <= 0) slot = defaultSlot(resources, button, above);
             if (first) {
                 int available = viewport == null ? -1 : viewport.availableWidth(orientation, slot);
                 int padding = 0;
@@ -196,13 +196,23 @@ public final class OverlayButtonsLayout {
         return capacity.getCount();
     }
 
-    private static int defaultSlot(Resources resources, OverlayButton button) {
+    /** The width a measured button takes in the row a draft puts it in, which may not be its current one. */
+    private static int slotIn(View view, boolean above) {
+        int slot = ScrollableOverlayButtonsContainer.slotWidth(view);
+        if (slot <= 0) return 0;
+
+        ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (params instanceof ViewGroup.MarginLayoutParams margins) slot -= margins.leftMargin + margins.rightMargin;
+        return slot + startGap(params, above) + endGap(params, above);
+    }
+
+    private static int defaultSlot(Resources resources, OverlayButton button, boolean above) {
         float density = resources.getDisplayMetrics().density;
         if (!button.startsOnTop()) return ScrollableOverlayButtonsContainer.bottomSlot(density);
         int sizeId = ResourceUtils.getDimenIdentifier("controls_overlay_action_button_size");
         int size = sizeId == 0 ? Math.round(48 * density) : resources.getDimensionPixelSize(sizeId);
         return switch (button) {
-            case RELOAD, SB_CREATE, SB_VOTE -> size + Math.round(4 * density);
+            case RELOAD, SB_CREATE, SB_VOTE -> above ? size + Math.round(4 * density) : size;
             default -> size;
         };
     }
@@ -379,6 +389,30 @@ public final class OverlayButtonsLayout {
         }
     }
 
+    // Only top actions bring horizontal gaps of their own. The slots of the bottom row touch each other.
+    private static int startGap(ViewGroup.LayoutParams params, boolean above) {
+        return above && params instanceof TopActionParams action ? action.nativeParams.getMarginStart() : 0;
+    }
+
+    private static int endGap(ViewGroup.LayoutParams params, boolean above) {
+        return above && params instanceof TopActionParams action ? action.nativeParams.getMarginEnd() : 0;
+    }
+
+    /** Margins belong to the row a button is in, not to the layout that inflated it. */
+    private static void fitSlot(View button, LinearLayout row) {
+        var params = (LinearLayout.LayoutParams) button.getLayoutParams();
+        boolean above = row instanceof TopRow;
+
+        params.setMarginStart(startGap(params, above));
+        params.setMarginEnd(endGap(params, above));
+        params.topMargin = 0;
+        params.bottomMargin = 0;
+        // Buttons are square. One that was shortened to fit the top row gets its height back.
+        if (params.width > 0) params.height = params.width;
+        if (row instanceof TopRow upper) upper.centerOnNativeActions(params);
+        button.setLayoutParams(params);
+    }
+
     /**
      * Each inflation owns its original views, even when the other host is displaying them.
      * Both hosts retain this binding, not the static hook. Replacing either host first returns
@@ -406,7 +440,22 @@ public final class OverlayButtonsLayout {
             this.originals = originals;
             firstId = startOf(start);
             setTag(TOP_ROW_TAG);
-            setGravity(Gravity.CENTER_VERTICAL);
+        }
+
+        /**
+         * Puts a button on the center line of the native top actions. The wider spacing setting makes
+         * buttons taller than the space around that line, so they are shortened instead of being clipped.
+         * Their width, and with it the spacing, stays.
+         */
+        private void centerOnNativeActions(ViewGroup.MarginLayoutParams params) {
+            var slot = (ViewGroup.MarginLayoutParams) start.getLayoutParams();
+            if (params.height <= 0 || slot.height <= 0) {
+                params.topMargin = slot.topMargin;
+                return;
+            }
+
+            params.height = Math.min(params.height, slot.height + 2 * slot.topMargin);
+            params.topMargin = slot.topMargin + (slot.height - params.height) / 2;
         }
 
         void bind(ScrollableOverlayButtonsContainer row, LinearLayout buttons) {
@@ -468,7 +517,10 @@ public final class OverlayButtonsLayout {
             for (int i = 0; i < bottomChildren.size(); i++) {
                 View child = bottomChildren.get(i);
                 if (bottom.getChildAt(i) == child) continue;
-                if (child.getParent() != bottom) styleAction(child, false, circle);
+                if (child.getParent() != bottom) {
+                    styleAction(child, false, circle);
+                    fitSlot(child, bottom);
+                }
                 if (child.getParent() instanceof ViewGroup owner) owner.removeView(child);
                 bottom.addView(child, i);
             }
@@ -574,7 +626,10 @@ public final class OverlayButtonsLayout {
             LinearLayout target = above ? top : bottom;
             List<View> unit = groups.get(order.buttons().get(i));
             View button = unit.get(0);
-            if (button.getParent() != target) styleAction(button, above, bottomBackground);
+            if (button.getParent() != target) {
+                styleAction(button, above, bottomBackground);
+                fitSlot(button, target);
+            }
             for (View child : unit) {
                 int index = above ? topIndex++ : bottomIndex++;
                 if (target.getChildAt(index) == child) continue;

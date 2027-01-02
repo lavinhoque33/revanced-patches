@@ -3873,8 +3873,6 @@ RVX &gt; Загальне &gt; Заміна кнопок &gt; Вбудовани
     <string name="revanced_show_settings_button_summary_off">Кнопка налаштувань не відображається</string>
     <string name="revanced_show_settings_button_summary_on">Кнопка налаштувань відображається</string>
     <string name="revanced_show_settings_button_title">Показувати кнопку \"Налаштування\"</string>
-    <string name="revanced_show_settings_button_type_summary_off">Натисніть, щоб відкрити налаштування YouTube</string>
-    <string name="revanced_show_settings_button_type_summary_on">Натисніть, щоб відкрити налаштування RVX</string>
     <string name="revanced_show_settings_button_type_title">Дія кнопки \"Налаштування\"</string>
     <string name="revanced_show_toolbar_settings_button_index_title">Позиція кнопки налаштувань</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">Кнопка налаштувань не відображається на панелі інструментів</string>

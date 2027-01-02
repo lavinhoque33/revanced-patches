@@ -723,7 +723,7 @@
     <string name="morphe_music_miniplayer_glass_rim_title">Яскравість краю</string>
     <string name="morphe_music_miniplayer_glass_spinning_artwork_summary">Робить обкладинку скляного мініплеєра круглою та обертає її, як платівку, під час відтворення пісні</string>
     <string name="morphe_music_miniplayer_glass_spinning_artwork_title">Обертова обкладинка</string>
-    <string name="morphe_music_miniplayer_glass_style_summary">Налаштуйте радіус кутів, відступи обкладинки, яскравість краю та непрозорість скляного міні плеєра з попереднім переглядом</string>
+    <string name="morphe_music_miniplayer_glass_style_summary">Налаштуйте радіус кутів, відступи обкладинки, яскравість краю та непрозорість скляного міні плеєра і його проміжок над панеллю навігації з попереднім переглядом</string>
     <string name="morphe_music_miniplayer_glass_style_title">Стиль скляного мініплеєра</string>
     <string name="morphe_music_miniplayer_glass_summary">Показує плаваючий мініплеєр як закруглену напівпрозору скляну картку</string>
     <string name="morphe_music_miniplayer_glass_title">Увімкнути ефект скла</string>
@@ -757,7 +757,7 @@
     <string name="morphe_music_navigation_bar_glass_size_button_spacing">Відступ між кнопками</string>
     <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Показано кнопок: %1$s із %2$s</string>
     <string name="morphe_music_navigation_bar_glass_size_height">Висота</string>
-    <string name="morphe_music_navigation_bar_glass_size_summary">Налаштуйте висоту, ширину, відступ між кнопками, непрозорість і яскравість краю скляної панелі навігації з попереднім переглядом. Кнопки, які не вміщуються в ширину екрана, приховуються</string>
+    <string name="morphe_music_navigation_bar_glass_size_summary">Налаштуйте висоту, ширину, відступ між кнопками, непрозорість, яскравість краю та нижній відступ скляної панелі навігації з попереднім переглядом. Кнопки, які не вміщуються в ширину екрана, приховуються</string>
     <string name="morphe_music_navigation_bar_glass_size_title">Розмір і стиль скляної панелі навігації</string>
     <string name="morphe_music_navigation_bar_glass_size_width">Максимальна ширина</string>
     <string name="morphe_music_navigation_bar_glass_summary">Показує панель навігації як плаваючу закруглену напівпрозору капсулу</string>

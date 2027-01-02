@@ -2727,8 +2727,6 @@ API Key를 발급받는 방법을 보려면 여기를 탭하세요"</string>
     <string name="revanced_show_settings_button_summary_off">설정 버튼이 표시되지 않습니다</string>
     <string name="revanced_show_settings_button_summary_on">설정 버튼이 표시됩니다</string>
     <string name="revanced_show_settings_button_title">설정 버튼 표시하기</string>
-    <string name="revanced_show_settings_button_type_summary_off">버튼을 탭하여 YouTube 설정을 실행할 수 있습니다</string>
-    <string name="revanced_show_settings_button_type_summary_on">버튼을 탭하여 RVX 설정을 실행할 수 있습니다</string>
     <string name="revanced_show_settings_button_type_title">설정 버튼 작업</string>
     <string name="revanced_show_toolbar_settings_button_index_title">설정 버튼 위치</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">툴바에서 설정 버튼을 표시하지 않습니다</string>

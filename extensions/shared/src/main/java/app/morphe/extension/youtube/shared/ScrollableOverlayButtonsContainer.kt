@@ -104,6 +104,9 @@ class ScrollableOverlayButtonsContainer @JvmOverloads constructor(
             private set
 
         init {
+            // The last slot reaches into the wider fullscreen touch target, up to halfway between the two
+            // icons. The row has to win those touches whichever of the two the layout lists last.
+            translationZ = 1f
             resolve()
             host.addOnLayoutChangeListener(listener)
             viewTreeObserver.addOnPreDrawListener(this)
@@ -131,16 +134,39 @@ class ScrollableOverlayButtonsContainer @JvmOverloads constructor(
             return view.width + params.leftMargin + params.rightMargin
         }
 
+        /** The last button the row shows, which is the one next to the fullscreen button. */
+        private fun lastSlot(): Int {
+            val fallback = bottomSlot(resources.displayMetrics.density)
+            val row = getChildAt(0) as? ViewGroup ?: return fallback
+            for (i in row.childCount - 1 downTo 0) {
+                val child = row.getChildAt(i)
+                if (child.visibility != GONE) return slotWidth(child)
+            }
+            return fallback
+        }
+
+        /**
+         * Where the row ends when it is beside the fullscreen button. That button's touch target is wider
+         * than a slot, so ending at its left edge would leave a larger gap than between the other buttons.
+         * Keep one slot between the icon centers instead, and take the whole width when the icon is hidden.
+         */
+        private fun inlineEnd(hostEnd: Int): Float {
+            // Hiding the bold fullscreen icon only moves it offscreen vertically, so it stays laid out.
+            if (Settings.HIDE_PLAYER_FULLSCREEN_BUTTON.get()) return hostEnd.toFloat()
+
+            val button = fullscreen
+            if (button == null || button.visibility == GONE || button.width == 0) {
+                return minOf(hostEnd, right).toFloat()
+            }
+
+            val iconWidth = button.width + button.paddingLeft - button.paddingRight
+            return minOf(hostEnd.toFloat(), button.x + (iconWidth - lastSlot()) / 2f)
+        }
+
         override fun onPreDraw(): Boolean {
             if (host.width <= 0 || visibility == GONE) return true
-            // Hiding the bold fullscreen icon changes only Y. Its 60dp horizontal slot remains.
-            val button = fullscreen
             val hostEnd = host.width - host.paddingRight
-            val anchor = when {
-                button == null -> hostEnd
-                button.visibility == GONE -> minOf(hostEnd, right)
-                else -> minOf(hostEnd, right, button.x.toInt())
-            }
+            val rowEnd = inlineEnd(hostEnd)
 
             // Native mute sits before our row. The end container and multiview share its left
             // anchor; the chapter label flexes to fill the remaining space after timestamps.
@@ -151,18 +177,19 @@ class ScrollableOverlayButtonsContainer @JvmOverloads constructor(
                 start = maxOf(start, kotlin.math.ceil(timestamp.x).toInt())
                 start += timestamp.width
             }
-            inlineWidth = (anchor - start - nativeWidth).coerceAtLeast(0)
+            inlineWidth = (rowEnd.toInt() - start - nativeWidth).coerceAtLeast(0)
             val stacked = needsRaisedSlot(firstSlot)
             val budget = slotBudget(firstSlot)
             val above = if (stacked) clearance() else 0
-            val xOffset = if (stacked) hostEnd - right else minOf(0, anchor - right)
-            val reserveChanged = reserve(if (stacked || width == 0) 0 else width - xOffset, above)
+            val xOffset = if (stacked) (hostEnd - right).toFloat() else rowEnd - right
+            val reserveChanged = reserve(if (stacked || width == 0) 0 else width - xOffset.toInt(), above)
+            val button = fullscreen
             val yOffset = when {
                 stacked -> -above.toFloat()
                 button != null -> (button.paddingTop - button.paddingBottom) / 2f
                 else -> 0f
             }
-            if (translationX != xOffset.toFloat()) translationX = xOffset.toFloat()
+            if (translationX != xOffset) translationX = xOffset
             if (translationY != yOffset) translationY = yOffset
             if (interval == budget) return !reserveChanged
             interval = budget
@@ -209,6 +236,7 @@ class ScrollableOverlayButtonsContainer @JvmOverloads constructor(
         }
 
         fun dispose() {
+            translationZ = 0f
             host.removeOnLayoutChangeListener(listener)
             viewTreeObserver.removeOnPreDrawListener(this)
             reserve(0, 0)

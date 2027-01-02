@@ -85,6 +85,7 @@ public class YouTubeMusicPreferenceFragment extends ToolbarPreferenceFragment {
     private static final String IMPORT_EXPORT_SETTINGS_ENTRY_KEY = "revanced_settings_import_export_entries";
 
     private String existingSettings;
+    private MusicGlassSpacingRows glassSpacingRows;
 
     /**
      * Initializes the preference fragment.
@@ -98,6 +99,8 @@ public class YouTubeMusicPreferenceFragment extends ToolbarPreferenceFragment {
             Utils.sortPreferenceGroups(preferenceScreen);
             installPreferenceIntentHandlers(preferenceScreen);
             setDebugLogPreference();
+            glassSpacingRows = new MusicGlassSpacingRows(preferenceScreen);
+            glassSpacingRows.update();
 
             NewSettingsIndicator.markNewPreferences(preferenceScreen);
         } catch (Exception ex) {
@@ -108,6 +111,7 @@ public class YouTubeMusicPreferenceFragment extends ToolbarPreferenceFragment {
     @Override
     protected void onSettingChanged(Setting<?> setting) {
         DiscordRpcPatch.onSettingChanged(setting);
+        if (glassSpacingRows != null && glassSpacingRows.update()) onSearchPreferenceVisibilityChanged();
     }
 
     /**

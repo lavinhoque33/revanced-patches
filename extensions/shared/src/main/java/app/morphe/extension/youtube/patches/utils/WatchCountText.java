@@ -30,6 +30,7 @@ import app.morphe.extension.shared.utils.Utils;
 import app.morphe.extension.youtube.returnyoutubedislike.DislikePill;
 import app.morphe.extension.youtube.returnyoutubedislike.ReturnYouTubeDislike;
 import app.morphe.extension.youtube.settings.Settings;
+import app.morphe.extension.youtube.shared.PlayerType;
 
 /** Mounted text belongs to a single watch session, not to the cached network request. */
 final class WatchCountText {
@@ -50,7 +51,12 @@ final class WatchCountText {
     }
 
     int desiredRevision() {
-        return watch.canShowCounts() && watch.data.getFetchedVotes() != null ? watch.data.getRevision() : -1;
+        return watch.isCurrent() && watch.data.getFetchedVotes() != null ? watch.data.getRevision() : -1;
+    }
+
+    /** Text first bound while no watch page is shown stays stock until the player returns to it. */
+    private static boolean isWatchPageGone() {
+        return PlayerType.getCurrent().isNoneHiddenOrMinimized();
     }
 
     CharSequence markSegmented(CharSequence original) {
@@ -114,7 +120,7 @@ final class WatchCountText {
 
         synchronized CharSequence resolve() {
             int revision = owner.desiredRevision();
-            if (revision < 0) {
+            if (revision < 0 || renderedRevision < 0 && isWatchPageGone()) {
                 return this;
             }
             if (revision != renderedRevision) {
@@ -178,7 +184,7 @@ final class WatchCountText {
 
         synchronized Spanned resolve(WatchCountText owner) {
             int revision = owner.desiredRevision();
-            if (revision < 0) {
+            if (revision < 0 || renderedRevision < 0 && isWatchPageGone()) {
                 return stock;
             }
             if (revision != renderedRevision) {

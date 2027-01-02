@@ -211,7 +211,7 @@ private const val THEME_EXTENSION_CLASS_DESCRIPTOR =
 private const val LIQUID_GLASS_EXTENSION_CLASS_DESCRIPTOR =
     "$PATCHES_PATH/liquidglass/LiquidGlassNavBar;"
 
-private object AccountSwitcherTouchFingerprint : Fingerprint(
+private object TabTouchFingerprint : Fingerprint(
     definingClass = YOUTUBE_PIVOT_BAR_CLASS_TYPE,
     name = "dispatchTouchEvent",
     parameters = listOf("Landroid/view/MotionEvent;"),
@@ -222,7 +222,7 @@ private object AccountSwitcherTouchFingerprint : Fingerprint(
     ),
 )
 
-private object AccountSwitcherHostLongClickFingerprint : Fingerprint(
+private object HostTabLongClickFingerprint : Fingerprint(
     definingClass = YOUTUBE_PIVOT_BAR_CLASS_TYPE,
     parameters = listOf("Landroid/view/MotionEvent;"),
     returnType = "V",
@@ -299,31 +299,21 @@ private fun BytecodePatchContext.installLiquidGlassTouch() {
     LiquidGlassTouchSupportedFingerprint.method.returnEarly(true)
 }
 
-private fun BytecodePatchContext.installAccountSwitcherShortcut(): Boolean {
-    val unsupportedReason = when {
-        !is_21_30_or_greater -> "requires YouTube 21.30 or newer; older versions can open Google sign-in."
-        !commandRouterHookInstalled -> "native command router hook not found."
-        else -> null
-    }
-    if (unsupportedReason != null) {
-        printWarn("Account switcher shortcut is unavailable: $unsupportedReason")
-        return false
-    }
-
-    val dispatch = AccountSwitcherTouchFingerprint.matchOrNull()?.method
-    val hostLongClick = AccountSwitcherHostLongClickFingerprint.matchOrNull()
+private fun BytecodePatchContext.installTabLongPressHooks(): Boolean {
+    val dispatch = TabTouchFingerprint.matchOrNull()?.method
+    val hostLongClick = HostTabLongClickFingerprint.matchOrNull()
     if (dispatch == null || (dispatch.implementation?.registerCount ?: 0) < 3 || hostLongClick == null) {
-        printWarn("Account switcher shortcut is unavailable: native PivotBar gesture receiver not found.")
+        printWarn("Native PivotBar gesture receiver not found. Only standard button long presses are available.")
         return false
     }
 
     val tabClick = hostLongClick.instructionMatches.first()
     val tabRegister = tabClick.getInstruction<FiveRegisterInstruction>().registerC
-    val hostHook = "$EXTENSION_CLASS_DESCRIPTOR->handleAccountSwitcherHostLongClick(Landroid/view/View;)Z"
+    val hostHook = "$EXTENSION_CLASS_DESCRIPTOR->handleHostTabLongClick(Landroid/view/View;)Z"
     hostLongClick.method.replaceInstruction(tabClick.index, "invoke-static { v$tabRegister }, $hostHook")
 
     val touchHook = "$EXTENSION_CLASS_DESCRIPTOR->" +
-            "handleAccountSwitcherTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z"
+            "handleTabTouch(Landroid/view/View;Landroid/view/MotionEvent;)Z"
 
     // v0 is a local, not a parameter. Pass unhandled events to the original dispatcher unchanged.
     dispatch.addInstructionsWithLabels(
@@ -336,6 +326,18 @@ private fun BytecodePatchContext.installAccountSwitcherShortcut(): Boolean {
         """,
         ExternalLabel("stock_dispatch", dispatch.getInstruction(0)),
     )
+
+    // Only the You shortcut needs a command router. Settings opens its activities directly.
+    val unsupportedReason = when {
+        !is_21_30_or_greater -> "requires YouTube 21.30 or newer; older versions can open Google sign-in."
+        !commandRouterHookInstalled -> "native command router hook not found."
+        else -> null
+    }
+    if (unsupportedReason != null) {
+        printWarn("Account switcher shortcut is unavailable: $unsupportedReason")
+        return false
+    }
+
     // 21.30–34 need the full native dialog; the server closes their lite sheet.
     AccountSwitcherModeFingerprint.method.returnEarly(if (is_21_35_or_greater) 2 else 1)
     return true
@@ -1260,7 +1262,7 @@ val navigationBarComponentsPatch = bytecodePatch(
 
         // Hook navigation button created, in order to hide them.
         hookNavigationButtonCreated(EXTENSION_CLASS_DESCRIPTOR)
-        if (installAccountSwitcherShortcut()) {
+        if (installTabLongPressHooks()) {
             settingArray += "SETTINGS: ACCOUNT_SWITCHER_SHORTCUT"
         }
 

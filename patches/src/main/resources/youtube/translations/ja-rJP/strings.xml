@@ -2669,8 +2669,6 @@ Cookie の使用は万能薬ではありません。
     <string name="revanced_show_settings_button_summary_off">[設定] ボタンを表示します。</string>
     <string name="revanced_show_settings_button_summary_on">[設定] ボタンを表示します。</string>
     <string name="revanced_show_settings_button_title">設定ボタンを表示</string>
-    <string name="revanced_show_settings_button_type_summary_off">現在の設定: タップすると YouTube の設定画面を開きます。</string>
-    <string name="revanced_show_settings_button_type_summary_on">現在の設定: タップすると RVX の設定画面を開きます。</string>
     <string name="revanced_show_settings_button_type_title">ナビゲーションバーの [設定] ボタンの動作</string>
     <string name="revanced_show_toolbar_settings_button_index_title">ツールバーの [設定] ボタンの位置</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">[設定] ボタンをツールバーに表示します。</string>

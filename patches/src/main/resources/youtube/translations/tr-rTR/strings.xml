@@ -3836,8 +3836,6 @@ Short’un açıklamasını açmak için buna dokunun; Shorts menüsündeki Aç�
     <string name="revanced_show_search_button_summary_off">Arama düğmesi gösterilmiyor</string>
     <string name="revanced_show_settings_button_summary_off">Ayarlar düğmesi gösterilmiyor</string>
     <string name="revanced_show_settings_button_summary_on">Ayarlar düğmesi gösteriliyor</string>
-    <string name="revanced_show_settings_button_type_summary_off">YouTube ayarlarını açmak için dokunun</string>
-    <string name="revanced_show_settings_button_type_summary_on">RVX ayarlarını açmak için dokunun</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">Araç çubuğunda Ayarlar düğmesi gösterilmiyor</string>
     <string name="revanced_show_toolbar_settings_button_summary_on">Ayarlar düğmesi araç çubuğunda gösteriliyor</string>
     <string name="revanced_show_toolbar_settings_button_type_in_you_tab_summary_off">Özgün Ayarlar düğmesi işlemi Sen sekmesinde korunur</string>

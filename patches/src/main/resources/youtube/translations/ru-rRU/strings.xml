@@ -3895,8 +3895,6 @@ Shorts
     <string name="revanced_show_settings_button_summary_off">Кнопка \"Настройки\" не отображается</string>
     <string name="revanced_show_settings_button_summary_on">Отображается кнопка \"Настройки\"</string>
     <string name="revanced_show_settings_button_title">Показать кнопку \"Настройки\"</string>
-    <string name="revanced_show_settings_button_type_summary_off">Нажмите на открытие настроек YouTube</string>
-    <string name="revanced_show_settings_button_type_summary_on">Нажмите, чтобы открыть настройки RVX</string>
     <string name="revanced_show_settings_button_type_title">Действие кнопки \"Настройки\"</string>
     <string name="revanced_show_toolbar_settings_button_index_title">Положение кнопки \"Настройки\"</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">Кнопка \"Настройки\" скрыта на панели инструментов</string>

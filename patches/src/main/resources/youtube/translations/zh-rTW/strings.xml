@@ -2498,8 +2498,6 @@ AI 生成的回應可能包含不準確的資訊。
     <string name="revanced_show_settings_button_summary_off">已隱藏設定按鈕</string>
     <string name="revanced_show_settings_button_summary_on">已顯示設定按鈕</string>
     <string name="revanced_show_settings_button_title">顯示設定按鈕</string>
-    <string name="revanced_show_settings_button_type_summary_off">點擊以開啟 YouTube 設定</string>
-    <string name="revanced_show_settings_button_type_summary_on">點擊以開啟 RVX 設定</string>
     <string name="revanced_show_settings_button_type_title">設定按鈕動作</string>
     <string name="revanced_show_toolbar_settings_button_index_title">設定按鈕位置</string>
     <string name="revanced_show_toolbar_settings_button_title">顯示設定按鈕</string>

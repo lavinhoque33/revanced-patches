@@ -4069,8 +4069,6 @@ It is not shown for a Short that has none"</string>
     <string name="revanced_show_settings_button_summary_off">Settings button is not shown</string>
     <string name="revanced_show_settings_button_summary_on">Settings button is shown</string>
     <string name="revanced_show_settings_button_title">Show Settings</string>
-    <string name="revanced_show_settings_button_type_summary_off">Tap to open YouTube settings</string>
-    <string name="revanced_show_settings_button_type_summary_on">Tap to open RVX settings</string>
     <string name="revanced_show_settings_button_type_title">Settings button action (navigation bar)</string>
     <string name="revanced_show_toolbar_settings_button_index_title">Toolbar Settings button index</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">Settings button is not shown in the toolbar</string>

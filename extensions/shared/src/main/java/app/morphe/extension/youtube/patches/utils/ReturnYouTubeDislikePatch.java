@@ -142,6 +142,8 @@ public class ReturnYouTubeDislikePatch {
     @Nullable
     private static ViewTreeObserver.OnPreDrawListener regularActionButtonCountSearchListener;
     private static int regularActionButtonCountSearchRetries;
+    @Nullable
+    private static WeakReference<View> playerView;
     private static boolean regularActionButtonCountSearchExhausted;
 
     private static final View.OnAttachStateChangeListener positionRootAttachment = new OverlayRootAttachment(false);
@@ -197,13 +199,11 @@ public class ReturnYouTubeDislikePatch {
             return videoId.isEmpty() || videoId.equals(data.getVideoId());
         }
 
-        boolean canShowCounts() {
-            return isCurrent() && PlayerType.getCurrent() == PlayerType.WATCH_WHILE_MAXIMIZED;
-        }
-
         @Override
         public void run() {
-            if (canShowCounts()) {
+            // The mounted text belongs to this watch in every player state. Dragging the player towards
+            // fullscreen or the miniplayer, or cancelling that drag, must not swap it back to stock.
+            if (isCurrent()) {
                 text.refreshSegmentedViews();
                 text.refreshRollingViews();
                 scheduleRegularActionButtonCountOverlayUpdates();
@@ -391,16 +391,27 @@ public class ReturnYouTubeDislikePatch {
         if (watch == null) {
             return;
         }
-        if (!watch.canShowCounts()) {
-            watch.data.removeDataListener(watch);
-            watch.text.refreshRollingViews();
-            watch.text.refreshSegmentedViews();
+        if (!watch.isCurrent() || !isWatchPageOnScreen()) {
             removeRegularActionButtonCountOverlays();
             return;
         }
+        if (PlayerType.getCurrent() != PlayerType.WATCH_WHILE_MAXIMIZED) {
+            // Existing overlays follow their row. Only the maximized watch page binds new ones.
+            regularActionButtonCountSearchExhausted = false;
+            return;
+        }
 
-        watch.data.addDataListener(watch);
         watch.run();
+    }
+
+    /**
+     * The watch page can still be visible while the player is dragged, and while it turns fullscreen in a
+     * window that is still portrait.
+     */
+    private static boolean isWatchPageOnScreen() {
+        PlayerType type = PlayerType.getCurrent();
+        return type.isMaximizedOrFullscreenOrSliding()
+                || type == PlayerType.WATCH_WHILE_SLIDING_MINIMIZED_MAXIMIZED;
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
@@ -410,8 +421,8 @@ public class ReturnYouTubeDislikePatch {
     }
 
     /**
-     * New count overlays belong to the maximized new-layout action row only. Existing overlays are
-     * retained during fullscreen/minimized transitions, but no new anchors may be discovered.
+     * New count overlays belong to the maximized new-layout action row only. Existing overlays stay with
+     * the row, or its replacement, for as long as it is visible.
      */
     private static boolean regularActionButtonCountOverlaysAreUnsupported() {
         return Settings.DISABLE_LAYOUT_UPDATES.get()
@@ -443,11 +454,19 @@ public class ReturnYouTubeDislikePatch {
         }
 
         WatchBinding watch = currentWatch;
-        if (watch == null || !watch.canShowCounts()) {
+        if (watch == null || !watch.isCurrent() || !isWatchPageOnScreen()) {
             removeRegularActionButtonCountOverlays();
             return;
         }
         ReturnYouTubeDislike videoData = watch.data;
+        if (PlayerType.getCurrent() != PlayerType.WATCH_WHILE_MAXIMIZED) {
+            // No buttons are bound here, but counts that arrive now show on the labels already tracked.
+            if (regularActionButtonCountRoot != null) {
+                refreshRegularActionButtonCountTexts(videoData);
+                updateTrackedRegularActionButtonCountLabelPositions();
+            }
+            return;
+        }
 
         if (regularActionButtonCountOverlaysAreUnsupported()) {
             if (regularActionButtonCountRoot != null || regularActionButtonCountSearchRoot != null) {
@@ -468,6 +487,11 @@ public class ReturnYouTubeDislikePatch {
             return;
         }
 
+        refreshRegularActionButtonCountTexts(videoData);
+        updateRegularActionButtonCountOverlays(decorViewRoot, anchors);
+    }
+
+    private static void refreshRegularActionButtonCountTexts(@NonNull ReturnYouTubeDislike videoData) {
         int revision = videoData.getRevision();
         Long originalLikes = VideoInformation.getOriginalLikeCount();
         if (regularActionButtonCountRevision != revision
@@ -479,8 +503,6 @@ public class ReturnYouTubeDislikePatch {
             regularDislikeActionButtonCountText =
                     videoData.getDislikeSpanForRegularVideoActionButton(ACTION_BUTTON_COUNT_PLACEHOLDER);
         }
-
-        updateRegularActionButtonCountOverlays(decorViewRoot, anchors);
     }
 
     private static void updateRegularActionButtonCountOverlays(
@@ -654,7 +676,7 @@ public class ReturnYouTubeDislikePatch {
     }
 
     /**
-     * Temporarily hides count labels while the player is transitioning without discarding the
+     * Temporarily hides count labels while their buttons cannot be followed, without discarding the
      * labels or the action-button state needed when the same video is reopened.
      */
     private static void hideTrackedRegularActionButtonCountLabels() {
@@ -742,7 +764,7 @@ public class ReturnYouTubeDislikePatch {
             WatchBinding watch = currentWatch;
             WeakReference<ViewGroup> owner = new WeakReference<>(root);
             regularActionButtonCountPositionListener = () -> {
-                if (watch != null && watch.canShowCounts() && regularActionButtonCountRoot != null
+                if (watch != null && watch.isCurrent() && regularActionButtonCountRoot != null
                         && owner.get() == regularActionButtonCountRoot.get()) {
                     updateTrackedRegularActionButtonCountLabelPositions();
                 }
@@ -784,7 +806,9 @@ public class ReturnYouTubeDislikePatch {
             removeRegularActionButtonCountOverlays();
             return;
         }
-        if (!canShowRegularActionButtonCountOverlays()) {
+        // Without the player view, there is no telling whether the fullscreen player covers the row.
+        if (!isWatchPageOnScreen()
+                || PlayerType.getCurrent() == PlayerType.WATCH_WHILE_FULLSCREEN && findPlayerView(root) == null) {
             hideTrackedRegularActionButtonCountLabels();
             return;
         }
@@ -800,7 +824,9 @@ public class ReturnYouTubeDislikePatch {
         }
 
         if (likeButton == null && dislikeButton == null) {
-            RegularActionButtonAnchors anchors = findRegularActionButtonAnchors(root);
+            RegularActionButtonAnchors anchors = isViewVisibleOnScreen(root)
+                    ? findRegularActionButtonAnchorsByTag(root)
+                    : null;
             if (anchors == null) {
                 hideTrackedRegularActionButtonCountLabels();
                 return;
@@ -846,14 +872,82 @@ public class ReturnYouTubeDislikePatch {
                         && likeButton.getHeight() > 0
                         && isDescendantOf(likeButton, root)
                         && isViewVisibleOnScreen(likeButton)
+                        && isCountSlotVisible(likeButton)
         );
         boolean dislikeValid = dislikeButton == null || (
                 dislikeButton.getWidth() > 0
                         && dislikeButton.getHeight() > 0
                         && isDescendantOf(dislikeButton, root)
                         && isViewVisibleOnScreen(dislikeButton)
+                        && isCountSlotVisible(dislikeButton)
         );
         return (likeButton != null || dislikeButton != null) && likeValid && dislikeValid;
+    }
+
+    @Nullable
+    private static View findPlayerView(@NonNull View overlayHost) {
+        View player = playerView == null ? null : playerView.get();
+        if (player != null && player.isAttachedToWindow() && player.getRootView() == overlayHost.getRootView()) {
+            return player;
+        }
+
+        int playerViewId = ResourceUtils.getIdIdentifier("player_view");
+        player = playerViewId == 0 ? null : overlayHost.getRootView().findViewById(playerViewId);
+        if (player != null) {
+            playerView = new WeakReference<>(player);
+        }
+        return player;
+    }
+
+    /**
+     * The player is drawn above the watch page. An overlay label can be drawn above the player, so while the
+     * player moves over the row, a label must not be shown where the player is.
+     *
+     * @return The area of the moving or fullscreen player in overlay host coordinates, or null.
+     */
+    @Nullable
+    private static Rect getPlayerCover(@NonNull View overlayHost) {
+        if (PlayerType.getCurrent() == PlayerType.WATCH_WHILE_MAXIMIZED) {
+            return null;
+        }
+
+        View player = findPlayerView(overlayHost);
+        Rect cover = new Rect();
+        if (player == null || !player.isShown() || !player.getGlobalVisibleRect(cover)) {
+            return null;
+        }
+
+        int[] hostLocation = new int[2];
+        overlayHost.getLocationInWindow(hostLocation);
+        cover.offset(-hostLocation[0], -hostLocation[1]);
+        return cover;
+    }
+
+    /** An overlay label does not fade with its button, as a child of the faded row would. */
+    private static float getAlphaWithin(@NonNull View button, @NonNull View overlayHost) {
+        float alpha = 1;
+        View current = button;
+        while (current != null && current != overlayHost) {
+            alpha *= current.getAlpha();
+            current = current.getParent() instanceof View parent ? parent : null;
+        }
+        return alpha;
+    }
+
+    /**
+     * An overlay label is not clipped with its button. Hide it once the lower part of the button it hangs
+     * from is clipped away, so it is never left drawn over other content.
+     */
+    private static boolean isCountSlotVisible(@NonNull View button) {
+        Rect visible = new Rect();
+        if (!button.getGlobalVisibleRect(visible)) {
+            return false;
+        }
+
+        int width = Math.round(button.getWidth() * Math.min(button.getScaleX(), 1.0f));
+        int height = Math.round(button.getHeight() * Math.min(button.getScaleY(), 1.0f));
+        return visible.width() * 2 >= width
+                && visible.height() >= height + ACTION_BUTTON_COUNT_VERTICAL_SPACING_PIXELS;
     }
 
     private static void removeRegularActionButtonCountPositionUpdates() {
@@ -896,7 +990,7 @@ public class ReturnYouTubeDislikePatch {
             if (currentWatch != watch || regularActionButtonCountSearchRoot != owner) {
                 return true;
             }
-            if (watch == null || !watch.canShowCounts() || !canShowRegularActionButtonCountOverlays()) {
+            if (watch == null || !watch.isCurrent() || !canShowRegularActionButtonCountOverlays()) {
                 removeRegularActionButtonCountSearchUpdates();
                 return true;
             }
@@ -972,15 +1066,18 @@ public class ReturnYouTubeDislikePatch {
             dislikeCountMeasurement.bind(dislikeLabel, dislikeCount, dislikeAvailableWidth);
         }
 
+        Rect cover = getPlayerCover(root);
         if (likeButtonBounds != null && likeLabel != null) {
+            likeLabel.setAlpha(getAlphaWithin(likeButton, root));
             repaint = positionRegularActionButtonCountLabel(
                     likeButtonBounds, likeLabel, likeCount, countTop, likeCountMeasurement,
-                    refit, sharedTextSizeSp, textColor);
+                    refit, sharedTextSizeSp, textColor, cover);
         }
         if (dislikeButtonBounds != null && dislikeLabel != null) {
+            dislikeLabel.setAlpha(getAlphaWithin(dislikeButton, root));
             repaint |= positionRegularActionButtonCountLabel(
                     dislikeButtonBounds, dislikeLabel, dislikeCount, countTop, dislikeCountMeasurement,
-                    refit, sharedTextSizeSp, textColor);
+                    refit, sharedTextSizeSp, textColor, cover);
         }
 
         if (repaint) {
@@ -1012,7 +1109,8 @@ public class ReturnYouTubeDislikePatch {
                                                                  @NonNull CountLabelMeasurement measurement,
                                                                  boolean refit,
                                                                  float textSizeSp,
-                                                                 int textColor) {
+                                                                 int textColor,
+                                                                 @Nullable Rect cover) {
         if (text.length() == 0) {
             if (textView.getVisibility() == View.GONE) {
                 return false;
@@ -1037,6 +1135,14 @@ public class ReturnYouTubeDislikePatch {
         int left = buttonVisualBounds.centerX() - labelWidth / 2;
         int right = left + labelWidth;
         int bottom = layoutTop + ACTION_BUTTON_COUNT_RESERVED_HEIGHT_PIXELS;
+
+        if (cover != null && cover.intersects(left, layoutTop, right, bottom)) {
+            if (textView.getVisibility() == View.GONE) {
+                return false;
+            }
+            textView.setVisibility(View.GONE);
+            return true;
+        }
 
         // Keep sampling the native anchors on pre-draw: they can move without a layout request.
         // A moved overlay child invalidates its new and old bounds through ViewGroupOverlay.
@@ -1432,8 +1538,9 @@ public class ReturnYouTubeDislikePatch {
             }
 
             final PlayerType currentPlayerType = PlayerType.getCurrent();
-            final boolean isNoneHiddenOrMinimized = currentPlayerType.isNoneHiddenOrMinimized();
-            if (isNoneHiddenOrMinimized) {
+            // A regular video can start while the player is minimized or not yet shown, and this hook is
+            // not called again when the watch page appears. Shorts and video ads have no watch page.
+            if (currentPlayerType.isNoneHiddenOrMinimized() && !isPrefetchedRegularVideo(videoId)) {
                 removeRegularActionButtonCountSearchUpdates();
                 removeRegularActionButtonCountOverlays();
                 return;
@@ -1468,12 +1575,16 @@ public class ReturnYouTubeDislikePatch {
                     request != null ? request : ReturnYouTubeDislike.getFetchForVideoId(videoId));
             DislikePill.setWatchSession(watch);
             currentWatch = watch;
-            if (watch.canShowCounts()) {
-                watch.data.addDataListener(watch);
-                watch.run();
-            }
+            watch.data.addDataListener(watch);
+            watch.run();
         } catch (Exception ex) {
             Logger.printException(() -> "newVideoLoaded failure", ex);
+        }
+    }
+
+    private static boolean isPrefetchedRegularVideo(@NonNull String videoId) {
+        synchronized (playerResponseVideoIds) {
+            return Boolean.FALSE.equals(playerResponseVideoIds.get(videoId));
         }
     }
 

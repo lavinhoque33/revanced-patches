@@ -2651,8 +2651,6 @@ Hầu hết các lỗi không thể sửa được do hạn chế tới từ ph�
     <string name="revanced_show_settings_button_summary_off">Nút cài đặt đang không hiển thị</string>
     <string name="revanced_show_settings_button_summary_on">Nút cài đặt đang hiển thị</string>
     <string name="revanced_show_settings_button_title">Hiện nút Cài đặt</string>
-    <string name="revanced_show_settings_button_type_summary_off">Ấn để mở cài đặt YouTube</string>
-    <string name="revanced_show_settings_button_type_summary_on">Ấn để mở cài đặt RVX</string>
     <string name="revanced_show_settings_button_type_title">Thao tác nút cài đặt</string>
     <string name="revanced_show_toolbar_settings_button_index_title">Vị trí nút Cài đặt</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">Nút Cài đặt không hiển thị trên thanh công cụ</string>

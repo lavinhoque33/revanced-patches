@@ -1624,13 +1624,13 @@ mevcut akış indirmelerinin kimliklerini SponsorBlock hizmetine gönder</string
     <string name="revanced_spoof_app_version_target_entry_8_05_50">8.05.50 - Uygulama güncelleme ekranını düzelt</string>
     <string name="revanced_swipe_navigation_summary">Özel sekmeler dâhil görünür gezinme öğeleri arasında geçiş yapmak için ekranın herhangi bir yerinde sola veya sağa kaydırın</string>
     <string name="revanced_swipe_navigation_title">Gezinme sekmeleri arasında geçiş için kaydırın</string>
-    <string name="morphe_music_navigation_bar_glass_size_summary">Cam gezinme çubuğunun yüksekliğini, genişliğini, düğme boşluğunu, saydamlığını ve kenar parlaklığını önizlemeyle ayarlayın. Ekran genişliğine sığmayan düğmeler gizlenir</string>
+    <string name="morphe_music_navigation_bar_glass_size_summary">Cam gezinme çubuğunun yüksekliğini, genişliğini, düğme boşluğunu, saydamlığını, kenar parlaklığını ve alt boşluğunu önizlemeyle ayarlayın. Ekran genişliğine sığmayan düğmeler gizlenir</string>
     <string name="morphe_music_navigation_bar_glass_opacity_title">Saydamlık</string>
     <string name="morphe_music_navigation_bar_glass_rim_title">Kenar parlaklığı</string>
     <string name="morphe_music_navigation_bar_glass_blur_title">Cam bulanıklığı</string>
     <string name="morphe_music_navigation_bar_glass_light_title">Açık cam</string>
     <string name="morphe_music_navigation_bar_glass_album_tint_title">Albüm kapağı tonu</string>
-    <string name="morphe_music_miniplayer_glass_style_summary">Cam mini oynatıcının köşe yarıçapını, kapak görseli boşluğunu, kenar parlaklığını ve saydamlığını önizlemeyle ayarlayın</string>
+    <string name="morphe_music_miniplayer_glass_style_summary">Cam mini oynatıcının köşe yarıçapını, kapak görseli boşluğunu, kenar parlaklığını, saydamlığını ve gezinme çubuğunun üzerindeki boşluğunu önizlemeyle ayarlayın</string>
     <string name="morphe_music_navigation_bar_glass_preview_samples">Örnekler</string>
     <string name="morphe_music_navigation_bar_glass_preview_explore">Keşfet</string>
     <string name="morphe_music_navigation_bar_glass_preview_library">Kitaplık</string>

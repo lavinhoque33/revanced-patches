@@ -8,12 +8,21 @@
   Wi-Fi or sees Google Play as its installer. Both switches start off. Wi-Fi spoofing can use mobile data
   without warning.
 * **YouTube – Accessibility:** On 20.05.46, optionally hide the prompt to turn on player accessibility controls.
+* **YouTube – Navigation bar:** Tap the Settings button to open YouTube settings and hold it to open RVX
+  settings, or reverse the two actions. The toolbar has its own setting.
+* **YouTube Music – Glass:** Preview bottom spacing and the miniplayer gap in the corresponding style
+  dialogs. A merged bar still moves as one piece.
 
 ### Bug fixes
 
 * **YouTube – Custom DPI:** Fixed narrow thumbnails and an empty strip beside the Videos grid on channel pages
   when using a lower DPI in tablet layout.
 * **YouTube – Ghost mode:** Fixed a patching error when Ambient mode control was deselected.
+* **YouTube – Player buttons:** Aligned Watch Later with the other bottom buttons and restored the spacing
+  next to the fullscreen button.
+* **YouTube – Return YouTube Dislike:** Keep the dislike count visible while swiping toward fullscreen
+  or back to the watch page.
+* **YouTube Music – Glass miniplayer:** Album art grows and shrinks as you drag the player up or down.
 
 ## [1.78.0](https://github.com/lavinhoque33/revanced-patches/compare/v1.77.0...v1.78.0) (2027-01-01)
 

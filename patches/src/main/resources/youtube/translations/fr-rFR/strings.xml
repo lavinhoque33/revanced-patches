@@ -2613,8 +2613,6 @@ La plupart des bugs ne peuvent pas être corrigés en raison des limitations cô
     <string name="revanced_show_settings_button_summary_off">Le bouton Paramètres n'est pas affiché</string>
     <string name="revanced_show_settings_button_summary_on">Le bouton Paramètres s'affiche</string>
     <string name="revanced_show_settings_button_title">Afficher un bouton \'Paramètres\'</string>
-    <string name="revanced_show_settings_button_type_summary_off">Appuyez pour ouvrir les paramètres YouTube</string>
-    <string name="revanced_show_settings_button_type_summary_on">Appuyez pour ouvrir les paramètres RVX</string>
     <string name="revanced_show_settings_button_type_title">Action du bouton \'Paramètres\'</string>
     <string name="revanced_show_toolbar_settings_button_index_title">Position du bouton \'Paramètres\'</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">Le bouton Paramètres n'est pas affiché dans la barre d'outils</string>

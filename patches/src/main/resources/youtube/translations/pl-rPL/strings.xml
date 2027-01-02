@@ -2707,8 +2707,6 @@ Większość błędów nie może być naprawiona w skutek ograniczeń po stronie
     <string name="revanced_show_settings_button_summary_off">Ukryty</string>
     <string name="revanced_show_settings_button_summary_on">Widoczny</string>
     <string name="revanced_show_settings_button_title">Pokaż przycisk Ustawienia</string>
-    <string name="revanced_show_settings_button_type_summary_off">Kliknij, aby otworzyć ustawienia YouTube</string>
-    <string name="revanced_show_settings_button_type_summary_on">Kliknij, aby otworzyć ustawienia RVX</string>
     <string name="revanced_show_settings_button_type_title">Działanie przycisku Ustawienia</string>
     <string name="revanced_show_toolbar_settings_button_index_title">Pozycja przycisku Ustawienia</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">Przycisk Ustawienia nie jest wyświetlany na pasku narzędzi</string>

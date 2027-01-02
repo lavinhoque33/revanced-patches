@@ -41,6 +41,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.facebook.litho.ComponentHost;
@@ -128,6 +129,7 @@ public class AsyncVoteCountsTest {
     }
 
     private static final int ACCESSIBILITY_TAG = 0x7f020011;
+    private static final int PLAYER_VIEW = 0x7f020012;
     private static final String WATCH_PATH = "video_action_bar.segmented_like_dislike_button.like_count";
     private static final String VIEW_COUNT_PATH = "video_description.rolling_view_count";
     private static final int STOCK_COLOR = 0xff123456;
@@ -155,6 +157,9 @@ public class AsyncVoteCountsTest {
         var indexed = new Resources(resources.getAssets(), resources.getDisplayMetrics(), resources.getConfiguration()) {
             @Override
             public int getIdentifier(String name, String type, String pkg) {
+                if ("id".equals(type) && "player_view".equals(name)) {
+                    return PLAYER_VIEW;
+                }
                 return "id".equals(type) && "elements_accessibility_view_tag_id".equals(name)
                         ? ACCESSIBILITY_TAG : super.getIdentifier(name, type, pkg);
             }
@@ -306,6 +311,227 @@ public class AsyncVoteCountsTest {
         ReturnYouTubeDislikePatch.onLazilyConvertedElementLoaded(List.of(), "video_action_bar.watch");
         assertEquals("84", actionLabel(true).getText().toString());
         assertEquals("73", actionLabel(false).getText().toString());
+    }
+
+    @Test
+    public void playerDragsAndCancelledDragsKeepTheMountedCountsWithoutAnotherLayout() throws Exception {
+        Request request = request("A", 41, 7);
+        startWatch("A");
+        VoteRow row = mountWatchText();
+        request.complete();
+        publish();
+        assertDislikes(row, 7);
+
+        for (String state : List.of(
+                "WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN", "WATCH_WHILE_MAXIMIZED",
+                "WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN", "WATCH_WHILE_FULLSCREEN",
+                "WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN", "WATCH_WHILE_MAXIMIZED",
+                "WATCH_WHILE_SLIDING_MINIMIZED_MAXIMIZED", "WATCH_WHILE_MINIMIZED", "WATCH_WHILE_MAXIMIZED")) {
+            PlayerType.setFromString(state);
+            publish();
+
+            // Native code measures and animates the row again while the player moves.
+            row.drawable.mount();
+            ReturnYouTubeDislikePatch.updateRollingNumber(row.rolling, "41");
+            assertDislikes(row, 7);
+        }
+
+        assertEquals(1, row.segmented.relayouts);
+        assertEquals(1, row.rollingParent.relayouts);
+    }
+
+    @Test
+    public void countsArrivingMidDragReachTheRowAndNeverCarryOverToTheNextVideo() throws Exception {
+        Request first = request("A", 41, 7);
+        startWatch("A");
+        VoteRow row = mountWatchText();
+
+        PlayerType.setFromString("WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN");
+        first.complete();
+        publish();
+        assertDislikes(row, 7);
+
+        request("B", 41, 72);
+        startWatch("B");
+        publish();
+        assertEquals("41", row.rolling.getText().toString());
+        assertEquals("41", row.drawable.text.toString());
+    }
+
+    @Test
+    public void separateLabelsGetLateCountsAndFollowTheirButtonsDuringADrag() throws Exception {
+        Request request = request("A", 41, 7);
+        FrameLayout anchors = addSeparateButtons("Liked by 42 people");
+        startWatch("A");
+        publish();
+        TextView label = actionLabel(false);
+        assertEquals(View.GONE, label.getVisibility());
+
+        // The response arrives while the gesture is still held.
+        PlayerType.setFromString("WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN");
+        request.complete();
+        publish();
+        assertSame(label, actionLabel(false));
+        assertEquals("7", label.getText().toString());
+        assertEquals(View.VISIBLE, label.getVisibility());
+        int top = label.getTop();
+
+        anchors.getChildAt(0).offsetTopAndBottom(20);
+        anchors.getChildAt(1).offsetTopAndBottom(20);
+        anchors.getViewTreeObserver().dispatchOnPreDraw();
+        assertSame(label, actionLabel(false));
+        assertEquals(View.VISIBLE, label.getVisibility());
+        assertEquals(top + 20, label.getTop());
+
+        PlayerType.setFromString("WATCH_WHILE_MAXIMIZED");
+        assertSame(label, actionLabel(false));
+        assertEquals("7", label.getText().toString());
+
+        // Without a player view to compare with, a fullscreen player must be assumed to cover the row.
+        PlayerType.setFromString("WATCH_WHILE_FULLSCREEN");
+        anchors.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(View.GONE, label.getVisibility());
+
+        PlayerType.setFromString("WATCH_WHILE_MINIMIZED");
+        assertNull(actionLabel(false));
+
+        PlayerType.setFromString("WATCH_WHILE_MAXIMIZED");
+        assertEquals("7", actionLabel(false).getText().toString());
+        assertEquals(View.VISIBLE, actionLabel(false).getVisibility());
+    }
+
+    @Test
+    public void videoChangingMidDragBindsNoSeparateLabelUntilTheWatchPageRebinds() throws Exception {
+        request("A", 41, 7).complete();
+        FrameLayout anchors = addSeparateButtons("Liked by 42 people");
+        startWatch("A");
+        publish();
+        assertEquals("7", actionLabel(false).getText().toString());
+
+        PlayerType.setFromString("WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN");
+        Request next = request("B", 41, 72);
+        startWatch("B");
+        next.complete();
+        publish();
+        assertNull(actionLabel(true));
+        assertNull(actionLabel(false));
+
+        anchors.getChildAt(0).setContentDescription("Liked by 85 people");
+        PlayerType.setFromString("WATCH_WHILE_MAXIMIZED");
+        publish();
+        assertEquals("72", actionLabel(false).getText().toString());
+    }
+
+    @Test
+    public void nextVideoStartedMinimizedGetsItsOwnCountsWhenMaximized() throws Exception {
+        request("A", 41, 7).complete();
+        startWatch("A");
+        VoteRow previous = mountWatchText();
+        assertDislikes(previous, 7);
+
+        PlayerType.setFromString("WATCH_WHILE_MINIMIZED");
+        request("B", 41, 72).complete();
+        startWatch("B");
+        publish();
+        assertEquals("41", previous.rolling.getText().toString());
+        assertEquals("41", previous.drawable.text.toString());
+
+        root.removeAllViews();
+        VoteRow next = mountWatchText();
+        assertEquals("41", next.rolling.getText().toString());
+        assertEquals("41", next.drawable.text.toString());
+
+        PlayerType.setFromString("WATCH_WHILE_SLIDING_MINIMIZED_MAXIMIZED");
+        PlayerType.setFromString("WATCH_WHILE_MAXIMIZED");
+        publish();
+        assertDislikes(next, 72);
+    }
+
+    @Test
+    public void aShortOverTheMinimizedPlayerRestoresStockAndBindsNothing() throws Exception {
+        request("A", 41, 7).complete();
+        startWatch("A");
+        VoteRow row = mountWatchText();
+
+        PlayerType.setFromString("HIDDEN");
+        field(VideoInformation.class, "videoId").set(null, "S");
+        AsyncVoteCountsTest.<String, Boolean>map(ReturnYouTubeDislikePatch.class, "playerResponseVideoIds")
+                .put("S", true);
+        ReturnYouTubeDislikePatch.newVideoLoaded("S");
+        publish();
+
+        assertEquals("41", row.rolling.getText().toString());
+        assertEquals("41", row.drawable.text.toString());
+        String shortText = new String("41");
+        assertSame(shortText, ReturnYouTubeDislikePatch.onRollingNumberLoaded(WATCH_PATH, shortText));
+        assertSame(shortText, ReturnYouTubeDislikePatch.onLithoTextLoaded(WATCH_PATH, shortText));
+    }
+
+    @Test
+    public void separateLabelsHideWhileTheirButtonsAreClippedAway() throws Exception {
+        request("A", 41, 7).complete();
+        FrameLayout anchors = addSeparateButtons("Liked by 42 people");
+        startWatch("A");
+        publish();
+        TextView label = actionLabel(false);
+        assertEquals(View.VISIBLE, label.getVisibility());
+
+        PlayerType.setFromString("WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN");
+        anchors.getChildAt(0).offsetTopAndBottom(60);
+        anchors.getChildAt(1).offsetTopAndBottom(60);
+        anchors.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(View.GONE, label.getVisibility());
+
+        anchors.getChildAt(0).offsetTopAndBottom(-40);
+        anchors.getChildAt(1).offsetTopAndBottom(-40);
+        anchors.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(View.VISIBLE, label.getVisibility());
+    }
+
+    @Test
+    public void windowHostedLabelsMoveWithTheirButtonsAndStayClearOfThePlayer() throws Exception {
+        request("A", 41, 7).complete();
+        var anchors = new LinearLayout(activity.get());
+        var like = new View(activity.get());
+        like.setContentDescription("Liked by 42 people");
+        like.setTag(ACCESSIBILITY_TAG, "id.video.like");
+        anchors.addView(like, new LinearLayout.LayoutParams(160, 64));
+        var dislike = new View(activity.get());
+        dislike.setTag(ACCESSIBILITY_TAG, "id.video.dislike");
+        anchors.addView(dislike, new LinearLayout.LayoutParams(160, 64));
+        activity.get().setContentView(anchors);
+        var player = new View(activity.get());
+        player.setId(PLAYER_VIEW);
+        activity.get().addContentView(player, new FrameLayout.LayoutParams(480, 10));
+        measureWindow();
+        startWatch("A");
+        publish();
+        TextView label = actionLabel(false);
+        int top = label.getTop();
+
+        // The row moves down with the sheet, and its labels go along.
+        PlayerType.setFromString("WATCH_WHILE_SLIDING_MAXIMIZED_FULLSCREEN");
+        like.offsetTopAndBottom(100);
+        dislike.offsetTopAndBottom(100);
+        anchors.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(View.VISIBLE, label.getVisibility());
+        assertEquals(top + 100, label.getTop());
+
+        // The growing player reaches the labels.
+        player.layout(0, 0, 480, label.getTop() + 1);
+        anchors.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(View.GONE, label.getVisibility());
+
+        // Fullscreen is reported before the portrait window rotates.
+        player.layout(0, 0, 480, 10);
+        PlayerType.setFromString("WATCH_WHILE_FULLSCREEN");
+        anchors.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(View.VISIBLE, label.getVisibility());
+        assertEquals("7", label.getText().toString());
+
+        player.layout(0, 0, 480, 800);
+        anchors.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(View.GONE, label.getVisibility());
     }
 
     @Test

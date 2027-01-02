@@ -148,6 +148,14 @@ public abstract class GlassNavigationBarSizePreference extends SeekBarsPreviewPr
 
     /**
      * @param values The values of the sliders.
+     * @return The extra room in dp below the bar, which the preview shows.
+     */
+    protected int getBottomSpacing(int[] values) {
+        return 0;
+    }
+
+    /**
+     * @param values The values of the sliders.
      * @return How opaque the glass in the preview is: 1 keeps the default alphas, 0 is fully clear, 2 doubles them.
      */
     protected float getOpacityScale(int[] values) {
@@ -223,7 +231,7 @@ public abstract class GlassNavigationBarSizePreference extends SeekBarsPreviewPr
         PreviewView preview = (PreviewView) layout.getChildAt(0);
         TextView shownButtons = (TextView) layout.getChildAt(1);
         preview.setStyle(getOpacityScale(values), isLightTint(), getRimScale(values),
-                getTintColor(), isIndicatorShown());
+                getTintColor(), isIndicatorShown(), Dim.dp(getBottomSpacing(values)));
 
         final int screenWidth = getContext().getResources().getDisplayMetrics().widthPixels;
         final int buttons = preview.labels.size();
@@ -269,6 +277,7 @@ public abstract class GlassNavigationBarSizePreference extends SeekBarsPreviewPr
         private final GlassCapsuleDrawable glass;
         private final Rect capsule = new Rect();
         private boolean indicatorShown = true;
+        private int bottomSpacing;
 
         PreviewView(Context context, PreviewButtons buttons, int[] values, int margin, float cornerRadiusFraction,
                     boolean fullWidth) {
@@ -290,7 +299,8 @@ public abstract class GlassNavigationBarSizePreference extends SeekBarsPreviewPr
         }
 
         void setStyle(float opacityScale, boolean lightTint, float rimScale, @ColorInt int tintColor,
-                      boolean indicatorShown) {
+                      boolean indicatorShown, int bottomSpacing) {
+            this.bottomSpacing = bottomSpacing;
             glass.setStyle(opacityScale, lightTint, rimScale);
             glass.setTintColor(tintColor);
             this.indicatorShown = indicatorShown;
@@ -371,7 +381,7 @@ public abstract class GlassNavigationBarSizePreference extends SeekBarsPreviewPr
                     GlassNavigationBarLayout.getCapsuleHeight(baseHeight, contentHeight, values[0]) * scale;
             final float capsuleWidth = shownButtons * buttonWidth;
             final float left = (width - capsuleWidth) / 2;
-            final float bottom = height - Dim.dp10 * scale;
+            final float bottom = height - (Dim.dp10 + bottomSpacing) * scale;
             final float top = bottom - capsuleHeight;
             capsule.set(Math.round(left), Math.round(top), Math.round(left + capsuleWidth), Math.round(bottom));
             glass.setBounds(capsule);

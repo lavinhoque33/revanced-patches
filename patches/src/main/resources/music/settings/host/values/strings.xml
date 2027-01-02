@@ -1928,10 +1928,11 @@ Side effect (Block request):
     <string name="morphe_music_navigation_bar_miniplayer_gap_title">Miniplayer gap</string>
     <string name="morphe_music_navigation_bar_miniplayer_gap_summary">Add space above the navigation buttons.
         Merged glass keeps the miniplayer attached</string>
+    <string name="morphe_music_navigation_bar_miniplayer_gap_merged_title">Miniplayer gap (merged glass keeps the miniplayer attached)</string>
     <string name="morphe_music_navigation_bar_glass_title">Enable glass navigation bar</string>
     <string name="morphe_music_navigation_bar_glass_summary">Shows the navigation bar as a floating, rounded, translucent capsule</string>
     <string name="morphe_music_navigation_bar_glass_size_title">Glass navigation bar size and style</string>
-    <string name="morphe_music_navigation_bar_glass_size_summary">Adjust the height, the width, the button spacing, the opacity and the rim brightness of the glass navigation bar, with a preview. Buttons that do not fit in the width of the screen are hidden</string>
+    <string name="morphe_music_navigation_bar_glass_size_summary">Adjust the height, the width, the button spacing, the opacity, the rim brightness and the bottom spacing of the glass navigation bar, with a preview. Buttons that do not fit in the width of the screen are hidden</string>
     <string name="morphe_music_navigation_bar_glass_size_height">Height</string>
     <string name="morphe_music_navigation_bar_glass_size_width">Maximum width</string>
     <string name="morphe_music_navigation_bar_glass_size_button_spacing">Button spacing</string>
@@ -1955,7 +1956,7 @@ Side effect (Block request):
     <string name="morphe_music_miniplayer_glass_merge_navigation_bar_title">Merge glass miniplayer and navigation bar</string>
     <string name="morphe_music_miniplayer_glass_merge_navigation_bar_summary">Draws the glass miniplayer and the glass navigation bar as one card while the miniplayer rests on the bar. The card has the glass miniplayer style (corner radius, opacity, rim and light glass), the larger blur of the two styles and the album art tint if either has it, and the bar is as wide as the miniplayer. Needs the glass navigation bar. Everywhere else the two stay separate</string>
     <string name="morphe_music_miniplayer_glass_style_title">Glass miniplayer style</string>
-    <string name="morphe_music_miniplayer_glass_style_summary">Adjust the corner radius, the artwork padding, the rim brightness and the opacity of the glass miniplayer, with a preview</string>
+    <string name="morphe_music_miniplayer_glass_style_summary">Adjust the corner radius, the artwork padding, the rim brightness and the opacity of the glass miniplayer, and its gap above the navigation bar, with a preview</string>
     <string name="morphe_music_miniplayer_glass_corner_radius_title">Corner radius</string>
     <string name="morphe_music_miniplayer_glass_artwork_padding_title">Artwork padding</string>
     <string name="morphe_music_miniplayer_glass_rim_title">Rim brightness</string>

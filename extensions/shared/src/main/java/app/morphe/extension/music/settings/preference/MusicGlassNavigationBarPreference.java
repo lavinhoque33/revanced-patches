@@ -16,24 +16,29 @@ import static app.morphe.extension.shared.utils.StringRef.str;
 import android.content.Context;
 import android.util.AttributeSet;
 
+import androidx.annotation.Nullable;
+
 import app.morphe.extension.music.patches.MusicGlassNavigationBar;
 import app.morphe.extension.music.settings.Settings;
 import app.morphe.extension.shared.settings.IntegerSetting;
 import app.morphe.extension.shared.settings.preference.GlassNavigationBarSizePreference;
+import app.morphe.extension.shared.settings.search.DialogSearchTerms;
 
 /**
- * Sets the height, the width, the button spacing, the opacity and the rim brightness of the glass navigation bar,
- * with a preview of the bar that follows the sliders.
+ * Sets the height, the width, the button spacing, the opacity, the rim brightness and the bottom spacing of the
+ * glass navigation bar, with a preview of the bar that follows the sliders.
  */
 @SuppressWarnings("unused")
-public class MusicGlassNavigationBarPreference extends GlassNavigationBarSizePreference {
+public class MusicGlassNavigationBarPreference extends GlassNavigationBarSizePreference
+        implements DialogSearchTerms {
 
     private static final IntegerSetting[] SETTINGS = {
             Settings.NAVIGATION_BAR_GLASS_HEIGHT,
             Settings.NAVIGATION_BAR_GLASS_WIDTH,
             Settings.NAVIGATION_BAR_GLASS_BUTTON_SPACING,
             Settings.NAVIGATION_BAR_GLASS_OPACITY,
-            Settings.NAVIGATION_BAR_GLASS_RIM
+            Settings.NAVIGATION_BAR_GLASS_RIM,
+            Settings.NAVIGATION_BAR_BOTTOM_SPACING
     };
 
     private static final String[] TITLES = {
@@ -41,14 +46,25 @@ public class MusicGlassNavigationBarPreference extends GlassNavigationBarSizePre
             "morphe_music_navigation_bar_glass_size_width",
             "morphe_music_navigation_bar_glass_size_button_spacing",
             "morphe_music_navigation_bar_glass_opacity_title",
-            "morphe_music_navigation_bar_glass_rim_title"
+            "morphe_music_navigation_bar_glass_rim_title",
+            "morphe_music_navigation_bar_bottom_spacing_title"
     };
 
     private static final int INDEX_OPACITY = 3;
     private static final int INDEX_RIM = 4;
+    private static final int INDEX_BOTTOM_SPACING = 5;
 
     public MusicGlassNavigationBarPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
+    }
+
+    @Nullable
+    @Override
+    public CharSequence getDialogSearchText() {
+        // With the style off the slider has its own row, and without a navigation bar it has no use.
+        return Settings.NAVIGATION_BAR_GLASS.get() && !Settings.HIDE_NAVIGATION_BAR.get()
+                ? str("morphe_music_navigation_bar_bottom_spacing_title")
+                : null;
     }
 
     @Override
@@ -69,6 +85,11 @@ public class MusicGlassNavigationBarPreference extends GlassNavigationBarSizePre
     @Override
     protected int getHorizontalMargin() {
         return MusicGlassNavigationBar.MARGIN_HORIZONTAL;
+    }
+
+    @Override
+    protected int getBottomSpacing(int[] values) {
+        return values[INDEX_BOTTOM_SPACING];
     }
 
     @Override

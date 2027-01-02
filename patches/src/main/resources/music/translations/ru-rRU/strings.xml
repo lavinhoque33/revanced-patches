@@ -724,7 +724,7 @@ SABR-воспроизведение (подмена видеопотоков о�
     <string name="morphe_music_miniplayer_glass_rim_title">Яркость кромки</string>
     <string name="morphe_music_miniplayer_glass_spinning_artwork_summary">Делает обложку стеклянного миниплеера круглой и вращает её, как пластинку, во время воспроизведения песни</string>
     <string name="morphe_music_miniplayer_glass_spinning_artwork_title">Вращающаяся обложка</string>
-    <string name="morphe_music_miniplayer_glass_style_summary">Настройте радиус углов, отступы обложки, яркость кромки и прозрачность стеклянного мини-проигрывателя с предварительным просмотром</string>
+    <string name="morphe_music_miniplayer_glass_style_summary">Настройте радиус углов, отступы обложки, яркость кромки и прозрачность стеклянного мини-проигрывателя и его зазор над панелью навигации с предварительным просмотром</string>
     <string name="morphe_music_miniplayer_glass_style_title">Стиль стеклянного миниплеера</string>
     <string name="morphe_music_miniplayer_glass_summary">Отображает плавающий миниплеер в виде скругленной полупрозрачной стеклянной карточки</string>
     <string name="morphe_music_miniplayer_glass_title">Включить эффект стекла</string>
@@ -758,7 +758,7 @@ SABR-воспроизведение (подмена видеопотоков о�
     <string name="morphe_music_navigation_bar_glass_size_button_spacing">Отступ между кнопками</string>
     <string name="morphe_music_navigation_bar_glass_size_buttons_shown">Показанные кнопки: %1$s из %2$s</string>
     <string name="morphe_music_navigation_bar_glass_size_height">Высота</string>
-    <string name="morphe_music_navigation_bar_glass_size_summary">Настройте высоту, ширину, расстояние между кнопками, прозрачность и яркость кромки стеклянной панели навигации с предварительным просмотром. Кнопки, которые не помещаются по ширине экрана, скрываются</string>
+    <string name="morphe_music_navigation_bar_glass_size_summary">Настройте высоту, ширину, расстояние между кнопками, прозрачность, яркость кромки и нижний отступ стеклянной панели навигации с предварительным просмотром. Кнопки, которые не помещаются по ширине экрана, скрываются</string>
     <string name="morphe_music_navigation_bar_glass_size_title">Размер и стиль стеклянной панели навигации</string>
     <string name="morphe_music_navigation_bar_glass_size_width">Максимальная ширина</string>
     <string name="morphe_music_navigation_bar_glass_summary">Отображает панель навигации в виде плавающей закругленной полупрозрачной капсулы</string>

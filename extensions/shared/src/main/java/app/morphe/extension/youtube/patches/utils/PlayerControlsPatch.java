@@ -212,8 +212,8 @@ public class PlayerControlsPatch {
             centerModernOverlay(chapterTitle, verticalOffset);
             if (row == null) return;
 
-            // The modern viewport measures and tracks its own native anchors, even when the
-            // fullscreen button is translated offscreen. Do not shift it into another slot.
+            // The modern viewport measures and places itself against its native anchors, including a
+            // hidden fullscreen button that is only translated offscreen. Do not move it here as well.
             if (row instanceof ScrollableOverlayButtonsContainer && "morphe_modern_overlay".equals(row.getTag())) {
                 return;
             }

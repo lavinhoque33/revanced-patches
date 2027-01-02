@@ -420,7 +420,17 @@ public abstract class BaseSearchResultItem {
          */
         @Override
         boolean matchesQuery(String query) {
-            return searchableText.contains(Utils.normalizeTextToLowercase(query));
+            String queryLower = Utils.normalizeTextToLowercase(query);
+            return searchableText.contains(queryLower) || dialogSearchText().contains(queryLower);
+        }
+
+        /** Read for each search, as a setting switches a control between a row and a dialog. */
+        private String dialogSearchText() {
+            if (preference instanceof DialogSearchTerms terms) {
+                CharSequence text = terms.getDialogSearchText();
+                if (text != null) return Utils.normalizeTextToLowercase(text);
+            }
+            return "";
         }
 
         /**
@@ -428,7 +438,8 @@ public abstract class BaseSearchResultItem {
          * Internal preference keys and saved values are intentionally excluded.
          */
         public String getSemanticSearchText() {
-            return semanticSearchText;
+            String dialogText = dialogSearchText();
+            return dialogText.isEmpty() ? semanticSearchText : semanticSearchText + " " + dialogText;
         }
 
         /**

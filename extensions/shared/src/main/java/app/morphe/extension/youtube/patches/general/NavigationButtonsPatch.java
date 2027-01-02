@@ -1643,22 +1643,25 @@ public final class NavigationButtonsPatch {
             return;
         }
 
-        Utils.runOnMainThreadDelayed(() -> {
-            imageView.setClickable(true);
-            if (SHOW_TOOLBAR_SETTINGS_BUTTON_TYPE) {
-                imageView.setOnClickListener(GeneralPatch::openRVXSettings);
-                imageView.setOnLongClickListener(button -> {
-                    GeneralPatch.openYouTubeSettings(button);
-                    return true;
-                });
-            } else {
-                imageView.setOnClickListener(GeneralPatch::openYouTubeSettings);
-                imageView.setOnLongClickListener(button -> {
-                    GeneralPatch.openRVXSettings(button);
-                    return true;
-                });
-            }
-        }, 100);
+        Utils.runOnMainThreadDelayed(() ->
+                bindSettingsButton(imageView, SHOW_TOOLBAR_SETTINGS_BUTTON_TYPE, false), 100);
+    }
+
+    /** Tap and hold always open opposite destinations, independently for the toolbar and navigation bar. */
+    static void bindSettingsButton(View view, boolean rvxOnTap, boolean navigationTab) {
+        View.OnClickListener tap = rvxOnTap ? GeneralPatch::openRVXSettings : GeneralPatch::openYouTubeSettings;
+        View.OnClickListener hold = rvxOnTap ? GeneralPatch::openYouTubeSettings : GeneralPatch::openRVXSettings;
+        View.OnLongClickListener longClick = button -> {
+            hold.onClick(button);
+            return true;
+        };
+
+        if (navigationTab) {
+            TabLongPress.bind(view, tap, longClick);
+        } else {
+            view.setOnClickListener(tap);
+            view.setOnLongClickListener(longClick);
+        }
     }
 
     /**
@@ -1693,8 +1696,8 @@ public final class NavigationButtonsPatch {
     }
 
     /** Injection point in PivotBar.dispatchTouchEvent. Only consumes the end of a recognized long press. */
-    public static boolean handleAccountSwitcherTouch(View pivotBar, MotionEvent event) {
-        return ACCOUNT_SWITCHER_ENABLED && AccountSwitcherShortcut.onTouch(pivotBar, event);
+    public static boolean handleTabTouch(View pivotBar, MotionEvent event) {
+        return (ACCOUNT_SWITCHER_ENABLED || SHOW_SETTINGS_BUTTON) && TabLongPress.onTouch(pivotBar, event);
     }
 
     /**
@@ -1702,22 +1705,17 @@ public final class NavigationButtonsPatch {
      * @return If the touched button has a long press of its own.
      */
     public static boolean hasTabLongPress(View pivotBar, MotionEvent event) {
-        return ACCOUNT_SWITCHER_ENABLED && AccountSwitcherShortcut.hasLongPress(pivotBar, event);
+        return (ACCOUNT_SWITCHER_ENABLED || SHOW_SETTINGS_BUTTON) && TabLongPress.hasLongPress(pivotBar, event);
     }
 
     /** Injection point in the host detector, whose long-click can arrive after the touch has ended. */
-    public static boolean handleAccountSwitcherHostLongClick(View tab) {
-        // The timed touch path owns You, including when a late host callback would fall through to a tap.
-        return (ACCOUNT_SWITCHER_ENABLED && AccountSwitcherShortcut.isBound(tab)) || tab.performLongClick();
+    public static boolean handleHostTabLongClick(View tab) {
+        // The timed path already handles these tabs. A late native callback must not launch a second screen.
+        return ((ACCOUNT_SWITCHER_ENABLED || SHOW_SETTINGS_BUTTON) && TabLongPress.isBound(tab))
+                || tab.performLongClick();
     }
 
-    private static final class AccountSwitcherShortcut {
-        private static final String SENDER_VIEW_KEY =
-                "com.google.android.libraries.youtube.rendering.elements.sender_view";
-        private static final byte[] COMMAND = NavigationEndpoint.newBuilder()
-                .setSignInEndpoint(SignInEndpoint.newBuilder().setUseAccountSwitcher(ACCOUNT_SWITCHER_MODE == 2))
-                .build()
-                .toByteArray();
+    private static final class TabLongPress {
 
         // All access is on the UI thread. A recreated or hidden bar must not receive commands from an old touch.
         private static final List<WeakReference<View>> tabs = new ArrayList<>();
@@ -1725,7 +1723,7 @@ public final class NavigationButtonsPatch {
         private static final Rect visibleBounds = new Rect();
         private static final Point viewOffset = new Point();
         private static final int[] screenLocation = new int[2];
-        private static final Runnable longPress = AccountSwitcherShortcut::performLongPress;
+        private static final Runnable longPress = TabLongPress::performLongPress;
 
         private static WeakReference<View> receiver = new WeakReference<>(null);
         @Nullable
@@ -1747,17 +1745,38 @@ public final class NavigationButtonsPatch {
             }
         };
 
-        private static void bind(View tab) {
-            for (int index = tabs.size() - 1; index >= 0; index--) {
-                View existing = tabs.get(index).get();
-                if (existing == null) tabs.remove(index);
-                if (existing == tab) return;
-            }
-            tabs.add(new WeakReference<>(tab));
+        private static void bind(View tab, @Nullable View.OnClickListener tap, View.OnLongClickListener hold) {
+            WeakReference<View> binding = new WeakReference<>(tab);
+            tabs.add(binding);
             tab.addOnAttachStateChangeListener(cancelOnDetach);
 
-            // YouTube finishes setting its own long-click listener after creating the view.
-            Utils.runOnMainThread(() -> tab.setOnLongClickListener(AccountSwitcherShortcut::onLongClick));
+            // YouTube finishes binding after creating the view. Ignore posts for a recycled tab.
+            Utils.runOnMainThread(() -> {
+                if (binding.get() == null) return;
+                if (tap != null) {
+                    tab.setOnClickListener(view -> {
+                        if (binding.get() == view) tap.onClick(view);
+                    });
+                }
+                tab.setOnLongClickListener(view -> onLongClick(view, hold));
+            });
+        }
+
+        private static void unbind(View tab) {
+            for (int index = tabs.size() - 1; index >= 0; index--) {
+                WeakReference<View> binding = tabs.get(index);
+                View previous = binding.get();
+                if (previous == null) {
+                    tabs.remove(index);
+                } else if (previous == tab) {
+                    if (armedTab == binding) disarm();
+                    binding.clear();
+                    tabs.remove(index);
+                    tab.removeOnAttachStateChangeListener(cancelOnDetach);
+                    tab.setOnLongClickListener(null);
+                    tab.setLongClickable(false);
+                }
+            }
         }
 
         private static boolean isBound(View target) {
@@ -1856,31 +1875,20 @@ public final class NavigationButtonsPatch {
             }
         }
 
-        private static boolean onLongClick(View tab) {
+        private static boolean onLongClick(View tab, View.OnLongClickListener action) {
             View pivotBar = receiver.get();
             if (!touching || pivotBar == null || !belongsTo(tab, pivotBar)) {
                 // Accessibility and keyboard can invoke long-click without a touch.
-                return canPress(tab) && openAccountSwitcher(tab);
+                return canPress(tab) && action.onLongClick(tab);
             }
             if (performed || armedTab == null || armedTab.get() != tab || !isHit(tab, touchX, touchY)) return true;
 
             disarm();
             performed = true;
-            if (openAccountSwitcher(tab)) return true;
+            if (action.onLongClick(tab)) return true;
 
             performed = false;
             return false;
-        }
-
-        private static boolean openAccountSwitcher(View tab) {
-            try {
-                Map<String, Object> context = new HashMap<>(2);
-                context.put(SENDER_VIEW_KEY, tab);
-                return CommandRouterPatch.executeCommand(COMMAND, context, tab);
-            } catch (RuntimeException ex) {
-                Logger.printException(() -> "Failed to open the native account switcher", ex);
-                return false;
-            }
         }
 
         private static boolean canPress(View tab) {
@@ -1919,6 +1927,26 @@ public final class NavigationButtonsPatch {
         }
     }
 
+    private static final class AccountSwitcherShortcut {
+        private static final String SENDER_VIEW_KEY =
+                "com.google.android.libraries.youtube.rendering.elements.sender_view";
+        private static final byte[] COMMAND = NavigationEndpoint.newBuilder()
+                .setSignInEndpoint(SignInEndpoint.newBuilder().setUseAccountSwitcher(ACCOUNT_SWITCHER_MODE == 2))
+                .build()
+                .toByteArray();
+
+        private static boolean openAccountSwitcher(View tab) {
+            try {
+                Map<String, Object> context = new HashMap<>(2);
+                context.put(SENDER_VIEW_KEY, tab);
+                return CommandRouterPatch.executeCommand(COMMAND, context, tab);
+            } catch (RuntimeException ex) {
+                Logger.printException(() -> "Failed to open the native account switcher", ex);
+                return false;
+            }
+        }
+    }
+
     /**
      * Injection point.
      */
@@ -1927,15 +1955,10 @@ public final class NavigationButtonsPatch {
             NavigationSwipe.register(tabView);
         }
         GlassNavigationBar.navigationTabCreated(button, tabView);
+        if (SHOW_SETTINGS_BUTTON || ACCOUNT_SWITCHER_ENABLED) TabLongPress.unbind(tabView);
 
         if (SHOW_SETTINGS_BUTTON && button == NavigationButton.SETTINGS) {
-            Utils.runOnMainThread(() -> tabView.setOnClickListener(v -> {
-                if (SHOW_SETTINGS_BUTTON_TYPE) {
-                    GeneralPatch.openRVXSettings(v);
-                } else {
-                    GeneralPatch.openYouTubeSettings(v);
-                }
-            }));
+            bindSettingsButton(tabView, SHOW_SETTINGS_BUTTON_TYPE, true);
             return;
         }
 
@@ -1953,7 +1976,7 @@ public final class NavigationButtonsPatch {
         if (BooleanUtils.isTrue(getHideMap().get(button))) {
             tabView.setVisibility(View.GONE);
         } else if (ACCOUNT_SWITCHER_ENABLED && button == NavigationButton.LIBRARY) {
-            AccountSwitcherShortcut.bind(tabView);
+            TabLongPress.bind(tabView, null, AccountSwitcherShortcut::openAccountSwitcher);
         }
     }
 

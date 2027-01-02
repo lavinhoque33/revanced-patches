@@ -2695,8 +2695,6 @@ La maggior parte dei bug non può essere risolta a causa di limitazioni lato cli
     <string name="revanced_show_settings_button_summary_off">Il pulsante Impostazioni è nascosto</string>
     <string name="revanced_show_settings_button_summary_on">Il pulsante Impostazioni è visibile</string>
     <string name="revanced_show_settings_button_title">Mostra il pulsante Impostazioni</string>
-    <string name="revanced_show_settings_button_type_summary_off">Tocca per aprire le impostazioni di YouTube</string>
-    <string name="revanced_show_settings_button_type_summary_on">Tocca per aprire le impostazioni di RVX...</string>
     <string name="revanced_show_settings_button_type_title">Azione pulsante Impostazioni</string>
     <string name="revanced_show_toolbar_settings_button_index_title">Posizione del pulsante Impostazioni</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">Il pulsante Impostazioni non è visualizzato nella barra degli strumenti</string>

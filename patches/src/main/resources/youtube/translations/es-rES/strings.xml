@@ -2704,8 +2704,6 @@ La mayoría de los errores no pueden solucionarse debido a las limitaciones del 
     <string name="revanced_show_settings_button_summary_off">No se muestra el botón de configuración</string>
     <string name="revanced_show_settings_button_summary_on">Aparece el botón de configuración</string>
     <string name="revanced_show_settings_button_title">Mostrar botón de Ajustes</string>
-    <string name="revanced_show_settings_button_type_summary_off">Toca para abrir la configuración de YouTube</string>
-    <string name="revanced_show_settings_button_type_summary_on">Toca para abrir la configuración de RVX</string>
     <string name="revanced_show_settings_button_type_title">Acción del botón de Ajustes</string>
     <string name="revanced_show_toolbar_settings_button_index_title">Posición del botón de Ajustes</string>
     <string name="revanced_show_toolbar_settings_button_summary_off">El botón de configuración no aparece en la barra de herramientas</string>

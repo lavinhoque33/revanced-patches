@@ -172,7 +172,9 @@ public final class GlassPlayerControlsPatch {
      */
     public static void onQuickActionsContainer(ViewGroup container) {
         try {
-            if (!ENABLED || container.getBackground() instanceof QuickActionsGlass) {
+            QuickActionsOpacity.bind(container, Settings.QUICK_ACTIONS_BACKGROUND_OPACITY.get());
+            if (!ENABLED || !QuickActionsOpacity.hasBackground()
+                    || container.getBackground() instanceof QuickActionsGlass) {
                 return;
             }
             install(container, new QuickActionsGlass(container.getBackground()));
@@ -443,6 +445,8 @@ public final class GlassPlayerControlsPatch {
         static final VideoCopy PLAYER = new VideoCopy(false);
         /** The copy of the video that plays in the feed, for the badges over it. */
         static final VideoCopy FEED = new VideoCopy(true);
+        /** Separate from badges: a page overlay may cover a different player. */
+        static final VideoCopy PAGE = new VideoCopy(true);
 
         private static final long COPY_INTERVAL_MS = 66;
         /** After failed copies, such as of a video with DRM, the video is copied less often. */
@@ -1358,13 +1362,13 @@ public final class GlassPlayerControlsPatch {
                 }
                 for (Drawable drawable : GlassThumbnailBadgesPatch.findMountedDrawables(host)) {
                     Rect bounds = drawable.getBounds();
-                    if (!drawable.isVisible() || bounds.isEmpty() || !containsButton(host, bounds)) {
+                    if (!QuickActionsOpacity.isPill(host, drawable)) {
                         continue;
                     }
                     RectF shape = new RectF(bounds);
                     shape.offset(host.getLeft() + host.getTranslationX() - container.getScrollX(),
                             host.getTop() + host.getTranslationY() - container.getScrollY());
-                    final int alpha = drawable.getAlpha();
+                    final int alpha = QuickActionsOpacity.glassAlpha(drawable.getAlpha());
                     pills.add(new Pill(shape, getShownAlpha(alpha, host, null),
                             getShownAlpha(alpha, host, container)));
                 }
@@ -1372,19 +1376,6 @@ public final class GlassPlayerControlsPatch {
             return pills;
         }
 
-        /**
-         * @return If a button of the host is inside the bounds, as a pill is drawn below its buttons.
-         */
-        private static boolean containsButton(ViewGroup host, Rect bounds) {
-            for (int i = 0, count = host.getChildCount(); i < count; i++) {
-                View child = host.getChildAt(i);
-                if (child.getVisibility() == View.VISIBLE
-                        && bounds.contains(child.getLeft(), child.getTop(), child.getRight(), child.getBottom())) {
-                    return true;
-                }
-            }
-            return false;
-        }
     }
 
     /**
